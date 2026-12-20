@@ -18,14 +18,14 @@ import {
 } from "@/components/ui";
 import { PropertyForm } from "../PropertyForm";
 import { PropertyVaultSection } from "../PropertyVaultSection";
-import { PropertyTimeline } from "./PropertyTimeline";
-import type { TimelineEvent } from "./PropertyTimeline";
-import { PropertyConditionsPanel } from "./PropertyConditionsPanel";
-import type { ConditionRow } from "./PropertyConditionsPanel";
-import { PropertyIssuesPanel } from "./PropertyIssuesPanel";
-import type { IssueRow } from "./PropertyIssuesPanel";
-import { PropertyServiceHistory } from "./PropertyServiceHistory";
-import type { ServiceHistoryRow } from "./PropertyServiceHistory";
+import { PropertyTimeline, type TimelineEvent } from "./PropertyTimeline";
+
+import { PropertyConditionsPanel, type ConditionRow } from "./PropertyConditionsPanel";
+
+import { PropertyIssuesPanel, type IssueRow } from "./PropertyIssuesPanel";
+
+import { PropertyServiceHistory, type ServiceHistoryRow } from "./PropertyServiceHistory";
+
 import {
   propertyActiveJobStatusColor,
   formatPropertyCents,

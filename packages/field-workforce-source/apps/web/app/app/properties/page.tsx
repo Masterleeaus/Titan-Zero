@@ -5,18 +5,8 @@ import { getSession } from "@/lib/auth/session";
 import { canManageClients, canTransitionJob } from "@/lib/auth/permissions";
 import { query } from "@/lib/db";
 import { buildJobCreateHref, formatPropertyAddress } from "@/lib/crm/normalization";
-import {
-  Card,
-  DataTable,
-  EmptyState,
-  FilterBar,
-  ItemCard,
-  LinkButton,
-  PageContainer,
-  PageHeader,
-  HubSubnav,
-} from "@/components/ui";
-import type { DataTableColumn, FilterDef } from "@/components/ui";
+import { Card, DataTable, EmptyState, FilterBar, ItemCard, LinkButton, PageContainer, PageHeader, HubSubnav, type DataTableColumn, type FilterDef } from "@/components/ui";
+
 import { PEOPLE_HUB_LINKS } from "@/lib/navigation/hubs";
 
 export const dynamic = "force-dynamic";

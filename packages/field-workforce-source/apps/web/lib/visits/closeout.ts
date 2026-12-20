@@ -10,13 +10,13 @@ import { checkCompletionPacket, isQuickJobPacketExempt } from "@/lib/completion-
 import { appendAuditLog } from "@/lib/db/audit";
 import { createDraftFinalInvoiceForJob } from "@/lib/invoices/final-invoice";
 import { buildNextScheduleDayPrefill } from "@/lib/jobs/next-schedule-day";
-import { easternWallToUtc } from "@/lib/time/business-tz";
+import { easternWallToUtc, formatBusinessYmd } from "@/lib/time/business-tz";
 import { setVisitPlannedTasks } from "@/lib/work-orders/job-tasks";
 import { syncWorkOrderStatus, syncWorkOrdersForJob } from "@/lib/work-orders/sync-status";
 import { writeWorkflowEvent } from "@/lib/workflow-events";
 import { seedConditionSnapshots } from "@/lib/visits/condition-seeding";
 import { tagMileageForCompletedVisit } from "@/lib/mileage/tag-from-visit";
-import { formatBusinessYmd } from "@/lib/time/business-tz";
+
 
 export type CloseoutSession = {
   userId: string;

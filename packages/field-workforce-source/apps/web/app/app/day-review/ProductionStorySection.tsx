@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Route } from "next";
 import type { VisitTimelineCard } from "@/lib/visits/load-visit-timeline";
 import { VisitTimelinePanel } from "@/components/visits/VisitTimelinePanel";
-import { Card, SectionHeader, StatusBadge } from "@/components/ui";
-import type { StatusVariant } from "@/components/ui";
+import { Card, SectionHeader, StatusBadge, type StatusVariant } from "@/components/ui";
+
 
 export function ProductionStorySection({ cards }: { cards: VisitTimelineCard[] }) {
   return (

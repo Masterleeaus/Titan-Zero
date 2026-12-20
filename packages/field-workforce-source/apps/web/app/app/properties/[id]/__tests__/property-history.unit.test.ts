@@ -17,8 +17,8 @@ import {
   houseStartHere,
   houseWhatsNext,
 } from "../property-history-helpers";
-import { eventHrefFor } from "../PropertyTimeline";
-import type { TimelineEvent } from "../PropertyTimeline";
+import { eventHrefFor, type TimelineEvent } from "../PropertyTimeline";
+
 
 // ---------------------------------------------------------------------------
 // Status filter regression guard

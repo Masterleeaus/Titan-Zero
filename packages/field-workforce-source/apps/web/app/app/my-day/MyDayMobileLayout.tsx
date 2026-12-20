@@ -13,8 +13,8 @@ import { useToast } from "@/components/ui";
 import { isDaySetupComplete, startDayMode, type DaySetupState } from "@/lib/my-day/day-setup";
 import { shouldShowVisitHero, type HeroVisit } from "@/lib/my-day/visit-hero";
 import { pickStartVehicle } from "@/lib/mileage/start-day";
-import type { OpenSession, VehicleOption } from "@/lib/my-work/field-day-types";
-import type { ActivityEntryDto } from "@/lib/my-work/field-day-types";
+import type { OpenSession, VehicleOption, ActivityEntryDto } from "@/lib/my-work/field-day-types";
+
 import type { DayMileageSummary } from "@/lib/mileage/sessions";
 
 export function MyDayMobileLayout({

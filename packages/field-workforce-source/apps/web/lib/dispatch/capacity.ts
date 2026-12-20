@@ -1,9 +1,9 @@
-import { portableQuery } from "@/lib/db/portable";
+import { portableQuery, withPortableTransaction } from "@/lib/db/portable";
 import { buildFullAddress } from "@/lib/travel/distance";
 import { buildDispatchRouteLegs, type DispatchRouteReadiness } from "./routing";
 import { availableMinutesInRange, loadAvailabilityForAccount, type AvailabilityWindow } from "@/lib/workforce/availability";
 import { loadTechnicianSkills, type TechnicianSkill } from "@/lib/workforce/skills";
-import { withPortableTransaction } from "@/lib/db/portable";
+
 import { loadCurrentVehicleAssignments } from "@/lib/workforce/vehicle-assignment";
 
 export interface DispatchTechnicianCapacity {

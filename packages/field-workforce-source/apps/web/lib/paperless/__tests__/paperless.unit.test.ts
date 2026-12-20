@@ -16,14 +16,7 @@ vi.mock("@/lib/env", () => ({
 }));
 
 import { getEnv } from "@/lib/env";
-import {
-  getPaperlessConfig,
-  isPaperlessEnabled,
-  fetchPaperlessDocument,
-  searchPaperlessDocuments,
-  paperlessDownloadUrl,
-  type PaperlessConfig,
-} from "../client";
+import { getPaperlessConfig, isPaperlessEnabled, fetchPaperlessDocument, searchPaperlessDocuments, paperlessDownloadUrl, type PaperlessConfig, uploadPaperlessDocument, getPaperlessTask, waitForPaperlessDocument } from "../client";
 
 const mockGetEnv = getEnv as ReturnType<typeof vi.fn>;
 
@@ -339,11 +332,7 @@ describe("createDocumentLinkSchema", () => {
 // uploadPaperlessDocument / getPaperlessTask / waitForPaperlessDocument
 // ---------------------------------------------------------------------------
 
-import {
-  uploadPaperlessDocument,
-  getPaperlessTask,
-  waitForPaperlessDocument,
-} from "../client";
+
 
 describe("uploadPaperlessDocument", () => {
   beforeEach(() => {
