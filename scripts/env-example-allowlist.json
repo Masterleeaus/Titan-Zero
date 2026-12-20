@@ -33,10 +33,6 @@
       "reason": "Optional chatbot builder, inbox, admin or embed capability (#48/#582/#337); advanced chatbot/PWA surfaces are outside the #473 technical MVP."
     },
     {
-      "name": "CUSTOMER_LIFECYCLE_ENABLED",
-      "reason": "Optional customer lifecycle/retention integration (#801), deferred from the technical MVP by #637; no #473 staging case depends on it."
-    },
-    {
       "name": "DEMO_EMAILS",
       "reason": "Demo-mode recipient/test configuration only; do not provision it in production or use real customer addresses. It is not required by #473 staging acceptance."
     },
@@ -81,10 +77,6 @@
       "reason": "Optional Google Calendar/Sheets provider credentials (#354/#356); the MVP requires no external calendar/account integration."
     },
     {
-      "name": "JOB_COST_ASSESSMENTS_ENABLED",
-      "reason": "Optional advanced job-cost assessment feature (#878); the core #629 booking-to-payment flow does not require this assessment mode."
-    },
-    {
       "name": "LESSON_LEVELS_CSV",
       "reason": "Optional training/learning content setting (#631); the full Skilled learning module is post-MVP and not part of #473."
     },
@@ -97,16 +89,8 @@
       "reason": "Optional provider-specific payment or card-checkout setting. Do not configure without the provider's own approval and release evidence (#684/#707/#1115); direct transfer/cash MVP collection does not require it."
     },
     {
-      "name": "MULTILINE_QUOTES_ENABLED",
-      "reason": "Optional expanded multi-line quote feature (#876/#792); basic quote creation and approval remain the MVP contract."
-    },
-    {
       "name": "NODE_ENV",
       "reason": "Set by npm scripts and the hosting runtime, not chosen per deploy in .env."
-    },
-    {
-      "name": "OFFLINE_FIELD_OPERATIONS_ENABLED",
-      "reason": "Optional offline field-workspace feature flag (#788); post-MVP and not required by #473. Enable only through the owning feature release."
     },
     {
       "name": "OPENROUTER_API_KEY",
@@ -265,24 +249,8 @@
       "reason": "Optional chatbot builder, inbox, admin or embed capability (#48/#582/#337); advanced chatbot/PWA surfaces are outside the #473 technical MVP."
     },
     {
-      "name": "VITE_JOB_COST_ASSESSMENTS_ENABLED",
-      "reason": "Optional advanced job-cost assessment feature (#878); the core #629 booking-to-payment flow does not require this assessment mode."
-    },
-    {
-      "name": "VITE_MULTILINE_QUOTES_ENABLED",
-      "reason": "Optional expanded multi-line quote feature (#876/#792); basic quote creation and approval remain the MVP contract."
-    },
-    {
-      "name": "VITE_OFFLINE_FIELD_OPERATIONS_ENABLED",
-      "reason": "Optional offline field-workspace feature flag (#788); post-MVP and not required by #473. Enable only through the owning feature release."
-    },
-    {
       "name": "VITE_STRIPE_PUBLIC_KEY",
       "reason": "Optional provider-specific payment or card-checkout setting. Do not configure without the provider's own approval and release evidence (#684/#707/#1115); direct transfer/cash MVP collection does not require it."
-    },
-    {
-      "name": "VITE_WORKFORCE_COMPETENCY_ENABLED",
-      "reason": "Optional workforce competency/learning feature (#631); full competency is post-MVP and no #473 acceptance case depends on it."
     },
     {
       "name": "WEBHOOK_TOKEN",
@@ -291,10 +259,6 @@
     {
       "name": "WIDGET_ALLOWED_ORIGINS",
       "reason": "Optional chatbot builder, inbox, admin or embed capability (#48/#582/#337); advanced chatbot/PWA surfaces are outside the #473 technical MVP."
-    },
-    {
-      "name": "WORKFORCE_COMPETENCY_ENABLED",
-      "reason": "Optional workforce competency/learning feature (#631); full competency is post-MVP and no #473 acceptance case depends on it."
     }
   ]
 }
