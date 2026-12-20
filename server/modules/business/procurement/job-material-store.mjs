@@ -1,15 +1,10 @@
 import {requireIds,page,cleanText,quantity,quantityText,stamp,materialStatuses} from './validation.mjs';
-import {one,audit,conflict,resultPage,same} from './repository-common.mjs';
+import {one,conflict,resultPage} from './repository-common.mjs';
 import {materialAvailability} from './stock-readiness.mjs';
 const columns='id,company_id AS "companyId",work_order_id AS "jobId",name,quantity::text,unit_label AS "unitLabel",store_section AS "storeSection",status,source,sku,sort_order AS "sortOrder",updated_at::text AS revision';
 const stockColumns='id,company_id AS "companyId",name,sku,unit_label AS "unitLabel",quantity::text';
-async function job(client,companyId,jobId,lock=false){
- requireIds(companyId,jobId);
- return one(client,'SELECT id,company_id AS "companyId",status,title FROM public.work_orders WHERE company_id=$1 AND id=$2'+(lock?' FOR UPDATE':''),[companyId,jobId],companyId);
-}
-async function editableJob(client,co,j){
- const row=await job(client,co,j,true);if(!row)return null;
- if(['completed','cancelled'].includes(row.status))conflict();return row;
+async function job(client,companyId,jobId){
+ return one(client,'SELECT id,company_id AS "companyId",status,title FROM public.work_orders WHERE company_id=$1 AND id=$2',[companyId,jobId],companyId);
 }
 export async function listMaterialJobs(client,companyId,input={}){
  requireIds(companyId);const {search,limit,offset}=page(input);
@@ -42,24 +37,16 @@ export async function listJobMaterials(client,companyId,jobId,input={}){
 }
 export async function addJobMaterial(client,companyId,actorId,input){
  requireIds(companyId,input.jobId,input.id);
- const parent=await job(client,companyId,input.jobId,true);if(!parent)return null;
- const intent={jobId:input.jobId,name:cleanText(input.name,200),quantity:quantityText(quantity(input.quantity,true)),unitLabel:cleanText(input.unitLabel,50),storeSection:cleanText(input.storeSection,100,true),sku:cleanText(input.sku,100,true)};
- const receipt=await one(client,'SELECT material_id AS id,company_id AS "companyId",intent,response FROM public.job_material_create_receipts WHERE company_id=$1 AND work_order_id=$2 AND material_id=$3',[companyId,input.jobId,input.id],companyId);
- if(receipt){
-  if(!receipt.intent||!same(receipt.intent,intent)||!receipt.response||receipt.response.companyId!==companyId||receipt.response.id!==input.id||!same(receipt.response,{...intent,status:'needed',source:'manual'}))conflict();
-  return receipt.response;
- }
- if(['completed','cancelled'].includes(parent.status))conflict();
- const args=[companyId,input.jobId,input.id,intent.name,intent.quantity,intent.unitLabel,intent.storeSection,intent.sku];
- const added=await one(client,"INSERT INTO public.job_material_lines(company_id,work_order_id,id,name,quantity,unit_label,store_section,sku,status,source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'needed','manual') ON CONFLICT(id) DO NOTHING RETURNING "+columns,args,companyId);
- // An existing legacy row cannot establish the original accepted request.
- if(!added)conflict();
- await audit(client,companyId,actorId,'job_material.create',added.id);
- return added;
+ const args=[companyId,actorId,input.jobId,input.id,cleanText(input.name,200),quantityText(quantity(input.quantity,true)),
+  cleanText(input.unitLabel,50),cleanText(input.storeSection,100,true),cleanText(input.sku,100,true)];
+ const result=await one(client,`SELECT data->>'id' AS id,data->>'companyId' AS "companyId",data
+  FROM public.procurement_add_material($1,$2,$3,$4,$5,$6,$7,$8,$9) AS out(data)`,args,companyId);
+ if(!result)return null;
+ if(result.id!==input.id||result.data?.id!==input.id||result.data?.companyId!==companyId||result.data?.jobId!==input.jobId)conflict();
+ return result.data;
 }
 export async function recordJobMaterialStatus(client,companyId,actorId,input){
- requireIds(companyId,input.jobId,input.id);if(!await editableJob(client,companyId,input.jobId))return null;
+ requireIds(companyId,input.jobId,input.id);
  if(!materialStatuses.includes(input.status))throw TypeError('Invalid material status');
- const row=await one(client,'UPDATE public.job_material_lines SET status=$4,updated_at=clock_timestamp() WHERE company_id=$1 AND work_order_id=$2 AND id=$3 AND updated_at=$5::timestamptz RETURNING '+columns,[companyId,input.jobId,input.id,input.status,stamp(input.revision)],companyId);
- if(!row)conflict();await audit(client,companyId,actorId,'job_material.status',row.id);return row;
+ return one(client,'SELECT '+columns+' FROM public.procurement_record_material_status($1,$2,$3,$4,$5,$6)',[companyId,actorId,input.jobId,input.id,input.status,stamp(input.revision)],companyId);
 }

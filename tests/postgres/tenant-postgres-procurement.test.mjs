@@ -30,6 +30,10 @@ test('candidate procurement migration: real tenant role, four canonical tables, 
    const res={code:0,body:null,status(n){this.code=n;return this;},json(v){this.body=v;return this;}};
    await businessHandler({transact:scope,parse:()=>body,run})({user:{id:actor,companyId:co}},res);return res;
   };
+  for(const table of ['inventory_items','job_material_lines','purchase_orders','supplier_bills','job_material_create_receipts']){
+   const privileges=(await scope(A,c=>c.query("SELECT has_table_privilege($1,'INSERT') AS insert_ok,has_table_privilege($1,'UPDATE') AS update_ok,has_table_privilege($1,'DELETE') AS delete_ok",[table]))).rows[0];
+   assert.deepEqual(privileges,{insert_ok:false,update_ok:false,delete_ok:false},table);
+  }
   const stock={id:I,name:'Cloth',sku:'C1',unitLabel:'each',quantity:'1.125',reorderLevel:'2'};
   const save=(co,actor,input)=>call(co,actor,input,(c,k,i,a)=>createInventory(c,k,a,i));
   assert.equal((await save(A,'carol',stock)).code,403);
@@ -43,15 +47,29 @@ test('candidate procurement migration: real tenant role, four canonical tables, 
   const line={id:L,jobId:job,name:'Cloth',sku:'C1',unitLabel:'each',quantity:'1'};
   const add=(co,actor,input)=>call(co,actor,input,(c,k,i,a)=>addJobMaterial(c,k,a,i));
   assert.equal((await add(A,'carol',line)).code,403);
-  // Exercise transaction rollback after the insert fired its receipt trigger but audit refused.
+  // Current tenant/actor enforced in the function, and a later refusal rolls back both native records.
   await assert.rejects(scope(A,c=>addJobMaterial(c,A,'carol',line)),{code:'42501'});
+  await assert.rejects(scope(A,async c=>{
+   assert.equal((await addJobMaterial(c,A,'alice',line)).id,L);
+   throw new Error('fixture rollback');
+  }),/fixture rollback/);
   assert.equal((await db.query('SELECT count(*)::integer AS n FROM job_material_lines WHERE id=$1',[L])).rows[0].n,0);
   assert.equal((await db.query('SELECT count(*)::integer AS n FROM job_material_create_receipts WHERE material_id=$1',[L])).rows[0].n,0);
+  await db.query(`CREATE FUNCTION fail_fixture_material_audit() RETURNS trigger LANGUAGE plpgsql AS $fixture$
+   BEGIN IF NEW.action='business.job_material.create' THEN RAISE EXCEPTION 'fixture audit refused' USING ERRCODE='42501'; END IF; RETURN NEW; END
+   $fixture$;
+   CREATE TRIGGER fail_fixture_material_audit BEFORE INSERT ON audit_logs FOR EACH ROW EXECUTE FUNCTION fail_fixture_material_audit()`);
+  await assert.rejects(scope(A,c=>addJobMaterial(c,A,'alice',line)),{code:'42501'});
+  assert.equal((await db.query('SELECT count(*)::integer AS n FROM job_material_lines WHERE id=$1',[L])).rows[0].n,0);
+  assert.equal((await db.query('SELECT count(*)::integer AS n FROM job_material_create_receipts WHERE material_id=$1',[L])).rows[0].n,0);
+  await db.query('DROP TRIGGER fail_fixture_material_audit ON audit_logs; DROP FUNCTION fail_fixture_material_audit()');
   const [firstMaterial,racedMaterial]=await Promise.all([add(A,'alice',line),add(A,'alice',line)]);
   assert.equal(firstMaterial.code,200);assert.equal(racedMaterial.code,200);
   assert.deepEqual(racedMaterial.body,firstMaterial.body);
   assert.deepEqual((await add(A,'alice',line)).body,firstMaterial.body);
   assert.equal(await scope(B,c=>listJobMaterials(c,B,job)),null);
+  assert.equal((await add(B,'bob',{...line,id:O})).code,404);
+  await assert.rejects(scope(B,c=>addJobMaterial(c,A,'alice',line)),{code:'42501'});
   assert.equal((await scope(B,c=>c.query('SELECT * FROM public.job_material_create_receipts'))).rows.length,0);
   await assert.rejects(scope(A,c=>c.query('UPDATE public.job_material_create_receipts SET intent=intent')),{code:'42501'});
   const materials=await scope(A,c=>listJobMaterials(c,A,job));assert.equal(materials.rows[0].availability.status,'recorded_stock_sufficient');
@@ -79,9 +97,12 @@ test('candidate procurement migration: real tenant role, four canonical tables, 
   const bills=await scope(A,c=>listSupplierBills(c,A));assert.equal(bills.rows[0].review.paymentAuthorized,false);
   assert.equal((await scope(B,c=>c.query('SELECT * FROM inventory_items'))).rows.length,0);
   assert.equal((await scope(B,c=>c.query('SELECT * FROM supplier_bills'))).rows.length,0);
-  assert.equal((await scope(B,c=>c.query('UPDATE public.inventory_items SET company_id=$1 WHERE id=$2 RETURNING id',[B,I]))).rows.length,0);
-  await assert.rejects(scope(A,c=>c.query("SELECT public.business_append_procurement_audit($1,'alice','supplier_bill.pay',$2)",[A,R])),{code:'23514'});
+  await assert.rejects(scope(B,c=>c.query('UPDATE public.inventory_items SET company_id=$1 WHERE id=$2 RETURNING id',[B,I])),{code:'42501'});
+  await assert.rejects(scope(A,c=>c.query("SELECT public.business_append_procurement_audit($1,'alice','supplier_bill.record',$2)",[A,R])),{code:'42501'});
   assert.equal((await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n,8);
   assert.equal((await db.query("SELECT status FROM supplier_bills WHERE id=$1",[R])).rows[0].status,'received');
+  await db.query("UPDATE purchase_orders SET status='sent' WHERE id=$1",[O]);
+  assert.equal((await call(A,'alice',{id:O,revision:order.body.data.revision},(c,k,i,a)=>cancelPurchaseDraft(c,k,a,i))).code,409);
+  assert.equal((await db.query("SELECT status FROM purchase_orders WHERE id=$1",[O])).rows[0].status,'sent');
  }finally{await pool.end();await db.end();await scratch.drop();}
 });
