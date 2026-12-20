@@ -22,7 +22,7 @@ try{
  const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer A') RETURNING id",[A])).rows[0].id;
  // Completed, approved work seeded before the later visit guard; invoices are created over HTTP.
  const quotes=[];
- for(let n=0;n<2;n++){
+ for(let n=0;n<3;n++){
   const j=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,total_cents,currency) VALUES($1,$2,'Completed job','draft',16500,'AUD') RETURNING id",[A,customer])).rows[0].id;
   const q=(await db.query("INSERT INTO estimates(company_id,client_id,currency,subtotal_cents,tax_cents,total_cents) VALUES($1,$2,'AUD',15000,1500,16500) RETURNING id",[A,customer])).rows[0].id;
   await db.query("UPDATE estimates SET status='sent' WHERE id=$1",[q]);
@@ -100,6 +100,31 @@ try{
  await db.query('ALTER TABLE service_invoice_payments ENABLE TRIGGER service_invoice_payment_apply');
  const mismatch=await call('GET','/invoices/'+second.id+'/payments',owner);
  assert.deepEqual({evidence:mismatch.evidence,receipts:mismatch.receipts,receiptCount:mismatch.receiptCount,paidCents:mismatch.paidCents},{evidence:'unverified',receipts:null,receiptCount:null,paidCents:0});
+
+ // A fresh write on the mismatched ledger must not append a receipt.
+ await call('POST','/invoices/'+second.id+'/payments',owner,{...partial,idempotencyKey:'mismatch-new'},409);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE invoice_id=$1',[second.id])).rows[0].n,1);
+
+ // Model a historical receipt which matches the balance but lacks evidence.
+ // Only the disposable fixture bypasses the 0079 new-evidence guard.
+ const third=(await call('POST','/quotes/'+quotes[2]+'/invoice',owner,{})).invoice;
+ const tp='/invoices/'+third.id;
+ await call('PATCH',tp+'/status',owner,{action:'issue'});
+ const saved=await call('POST',tp+'/payments',owner,{...partial,idempotencyKey:'verified-before-legacy'});
+ await db.query('ALTER TABLE service_invoice_payments DISABLE TRIGGER service_invoice_payment_evidence_guard');
+ await db.query("INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key) VALUES($1,$2,1000,'AUD','cash','legacy-balanced')",[A,third.id]);
+ await db.query('ALTER TABLE service_invoice_payments ENABLE TRIGGER service_invoice_payment_evidence_guard');
+ const before=await call('GET',tp+'/payments',owner);
+ assert.equal(before.evidence,'unverified');assert.equal(before.paidCents,7000);
+ const auditBefore=(await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record'")).rows[0].n;
+ const rejected=await fetch(prefix+tp+'/payments',{method:'POST',headers:{authorization:'Bearer '+owner,'content-type':'application/json'},body:JSON.stringify({...partial,amountCents:1000,idempotencyKey:'legacy-new'})});
+ assert.equal(rejected.status,409);
+ assert.equal((await rejected.json()).code,'PAYMENT_LEDGER_UNVERIFIED');
+ const savedReplay=await call('POST',tp+'/payments',owner,{...partial,idempotencyKey:'verified-before-legacy'});
+ assert.equal(savedReplay.created,false);assert.equal(savedReplay.paymentId,saved.paymentId);
+ assert.equal((await call('GET',tp+'/payments',owner)).paidCents,7000);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE invoice_id=$1',[third.id])).rows[0].n,2);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record'")).rows[0].n,auditBefore);
 
  // Reads are not audited as mutations.
  const audit=(await db.query("SELECT action,count(*)::int AS n FROM audit_logs GROUP BY action ORDER BY action")).rows;
