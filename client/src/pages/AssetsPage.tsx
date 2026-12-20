@@ -28,49 +28,63 @@ const browserLock: AttemptLock | null = typeof navigator !== "undefined" && navi
  * confirmed save. The ref lock stops a second submit in this tab before state updates. */
 function useAttempt<A>(scope: AssetScope, kind: AttemptKind, assetId?: string) {
   const key = attemptKey(scope.companyId, scope.actorId, kind, assetId);
-  const [stored] = useState(() => { try { return readAttempt<A>(localStorage, key, kind); } catch { return { attempt: null, unreadable: true }; } });
-  const [pending, setPending] = useState<A | null>(stored.attempt);
+  // The exact journal text this tab has seen; a discard only ever removes that text.
+  const [initial] = useState(() => {
+    try { const raw = localStorage.getItem(key); return { raw, ...readAttempt<A>(localStorage, key, kind) }; }
+    catch { return { raw: null, attempt: null, unreadable: true }; }
+  });
+  const [observedRaw, setObservedRaw] = useState<string | null>(initial.raw);
+  const [pending, setPending] = useState<A | null>(initial.attempt);
+  // "cleanup": the server confirmed the save but this browser couldn't remove its note, so there is nothing to retry.
+  const [mode, setMode] = useState<"unconfirmed" | "cleanup">("unconfirmed");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(stored.unreadable ? "A saved attempt in this browser could not be read." : "");
+  const [error, setError] = useState(initial.unreadable ? "A saved attempt in this browser could not be read." : "");
   const running = useRef(false);
   async function guarded<T>(work: () => Promise<T>): Promise<T | null> {
     if (running.current) return null;
     running.current = true; setBusy(true);
     try { return await work(); } finally { running.current = false; setBusy(false); }
   }
+  function observe(out: { pending: A | null; raw?: string | null }) {
+    setPending(out.pending);
+    if (out.raw !== undefined) setObservedRaw(out.raw);
+  }
   async function save(attempt: A, send: (a: A) => Promise<unknown>): Promise<boolean> {
     const out = await guarded(() => runAttemptSave({ store: localStorage, key, kind, attempt, send, lock: browserLock }));
     if (!out) return false;
-    setPending(out.pending);
+    observe(out);
+    setMode(out.status === "saved_cleanup_failed" ? "cleanup" : "unconfirmed");
     switch (out.status) {
       case "saved": setError(""); return true;
-      case "saved_cleanup_failed": setError("Saved. This browser couldn't clear its note of the save; dismiss it below."); return true;
+      case "saved_cleanup_failed": setError(""); return true;
       case "failed": setError(message(out.error)); return false;
-      case "conflict": setError("Another tab has an unconfirmed save for this record. Retry or discard that one first."); return false;
+      case "conflict": setError(out.pending ? "Another tab has an unconfirmed save for this record. Retry or discard that one first." : "A saved attempt in this browser could not be read. Check the list, then dismiss it."); return false;
       case "busy": setError("Another tab is saving this record right now. Wait for it to finish, then refresh."); return false;
       case "unavailable": setError("This browser can't coordinate saves between tabs, so nothing was sent. Use a current browser."); return false;
       default: setError("This browser can't keep a copy of the save, so nothing was sent. Check browser storage and try again."); return false;
     }
   }
   async function discard() {
-    const out = await guarded(() => runAttemptDiscard({ store: localStorage, key, kind, expected: pending, lock: browserLock }));
+    const out = await guarded(() => runAttemptDiscard({ store: localStorage, key, kind, observedRaw, shown: pending, lock: browserLock }));
     if (!out) return;
-    setPending(out.pending);
-    if (out.status === "discarded") setError("");
-    else if (out.status === "changed") setError("This record changed in another tab. Check it before discarding.");
+    observe(out);
+    if (out.status === "discarded") { setError(""); setMode("unconfirmed"); }
+    else if (out.status === "changed") { setMode("unconfirmed"); setError(out.raw === null ? "" : out.pending ? "This record changed in another tab. Check it before discarding." : "A saved attempt in this browser could not be read. Check the list, then dismiss it."); }
     else if (out.status === "busy") setError("Another tab is saving this record right now. Try again shortly.");
     else setError("This browser couldn't remove its note of the save, so it is kept. Check browser storage and try again.");
   }
-  const blocked = stored.unreadable && pending === null && error !== "";
-  return { pending, busy, error, save, discard: () => void discard(), locked: busy || pending !== null || blocked };
+  // Anything still in the journal that this tab knows about keeps the form locked until it is retried or discarded.
+  return { pending, mode, busy, error, save, discard: () => void discard(), locked: busy || pending !== null || observedRaw !== null };
 }
 
-function PendingNotice({ pending, error, busy, discard, children }: { pending: unknown; error: string; busy: boolean; discard: () => void; children: ReactNode }) {
+function PendingNotice({ pending, mode, error, busy, discard, children }: { pending: unknown; mode: "unconfirmed" | "cleanup"; error: string; busy: boolean; discard: () => void; children: ReactNode }) {
   if (!pending && !error) return null;
+  const cleanup = !!pending && mode === "cleanup";
   return <div role="alert" className="text-sm space-y-2 sm:col-span-full">
     {error && <p>{error}</p>}
-    {pending ? <p>A save from this browser wasn't confirmed, so it may or may not have been recorded. Retry sends the same record again; discard it only after checking the list.</p> : null}
-    <div className="flex gap-2">{pending ? children : null}<Button type="button" variant="ghost" disabled={busy} onClick={discard}>{pending ? "Discard after checking" : "Dismiss"}</Button></div>
+    {cleanup ? <p>Saved. This browser couldn't remove its note of the save; dismiss it to continue.</p>
+      : pending ? <p>A save from this browser wasn't confirmed, so it may or may not have been recorded. Retry sends the same record again; discard it only after checking the list.</p> : null}
+    <div className="flex gap-2">{pending && !cleanup ? children : null}<Button type="button" variant="ghost" disabled={busy} onClick={discard}>{pending && !cleanup ? "Discard after checking" : "Dismiss"}</Button></div>
   </div>;
 }
 
@@ -93,7 +107,7 @@ function RegisterForm({ scope, saved }: { scope: AssetScope; saved: () => void }
     <Label className="grid gap-1">Serial number<Input value={serial} maxLength={128} disabled={locked} onChange={(e) => setSerial(e.target.value)} placeholder="Optional" /></Label>
     <Label className="grid gap-1">Condition<select className="h-9 rounded-md border px-2" value={condition} disabled={locked} onChange={(e) => setCondition(e.target.value)}>{ASSET_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}</select></Label>
     <Button type="submit" disabled={locked || !name.trim()}>Register asset</Button>
-    <PendingNotice pending={a.pending} error={a.error} busy={a.busy} discard={a.discard}><Button type="button" disabled={a.busy} onClick={() => void retry()}>Retry saving</Button></PendingNotice>
+    <PendingNotice pending={a.pending} mode={a.mode} error={a.error} busy={a.busy} discard={a.discard}><Button type="button" disabled={a.busy} onClick={() => void retry()}>Retry saving</Button></PendingNotice>
   </form>;
 }
 
@@ -128,14 +142,14 @@ function FleetPanel({ scope, asset }: { scope: AssetScope; asset: Asset }) {
       <Label className="grid gap-1">Odometer km<Input inputMode="numeric" value={fuelKm} disabled={fuelLocked} onChange={(e) => setFuelKm(e.target.value)} placeholder="Optional" /></Label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={full} disabled={fuelLocked} onChange={(e) => setFull(e.target.checked)} />Full tank</label>
       <Button type="submit" variant="outline" disabled={fuelLocked || !fuelMl || fuelOdo === undefined}>Record fuel</Button>
-      <PendingNotice pending={fuel.pending} error={fuel.error} busy={fuel.busy} discard={fuel.discard}><Button type="button" disabled={fuel.busy} onClick={() => { if (fuel.pending) void fuel.save(fuel.pending, sendFuel).then(afterFuel); }}>Retry saving</Button></PendingNotice>
+      <PendingNotice pending={fuel.pending} mode={fuel.mode} error={fuel.error} busy={fuel.busy} discard={fuel.discard}><Button type="button" disabled={fuel.busy} onClick={() => { if (fuel.pending) void fuel.save(fuel.pending, sendFuel).then(afterFuel); }}>Retry saving</Button></PendingNotice>
     </form>
     <form className="grid gap-2 sm:grid-cols-4 items-end" aria-label="Record a service" onSubmit={(e) => { e.preventDefault(); if (!serviceLocked && serviceType && serviceOdo !== undefined && servicedOn) void service.save(prepareService({ servicedOn, serviceType, odometerKm: serviceOdo }, newId), sendService).then(afterService); }}>
       <Label className="grid gap-1">Service<Input value={serviceLabel} maxLength={64} disabled={serviceLocked} onChange={(e) => setServiceLabel(e.target.value)} placeholder="Oil change" /></Label>
       <Label className="grid gap-1">Date<Input type="date" value={servicedOn} max={today()} disabled={serviceLocked} onChange={(e) => setServicedOn(e.target.value)} /></Label>
       <Label className="grid gap-1">Odometer km<Input inputMode="numeric" value={serviceKm} disabled={serviceLocked} onChange={(e) => setServiceKm(e.target.value)} placeholder="Optional" /></Label>
       <Button type="submit" variant="outline" disabled={serviceLocked || !serviceType || serviceOdo === undefined || !servicedOn}>Record service</Button>
-      <PendingNotice pending={service.pending} error={service.error} busy={service.busy} discard={service.discard}><Button type="button" disabled={service.busy} onClick={() => { if (service.pending) void service.save(service.pending, sendService).then(afterService); }}>Retry saving</Button></PendingNotice>
+      <PendingNotice pending={service.pending} mode={service.mode} error={service.error} busy={service.busy} discard={service.discard}><Button type="button" disabled={service.busy} onClick={() => { if (service.pending) void service.save(service.pending, sendService).then(afterService); }}>Retry saving</Button></PendingNotice>
     </form>
   </div>;
 }

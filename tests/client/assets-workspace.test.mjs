@@ -182,11 +182,11 @@ test("two tabs: a tab cannot overwrite or clear another tab's unconfirmed save",
   assert.equal(stale.status, "conflict");
   assert.deepEqual(stale.pending, att(2));
   // A tab discarding what it saw earlier (ID 1) cannot remove ID 2.
-  const wrongDiscard = await runAttemptDiscard({ store, key, kind: "fuel", expected: att(1), lock });
+  const wrongDiscard = await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: JSON.stringify(att(1)), shown: att(1), lock });
   assert.equal(wrongDiscard.status, "changed");
   assert.equal(store.getItem(key), JSON.stringify(att(2)));
   assert.deepEqual(committed, [att(1).id, att(2).id]);
-  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", expected: att(2), lock })).status, "discarded");
+  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: JSON.stringify(att(2)), shown: att(2), lock })).status, "discarded");
 });
 
 test("a confirmed save stays confirmed when journal cleanup fails, and a failed discard keeps the journal", async () => {
@@ -195,11 +195,42 @@ test("a confirmed save stays confirmed when journal cleanup fails, and a failed 
   const store = { getItem: base.getItem, setItem: base.setItem, removeItem: (k) => { if (failRemove) throw new Error("quota"); base.removeItem(k); } };
   const saved = await runAttemptSave({ store, key, kind: "fuel", attempt: att(4), lock: sharedLock(), send: async () => ({}) });
   assert.equal(saved.status, "saved_cleanup_failed");
-  const kept = await runAttemptDiscard({ store, key, kind: "fuel", expected: att(4), lock: sharedLock() });
+  const kept = await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: JSON.stringify(att(4)), shown: att(4), lock: sharedLock() });
   assert.equal(kept.status, "storage_failed");
   assert.deepEqual(kept.pending, att(4));
   assert.equal(store.getItem(key), JSON.stringify(att(4)));
   failRemove = false;
-  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", expected: att(4), lock: sharedLock() })).status, "discarded");
+  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: JSON.stringify(att(4)), shown: att(4), lock: sharedLock() })).status, "discarded");
   assert.equal((await runAttemptSave({ store, key, kind: "fuel", attempt: att(5), lock: null, send: async () => { throw new Error("must not send"); } })).status, "unavailable");
+});
+
+test("a stale Dismiss of a malformed entry cannot erase a newer valid attempt from another tab", async () => {
+  const store = memoryStore(), lock = sharedLock(), key = attemptKey(CO, "owner", "fuel", VAN);
+  store.setItem(key, "{broken");
+  // Tab A loaded and saw the malformed entry.
+  const seenByA = store.getItem(key);
+  // Tab B dismisses it, then saves ID 6, which commits but loses its response.
+  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: "{broken", shown: null, lock })).status, "discarded");
+  assert.equal((await runAttemptSave({ store, key, kind: "fuel", attempt: att(6), lock, send: async () => { throw new Error("network"); } })).status, "failed");
+  // Tab A's stale Dismiss is refused and shows B's attempt instead.
+  const stale = await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: seenByA, shown: null, lock });
+  assert.equal(stale.status, "changed");
+  assert.deepEqual(stale.pending, att(6));
+  assert.equal(store.getItem(key), JSON.stringify(att(6)));
+  // A tab that saw nothing can't remove it either.
+  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", observedRaw: null, shown: null, lock })).status, "changed");
+  // A save attempt from a tab over the malformed entry reports a conflict and sends nothing.
+  store.setItem(key, "{broken");
+  let sent = false;
+  const over = await runAttemptSave({ store, key, kind: "fuel", attempt: att(7), lock, send: async () => { sent = true; } });
+  assert.equal(over.status, "conflict");
+  assert.equal(over.pending, null);
+  assert.equal(sent, false);
+});
+
+test("a confirmed save whose note couldn't be cleared offers Dismiss, not Retry", () => {
+  const page = read("client/src/pages/AssetsPage.tsx");
+  assert.match(page, /setMode\(out\.status === "saved_cleanup_failed" \? "cleanup" : "unconfirmed"\)/);
+  assert.match(page, /\{pending && !cleanup \? children : null\}/);
+  assert.match(page, /runAttemptDiscard\(\{ store: localStorage, key, kind, observedRaw, shown: pending, lock: browserLock \}\)/);
 });
