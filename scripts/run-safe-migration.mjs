@@ -164,6 +164,10 @@ const MIGRATIONS = [
   { file: '0077_company_ai_monthly_budget.sql', required: true },
   { file: '0078_service_payment_methods.sql', required: true },
   { file: '0079_service_invoice_payment_evidence.sql', required: true },
+  // Owner-requested activation of post-MVP features (#1164, #1163, #1153, #1154). Routes stay default off.
+  { file: '0080_staff_attendance.sql', required: true },
+  { file: '0081_site_history.sql', required: true },
+  { file: '0082_business_assets_fleet.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

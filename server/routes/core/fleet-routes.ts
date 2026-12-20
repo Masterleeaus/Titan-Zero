@@ -1,5 +1,5 @@
-// #1154: default-off candidate. Mount only after #1153 and canonical
-// audit actions, migration registry, schema and tenant integration tests pass.
+// #1154: vehicle fuel and service logs. Tables and audit actions come from migration 0082.
+// Mounted from server/routes.ts; stays off unless BUSINESS_ASSETS_ENABLED and BUSINESS_FLEET_ENABLED are both "true".
 import type { Express, RequestHandler } from 'express';
 import { z } from 'zod';
 import { pool } from '../../db';
