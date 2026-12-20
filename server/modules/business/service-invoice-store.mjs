@@ -26,7 +26,8 @@ async function loadInvoicePreparation(client,companyId,quoteId) {
  if(!amounts.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2147483647)||amounts[0]+amounts[1]!==amounts[2]||
    typeof q.currency!=='string'||!/^[A-Z]{3}$/.test(q.currency))throw Error('Invalid invoice preparation amounts');
  ids(q.id,q.work_order_id,q.client_id);
- if(q.id!==quoteId)throw Error('Invalid record identity');
+ // PostgreSQL uuid reads use canonical lowercase; valid caller input may not.
+ if(q.id.toLowerCase()!==quoteId.toLowerCase())throw Error('Invalid record identity');
  return {status:'approval_required',quote:q};
 }
 
