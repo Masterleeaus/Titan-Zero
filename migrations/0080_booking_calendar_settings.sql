@@ -1,0 +1,20 @@
+-- #630 (Scheduled donor: booking_services.min_notice and owner-edited weekly hours).
+-- Adds minimum booking notice to each booking calendar, and a version so an owner's edit of a calendar's
+-- hours, breaks, buffer or notice cannot silently overwrite another edit. Existing calendars keep 0 minutes of
+-- notice (today's behaviour) and start at version 1. Reapplying changes nothing.
+BEGIN;
+ALTER TABLE public.chatbot_booking_calendars
+ ADD COLUMN IF NOT EXISTS min_notice_minutes integer NOT NULL DEFAULT 0,
+ ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;
+DO $$
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chatbot_booking_calendars_min_notice_chk') THEN
+  ALTER TABLE public.chatbot_booking_calendars ADD CONSTRAINT chatbot_booking_calendars_min_notice_chk
+   CHECK (min_notice_minutes >= 0 AND min_notice_minutes <= 43200);
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chatbot_booking_calendars_version_chk') THEN
+  ALTER TABLE public.chatbot_booking_calendars ADD CONSTRAINT chatbot_booking_calendars_version_chk
+   CHECK (version > 0);
+ END IF;
+END $$;
+COMMIT;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AuthStorage } from "@/lib/auth-storage";
 import { workspaceActorId, checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { StaffBookingSettings } from "@/components/business/StaffBookingSettings";
+import { CalendarBookingSettings } from "@/components/business/CalendarBookingSettings";
 import { InitialCalendarSetup } from "@/components/business/InitialCalendarSetup";
 import { suggestedBookingChoices, isSetupBookingEntry } from "@/lib/business-setup-review";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -159,6 +160,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
       </div>
       <p className="text-sm text-muted-foreground">Search ranges use midnight UTC; times below display in {calendar?.timezone??"the selected calendar timezone"}. Maximum 31 days.</p>
     </Card>
+    {calendar&&!calendars.isFetching&&<CalendarBookingSettings key={companyId+":"+actorId+":calendar:"+calendar.id} companyId={companyId} actorId={actorId} calendarNumber={calendar.id} disabled={locked} onChanged={()=>{clearSlots();void client.invalidateQueries({queryKey:["booking-availability",companyId]});void client.invalidateQueries({queryKey:["booking-calendars",companyId]});}}/>}
     {selectedStaff&&calendar&&!staff.isFetching&&<StaffBookingSettings key={companyId+":"+actorId+":"+selectedStaff.id} companyId={companyId} actorId={actorId} staff={selectedStaff} timezone={calendar.timezone} disabled={locked} onChanged={()=>{clearSlots();void client.invalidateQueries({queryKey:["booking-availability",companyId]});void client.invalidateQueries({queryKey:["booking-list",companyId]});}}/>}
     <div className="grid gap-5 lg:grid-cols-2">
       <Card className="space-y-4 p-4 md:p-6">

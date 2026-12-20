@@ -103,8 +103,21 @@ export type RescheduleResult =
   | { ok: true; record: AppointmentRecord }
   | { ok: false; reason: "not_found" | "stale" | "overlap" | "duplicate_request" | "visit_review" | "visit_busy" };
 
+/** An owner's edit of a calendar's settings (#630): stale when the version moved on since the owner read it. */
+export type UpdateCalendarResult =
+  | { ok: true; calendar: CalendarRecord }
+  | { ok: false; reason: "not_found" | "stale" };
+
 export interface BookingStorage {
   insertCalendar(companyId: string, input: NewCalendar, now: Date): Promise<CalendarRecord>;
+  /** Replaces a calendar's settings when its version still equals expectedVersion, and bumps the version (#630). */
+  updateCalendar(
+    companyId: string,
+    id: string,
+    input: NewCalendar,
+    expectedVersion: number,
+    now: Date,
+  ): Promise<UpdateCalendarResult>;
   findCalendar(companyId: string, id: string): Promise<CalendarRecord | null>;
   listCalendars(companyId: string): Promise<CalendarRecord[]>;
 
@@ -271,11 +284,27 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
         timezone: input.timezone,
         availability: input.availability,
         bufferMinutes: input.bufferMinutes,
+        minNoticeMinutes: input.minNoticeMinutes,
+        version: 1,
         createdAt: now,
         updatedAt: now,
       };
       bucket(calendars, scope).set(record.id, record);
       return copy(record);
+    },
+
+    async updateCalendar(companyId, id, input, expectedVersion, now) {
+      const row = readBucket(calendars, requireCompanyId(companyId)).get(id);
+      if (!row) return { ok: false, reason: "not_found" };
+      if (row.version !== expectedVersion) return { ok: false, reason: "stale" };
+      row.name = input.name;
+      row.timezone = input.timezone;
+      row.availability = input.availability;
+      row.bufferMinutes = input.bufferMinutes;
+      row.minNoticeMinutes = input.minNoticeMinutes;
+      row.version += 1;
+      row.updatedAt = now;
+      return { ok: true, calendar: copy(row) };
     },
 
     async findCalendar(companyId, id) {

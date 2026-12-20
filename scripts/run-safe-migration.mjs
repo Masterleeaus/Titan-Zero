@@ -163,6 +163,8 @@ const MIGRATIONS = [
   { file: '0077_company_ai_monthly_budget.sql', required: true },
   { file: '0078_service_payment_methods.sql', required: true },
   { file: '0079_service_invoice_payment_evidence.sql', required: true },
+  // Issue #630: minimum booking notice and a version for owner edits on booking calendars.
+  { file: '0080_booking_calendar_settings.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

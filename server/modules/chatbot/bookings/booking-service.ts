@@ -24,6 +24,7 @@ import {
   BookingValidationError,
   validateAppointmentInput,
   validateCalendarInput,
+  validateCalendarUpdate,
   validateAvailabilityQuery,
   validateRangeQuery,
   validateReason,
@@ -139,6 +140,8 @@ export interface BookingConsentRecorder {
 
 export interface BookingService {
   createCalendar(companyId: string, input: unknown): Promise<CalendarRecord>;
+  /** Owner edit of a calendar's name, timezone, hours, breaks, buffer and minimum notice (#630). 409 when stale. */
+  updateCalendar(companyId: string, calendarId: string, input: unknown): Promise<CalendarRecord>;
   listCalendars(companyId: string): Promise<CalendarRecord[]>;
   getAvailability(companyId: string, calendarId: string, query: unknown): Promise<AvailabilityResult>;
   listAppointments(companyId: string, calendarId: string, query: unknown): Promise<AppointmentRecord[]>;
@@ -284,6 +287,14 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
     return { windows: intersectWindows(calendarWindows, workingWindows(hours, from, to)), calendarWindows };
   };
 
+  /** A new or moved start must be at least the calendar's minimum notice away (#630). 0 minutes allows any future time. */
+  const requireNotice = (calendar: CalendarRecord, startsAt: Date, at: Date): void => {
+    const notice = calendar.minNoticeMinutes;
+    if (notice > 0 && startsAt.getTime() < at.getTime() + notice * MINUTE_MS) {
+      throw new ChatbotError(`This calendar needs at least ${describeMinutes(notice)} notice`, 422);
+    }
+  };
+
   /** The time must sit inside the calendar's hours and, with a staff member, inside theirs (#630). */
   const requireWithinHours = async (
     scope: string,
@@ -403,6 +414,7 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
         throw new BookingValidationError(["starts_at must not be in the past"]);
       }
       const calendar = await requireCalendar(scope, value.calendarId);
+      requireNotice(calendar, value.startsAt, now0);
 
       await requireActiveStaff(scope, value.staffUserId);
       await requireWithinHours(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
@@ -515,6 +527,16 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       return storage.insertCalendar(scope, value, now());
     },
 
+    async updateCalendar(companyId, calendarId, input) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      const { calendar, expectedVersion } = validateCalendarUpdate(input);
+      const result = await storage.updateCalendar(scope, calendarId, calendar, expectedVersion, now());
+      if ("calendar" in result) return result.calendar;
+      if (result.reason === "not_found") throw new ChatbotError("Calendar not found", 404);
+      throw new ChatbotError("Calendar settings changed, reload and try again", 409);
+    },
+
     async listCalendars(companyId) {
       const scope = requireCompanyId(companyId);
       ensureEnabled();
@@ -576,7 +598,9 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
         ...away.map((off) => ({ start: off.startsAt, end: off.endsAt })),
       ].sort((x, y) => x.start.getTime() - y.start.getTime());
 
-      const slots = generateSlots(windows, busy, durationMs, bufferMs, current).filter(
+      // Minimum notice (#630): no slot starts sooner than now plus the calendar's notice.
+      const earliest = new Date(current.getTime() + calendar.minNoticeMinutes * MINUTE_MS);
+      const slots = generateSlots(windows, busy, durationMs, bufferMs, earliest).filter(
         (s) => s.start.getTime() >= range.from.getTime() && s.end.getTime() <= range.to.getTime(),
       );
       return {
@@ -649,6 +673,7 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       }
       const now0 = now();
       assertReschedulable({ status: current.status, newStart: startsAt, newEnd: endsAt, now: now0 });
+      requireNotice(calendar, startsAt, now0);
       // A priced booking keeps its length, so the stored price still matches what is booked (#630).
       if (current.priceCents !== null && endsAt.getTime() - startsAt.getTime() !== current.endsAt.getTime() - current.startsAt.getTime()) {
         throw new ChatbotError("A priced booking keeps its length when it moves. Cancel and book again to change it", 422);
@@ -791,4 +816,12 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
   };
 
   return service;
+}
+
+/** "90 minutes", "2 hours", "1 day": the notice as a person would say it. */
+function describeMinutes(minutes: number): string {
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+  if (minutes % 1440 === 0) return plural(minutes / 1440, "day");
+  if (minutes % 60 === 0) return plural(minutes / 60, "hour");
+  return plural(minutes, "minute");
 }

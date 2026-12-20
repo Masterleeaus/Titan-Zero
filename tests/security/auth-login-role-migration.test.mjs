@@ -67,5 +67,7 @@ test('journal and runner preserve the ordered 0074 through 0079 migration sequen
     assert.ok(runner.includes(`{ file: '${tag}.sql', required: true }`), `${tag} runner entry`);
   }
   const orderedTags = journal.entries.map((e) => e.tag);
-  assert.deepEqual(orderedTags.slice(-6), expected.map(([tag]) => tag));
+  // Later migrations may follow 0079; what matters is that 0074 to 0079 stay together and in order.
+  const first = orderedTags.indexOf('0074_auth_login_restricted_role');
+  assert.deepEqual(orderedTags.slice(first, first + 6), expected.map(([tag]) => tag));
 });

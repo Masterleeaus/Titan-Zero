@@ -293,3 +293,21 @@ Open for review. Each was the best option I could see; say if any should change.
   version when none is stored) is a 409. Clearing the hours returns the staff member to the calendar's hours.
 - SH9. **Service methods only.** `getStaffHours`, `setStaffHours`, `clearStaffHours`, `listTimeOff`, `addTimeOff` and
   `removeTimeOff` are on the booking service. The HTTP routes for the owner's settings screen come in a separate PR.
+
+## Minimum notice and owner calendar settings (#630, Scheduled min_notice, 20 Dec 2026)
+
+- CN1. **Notice lives on the calendar.** Migration 0080 adds `min_notice_minutes` (0 to 43200, that is 30 days, default
+  0) and `version` (default 1) to `chatbot_booking_calendars`. Existing calendars keep today's behaviour. The down
+  file refuses while any calendar asks for notice, so a rollback cannot quietly allow short-notice bookings.
+- CN2. **Notice applies to every new or moved start.** Free times never start sooner than now plus the notice, and
+  book, waitlist and move refuse such a start with a 422 that says the notice in words ("at least 1 day notice").
+  Owners who take same-day jobs set 0. Confirming a waitlisted booking does not recheck notice, matching SH5.
+- CN3. **Owners edit a calendar as a whole set, with the version they read.** `PUT
+  /api/desk/business/booking-calendars/:calendarNumber/settings` takes name, timezone, weekly hours, buffer and
+  notice plus `expected_version`. A stale version gets 409 "Calendar settings changed, reload and try again", and the
+  database update is a compare-and-set on the version, so two saves at once cannot both win. Owners and admins only,
+  like staff settings. The calendar number is the id the booking screens already use.
+- CN4. **An edit never moves or cancels bookings.** Existing bookings stay as they are when hours, buffer or notice
+  change.
+- CN5. **The settings card keeps day keys it does not edit.** It edits on/off, start and end per day, the buffer and
+  the notice, and sends any other keys a day already holds (such as breaks from #1255) back unchanged.

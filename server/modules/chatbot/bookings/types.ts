@@ -34,6 +34,10 @@ export interface CalendarRecord {
   availability: WeeklyAvailability | null;
   /** Minimum gap in minutes between two confirmed appointments on this calendar. */
   bufferMinutes: number;
+  /** Earliest bookable start is now plus this many minutes (#630, migration 0080). 0 means any future time. */
+  minNoticeMinutes: number;
+  /** Bumped on every owner edit, so a stale edit is refused (#630). */
+  version: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,6 +47,7 @@ export interface NewCalendar {
   timezone: string;
   availability: WeeklyAvailability | null;
   bufferMinutes: number;
+  minNoticeMinutes: number;
 }
 
 export interface AppointmentRecord {

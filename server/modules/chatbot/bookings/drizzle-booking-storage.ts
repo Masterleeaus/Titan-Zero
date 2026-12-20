@@ -172,9 +172,34 @@ export const bookingQueries = {
         timezone: input.timezone,
         availability: input.availability as Record<string, { enabled: boolean; start: string; end: string }> | null,
         bufferMinutes: input.bufferMinutes,
+        minNoticeMinutes: input.minNoticeMinutes,
         createdAt: now,
         updatedAt: now,
       })
+      .returning();
+  },
+
+  /** Compare-and-set on the calendar version (#630). Returns no row when it is missing or the version moved on. */
+  updateCalendarAtVersion(
+    db: Executor,
+    companyId: string,
+    id: string,
+    input: CalendarInsertInput,
+    expectedVersion: number,
+    now: Date,
+  ) {
+    return db
+      .update(calendars)
+      .set({
+        name: input.name,
+        timezone: input.timezone,
+        availability: input.availability as Record<string, { enabled: boolean; start: string; end: string }> | null,
+        bufferMinutes: input.bufferMinutes,
+        minNoticeMinutes: input.minNoticeMinutes,
+        version: sql`${calendars.version} + 1`,
+        updatedAt: now,
+      })
+      .where(and(eq(calendars.companyId, companyId), eq(calendars.id, id), eq(calendars.version, expectedVersion)))
       .returning();
   },
 
@@ -630,6 +655,8 @@ function toCalendar(row: typeof calendars.$inferSelect): CalendarRecord {
     timezone: row.timezone,
     availability: (row.availability as WeeklyAvailability | null) ?? null,
     bufferMinutes: row.bufferMinutes,
+    minNoticeMinutes: row.minNoticeMinutes,
+    version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -793,6 +820,16 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
         await bookingQueries.lockCalendarCreation(tx, scope);
         const rows = await bookingQueries.insertCalendar(tx, scope, input, at);
         return toCalendar(rows[0]!);
+      });
+    },
+
+    async updateCalendar(companyId, id, input, expectedVersion, at) {
+      const scope = requireCompanyId(companyId);
+      return db.transaction(async (tx) => {
+        const rows = await bookingQueries.updateCalendarAtVersion(tx, scope, id, input, expectedVersion, at);
+        if (rows[0]) return { ok: true as const, calendar: toCalendar(rows[0]) };
+        const exists = await bookingQueries.calendarById(tx, scope, id);
+        return { ok: false as const, reason: exists[0] ? ("stale" as const) : ("not_found" as const) };
       });
     },
 

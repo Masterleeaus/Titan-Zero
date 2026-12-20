@@ -64,6 +64,9 @@ export const chatbotBookingCalendars = pgTable(
     // Same weekly shape as bookings/types.ts WeeklyAvailability. Null means no bookable hours (fail closed).
     availability: jsonb("availability").$type<Record<string, { enabled: boolean; start: string; end: string }>>(),
     bufferMinutes: integer("buffer_minutes").notNull().default(0),
+    // Migration 0080 (#630): earliest bookable start is now plus this many minutes, and a version for owner edits.
+    minNoticeMinutes: integer("min_notice_minutes").notNull().default(0),
+    version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -71,6 +74,11 @@ export const chatbotBookingCalendars = pgTable(
     uniqueIndex("chatbot_booking_calendars_company_id_uidx").on(table.companyId, table.id),
     uniqueIndex("chatbot_booking_calendars_company_number_uidx").on(table.companyId, table.calendarNumber),
     check("chatbot_booking_calendars_buffer_chk", sql`${table.bufferMinutes} >= 0 AND ${table.bufferMinutes} <= 240`),
+    check(
+      "chatbot_booking_calendars_min_notice_chk",
+      sql`${table.minNoticeMinutes} >= 0 AND ${table.minNoticeMinutes} <= 43200`,
+    ),
+    check("chatbot_booking_calendars_version_chk", sql`${table.version} > 0`),
   ],
 );
 

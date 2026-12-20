@@ -35,6 +35,8 @@ const MIN_DURATION_MINUTES = 5;
 const MAX_DURATION_MINUTES = 480;
 const DEFAULT_DURATION_MINUTES = 30;
 const MAX_BUFFER_MINUTES = 240;
+/** Up to 30 days of minimum booking notice (#630); same limit as the 0080 check. */
+export const MAX_MIN_NOTICE_MINUTES = 43200;
 
 export interface AppointmentInput {
   calendarId: string;
@@ -186,14 +188,43 @@ export function validateCalendarInput(input: unknown): NewCalendar {
   const obj = asObject(input, issues, "calendar");
   if (!obj) throwIfIssues(issues);
   const body = obj as Obj;
-  rejectUnknownKeys(body, ["name", "timezone", "availability", "buffer_minutes"], issues);
+  rejectUnknownKeys(body, ["name", "timezone", "availability", "buffer_minutes", "min_notice_minutes"], issues);
+  const calendar = readCalendarFields(body, issues);
+  throwIfIssues(issues);
+  return calendar;
+}
+
+function readCalendarFields(body: Obj, issues: string[]): NewCalendar {
   const name = readText(body, "name", 255, issues, true) ?? "";
   const timezone = readText(body, "timezone", 64, issues, true) ?? "";
   if (timezone && !isValidTimezone(timezone)) issues.push("timezone must be an IANA timezone");
   const availability = validateWeeklyAvailability(body.availability, issues);
   const bufferMinutes = readMinutes(body, "buffer_minutes", 0, MAX_BUFFER_MINUTES, 0, issues);
+  const minNoticeMinutes = readMinutes(body, "min_notice_minutes", 0, MAX_MIN_NOTICE_MINUTES, 0, issues);
+  return { name, timezone, availability, bufferMinutes, minNoticeMinutes };
+}
+
+/**
+ * An owner's edit of a calendar's settings (#630). The whole set is sent, as on create, plus the version the owner
+ * last read, so an edit made from an old screen is refused rather than silently overwriting a newer one.
+ */
+export function validateCalendarUpdate(input: unknown): { calendar: NewCalendar; expectedVersion: number } {
+  const issues: string[] = [];
+  const obj = asObject(input, issues, "calendar");
+  if (!obj) throwIfIssues(issues);
+  const body = obj as Obj;
+  rejectUnknownKeys(
+    body,
+    ["name", "timezone", "availability", "buffer_minutes", "min_notice_minutes", "expected_version"],
+    issues,
+  );
+  const calendar = readCalendarFields(body, issues);
+  const expected = body.expected_version;
+  if (typeof expected !== "number" || !Number.isInteger(expected) || expected < 1 || expected > 2147483646) {
+    issues.push("expected_version must be the calendar version you last read");
+  }
   throwIfIssues(issues);
-  return { name, timezone, availability, bufferMinutes };
+  return { calendar, expectedVersion: expected as number };
 }
 
 /** A null clock is for immutable replay fingerprint normalization only. The caller must enforce time before any new write. */
