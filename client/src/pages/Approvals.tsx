@@ -24,6 +24,7 @@ import {
 } from "@/lib/approvals-api";
 import { formatCents, teamNameKey, teamRefusalOf, teamRequestAmountCents } from "@/lib/team-approvals";
 import { TeamLimitCard } from "@/components/approvals/TeamLimitCard";
+import { AutonomyProgressCard } from "@/components/approvals/AutonomyProgressCard";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -404,6 +405,7 @@ export default function Approvals() {
       </Alert>
 
       <TeamLimitCard />
+      <AutonomyProgressCard />
 
       <Tabs value={status} onValueChange={(value) => setStatus(value as ApprovalStatus)}>
         <TabsList>

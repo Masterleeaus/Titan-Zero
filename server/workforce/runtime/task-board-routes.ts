@@ -1,7 +1,7 @@
 /**
  * Read-only task board and run history routes for the workforce screens.
  *
- *   GET /api/workforce/tasks         one row per run in the session's company, newest update first
+ *   GET /api/workforce/tasks         one row per run in the session's company, unresolved attention and approvals first
  *   GET /api/workforce/run-history   each recent run with its outcome and audit timeline
  *
  * Every route runs the same chain, in this order: authenticate, requireCompanyScope, admin or manager, company scope.
@@ -86,6 +86,14 @@ function ownRuns(runs: readonly RunRecord[], companyId: string): RunRecord[] {
   return runs.filter((run) => run.companyId === companyId);
 }
 
+/** Donor chief-of-staff coordination pattern: escalate before routine work.
+ * Use existing run status, not a new authority or queue. Oldest unresolved
+ * attention/approval first so sustained new activity cannot hide it.
+ */
+function attentionRank(label: RunViewLabel): number {
+  return label === 'needs_attention' ? 0 : label === 'awaiting_approval' ? 1 : 2;
+}
+
 export function buildTaskRows(
   runs: readonly RunRecord[],
   companyId: string,
@@ -93,19 +101,22 @@ export function buildTaskRows(
   staleAfterMs: number,
 ): { tasks: TaskBoardRow[]; truncated: boolean } {
   const sorted = ownRuns(runs, companyId)
-    .slice()
-    .sort((a, b) => millis(b.updatedAt) - millis(a.updatedAt));
-  const tasks = sorted.slice(0, MAX_TASKS).map((run) => {
-    const status = runStatusView(run, now, { staleAfterMs });
-    return {
-      runId: run.id,
-      label: status.label,
-      text: status.text,
-      detail: status.detail,
-      createdAt: run.createdAt,
-      updatedAt: run.updatedAt,
-    };
-  });
+    .map((run) => ({ run, status: runStatusView(run, now, { staleAfterMs }) }))
+    .sort((a, b) => {
+      const rank = attentionRank(a.status.label);
+      const difference = rank - attentionRank(b.status.label);
+      if (difference !== 0) return difference;
+      const ageOrder = millis(b.run.updatedAt) - millis(a.run.updatedAt);
+      return (rank < 2 ? -ageOrder : ageOrder) || a.run.id.localeCompare(b.run.id);
+    });
+  const tasks = sorted.slice(0, MAX_TASKS).map(({ run, status }) => ({
+    runId: run.id,
+    label: status.label,
+    text: status.text,
+    detail: status.detail,
+    createdAt: run.createdAt,
+    updatedAt: run.updatedAt,
+  }));
   return { tasks, truncated: sorted.length > MAX_TASKS };
 }
 

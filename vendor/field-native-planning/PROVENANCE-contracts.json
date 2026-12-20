@@ -1,0 +1,92 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original schema and evaluation evidence, not application authority or activation",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-agent-contract.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-agent-contract.json",
+      "blob": "f0dccba6d4679db8d90366eed163b89827d453ca"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/contracts/BookingConfirmation.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/contracts/BookingConfirmation.schema.json",
+      "blob": "bde732174154085bcc59efbced2513e0d86748d0"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/contracts/BookingHandoff.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/contracts/BookingHandoff.schema.json",
+      "blob": "764210f73af842190edf8a0974341a3fbe2dae10"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/contracts/BookingIntent.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/contracts/BookingIntent.schema.json",
+      "blob": "d7091922be27f8ca6af7cb1e8e98fbe2f685e57e"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/contracts/BookingProposal.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/contracts/BookingProposal.schema.json",
+      "blob": "1e25f88111c68708bdedaa4a78dce23868f4be9c"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/evals/pass12-evaluations.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/evals/pass12-evaluations.json",
+      "blob": "c2fd3ac03fba7831c666f55716a219a4febc1ace"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/settings/BookingSettings.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/settings/BookingSettings.schema.json",
+      "blob": "84da3d2f14e03501a8601d6c1eb98f2056d942fb"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/starter-lifecycle-contribution.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/starter-lifecycle-contribution.json",
+      "blob": "c3e73fc81f0afd66f1580128f11af5ce9e099b6e"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/JobsDomainAudit.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/JobsDomainAudit.schema.json",
+      "blob": "0b3d1c72805c0e47f8910b7fbbcbbfbc789ea51e"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/JobsHandoffContract.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/JobsHandoffContract.schema.json",
+      "blob": "a892de75be9e2a1c029b265ae7d674d3a1cee2b6"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/JobsLifecycleContract.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/JobsLifecycleContract.schema.json",
+      "blob": "ddef954b15ba5598bc5cab7534301d2fc069687a"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/JobsSettings.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/JobsSettings.schema.json",
+      "blob": "a4abb57dac71a159de2213d4b3285a41243d4c4d"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-evaluation-scenarios.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-evaluation-scenarios.json",
+      "blob": "19b788e4737dc6b3f3f40b4cbc32c4aef379f809"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionHandoffState.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionHandoffState.schema.json",
+      "blob": "d08b6f8d8ad67608dc5d027f4685c58a9496924c"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionInboundEvent.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionInboundEvent.schema.json",
+      "blob": "a3ad5b7fc56afe7c00a31002eb9474c73d30f601"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionQualification.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionQualification.schema.json",
+      "blob": "fe5b90ab017dc70ec3f91d56608980891e796b93"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionSettings.schema.json",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/ReceptionSettings.schema.json",
+      "blob": "dfdd157d0502495d79aa200a17c8657f1cb293ca"
+    }
+  ]
+}

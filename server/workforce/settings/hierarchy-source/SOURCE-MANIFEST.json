@@ -1,0 +1,247 @@
+{
+  "sourceRepository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "sourceCommit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "files": [
+    {
+      "source": "packages/workforce/contracts/ApprovalWait.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/ApprovalWait.schema.json",
+      "sha": "18251cf091936008cd57c31444509431e3da43c8",
+      "bytes": 670
+    },
+    {
+      "source": "packages/workforce/contracts/AssignmentDecision.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/AssignmentDecision.schema.json",
+      "sha": "e53310e813a1b6d4fc87c5b38133c5db3e3f3581",
+      "bytes": 775
+    },
+    {
+      "source": "packages/workforce/contracts/ClientWorkerInstance.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/ClientWorkerInstance.schema.json",
+      "sha": "8d05f197925625f9b768d322a0e15c724b5dc1bd",
+      "bytes": 758
+    },
+    {
+      "source": "packages/workforce/contracts/ClientWorkforceControlIntent.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/ClientWorkforceControlIntent.schema.json",
+      "sha": "1a4bd1d1bcf61174f112842d180120558fe8d99a",
+      "bytes": 1002
+    },
+    {
+      "source": "packages/workforce/contracts/ClientWorkforceManagerProjection.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/ClientWorkforceManagerProjection.schema.json",
+      "sha": "a5cd07dc0f4eed372cfaa08433ba6facc9c8edbb",
+      "bytes": 2017
+    },
+    {
+      "source": "packages/workforce/contracts/ClientWorkforceProfile.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/ClientWorkforceProfile.schema.json",
+      "sha": "a7e430a4530f5d39b4bb80a45a20141a021dd213",
+      "bytes": 753
+    },
+    {
+      "source": "packages/workforce/contracts/EnvironmentalPerformancePlan.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/EnvironmentalPerformancePlan.schema.json",
+      "sha": "f996b3907da6cae8fc27aeda6df4d224efe9269b",
+      "bytes": 685
+    },
+    {
+      "source": "packages/workforce/contracts/Escalation.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/Escalation.schema.json",
+      "sha": "53783a35d2d7c6c487af4c46570d9f6d99d0a959",
+      "bytes": 741
+    },
+    {
+      "source": "packages/workforce/contracts/ImprovementProposal.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/ImprovementProposal.schema.json",
+      "sha": "460c63d7b1d1002e4d1e7c90da628eaf0475d755",
+      "bytes": 591
+    },
+    {
+      "source": "packages/workforce/contracts/OutcomeRecord.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/OutcomeRecord.schema.json",
+      "sha": "d0a785abc820990d23ddb2cdfb48c5950b70b3e5",
+      "bytes": 636
+    },
+    {
+      "source": "packages/workforce/contracts/RoleActivationProposal.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/RoleActivationProposal.schema.json",
+      "sha": "bd0f56ee12ce1fe405102ca20ee69dc2d6d9dd70",
+      "bytes": 721
+    },
+    {
+      "source": "packages/workforce/contracts/RoleCapabilityBinding.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/RoleCapabilityBinding.schema.json",
+      "sha": "049e3b937c276b167bd3470ac8b8647a249af6b5",
+      "bytes": 795
+    },
+    {
+      "source": "packages/workforce/contracts/WorkItem.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/contracts/WorkItem.schema.json",
+      "sha": "fccec0de8e8c79c3acc44d0b3ad814b47374c314",
+      "bytes": 1110
+    },
+    {
+      "source": "packages/workforce/decision/decision-rights-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/decision/decision-rights-runtime.mjs",
+      "sha": "64a7f8f7edd318630d1eaeaff8471ef7878bcd1f",
+      "bytes": 6367
+    },
+    {
+      "source": "packages/workforce/hierarchy/CALL-RECOVERY-WORKFLOW-PASS.md",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/CALL-RECOVERY-WORKFLOW-PASS.md",
+      "sha": "4e27ffae84dda4cb4245fab1586598f56d048087",
+      "bytes": 836
+    },
+    {
+      "source": "packages/workforce/hierarchy/COMMUNICATION-PROVIDER-PASS.md",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/COMMUNICATION-PROVIDER-PASS.md",
+      "sha": "f7b6a944cd69c0e0a992d90c60fda504b3d947f8",
+      "bytes": 1018
+    },
+    {
+      "source": "packages/workforce/hierarchy/README.md",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/README.md",
+      "sha": "5c12bc4da6db1dd96f293ead418303a265999dbb",
+      "bytes": 1350
+    },
+    {
+      "source": "packages/workforce/hierarchy/SMS-PUSH-CHANNEL-POLICY-PASS.md",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/SMS-PUSH-CHANNEL-POLICY-PASS.md",
+      "sha": "83f9ebef8dc950938a583ecd9c7010c182425017",
+      "bytes": 1048
+    },
+    {
+      "source": "packages/workforce/hierarchy/VOICE-CALL-STATE-PASS.md",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/VOICE-CALL-STATE-PASS.md",
+      "sha": "58a44db4ecc524e57d76069aab90bfb3d7ff9194",
+      "bytes": 404
+    },
+    {
+      "source": "packages/workforce/hierarchy/VOICE-CALL-WORKERS-PASS.md",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/VOICE-CALL-WORKERS-PASS.md",
+      "sha": "36ecb2b6e5683e9e749fb2a797f4ebc64e1c94ca",
+      "bytes": 522
+    },
+    {
+      "source": "packages/workforce/hierarchy/atomic-worker-tool-binding-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/atomic-worker-tool-binding-runtime.mjs",
+      "sha": "123ca28e72c19f9f4375ea1ba3d8381e6b8f416e",
+      "bytes": 3203
+    },
+    {
+      "source": "packages/workforce/hierarchy/atomic-worker-tool-bindings.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/atomic-worker-tool-bindings.json",
+      "sha": "6e65ba7d40f0d81371702f572478323614aab2be",
+      "bytes": 47906
+    },
+    {
+      "source": "packages/workforce/hierarchy/call-lead-qualification-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/call-lead-qualification-runtime.mjs",
+      "sha": "7736ad7b6c326b99c5203e820783ccc6087021e2",
+      "bytes": 8560
+    },
+    {
+      "source": "packages/workforce/hierarchy/call-recovery-workflow-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/call-recovery-workflow-runtime.mjs",
+      "sha": "2b7bc7d87fcac0d7cde641ee245bf11dd332a909",
+      "bytes": 7375
+    },
+    {
+      "source": "packages/workforce/hierarchy/caller-identity-lead-capture-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/caller-identity-lead-capture-runtime.mjs",
+      "sha": "c2ca648b896b53dff9b5fb305a4aa0770769166f",
+      "bytes": 6641
+    },
+    {
+      "source": "packages/workforce/hierarchy/communication-provider-binding-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/communication-provider-binding-runtime.mjs",
+      "sha": "72baf8b8f544c51710183e959ef826dcb37d43a0",
+      "bytes": 7497
+    },
+    {
+      "source": "packages/workforce/hierarchy/communication-provider-bindings.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/communication-provider-bindings.json",
+      "sha": "a9f1b3fa79311fe4f61ecf3fa085495baaeb369d",
+      "bytes": 7199
+    },
+    {
+      "source": "packages/workforce/hierarchy/delegation-routing-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/delegation-routing-runtime.mjs",
+      "sha": "029fe3db2f8e7d224a98466e25215b3bc53b4028",
+      "bytes": 6459
+    },
+    {
+      "source": "packages/workforce/hierarchy/five-tier-recovery-registry.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/five-tier-recovery-registry.json",
+      "sha": "e08828b585e3961ac8e02899f6a0f16bf6b441c2",
+      "bytes": 30574
+    },
+    {
+      "source": "packages/workforce/hierarchy/five-tier-recovery-registry.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/five-tier-recovery-registry.mjs",
+      "sha": "d53b0de5a50f104faae7ae870189c7f706bf3fb3",
+      "bytes": 445
+    },
+    {
+      "source": "packages/workforce/hierarchy/voice-call-state-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/voice-call-state-runtime.mjs",
+      "sha": "72455fc9c24a25f9fd65276a8d646869f5ae363b",
+      "bytes": 5622
+    },
+    {
+      "source": "packages/workforce/hierarchy/voice-call-worker-runtime.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/voice-call-worker-runtime.mjs",
+      "sha": "88565abfc252024c99787a171097a93e8176bd43",
+      "bytes": 2945
+    },
+    {
+      "source": "packages/workforce/hierarchy/workforce-organizational-graph.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/workforce-organizational-graph.json",
+      "sha": "a815700e21b8f55f5b4bba2979268595f931e2c8",
+      "bytes": 83114
+    },
+    {
+      "source": "packages/workforce/hierarchy/workforce-organizational-graph.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/hierarchy/workforce-organizational-graph.mjs",
+      "sha": "8ef75256d7a9c52c36f5c3047851280bcad51ba8",
+      "bytes": 465
+    },
+    {
+      "source": "packages/workforce/roles/RoleWorkerSeparation.schema.json",
+      "destination": "server/workforce/settings/hierarchy-source/source/roles/RoleWorkerSeparation.schema.json",
+      "sha": "a6319db13310ee2dff3a135272a129a40c215cbf",
+      "bytes": 804
+    },
+    {
+      "source": "packages/workforce/roles/role-worker-certification.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/roles/role-worker-certification.mjs",
+      "sha": "c2f32179c50aa78559f8b8a9487c44498c7844f5",
+      "bytes": 5250
+    },
+    {
+      "source": "packages/workforce/roles/role-worker-change-set.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/roles/role-worker-change-set.mjs",
+      "sha": "2a0fd8e56bc2644f539bdef823cc271e34148d0a",
+      "bytes": 5675
+    },
+    {
+      "source": "packages/workforce/roles/role-worker-integrity.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/roles/role-worker-integrity.mjs",
+      "sha": "4f38e172db1417c000ff1bf41bfa2c796cf436a0",
+      "bytes": 4365
+    },
+    {
+      "source": "packages/workforce/roles/role-worker-separation.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/roles/role-worker-separation.mjs",
+      "sha": "583f32385bd133a89672ac98610f71187e224d80",
+      "bytes": 7264
+    },
+    {
+      "source": "packages/workforce/roles/role-worker-staffing-projection.mjs",
+      "destination": "server/workforce/settings/hierarchy-source/source/roles/role-worker-staffing-projection.mjs",
+      "sha": "9285070dc1781e3bcec1125c56558ef2e03daac8",
+      "bytes": 4176
+    }
+  ],
+  "disposition": "Exact source transfer; only native staffing adapter is exercised in tests. No new live route, permission grant, communications or production activation."
+}

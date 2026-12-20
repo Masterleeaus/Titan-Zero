@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {readServiceHistory} from '../../server/modules/business/site-history/service-history.mjs';
+import {readTimeline} from '../../server/modules/business/site-history/timeline-store.mjs';
+const co='11111111-1111-4111-8111-111111111111',pid='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333';
+test('history joins company and property, excludes incomplete jobs',async()=>{let n=0;await readServiceHistory({query:async(sql)=>{if(++n===1)return {rows:[{id:pid,companyId:co,clientId:co}]};assert.match(sql,/j.status='completed'/);assert.match(sql,/i.company_id=j.company_id/);return {rows:[]};}},co,pid);assert.equal(n,2);});
+test('timeline rejects foreign scoped rows and accepts cross-type same ID',async()=>{let n=0;const base={id,companyId:co,propertyId:pid};const out=await readTimeline({query:async()=>({rows:++n===1?[{id:pid,companyId:co,clientId:co}]:[{...base,kind:'job'},{...base,kind:'visit'}]})},co,pid);assert.equal(out.rows.length,2);n=0;await assert.rejects(readTimeline({query:async()=>({rows:++n===1?[{id:pid,companyId:co,clientId:co}]:[{...base,kind:'job',companyId:pid}]})},co,pid));});

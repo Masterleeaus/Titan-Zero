@@ -1,3 +1,5 @@
+import { hasEvidenceContradiction } from './evidence-consistency.ts';
+
 /**
  * Native deterministic-intelligence boundary (#735).
  * Context must be constructed from verified server identity, never from model or client input.
@@ -137,6 +139,8 @@ export function validateRequest(input: unknown, trusted: TrustedContext): Intell
     seen.add(key);
     evidence.push(item);
   }
+  // Different source labels cannot reconcile contradictory facts about one canonical revision.
+  if (hasEvidenceContradiction(evidence)) return invalid();
   const intent = exact(value.intent, ["name", "slots"]);
   return Object.freeze({
     version: INTELLIGENCE_VERSION,

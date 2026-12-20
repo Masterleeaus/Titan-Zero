@@ -5,7 +5,7 @@ import {authenticateToken} from "../../middleware/auth";
 import {withTenant} from "../../infrastructure/database/tenant-context";
 import {logger} from "../../utils/logger";
 import {businessHandler,BusinessHttpError} from "../../modules/business/business-http.mjs";
-import {readJobRequirements,setJobRequirement,readStaffCredentials,issueStaffCredential,revokeStaffCredential} from "../../workforce/courses/store/competency-store.mjs";
+import {readJobRequirements,readJobStaffCompetencyPreview,setJobRequirement,readStaffCredentials,issueStaffCredential,revokeStaffCredential} from "../../workforce/courses/store/competency-store.mjs";
 const uuid=z.string().uuid().transform(v=>v.toLowerCase());
 const skill=z.string().regex(/^[a-z][a-z0-9_-]{0,63}$/);
 const job=z.object({jobId:uuid}).strict(),staff=z.object({staffId:uuid}).strict();
@@ -28,6 +28,7 @@ export function registerWorkforceCompetencyRoutes(app:Express):void{
   app[method](prefix+path,noStore,authenticateToken as RequestHandler,businessHandler({transact,parse,run,action,resource,log}) as RequestHandler);
  };
  mount("get","/jobs/:jobId",req=>({...checked(job,req.params),...checked(empty,req.query)}),(c,co,i)=>readJobRequirements(c,co,i.jobId));
+ mount("get","/jobs/:jobId/staff/:staffId/preview",req=>({...checked(z.object({jobId:uuid,staffId:uuid}).strict(),req.params),...checked(empty,req.query)}),(c,co,i)=>readJobStaffCompetencyPreview(c,co,i.jobId,i.staffId));
  mount("put","/jobs/:jobId",req=>({...checked(job,req.params),...checked(requirement,req.body)}),(c,co,i)=>setJobRequirement(c,co,i.jobId,i),"business.job.competency_requirement",data=>data.jobId);
  mount("get","/staff/:staffId",req=>({...checked(staff,req.params),...checked(z.object({offset:z.string().regex(/^(?:0|[1-9][0-9]{0,5})$/).transform(Number).refine(n=>n<=100000&&n%100===0).optional()}).strict(),req.query)}),(c,co,i)=>readStaffCredentials(c,co,i.staffId,i.offset??0));
  mount("post","/staff/:staffId",req=>({...checked(staff,req.params),...checked(issue,req.body),actor:req.user?.id}),(c,co,i)=>issueStaffCredential(c,co,i.staffId,i,i.actor),"business.credential.issue",data=>data.id);

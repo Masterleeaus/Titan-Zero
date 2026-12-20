@@ -23,6 +23,7 @@ import { apiRateLimiter } from '../../middleware/rateLimiter.ts';
 import {
   BUDGET_KEYS,
   CONTROL_TIERS,
+  OWNER_APPROVAL_RULES,
   defaultControlsDocument,
   describeControlChanges,
   parseCompanyControls,
@@ -32,6 +33,7 @@ import {
   type ControlsDocument,
 } from '../../modules/approvals/company-policy.ts';
 import type { BudgetLedger } from './budgets.ts';
+import { projectNativeControlsExplanation } from '../settings/control-plane/native-controls-explanation.mjs';
 
 export const COMPANY_CONTROLS_PATH = '/api/workforce/company-controls';
 export const WORKFORCE_USAGE_PATH = '/api/workforce/usage';
@@ -220,13 +222,17 @@ export function createCompanyControlsRouter(deps: CompanyControlsDeps, guards: C
     const companyId = scopedCompanyId(res);
     try {
       const stored = await deps.store.read(companyId);
-      const document: ControlsDocument = stored ? stored.controls : defaultControlsDocument(roleSet.caps);
+      const defaults = defaultControlsDocument(roleSet.caps);
+      const document: ControlsDocument = stored ? stored.controls : defaults;
+      const explanation = projectNativeControlsExplanation(companyId,document,defaults,stored!==null,OWNER_APPROVAL_RULES);
+      res.setHeader('Cache-Control','no-store');
       res.json({
         configured: stored !== null,
         version: stored?.version ?? 0,
         roles: roleSet.list.map((role) => ({ id: role.id, name: role.name, cap: role.autonomy })),
         budgetKeys: BUDGET_KEYS,
         controls: document,
+        explanation,
       });
     } catch (error) {
       next(error);

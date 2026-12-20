@@ -51,7 +51,7 @@ test('down file revokes database grants and policies while preserving the cluste
   assert.match(read('migrations/0074_auth_login_restricted_role.down.sql'), /PostgreSQL roles are cluster-wide/);
 });
 
-test('journal and runner preserve the ordered 0074 through 0078 migration sequence', () => {
+test('journal and runner preserve the ordered 0074 through 0079 migration sequence', () => {
   const entry = journal.entries.find((e) => e.tag === '0074_auth_login_restricted_role');
   assert.ok(entry && entry.idx === 74);
   const expected = [
@@ -60,11 +60,12 @@ test('journal and runner preserve the ordered 0074 through 0078 migration sequen
     ['0076_workforce_model_budget_pool', 76],
     ['0077_company_ai_monthly_budget', 77],
     ['0078_service_payment_methods', 78],
+    ['0079_service_invoice_payment_evidence', 79],
   ];
   for (const [tag, idx] of expected) {
     assert.equal(journal.entries.find((e) => e.tag === tag)?.idx, idx, `${tag} journal index`);
     assert.ok(runner.includes(`{ file: '${tag}.sql', required: true }`), `${tag} runner entry`);
   }
   const orderedTags = journal.entries.map((e) => e.tag);
-  assert.deepEqual(orderedTags.slice(-5), expected.map(([tag]) => tag));
+  assert.deepEqual(orderedTags.slice(-6), expected.map(([tag]) => tag));
 });

@@ -1,0 +1,67 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Owner-directed source intake, not mounted. No separate authority. Licence terms unverified.",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-native/contracts.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/contracts.ts",
+      "blob": "dab532890d980bafb0e912cc947f880c3c60866e"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-native/customer-care.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/customer-care.ts",
+      "blob": "43c01b6e8be83f0740563024c191993d7595edae"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/complaint-intake.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/complaint-intake.ts",
+      "blob": "c2468ce9e5271524e4dd2ead4de1d75274d51aae"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/customer-care-contract.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/customer-care-contract.ts",
+      "blob": "f5ad8789aa5f19bbc7f5b55a9b34cca3da464539"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/customer-care-human-review.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/customer-care-human-review.ts",
+      "blob": "0afbe3b5d7487a0613637c1a375d88190ac53712"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/customer-care-settings.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/customer-care-settings.ts",
+      "blob": "611228415427f65bf2de00e515c8a300fedeea08"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/customer-care-triage.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/customer-care-triage.ts",
+      "blob": "58ef47fac3bc7c0bf0e6bfb2a38a6cd2545eba35"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/grounded-response.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/grounded-response.ts",
+      "blob": "884b43574a87ca3d59f77e93693f5f5aef258c40"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/resolved-service-handoff.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/resolved-service-handoff.ts",
+      "blob": "fd310a8de366b1cbf8ffdbf8c34f687232bdb05b"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/customer-care/review-request-eligibility.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/customer-care/review-request-eligibility.ts",
+      "blob": "29d290e49726aff37683678a7ebf23aacba095a8"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-severity.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-runtime/feed/feed-severity.ts",
+      "blob": "853fe9e394cbe3451ca0914d543ecd8fab5d9c72"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-customer-care.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-customer-care.test.mjs",
+      "blob": "a328e995109c91e17712c4bc6664af4100eeae6c"
+    }
+  ]
+}

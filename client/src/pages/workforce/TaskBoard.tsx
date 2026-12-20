@@ -75,7 +75,7 @@ export function TaskBoard({ companyId, actorId }: { companyId: string; actorId: 
   return (
     <section data-testid="task-board" className="space-y-3">
       {query.data?.truncated && (
-        <p className="text-xs text-muted-foreground">Showing the most recent tasks only.</p>
+        <p className="text-xs text-muted-foreground">Showing a limited task list. Unresolved attention and approvals are prioritized; other runs may be omitted.</p>
       )}
       <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-7">
         {COLUMN_ORDER.map((label) => {

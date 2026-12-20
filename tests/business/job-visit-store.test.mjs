@@ -84,3 +84,15 @@ test('overlap or missing conflict evidence refuses the actual assignment write',
   assert.ok(c.calls.every(x=>!x.sql.includes('UPDATE visits SET')));
  }
 });
+
+
+test('mounted visit-page store projects full outstanding workload on every page without a write',async()=>{
+ const rows=Array.from({length:101},(_,i)=>visit('scheduled',{id:uuid(2000+i),assignedUserId:i===100?null:U,scheduledStart:now,scheduledEnd:later}));
+ for(const offset of [0,100]){
+  const c=db([[job()],rows]);
+  const page=await getJobVisitPage(c,A,J,offset);
+  assert.equal(page.total,101);assert.equal(page.rows.length,offset?1:100);
+  assert.deepEqual(page.workload,{assignedVisits:100,unassignedVisits:1,assignedStaffCount:1,invalidIntervals:0,assignedScheduledMinutes:6000,unassignedScheduledMinutes:60,totalScheduledMinutes:6060});
+  assert.equal(c.calls.length,2);assert.ok(c.calls.every(x=>x.sql.startsWith('SELECT')));
+ }
+});

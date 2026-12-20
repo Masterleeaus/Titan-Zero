@@ -11,8 +11,10 @@ const r1 = '33333333-3333-4333-8333-333333333333';
 const r2 = '44444444-4444-4444-8444-444444444444';
 const readAt = new Date('2026-12-18T00:00:00Z');
 const head = (status, paidCents) => ({ invoiceId, companyId, status, invoiceCurrency: 'AUD', subtotalCents: 10000, taxCents: 1000, totalCents: 11000, paidCents, readAt });
-const receipt = (id, amountCents, extra = {}) => ({ receiptId: id, receiptCompanyId: companyId, receiptInvoiceId: invoiceId, amountCents, currency: 'AUD', method: 'payid', recordedAt: new Date('2026-12-17T00:00:00Z'), ...extra });
-const none = { receiptId: null, receiptCompanyId: null, receiptInvoiceId: null, amountCents: null, currency: null, method: null, recordedAt: null };
+const receipt = (id, amountCents, extra = {}) => ({ receiptId: id, receiptCompanyId: companyId, receiptInvoiceId: invoiceId, amountCents, currency: 'AUD', method: 'payid', recordedAt: new Date('2026-12-17T00:00:00Z'),
+  receivedOn: '2026-12-17', reference: 'bank-entry-1', evidenceNote: 'Matched cleared funds', recordedBy: 'staff-1', ...extra });
+const none = { receiptId: null, receiptCompanyId: null, receiptInvoiceId: null, amountCents: null, currency: null, method: null, recordedAt: null,
+  receivedOn: null, reference: null, evidenceNote: null, recordedBy: null };
 
 function client(rows) {
   const calls = [];
@@ -50,6 +52,7 @@ test('inconsistent ledger evidence is unverified, never a partial list', async (
     [{ ...head('partial', 6000), ...receipt(r1, 6000, { currency: 'USD' }) }],
     [{ ...head('partial', 6000), ...receipt(r1, 6000, { method: 'crypto' }) }],
     [{ ...head('partial', 6000), ...receipt(r1, 6000, { recordedAt: new Date('2027-01-01T00:00:00Z') }) }],
+    [{ ...head('partial', 6000), ...receipt(r1, 6000, { evidenceNote: ' ' }) }],
     [{ ...head('partial', 6000), ...receipt(r1, 3000) }, { ...head('partial', 6000), ...receipt(r1, 3000) }], // duplicate id
     [{ ...head('partial', 6000), ...receipt(r1, 6000, { receiptInvoiceId: r2 }) }],
     [{ ...head('sent', 6000), ...receipt(r1, 6000) }], // invalid invoice state

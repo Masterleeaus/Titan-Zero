@@ -1,6 +1,7 @@
 // #710: text-only model transport. Runtime must supply server-derived tenant scope,
 // scoped context/redaction and a durable budget port. This module never executes tools.
 import { ProviderCircuitBreaker } from './provider-circuit.ts';
+import {planContextBudget,readContextWindow} from '../../intelligence/context-budget.ts';
 import { conservativeInputTokens, validRequestTokenPolicy, type TokenPolicyResolver, type RequestTokenPolicy } from './domain-token-policy.ts';
 export const MODEL_PROVIDER_VERSION = 'workforce-model-v1' as const;
 const ENDPOINT = 'https://api.openai.com/v1/chat/completions';
@@ -74,7 +75,8 @@ export function createOpenAIModelProvider(env: Record<string, string | undefined
   const key = env.WORKFORCE_OPENAI_API_KEY?.trim(), model = env.WORKFORCE_OPENAI_MODEL?.trim();
   const timeoutMs = Number(env.WORKFORCE_MODEL_TIMEOUT_MS ?? '10000');
   const reasoningEffort = readReasoningEffort(env);
-  if (reasoningEffort === null) return null;
+  const contextWindow=readContextWindow(env.WORKFORCE_OPENAI_CONTEXT_WINDOW_TOKENS);
+  if (reasoningEffort === null || contextWindow===null) return null;
   if (!key || !model || !/^[A-Za-z0-9._:-]{1,128}$/.test(model) || !Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 30000 || typeof deps?.budget?.reserve !== 'function' || typeof deps?.redact !== 'function') return null;
   if (env.WORKFORCE_MODEL_DOMAIN_POLICY_REQUIRED === 'true' && typeof deps.resolveTokenPolicy !== 'function') return null;
   const transport = deps.fetch ?? fetch;
@@ -106,6 +108,12 @@ export function createOpenAIModelProvider(env: Record<string, string | undefined
       // Actual usage beyond this reservation is settled and fails closed.
       const maxInputTokens = conservativeInputTokens(system,prompt);
       if (limits && maxInputTokens > limits.maxInputTokens) return fail('invalid_input');
+      // An explicitly configured model window is a separate per-attempt bound.
+      // No silent truncation of required context and no reservation or transport on refusal.
+      if(contextWindow!==undefined){
+        try{if(planContextBudget(maxInputTokens,maxOutputTokens,contextWindow).compactionRequired)return fail('invalid_input');}
+        catch{return fail('invalid_input');}
+      }
       const circuitKey = circuitId(companyId);
       let releaseProbe: (() => void) | undefined;
       if (circuit) {

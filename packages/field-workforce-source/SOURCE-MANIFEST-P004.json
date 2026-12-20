@@ -1,0 +1,345 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "issues": [
+    1158,
+    1165,
+    706
+  ],
+  "disposition": "original source transferred, not mounted",
+  "files": [
+    {
+      "source": "apps/web/app/api/v1/activities/[id]/route.ts",
+      "sha": "10f848b3aba6ed865e1fac41132aa987065517a6",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/[id]/split/route.ts",
+      "sha": "2c6d1b7caab2664e8000cd4c6bc15ada98de31d3",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/split/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/__tests__/activities.unit.test.ts",
+      "sha": "b0d59e4798d4888763599fb00618055ed49a616b",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/__tests__/activities.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/__tests__/timeline-routes.unit.test.ts",
+      "sha": "ab2450e221a7e12c416ec1593ad8756ac3e2c676",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/__tests__/timeline-routes.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/insert/route.ts",
+      "sha": "0c43c267c699676bb4053c8aa6fe02115522808a",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/insert/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/log/route.ts",
+      "sha": "626c76b88eaa5ff7c605f449145b2581631ebe0a",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/log/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/segments/[id]/route.ts",
+      "sha": "d28f0330f16788331914c76e9feaaf73337f4066",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/segments/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/segments/geometry/route.ts",
+      "sha": "2ced7ef81de3f1cf76ad02b9ac7cabe9868749cb",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/segments/geometry/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/segments/route.ts",
+      "sha": "9f354201e712260bb4bcefe36c2d904686cee199",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/segments/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/stop/route.ts",
+      "sha": "9fc02cd281e2d56d7be2548fe7c8b82d5451b5a1",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/stop/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/activities/switch/route.ts",
+      "sha": "43a54e44342fd44f79b0cef8988c076dac2a1f93",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/switch/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/day-review/[date]/draft/route.ts",
+      "sha": "af11a1f69f743f74eca7f21b261801f282b05482",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/day-review/[date]/draft/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/day-review/close/__tests__/close.unit.test.ts",
+      "sha": "ef5420a49986b5b6b7bcd14db0734731f7ce761c",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/day-review/close/__tests__/close.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/day-review/close/route.ts",
+      "sha": "6c84cf9e29d8d65e97be1b751e0539c9e2f483f6",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/day-review/close/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/day-review/stops/route.ts",
+      "sha": "b04824f3443793a96fa95c4f1d86970f0f22c464",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/day-review/stops/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/field/end-site-timer/route.ts",
+      "sha": "9dd8cccd045b6c169bf630b6a67f5efc2f4a1bad",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/field/end-site-timer/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/field/site-context/route.ts",
+      "sha": "d937662da8c0dfdfcee1215b988f005b9c20b98b",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/field/site-context/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/intake/__tests__/intake.unit.test.ts",
+      "sha": "22e2e5c28cd20a9676af68422f073f0daff3905e",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/intake/__tests__/intake.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/intake/route.ts",
+      "sha": "1e641047c162ca1a5db50092df29687e13ced049",
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/intake/route.ts"
+    },
+    {
+      "source": "apps/web/app/app/day-review/CloseButton.tsx",
+      "sha": "cee76acc368cd43474c99cd91ef41fbb45c12ca1",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/CloseButton.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/DayDraftSection.tsx",
+      "sha": "f99433baedf3803bca1ee138d66b8de5d596c19d",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/DayDraftSection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/MileageSection.tsx",
+      "sha": "b38584053757fee0893cc47559c37d373bfc4bf2",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/MileageSection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/ProductionStorySection.tsx",
+      "sha": "a6d40af2bfdd3154b2929e9a64f02da943f355f1",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/ProductionStorySection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/PromiseStrip.tsx",
+      "sha": "ba57755744cd7256d5092d6e32df98e18a18e021",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/PromiseStrip.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/StopInterviewSection.tsx",
+      "sha": "d1e606d785a97542cda787af2ed25530bd13227e",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/StopInterviewSection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/TimeSection.tsx",
+      "sha": "d704eb74ec0a019b9763da6da77644615c5338af",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/TimeSection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/VisitsSection.tsx",
+      "sha": "b872e3b23e27324b432fa1e5312e5f907084867b",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/VisitsSection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/day-review/page.tsx",
+      "sha": "9ac24d663b662c882cc1b2e9b7f08c30ddf24c12",
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/intake/new/IntakeForm.tsx",
+      "sha": "fabde6f37d949fb18c7290bfa17bc839281594d8",
+      "destination": "packages/field-workforce-source/apps/web/app/app/intake/new/IntakeForm.tsx"
+    },
+    {
+      "source": "apps/web/app/app/intake/new/page.tsx",
+      "sha": "d1615c49df6b46a47773a32e8fc890ab359604b8",
+      "destination": "packages/field-workforce-source/apps/web/app/app/intake/new/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-day/DayStatusPill.tsx",
+      "sha": "e5f8193013e6581a172540f7e8dab0773f0080c7",
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/DayStatusPill.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-day/FieldQuickActions.tsx",
+      "sha": "401f68df5486e29e7bb9f02033b4a48eaa856a54",
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/FieldQuickActions.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-day/MyDayMobileLayout.tsx",
+      "sha": "b57270ac870e0dead7cb4dab647e6fd99edc7fd7",
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/MyDayMobileLayout.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-day/NextVisitHero.tsx",
+      "sha": "6f323f3a70935f14667b696479d2c79768506d99",
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/NextVisitHero.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-day/StartMyDayWizard.tsx",
+      "sha": "bbbad1c2e47d7986ceb1b6a6002ab93f80b3d74f",
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/StartMyDayWizard.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-day/page.tsx",
+      "sha": "cad2a1185f4da63abf837da7611f0a1a738832b6",
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/page.tsx"
+    },
+    {
+      "source": "apps/web/components/field/ArrivalProposalBanner.tsx",
+      "sha": "8304d20015d2f277cb729eb5cafa4d14c2561c29",
+      "destination": "packages/field-workforce-source/apps/web/components/field/ArrivalProposalBanner.tsx"
+    },
+    {
+      "source": "apps/web/components/field/LikelySiteBanner.tsx",
+      "sha": "1ad9c0490702a3ed6f4614f6de47a7b7a8eaef3c",
+      "destination": "packages/field-workforce-source/apps/web/components/field/LikelySiteBanner.tsx"
+    },
+    {
+      "source": "apps/web/components/field/SegmentLinkModal.tsx",
+      "sha": "ee92429a11d73a3dca048d8c51dc25f07a8dd537",
+      "destination": "packages/field-workforce-source/apps/web/components/field/SegmentLinkModal.tsx"
+    },
+    {
+      "source": "apps/web/components/field/SitePresenceCard.tsx",
+      "sha": "4dec96c62d7406c46cb0a8abf29fd3ffdcfa4977",
+      "destination": "packages/field-workforce-source/apps/web/components/field/SitePresenceCard.tsx"
+    },
+    {
+      "source": "apps/web/components/field/WorkOrderPicker.tsx",
+      "sha": "24ec9d924f7fef274ea4f19e83c71bafcf1b4096",
+      "destination": "packages/field-workforce-source/apps/web/components/field/WorkOrderPicker.tsx"
+    },
+    {
+      "source": "apps/web/lib/activities/__tests__/quick-switch.unit.test.ts",
+      "sha": "ee0d4fdb04cd97a0c5bd04b0368703d8fb4722f0",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/__tests__/quick-switch.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/activities/__tests__/summary.unit.test.ts",
+      "sha": "3cc552f7d839559d54bab6fe8780dc3d5177ae13",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/__tests__/summary.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/activities/__tests__/timeline.unit.test.ts",
+      "sha": "9fd30b0113f50a401e0f3e43dba3e74e725dd9db",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/__tests__/timeline.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/activities/quick-switch.ts",
+      "sha": "fb48b1d95ba2175492d8ac8a8a11ec8ea1f60128",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/quick-switch.ts"
+    },
+    {
+      "source": "apps/web/lib/activities/rebalance.ts",
+      "sha": "c82dee2c55b4af512adfe012935266b5b80ccc87",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/rebalance.ts"
+    },
+    {
+      "source": "apps/web/lib/activities/summary.ts",
+      "sha": "120650ecea285dfc77358ea3165e073e0362b44c",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/summary.ts"
+    },
+    {
+      "source": "apps/web/lib/activities/timeline.ts",
+      "sha": "02df0f87eeb02fbfa282046e6b20d828b2608da2",
+      "destination": "packages/field-workforce-source/apps/web/lib/activities/timeline.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/__tests__/apply-stop-interview.unit.test.ts",
+      "sha": "e70c0e9bc9f18d240ec5757bff7d63cebefeec0c",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/__tests__/apply-stop-interview.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/__tests__/close-gate.unit.test.ts",
+      "sha": "f730fb241ba8b3b2de86316e3289567f62b2cb53",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/__tests__/close-gate.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/__tests__/day-review.integration.test.ts",
+      "sha": "c2799c6069814c87a89768fe7621ce30acfaeb3e",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/__tests__/day-review.integration.test.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/__tests__/group-visits.unit.test.ts",
+      "sha": "300a924a382e132cfe5c0dbbc8115f0558454962",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/__tests__/group-visits.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/__tests__/interpret-day-draft.unit.test.ts",
+      "sha": "cfe889f96eaf4cff81d9df28a2048a7f3e8dca91",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/__tests__/interpret-day-draft.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/apply-stop-interview.ts",
+      "sha": "deefb6ca5bb339335a657b22de4d1ed6290865b3",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/apply-stop-interview.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/close-status.ts",
+      "sha": "a8c1305554c0be8cb98fe7155f964416fb1ddbed",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/close-status.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/group-visits.ts",
+      "sha": "666fc491ccbf6f68028292ebf5a3b38b02896fac",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/group-visits.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/interpret-day-draft.ts",
+      "sha": "6199d23f7f36fe3ab8233539c04febcce818c750",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/interpret-day-draft.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/load-day-draft.ts",
+      "sha": "c1914035a11b97070b9b426f2efd881067ce98ed",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/load-day-draft.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/load-stop-interview.ts",
+      "sha": "ffa2a9f0f64650ec20431c949af8af2719617a2e",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/load-stop-interview.ts"
+    },
+    {
+      "source": "apps/web/lib/day-review/queries.ts",
+      "sha": "590e2d9596f3eaae9c6e2b0b8a4e7a4bc69e0db9",
+      "destination": "packages/field-workforce-source/apps/web/lib/day-review/queries.ts"
+    },
+    {
+      "source": "apps/web/lib/intake/questions.ts",
+      "sha": "55c83664df46cc3ce6988e9114460d8cd6503590",
+      "destination": "packages/field-workforce-source/apps/web/lib/intake/questions.ts"
+    },
+    {
+      "source": "apps/web/lib/intake/records.ts",
+      "sha": "7df11e110b65182d4534bd42445bf924388ff09d",
+      "destination": "packages/field-workforce-source/apps/web/lib/intake/records.ts"
+    },
+    {
+      "source": "apps/web/lib/my-day/__tests__/day-setup.unit.test.ts",
+      "sha": "b234156e7eef5aaa39eea0ff05b6a0f9fbe22053",
+      "destination": "packages/field-workforce-source/apps/web/lib/my-day/__tests__/day-setup.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/my-day/__tests__/visit-hero.unit.test.ts",
+      "sha": "2c5b35d86f5d45858dfd91754696e3a2bed061b6",
+      "destination": "packages/field-workforce-source/apps/web/lib/my-day/__tests__/visit-hero.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/my-day/day-setup.ts",
+      "sha": "3a28e4910ed155e0bbc77d93ea5b34566b9ad133",
+      "destination": "packages/field-workforce-source/apps/web/lib/my-day/day-setup.ts"
+    },
+    {
+      "source": "apps/web/lib/my-day/visit-hero.ts",
+      "sha": "1f69425a6d866212c500e938c414eac21a659f11",
+      "destination": "packages/field-workforce-source/apps/web/lib/my-day/visit-hero.ts"
+    }
+  ],
+  "notes": [
+    "Field activity writes, time reconciliation and visit transitions must use existing tenant-scoped canonical records and state machines. Next.js adapters and original tests require native reconciliation. Previous #1183 field library transfer excluded. No original tests executed or deployment."
+  ]
+}

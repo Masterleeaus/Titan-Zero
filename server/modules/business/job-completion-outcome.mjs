@@ -50,7 +50,9 @@ export async function readJobCompletionOutcome(db,companyId,jobId){
  const missingInvoice=missing?{...missing,staffTaskId:await existingReceipt(db,companyId,MISSING,jobId)}:null;
  // Receipt creation does not change the run identity. A new canonical completion
  // state can start a new run; semantic record receipts still prohibit duplicate effects.
- const planKey=createHash('sha256').update(JSON.stringify([jobId,evidence.jobStatus,evidence.readiness,evidence.summaryState,evidence.summary,invoice,
+ // Progress counts are advisory; retain the existing run identity and effect semantics.
+ const readinessIdentity={state:evidence.readiness.state,blocker:evidence.readiness.blocker};
+ const planKey=createHash('sha256').update(JSON.stringify([jobId,evidence.jobStatus,readinessIdentity,evidence.summaryState,evidence.summary,invoice,
   notices.map(({visitId,completedAt,evidencePresent})=>[visitId,completedAt,evidencePresent]),missing?.effectKey??null])).digest('hex');
  const {completedVisitIds,...safeEvidence}=evidence;
  return {...safeEvidence,invoice,notices,missingInvoice,graceMinutes:MISSING_INVOICE_GRACE_MINUTES,planKey};

@@ -1,0 +1,72 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Unmodified donor planning source; not mounted; no authority; licence terms unverified",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-native/booking.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/booking.ts",
+      "blob": "522235e54ec16cb1c88f2060154adb44fc6f2a78"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/availability-service.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/availability-service.ts",
+      "blob": "aa316e737fccc0572f0ec0aad755ae92719650e6"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-confirmation-service.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-confirmation-service.ts",
+      "blob": "f97e6d522e876c5c4aaa5869ddec017ee2fe5df7"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-handoffs.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-handoffs.ts",
+      "blob": "6c5edf4530dc92f8414bb723ea1f85643ee8d654"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-hold-service.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-hold-service.ts",
+      "blob": "82d02be8e7f81ce42fb4f6446e4a53fbe9d19238"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-observability.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-observability.ts",
+      "blob": "92bfa1bea8d8499f4403ffda0100b0b89ca5b3b6"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-orchestrator.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-orchestrator.ts",
+      "blob": "08fb8872750197fb55c5d2367d0001175a12e9b0"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-source-adapter.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-source-adapter.ts",
+      "blob": "52456bf48d6c1b6df63adabd7bb46be566dae2a4"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/booking-state-machine.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/booking-state-machine.ts",
+      "blob": "99605b1171995b8d44f7e97b740f9ff2df09d9f0"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/calendar-reconciliation.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/calendar-reconciliation.ts",
+      "blob": "9f3b231c59de5a6d722c598fec70d5d125ae08d1"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/index.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/index.ts",
+      "blob": "72c53745f21298ac38ee9282a37626af2eba3b8f"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/booking/settings/booking-settings.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/booking/settings/booking-settings.ts",
+      "blob": "ec6a775850b47439acace83acd3de85608df2c12"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-booking.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-booking.test.mjs",
+      "blob": "d0c62c0286736b5dac0957ce16fb6e3c5b724cbc"
+    }
+  ]
+}

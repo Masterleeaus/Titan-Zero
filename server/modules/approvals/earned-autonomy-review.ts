@@ -3,13 +3,19 @@
  * must return the latest verified record per logical output, within the exact scope.
  * Never pass client-provided evidence or action effects to this service.
  */
-import { summarizeAutonomyEvidence, type AutonomyScope, type EvidenceRecord, type EffectKind } from './earned-autonomy.ts';
+import { summarizeAutonomyEvidence, qualifySupervision, type SupervisionEpoch, type AutonomyScope, type EvidenceRecord, type EffectKind } from './earned-autonomy.ts';
 import { hashAction } from './approval-signing.ts';
+import {buildAutonomyAssuranceReview} from './earned-autonomy-assurance.ts';
+/** One canonical digest for owner review, persisted decisions and future dispatch revalidation. */
+export function autonomySnapshotDigest(scope:AutonomyScope,effect:EffectKind,evidence:readonly EvidenceRecord[],epoch:SupervisionEpoch|null){
+ return hashAction('autonomy.review.snapshot.v1',{scope,effect,epoch,evidence:[...evidence].sort((a,b)=>a.outputId.localeCompare(b.outputId))});
+}
 export interface ReviewCandidate { scope:AutonomyScope; effect:EffectKind }
 export interface AutonomyReviewDeps {
   currentOwner(companyId:string,actorId:string):Promise<boolean>;
   candidates(companyId:string):Promise<readonly ReviewCandidate[]>;
   evidence(scope:AutonomyScope):Promise<readonly EvidenceRecord[]>;
+  snapshot?(scope:AutonomyScope):Promise<Readonly<{evidence:readonly EvidenceRecord[];epoch:SupervisionEpoch|null}>>;
   now?:()=>Date;
 }
 export async function listEarnedAutonomyReviews(deps:AutonomyReviewDeps,companyId:string,actorId:string) {
@@ -34,12 +40,17 @@ export async function listEarnedAutonomyReviews(deps:AutonomyReviewDeps,companyI
   const reviews=[];
   for(const [key,candidate] of byScope){
     if(blocked.has(key))continue;
-    const evidence=await deps.evidence(candidate.scope);
+    // Legacy evidence-only readers cannot establish supervision qualification.
+    const snapshot=deps.snapshot?await deps.snapshot(candidate.scope):{evidence:await deps.evidence(candidate.scope),epoch:null};
+    const {evidence,epoch}=snapshot;
     const evidenceSummary=summarizeAutonomyEvidence(candidate.scope,candidate.effect,evidence,now);
-    if(!evidenceSummary.evidenceThresholdsMet)continue;
+    const qualification=qualifySupervision(candidate.scope,candidate.effect,evidence,epoch,now);
+    if(!evidenceSummary.evidenceThresholdsMet&&!qualification.qualifiedForOwnerReview)continue;
     const ordered=[...evidence].sort((a,b)=>a.outputId.localeCompare(b.outputId));
     const evidenceDigest=hashAction('autonomy.evidence',ordered);
-    reviews.push(Object.freeze({id:key,scope:Object.freeze({...candidate.scope}),evidenceDigest,evidenceSummary,
+    const snapshotDigest=autonomySnapshotDigest(candidate.scope,candidate.effect,ordered,epoch);
+    const assurance=buildAutonomyAssuranceReview(candidate.scope,epoch,evidence,qualification,epoch?new Date(epoch.observedThrough):now);
+    reviews.push(Object.freeze({qualification,assurance,snapshotDigest,id:key,scope:Object.freeze({...candidate.scope}),evidenceDigest,evidenceSummary,
       evaluatedAt:now.toISOString(),status:'advisory_evidence_review' as const,
       supervisionIntervalRequired:true as const,grantReady:false as const}));
   }

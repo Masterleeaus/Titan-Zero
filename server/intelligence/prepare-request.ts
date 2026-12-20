@@ -16,6 +16,34 @@ const invalid = (): PreparedRequest => ({ kind: 'invalid' });
 const reserved = new Set(['__proto__', 'prototype', 'constructor', 'companyid', 'company_id', 'tenantid', 'tenant_id', 'tenant', 'actorid', 'actor_id']);
 const slotName = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_.:-]{0,127}$/.test(v) && !v.toLowerCase().split(/[.:]/).some(p => reserved.has(p));
 
+// Donor security-boundary-hardening / question-resolver: validate all server-owned
+// slot definitions before any route decision; malformed metadata cannot become a
+// model fallback or ambiguity choice. Do not evaluate getters or infer authority.
+function ownData(value: unknown, key: string): unknown {
+  if (!value || typeof value !== 'object') return undefined;
+  const descriptor = Object.getOwnPropertyDescriptor(value, key);
+  return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+}
+
+function catalogueRequiredSlots(definitions: readonly PreparationDefinition[]): Map<string, ReadonlySet<string>> | null {
+  if (!Array.isArray(definitions) || definitions.length > 128) return null;
+  const catalogue = new Map<string, ReadonlySet<string>>();
+  for (let i = 0; i < definitions.length; i++) {
+    const definition = ownData(definitions, String(i));
+    const name = ownData(definition, 'name');
+    const slots = ownData(definition, 'requiredSlots');
+    if (typeof name !== 'string' || catalogue.has(name) || !Array.isArray(slots) || slots.length > 32) return null;
+    const required = new Set<string>();
+    for (let j = 0; j < slots.length; j++) {
+      const field = ownData(slots, String(j));
+      if (!slotName(field) || required.has(field)) return null;
+      required.add(field);
+    }
+    catalogue.set(name, required);
+  }
+  return catalogue;
+}
+
 /** Pure preparation only. Caller must derive context, allowed definitions and facts from current authenticated
  * canonical records. This is not a registry, authorization check, provider fallback or dispatch path.
  * The caller must revalidate permissions and evidence revisions at the native action boundary. */
@@ -41,19 +69,16 @@ export function prepareLocalRequest(context: TrustedContext, text: unknown, defi
       if (resolved.kind === 'unknown' && resolved.reason === 'invalid') return invalid();
       resolvedFacts.set(field, resolved);
     }
+    const catalogue = catalogueRequiredSlots(definitions);
+    if (!catalogue) return invalid();
     const match = matchExactIntent(text, definitions);
     if (match.kind === 'invalid') return invalid();
     // Merge84 preserves clarification options; retain only exact, server-scoped matches.
     // No heuristic ranking, chosen capability, evidence slots or execution authority.
     if (match.kind === 'ambiguous') return Object.freeze({ kind: 'ambiguous', candidates: match.candidates });
     if (match.kind === 'unmatched') return { kind: 'unsupported' };
-    const definition = definitions.find(d => d.name === match.name);
-    if (!definition || !Array.isArray(definition.requiredSlots) || definition.requiredSlots.length > 32) return invalid();
-    const required = new Set<string>();
-    for (const field of definition.requiredSlots) {
-      if (!slotName(field) || required.has(field)) return invalid();
-      required.add(field);
-    }
+    const required = catalogue.get(match.name);
+    if (!required) return invalid();
     for (const field of resolvedFacts.keys()) if (!required.has(field)) return invalid();
     const slots: Record<string, Scalar> = Object.create(null);
     const provenance: Record<string, KnownFact> = Object.create(null);

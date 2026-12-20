@@ -10,6 +10,8 @@
  * ============================================================
  */
 import { AnalyticsChart } from "@/components/AnalyticsChart";
+import NativeBusinessReports from "@/components/business-reporting/NativeBusinessReports";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
 import { MetricCard } from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,7 +47,7 @@ interface AnalyticsData {
   typeBreakdown?: TypeBreakdown;
 }
 
-export default function Analytics() {
+function CallAnalytics() {
   const { t } = useTranslation();
   const { isDemoMode } = useDemoMode();
   const [isVideoOpen, setIsVideoOpen] = useState(false);
@@ -400,4 +402,12 @@ export default function Analytics() {
       )}
     </div>
   );
+}
+
+export default function Analytics() {
+  const workspace=useWorkspaceNavigation();
+  const [business,setBusiness]=useState(true);
+  const enabled=import.meta.env.VITE_NATIVE_REPORTS_ENABLED==="true"&&workspace.manager&&!!workspace.companyId&&!!workspace.actorId;
+  if(!enabled)return <CallAnalytics/>;
+  return <div className="space-y-4"><nav aria-label="Analytics type" className="flex flex-wrap gap-2"><Button variant={business?"default":"outline"} aria-pressed={business} onClick={()=>setBusiness(true)}>Business reports</Button><Button variant={!business?"default":"outline"} aria-pressed={!business} onClick={()=>setBusiness(false)}>Call analytics</Button></nav>{business?<NativeBusinessReports key={workspace.companyId+":"+workspace.actorId} scope={{companyId:workspace.companyId,actorId:workspace.actorId}}/>:<CallAnalytics/>}</div>;
 }

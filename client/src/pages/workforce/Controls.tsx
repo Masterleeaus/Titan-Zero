@@ -47,6 +47,7 @@ interface ControlsResponse {
   roles: RoleRow[];
   budgetKeys: string[];
   controls: ControlsDoc;
+  explanation?: { advisoryOnly: boolean; grantsAuthority: boolean; executionPermitted: boolean; origins: { requireApprovalFor: string; deniedTools: string } };
 }
 
 interface SaveResponse {
@@ -214,6 +215,8 @@ export default function Controls() {
 
       <section className="space-y-4" aria-labelledby="actions-heading">
         <h2 id="actions-heading" className="text-2xl font-semibold">Actions and approval</h2>
+        {loaded.explanation?.advisoryOnly===true&&loaded.explanation.grantsAuthority===false&&loaded.explanation.executionPermitted===false&&
+          <p className="text-sm text-muted-foreground">Approval rules: {loaded.explanation.origins?.requireApprovalFor==="company"?"saved company settings":"native defaults"}. Tool denials: {loaded.explanation.origins?.deniedTools==="company"?"saved company settings":"native defaults"}. Configuration never constitutes approval to perform an action.</p>}
         <div className="space-y-2">
           <p className="font-medium">Always need owner approval (cannot be turned off)</p>
           <ul className="list-disc pl-6">

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recoverCalendarTask } from '../../server/workforce/smart-tasks/calendar-recovery.ts';
+import { recoverCalendarTask, MAX_RECOVERY_SLOTS_PER_PASS } from '../../server/workforce/smart-tasks/calendar-recovery.ts';
 import { dueWallClockSlots } from '../../server/workforce/smart-tasks/schedule-slots.ts';
 import { durableRunKey } from '../../server/workforce/smart-tasks/durable-claims.ts';
 import { createCalendarCursorStore } from '../../server/workforce/smart-tasks/calendar-cursor-store.ts';
@@ -95,4 +95,41 @@ test('cursor adapter uses active revision, monotonic CAS and validated tenant id
  await assert.rejects(store.advance(initial,start),/Invalid calendar advance/);
  await assert.rejects(store.current('not-a-tenant',id),/Invalid calendar identity/);
  await assert.rejects(store.current(B,id),/Invalid persisted calendar cursor/);
+});
+
+test('bounded recovery preserves unprocessed slots and catches up on the next pass',async()=>{
+ const h=harness();
+ const end=Date.parse('2026-04-16T00:00:00Z');
+ const due=dueWallClockSlots(initial.schedule,start,end);
+ assert.ok(due.length>MAX_RECOVERY_SLOTS_PER_PASS);
+ h.claims.set(key(due[0]),claim(due[0]));
+ const first=await recoverCalendarTask(A,id,end,h.deps);
+ assert.deepEqual(first,{status:'advanced',watermark:due[MAX_RECOVERY_SLOTS_PER_PASS-1].dueAt,processed:MAX_RECOVERY_SLOTS_PER_PASS,reason:'recovery_batch_limit'});
+ assert.deepEqual(h.fired,due.slice(1,MAX_RECOVERY_SLOTS_PER_PASS).map(s=>s.ref));
+ assert.equal(h.advances.length,MAX_RECOVERY_SLOTS_PER_PASS);
+ const second=await recoverCalendarTask(A,id,end,h.deps);
+ assert.deepEqual(second,{status:'advanced',watermark:end,processed:due.length-MAX_RECOVERY_SLOTS_PER_PASS});
+ assert.deepEqual(h.fired,due.slice(1).map(s=>s.ref));
+ assert.equal(new Set(h.fired).size,h.fired.length);
+});
+test('batch boundary leaves uncertain next occurrence untouched until reconciliation',async()=>{
+ const h=harness();
+ const end=Date.parse('2026-04-16T00:00:00Z');
+ const due=dueWallClockSlots(initial.schedule,start,end);
+ const blocked=due[MAX_RECOVERY_SLOTS_PER_PASS];
+ h.claims.set(key(blocked),claim(blocked,'uncertain'));
+ assert.equal((await recoverCalendarTask(A,id,end,h.deps)).reason,'recovery_batch_limit');
+ const before=h.cursor.watermark;
+ const next=await recoverCalendarTask(A,id,end,h.deps);
+ assert.deepEqual(next,{status:'blocked',watermark:before,processed:0,reason:'run_uncertain'});
+ assert.equal(h.fired.length,MAX_RECOVERY_SLOTS_PER_PASS);
+ assert.equal(h.cursor.watermark,before);
+});
+test('exactly one full batch advances the empty remainder normally',async()=>{
+ const h=harness();
+ const end=Date.parse('2026-04-11T00:00:00Z');
+ const due=dueWallClockSlots(initial.schedule,start,end);
+ assert.equal(due.length,MAX_RECOVERY_SLOTS_PER_PASS);
+ assert.deepEqual(await recoverCalendarTask(A,id,end,h.deps),{status:'advanced',watermark:end,processed:MAX_RECOVERY_SLOTS_PER_PASS});
+ assert.equal(h.fired.length,MAX_RECOVERY_SLOTS_PER_PASS);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarizeAutonomyEvidence,conditionalOutputNotice,CONDITIONAL_AI_NOTICE} from '../../server/modules/approvals/earned-autonomy.ts';
+import {summarizeAutonomyEvidence,qualifySupervision,conditionalOutputNotice,CONDITIONAL_AI_NOTICE} from '../../server/modules/approvals/earned-autonomy.ts';
 const scope={companyId:'company-a',domain:'quotes',action:'draft',risk:'low',policyRevision:'v1'};
 const start='2026-11-19T00:00:00Z',day29=new Date('2026-12-18T23:59:59Z'),day30=new Date('2026-12-19T00:00:00Z');
 const record=(i,changes={})=>({scope,outputId:'output-'+i,outputVersion:'v1',observedAt:start,verifiedAt:start,verdict:'correct',verifier:'authorized_staff',final:true,supervised:true,...changes});
@@ -48,4 +48,45 @@ test('noncanonical calendar timestamps cannot inflate observed days or verified 
  assert.equal(unconfirmed.evidenceThresholdsMet,false);
  const valid=records(20).map(r=>({...r,observedAt:'2026-11-19T00:00:00.000Z',verifiedAt:'2026-11-19T00:00:00.000Z'}));
  assert.equal(summarizeAutonomyEvidence(scope,'non_transfer',valid,day30).evidenceThresholdsMet,true);
+});
+
+const epoch={scope,id:'epoch-1',status:'active',startedAt:start,observedThrough:day30.toISOString()};
+const bound=n=>records(n).map(e=>({...e,supervisionEpochId:epoch.id,sourceValidated:true,producerId:'agent-a',verifierId:'owner-a',sourceReceiptId:'receipt-'+e.outputId}));
+test('supervision qualification requires 20 independently evidenced outcomes and 30 observed days',()=>{
+ assert.equal(qualifySupervision(scope,'non_transfer',bound(19),epoch,day30).qualifiedForOwnerReview,false);
+ assert.equal(qualifySupervision(scope,'non_transfer',bound(20),{...epoch,observedThrough:day29.toISOString()},day30).reason,'insufficient_observed_days');
+ assert.equal(qualifySupervision(scope,'non_transfer',bound(20),epoch,day30).qualifiedForOwnerReview,true);
+ assert.equal(Object.hasOwn(qualifySupervision(scope,'non_transfer',bound(20),epoch,day30),'allowed'),false);
+});
+test('interruption, foreign epoch and legacy evidence cannot carry earned trust forward',()=>{
+ for(const status of ['paused','ended','revoked'])assert.equal(qualifySupervision(scope,'non_transfer',bound(20),{...epoch,status},day30).reason,'interrupted');
+ assert.equal(qualifySupervision(scope,'non_transfer',bound(20),{...epoch,id:'epoch-2'},day30).correctOutputs,0);
+ assert.equal(qualifySupervision(scope,'non_transfer',records(20),epoch,day30).qualifiedForOwnerReview,false);
+ assert.equal(qualifySupervision(scope,'non_transfer',bound(20),{...epoch,scope:{...scope,companyId:'other'}},day30).reason,'missing_or_invalid_epoch');
+ assert.equal(qualifySupervision(scope,'non_transfer',bound(20),null,day30).reason,'missing_or_invalid_epoch');
+});
+test('self-verification, missing receipts, repeated receipts and disputed evidence cannot qualify',()=>{
+ const a=bound(20);
+ for(const changes of [{verifierId:'agent-a'},{sourceReceiptId:undefined},{sourceReceiptId:a[0].sourceReceiptId},{verdict:'disputed'},{verifier:'model'},{final:false}]){
+  assert.equal(qualifySupervision(scope,'non_transfer',[...a.slice(0,19),{...a[19],...changes}],epoch,day30).qualifiedForOwnerReview,false);
+ }
+ assert.equal(qualifySupervision(scope,'outgoing_transfer',a,epoch,day30).reason,'effect_excluded');
+ assert.equal(qualifySupervision(scope,'unknown',a,epoch,day30).reason,'effect_excluded');
+});
+
+test('current epoch summary separates legacy history from qualified evidence',()=>{
+ const history=records(20).map(e=>({...e,outputId:'legacy-'+e.outputId}));
+ const result=qualifySupervision(scope,'non_transfer',[...history,...bound(19)],epoch,day30);
+ assert.equal(result.qualifiedForOwnerReview,false);
+ assert.equal(result.currentEpochSummary.correctOutputs,19);
+ assert.equal(result.currentEpochSummary.totalOutputs,19);
+ const qualified=qualifySupervision(scope,'non_transfer',[...history,...bound(20)],epoch,day30);
+ assert.equal(qualified.currentEpochSummary.correctOutputs,20);
+ assert.equal(qualified.qualifiedForOwnerReview,true);
+ assert.equal(qualified.currentEpochSummary.grantReady,false);
+});
+
+test('verified role cannot turn unvalidated source evidence into earned credit',()=>{
+ const a=bound(20);
+ assert.equal(qualifySupervision(scope,'non_transfer',[...a.slice(0,19),{...a[19],sourceValidated:false}],epoch,day30).qualifiedForOwnerReview,false);
 });

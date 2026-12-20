@@ -5,6 +5,7 @@
  * The caller must read current scoped evidence from the authoritative store and classify effects
  * from the registered domain command, not from AI/client-supplied claims.
  */
+import {evaluateOutcomeAssurance} from './earned-autonomy-assurance.ts';
 export const MIN_VERIFIED_OUTPUTS=20;
 export const MIN_ELAPSED_SPAN_DAYS=30;
 const DAY=86400000;
@@ -15,6 +16,7 @@ export type EvidenceRecord=Readonly<{
  verdict:'correct'|'incorrect'|'unconfirmed'|'disputed'|'revoked';
  verifier:'owner'|'authorized_staff'|'authoritative_evidence'|'model'|null;
  final:boolean;supervised:boolean;
+ supervisionEpochId?:string;producerId?:string;verifierId?:string;sourceReceiptId?:string;sourceValidated?:boolean;
 }>;
 export type EffectKind='non_transfer'|'outgoing_transfer'|'unknown';
 export type EvidenceSummary=Readonly<{
@@ -67,4 +69,51 @@ export function summarizeAutonomyEvidence(scope:AutonomyScope,effect:EffectKind,
 /** Structured presentation metadata, never a permission decision or a claim that verification occurred. */
 export function conditionalOutputNotice(aiGenerated:boolean,humanVisible:boolean):typeof CONDITIONAL_AI_NOTICE|null {
  return aiGenerated===true&&humanVisible===true?CONDITIONAL_AI_NOTICE:null;
+}
+
+
+// #931/#920: adapt Titan Autonomy gate/reset and Titan Trust evidence provenance
+// into the existing review path. This is qualification evidence, never a grant.
+// The epoch and receipts must be supplied by trusted persistence, not a request.
+export type SupervisionEpoch=Readonly<{
+ scope:AutonomyScope;id:string;status:'active'|'paused'|'ended'|'revoked';
+ startedAt:string;observedThrough:string;
+}>;
+export type SupervisionQualification=Readonly<{
+ qualifiedForOwnerReview:boolean;reason:'qualified'|'missing_or_invalid_epoch'|'interrupted'|'insufficient_observed_days'|'insufficient_verified_evidence'|'effect_excluded';
+ observedDays:number;correctOutputs:number;epochId:string|null;currentEpochSummary:EvidenceSummary|null;
+}>;
+export function qualifySupervision(
+ scope:AutonomyScope,effect:EffectKind,evidence:readonly EvidenceRecord[],epoch:SupervisionEpoch|null,now:Date
+):SupervisionQualification {
+ const result=(reason:SupervisionQualification['reason'],observedDays=0,correctOutputs=0,epochId:string|null=null,currentEpochSummary:EvidenceSummary|null=null):SupervisionQualification=>
+  Object.freeze({qualifiedForOwnerReview:reason==='qualified',reason,observedDays,correctOutputs,epochId,currentEpochSummary});
+ if(effect!=='non_transfer')return result('effect_excluded');
+ if(!epoch||!scope||!inScope(epoch.scope,scope)||!id(epoch.id)||!Array.isArray(evidence)||!(now instanceof Date)||!Number.isFinite(now.getTime()))return result('missing_or_invalid_epoch');
+ const start=timestamp(epoch.startedAt),through=timestamp(epoch.observedThrough);
+ if(!Number.isFinite(start)||!Number.isFinite(through)||start>through||through>now.getTime())return result('missing_or_invalid_epoch');
+ if(epoch.status!=='active')return result('interrupted',0,0,epoch.id);
+ const observedDays=Math.floor((through-start)/DAY);
+ // Invalid history must not disappear by filtering to the current epoch.
+ // A valid old revocation remains visible in history without poisoning a fresh epoch.
+ if(summarizeAutonomyEvidence(scope,effect,evidence,now).reason==='invalid_evidence')return result('missing_or_invalid_epoch',observedDays,0,epoch.id);
+ // Old epochs and unbound legacy records cannot be inherited after interruption.
+ const current=evidence.filter(e=>e?.supervisionEpochId===epoch.id);
+ if(current.some(e=>!inScope(e.scope,scope)||!Number.isFinite(timestamp(e.observedAt))||timestamp(e.observedAt)<start||timestamp(e.observedAt)>through))return result('missing_or_invalid_epoch',observedDays,0,epoch.id);
+ const receipts=new Set<string>();
+ const bounded=current.map(e=>{
+  // A correct outcome requires a distinct authoritative receipt and a verifier
+  // other than its producer. Draft/failed/disputed outcomes stay in the tally.
+  if(e.verdict!=='correct')return e;
+  if(!evaluateOutcomeAssurance(scope,epoch.id,e,new Date(through)).evidenceSupported||!id(e.sourceReceiptId)||receipts.has(e.sourceReceiptId))return {...e,verdict:'unconfirmed' as const};
+  receipts.add(e.sourceReceiptId);
+  return e;
+ });
+ // Duplicate receipt identities fail closed regardless of ordering.
+ const correctReceiptIds=current.filter(e=>e.verdict==='correct'&&id(e.sourceReceiptId)).map(e=>e.sourceReceiptId);
+ if(new Set(correctReceiptIds).size!==correctReceiptIds.length)return result('insufficient_verified_evidence',observedDays,0,epoch.id);
+ const summary=summarizeAutonomyEvidence(scope,effect,bounded,new Date(through));
+ if(observedDays<MIN_ELAPSED_SPAN_DAYS)return result('insufficient_observed_days',observedDays,summary.correctOutputs,epoch.id,summary);
+ if(!summary.evidenceThresholdsMet)return result('insufficient_verified_evidence',observedDays,summary.correctOutputs,epoch.id,summary);
+ return result('qualified',observedDays,summary.correctOutputs,epoch.id,summary);
 }

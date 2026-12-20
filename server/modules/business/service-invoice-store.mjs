@@ -68,15 +68,16 @@ export async function changeServiceInvoice(client,companyId,invoiceId,action) {
  if(!row) throw Error('Invoice update failed');
  return row;
 }
-export async function recordServicePayment(client,companyId,invoiceId,payment) {
+export async function recordServicePayment(client,companyId,invoiceId,payment,actorId) {
  ids(companyId,invoiceId);
+ if(typeof actorId!=='string'||!actorId.trim()||actorId.length>255||actorId.trim()!==actorId)throw TypeError('Invalid payment actor');
  const invoice=await lockInvoice(client,companyId,invoiceId);
  if(!invoice) return null;
- const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey" FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
- const plan=planPayment(companyId,invoice,payment,existing,invoice.transactionTime);
+ const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy" FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
+ const plan=planPayment(companyId,invoice,{...payment,recordedBy:actorId},existing,invoice.transactionTime);
  if(plan.action==='existing') return {created:false,paymentId:plan.paymentId};
  // The database trigger is the only balance writer. Receipt and balance commit together.
- const receipt=(await client.query('INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,recorded_at) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[companyId,invoiceId,plan.payment.amountCents,plan.payment.currency,plan.payment.method,plan.payment.idempotencyKey,plan.payment.recordedAt])).rows[0];
+ const receipt=(await client.query('INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,recorded_at,received_on,payment_reference,evidence_note,recorded_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id',[companyId,invoiceId,plan.payment.amountCents,plan.payment.currency,plan.payment.method,plan.payment.idempotencyKey,plan.payment.recordedAt,plan.payment.receivedOn,plan.payment.reference,plan.payment.evidenceNote,plan.payment.recordedBy])).rows[0];
  if(!receipt) throw Error('Payment receipt failed');
  const updated=(await client.query('SELECT '+columns+' FROM service_invoices WHERE company_id=$1 AND id=$2',[companyId,invoiceId])).rows[0];
  if(!updated||updated.paidCents!==plan.invoice.paidCents||updated.status!==plan.invoice.status) throw Error('Receipt balance mismatch');
@@ -93,7 +94,9 @@ export async function readCustomerJobInvoiceEvidence(client,companyId,clientId,j
    p.total AS "ledgerCents",p.count AS "receiptCount",p.invalid AS "invalidReceipt"
  FROM public.service_invoices i
  LEFT JOIN LATERAL (SELECT COALESCE(sum(r.amount_cents),0)::text AS total,count(*)::text AS count,
-   COALESCE(bool_or(r.currency IS DISTINCT FROM i.currency OR r.amount_cents<=0 OR r.recorded_at IS NULL OR r.recorded_at>now()),false) AS invalid
+   COALESCE(bool_or(r.currency IS DISTINCT FROM i.currency OR r.amount_cents<=0 OR r.recorded_at IS NULL OR r.recorded_at>now()
+    OR r.received_on IS NULL OR r.payment_reference IS NULL OR btrim(r.payment_reference)=''
+    OR r.evidence_note IS NULL OR btrim(r.evidence_note)='' OR r.recorded_by IS NULL OR btrim(r.recorded_by)=''),false) AS invalid
    FROM public.service_invoice_payments r WHERE r.company_id=i.company_id AND r.invoice_id=i.id) p ON true
  WHERE i.company_id=$1 AND i.work_order_id=$2 ORDER BY i.id LIMIT 101`,[companyId,jobId])).rows;
  if(!Array.isArray(rows)||rows.length>100)throw Error('Customer invoice evidence unavailable');
@@ -131,7 +134,8 @@ export async function listServiceInvoiceReceipts(client,companyId,invoiceId) {
  const rows=(await client.query(`SELECT i.id AS "invoiceId",i.company_id AS "companyId",i.status,i.currency AS "invoiceCurrency",
    i.subtotal_cents AS "subtotalCents",i.tax_cents AS "taxCents",i.total_cents AS "totalCents",i.paid_cents AS "paidCents",
    statement_timestamp() AS "readAt",p.id AS "receiptId",p.company_id AS "receiptCompanyId",p.invoice_id AS "receiptInvoiceId",
-   p.amount_cents AS "amountCents",p.currency,p.method,p.recorded_at AS "recordedAt"
+   p.amount_cents AS "amountCents",p.currency,p.method,p.recorded_at AS "recordedAt",p.received_on::text AS "receivedOn",
+   p.payment_reference AS reference,p.evidence_note AS "evidenceNote",p.recorded_by AS "recordedBy"
  FROM public.service_invoices i
  LEFT JOIN public.service_invoice_payments p ON p.company_id=i.company_id AND p.invoice_id=i.id
  WHERE i.company_id=$1 AND i.id=$2 ORDER BY p.recorded_at,p.id LIMIT $3`,[companyId,invoiceId,RECEIPT_LIMIT+1])).rows;
@@ -152,9 +156,13 @@ export async function listServiceInvoiceReceipts(client,companyId,invoiceId) {
   if(r.receiptId===null){if(rows.length!==1)return unverified();continue;}
   if(typeof r.receiptId!=='string'||!UUID.test(r.receiptId)||seen.has(r.receiptId)||r.receiptCompanyId!==companyId||r.receiptInvoiceId!==invoiceId||
     !Number.isSafeInteger(r.amountCents)||r.amountCents<=0||r.currency!==head.invoiceCurrency||!receiptMethods.has(r.method)||
+    typeof r.receivedOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.receivedOn)||!Number.isFinite(Date.parse(r.receivedOn+'T00:00:00Z'))||
+    typeof r.reference!=='string'||!r.reference.trim()||r.reference.length>128||typeof r.evidenceNote!=='string'||!r.evidenceNote.trim()||r.evidenceNote.length>1000||
+    typeof r.recordedBy!=='string'||!r.recordedBy.trim()||r.recordedBy.length>255||
     !(r.recordedAt instanceof Date)||!Number.isFinite(r.recordedAt.getTime())||r.recordedAt>readAt)return unverified();
   seen.add(r.receiptId);sum+=r.amountCents;
-  receipts.push(Object.freeze({id:r.receiptId,amountCents:r.amountCents,currency:r.currency,method:r.method,recordedAt:r.recordedAt}));
+  receipts.push(Object.freeze({id:r.receiptId,amountCents:r.amountCents,currency:r.currency,method:r.method,recordedAt:r.recordedAt,
+    receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy}));
  }
  // The database trigger keeps paid_cents equal to the ledger; refuse any snapshot where it is not.
  if(sum!==head.paidCents||(head.paidCents===0)!==(receipts.length===0))return unverified();

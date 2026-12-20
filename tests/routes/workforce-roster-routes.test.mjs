@@ -209,3 +209,37 @@ test('persistent roster adapter serves the same stored agents after a new route 
   }
   assert.equal(reads, 2);
 });
+
+test('delegation preview is tenant scoped, checks actual active team roles and never grants authority',async()=>{
+ const duty={companyId:CO_A,agentId:'specialist',roleId:'quote-follow-up',teamId:'sales',status:'active',permissions:['estimates.list','customer_messages.draft']};
+ const lead={companyId:CO_A,agentId:'lead',roleId:'sales-team-lead',teamId:'sales',status:'active',permissions:[]};
+ const rows=[lead,duty];
+ let seen=[];
+ const srv=await start({listAgents:company=>{seen.push(company);return rows;}});
+ try{
+  const path='/api/workforce/delegation-preview';
+  assert.equal((await srv.call('GET',path,MEMBER_A)).status,403);assert.equal(seen.length,0);
+  const response=await srv.call('GET',path+'?companyId='+CO_B,ADMIN_A);
+  assert.equal(response.status,200);assert.deepEqual(seen,[CO_A]);
+  assert.equal(response.body.companyId,CO_A);assert.equal(response.body.advisoryOnly,true);
+  assert.equal(response.body.executionPermitted,false);assert.equal(response.body.grantsAuthority,false);
+  assert.equal(response.body.duties.length,7);
+  const sales=()=>response.body.duties.find(x=>x.dutyId==='quiet-quote-follow-up');
+  assert.equal(sales().staffingCandidate,true);assert.deepEqual(sales().blockers,[]);
+  assert.equal(sales().coordinatorAgentId,'lead');assert.equal(sales().specialistAgentId,'specialist');
+  assert.ok(!JSON.stringify(response.body).includes('customer_messages.draft'));
+  const missing=response.body.duties.find(x=>x.dutyId==='weekly-reconciliation');
+  assert.deepEqual(missing.blockers,['coordinator_missing','specialist_missing']);
+  rows.push({...duty,agentId:'duplicate'});
+  const duplicate=(await srv.call('GET',path,ADMIN_A)).body.duties.find(x=>x.dutyId==='quiet-quote-follow-up');
+  assert.equal(duplicate.staffingCandidate,false);assert.ok(duplicate.blockers.includes('specialist_ambiguous'));
+  rows.pop();rows[1]={...duty,permissions:['estimates.list']};
+  const limited=(await srv.call('GET',path,ADMIN_A)).body.duties.find(x=>x.dutyId==='quiet-quote-follow-up');
+  assert.equal(limited.missingToolCount,1);assert.ok(limited.blockers.includes('specialist_permissions_missing'));
+  rows[0]={...lead,status:'paused'};
+  const inactive=(await srv.call('GET',path,ADMIN_A)).body.duties.find(x=>x.dutyId==='quiet-quote-follow-up');
+  assert.ok(inactive.blockers.includes('coordinator_inactive'));
+  rows[1]={...duty,companyId:CO_B};
+  assert.equal((await srv.call('GET',path,ADMIN_A)).status,500);
+ }finally{await srv.close();}
+});

@@ -7,6 +7,7 @@ import { withTenant } from "../../infrastructure/database/tenant-context";
 import { recordCustomerMutation } from "./customer-audit";
 import { logger } from "../../utils/logger";
 import { customerAccess } from "./customer-access";
+import { registerSiteHistoryRoutes } from "./site-history-routes";
 import { readRebookingOpportunities } from "../../modules/business/rebooking-opportunity.mjs";
 
 const clientInput = z.object({
@@ -116,6 +117,7 @@ function patchAssignments<T extends object>(data: T, columns: Record<keyof T, st
 }
 
 export function registerClientRoutes(app: Express): void {
+  registerSiteHistoryRoutes(app);
   const accessError = (error: unknown) => logger.error("[Desk Clients] Access verification failed:", error);
   const requireMember = customerAccess(pool, false, accessError);
   const requireManager = customerAccess(pool, true, accessError);

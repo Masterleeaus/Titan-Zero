@@ -15,7 +15,7 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member')");
  await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-member',$1,'member')",[A,B]);
@@ -60,7 +60,9 @@ try{
  const empty=await call('GET',ip+'/payments',owner);
  assert.deepEqual({evidence:empty.evidence,receiptCount:empty.receiptCount,receipts:empty.receipts,paidCents:empty.paidCents},{evidence:'recorded',receiptCount:0,receipts:[],paidCents:0});
  assert.equal((await call('PATCH',ip+'/status',owner,{action:'issue'})).status,'sent');
- const partial={amountCents:6000,currency:'AUD',method:'payid',idempotencyKey:'receipt-partial'};
+ const partial={amountCents:6000,currency:'AUD',method:'payid',idempotencyKey:'receipt-partial',receivedOn:'2026-12-18',reference:'bank-entry-1',evidenceNote:'Matched cleared funds',confirmedReceived:true};
+ const {confirmedReceived,...incomplete}=partial;
+ await call('POST',ip+'/payments',owner,incomplete,400);
  const first=await call('POST',ip+'/payments',owner,partial);
  assert.equal(first.created,true);assert.equal(first.invoice.status,'partial');
  const replay=await call('POST',ip+'/payments',owner,partial);
@@ -68,6 +70,7 @@ try{
  const afterPartial=await call('GET',ip+'/payments',owner);
  assert.equal(afterPartial.evidence,'recorded');assert.equal(afterPartial.paidCents,6000);assert.equal(afterPartial.receiptCount,1);
  assert.deepEqual(afterPartial.receipts.map(r=>[r.id,r.amountCents,r.currency,r.method]),[[first.paymentId,6000,'AUD','payid']]);
+ assert.deepEqual([afterPartial.receipts[0].receivedOn,afterPartial.receipts[0].reference,afterPartial.receipts[0].evidenceNote,afterPartial.receipts[0].recordedBy],['2026-12-18','bank-entry-1','Matched cleared funds','a-owner']);
  assert.ok(Number.isFinite(Date.parse(afterPartial.receipts[0].recordedAt)));
  assert.equal(JSON.stringify(afterPartial).includes('receipt-partial'),false,'idempotency keys stay server-side');
  // A definitive over-balance refusal leaves no receipt.
@@ -91,7 +94,9 @@ try{
  const second=(await call('POST','/quotes/'+quotes[1]+'/invoice',owner,{})).invoice;
  await call('PATCH','/invoices/'+second.id+'/status',owner,{action:'issue'});
  await db.query('ALTER TABLE service_invoice_payments DISABLE TRIGGER service_invoice_payment_apply');
+ await db.query('ALTER TABLE service_invoice_payments DISABLE TRIGGER service_invoice_payment_evidence_guard');
  await db.query("INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key) VALUES($1,$2,1000,'AUD','cash','orphan')",[A,second.id]);
+ await db.query('ALTER TABLE service_invoice_payments ENABLE TRIGGER service_invoice_payment_evidence_guard');
  await db.query('ALTER TABLE service_invoice_payments ENABLE TRIGGER service_invoice_payment_apply');
  const mismatch=await call('GET','/invoices/'+second.id+'/payments',owner);
  assert.deepEqual({evidence:mismatch.evidence,receipts:mismatch.receipts,receiptCount:mismatch.receiptCount,paidCents:mismatch.paidCents},{evidence:'unverified',receipts:null,receiptCount:null,paidCents:0});

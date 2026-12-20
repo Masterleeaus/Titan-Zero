@@ -1,0 +1,6 @@
+import {Card} from "@/components/ui/card";
+import {trend,type Scope} from "@/lib/site-history-contract";
+import {useSitePage} from "@/lib/site-history-hooks";
+import {ObservationForm} from "./ObservationForm";
+import {LoadNotice,PageBar,formatDate} from "./SiteControls";
+export function ConditionsPanel({scope}:{scope:Scope}){const p=useSitePage(scope,"/conditions",trend);return <div className="grid gap-3"><p className="text-sm">Latest manually recorded condition by area, with up to four recent observations. No automatic certification or repair recommendation.</p><ObservationForm scope={scope} kind="condition" disabled={!p.data}/><PageBar {...p} hasMore={p.data?.hasMore??false} busy={p.q.isFetching}/><LoadNotice error={p.q.error} busy={p.q.isFetching} empty={p.data?.rows.length===0}/>{p.data?.rows.map(r=><Card key={r.area} className="space-y-2 p-3"><h4 className="font-semibold">{r.area} · {r.condition.replaceAll("_"," ")}</h4><p className="whitespace-pre-wrap break-words">{r.body}</p><div className="flex flex-wrap gap-2">{r.trend.map((t,i)=><span key={i} className="rounded border p-1 text-xs">{t.condition.replaceAll("_"," ")} · {formatDate(t.createdAt)}</span>)}</div></Card>)}</div>;}

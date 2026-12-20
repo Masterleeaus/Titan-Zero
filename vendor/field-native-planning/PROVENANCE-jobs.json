@@ -1,0 +1,82 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Unmodified donor planning source; not mounted; no authority; licence terms unverified",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-native/jobs.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/jobs.ts",
+      "blob": "01796953adeee8b3b403d0a957122d22af25754f"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-agent-runtime.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-agent-runtime.ts",
+      "blob": "d566b028f557d4865a59f1d7fafa97196b46d4aa"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-completion-readiness.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-completion-readiness.ts",
+      "blob": "82a9fbb2848f0a265acc1c94d84adfd2a2a6bd2f"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-context-bridge.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-context-bridge.ts",
+      "blob": "66b5bb3dedc628712a256524cf83a49621846178"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-domain-audit.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-domain-audit.ts",
+      "blob": "038ba44d115c583271e100945ac9e2dee7427f32"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-evidence-policy.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-evidence-policy.ts",
+      "blob": "851225826a903a8d854f7a5babeb2b9834659606"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-exception-runtime.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-exception-runtime.ts",
+      "blob": "31e44bd818e7dd843e989a461030fefdcfae8ce7"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-field-context.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-field-context.ts",
+      "blob": "b46d6713530a05267b065add1ebcddd958ae0197"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-lifecycle-certification.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-lifecycle-certification.ts",
+      "blob": "fa48b45d5b7c0fc4b7032f482c161ca2fe3466d1"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-lifecycle-contract.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-lifecycle-contract.ts",
+      "blob": "4f850848fec514f677dd43cf7bd61798c17e8c61"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-offline-sync.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-offline-sync.ts",
+      "blob": "d3b4f7daff4945206b27a066fd297677217bbb29"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-settings.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-settings.ts",
+      "blob": "19f9800904082baf3115372b38391add39d21b10"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/jobs/jobs-work-order-adapter.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/jobs/jobs-work-order-adapter.ts",
+      "blob": "9f3a6b6b00c599a1098f50cdbda70da1efc3fa5d"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-offline/conflict-retry-policy.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-offline/conflict-retry-policy.ts",
+      "blob": "f44a34d38319ae1460d7036d78ab419e704516cd"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-jobs.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-jobs.test.mjs",
+      "blob": "ebbf88f58c1c2a9121be764fb4080d7d357652be"
+    }
+  ]
+}

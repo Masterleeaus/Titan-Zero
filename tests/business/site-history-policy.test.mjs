@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {planIssueReview} from '../../server/modules/business/site-history/issue-policy.mjs';
+test('resolve and reopen require explicit reason and valid transition',()=>{const r=planIssueReview({status:'open',severity:'minor'},{status:'resolved',severity:'minor',reason:'Checked'});assert.equal(r.resolved,true);assert.equal(planIssueReview({status:'resolved',severity:'minor'},{status:'open',severity:'major',reason:'Recurrence'}).reopened,true);assert.throws(()=>planIssueReview({status:'resolved',severity:'minor'},{status:'monitoring',severity:'minor',reason:'test'}));assert.throws(()=>planIssueReview({status:'open',severity:'minor'},{status:'resolved',severity:'minor',reason:' '}));});

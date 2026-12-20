@@ -1,0 +1,97 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original TypeScript planning source and schemas; native authority remains canonical; not mounted; licence terms unverified",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-contract.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-contract.ts",
+      "blob": "b37c9bafdb153437b50620f25983c8ff021d3ce8"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-due-date-candidates.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-due-date-candidates.ts",
+      "blob": "058aa5f180e3c3d49a20bdb1a65c7ed809b5e286"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-governed-outreach.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-governed-outreach.ts",
+      "blob": "82a3d44d77c6ceba32166d56ee655beb602271e4"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-opportunity-detector.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-opportunity-detector.ts",
+      "blob": "b52642d59c9423ef6d89a560795cc316c384850d"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-recommendation-scoring.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-recommendation-scoring.ts",
+      "blob": "7eb38f4ed332f1a71dba81c1649c869b5f5d063c"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-recurring-lifecycle.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-recurring-lifecycle.ts",
+      "blob": "da1d83a0aa7bac0faf183e887dd95c2387192299"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-response-handoff.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-response-handoff.ts",
+      "blob": "61e7f8d2f5011a5d47f0bd0bc5c381983184a6b4"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-retention-analytics.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-retention-analytics.ts",
+      "blob": "378a503c053d0217da0816dd21b97e0ec531a67f"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/rebooking-settings-policy.ts",
+      "destination": "vendor/field-rebooking/src/rebooking-settings-policy.ts",
+      "blob": "42ed9489e09a26ea09410c320242233fa5953de1"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingDetectionBatch.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingDetectionBatch.schema.json",
+      "blob": "829fa70d52188994d5d1137b5d41c6a0f4180ed0"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingDueDateCandidate.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingDueDateCandidate.schema.json",
+      "blob": "becec0220a41c1c18e8d7edc8bf37ca96c686f61"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingGovernedOutreach.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingGovernedOutreach.schema.json",
+      "blob": "8c1b7e5bb16e8a9e2e3b13869560a62a77900300"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingOpportunity.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingOpportunity.schema.json",
+      "blob": "a21f08b951cec48ec11d4e994d6554c2a17b3579"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingRecommendationScore.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingRecommendationScore.schema.json",
+      "blob": "9a1f43424e0d262f548efce0f0c12d8eb07089b6"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingRecurringLifecycle.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingRecurringLifecycle.schema.json",
+      "blob": "d9ae02300747354eaeaa36a6abeeff1ebc38df68"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingResponseHandoff.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingResponseHandoff.schema.json",
+      "blob": "5fb51e869f3a13dfacd89f323078566602c2a3c8"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingRetentionAnalytics.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingRetentionAnalytics.schema.json",
+      "blob": "4992263a9a7667bcc014ca4fdf9d55ccc43bc587"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/rebooking/RebookingSettingsPolicy.schema.json",
+      "destination": "vendor/field-rebooking/src/RebookingSettingsPolicy.schema.json",
+      "blob": "bf7dcceac960a83d34ce3b181402e158959eb113"
+    }
+  ]
+}

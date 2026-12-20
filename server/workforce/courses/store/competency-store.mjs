@@ -20,6 +20,51 @@ export async function readJobRequirements(c,co,j){
  if(rows.length>64)throw Error('Requirement inventory exceeds limit');
  return {companyId:co,jobId:j,jobStatus:parent.status,rows};
 }
+// Donor: Field Service Workforce e74cfa4523de1fc33fa7c7b867cc90accecc2923,
+// packages/workforce/scheduling/worker-skill-role-site-match.mjs.
+// Match required verified capability evidence against the native competency store.
+// Advisory only; canonical visit writes still enforce membership, overlap, and the
+// locked credential check in guard_workforce_visit_competency.
+export async function readJobStaffCompetencyPreview(c,co,j,staff){
+ ids(co,j,staff);
+ const {rows}=await c.query(`WITH snapshot AS (
+  SELECT w.company_id,w.id AS job_id,w.status AS job_status,statement_timestamp() AS assessed_at,
+   greatest(statement_timestamp(),coalesce((SELECT max(v.scheduled_end) FROM public.visits v
+    WHERE v.company_id=w.company_id AND v.work_order_id=w.id AND v.status NOT IN ('completed','cancelled')),statement_timestamp())) AS required_through,
+   public.business_staff_is_active(w.company_id,$3::uuid) AS staff_active
+  FROM public.work_orders w WHERE w.company_id=$1 AND w.id=$2
+ )
+ SELECT s.company_id AS "companyId",s.job_id AS "jobId",s.job_status AS "jobStatus",$3::uuid AS "staffUserId",
+  s.assessed_at AS "assessedAt",s.required_through AS "requiredThrough",s.staff_active AS "staffActive",
+  r.skill_code AS "skillCode",CASE WHEN r.skill_code IS NULL THEN NULL ELSE
+   EXISTS(SELECT 1 FROM public.workforce_staff_credentials e WHERE e.company_id=s.company_id AND e.staff_user_id=$3::uuid
+    AND e.skill_code=r.skill_code AND e.revoked_at IS NULL AND e.verified_at<=s.assessed_at AND e.expires_at>s.required_through)
+   END AS "matched"
+ FROM snapshot s LEFT JOIN public.workforce_job_requirements r ON r.company_id=s.company_id
+  AND r.work_order_id=s.job_id AND r.required
+ ORDER BY r.skill_code LIMIT 65`,[co,j,staff]);
+ if(!rows.length)return null;
+ const first=rows[0],statuses=new Set(['draft','scheduled','in_progress','completed','cancelled']);
+ if(rows.length>64||!validDate(first.assessedAt)||!validDate(first.requiredThrough)||first.requiredThrough<first.assessedAt||
+  typeof first.staffActive!=='boolean'||!statuses.has(first.jobStatus))throw Error('Invalid competency preview snapshot');
+ const seen=new Set(),required=[];
+ for(const r of rows){
+  if(r.companyId!==co||r.jobId!==j||r.staffUserId!==staff||r.jobStatus!==first.jobStatus||r.staffActive!==first.staffActive||
+   !validDate(r.assessedAt)||!validDate(r.requiredThrough)||r.assessedAt.getTime()!==first.assessedAt.getTime()||
+   r.requiredThrough.getTime()!==first.requiredThrough.getTime())throw Error('Invalid competency preview snapshot');
+  if(r.skillCode===null){
+   if(rows.length!==1||r.matched!==null)throw Error('Invalid competency preview requirements');
+   continue;
+  }
+  if(!validSkill(r.skillCode)||typeof r.matched!=='boolean'||seen.has(r.skillCode))throw Error('Invalid competency preview requirements');
+  seen.add(r.skillCode);
+  required.push({skillCode:r.skillCode,matched:first.staffActive&&r.matched});
+ }
+ const missing=required.filter(r=>!r.matched).map(r=>r.skillCode);
+ return {companyId:co,jobId:j,staffUserId:staff,jobStatus:first.jobStatus,assessedAt:first.assessedAt.toISOString(),
+  requiredThrough:first.requiredThrough.toISOString(),staffActive:first.staffActive,required,missing,
+  competencySatisfied:first.staffActive&&missing.length===0,advisoryOnly:true,assignmentAuthorized:false};
+}
 export async function setJobRequirement(c,co,j,input){
  ids(co,j);
  if(!validSkill(input?.skillCode)||typeof input.required!=='boolean'||!version(input.expectedVersion)||(!input.required&&input.expectedVersion===0))throw TypeError('Invalid job requirement');

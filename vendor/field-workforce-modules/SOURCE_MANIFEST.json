@@ -1,0 +1,305 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "pinnedCommit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "staged original source only; native acceptance pending",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-capabilities/capability-registry.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-capabilities/capability-registry.ts",
+      "blobSha": "7ad7b48eecc635491664145e4e2251408b6e68d0",
+      "bytes": 10453
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-capabilities/intent-capability-router.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-capabilities/intent-capability-router.ts",
+      "blobSha": "1f69d1b2fa709ebc58fda381a157c7539c979cf3",
+      "bytes": 5274
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/authority.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/authority.ts",
+      "blobSha": "bb3fd139e1374e5f25839b4b30aa35fb02bb39e1",
+      "bytes": 2402
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/builtin/business-services/index.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/builtin/business-services/index.ts",
+      "blobSha": "ae490428a30a650f57d526eaad6f5214c7a982ec",
+      "bytes": 6801
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/builtin/business-services/manifest.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/builtin/business-services/manifest.json",
+      "blobSha": "7b897fed7187c652eae843a0590468dfaf2cc91f",
+      "bytes": 1381
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/builtin/module-health/index.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/builtin/module-health/index.ts",
+      "blobSha": "d23fd3bdb4285b366a61e0d0ea22b87dc12a67c7",
+      "bytes": 1262
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/builtin/module-health/manifest.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/builtin/module-health/manifest.json",
+      "blobSha": "7b0728c2f1efc3a74e6d1ec9d8e7d6bc3a1ad4c2",
+      "bytes": 3229
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/builtin/workforce-verticals/index.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/builtin/workforce-verticals/index.ts",
+      "blobSha": "20d036368d901bb9dfeb326c88afc3d9a12c2a8d",
+      "bytes": 986
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/builtin/workforce-verticals/manifest.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/builtin/workforce-verticals/manifest.json",
+      "blobSha": "2b8b93069e57853c54460e540435f1bf428bb10a",
+      "bytes": 96430
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/bundle-runtime.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/bundle-runtime.ts",
+      "blobSha": "1db106d431ce964f7754d41163cfbe46d0910f4c",
+      "bytes": 2121
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/bundles/cleaning-workforce.bundle.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/bundles/cleaning-workforce.bundle.json",
+      "blobSha": "8dffaa5ff54f28bdb38412ae5a5c426aa3d4b684",
+      "bytes": 107542
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-growth-marketplace.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-growth-marketplace.json",
+      "blobSha": "8ff21facf7b326e03bdf7390bfb8f10da69f9057",
+      "bytes": 35731
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-growth-recommendation-rules.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-growth-recommendation-rules.json",
+      "blobSha": "fd0f9c79aac6cce0c737382b4cffa438e6eea4d2",
+      "bytes": 4820
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-growth-service-lines.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-growth-service-lines.json",
+      "blobSha": "0882d1225b6ef31d26ea79fe3d101bf53093dd13",
+      "bytes": 4443
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-launch-economics.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-launch-economics.json",
+      "blobSha": "3aae1b647a8a9fe061aae50e95df8dc37fe113d7",
+      "bytes": 977
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-launch-portfolio.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-launch-portfolio.json",
+      "blobSha": "d5e7f8fa261583e92e33b1d568857cdd9d33c8fd",
+      "bytes": 597
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-marketplace-action-queue.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-marketplace-action-queue.json",
+      "blobSha": "d8a997d03f888f3c10e03fd76108563e524d9d64",
+      "bytes": 745
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-marketplace-consolidation.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-marketplace-consolidation.json",
+      "blobSha": "7cf9c7db8a241726f4b8c4d1127a411ee928bb69",
+      "bytes": 945
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-marketplace-renewal.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-marketplace-renewal.json",
+      "blobSha": "302b37f230e5be4c01374e538f0534c9663f442a",
+      "bytes": 663
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-marketplace-value.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-marketplace-value.json",
+      "blobSha": "8a3ed9d63022629fe92a8b415cc9b2d6702e9863",
+      "bytes": 1396
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-pilot-validation.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-pilot-validation.json",
+      "blobSha": "5e83f86df047bd16eb4d8aae0ed5b18ffc976548",
+      "bytes": 545
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-rollout-learning.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-rollout-learning.json",
+      "blobSha": "e4b3f8d739cbc0526803404168dd0d830b51683e",
+      "bytes": 793
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-scale-readiness.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-scale-readiness.json",
+      "blobSha": "61c950f18e0bd08b4bc3a2f72b5a18db6adc58ec",
+      "bytes": 1174
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-service-launch-plans.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-service-launch-plans.json",
+      "blobSha": "616c2794e2c5af82e655ba217397847d717eee26",
+      "bytes": 4968
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-software-catalog.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-software-catalog.json",
+      "blobSha": "046cc86f30750f067b09673664af45bee532eeaf",
+      "bytes": 7932
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/cleaning-supply-catalog.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/cleaning-supply-catalog.json",
+      "blobSha": "db5336d6aeaa4cf00029af44ed50c4d3500b86bf",
+      "bytes": 10257
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/dependency-resolver.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/dependency-resolver.ts",
+      "blobSha": "cb6f480778283151a89322df0dce9dd1004a7d81",
+      "bytes": 1935
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/event-bus.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/event-bus.ts",
+      "blobSha": "14876c6bcf56cd8ad5b2a04865c9d988b991d019",
+      "bytes": 1966
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/governance-grants.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/governance-grants.ts",
+      "blobSha": "f258753f3962f059e18652155b6989292856549b",
+      "bytes": 5463
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/index.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/index.json",
+      "blobSha": "f4d307b042af6046295c9f3c5fa11519f41353fd",
+      "bytes": 578
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/lifecycle-access.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/lifecycle-access.ts",
+      "blobSha": "32a9417e16635a8bc704253369960300d38e460a",
+      "bytes": 1321
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/lifecycle-history.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/lifecycle-history.ts",
+      "blobSha": "204815669dcda3b1ae6461e0a2bdb5f2099ff73e",
+      "bytes": 1712
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/marketplace-commercial-lifecycle.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/marketplace-commercial-lifecycle.json",
+      "blobSha": "cc8864544f73903144726f90d794d74d6ffa4804",
+      "bytes": 999
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/marketplace-runtime.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/marketplace-runtime.ts",
+      "blobSha": "75e7e0b1a804023e872a16b44987c62123bb2ddd",
+      "bytes": 1735
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/marketplace/catalog.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/marketplace/catalog.json",
+      "blobSha": "66e95319ab6ed631a98d63abaecc6d60ef868295",
+      "bytes": 853
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/marketplace/packages/cleaning-workforce.package.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/marketplace/packages/cleaning-workforce.package.json",
+      "blobSha": "e54efc03aa8620f951491423b06fb3b76a558c4c",
+      "bytes": 112628
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/marketplace/packages/verified-starter.package.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/marketplace/packages/verified-starter.package.json",
+      "blobSha": "ddf23ce7db6bf7fc8288956d5618ccb2e640e1da",
+      "bytes": 2088
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/module-host.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/module-host.ts",
+      "blobSha": "6394ce077de78e74cef60930150ed5f6dd7caaad",
+      "bytes": 71893
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/module-manager.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/module-manager.ts",
+      "blobSha": "0509cdfb2823b5def2246f9d2d0915325e329ac3",
+      "bytes": 6199
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/module-registry.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/module-registry.ts",
+      "blobSha": "fce23a437a46fc4b48f869887d06a94f110fa5f7",
+      "bytes": 21739
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/package-runtime.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/package-runtime.ts",
+      "blobSha": "1b256155d9cea9a2443422c57405957360adb34e",
+      "bytes": 5000
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/packaged-catalog.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/packaged-catalog.ts",
+      "blobSha": "325556abe70bdf22316006c7fbeba88ff3dceb27",
+      "bytes": 619
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/runtime-policy.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/runtime-policy.ts",
+      "blobSha": "bf93fe00dd0c718d5719edab5626f979fbec76d9",
+      "bytes": 3516
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/schema.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/schema.json",
+      "blobSha": "27f56a90074a05358b9d408ee45f592c237cff57",
+      "bytes": 16001
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/semver.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/semver.ts",
+      "blobSha": "b434de7ebc41d46f123b61614dd590424c16399f",
+      "bytes": 2333
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/templates/declarative-module.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/templates/declarative-module.json",
+      "blobSha": "4c85bedff5e8dc13edfb5420296175dc52a00e1a",
+      "bytes": 3810
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/trusted-publishers.json",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/trusted-publishers.json",
+      "blobSha": "8475a360d00555f627788f59d5b03da0da25c335",
+      "bytes": 605
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-modules/workflow-runtime.ts",
+      "destination": "vendor/field-workforce-modules/src/ported/titan-modules/workflow-runtime.ts",
+      "blobSha": "28d2e110b6ff98fbda46e15ad0eda014bedfdc7c",
+      "bytes": 3916
+    }
+  ],
+  "issues": [
+    481,
+    966,
+    958,
+    1118,
+    1121,
+    735,
+    736
+  ],
+  "rights": "Donor repository public and same account; no root license metadata. Confirm ownership and third-party rights before merging or activation."
+}

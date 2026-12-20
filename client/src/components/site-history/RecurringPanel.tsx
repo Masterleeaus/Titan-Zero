@@ -1,0 +1,5 @@
+import {Card} from "@/components/ui/card";
+import {recurring,type Scope} from "@/lib/site-history-contract";
+import {useSitePage} from "@/lib/site-history-hooks";
+import {LoadNotice,PageBar,formatDate} from "./SiteControls";
+export function RecurringPanel({scope}:{scope:Scope}){const p=useSitePage(scope,"/recurring",recurring);return <div className="grid gap-3"><p className="text-sm">Repeated checklist flags on distinct completed visits during the previous 365 days. Suggested severity is an internal review aid, not a safety assessment. No automatic issue, message or work order.</p><PageBar {...p} hasMore={p.data?.hasMore??false} busy={p.q.isFetching}/><LoadNotice error={p.q.error} busy={p.q.isFetching} empty={p.data?.rows.length===0}/>{p.data?.rows.map(r=><Card key={JSON.stringify([r.area,r.itemKey])} className="p-3 space-y-1"><h4 className="font-semibold">{r.title}</h4><p>{r.area} · {r.itemKey}</p><p>{r.occurrences} distinct visits; {r.fixNow} flagged fix now.</p><p>Suggested review severity: {r.suggestedSeverity}</p><p className="text-xs">Last evidence: {formatDate(r.lastObservedAt)}</p></Card>)}</div>;}

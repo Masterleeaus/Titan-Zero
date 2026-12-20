@@ -16,6 +16,7 @@ import { withTenant, type TenantPool } from "../../infrastructure/database/tenan
 import { customerCountDefinition, readCustomerCount } from "../../intelligence/assistant-customer-read.ts";
 import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL } from "../../intelligence/assistant-business-read.ts";
 import { registerAssistantReadRoutes } from "./assistant-read-routes.ts";
+import { registerAttendanceRoutes } from "./attendance-routes.ts";
 import {COMPLETION_SWEEP_JOB_ID,completionRollout} from "../../workforce/smart-tasks/completion-sweep.ts";
 import { registerOverdueSettingsRoutes } from "./overdue-settings-routes.ts";
 import { registerSmartTaskObservabilityRoutes } from "./smart-task-observability-routes.ts";
@@ -36,6 +37,7 @@ import { registerVerifiedCommsRoutes } from "./verified-marketing-routes.ts";
 
 export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAudit: CommsAuditSink }): Promise<void> {
   const { commsAudit } = deps;
+  registerAttendanceRoutes(app, { pool, authenticate: authenticateToken as RequestHandler });
 
   await loadCatalogueAtStartup();
   const overdueRollout = createOverdueRollout();

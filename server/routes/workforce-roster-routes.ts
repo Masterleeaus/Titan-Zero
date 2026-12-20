@@ -17,11 +17,12 @@
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import { getCompanyScope } from '../middleware/company-scope.ts';
 import type { AgentStatus, RosterAgent } from '../workforce/roster.ts';
+import { projectMvpDelegationPreview } from '../workforce/runtime/delegation-preview.ts';
 
 export const WORKFORCE_AGENTS_PATH = '/api/workforce/agents';
 
 /** A roster agent as this route reads it. `name` is optional because RosterAgent does not carry one yet. */
-export type RosterAgentLike = Pick<RosterAgent, 'agentId' | 'roleId' | 'status'> & Partial<Pick<RosterAgent, 'teamId' | 'autonomy'>> & { readonly name?: string | null };
+export type RosterAgentLike = Pick<RosterAgent, 'agentId' | 'roleId' | 'status'> & Partial<Pick<RosterAgent, 'teamId' | 'autonomy' | 'companyId' | 'permissions'>> & { readonly name?: string | null };
 
 export interface WorkforceRosterDeps {
   /**
@@ -89,5 +90,20 @@ export function createWorkforceRosterRouter(deps: WorkforceRosterDeps, guards: W
     }
   });
 
+  // Same trusted company/role boundary; only a staffing projection, never a handoff.
+  router.get('/api/workforce/delegation-preview', ...chain, async (_req: Request, res: Response, next: NextFunction) => {
+    if (!deps.listAgents) {
+      res.status(503).json({error:'dependency_not_configured',dependency:'listAgents'});
+      return;
+    }
+    const companyId=res.locals.companyId as string;
+    try {
+      const agents=await deps.listAgents(companyId);
+      res.setHeader('Cache-Control','no-store');
+      res.json(projectMvpDelegationPreview(companyId,agents));
+    } catch(error) {
+      next(error);
+    }
+  });
   return router;
 }

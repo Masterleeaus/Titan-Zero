@@ -6,7 +6,8 @@
  * decide what to prepare and does no forecasting: it runs the work it was given, when it was given.
  *
  * No timers and no database. The caller supplies `now` and calls tick(). Work runs one job at a time, in runAt
- * order, and a tick that starts while another tick is running returns at once without running anything, so a
+ * order under normal load; overload uses bounded round-robin company dispatch. A tick that starts while another tick
+ * is running returns at once without running anything, so a
  * job never runs twice concurrently.
  *
  * Retry rule: a failed attempt number n (1-based count of failures in the current run) is followed by a retry
@@ -58,6 +59,9 @@ export interface RetryPolicy {
 export interface SchedulerOptions {
   now: () => number;
   retry: RetryPolicy;
+  /** Process-local dispatch limits, not business entitlement or AI budget limits. */
+  maxAttemptsPerTick?: number;
+  maxAttemptsPerCompanyPerTick?: number;
 }
 
 export interface JobView {
@@ -187,13 +191,19 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
   validateRetry(options.retry);
   const now = options.now;
   const retry = { ...options.retry };
+  const tickLimit = options.maxAttemptsPerTick ?? 100;
+  const companyLimit = options.maxAttemptsPerCompanyPerTick ?? 20;
+  if (!Number.isSafeInteger(tickLimit) || tickLimit < 1 || !Number.isSafeInteger(companyLimit) || companyLimit < 1) {
+    throw new TypeError('scheduler dispatch limits must be positive safe integers');
+  }
 
   /** Jobs keyed by company id, then job id. */
   const jobs = new Map<string, Map<string, Job>>();
   const attemptLog: AttemptRecord[] = [];
   const deadLetterLog: DeadLetter[] = [];
   let nextSeq = 0;
-  let tickInFlight: Promise<TickResult> | null = null;
+  let tickInFlight = false;
+  let lastOverloadCompany: string | null = null;
 
   function remove(job: Job): void {
     const byId = jobs.get(job.companyId);
@@ -210,6 +220,36 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
       }
     }
     return due.sort((a, b) => a.runAt - b.runAt || a.seq - b.seq);
+  }
+
+  // Adapt the donor capacity backpressure principle: preserve pending work,
+  // bound intake, and avoid one tenant monopolising dispatch under overload.
+  function boundedDue(at: number): Job[] {
+    const due = dueSnapshot(at);
+    const groups = new Map<string, Job[]>();
+    for (const job of due) {
+      const group = groups.get(job.companyId) ?? [];
+      group.push(job);
+      groups.set(job.companyId, group);
+    }
+    if (due.length <= tickLimit && [...groups.values()].every(group => group.length <= companyLimit)) return due;
+    const ids = [...groups.keys()].sort();
+    const after = lastOverloadCompany === null ? 0 : ids.findIndex(id => id > lastOverloadCompany!);
+    const start = after < 0 ? 0 : after;
+    const selected: Job[] = [];
+    for (let round = 0; round < companyLimit && selected.length < tickLimit; round++) {
+      let added = false;
+      for (let offset = 0; offset < ids.length && selected.length < tickLimit; offset++) {
+        const companyId = ids[(start + offset) % ids.length];
+        const job = groups.get(companyId)?.[round];
+        if (!job) continue;
+        selected.push(job);
+        lastOverloadCompany = companyId;
+        added = true;
+      }
+      if (!added) break;
+    }
+    return selected;
   }
 
   async function runJob(job: Job): Promise<void> {
@@ -311,7 +351,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
   async function runTick(): Promise<TickResult> {
     const at = now();
     let attempts = 0;
-    for (const job of dueSnapshot(at)) {
+    for (const job of boundedDue(at)) {
       attempts += 1;
       await runJob(job);
     }
@@ -347,10 +387,11 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
     tick(): Promise<TickResult> {
       // Single-flight: a call made while a tick is running does nothing, so no job runs twice at once.
       if (tickInFlight) return Promise.resolve({ attempts: 0 });
-      tickInFlight = runTick().finally(() => {
-        tickInFlight = null;
+      // Set the latch before runTick invokes synchronous worker code.
+      tickInFlight = true;
+      return runTick().finally(() => {
+        tickInFlight = false;
       });
-      return tickInFlight;
     },
 
     list(companyId: string): JobView[] {

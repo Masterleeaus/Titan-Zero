@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { buildFieldVisitTimeline } from "@/lib/field-visit-timeline";
 import { AuthStorage } from "@/lib/auth-storage";
 import { apiRequest } from "@/lib/queryClient";
 import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
@@ -21,6 +22,20 @@ function scope(): Scope | null {
 }
 const scopeKey = (s: Scope | null) => s ? s.companyId + ":" + s.actorId : "";
 const displayTime = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
+function VisitTimeline({ row }: { row: Visit }) {
+  const events = buildFieldVisitTimeline(row);
+  return <div className="space-y-1">
+    <h3 className="text-sm font-medium">Visit timeline</h3>
+    {!events.length ? <p className="text-sm text-muted-foreground">No valid visit timestamps recorded.</p> :
+      <ol className="space-y-2 border-l pl-3">
+        {events.map(event => <li key={event.kind} className="text-sm">
+          <span className="font-medium">{event.label}</span>
+          <span className="ml-2 text-xs text-muted-foreground">{event.evidence === "planned" ? "Planned" : "Recorded"}</span>
+          <div><time dateTime={event.at}>{displayTime(event.at)}</time>{event.end && <> – <time dateTime={event.end}>{displayTime(event.end)}</time></>}</div>
+        </li>)}
+      </ol>}
+  </div>;
+}
 function VisitAction({ row, disabled, note, onNoteChange, perform }: { row: Visit; disabled: boolean; note: string; onNoteChange: (note: string) => void; perform: (row: Visit, status: string, note?: string) => void }) {
   const next = row.jobStatus === "draft" || row.jobStatus === "cancelled" || row.jobStatus === "completed" ? null :
     row.status === "scheduled" ? "arrived" : row.status === "arrived" ? "in_progress" : row.status === "in_progress" && row.jobStatus === "in_progress" ? "completed" : null;
@@ -85,9 +100,7 @@ function ScopedVisits({ companyId, actorId }: Scope) {
     {error ? <p role="alert" className="text-destructive">{error}</p> : !current ? <p role="status">Checking current assignments…</p> : current.rows.length === 0 ? <p>No assigned visits on this page.</p> : current.rows.map(row => <Card key={row.id} className="space-y-2 p-4">
       <h2 className="font-semibold break-words">{row.title}</h2>
       <p className="text-sm">Visit: {row.status.replaceAll("_"," ")} · Job: {row.jobStatus.replaceAll("_"," ")}</p>
-      <p className="text-sm">{displayTime(row.scheduledStart)} – {displayTime(row.scheduledEnd)}</p>
-      {row.arrivedAt && <p className="text-sm">Arrival: {displayTime(row.arrivedAt)}</p>}
-      {row.completedAt && <p className="text-sm">Completion: {displayTime(row.completedAt)}</p>}
+      <VisitTimeline row={row} />
       <VisitAction row={row} disabled={saving} note={notes.get(row.id) ?? ""} onNoteChange={value => setNotes(previous => {
         const next = new Map(previous);
         if (value) next.set(row.id, value);

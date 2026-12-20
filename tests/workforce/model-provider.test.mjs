@@ -192,3 +192,27 @@ test('changed or revoked field exception after reservation refuses transport',as
  assert.equal(s.events.some(e=>e[0]==='fetch'),false);
  assert.equal(s.events.at(-1)[1].outcome,'unavailable');
 });
+
+
+test('native donor context-window preflight reserves output room and never dispatches oversized redacted input',async()=>{
+ const {planContextBudget,readContextWindow}=await import('../../server/intelligence/context-budget.ts');
+ assert.deepEqual(planContextBudget(280,20,300),{inputTokens:280,reservedOutputTokens:20,contextWindow:300,acceptedInputTokens:280,compactionRequired:false});
+ assert.equal(planContextBudget(281,20,300).compactionRequired,true);
+ for(const bad of [NaN,0,-1,1.5,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>planContextBudget(10,20,bad),/Invalid context budget/);
+ assert.throws(()=>planContextBudget(10,300,300),/Invalid context budget/);
+ assert.equal(readContextWindow(undefined),undefined);
+ const s=setup();
+ for(const v of ['0','-1','1','1.5','1e5','Infinity','9007199254740992'])assert.equal(createOpenAIModelProvider({...env,WORKFORCE_OPENAI_CONTEXT_WINDOW_TOKENS:v},s.deps),null);
+ assert.deepEqual(s.events,[]);
+ // Redacted system [redacted] (10 bytes) + hello (5) + framing (256) + output (20) = 291.
+ const blocked=createOpenAIModelProvider({...env,WORKFORCE_OPENAI_CONTEXT_WINDOW_TOKENS:'290'},s.deps);
+ assert.deepEqual(await blocked.complete(input),{ok:false,reason:'invalid_input'});
+ assert.deepEqual(s.events.map(e=>e[0]),['redact','redact']);
+ const fits=createOpenAIModelProvider({...env,WORKFORCE_OPENAI_CONTEXT_WINDOW_TOKENS:'291'},s.deps);
+ assert.equal((await fits.complete(input)).ok,true);
+ assert.equal(s.events.find(e=>e[0]==='reserve')[1].maxOutputTokens,20);
+ const unicode=setup();
+ const u=createOpenAIModelProvider({...env,WORKFORCE_OPENAI_CONTEXT_WINDOW_TOKENS:'291'},unicode.deps);
+ assert.deepEqual(await u.complete({...input,prompt:'😀😀'}),{ok:false,reason:'invalid_input'});
+ assert.equal(unicode.events.some(e=>e[0]==='reserve'||e[0]==='fetch'),false);
+});

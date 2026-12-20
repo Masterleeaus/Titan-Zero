@@ -7,7 +7,8 @@ const now = new Date('2026-12-14T07:26:47Z');
 const future = new Date('2026-12-15T07:26:47Z');
 const past = new Date('2026-12-13T07:26:47Z');
 const invoice = (status = 'draft', more = {}) => ({ companyId: A, id: I, status, currency: 'AUD', subtotalCents: 10000, taxCents: 1000, totalCents: 11000, paidCents: 0, dueAt: future, ...more });
-const payment = (more = {}) => ({ amountCents: 5000, currency: 'AUD', method: 'payid', idempotencyKey: 'receipt-1', ...more });
+const payment = (more = {}) => ({ amountCents: 5000, currency: 'AUD', method: 'payid', idempotencyKey: 'receipt-1',
+  receivedOn: '2026-12-14', reference: 'bank-entry-1', evidenceNote: 'Matched cleared funds', recordedBy: 'staff-1', confirmedReceived: true, ...more });
 const existing = (more = {}) => ({ ...payment(), id: P, companyId: A, invoiceId: I, ...more });
 test('draft editing and issue; issued fields are immutable', () => {
   assert.doesNotThrow(() => assertInvoiceEditable(A, invoice()));
@@ -42,7 +43,9 @@ test('void requires no recorded money and never reopens settled invoices', () =>
 test('invalid amounts, overpayment, currencies and nonpayable states are rejected', () => {
   for (const amountCents of [0, -1, 0.5, NaN, 2147483648]) assert.throws(() => planPayment(A, invoice('sent'), payment({ amountCents }), null, now), /Invalid payment/);
   assert.throws(() => planPayment(A, invoice('partial', { paidCents: 10000 }), payment(), null, now), PaymentOverBalanceError);
-  for (const more of [{ currency: 'USD' }, { method: 'unknown' }, { idempotencyKey: '' }]) assert.throws(() => planPayment(A, invoice('sent'), payment(more), null, now), /Invalid payment/);
+  for (const more of [{ currency: 'USD' }, { method: 'unknown' }, { idempotencyKey: '' }, { receivedOn: '2026-02-30' },
+    { reference: ' ' }, { evidenceNote: ' ' }, { confirmedReceived: false }])
+    assert.throws(() => planPayment(A, invoice('sent'), payment(more), null, now), /Invalid payment/);
   for (const row of [invoice(), invoice('void')]) assert.throws(() => planPayment(A, row, payment(), null, now), error => !(error instanceof PaymentOverBalanceError) && /not payable/.test(error.message));
   for (const row of [invoice('paid', { paidCents: 11000 }), invoice('paid', { subtotalCents: 0, taxCents: 0, totalCents: 0 })]) assert.throws(() => planPayment(A, row, payment(), null, now), PaymentOverBalanceError);
 });

@@ -1,0 +1,247 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "commit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "scope": "Recovery and rollback integrity guards; original source candidates, not active runtime",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/authority-snapshot-freshness.ts",
+      "destination": "vendor/field-workforce-recovery/authority-snapshot-freshness.ts",
+      "sha": "4a433391e6730b484d1349f1c7cdffa8f8f917ed",
+      "bytes": 1164
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/causality-gap-guard.ts",
+      "destination": "vendor/field-workforce-recovery/causality-gap-guard.ts",
+      "sha": "d755ed6b84d6eb00f87702fa53e86d4cf127a710",
+      "bytes": 915
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/clock-skew-guard.ts",
+      "destination": "vendor/field-workforce-recovery/clock-skew-guard.ts",
+      "sha": "e5b97461c19735cfee75d27c4148cecad0eeff3b",
+      "bytes": 1210
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/completion-order-guard.ts",
+      "destination": "vendor/field-workforce-recovery/completion-order-guard.ts",
+      "sha": "f57481f5c8042edbc3ac7245d3bd0515598eb850",
+      "bytes": 1165
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/decision-execution-staleness.ts",
+      "destination": "vendor/field-workforce-recovery/decision-execution-staleness.ts",
+      "sha": "02f4b0959cb7aa9c1be6fba6d37544301005e896",
+      "bytes": 1882
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/dependency-cycle-guard.ts",
+      "destination": "vendor/field-workforce-recovery/dependency-cycle-guard.ts",
+      "sha": "5a5fbd7c5ce319e9ae6a0ed719d0bd47092832d2",
+      "bytes": 1429
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/dependency-snapshot-freshness.ts",
+      "destination": "vendor/field-workforce-recovery/dependency-snapshot-freshness.ts",
+      "sha": "e42afa452e9d1388080b17cca6366a9e14da98a3",
+      "bytes": 1376
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/duplicate-effect-guard.ts",
+      "destination": "vendor/field-workforce-recovery/duplicate-effect-guard.ts",
+      "sha": "c36c9264cd2d9baab6777510abe60b299795c4f0",
+      "bytes": 1772
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/duplicate-lease-ownership.ts",
+      "destination": "vendor/field-workforce-recovery/duplicate-lease-ownership.ts",
+      "sha": "275ee87a4bb086c31853599a586a37470f97460e",
+      "bytes": 1558
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/evidence-window-completeness.ts",
+      "destination": "vendor/field-workforce-recovery/evidence-window-completeness.ts",
+      "sha": "6186d3f1902099571eb64948c21025ce3a4a6cff",
+      "bytes": 1729
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/execution-environment-drift.ts",
+      "destination": "vendor/field-workforce-recovery/execution-environment-drift.ts",
+      "sha": "7d40b95763ce38bfde892b4c7f1f00c8c6313555",
+      "bytes": 1348
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/lease-expiry-guard.ts",
+      "destination": "vendor/field-workforce-recovery/lease-expiry-guard.ts",
+      "sha": "d6e4cb373158a2b402350b50e6132b27d0beb75a",
+      "bytes": 1070
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/monotonic-recovery-checkpoint.ts",
+      "destination": "vendor/field-workforce-recovery/monotonic-recovery-checkpoint.ts",
+      "sha": "a773d5a62456ae1d10e189b5b2dafc19187fb2a5",
+      "bytes": 1068
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/orphan-child-work.ts",
+      "destination": "vendor/field-workforce-recovery/orphan-child-work.ts",
+      "sha": "c78f76c39053bfab4ca24e544050bbd335438951",
+      "bytes": 1962
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/partial-batch-commit.ts",
+      "destination": "vendor/field-workforce-recovery/partial-batch-commit.ts",
+      "sha": "fcf1ad2871b182a66f77793131be290c6a2d0c3f",
+      "bytes": 1300
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/poison-work-isolation.ts",
+      "destination": "vendor/field-workforce-recovery/poison-work-isolation.ts",
+      "sha": "44523a4a44dd2239eb20e888fe09304895b8cb7d",
+      "bytes": 1477
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/quorum-consistency-guard.ts",
+      "destination": "vendor/field-workforce-recovery/quorum-consistency-guard.ts",
+      "sha": "656bcc043824507a472e1ab7b4c413a6e8b3cb92",
+      "bytes": 862
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/quorum-member-identity.ts",
+      "destination": "vendor/field-workforce-recovery/quorum-member-identity.ts",
+      "sha": "b5bfa7b7a4df10d886bd45af95188e1e8dc13fa9",
+      "bytes": 1891
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-approval-freshness.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-approval-freshness.ts",
+      "sha": "d8c46247641be1ae63b8bf032b6a5e3393df748c",
+      "bytes": 1885
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-approval-parameter-drift.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-approval-parameter-drift.ts",
+      "sha": "bc925f30523dadfed51808d552798b2f4baf72df",
+      "bytes": 2249
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-approval-subject-drift.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-approval-subject-drift.ts",
+      "sha": "7c471a90af5f066d8a484adc7fbd6913673d1452",
+      "bytes": 1540
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-attempt-budget.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-attempt-budget.ts",
+      "sha": "f52a54f2c6f1aa98fec2304e336bcea0317a90a8",
+      "bytes": 966
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-decision-epoch.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-decision-epoch.ts",
+      "sha": "afe88afb53cd81a64c30f9476470f0e1c9f2e9f4",
+      "bytes": 1416
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-execution-owner-match.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-execution-owner-match.ts",
+      "sha": "20f849fe878205f8b53982737780271e6fe938f3",
+      "bytes": 1165
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-fencing-token.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-fencing-token.ts",
+      "sha": "9c3facbcdc763a2e1a53de7c4f5c57e14d95dd7c",
+      "bytes": 1378
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-intent-effect-match.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-intent-effect-match.ts",
+      "sha": "e03e51cf7cc0b0cfcc978d9ddf7794e8a1a5c74c",
+      "bytes": 1886
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-journal.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-journal.ts",
+      "sha": "6f4168eaadc86240a5a0e27eea0e05a5b3f48ff7",
+      "bytes": 1928
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-membership-churn.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-membership-churn.ts",
+      "sha": "57ad9162a9ebb5c43784c7def22c8f8c4297a776",
+      "bytes": 2229
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-plan-expiry.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-plan-expiry.ts",
+      "sha": "9a4e476661c53304d2939dde5486d8d76ba0584b",
+      "bytes": 921
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-plan-replay-guard.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-plan-replay-guard.ts",
+      "sha": "141bb9635f2c406ffa0758b5732c2b7589e7500b",
+      "bytes": 801
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/recovery-state-drift.ts",
+      "destination": "vendor/field-workforce-recovery/recovery-state-drift.ts",
+      "sha": "0ba2d7530517291c43b8309bfcfd0e5c5cac1214",
+      "bytes": 1610
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/rollback-dependency-invalidation.ts",
+      "destination": "vendor/field-workforce-recovery/rollback-dependency-invalidation.ts",
+      "sha": "dc2e85232cea93e29200f43e90e97dfed1de259c",
+      "bytes": 1956
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/rollback-evidence-mutation.ts",
+      "destination": "vendor/field-workforce-recovery/rollback-evidence-mutation.ts",
+      "sha": "3b947efc5b5a149ab29c524a2d3357426f4b0465",
+      "bytes": 2112
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/rollback-scope-expansion.ts",
+      "destination": "vendor/field-workforce-recovery/rollback-scope-expansion.ts",
+      "sha": "eb64c2a7d9a4c4771bf5c479e411d5cd8b09b392",
+      "bytes": 1875
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/rollback-target-drift.ts",
+      "destination": "vendor/field-workforce-recovery/rollback-target-drift.ts",
+      "sha": "7cbf73e465c85a7c17321a5dc96e7a5a91d4a3b4",
+      "bytes": 873
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/rollback-target-identity-drift.ts",
+      "destination": "vendor/field-workforce-recovery/rollback-target-identity-drift.ts",
+      "sha": "0cf02f8f3fe2e456505dad4bbece0e603c932c92",
+      "bytes": 1908
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/split-brain-recovery-leader.ts",
+      "destination": "vendor/field-workforce-recovery/split-brain-recovery-leader.ts",
+      "sha": "0accdd013fd52d7ea2fe59d64fda121584e43dfc",
+      "bytes": 1429
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/state-integrity-guard.ts",
+      "destination": "vendor/field-workforce-recovery/state-integrity-guard.ts",
+      "sha": "bf88e40250a505a24c29d3199eabd6a3a2c1bfc2",
+      "bytes": 1633
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/superseded-plan-guard.ts",
+      "destination": "vendor/field-workforce-recovery/superseded-plan-guard.ts",
+      "sha": "51b7563b1f3cf6cc726fcd8d0f02858ef8daee79",
+      "bytes": 1191
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/terminal-state-regression.ts",
+      "destination": "vendor/field-workforce-recovery/terminal-state-regression.ts",
+      "sha": "5c3c119562064132273c34995499ede9e74d6f1b",
+      "bytes": 1046
+    }
+  ]
+}

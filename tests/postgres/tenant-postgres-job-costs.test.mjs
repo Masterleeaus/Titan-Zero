@@ -16,7 +16,7 @@ test('canonical job cost assessment, finance read, audit, version race and two-c
   await db.query("CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false)");
   await db.query('CREATE TABLE user_company_memberships(user_id varchar NOT NULL REFERENCES users(id),company_id uuid NOT NULL,role text NOT NULL,PRIMARY KEY(user_id,company_id))');
   await db.query("CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,company_id uuid NOT NULL,user_id varchar REFERENCES users(id),action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text)");
-  for(const m of ['0014_workforce_tool_tables','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0050_business_api_authority','0051_quote_price_snapshots','0064_job_cost_assessments'])await db.query(readMigration(m));
+  for(const m of ['0014_workforce_tool_tables','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0050_business_api_authority','0051_quote_price_snapshots','0064_job_cost_assessments'])await db.query(readMigration(m));
   await db.query(readMigration('0064_job_cost_assessments'));
   await db.query('GRANT USAGE ON SCHEMA public TO desk_app');
   await db.query("INSERT INTO companies(id,name) VALUES($1,'A'),($2,'B')",[A,B]);
@@ -33,7 +33,7 @@ test('canonical job cost assessment, finance read, audit, version race and two-c
   const created=await scope(A,c=>createServiceInvoice(c,A,quote));
   const invoice=created.invoice.id;
   await scope(A,c=>changeServiceInvoice(c,A,invoice,'issue'));
-  await scope(A,c=>recordServicePayment(c,A,invoice,{amountCents:4400,currency:'AUD',method:'bank_transfer',idempotencyKey:'pay-1'}));
+  await scope(A,c=>recordServicePayment(c,A,invoice,{amountCents:4400,currency:'AUD',method:'bank_transfer',idempotencyKey:'pay-1',receivedOn:'2026-12-18',reference:'bank-entry-1',evidenceNote:'Matched cleared funds',confirmedReceived:true},'alice'));
   const read=()=>scope(A,c=>getJobFinancialSummary(c,A,job));
   const initial=await read();
   assert.deepEqual([initial.soldExTax,initial.billedExTax,initial.collectedGross,initial.actualTotal],[10000,10000,4400,null]);

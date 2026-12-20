@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const sql=readFileSync(new URL('../../migrations/candidates/DRAFT_site_history.sql',import.meta.url),'utf8');
+test('candidate evidence is append-only for desk_app with restrictive tenant fence and scoped audit',()=>{assert.match(sql,/GRANT SELECT,INSERT ON public.property_site_observations,public.property_issue_events TO desk_app/);assert.match(sql,/AS RESTRICTIVE TO desk_app/);assert.match(sql,/business_actor_role\(p_company,p_actor\)/);assert.match(sql,/actor_id=\$3/);assert.doesNotMatch(sql,/GRANT[^;]*DELETE[^;]*property_site_observations/);});

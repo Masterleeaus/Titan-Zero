@@ -1,0 +1,82 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Owner-directed source intake, not mounted. No separate authority. Licence terms unverified.",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-native/scheduling.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/scheduling.ts",
+      "blob": "131d3a50aa4e024f6d83e46dece6bc256da6f1de"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-native/sales.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/sales.ts",
+      "blob": "0adf18de82458854a21ccf70dead3f54ede9adcb"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/scheduling/scheduling-agent.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/scheduling/scheduling-agent.ts",
+      "blob": "9071a50780559bca96a30b478c0055e732bbce51"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/dispatch/dispatch-agent.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/dispatch/dispatch-agent.ts",
+      "blob": "6e8852f70642d91281af16b030bedacf1dabb9a6"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-agent-contract.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-agent-contract.ts",
+      "blob": "6a6c79fea550ca583f2558333d334e59f435a1a2"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-explainable-priority.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-explainable-priority.ts",
+      "blob": "cea809db3f04692f98c992ef1f8dd1c5f977a575"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-follow-up-policy.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-follow-up-policy.ts",
+      "blob": "b1edf7634172a8c9e9ddee55e587c96af5931cc4"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-next-best-action.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-next-best-action.ts",
+      "blob": "9eae6c53b74155a52c92e57609d1e3993020da8b"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-objection-handler.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-objection-handler.ts",
+      "blob": "837f04135ee12911286e84304052f49cafd7ecbb"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-qualification-readiness.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-qualification-readiness.ts",
+      "blob": "1d797b5cdbca12386d09c05d757ab7ddd9a298e3"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-settings-policy.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-settings-policy.ts",
+      "blob": "6ab52ff823935d706b7f264fd22a9fec439cb7e9"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-structured-handoff.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-structured-handoff.ts",
+      "blob": "2b497252213663a03f5d82fce6927d0bbb2842f4"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/sales/runtime/sales-lead-response-adapter.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-workforce/starter-agents/sales/runtime/sales-lead-response-adapter.ts",
+      "blob": "25abe8a238d2f879490728f3803c254b401cb5b4"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-scheduling.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-scheduling.test.mjs",
+      "blob": "ef00bfa8ae5971d49d777170a2ea2074c4a346b8"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-sales.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-sales.test.mjs",
+      "blob": "12c84a8089733aded873c55727842dbb640dd041"
+    }
+  ]
+}

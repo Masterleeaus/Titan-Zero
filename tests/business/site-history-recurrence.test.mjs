@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {recurrenceSeverity,readRecurringReview} from '../../server/modules/business/site-history/recurrence-review.mjs';
+const co='11111111-1111-4111-8111-111111111111',pid='22222222-2222-4222-8222-222222222222';
+test('donor recurrence ladder uses distinct visit evidence and never grants authority',async()=>{assert.equal(recurrenceSeverity(2,2),'critical');assert.equal(recurrenceSeverity(4,0),'major');assert.throws(()=>recurrenceSeverity(2,3));let n=0;const r=await readRecurringReview({query:async(sql)=>{if(++n===1)return {rows:[{id:pid,companyId:co,clientId:co}]};assert.match(sql,/count\(DISTINCT v.id\)/);return {rows:[{companyId:co,propertyId:pid,occurrences:3,fixNow:0}]};}},co,pid);assert.equal(r.rows[0].suggestedSeverity,'moderate');assert.equal(r.rows[0].automaticActionAuthorized,false);});

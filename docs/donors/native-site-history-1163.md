@@ -1,0 +1,8 @@
+# Native property history (#1163 / #801)
+Pinned donor Field Service Workforce e74cfa4523de1fc33fa7c7b867cc90accecc2923. Original donor behavioral adaptations; no source package recopy (see #1183). Rights/Fabric checks remain outstanding.
+- Property issue API 88362446 / 32c2be68: canonical property_issues, tenant and property-scoped transitions, explicit review evidence, separate immutable event trail, version check and duplicate active issue prevention.
+- Property notes API c51bad2c: append-only internal site observations (note or condition), optional verified visit link, pinned notes.
+- Conditions panel 69f5a5e7: latest condition per normalized area and recent trend, manually recorded; no inferred safety finding.
+- Property history helper 5e4ed0cf, service history 6029c56b, timeline 9e1d86ab: scoped native work, visit, quote, invoice, observations and issue history. Existing record links; no unsupported donor routes or USD assumption.
+- Property scan 40d62fef: distinct completed visit flags, previous 365 days, advisory severity. No automation, communications or issue creation authority.
+Nine feature-gated endpoints, six internal manager panels and candidate SQL. Preserve existing property and issue authority. New tables store observation and issue-event evidence only. No customer or general member access, no duplicate scheduler. Flags SITE_HISTORY_ENABLED and VITE_SITE_HISTORY_ENABLED default off. Candidate migration registration, migration owner approval, mounted PostgreSQL and browser acceptance, retention/deletion reconciliation, assignment workflow, explicit field disclosure, independent review and exact-head CI remain required. Do not close issue or enable before acceptance.

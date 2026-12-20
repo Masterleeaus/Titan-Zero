@@ -77,3 +77,27 @@ test('scope and evidence integrity are checked before unmatched or ambiguous rou
   assert.equal(prepare([fact()], 'find booking', ambiguous).kind, 'ambiguous');
   assert.equal(prepare([fact({ expiresAt: 100 })], 'unknown request').kind, 'unsupported');
 });
+
+
+test('malformed unselected capability slots fail closed before unsupported or ambiguous routes', () => {
+  for (const requiredSlots of [undefined, null, ['companyId'], ['id','id'], Array(1), Array.from({length:33}, (_,i)=>'slot'+i)]) {
+    const malformed = {name:'other.read',aliases:['find booking'],requiredSlots};
+    const catalogue = [...definitions, malformed];
+    assert.equal(prepare([], 'unknown request', catalogue).kind, 'invalid');
+    assert.equal(prepare([], 'find booking', catalogue).kind, 'invalid');
+  }
+  assert.equal(prepare([], 'unknown request', [...definitions, {name:'other.read',aliases:['other'],requiredSlots:[]}]).kind, 'unsupported');
+});
+
+test('catalogue and slot accessors or inherited required slots are rejected without invocation', () => {
+  let invoked = false;
+  const getter = {name:'other.read',aliases:['other'],get requiredSlots(){invoked=true;return [];}};
+  const slots = [];
+  Object.defineProperty(slots,'0',{get(){invoked=true;return 'id';},enumerable:true});
+  const inherited = Object.assign(Object.create({requiredSlots:[]}),{name:'other.read',aliases:['other']});
+  for (const bad of [getter,{name:'other.read',aliases:['other'],requiredSlots:slots},inherited]) {
+    assert.equal(prepare([], 'unknown request', [...definitions,bad]).kind,'invalid');
+    assert.equal(prepare([], 'find booking', [...definitions,bad]).kind,'invalid');
+  }
+  assert.equal(invoked,false);
+});

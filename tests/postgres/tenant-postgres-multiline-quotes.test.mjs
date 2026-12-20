@@ -19,7 +19,7 @@ test('multi-line quote immutable exact pricing, replay, lifecycle and tenant iso
   await db.query('CREATE TABLE user_company_memberships(user_id varchar NOT NULL REFERENCES users(id),company_id uuid NOT NULL,role text NOT NULL,PRIMARY KEY(user_id,company_id))');
   await db.query("CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,company_id uuid NOT NULL,user_id varchar REFERENCES users(id),action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text)");
   await db.query("INSERT INTO companies VALUES($1,'A'),($2,'B')",[A,B]);
-  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0050_business_api_authority','0051_quote_price_snapshots','0065_multiline_quotes'])await db.query(readMigration(m));
+  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0050_business_api_authority','0051_quote_price_snapshots','0065_multiline_quotes'])await db.query(readMigration(m));
   await db.query(readMigration('0065_multiline_quotes'));
   const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer') RETURNING id",[A])).rows[0].id;
   const service=async(co,name,rate)=>(await db.query("INSERT INTO business_services(company_id,name,pricing_mode,rate_cents,currency,duration_minutes) VALUES($1,$2,'fixed',$3,'AUD',60) RETURNING id",[co,name,rate])).rows[0].id;
@@ -63,12 +63,12 @@ test('multi-line quote immutable exact pricing, replay, lifecycle and tenant iso
   assert.deepEqual([invoice.subtotalCents,invoice.taxCents,invoice.totalCents,invoice.currency],[2070,162,2232,'AUD']);
   assert.equal(await scope(B,c=>createServiceInvoice(c,B,q)),null);
   assert.equal((await scope(A,c=>changeServiceInvoice(c,A,invoice.id,'issue'))).status,'sent');
-  const payment={amountCents:1000,currency:'AUD',method:'payid',idempotencyKey:'partial'};
-  const receipts=await Promise.all([scope(A,c=>recordServicePayment(c,A,invoice.id,payment)),scope(A,c=>recordServicePayment(c,A,invoice.id,payment))]);
+  const payment={amountCents:1000,currency:'AUD',method:'payid',idempotencyKey:'partial',receivedOn:'2026-12-18',reference:'bank-entry-1',evidenceNote:'Matched cleared funds',confirmedReceived:true};
+  const receipts=await Promise.all([scope(A,c=>recordServicePayment(c,A,invoice.id,payment,'owner-a')),scope(A,c=>recordServicePayment(c,A,invoice.id,payment,'owner-a'))]);
   assert.equal(receipts[0].paymentId,receipts[1].paymentId);
   assert.equal(receipts.filter(x=>x.created).length,1);
-  assert.equal(await scope(B,c=>recordServicePayment(c,B,invoice.id,payment)),null);
-  const settled=await scope(A,c=>recordServicePayment(c,A,invoice.id,{...payment,amountCents:1232,idempotencyKey:'final'}));
+  assert.equal(await scope(B,c=>recordServicePayment(c,B,invoice.id,payment,'owner-b')),null);
+  const settled=await scope(A,c=>recordServicePayment(c,A,invoice.id,{...payment,amountCents:1232,idempotencyKey:'final'},'owner-a'));
   assert.equal(settled.invoice.status,'paid');assert.equal(settled.invoice.paidCents,2232);
   assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2',[A,invoice.id])).rows[0].n,2);
   await db.query(readMigration('0065_multiline_quotes','down'));

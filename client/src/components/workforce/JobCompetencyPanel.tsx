@@ -63,6 +63,24 @@ export default function JobCompetencyPanel({companyId,actorId,jobId,jobStatus,bu
   return eligibleStaff(r,companyId);
  },staleTime:0,retry:false});
  const selected=staff.data?.find(s=>s.id===staffId);
+ const previewKey=["workforce-competency-preview",companyId,actorId,jobId,staffId];
+ const preview=useQuery({queryKey:previewKey,enabled:!!selected,staleTime:0,retry:false,refetchOnMount:"always",queryFn:async()=>{
+  const r=object(await request("GET",prefix+"/jobs/"+jobId+"/staff/"+staffId+"/preview"));
+  if(r.companyId!==companyId||r.jobId!==jobId||r.staffUserId!==staffId||typeof r.staffActive!=="boolean"||
+    r.advisoryOnly!==true||r.assignmentAuthorized!==false||typeof r.assessedAt!=="string"||typeof r.requiredThrough!=="string"||
+    !Number.isFinite(Date.parse(r.assessedAt))||!Number.isFinite(Date.parse(r.requiredThrough))||Date.parse(r.requiredThrough)<Date.parse(r.assessedAt)||
+    !Array.isArray(r.required)||r.required.length>64||!Array.isArray(r.missing)||typeof r.competencySatisfied!=="boolean")throw Error("Invalid competency preview.");
+  const required=r.required.map(value=>{
+   const row=object(value);
+   if(typeof row.skillCode!=="string"||!skillPattern.test(row.skillCode)||typeof row.matched!=="boolean"||(!r.staffActive&&row.matched))throw Error("Invalid competency preview skill.");
+   return {skillCode:row.skillCode,matched:row.matched};
+  });
+  const missing=required.filter(row=>!row.matched).map(row=>row.skillCode);
+  const reportedMissing=r.missing;
+  if(new Set(required.map(row=>row.skillCode)).size!==required.length||reportedMissing.length!==missing.length||missing.some((v,i)=>v!==reportedMissing[i])||
+    r.competencySatisfied!==(r.staffActive&&missing.length===0))throw Error("Inconsistent competency preview.");
+  return {required,missing,staffActive:r.staffActive,competencySatisfied:r.competencySatisfied,assessedAt:r.assessedAt,requiredThrough:r.requiredThrough};
+ }});
  const credentials=useQuery({queryKey:staffKey,enabled:!!selected,queryFn:async()=>{
   const r=object(await request("GET",prefix+"/staff/"+staffId+"?offset="+offset));
   if(r.companyId!==companyId||r.staffUserId!==staffId||r.offset!==offset||!Array.isArray(r.rows)||r.rows.length>100)throw Error("Invalid credential list.");
@@ -87,7 +105,7 @@ export default function JobCompetencyPanel({companyId,actorId,jobId,jobStatus,bu
  },retry:false,onSuccess:async kind=>{
   setError(null);if(kind==="issue"){issueRef.current=null;setPendingIssue(null);setDiscardArmed(false);setEvidence("");setExpiry("");setAttested(false);}
   if(kind==="revoke")setRevokeArmed(null);
-  await Promise.all([client.invalidateQueries({queryKey:jobKey}),client.invalidateQueries({queryKey:["workforce-competency-staff",companyId,actorId]})]);
+  await Promise.all([client.invalidateQueries({queryKey:jobKey}),client.invalidateQueries({queryKey:["workforce-competency-staff",companyId,actorId]}),client.invalidateQueries({queryKey:["workforce-competency-preview",companyId,actorId,jobId]})]);
   onRequirementsChanged();
  },onError:e=>setError(message(e))});
  const locked=busy||mutate.isPending;
@@ -125,6 +143,14 @@ export default function JobCompetencyPanel({companyId,actorId,jobId,jobStatus,bu
    <h3 className="font-semibold">Review staff credentials</h3>
    <Label className="grid gap-2">Find staff<Input value={staffSearch} maxLength={100} disabled={locked||!!pendingIssue} onChange={e=>{setStaffSearch(e.target.value);setStaffId("");setOffset(0);setRevokeArmed(null);setAttested(false);}}/></Label>
    <Label className="grid gap-2">Staff<select className="rounded border bg-background p-2" value={selected?.id??""} disabled={locked||!!pendingIssue||staff.isFetching} onChange={e=>{setStaffId(e.target.value);setOffset(0);setRevokeArmed(null);setAttested(false);}}><option value="">Select active staff</option>{staff.data?.map(row=><option key={row.id} value={row.id}>{row.name||row.id}</option>)}</select></Label>
+   {selected&&<div className="space-y-2 rounded border p-3" aria-label="Job competency preview">
+    <h4 className="font-semibold">Required skill coverage</h4>
+    {preview.isFetching?<p role="status" className="text-sm">Checking recorded evidence…</p>:preview.isSuccess&&<div className="space-y-2">
+     <p className="text-sm">{!preview.data.staffActive?"Staff membership is not active.":preview.data.competencySatisfied?"Recorded competency requirements are covered.":"Required competency evidence is missing or expires too early."}</p>
+     {preview.data.required.map(row=><p className="text-sm" key={row.skillCode}>{row.skillCode} · {row.matched?"Covered":"Not covered"}</p>)}
+     <p className="text-xs text-muted-foreground">Assessed {new Date(preview.data.assessedAt).toLocaleString()}; evidence must remain valid beyond {new Date(preview.data.requiredThrough).toLocaleString()} (latest outstanding visit end or assessment time). This is not dispatch approval; assignment and work start recheck evidence.</p>
+    </div>}
+   </div>}
    {credentials.data?.map(row=><div className="space-y-2 rounded border p-3" key={row.id}><p>{row.skillCode} · {row.state}</p><p className="text-xs break-all">Evidence reference: {row.evidenceRef}</p><p className="text-sm">Expires {new Date(row.expiresAt).toLocaleString()}</p>
     {row.state!=="revoked"&&(revokeArmed===row.id?<div className="flex gap-2"><Button type="button" variant="destructive" disabled={locked||!!pendingIssue} onClick={()=>mutate.mutate({kind:"revoke",staff:staffId,id:row.id})}>Confirm revocation</Button><Button type="button" variant="outline" onClick={()=>setRevokeArmed(null)}>Cancel</Button></div>:<Button type="button" variant="outline" disabled={locked||!!pendingIssue} onClick={()=>setRevokeArmed(row.id)}>Revoke credential</Button>)}
    </div>)}
@@ -136,7 +162,7 @@ export default function JobCompetencyPanel({companyId,actorId,jobId,jobStatus,bu
    <Button type="submit" disabled={locked||(!pendingIssue&&(!selected||staffId===actorId||!attested))}>{pendingIssue?"Retry same credential request":"Record verified credential"}</Button>
    {pendingIssue&&<div className="space-y-2 rounded border p-3"><p role="status" className="text-sm">Retry the same request to confirm its outcome. If the request failed validation, refresh the records before discarding the local attempt. Discarding does not revoke or delete any saved credential.</p>{discardArmed?<div className="flex flex-wrap gap-2"><Button type="button" variant="destructive" disabled={locked} onClick={()=>{issueRef.current=null;setPendingIssue(null);setDiscardArmed(false);setAttested(false);setError(null);void credentials.refetch();}}>Confirm discard local attempt</Button><Button type="button" variant="outline" disabled={locked} onClick={()=>setDiscardArmed(false)}>Keep attempt</Button></div>:<Button type="button" variant="outline" disabled={locked} onClick={()=>{void credentials.refetch();setDiscardArmed(true);}}>Review records and discard attempt</Button>}</div>}
   </form>
-  {[error,reqs.error,staff.error,credentials.error].filter(Boolean).map((e,i)=><p role="alert" className="text-sm text-destructive" key={i}>{typeof e==="string"?e:message(e)}</p>)}
-  <Button type="button" variant="outline" disabled={locked} onClick={()=>{void reqs.refetch();void staff.refetch();if(selected)void credentials.refetch();}}>Refresh competency records</Button>
+  {[error,reqs.error,staff.error,credentials.error,preview.error].filter(Boolean).map((e,i)=><p role="alert" className="text-sm text-destructive" key={i}>{typeof e==="string"?e:message(e)}</p>)}
+  <Button type="button" variant="outline" disabled={locked} onClick={()=>{void reqs.refetch();void staff.refetch();if(selected){void credentials.refetch();void preview.refetch();}}}>Refresh competency records</Button>
  </Card>;
 }

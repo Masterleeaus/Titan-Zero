@@ -480,3 +480,22 @@ test('usage today figures reset on a new UTC day, while totals keep the earlier 
     await srv.close();
   }
 });
+
+test('donor settings explanation is read-only, scoped and does not satisfy protected approval',async()=>{
+ const deps=fullDeps();
+ const srv=await start(deps);
+ try{
+  const first=await srv.call('GET',COMPANY_CONTROLS_PATH,ADMIN_A);
+  assert.equal(first.status,200);
+  const e=first.body.explanation;
+  assert.equal(e.companyId,CO_A);assert.equal(e.advisoryOnly,true);assert.equal(e.grantsAuthority,false);assert.equal(e.executionPermitted,false);
+  assert.deepEqual(e.origins,{requireApprovalFor:'default',deniedTools:'default'});
+  assert.equal(e.protectedActions.length,3);
+  assert.ok(e.protectedActions.every(x=>x.requiresOwnerApproval===true&&x.approvalSatisfied===false));
+  await deps.store.write(CO_A,goodControls(),0);
+  const saved=await srv.call('GET',COMPANY_CONTROLS_PATH+'?companyId='+CO_B,ADMIN_A);
+  assert.deepEqual(saved.body.explanation.origins,{requireApprovalFor:'company',deniedTools:'company'});
+  const other=await srv.call('GET',COMPANY_CONTROLS_PATH,ADMIN_B);
+  assert.equal(other.body.explanation.companyId,CO_B);assert.equal(other.body.explanation.origins.deniedTools,'default');
+ }finally{await srv.close();}
+});

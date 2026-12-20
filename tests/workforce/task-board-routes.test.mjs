@@ -289,3 +289,31 @@ test('store unavailable returns 503, any other store failure returns 500 without
     await broken.close();
   }
 });
+
+test('tasks: old exceptions and approvals survive the display cap before recent routine runs', async () => {
+  const routine = Array.from({ length: MAX_TASKS + 5 }, (_, i) =>
+    run('routine-' + i, CO_A, 'completed', { updatedAt: '2026-11-04T11:55:00.000Z' }));
+  const approval = { pendingApproval: { id: 'ap-1' }, updatedAt: '2026-11-04T11:30:00.000Z' };
+  const s = await start(deps(fakeStore({ runs: [
+    ...routine,
+    run('attention-new', CO_A, 'budget_exhausted', { updatedAt: '2026-11-04T10:00:00.000Z' }),
+    run('attention-old', CO_A, 'awaiting_approval', { ...approval, updatedAt: '2026-11-03T09:00:00.000Z' }),
+    run('approval-new', CO_A, 'awaiting_approval', { ...approval, updatedAt: '2026-11-04T11:45:00.000Z' }),
+    run('approval-old', CO_A, 'awaiting_approval', approval),
+    run('foreign-attention', CO_B, 'budget_exhausted'),
+  ] })));
+  try {
+    const { status, body } = await s.get(TASKS_PATH, ADMIN_A);
+    assert.equal(status, 200);
+    assert.equal(body.tasks.length, MAX_TASKS);
+    assert.equal(body.truncated, true);
+    assert.deepEqual(body.tasks.slice(0, 4).map(t => t.runId),
+      ['attention-old', 'attention-new', 'approval-old', 'approval-new']);
+    assert.deepEqual(body.tasks.slice(0, 4).map(t => t.label),
+      ['needs_attention', 'needs_attention', 'awaiting_approval', 'awaiting_approval']);
+    assert.ok(!body.tasks.some(t => t.runId === 'foreign-attention'));
+    const history = await s.get(RUN_HISTORY_PATH, ADMIN_A);
+    assert.equal(history.status, 200);
+    assert.equal(history.body.runs.length, 50);
+  } finally { await s.close(); }
+});

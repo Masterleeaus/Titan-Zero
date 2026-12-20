@@ -1,0 +1,804 @@
+donor_path	blob_sha	bytes	comparison	candidate_count	candidate_path	active_exact_hint	issue_hint	disposition_hint
+packages/titan-runtime/analytics/pass03/COLLISION-RECORD.json	76ea60c1d39f1b0bc681d3261258e2c8374f30a2	322	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass03/CUMULATIVE-DELTA-MANIFEST.json	f687b6b3a84b57e88f3421534c415d01d6519ce2	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass03/HANDOFF.json	33b0b33c31c01a218a016c77b755d157903f7d1d	417	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass03/PASS03-IMPLEMENTATION.json	346a29dccf66aeb9acade746662d4f93c37250f0	482	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass03/SEMANTIC-CHANGE.json	1fd33fd4cc5366f46987a42b0422f718145cba85	286	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass03/TOUCHED-FILES.json	815224f351d59c9db2c0ad61c684564e7df27833	357	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass03/VERIFICATION.json	0e978aa65464105d6d7a7cebd2d20900323e61e5	372	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/CLEANING-KPI-NOTES.md	af92dc5987fd482bb6cae3da5ca1c0fe9aeaa66e	601	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/CLEANING-KPI-REGISTRY.json	14132baa922360220137bfc7ecbc13c846e2089b	5524	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/COLLISION-RECORD.json	c2cff8c111aa3eb43263471ee9dd457439f36766	339	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/CUMULATIVE-DELTA-MANIFEST.json	a1402884596c543b9f5fa30f7f0adc59e25bdbc4	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/HANDOFF.json	899ebf0d298df287cedb15408729d2585ba9c446	382	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/PASS04-IMPLEMENTATION.json	a3a4dcd780a9851d7f0783a7890497157556a415	345	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/SEMANTIC-CHANGE.json	c1b538f83953bccb00cd258c6cc175702b0b10df	289	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/TOUCHED-FILES.json	7fc0ffb293018eebba5bae42380b34b9611def8a	419	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass04/VERIFICATION.json	3b48a0b0e11df5efc222ddf40ad0068bd460382a	328	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/COLLISION-RECORD.json	0dd800684c43e6597d67f1d4f41f7068f2e040ae	176	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/CUMULATIVE-DELTA-MANIFEST.json	3674791dad1142e1093cdbe4cd447a4498e1dd53	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/HANDOFF.json	e6b0faeb486f2c22ac20d0a923995e7af3167180	374	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/PASS05-IMPLEMENTATION.json	6a6a1c5ebe606de6951bee23595f1cb0520b04b3	303	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/SEMANTIC-CHANGE.json	10cdab9c20fcea13bdc399fcd9565cc671497a6e	254	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/TOUCHED-FILES.json	6d087a61d95ed34fbea77ad33002759c78b80add	351	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/TREND-VARIANCE-CONTRACT.md	9a0bd88ecf7934c7fd5b28fe6d82a2b02880127d	533	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass05/VERIFICATION.json	641778cbf4311a0703ca31cd4a216d10e8ede767	315	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/COLLISION-RECORD.json	80179603ccc3d62d58415ad3f97972ab156eb632	249	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/CUMULATIVE-DELTA-MANIFEST.json	58568a3d2a13dc2f3a2a1187847c01cfb2e13dad	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/HANDOFF.json	78150e76c6b8ca8c3d18c88789c199cfac46095b	350	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/PASS06-IMPLEMENTATION.json	97e42ee62a1be40eca4e3a0b8542e31ef94017d7	331	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/SEMANTIC-CHANGE.json	cfae56fc3da04c5c25aab84f6d023f942d18ef3e	313	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/TOUCHED-FILES.json	214935405b0d43166cc5cae02411cbb781b75a4a	423	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/UI-CONTRIBUTION-DESCRIPTOR.json	2f1175a61e76a517bcd005ff6adb11f480e05311	1093	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/UI-WIRING-NOTES.md	b22fb7f075063938b400e997ac1edab0de738401	698	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass06/VERIFICATION.json	333f01c4a45b07bcfe2ee7a5e6d436c057b30b96	324	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/COLLISION-RECORD.json	b13f53166387446c3c55226886c6ae31958b9a4b	295	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/CUMULATIVE-DELTA-MANIFEST.json	d23f6d419edb1cc1621fa716b76079bedc80de6a	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/EVIDENCE-DRILLDOWN-CONTRACT.json	4c73e6a76bb805830f81f43c8cab6dad85798b2a	990	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/EVIDENCE-DRILLDOWN-NOTES.md	0b819638f8be537bff44e9dee30f881889bc8de8	478	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/HANDOFF.json	8a57082178c14b474b1415a17481948c1d42a040	360	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/PASS07-IMPLEMENTATION.json	26fc2bcb7229e2994198b7266aafb4bf539c33f3	334	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/SEMANTIC-CHANGE.json	41f9160495b4e1267a538ab1fab34b8efc0acce1	271	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/TOUCHED-FILES.json	52ba91cf082e8d85341d942f2a0c5abd9fde3d36	495	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass07/VERIFICATION.json	b39a8b0ee80903e1d9ce3340f1b88fc43dbc7a40	366	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/COLLISION-RECORD.json	f9e0b40f735bbe52cc8d0d1b223238f8f0d8299e	287	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/CUMULATIVE-DELTA-MANIFEST.json	44ef0e72f163f38fc912dca8587d9f811102e72e	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/HANDOFF.json	2017b723a41beb4bd5286821d665d5a2d31e6e32	390	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/PASS08-IMPLEMENTATION.json	c3b10f088fa10f75d693b05123b14b28a60095bb	294	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/SEMANTIC-CHANGE.json	4d2f94ecc3a5caba7afd26c741b1fbb165a2bd18	270	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/SUMMARY-SNAPSHOT-CONTRACT.json	56193c5bd0a06765f4008f178e4b9164e9fe333a	672	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/SUMMARY-SNAPSHOT-NOTES.md	ccfa3180667c323e839f06442fe28f8cf8ae4048	467	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/TOUCHED-FILES.json	5845629426db474e6929f3583583ad4518f1f8af	431	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass08/VERIFICATION.json	65de8a23a0704f45e68b5a25da193d58677e4d92	353	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/ADVERSARIAL-MATRIX.json	0fe84f28f665d4a9c0b01621f7757c2848ee31ee	1164	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/COLLISION-RECORD.json	77b02bf3d1995704439f6a8919db9996c438bf7a	302	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/CUMULATIVE-DELTA-MANIFEST.json	803f8525273facbbacaa00896b41c98e162dbeca	501	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/HANDOFF.json	30ce08835a2f99f4f0efce3b45723af6227aa8d6	372	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/PASS09-IMPLEMENTATION.json	1406a83ce46ad7b0f6360bc2ff183111416d3988	402	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/SEMANTIC-CHANGE.json	4eb5dc77fcc0f94fd143bb27b114876963c3b578	252	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/TOUCHED-FILES.json	0e71204c6f8b88a2b88617ead9cf412df394ddf7	291	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass09/VERIFICATION.json	f07d8e8e21094d3bfb3041559b7a85b0d88f5e4d	392	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/COLLISION-RECORD.json	403f1b80d3a00110dcbefc4f9b19070f8d67637b	208	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/CUMULATIVE-DELTA-MANIFEST.json	7d39bb4f771765669864e9b52aa13d11b4145d84	598	ambiguous_basename	8			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/FINAL-CERTIFICATION.json	50682927cbc63a7d2047d6ca7957602c634769e6	720	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/FINAL-CERTIFICATION.md	292da6263f5baebd4187d735dd9e661c1e4a11b9	585	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/HANDOFF.json	e8742b6c2eb1a17f1123000e4b0546ce9f74d315	279	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/PASS10-IMPLEMENTATION.json	30537900c789ba31630cb20227276884bfd58c6a	263	no_basename	0			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/SEMANTIC-CHANGE.json	b6a18b4bebd1143b5a5056702800101253a25d7c	257	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/TOUCHED-FILES.json	f210b1205b5f70903d2cea16f16386cf633e5e16	356	ambiguous_basename	2			710	semantic-review-required
+packages/titan-runtime/analytics/pass10/VERIFICATION.json	ddefed94d96868d6aadd554de74c748ece6cf4f6	419	ambiguous_basename	2			710	semantic-review-required
+packages/tools/TOOL-CENSUS.json	e20b82cdc2ee3ea590f571e06ea78f77ac469ba7	14979	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/TOOL-CENSUS.json		364	check-mount-and-equivalence
+packages/tools/TOOL-LAUNCH-MAP.json	419762c27c86782f67825332cb6d2c3ea84d2041	19679	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/TOOL-LAUNCH-MAP.json		364	check-mount-and-equivalence
+packages/tools/TOOL-REGISTRY.json	e47cb26418d5c865c6354a443138ba17df011f2b	61374	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/TOOL-REGISTRY.json		364	check-mount-and-equivalence
+packages/tools/accepted-evidence-ledger.mjs	bf607dca17515e3f3021b4df15cfb1d306c07c17	5268	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/accepted-evidence-ledger.mjs		364	check-mount-and-equivalence
+packages/tools/accepted-evidence-ledger.schema.json	07b0742058084d2716acb450367ff8aacc7cfd5a	645	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/accepted-evidence-ledger.schema.json		364	check-mount-and-equivalence
+packages/tools/accepted-evidence-ledger.test.mjs	a6bd43005f8956acea3f0755651bb86dd1b430e3	5301	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/accepted-evidence-ledger.test.mjs		364	check-mount-and-equivalence
+packages/tools/browser-node-contract.mjs	824329977fa6111c21baa90486bea1ee9d3ff0e5	3691	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/browser-node-contract.mjs		364	check-mount-and-equivalence
+packages/tools/business-commissioning-lifecycle.mjs	ef149f82eb47d098eea2263bd090cc2e9644c56d	6888	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-commissioning-lifecycle.mjs		364	check-mount-and-equivalence
+packages/tools/business-commissioning-lifecycle.test.mjs	79b2f6881207b106a074398149359e6ec7b0b475	3712	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-commissioning-lifecycle.test.mjs		364	check-mount-and-equivalence
+packages/tools/business-evidence-adapter.mjs	d18d2ffb3a41c7e255de507ce0e9015a455c7147	2524	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-evidence-adapter.mjs		364	check-mount-and-equivalence
+packages/tools/business-evidence-adapter.test.mjs	5a1f21d6216ce111a667368485858101e149e8b5	2030	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-evidence-adapter.test.mjs		364	check-mount-and-equivalence
+packages/tools/business-evidence-execution-sink.mjs	510dfd384801b27b8d8c45e423657b4077bff882	4052	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-evidence-execution-sink.mjs		364	check-mount-and-equivalence
+packages/tools/business-evidence-execution-sink.test.mjs	66879c7ff0ccc0d50436e7576067b90f4e4de25e	9201	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-evidence-execution-sink.test.mjs		364	check-mount-and-equivalence
+packages/tools/business-reality-job.schema.json	61b5fa08189fd45abe209b36da9b58a93840d2c8	1037	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/business-reality-job.schema.json		364	check-mount-and-equivalence
+packages/tools/capability-graph.mjs	58b07857dd9cff4fb0f6b97422697dbf8dbcc22c	8790	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/capability-graph.mjs		364	check-mount-and-equivalence
+packages/tools/capability-graph.test.mjs	f893bc96065e2b442f4e810f59a8a7184901dc92	5054	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/capability-graph.test.mjs		364	check-mount-and-equivalence
+packages/tools/cleaning-programme/PROGRAMME.json	04c455d554ba8468615227e302ae8c1d012b7dcf	23375	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/cleaning-programme/PROGRAMME.json		364	check-mount-and-equivalence
+packages/tools/cleaning-programme/ROADMAP.md	ebf68d074632f25baf8dbf4ea3e25956d984a7b6	13877	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/cleaning-programme/ROADMAP.md		364	check-mount-and-equivalence
+packages/tools/decision-lifecycle.mjs	7350b1b5f610deac5e8a54866146624ff32c3852	4661	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/decision-lifecycle.mjs		364	check-mount-and-equivalence
+packages/tools/decision-lifecycle.test.mjs	5d2688b64fe94db96ca94e6828959358edb7e2b5	1751	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/decision-lifecycle.test.mjs		364	check-mount-and-equivalence
+packages/tools/evidence-provider-network.mjs	1564e4b1755802e9b4e25bd5be330c8563b36f82	5565	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/evidence-provider-network.mjs		364	check-mount-and-equivalence
+packages/tools/evidence-provider-network.test.mjs	4acb268a73820c7eb60a0b4b8cc70b4f28aa2246	2552	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/evidence-provider-network.test.mjs		364	check-mount-and-equivalence
+packages/tools/execution-gateway.mjs	dc071b3b6649a8cedd137d56aedf4a09923b31f7	13051	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/execution-gateway.mjs		364	check-mount-and-equivalence
+packages/tools/execution-gateway.test.mjs	3d157d718be207f0c45baa3e102db752fbc106af	9529	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/execution-gateway.test.mjs		364	check-mount-and-equivalence
+packages/tools/execution-recovery-durable.test.mjs	42015faa083a4cdc49918557c565cd913ab801ab	11133	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/execution-recovery-durable.test.mjs		364	check-mount-and-equivalence
+packages/tools/governed-execution-recovery.mjs	3ed7b53739096f801713ab493ecb7184f520f56a	10261	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/governed-execution-recovery.mjs		364	check-mount-and-equivalence
+packages/tools/governed-execution-recovery.test.mjs	d9b900e180122fa774ad5b4377aa4944bb088ec3	3547	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/governed-execution-recovery.test.mjs		364	check-mount-and-equivalence
+packages/tools/mcp-provider-contract.mjs	faa4e83ccf300f122675eb9744ac7f24db49b40c	3893	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/mcp-provider-contract.mjs		364	check-mount-and-equivalence
+packages/tools/mobile-release-certification.mjs	486a3ba6ab6f8852e0688c7617a4f318c34ee169	3784	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/mobile-release-certification.mjs		364	check-mount-and-equivalence
+packages/tools/mobile-release-certification.test.mjs	256bbdbff76323e9a56bccd56fb70887aa597da1	1894	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/mobile-release-certification.test.mjs		364	check-mount-and-equivalence
+packages/tools/registry-change-classifier.mjs	88805b1e5923d3cef5e469c470d0a2671deac016	1915	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/registry-change-classifier.mjs		364	check-mount-and-equivalence
+packages/tools/registry-provenance.mjs	a8828f51f5cf2e6cba19cdd1dc3738d3788a483c	2355	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/registry-provenance.mjs		364	check-mount-and-equivalence
+packages/tools/rich-workspace-launch.mjs	27ce5a1b6be1e5c2996b23ec0460d912e28619fb	1263	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/rich-workspace-launch.mjs		364	check-mount-and-equivalence
+packages/tools/titan-analysis-workspace-bridge.js	7d5a504c2b236310f15c2913affb013eb230dfc6	1674	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/titan-analysis-workspace-bridge.js		364	check-mount-and-equivalence
+packages/tools/titan-document-workspace-bridge.js	2e91f7078144e2c5376477ad1570c752921cac02	2191	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/titan-document-workspace-bridge.js		364	check-mount-and-equivalence
+packages/tools/titan-media-workspace-bridge.js	8f0b29f7c1ee3afc65503c56010c8ad8614b850f	2560	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/titan-media-workspace-bridge.js		364	check-mount-and-equivalence
+packages/tools/titan-tool-discovery-bridge.js	b2b98b40d5438b468215af7610c0d37d51cb1bda	7696	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/titan-tool-discovery-bridge.js		364	check-mount-and-equivalence
+packages/tools/tool-definition-ownership-audit.mjs	d7fa1674e703973f79588269e91d97db3cf8e3b6	1821	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-definition-ownership-audit.mjs		364	check-mount-and-equivalence
+packages/tools/tool-evidence-audit.mjs	68e73f52bbd77cddcf6803643f1fb8be5778dcf9	1525	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-evidence-audit.mjs		364	check-mount-and-equivalence
+packages/tools/tool-evidence-audit.test.mjs	99691a7d1c99083a9761693cbc270d735dd92042	1513	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-evidence-audit.test.mjs		364	check-mount-and-equivalence
+packages/tools/tool-host-docs.mjs	17a022559b9ee2cfd220c70ec9054ee886122a41	1710	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-host-docs.mjs		364	check-mount-and-equivalence
+packages/tools/tool-host-manifest.mjs	0637815960e1d61909a951110ca2df352cb72f34	2439	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-host-manifest.mjs		364	check-mount-and-equivalence
+packages/tools/tool-launch-model.mjs	943218c07d80a8e56a6c50ce1355dd1364d2e79e	8181	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-launch-model.mjs		364	check-mount-and-equivalence
+packages/tools/tool-registry-certification.mjs	586755f616f429b2caf4c1ce1dcb959d34d1da42	1936	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-registry-certification.mjs		364	check-mount-and-equivalence
+packages/tools/tool-registry-certification.test.mjs	42d8be23fd6f391b838862c0beca0ec9db6c5f8b	2050	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-registry-certification.test.mjs		364	check-mount-and-equivalence
+packages/tools/tool-registry.mjs	80282876561b013681e7a5e4140221e5abf72b91	1963	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-registry.mjs		364	check-mount-and-equivalence
+packages/tools/tool-source-discovery.mjs	f353858b079c1cab97a3a14a64860ad388a87879	1136	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-source-discovery.mjs		364	check-mount-and-equivalence
+packages/tools/tool-source-verification.mjs	1d4a22225349f10cf6935c9883d20fc7bba2b480	1424	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/tool-source-verification.mjs		364	check-mount-and-equivalence
+packages/workforce/capability/capability-matrix-certification.mjs	ad0ca9a0e655ec8bee487f00dfa39d6133b26c1d	6240	no_basename	0			489	semantic-review-required
+packages/workforce/capability/capability-matrix-projection.mjs	0c4aa0c33657f3476ab6c9229933af04b8c7409f	7315	no_basename	0			489	semantic-review-required
+packages/workforce/capacity/WorkloadCapacitySnapshot.schema.json	e19359cf15c10455a9227aaf197503f7d8762c1a	942	no_basename	0			489	semantic-review-required
+packages/workforce/capacity/workload-capacity-runtime.mjs	1b4d8058d6520e1c49141203107b4bc6b460e05b	7740	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/ApprovalWait.schema.json	18251cf091936008cd57c31444509431e3da43c8	670	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/AssignmentDecision.schema.json	e53310e813a1b6d4fc87c5b38133c5db3e3f3581	775	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/ClientWorkerInstance.schema.json	8d05f197925625f9b768d322a0e15c724b5dc1bd	758	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/ClientWorkforceControlIntent.schema.json	1a4bd1d1bcf61174f112842d180120558fe8d99a	1002	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/ClientWorkforceManagerProjection.schema.json	a5cd07dc0f4eed372cfaa08433ba6facc9c8edbb	2017	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/ClientWorkforceProfile.schema.json	a7e430a4530f5d39b4bb80a45a20141a021dd213	753	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/EnvironmentalPerformancePlan.schema.json	f996b3907da6cae8fc27aeda6df4d224efe9269b	685	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/Escalation.schema.json	53783a35d2d7c6c487af4c46570d9f6d99d0a959	741	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/ImprovementProposal.schema.json	460c63d7b1d1002e4d1e7c90da628eaf0475d755	591	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/OutcomeRecord.schema.json	d0a785abc820990d23ddb2cdfb48c5950b70b3e5	636	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/RoleActivationProposal.schema.json	bd0f56ee12ce1fe405102ca20ee69dc2d6d9dd70	721	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/RoleCapabilityBinding.schema.json	049e3b937c276b167bd3470ac8b8647a249af6b5	795	no_basename	0			489	semantic-review-required
+packages/workforce/contracts/WorkItem.schema.json	fccec0de8e8c79c3acc44d0b3ad814b47374c314	1110	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/ComplaintIntake.schema.json	457b2e11ddd934599898bac6351a945e687c5d5b	2108	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/CustomerCareContract.schema.json	bb9da4a9fe8bd7900ae809257fbb2f8829d914be	877	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/CustomerCareGroundedResponse.schema.json	816e36b84b99904c9b5393aa46604fc4fd446328	1700	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/CustomerCareHumanReview.schema.json	db568794be80f9295aa388808df76de2c5543685	958	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/CustomerCareInventory.schema.json	f17f1cc45d80d8d43cb73d57e2e517fe4f31f462	696	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/CustomerCareSettingsPolicy.schema.json	64d34e430e375e89ac64bc31e3636bf1f0e74860	3396	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/CustomerCareTriage.schema.json	c9912e7f646dbe9d124ec544ab4ddb7ef63cc9f6	1764	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/PostJobSatisfactionTrigger.schema.json	c240ec7648ba8b8e2e196534e4a8e290d0e72b69	1190	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/ResolvedServiceHandoff.schema.json	ffe1054fa1eb74e397f051028924b0ccd72e510b	1518	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/ReviewRequestEligibility.schema.json	e759107f6885ad2bd7e1f68068592099de123412	770	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/complaint-intake.mjs	614f49d079a62c50d0f9d04e271d9e348944e8d1	8023	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/customer-care-contract.mjs	382f4c61163a1960469b87255d2bafe23999eadf	7513	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/customer-care-human-review.mjs	a9acc5d6afd8e67e336d957b2788d6a2ca66e088	8999	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/customer-care-inventory.mjs	57aca5dc927869764e505e4c5a6685b4ea96ad0c	3417	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/customer-care-settings.mjs	a193d63abe83cd721d1bafa77ed4094752508649	10382	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/customer-care-triage.mjs	9f504d96d7e336fc7458cefa44e029248c9d8e44	7891	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/grounded-response.mjs	58a9b7562ee28cc310e9e1b018731f8e24279e4e	9513	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/post-job-satisfaction-trigger.mjs	d4179caffb6b443933a42067447fd701d27fa914	6252	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/resolved-service-handoff.mjs	5962a4938b5fb50042a3d9e0dfd21df9d66838ff	5967	no_basename	0			489	semantic-review-required
+packages/workforce/customer-care/review-request-eligibility.mjs	a1bfe212db43530b331865c47daeed57ff6dfa8d	6622	no_basename	0			489	semantic-review-required
+packages/workforce/decision/decision-rights-runtime.mjs	64a7f8f7edd318630d1eaeaff8471ef7878bcd1f	6367	no_basename	0			489	semantic-review-required
+packages/workforce/gateway/AuthorityAutonomyBinding.schema.json	7b1a4d777024cd4b6150d0f19735f36a859c4552	1237	no_basename	0			489	semantic-review-required
+packages/workforce/gateway/ProposalLifecycle.schema.json	e06b02951708cc537561cef70cc13687d0171781	668	no_basename	0			489	semantic-review-required
+packages/workforce/handover/InvestigationInstallationHandover.schema.json	cc8aa2b4a11a7f0332afcf47d1a764a093a772a9	1357	no_basename	0			489	semantic-review-required
+packages/workforce/handover/investigation-installation-handover.mjs	322871a72f5c1225b3fadc72328a92c3f7936624	182104	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/CALL-RECOVERY-WORKFLOW-PASS.md	4e27ffae84dda4cb4245fab1586598f56d048087	836	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/COMMUNICATION-PROVIDER-PASS.md	f7b6a944cd69c0e0a992d90c60fda504b3d947f8	1018	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/README.md	5c12bc4da6db1dd96f293ead418303a265999dbb	1350	ambiguous_basename	48			489	semantic-review-required
+packages/workforce/hierarchy/SMS-PUSH-CHANNEL-POLICY-PASS.md	83f9ebef8dc950938a583ecd9c7010c182425017	1048	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/VOICE-CALL-STATE-PASS.md	58a44db4ecc524e57d76069aab90bfb3d7ff9194	404	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/VOICE-CALL-WORKERS-PASS.md	36ecb2b6e5683e9e749fb2a797f4ebc64e1c94ca	522	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/atomic-worker-tool-binding-runtime.mjs	123ca28e72c19f9f4375ea1ba3d8381e6b8f416e	3203	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/atomic-worker-tool-bindings.json	6e65ba7d40f0d81371702f572478323614aab2be	47906	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/call-lead-qualification-runtime.mjs	7736ad7b6c326b99c5203e820783ccc6087021e2	8560	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/call-recovery-workflow-runtime.mjs	2b7bc7d87fcac0d7cde641ee245bf11dd332a909	7375	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/caller-identity-lead-capture-runtime.mjs	c2ca648b896b53dff9b5fb305a4aa0770769166f	6641	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/communication-provider-binding-runtime.mjs	72baf8b8f544c51710183e959ef826dcb37d43a0	7497	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/communication-provider-bindings.json	a9f1b3fa79311fe4f61ecf3fa085495baaeb369d	7199	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/delegation-routing-runtime.mjs	029fe3db2f8e7d224a98466e25215b3bc53b4028	6459	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/five-tier-recovery-registry.json	e08828b585e3961ac8e02899f6a0f16bf6b441c2	30574	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/five-tier-recovery-registry.mjs	d53b0de5a50f104faae7ae870189c7f706bf3fb3	445	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/voice-call-state-runtime.mjs	72455fc9c24a25f9fd65276a8d646869f5ae363b	5622	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/voice-call-worker-runtime.mjs	88565abfc252024c99787a171097a93e8176bd43	2945	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/workforce-organizational-graph.json	a815700e21b8f55f5b4bba2979268595f931e2c8	83114	no_basename	0			489	semantic-review-required
+packages/workforce/hierarchy/workforce-organizational-graph.mjs	8ef75256d7a9c52c36f5c3047851280bcad51ba8	465	no_basename	0			489	semantic-review-required
+packages/workforce/investigation-participation-manager.mjs	e0527050917c14737422df15a9a22cb00171a004	6258	no_basename	0			489	semantic-review-required
+packages/workforce/notifications/workforce-notification-escalation-runtime.mjs	68aa8ec679a93280db6952f14a463b8b246909c2	3919	no_basename	0			489	semantic-review-required
+packages/workforce/package.json	f3e1cb8a3f1a84937734362a7d43e836d0c098da	743	ambiguous_basename	7			489	semantic-review-required
+packages/workforce/roles/RoleWorkerSeparation.schema.json	a6319db13310ee2dff3a135272a129a40c215cbf	804	no_basename	0			489	semantic-review-required
+packages/workforce/roles/role-worker-certification.mjs	c2f32179c50aa78559f8b8a9487c44498c7844f5	5250	no_basename	0			489	semantic-review-required
+packages/workforce/roles/role-worker-change-set.mjs	2a0fd8e56bc2644f539bdef823cc271e34148d0a	5675	no_basename	0			489	semantic-review-required
+packages/workforce/roles/role-worker-integrity.mjs	4f38e172db1417c000ff1bf41bfa2c796cf436a0	4365	no_basename	0			489	semantic-review-required
+packages/workforce/roles/role-worker-separation.mjs	583f32385bd133a89672ac98610f71187e224d80	7264	no_basename	0			489	semantic-review-required
+packages/workforce/roles/role-worker-staffing-projection.mjs	9285070dc1781e3bcec1125c56558ef2e03daac8	4176	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/WorkforceScheduleRecurrence.schema.json	aa228c7cf1549ea645b05049e552abb2eee06284	731	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/assignment-offline-restart-runtime.mjs	47792ddc5dffc134d6b4c1ddd60d34e39b6f59c9	8698	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/cleaning-assignment-requirement-suggestions.mjs	59f5bed8b10ec2338527e38989a6c26722da6455	10132	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/manager-supervisor-team-assignment-hierarchy.mjs	6dbfc80592e3230771bdebf6e97ab04eee0fc641	9903	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/scheduling-approval-escalation-runtime.mjs	aa23c581aa1c09480b96573ed873e10e7bfbf0d1	7113	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/worker-availability-capacity-state.mjs	5ff8d47d09b51d4fd6028d289f1c11c32702b408	4604	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/worker-skill-role-site-match.mjs	67e084011f7a1ebe17e52400c0ccf8e8f005628f	7179	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/workforce-schedule-recurrence-runtime.mjs	6f546c74f6bf6a01152bc5c5fee54e5dc8914916	205	no_basename	0			489	semantic-review-required
+packages/workforce/scheduling/workforce-scheduling-conflict-evaluator.mjs	4189cd2b63d57367829846417cc34cb496597fb2	9331	no_basename	0			489	semantic-review-required
+packages/workforce/src/index.test.ts	6b825b721d593b188021b7785c91de0357fd6c4d	7734	ambiguous_basename	2			489	semantic-review-required
+packages/workforce/src/index.ts	2d6f26ff0f3eed580c38530323269b5f51156ef8	20717	ambiguous_basename	85			489	semantic-review-required
+packages/workforce/src/persistence.test.ts	b08145dd733269d357d388935f83287a02d51643	3068	no_basename	0			489	semantic-review-required
+packages/workforce/src/titan-cleaning-workforce.js	a87ad3346ca367e68ffd97e66c1ae7f9ecdd6a6e	21666	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/README.md	428aee2dacdc5cdd97a13daa0ccd170a4a9a5d9a	356	ambiguous_basename	48			489	semantic-review-required
+packages/workforce/starter-agents/dispatch/dispatch-agent.mjs	580af12b9751ff3575c2587dc6529bd05cdb68df	1922	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/ExactMoneyCalculation.schema.json	65398f7e864c2ddb2c60c600df38c760c4cdc97c	983	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/FinancialIntegrityCertification.schema.json	1172068905f5e676ab24ac2012086e4ae184a22a	1006	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoiceCorrection.schema.json	c5fe9b2229ac0fc980aee01e42555a28b9f7aaee	2505	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoiceIssueSend.schema.json	1b683c28b26ed79745802a9f058c241077688d06	1431	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoiceLifecycleProjection.schema.json	002782c7abb005bc4b50a125d9fa3412d5589b80	1030	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoiceReadiness.schema.json	e54ddb32c67460b561b90bcd5cd0bd1f36b96da7	1819	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoiceReviewGate.schema.json	ff6dadd2822f8f4d18527ca39f19f44f6aeb28bc	1864	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoicingAuthorityAudit.schema.json	7aad2393bea622bf5094e6606196dca11fac8ce8	1486	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoicingContractEnvelope.schema.json	e63906ec6b3124cca9ce60830e5654d3ed5baf91	3332	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoicingIntegrationHandoffs.schema.json	a67e9958d2291e8e119f22e2fe14d050e1b23cde	835	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/InvoicingSettingsPolicy.schema.json	279defdf057dbfc35b4a828a2fa0d34c45ad772d	1103	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/PaymentMonitoring.schema.json	8cf3708043a361b6229ed10737af312d017166ae	1014	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/exact-money.mjs	c4fe8814179deccc8b86673328f1c1c3c5b02d7e	7978	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/financial-integrity-certification.mjs	0123934bd1a6e9ac7bda801ba45dd8f20a2614d1	3642	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoice-corrections.mjs	2b027450bb130db545581be123faa5d92eeedea6	11178	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoice-issue-send.mjs	93a1b15aa459fb89067bb45fa088b1e5ba063782	11081	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoice-lifecycle-adapter.mjs	372fc558ce4d0fdf7821d7789f7601e98a32bd71	6819	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoice-readiness.mjs	2e56dbf08593a49661dcf5dd83e39ce6fa1fb72f	6369	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoice-review-gates.mjs	0dd17dac2a20f5fa7962427844bb29ccca8ff15e	9126	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoicing-agent.mjs	94c3f236b6c41aa56f237ddab1117094868158cc	2489	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoicing-authority-audit.mjs	7497b9373f2831ab55cbc8e4f329d92f17acefe7	3260	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoicing-contract.mjs	349c2e7b1212804919fd40e0e6b948fd6236ea05	8862	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoicing-integration-handoffs.mjs	df1f3349d0eee68891f4a540784ba44aef19322e	8577	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/invoicing-settings.mjs	a1f94e855bf083c3c687705baa83540460f4cc36	10870	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/invoicing/payment-monitoring.mjs	55d34c3b3feb24a82c470f6c1679c1e173cfa02f	11856	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/JobsDomainAudit.schema.json	0b3d1c72805c0e47f8910b7fbbcbbfbc789ea51e	859	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/JobsHandoffContract.schema.json	a892de75be9e2a1c029b265ae7d674d3a1cee2b6	727	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/JobsLifecycleContract.schema.json	ddef954b15ba5598bc5cab7534301d2fc069687a	749	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/JobsSettings.schema.json	a4abb57dac71a159de2213d4b3285a41243d4c4d	616	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-agent-runtime.mjs	62d74779961979fbdf8ecd3e4802ca55f36ed757	4204	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-completion-readiness.mjs	228d336a01d1d5dc260de81e7be0934ce2e1bcf7	2842	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-context-bridge.mjs	695fb6a3b02fd728e3e59818b6a65a8c2834886d	2774	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-domain-audit.mjs	e4d7c12eaabeb53856705b90a72a0eaeba384914	3423	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-evaluation-scenarios.json	19b788e4737dc6b3f3f40b4cbc32c4aef379f809	678	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-evidence-policy.mjs	41437b3a6d9cb512664146abb1d9c0ad3bdcc47a	2608	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-exception-runtime.mjs	e4bcc7ccbfe759d2b3cdde70f71477d5d33f8363	4087	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-field-context.mjs	64b9ff793cde139c5445893982cd07efa9c3382d	3576	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-lifecycle-certification.mjs	e574ea337df0413906d2c53ace5643d75c0d2599	1900	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-lifecycle-contract.mjs	c30c273c74210694d070c7128913ffa0a61512a6	3404	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-offline-sync.mjs	51513856bccf59a0ed3bbb36d478921b3a4a8ba7	2702	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-settings.mjs	bde9de19f062a8ca3f4fabc467e4fbcff25bfbfc	3167	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/jobs/jobs-work-order-adapter.mjs	a2d8eb261b862a301e99c1638b154aac2aaa8e3f	3376	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/quote/quote-agent.mjs	9a83e0848db5ce1d093627c7be671ba27e0e4562	1656	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingDetectionBatch.schema.json	829fa70d52188994d5d1137b5d41c6a0f4180ed0	1563	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingDueDateCandidate.schema.json	becec0220a41c1c18e8d7edc8bf37ca96c686f61	971	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingGovernedOutreach.schema.json	8c1b7e5bb16e8a9e2e3b13869560a62a77900300	1201	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingOpportunity.schema.json	a21f08b951cec48ec11d4e994d6554c2a17b3579	1854	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingRecommendationScore.schema.json	9a1f43424e0d262f548efce0f0c12d8eb07089b6	1660	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingRecurringLifecycle.schema.json	d9ae02300747354eaeaa36a6abeeff1ebc38df68	1376	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingResponseHandoff.schema.json	5fb51e869f3a13dfacd89f323078566602c2a3c8	1684	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingRetentionAnalytics.schema.json	4992263a9a7667bcc014ca4fdf9d55ccc43bc587	627	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/RebookingSettingsPolicy.schema.json	bf7dcceac960a83d34ce3b181402e158959eb113	474	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-contract.mjs	48c74c291cf5322ce88d5c6fb83cfd152bbcdc77	4309	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-due-date-candidates.mjs	80896c57e6e2a3101ca2b3af7b608ddea01299cf	6017	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-governed-outreach.mjs	e1037e290aef7cdebef455801c0a98c30bfe7a5f	7714	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-opportunity-detector.mjs	4b7d1fe7011627546518c0c53cb6313c5d3396bb	4157	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-recommendation-scoring.mjs	c6b820a5a1ce67c464864dd3c7ab0b0594193426	7288	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-recurring-lifecycle.mjs	30847eb5462c11ae1051b2c6879e2bee830f991a	10113	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-response-handoff.mjs	5d3347c52600ef42ac65ebe6f86d8a098db09c1d	8554	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-retention-analytics.mjs	9192963660e0021ae3069bd0f2af7d220f2a0dc3	4871	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/rebooking/rebooking-settings-policy.mjs	92eafcea03b2d14b011a3f8267c91672a4a69617	6082	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingAdversarialBatch.schema.json	629e51434ed0dfff8869db2d738d22c0726efaec	891	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingApprovalEscalation.schema.json	e93778fe0922e2b4a6c99c3a750452b34f61d879	1431	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingCertification.schema.json	874a09eb9dff0d044e4f0786db67a8c8498ed942	1605	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingCleaningRecommendation.schema.json	b554140d97e2700c6593da32c6552138aa9641f9	1395	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingConflict.schema.json	95f9a7e84675ecf57eb69fc52b7fc898364a3d6b	747	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingIntent.schema.json	1c4f8532cb5923b9ee119272fe64a782627e2309	932	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingObservability.schema.json	59d9b9352dfa1c504eaabc425fde5d44a18d03e3	1411	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingOfflineReplay.schema.json	7541f11a7a52fcbadae351ee975ba57b10dd89ff	1141	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingOperationalConflict.schema.json	7c26b1549d345fa93dcc11107e6ee53d12afd75c	1315	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/contracts/SchedulingRecommendation.schema.json	12c796c578fd8f8c3b6fa52cea62545cc115e406	2990	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-adapter.mjs	1e86548ae42bb9edbb7716ea854a17c8ccabb56b	8699	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-adversarial-batch.mjs	0e50822c03e44e30799f68c02c3ad3f91bf84b01	6056	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-agent.mjs	59553c7a56e9cf305e7a0a73926e4cb976737e5f	1188	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-approval-escalation.mjs	239a74a071894237ccd773a929b6478a7d1eaef9	5692	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-certification.mjs	7bd611a45c96fd7ea441335dce9309dc25b22657	3528	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-cleaning-requirements.mjs	c3909782ec665b47003c535677bad2fad9dc9c7d	7976	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-conflict-detector.mjs	47f93e14004a57ff3803ec970c1a334daacf070b	6968	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-matcher.mjs	746f5010469d6cb463c194ffd4fe28f06c5fd211	5648	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-observability.mjs	512ad0b5281cebc23fa7fb527a940415e2ff9680	7526	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-offline-replay.mjs	582bf64226dad78bdf02adfdf2b1f5cde937fac6	4162	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/scheduling/scheduling-state-machine.mjs	772c198126ebfb5afd9fd91fcd7cc32708e87b91	2906	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/starter-agent-registry.json	65db34abdc5cdd1631aa79a0061f99e5158ddbfe	5699	no_basename	0			489	semantic-review-required
+packages/workforce/starter-agents/starter-agent-registry.mjs	53f97be310c14834399b0e875708b568d79f92b6	559	no_basename	0			489	semantic-review-required
+packages/workforce/tsconfig.json	3f7980e2b2546ee5431e23715c5a514c46703c48	262	ambiguous_basename	5			489	semantic-review-required
+playwright.config.ts	408a43da467d49e33a5b0465eb7c3418d7488fec	1001	no_basename	0			481	semantic-review-required
+pnpm-lock.yaml	6ded59e9a18fce9ce11770fc117d5c33d05802a2	243187	no_basename	0			481	semantic-review-required
+pnpm-workspace.yaml	9f4118c091fd280378721815010b5100e9d244bd	83	no_basename	0			481	semantic-review-required
+roadmap/INDEX.json	2e178e68a655aa077aa1fcddf652c43759efc9de	229101	no_basename	0			481	semantic-review-required
+roadmap/PHASE-MAP-V3.md	46b78b639961193fc9908fb10ec835bcc201ee02	14851	no_basename	0			481	semantic-review-required
+roadmap/README.md	e3c38f5f364b514cf136ddb12ff53b00abfa3e78	3565	ambiguous_basename	48			481	semantic-review-required
+roadmap/SUBGOAL-ISSUE-MANIFEST.json	c8e871243b89aee7ebe6933e9689f91c77623755	190562	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-G00.json	e2ee018d08209046f44c17b07af1b91d78948b29	72665	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-01.json	db676b34e9282da439a02a5223ef61a873c479b5	82579	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-02.json	3a46ec1fce22051e9dd65d29dccc26869e83a520	78525	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-03.json	2f6fca9a043a380b8e977f0a56fcc3e562cc0db8	59572	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-04.json	60137106a658bffcbcb7bb1cc32c485f8b3bc347	69457	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-05.json	5e90b648064b0be3293f45af8af2f47621040dfe	76657	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-06.json	1c1444ad540bb7abc051ee051be1f6e2768cbcf3	5212	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-07.json	72cf7fb22da22825ddfc6a4dd5cc4108efc2790b	804	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-08.json	8201afa870350853c90262b90b0b10d0122af4ed	844	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-09.json	9b23b74309faa2d9f4d12684d85ddba662907c39	822	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-10.json	abfaa36f465ffa6f638eec81e84d1ad42c00a649	845	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-11.json	f4b89967fe71b10d69f7f15afdf2781b69af1632	63359	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-12.json	44fd54e2e059ca16c81c61859eb789c77e2f7a4b	59007	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-13.json	57794725ee9c097b806e91da935d28dfd844893f	57111	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-14.json	45f61a44ec236bea7c20036bb74f3944d2a4a07a	74272	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-15.json	c48acef0683117b899d12e53aaefe21448b52fe7	50735	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-16.json	e996c68b879322923015c85c2ba26e6e47354540	54992	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-17.json	37860879382deb298d6b9b0df86a82f376af3000	56717	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-18.json	373a42da4eb050a74128c533386f55713d35241e	77285	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-19.json	acf11e9f1fd00bed1bcfc03144f85b3db4103483	55335	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-20.json	9c6164b0c89266331da77e67a1cd6645bf377f59	46617	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-21.json	5ad7cfa97294919002af0625116ed19e56cae4b8	93612	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-22.json	7c94ea946a709ad306fd170dbf77a7653d21b9bf	92001	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-23.json	d8f20f13e711ab40818e59129cdb078a3478fbb1	108273	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-24.json	051c36ebbb502bbb374e88b9a2af6319fd878b19	90558	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-25.json	a2d5cc7119a31313946e17f576cf5263b5e26f45	90210	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-26.json	b2d35068ebe1b353809902a25cfad4337e1a8141	92585	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-27.json	0d2dd195b1e952846cb5eeb0769ba3d64a58cabe	113730	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-28.json	7873dfac0a967325db76e61d5bfffc50729e07e1	149010	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-29.json	9d597cd0b544392a07062db5ede9b85e8e6f5c60	116263	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-30.json	177100fb8e6aa20c8d072ebe0f67efa288b7ce90	121709	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-31.json	93934048ef48bd78cadcec3bf07077cf07c60288	94281	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-32.json	890a638ffde66abbbd34a76a411400fd42c07ba3	54622	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-33.json	4a49561a51207958ff0e7a1d699d64b6dfc64662	72899	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-34.json	3d9362e31636c5ac9b297026ad6a2fe95259ebd7	77817	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-35.json	b9c70408202d316c6a77b127e38f92a079208f63	74262	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-36.json	2f881408a7c9973dbb31316d1080bfc28b322b23	55820	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-37.json	d882aa7f217a648a28012416b105ed202c1a285d	56427	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-38.json	1b5b4ebcd0bebf71ce69286a5075172405b0675f	62758	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-39.json	50d759ecde88d7309a709fb82c5491cdb2bea166	92342	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-40.json	5626f170847c6dc73f5e7d45dd8f03b2a14d31f4	74711	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-41.json	e1c81d9a83b7a1b2efc4d69873187ce885b7c426	98379	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-42.json	19945331548ee64246fd841f56c03d03ca61a606	86686	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-43.json	d16752510840e61d89e3a1092b7185c1578630e6	144132	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-44.json	1b42007925d0413440ef934688243c99c16e0abf	76009	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-45.json	84eef46e2cf153a57a2cf6fce68d3c8037555cee	93843	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-46.json	2f3fa21cfc6846410a28fcf6c884d082b40abd52	93559	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-47.json	82eeaa0d6be45361a76f865b9894c2fd561ff21d	110323	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-48.json	41142daeb9ad4fa84e8f8fdd5c002ca43a39dbed	45554	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-49.json	bf7e82cf2cac2f3b080c7699d65d22555ab40e4d	42338	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-50.json	4bbff293886fdacb92a58099a926ed95ba1281dd	42273	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-51.json	9b16e57deb21aeffb2877a73e0f20927e59a095c	42398	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-52.json	2cc109190e8d889e2fa6c361d96c6333747b0298	54308	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-53.json	72a14d07379c457c93351921d878cb3c47278cb4	25215	no_basename	0			481	semantic-review-required
+roadmap/goals/TZ-ROADMAP-54.json	ecc6e2c95993aca713da43feceee9f6b42d8144c	23147	no_basename	0			481	semantic-review-required
+scripts/ai-run-cycle.sh	0840897cec817ac2d44de7ca53e462edbc85e265	322	no_basename	0			473	semantic-review-required
+scripts/backup-garonhome.sh	efa9af208852856493552622b8aebf915e0932b8	627	no_basename	0			473	semantic-review-required
+scripts/bootstrap.sh	cdddbe32cec35d8a112338a27218ad49edc89ea7	599	no_basename	0			473	semantic-review-required
+scripts/build-multiarch.sh	4a8272c1ad24d4a6f4de31f407cbc7308f6a1e97	344	no_basename	0			473	semantic-review-required
+scripts/canonical-env-defaults.test.mjs	cd1d7b61ad0c6f3374d9be751fcbf853d67494ee	4107	no_basename	0			473	semantic-review-required
+scripts/capability-graph.test.mjs	183449307b7718e032068137be04f2d1c550942f	294	unique_basename	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/packages/tools/capability-graph.test.mjs		473	semantic-review-required
+scripts/certification/certify-release.test.mjs	ba83c9212e95612993b60e9c949cf63cc3612a29	2781	no_basename	0			473	semantic-review-required
+scripts/certification/readiness-snapshot.test.mjs	99c28a4f6d32139e7855dc8ec214671092d3d66e	1426	no_basename	0			473	semantic-review-required
+scripts/certify-release.mjs	522a660a1b7269cfdfa9c9227539f5f1a5bf1eb6	2321	no_basename	0			473	semantic-review-required
+scripts/check-migration-prefixes.mjs	7d5c3884a0c0585f13bf0d53a5aa91fb2ca98aae	5810	no_basename	0			473	semantic-review-required
+scripts/check-migration-prefixes.test.mjs	30891d4c908446ff70eee926dde5dad041288ef8	3335	no_basename	0			473	semantic-review-required
+scripts/check-rls-coverage.mjs	cf0bccfc2312d3f68c629f8edb871c24d0a694f4	6986	no_basename	0			473	semantic-review-required
+scripts/check-rls-coverage.test.mjs	6bb9f4af997791a440f1bd3ec1ec74f30548479b	3364	no_basename	0			473	semantic-review-required
+scripts/clean-local-artifacts.sh	44562fb4b405b0689787cedd9e1bc5cca94de4c3	1749	no_basename	0			473	semantic-review-required
+scripts/db-compat-audit.mjs	3104325c095d802c49b915a3cd883b065f1fe475	645	no_basename	0			473	semantic-review-required
+scripts/db-migrate-postgres.integration.mjs	3fc4690ad02c6f3974ee4a5d3ab20e214471e926	13601	no_basename	0			473	semantic-review-required
+scripts/db-migrate-runner.test.mjs	ed3d6ffc548bcec0c3acd6c5beaa1ea2cf0b4729	10119	no_basename	0			473	semantic-review-required
+scripts/db-migrate.sh	323d5538241771cee3e6ae2c71d07b327433143d	7844	no_basename	0			473	semantic-review-required
+scripts/db-portability-report.mjs	dcf8b4cab3c1a9106a46091146c79f22dc56a52a	1975	no_basename	0			473	semantic-review-required
+scripts/db-provision-runtime.sh	8266919264d5f9ecf1f2500eba9a78ded5ece6bb	2767	no_basename	0			473	semantic-review-required
+scripts/db-seed-dovetails.sh	dbe92ea244fa251f176b74fa7b600971ea138d5a	3617	no_basename	0			473	semantic-review-required
+scripts/db-seed.sh	f61079657ff506e0c073dd6fa0db0f281cb91373	2009	no_basename	0			473	semantic-review-required
+scripts/db-session-portability-report.mjs	a714950f16480db99a0a97a950614a88fdc3217e	2107	no_basename	0			473	semantic-review-required
+scripts/deploy-garonhome.sh	cde0360286ca30985691f7aa16776b9c9c7f2880	627	no_basename	0			473	semantic-review-required
+scripts/deploy.sh	f5197feca0410a0d9c648882771be3a559c8a192	1000	unique_basename	1	deploy.sh		473	semantic-review-required
+scripts/dev-stack.sh	087968f81620db268dc26ab4282478ee35c3d5b5	2445	no_basename	0			473	semantic-review-required
+scripts/dev-stack.test.mjs	fc72483041f2aa1932063d2b429f65398daf4f90	1599	no_basename	0			473	semantic-review-required
+scripts/directadmin-dev-access-archive-integration.php	54a5862aec34e83548b458e6abf6e075d4186105	17203	no_basename	0			473	semantic-review-required
+scripts/directadmin-plugin-staging-lifecycle.mjs	23aca85054e12a9cde92ddd62dc94b34343ec8b9	31665	no_basename	0			473	semantic-review-required
+scripts/directadmin-plugin-staging-lifecycle.test.mjs	f11b780139e5e799ca8a595e27075e44e354ed2e	3554	no_basename	0			473	semantic-review-required
+scripts/environment-inventory.mjs	f30958aa2f526a337687ed321ee227b0e41fbfc5	3914	no_basename	0			473	semantic-review-required
+scripts/export-migration-history-evidence.mjs	0d004365af1d4887813d4f2d14d10ea131e70f41	4344	no_basename	0			473	semantic-review-required
+scripts/gate.sh	f929c2e35e79117357d08cd5c6d6bbe48655652b	6325	no_basename	0			473	semantic-review-required
+scripts/generate-distribution-coverage.mjs	c7b2230b4cdbd15fb78953e9d17aa9b97573ecdf	543	no_basename	0			473	semantic-review-required
+scripts/generate-readiness-snapshot.mjs	c0df8c4dba160aa2e64787538e3d715a90e1ef17	3132	no_basename	0			473	semantic-review-required
+scripts/healthcheck-garonhome.sh	e62163ae74d92af7f52475ac37803d2bf18b42b1	632	no_basename	0			473	semantic-review-required
+scripts/inventory-release-artifacts.mjs	0ab588dc0cc2f47c3c6aa38af096a288fb38a168	1358	no_basename	0			473	semantic-review-required
+scripts/list-migrations.mjs	db4aa52267fe08a8cc10a739cdd2236db705ee5e	1335	no_basename	0			473	semantic-review-required
+scripts/migration-order.test.mjs	954ca4430bf4d5a211359993c5b28d5d62654a20	1081	no_basename	0			473	semantic-review-required
+scripts/package-directadmin-plugin.mjs	1301a320ea7e900c1004fc52eb07ec031abd88ec	3762	no_basename	0			473	semantic-review-required
+scripts/package-directadmin-plugin.test.mjs	0e68ea25574b6188f5a4da3151e6b2d09d2f04a2	2701	no_basename	0			473	semantic-review-required
+scripts/package-directadmin-portfolio.mjs	351c72c3d22832476cc32fdc3e00c634f41ed152	15103	no_basename	0			473	semantic-review-required
+scripts/package-directadmin-portfolio.test.mjs	16cfe5dd8ddcaec54c326db28ff10d615e386912	14621	no_basename	0			473	semantic-review-required
+scripts/paperless-rerun-allocate.py	5cbf7faeac84d88164060ca71bde8855d11e085b	24773	no_basename	0			473	semantic-review-required
+scripts/prepare-windows-runtime.mjs	116d79ad543cf716267503950d10b04aa3090564	1090	no_basename	0			473	semantic-review-required
+scripts/rebuild-hd-materials-catalog.mjs	dd02e3697cd5fdffe5b56318a1a86fa6bed6de7d	15967	no_basename	0			473	semantic-review-required
+scripts/restore-garonhome.sh	0a7bb682d8854fbd8647e146da9e1c23a73e2191	628	no_basename	0			473	semantic-review-required
+scripts/run-estimate-benchmark.ts	a415ca436a137c0b1a9bde881942206be700d278	15129	no_basename	0			473	semantic-review-required
+scripts/setup-garonhome.sh	ef04b28f5516361fc907eb96b8b61951c060fe6c	626	no_basename	0			473	semantic-review-required
+scripts/slo-report.sh	39ff6cc723c0bdd9dcb860bc67d74b56ca2be376	1130	no_basename	0			473	semantic-review-required
+scripts/sqlite-migrate.mjs	9c67c2e988a8a0bd74416244b3310f061cd1f216	1769	no_basename	0			473	semantic-review-required
+scripts/test-directadmin-dev-access-archive.mjs	812620ac5b302e042b2cd7399ce98c212a34fd04	9891	no_basename	0			473	semantic-review-required
+scripts/test-directadmin-dev-access-candidate.mjs	c0ef35c6fc6b49e2e9e74133c516705e60ca7d96	2983	no_basename	0			473	semantic-review-required
+scripts/validate-directadmin-plugin.mjs	0681980510687e5969f779c325372800e647577b	796	no_basename	0			473	semantic-review-required
+scripts/validate-directadmin-plugin.test.mjs	1a7977b88d5cedd552674aa7a1fb1b0757574f06	406	no_basename	0			473	semantic-review-required
+scripts/verify-release-candidate.mjs	78ff674200038d13558fc9b3198fbd8b0af1fa7e	933	no_basename	0			473	semantic-review-required
+scripts/vps/backup-vps.sh	6994145ca4ea34c67b748c7e19a7a8aaaba441a4	1829	no_basename	0			473	semantic-review-required
+scripts/vps/install-sqlite-vps.sh	9491366c373146ab74178ed1c45045f6556d5d89	8892	no_basename	0			473	semantic-review-required
+scripts/vps/install-vps.sh	4c9fd4a493ba2371cc284e4d43eb278afe786778	771	no_basename	0			473	semantic-review-required
+scripts/vps/remove-workforce-service.sh	a14ceac6f4fd3ffd5381ad114061412414f67929	2021	no_basename	0			473	semantic-review-required
+scripts/vps/remove-workforce-service.test.mjs	44d8d56c487f26dde6da5df6d23262bcde726774	7379	no_basename	0			473	semantic-review-required
+scripts/vps/update-vps.sh	91cedcd6b573fdb6a4a94cd77e17e6b26367ab5d	933	no_basename	0			473	semantic-review-required
+scripts/windows/Build-Titan-Zero-Windows.ps1	6a9efff61361238ab0d17b748bef115a914ab508	1419	no_basename	0			473	semantic-review-required
+services/AGENTS.md	c2b03a414e650b51ca8dcb8364cb274ff6679a86	879	unique_basename	1	AGENTS.md		481	semantic-review-required
+services/worker/.dockerignore	0f62e16ea8b1a709ec85d9ebd278f8f59864cd22	28	unique_basename	1	.dockerignore		196	semantic-review-required
+services/worker/.eslintrc.json	8ffe04a02822e30affce355026f88d6305f572a0	296	no_basename	0			196	semantic-review-required
+services/worker/Dockerfile	e3a0c3cd073b9727852cf6f7ddc002f14cd83fca	3282	ambiguous_basename	2			196	semantic-review-required
+services/worker/package.json	646c7cedaea338efb7d2bb74eda132be00c810f1	1000	ambiguous_basename	7			196	semantic-review-required
+services/worker/src/__tests__/expire-estimates-mysql.contract.test.ts	c5d83686a7dcd623489bcec7d7c066af18c46bbc	379	no_basename	0			196	semantic-review-required
+services/worker/src/automations/automations.integration.test.ts	cd630b1ae5cd8fb87ad3ef800e00e27a962b7707	5031	no_basename	0			196	semantic-review-required
+services/worker/src/automations/database-contract.test.ts	e03cafe8999fda519d2a3545e48ad59c3b3eb3ad	4020	no_basename	0			196	semantic-review-required
+services/worker/src/automations/lifecycle.test.ts	94620ac141019223dc7ef34915a93a1f8289e621	4582	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/automations/lifecycle.test.ts		196	semantic-review-required
+services/worker/src/automations/lifecycle.ts	9b79b03c154c918d551c06c018718bdd6bb2b728	3366	ambiguous_basename	4			196	semantic-review-required
+services/worker/src/automations/registry.test.ts	55c560e14ad5befbd9db31c3a44b1116cbb82f53	1734	no_basename	0			196	semantic-review-required
+services/worker/src/automations/registry.ts	fef4f65f2027b5712672c709090c3aa51ac56076	5222	ambiguous_basename	8			196	semantic-review-required
+services/worker/src/automations/runner.ts	1639bed665fcc6be715d510e810deb0091f026bb	1559	ambiguous_basename	3			196	semantic-review-required
+services/worker/src/automations/types.ts	60a8a2d61d4aef0e9bf46d3ea0ae3943f309966f	294	ambiguous_basename	41			196	semantic-review-required
+services/worker/src/booking-confirmed.ts	e4416657ceb00ac098d5f6cf7bf4cb1433953a71	4897	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/booking-confirmed.ts		196	semantic-review-required
+services/worker/src/client-reactivation.ts	1e9980681c0f9fc4ac72122bcdc04c8be65649d7	4730	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/client-reactivation.ts		196	semantic-review-required
+services/worker/src/communications-log.ts	5ce20ec4492ef4e3f9bcb0e347b3b436ed53c0c8	941	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/apps/web/lib/communications-log.ts		196	semantic-review-required
+services/worker/src/db-client.ts	bdf4697619ee7ac011d71bcb7ae5cd9c02bc94be	565	no_basename	0			196	semantic-review-required
+services/worker/src/db-runtime.test.ts	5d62d6cfc93fd5e301c3f3405a7eae3d62f5e336	4477	no_basename	0			196	semantic-review-required
+services/worker/src/db-runtime.ts	4a6990ebcf458b08c8e819f8923b2897f1efbf33	6304	no_basename	0			196	semantic-review-required
+services/worker/src/estimate-followup.ts	c797b6c6ee1847ef37106fbd83a053cf74fa2ca4	4613	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/estimate-followup.ts		196	semantic-review-required
+services/worker/src/expire-estimates.ts	42d0df581533843940e845086a83f420902b381b	1253	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/expire-estimates.ts		196	semantic-review-required
+services/worker/src/index.ts	58e6cd2f47023987ad9741046c971e1ea8d50bb3	4093	ambiguous_basename	85			196	semantic-review-required
+services/worker/src/invoice-followup.integration.test.ts	f1c1d2d7f3d5ea9cb493df87fb755d9f08fd142e	10044	no_basename	0			196	semantic-review-required
+services/worker/src/invoice-followup.test.ts	f1b74869472df62c7a727a4828dda0b3d47018a5	11761	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/invoice-followup.test.ts		196	semantic-review-required
+services/worker/src/invoice-followup.ts	f070990668ece027a443f056a5de6b186ab2a605	6006	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/invoice-followup.ts		196	semantic-review-required
+services/worker/src/lead-followup.ts	99c734029bdd1383ea174ad0d09af3fa3a004f76	5588	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/lead-followup.ts		196	semantic-review-required
+services/worker/src/logger.ts	71e9bf2ec328fb30bec09d9247cf2d9b0bccf8e9	518	ambiguous_basename	2			196	semantic-review-required
+services/worker/src/mailer.test.ts	b75b77e2d314c84045bae40ed42ff30a02446b43	2061	no_basename	0			196	semantic-review-required
+services/worker/src/mailer.ts	7c5a9be533ce874a873c394cc5c6b090381f3212	1978	ambiguous_basename	2			196	semantic-review-required
+services/worker/src/notification/dispatch.test.ts	287669cdeedea88e32560f724fdd7a9b4e0fdf66	18302	no_basename	0			196	semantic-review-required
+services/worker/src/notification/dispatch.ts	e3ffdb3b83d5df7f4687cf64bfbf915590c4c89a	10032	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/notification/dispatch.ts		196	semantic-review-required
+services/worker/src/notification/enqueue-dialects.test.ts	02713b91c291be08d4e6d7e26237d58466edacf9	2122	no_basename	0			196	semantic-review-required
+services/worker/src/notification/enqueue.ts	e71e7b20b0cdf3f4242044bdb58f8de0608a7880	6531	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/notification/enqueue.ts		196	semantic-review-required
+services/worker/src/notification/governor.ts	d3348e4f8d0bf0d8b7b4b58f117cc9f937b3fa9c	4424	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/notification/governor.ts		196	semantic-review-required
+services/worker/src/notification/priority.ts	990a6d1d5eb564a069f65836cf7ec375e9429d7d	405	no_basename	0			196	semantic-review-required
+services/worker/src/poll-isolation.test.ts	e1649a764818a37a320955697d58789b8c95f365	2014	no_basename	0			196	semantic-review-required
+services/worker/src/process-captures.test.ts	9550d96035a84a3d99430b957b697b274617599a	9300	no_basename	0			196	semantic-review-required
+services/worker/src/process-captures.ts	698d284223d81675247efeb8c87c346abc5a63bc	9302	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/process-captures.ts		196	semantic-review-required
+services/worker/src/property-issue-scan.ts	40d62fef8d5dcf636428d0224e3f92c20a2ced12	5186	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/property-issue-scan.ts		196	semantic-review-required
+services/worker/src/prune-attention-events.test.ts	2f208c14f469a57339406ddf99a57349280c56b0	851	no_basename	0			196	semantic-review-required
+services/worker/src/prune-attention-events.ts	677ba1988e2978cdf2623a6499f3b088324076cc	1146	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/prune-attention-events.ts		196	semantic-review-required
+services/worker/src/prune-location-events.test.ts	ed1b3a73eed4a0c06473edce20fcc7114bdf0731	727	no_basename	0			196	semantic-review-required
+services/worker/src/prune-location-events.ts	23742ccfafa35b7c8fd7fbda59416e893c7fa4dd	1489	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/prune-location-events.ts		196	semantic-review-required
+services/worker/src/recurrence-rules.test.ts	b13988bbcb38c2c5851fc23bf09828acfeb0169f	1125	no_basename	0			196	semantic-review-required
+services/worker/src/recurrence-rules.ts	656864f66bd7caf6ee327f897058f86d2314bf45	2314	no_basename	0			196	semantic-review-required
+services/worker/src/recurring-inspection.ts	1dcecf4f7383dd342ecd84d7a58f438d127d5040	5729	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/recurring-inspection.ts		196	semantic-review-required
+services/worker/src/recurring-work.ts	5278a2e4ee795531ab7ae04413f0bfedfa1f7a3b	6871	no_basename	0			196	semantic-review-required
+services/worker/src/review-request.ts	aa21481a44443dad60ac274eef38c3e15430e24a	4090	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/review-request.ts		196	semantic-review-required
+services/worker/src/seasonal-reminder.ts	c5bec79f8f4bf2b0ff44b533d49db99bc40eb73a	5982	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/seasonal-reminder.ts		196	semantic-review-required
+services/worker/src/single-flight.ts	01c72bd320441667fbaa636dc57250938a696413	541	no_basename	0			196	semantic-review-required
+services/worker/src/stale-booking-requests.ts	9bbb83e0f458d76aa0af570013d5cb261500aa37	1648	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/stale-booking-requests.ts		196	semantic-review-required
+services/worker/src/stale-job-nudge.ts	b7cfe0a8605ff1d3c32de00206fc17e71cddc88b	4152	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/stale-job-nudge.ts		196	semantic-review-required
+services/worker/src/vehicle-maintenance-reminder.ts	c812e154d7adff83013db6eae3ba990b01527068	8086	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/vehicle-maintenance-reminder.ts		196	semantic-review-required
+services/worker/src/visit-reminder.integration.test.ts	f651b961ac44fcc618c8b475c2e7879b8b0bf881	10856	no_basename	0			196	semantic-review-required
+services/worker/src/visit-reminder.test.ts	2f42c0eabcef3d462f9289049396abd085170ddc	10351	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/visit-reminder.test.ts		196	semantic-review-required
+services/worker/src/visit-reminder.ts	bdf36e17875d52986c01981c13a79472f91225a3	5167	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/visit-reminder.ts		196	semantic-review-required
+services/worker/src/worker.test.ts	4f6386089024c387513d88bb0dea8cf2721bfaaa	1617	no_basename	0			196	semantic-review-required
+services/worker/src/workflow-events.test.ts	b086b2e1381cd97ecc68ff81d2352833212638b5	1558	no_basename	0			196	semantic-review-required
+services/worker/src/workflow-events.ts	a967686329f17be97131dba21388241aa50cff29	2132	unique_basename	1	_TITAN_HANDOFF/FIELD_DONORS_FOR_ADAPTATION/services/worker/src/workflow-events.ts		196	semantic-review-required
+services/worker/tsconfig.json	a5492c6a23fb5cfce56c8affd6365802a1fb40cc	243	ambiguous_basename	5			196	semantic-review-required
+services/worker/vitest.config.ts	9df965b63f52ca07119876a60d4e3816b5db8f36	197	no_basename	0			196	semantic-review-required
+services/worker/vitest.integration.config.ts	fc90c4361bede10b57bebbb14ffdd408952546e8	296	no_basename	0			196	semantic-review-required
+services/workforce/Dockerfile	63f0cc54be450d22c06e28dc7e2ae91f8bcb8d0c	322	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/Dockerfile		710	check-mount-and-equivalence
+services/workforce/package.json	0663fd1f8bafeb975a23da574c5314555ac5482b	390	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/package.json		710	check-mount-and-equivalence
+services/workforce/src/authority-regression.test.ts	2760d9fafd7103b67218c2151d8e04e1a31b7267	11809	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/authority-regression.test.ts		710	check-mount-and-equivalence
+services/workforce/src/company-scoped-work-orders.ts	268a2bb65c808461cac0e81851c8ac60698c54a5	9408	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/company-scoped-work-orders.ts		710	check-mount-and-equivalence
+services/workforce/src/conversation-api.test.ts	db674bea8b16d75db71f47caab14599cbebc1fb7	7732	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/conversation-api.test.ts		710	check-mount-and-equivalence
+services/workforce/src/conversation-api.ts	d30af526c6be018147f016e6536e810c5f8c4195	13390	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/conversation-api.ts		710	check-mount-and-equivalence
+services/workforce/src/directadmin-workforce-owners.test.ts	324af0b9d405d7a9e99cb80c98f0345d0b985fd8	34515	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/directadmin-workforce-owners.test.ts		710	check-mount-and-equivalence
+services/workforce/src/directadmin-workforce-owners.ts	62678c3e6da4d144a4d29f9fa8d248cc47088dd3	35310	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/directadmin-workforce-owners.ts		710	check-mount-and-equivalence
+services/workforce/src/directadmin-workforce-skills.ts	768d72e96e8c224d0b550254484f694eeaacefc4	7250	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/directadmin-workforce-skills.ts		710	check-mount-and-equivalence
+services/workforce/src/field-service-runtime.mjs	ec7256d353f5d101811265f7074783e08fac5b6a	24768	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/field-service-runtime.mjs		710	check-mount-and-equivalence
+services/workforce/src/hosted-runtime.ts	e0ec0a877e42a8af01bf1c66255726a74900d220	22589	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/hosted-runtime.ts		710	check-mount-and-equivalence
+services/workforce/src/index.test.ts	b98c6f8034aa0ca447954bc386d375ee92aacd38	5564	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/index.test.ts		710	check-mount-and-equivalence
+services/workforce/src/index.ts	329cc298d9ded00a3b3a585848a81c0c962496fa	12385	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/index.ts		710	check-mount-and-equivalence
+services/workforce/src/memory-store.ts	6b300450302a3498a8f88543fe245f857d42f717	774	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/memory-store.ts		710	check-mount-and-equivalence
+services/workforce/src/native-work-orders-company-store.test.ts	45605243428b8ab6b22b798099515c91d01f955c	10412	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/native-work-orders-company-store.test.ts		710	check-mount-and-equivalence
+services/workforce/src/native-work-orders.mjs	a7cc8580422e8f1314045bff7b86b53388f8f1e6	1321	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/native-work-orders.mjs		710	check-mount-and-equivalence
+services/workforce/src/production-correlation.test.ts	ab2e58c8b185bf0f3fdd511f03ebca0fe67ba0a9	1254	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/production-correlation.test.ts		710	check-mount-and-equivalence
+services/workforce/src/production-dependencies.test.ts	ee4ccfbc3e2fba3273126178f2ec7663e6191a15	23972	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/production-dependencies.test.ts		710	check-mount-and-equivalence
+services/workforce/src/production-dependencies.ts	e4068f02c2df84a4b9b9cfe53a434abecb0e2ed8	20977	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/production-dependencies.ts		710	check-mount-and-equivalence
+services/workforce/src/production-persistence-process-worker.mjs	381f8045669395a22efa634e1926c9ed46384e43	3055	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/production-persistence-process-worker.mjs		710	check-mount-and-equivalence
+services/workforce/src/production-runtime-bootstrap.test.ts	4d2dcf53d22e9675b2c0a42bcc22c1be9f14cb24	15097	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/production-runtime-bootstrap.test.ts		710	check-mount-and-equivalence
+services/workforce/src/production-runtime-bootstrap.ts	f81cdb607f6619abb01b6e714ffd0aa1e3577a44	4638	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/production-runtime-bootstrap.ts		710	check-mount-and-equivalence
+services/workforce/src/runtime-adapter.ts	e6c69bab25df11d43f2adfdc0d8bbac3012ce053	2004	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/runtime-adapter.ts		710	check-mount-and-equivalence
+services/workforce/src/server.test.ts	45f97797bab2cbe87312a2204e47b7861b309fb4	5312	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/server.test.ts		710	check-mount-and-equivalence
+services/workforce/src/server.ts	4eba1eba67e5b457947e5469404d0f53df4f35f8	16570	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/server.ts		710	check-mount-and-equivalence
+services/workforce/src/session-credential-verifier.ts	591a8566c7bc4904bb951453ed736684b06f37dd	2318	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/session-credential-verifier.ts		710	check-mount-and-equivalence
+services/workforce/src/sqlite-store.ts	09284e13fbc5fc56de724ab343dd1888bf2e10d9	8992	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/sqlite-store.ts		710	check-mount-and-equivalence
+services/workforce/src/zero-runtime-correlation.test.ts	768f187c445804d7245b30314b182c395f539ec6	6563	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/zero-runtime-correlation.test.ts		710	check-mount-and-equivalence
+services/workforce/src/zero-runtime-dispatcher.test.ts	c942f8e569ca56d6381bed8d19ecee62de2a5a8d	7398	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/zero-runtime-dispatcher.test.ts		710	check-mount-and-equivalence
+services/workforce/src/zero-runtime-dispatcher.ts	abae71e32b28b66a797d87e2560e246c55091962	28464	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/src/zero-runtime-dispatcher.ts		710	check-mount-and-equivalence
+services/workforce/tsconfig.json	1a1dc6867c0108ef33c6c014fb06f53dd28319d4	264	exact_blob	1	_TITAN_HANDOFF/PASS11_GITHUB_DONORS/SOURCE_DONORS/GITHUB/services/workforce/tsconfig.json		710	check-mount-and-equivalence
+tests/analytics_kpi_pass01_source_map.test.mjs	22216ff4832bbddd94d3438a189d4f466f684965	1245	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass02_registry_contracts.test.mjs	5647be4ba5ca9cfc06eb4a7671cfb850948c5dfd	2868	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass03_aggregation_runtime.test.mjs	b781cd7da5e6ba7fae1d1df108d5900e25d9da0c	3452	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass04_cleaning_metrics.test.mjs	86922937528b99120f6f8177719134ae2eeac710	3502	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass05_trend_variance.test.mjs	8b491fa09bbc69d62ca452bad7f5402a4996eab4	1989	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass06_ui_contributions.test.mjs	0406f7341389316f9ec3333ae6e11ceb2211645d	2329	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass07_evidence_drilldown.test.mjs	da530e4f9c71fcb766b75d2d810326cdb03912fd	2382	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass08_summary_snapshots.test.mjs	05f81f6ffb4dd223844ce136fe9303dce3046926	2826	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass09_adversarial.test.mjs	3161b5f6d16b35673369888e45fafab919bee927	7097	no_basename	0			481	semantic-review-required
+tests/analytics_kpi_pass10_certification.test.mjs	b18723e6400705135af4906a8627c49bb18809a7	2177	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass01-ownership-reconciliation.test.mjs	0614075902387b0edbecd5bb6f7d83c35d85b0b8	4639	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass02-runner-contract.test.mjs	ee3a8c439bffe55da16b4e65388b86e848e5e2d9	3370	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass03-execution-state.test.mjs	d22ffed3891daa4872cf9f0f75f86ad2a54c2b62	3771	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass04-variation-approval.test.mjs	9bf118d77e532b6db5c15f515ee7561b3a464e4f	4499	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass05-compensation-repair.test.mjs	87b2a2d5b8055195be51bfddfa790bdb13d91d57	3957	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass06-progress-read-model.test.mjs	da9aa72e39f72bd7bd37e34565ab3941216666c1	4934	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass07-workforce-participant-handoff.test.mjs	71a3e2474120fe356be4bd23533bee521d7866cc	3394	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass08-operational-repair-diagnostics.test.mjs	acb24d5ac690497448aba5688c73d38be8562001	3926	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass09-concurrency-ordering-regression.test.mjs	5274587ee6b037347d7a90a81bf9dc523fc66de4	6660	no_basename	0			481	semantic-review-required
+tests/business-workflows/pass10-customer-to-payment-e2e.test.mjs	2a8fb17c393493697869674d181769409092c93c	7062	no_basename	0			481	semantic-review-required
+tests/chrome-load-repair/sidepanel_donor_runtime_isolation.test.mjs	d97a8d7d2ea8c97c7fabb258667901293a8cee45	1151	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass01_inventory.test.mjs	b611b7b20a0001c259e1843462a3fca78d1d2c65	3126	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass02_customer_quote.test.mjs	9d5e756774e3ee5230b0f1e6c492e058bda68941	3128	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass03_quote_booking.test.mjs	f28cf371f640744e07d6bb20299582d436359883	3845	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass04_booking_job.test.mjs	5b0f9104e43dfa5398a927d31182376b5d4ed75c	3284	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass05_job_execution_context.test.mjs	dd9d9833ad9957f7beff80e4d6d9cce8e1419aba	5327	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass06_completion_qa.test.mjs	d45389ce398a2423796445f2be058fb5fe2fc0b3	4801	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass07_invoice_payment_readiness.test.mjs	ddc8cefe80c7ff7fe1e1254b8b07a05f41f97d0c	4352	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass08_service_continuity.test.mjs	323762531372c7a36799229d64c2430753e38071	4901	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass09_complete_scenarios.test.mjs	0fb8b11ec2188a5daae9c8c4d80cbf7699a05a9d	7123	no_basename	0			481	semantic-review-required
+tests/cleaning_operations_e2e_pass10_final_certification.test.mjs	416ac1d452b17a71586896570442351c25737c0a	2589	no_basename	0			481	semantic-review-required
+tests/cleaning_workforce_marketplace_sync_pass03.test.mjs	c477a0cbf58ccf7c6420fd7859e5fb08b47dfc80	1983	no_basename	0			481	semantic-review-required
+tests/cleaning_workforce_marketplace_sync_pass04.test.mjs	8125ab73dc0c2afe0dfd07d067a00436a680a904	3605	no_basename	0			481	semantic-review-required
+tests/cleaning_workforce_marketplace_sync_pass05.test.mjs	e922f1725b0717f0006b71bf94260fadedb8cf4c	3124	no_basename	0			481	semantic-review-required
+tests/cleaning_workforce_marketplace_sync_pass06.test.mjs	b0aeea0474ace0d90f4cb253ac46daff986714b0	3357	no_basename	0			481	semantic-review-required
+tests/cleaning_workforce_marketplace_sync_pass07.test.mjs	6520a916983fb54e864806b60ed61feee58c5ad2	3577	no_basename	0			481	semantic-review-required
+tests/cleaning_workforce_marketplace_sync_pass08.test.mjs	aa41d7770cdf23a83c8b46a1ad6f1663ef7cfc99	3826	no_basename	0			481	semantic-review-required
+tests/client_workforce_capability_matrix_certification.test.mjs	b7b6aa52b9f08302b9b52e1b497a24e92efad513	2984	no_basename	0			481	semantic-review-required
+tests/client_workforce_capability_matrix_projection.test.mjs	0345513fdefb79ad9d3abc6ea72b05ddfdcdc8fc	4066	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_adversarial.test.mjs	94f0e63184c2b1739ad6d4f3cb53601cf08abd4a	6654	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_certification.test.mjs	4ad4b0c2abd346d574943d5b38b9c00b34f10d8b	8742	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_complaint_intake.test.mjs	87f4a93541b0a591842bc81967f329b53fdda110	5257	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_contract.test.mjs	8896bbab648097094c9061e4a38f57e8e50c9118	3965	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_grounded_response.test.mjs	8c7f5268b124cad710557c153d00e0af06fa5de6	5639	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_human_review.test.mjs	4618bec44e80a3933d618232f039c83d45114805	6366	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_inventory.test.mjs	4a619d0fd8732fd06d2c829da8fc888b450d5d2a	2251	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_post_job_trigger.test.mjs	8d77cd455c37d7ef6d765a6fe22208f7cc84f39e	5305	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_resolved_service_handoff.test.mjs	10ff238ffeba674432a5ba9d5bf233a5dff9858e	5417	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_review_request_eligibility.test.mjs	17c1bf6995e450988cab7ff7e54be2ec6169ea6c	4411	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_settings.test.mjs	308e2805fd6d2759b4d7ffdedd73e1de8d0ee5e1	5878	no_basename	0			481	semantic-review-required
+tests/client_workforce_customer_care_triage.test.mjs	30a3f1c3e1765f8e63d4138337ff95c9657c1b04	5449	no_basename	0			481	semantic-review-required
+tests/client_workforce_evidence_backed_skill_proof.test.mjs	ed55a2f5c6bd110e39748137a4054de5f8fe049c	2993	no_basename	0			481	semantic-review-required
+tests/client_workforce_role_worker_certification.test.mjs	b4159cd0b3a3758122f88cf818f8aad333552f0d	3501	no_basename	0			481	semantic-review-required
+tests/client_workforce_role_worker_change_set.test.mjs	2238ac8df7362abfddb97b863d5a6cee718cb187	3088	no_basename	0			481	semantic-review-required
+tests/client_workforce_role_worker_integrity.test.mjs	15aeedf2158e036bd34847ef761789974830d903	2680	no_basename	0			481	semantic-review-required
+tests/client_workforce_role_worker_separation.test.mjs	205e96eeeafdab12bdf008f548ed54d3e124fddc	4102	no_basename	0			481	semantic-review-required
+tests/client_workforce_role_worker_staffing_projection.test.mjs	b52444648a7b71869fcc0f387c2997b5283e89a8	3313	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass01.test.mjs	99689a70b7fd473592fe16d1f09575590c8b50f6	1437	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass02.test.mjs	18ebffde8aaf6fd83e79a5fc0cba2d4236cb904c	1829	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass03.test.mjs	c7c4b4a018445d56e41c002a0204f1ea42996b55	1813	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass04.test.mjs	0f5e12c0d9673a1408cb9c3171072cb0380c19a8	2788	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass05.test.mjs	84f436fdf7dddacd3297d70e61d03b6b901e6619	2737	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass06.test.mjs	accc760ae80fe847a8fa788d4e057e8dde1c593c	4161	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass07.test.mjs	7880d465e4b99e111fbc19a78659ea5eb02dff2c	3145	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass08.test.mjs	c47ff2f6370dce442658da68e606d36bc203b498	4531	no_basename	0			481	semantic-review-required
+tests/compat_runtime_decomposition_pass09.test.mjs	cf543b8ebbf00fb1669dfcd434cc5a2f8806d032	2197	no_basename	0			481	semantic-review-required
+tests/e2e/admin-smoke.spec.ts	930a5d629aed68024036e401168cb497914acfe2	3509	no_basename	0			481	semantic-review-required
+tests/e2e/automations-smoke.spec.ts	1e7bbf0214412d844540191ff030077b5abaf0d0	3574	no_basename	0			481	semantic-review-required
+tests/e2e/certification/authority-contract.spec.ts	3f9251e9d3b3115de7b55ac0188f803f685bfa6f	2197	no_basename	0			481	semantic-review-required
+tests/e2e/certification/critical-path-matrix.generated.json	b24295ee596121080876ad35a2bc1c596ddd1cba	17051	no_basename	0			481	semantic-review-required
+tests/e2e/certification/critical-path-matrix.spec.ts	c549b5076914c42645504877df94ca5cfd589041	1595	no_basename	0			481	semantic-review-required
+tests/e2e/certification/harness-contract.generated.json	6ed29b06355192cc61c42705938c1008aaa1e17d	1128	no_basename	0			481	semantic-review-required
+tests/e2e/certification/harness-contract.spec.ts	685cd752c7ba1acf20c9cbe926facfe879862af5	1737	no_basename	0			481	semantic-review-required
+tests/e2e/certification/identity-authority-isolation.spec.ts	f1cf0c591ba3397a29ae9f95a54e9b37a68250fc	3157	no_basename	0			481	semantic-review-required
+tests/e2e/certification/identity-authority-matrix.generated.json	3302790b89763a6d046b10affd9e859b13134d6e	1463	no_basename	0			481	semantic-review-required
+tests/e2e/certification/release-readiness-matrix.generated.json	a20429fc54eb45da58f7d3e4a697398bb9af0bcc	174296	no_basename	0			481	semantic-review-required
+tests/e2e/certification/release-readiness.audit.json	79c81f274c7d91c83475e13dd2e694e5a7ef506a	84131	no_basename	0			481	semantic-review-required
+tests/e2e/clients-properties-smoke.spec.ts	e43dd14672a92a814c3a3ec8600f30b9600a8cb8	2227	no_basename	0			481	semantic-review-required
+tests/e2e/core-flow.spec.ts	2c53f9665df7d552f4361c210535180f7748674a	9212	no_basename	0			481	semantic-review-required
+tests/e2e/day-review.spec.ts	5c26d05a0f64689b188109719c682cb533a75403	1462	no_basename	0			481	semantic-review-required
+tests/e2e/estimates-smoke.spec.ts	946a7ba84c4fb344d64cc37984f3252c897823c7	6132	no_basename	0			481	semantic-review-required
+tests/e2e/invoice-convert-smoke.spec.ts	fb6e32ba8a912c01674e3a0c9576125a40fde645	8326	no_basename	0			481	semantic-review-required
+tests/e2e/invoice-followup-smoke.spec.ts	430012d33585b83767d8fd0b1ee8de5bbd0b7619	1951	no_basename	0			481	semantic-review-required
+tests/e2e/jobs-visits-p7-smoke.spec.ts	84403af93a7c6cf92e08488ef974573268239a85	2095	no_basename	0			481	semantic-review-required
+tests/e2e/my-day-mobile.spec.ts	6da9e1dee51cb27d1a25dcc894a923a475da3e04	3263	no_basename	0			481	semantic-review-required
+tests/e2e/payment-smoke.spec.ts	9e272b1a5907f3d846d532e5b4be142018f82519	4822	no_basename	0			481	semantic-review-required
+tests/e2e/store-run-mobile.spec.ts	b408bebbe93e27d8bb7f939497b32aee661946da	3152	no_basename	0			481	semantic-review-required
+tests/e2e/support/certification-env.ts	6b138b69f66e381890091d19e37e940bb9ae814c	2474	no_basename	0			481	semantic-review-required
+tests/e2e/support/certification-fixtures.ts	e10ec19c29dd34939a29dc0c4e7cd9697bc42427	2584	no_basename	0			481	semantic-review-required
+tests/e2e/tech-smoke.spec.ts	95797384027d1797c4e4081391ce8c56eef923fa	3832	no_basename	0			481	semantic-review-required
+tests/e2e/visit-reminder-smoke.spec.ts	ec02198cae872a154eede3dc8aeb9bf749f22d45	1863	no_basename	0			481	semantic-review-required
+tests/five-tier-worker-tool-binding.test.mjs	e03cdd12409bf71e00c251bf1dcf3eb9fdbaeac9	2307	no_basename	0			481	semantic-review-required
+tests/five-tier/call-lead-qualification.test.mjs	502692204fdb7bcd933b4ede2eb325db8d26fb70	2348	no_basename	0			481	semantic-review-required
+tests/five-tier/call-recovery-workflow.test.mjs	8e3e16b28e59db2b2182044d8f0e72e40f5579be	2051	no_basename	0			481	semantic-review-required
+tests/five-tier/caller-identity-lead-capture.test.mjs	620aee1e095a076a1352c873c3a26205dd469fad	2623	no_basename	0			481	semantic-review-required
+tests/five-tier/communication-provider-binding.test.mjs	14b67cbc71d0bd452d1cc180d01bc95fdae4c262	1635	no_basename	0			481	semantic-review-required
+tests/five-tier/sms-push-channel-policy.test.mjs	4efb5f2b1094cd8c50d8fe05399c28df49e03a35	2108	no_basename	0			481	semantic-review-required
+tests/five-tier/voice-call-state-runtime.test.mjs	aa805632c15349dfff217bea7d8044e9e4c39f1c	2383	no_basename	0			481	semantic-review-required
+tests/five-tier/voice-call-workers.test.mjs	a1c6a529a0453ef1c472ebc3413aa4fe8bfac0d5	2302	no_basename	0			481	semantic-review-required
+tests/fixtures/native-execution-child.ts	e7985addcfe0a41abc50daf3e4f6ad64a104611a	1971	no_basename	0			481	semantic-review-required
+tests/fixtures/native-runtime-fixture.ts	910e032f57aef707101673ea8b16a04904dba38c	4890	no_basename	0			481	semantic-review-required
+tests/fixtures/workforce-readiness-smoke.mjs	fd843a9daf4e4e7c6cee1d0e0a7f3ffbe7a97aff	1069	no_basename	0			481	semantic-review-required
+tests/goal52-pass07-interaction-surface-normalization.test.mjs	27c775d1eb001374c4ec37f139bb8f128e5fb4af	586	no_basename	0			481	semantic-review-required
+tests/hosted-workforce-runtime.test.ts	603add4409fbbcce33712dcd24ff1e9ea52ddd02	90014	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass02-contracts.test.mjs	cf81893b4eda12277f5cd3b43ae031ab2bfa1731	1757	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass03-equipment-register.test.mjs	4452e4d0f8766d195303d04c3c3cceda4c6db671	4153	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass04-consumable-stock.test.mjs	a5d09f6f27374d4bd9c670bff75b4ee47e76f36a	3048	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass05-job-evidence.test.mjs	2e63a502789d0efe79743bd4bcdd3b44a2151f9b	3838	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass06-reorder-recommendations.test.mjs	07bc804d22a3123033666b5e2ce8c96caf7c5fc9	4283	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass07-product-safety.test.mjs	a257de6cbfa48d023f2fb1f0977159b38d81ca37	4095	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass08-stocktake-asset-exceptions.test.mjs	7f4a63c4218514a7bc9103d79180f752f32d4bfb	7243	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass09-adversarial.test.mjs	6425f331c81127459094c8bb390c989ba643bf3e	6649	no_basename	0			481	semantic-review-required
+tests/inventory-assets/pass10-certification.test.mjs	313e83f6573d033e05b40c8850f36a6fca284bff	7639	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass01_baseline.test.mjs	0219d2d5d7f4423e5103c0e36a941ae03e5b5205	2802	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass02_retention.test.mjs	45cb1a72382e0a4a6d18e1cc54b91c6193ecd51e	1214	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass03_reachability.test.mjs	9bd4eea5690dce5ac22823327a0fbf69dbee5c00	2480	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass04_lazy_loading.test.mjs	7c649080ec9eba83ad4d55a4ff26d377daf5033f	3939	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass05_locale_optional_assets.test.mjs	585e2daa689a98d298fe88f00b3d2e9643725b4a	3516	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass06_donor_activation.test.mjs	436c1c7eaa01f4f51842cfede8854ad732b1c6d9	4738	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass07_budgets.test.mjs	fe3a833bc254294cfc88398bd9f2a00ed4c2f3b5	2032	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass08_packaging.test.mjs	724d06e1aa5b1b7d58cc6fe96c5f42f9c55c9580	1783	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass09_regressions.test.mjs	b36b4382eec4e3fd15a6ec042c7cd8634ecf8d5c	2011	no_basename	0			481	semantic-review-required
+tests/payload_performance_pass10_final_certification.test.mjs	6b8c058347f88d40363e3a210340acad5ec7b4fd	1548	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass01_inventory.test.mjs	8e8e44c95df965d46cb63539aabf8433b4c579bf	1664	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass02_classification.test.mjs	7bf456e1cdc05a3df7c2ffb635f7e1d37e77116d	3071	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass03_external_reference_design.test.mjs	a1c48f4f560592382fbded3caa40a4a1b96cabc0	2216	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass04_regression_migration.test.mjs	60b1e0768dbd11df0fb11d82ff89ac06d64c306f	698	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass05_workforce_donor.test.mjs	eb94a8e607ad2da83fdd12485331927a9ed521be	2437	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass06_history_packaging.test.mjs	9ac15036e815fc568c2ad2333c872385cf6f1245	1532	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass07_fail_closed_verifier.test.mjs	5eec64d56800113caea8d3488b5bf2e0b5c247ac	2754	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass08_package_reachability.test.mjs	b43527a3a8b4499d2c4a8811c81db4eb8322dfbc	2335	no_basename	0			481	semantic-review-required
+tests/provenance_runtime_decoupling_pass09_savings.test.mjs	4c50d14cd5030cafaa222c33cdad27ebdf3832e3	1070	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass01-canonical-reconciliation.test.mjs	1d1f267969275bc3fd4dcf66168d8102ecae39df	3655	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass01-inventory.test.mjs	d352edced7918b878a965ce547eb8b514e85b2e8	2430	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass02-correlation.test.mjs	a49281083a2df3cfc88b964cee82e6462b5949c9	5093	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass02-lead-opportunity-evidence.test.mjs	1b72a9d1eeb1ea86f69d68857cf83a0caf5a0345	3562	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass03-lead-opportunity-lifecycle.test.mjs	bf4f5e21cf39aae7c745deed50f57fb99fd76d44	5107	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass03-quote-lifecycle-evidence.test.mjs	e4982be370bc65fc4928a4c3c5ed1c07d1852f2c	3784	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass04-booking-job-origin-evidence.test.mjs	920c5971b3ee9ee77117848b362cb04e35a0c522	4044	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass04-quote-lifecycle.test.mjs	a1510e6b83708fc5acfe0bb803e32f948a3c0b4f	4247	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass05-booking-job.test.mjs	5a1700d48778a2453988eaa9290c233d4d693b4e	4418	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass05-invoice-payment-evidence.test.mjs	122dc2143719c6e64faba50756c3fcc775dd1d86	5288	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass06-continuation-evidence.test.mjs	9e0266eff6714a1e10cc38e4b074a1b97d59bff2	3638	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass06-invoice-payment.test.mjs	eda9dc67bc8a5f18eb9ab90595c4a0f7c8e34b5c	4949	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass07-continuation.test.mjs	32de0744d329cf7e30792cd766bb0bfadc3ed945	6028	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass08-projection.test.mjs	35fdb14030c13ce5fadf3322d27fb33f9a7b1a8c	4474	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass09-adversarial.test.mjs	81f4ec0da8f1889a76be6ec5b642bcc2b34f65de	6027	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass09-deepening-projection-adversarial.test.mjs	ff5666d0424b70498b186caceeadd60bb182c303	6504	no_basename	0			481	semantic-review-required
+tests/revenue-journey/pass10-certification.test.mjs	3d51e013f8508e0382214a2787ba31e29cc7c497	6904	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass01_inventory.test.mjs	5dd8da404bb99f857c099dd3f7886705a4f6e073	1375	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass02_protocol.test.mjs	11a5dae41b80c6df26473cdd8a5d98c2e09ab4b3	2943	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass03_retriever.test.mjs	7591f93e7f05d5481d233d13ae5a74cd51d54f53	3401	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass04_negotiation.test.mjs	a1617602b88550562661fefe7e0e2c440cd9d72a	3530	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass05_legacy_fallback.test.mjs	b84c556ba21b3cb650d018614985b17c09869e80	3232	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass06_lifecycle.test.mjs	87b2e7c949b06403eb31658b9d6f25405ef08e1a	4021	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass07_session_recovery.test.mjs	002bedc0dbcda1bd8de3c121a90303217244a6f6	4793	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass08_e2e.test.mjs	a657bf64906bc8d175ed0123e834d70e631721a2	9515	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass09_performance.test.mjs	b7d0e593ea15d9074bc50b3c29b134f70eb9016b	2429	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass09_regression.test.mjs	d081c6eca9d54889a3518b29bc885077741097ad	1504	no_basename	0			481	semantic-review-required
+tests/runtime_adapter_pass10_certification.test.mjs	20e7d6a6e85f757714e77788dcc611075b5013a5	4094	no_basename	0			481	semantic-review-required
+tests/settings-theme-recovery/pass10_settings_theme_certification.test.mjs	3416cd10bf2cfd341fc266f2c96af2c2d9ff4ce2	3034	no_basename	0			481	semantic-review-required
+tests/settings_pass8_search_usability.test.mjs	b0a342809d783bff70c3935db66284524a94d035	1329	no_basename	0			481	semantic-review-required
+tests/starter-workforce/missing-starter-agents-recovery.test.mjs	480f6b35c306359d6d337a2931ed34d569a2bd49	2031	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass02-contract-state-adapter.test.mjs	ef4780a4a75517a83cafdc83ae432842fe28840e	2349	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass03-matching-conflicts.test.mjs	847e304af17504e67b124062b2495a199766be7f	4793	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass04-proposal-scoring.test.mjs	8e7dbd1feb908529949f72d985bf49be13336160	4327	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass05-operational-conflicts.test.mjs	96e16325f7c584ee871c6c6245e9e684823c320f	3687	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass06-cleaning-requirements.test.mjs	1057bfb907a7e2803f8b6dc553237be2e3a387ba	4082	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass07-approval-escalation.test.mjs	1767087ce0e1c02ea2ef86de36a7b83609634dd2	3987	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass08-offline-replay.test.mjs	45075c57c2e34ccc32506b44ac9dceeb9c3fa54c	3081	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass09-adversarial-batch.test.mjs	64a93bf8b750b16c052b9f6a532dfc095761e46f	5478	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass10-observability-explainability.test.mjs	22df08be6cb8398800d3f5850d2d41ee968a079b	6022	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass11-integration-hardening.test.mjs	00ab778d6f6c3ed6aeb7cb387e08889881281eac	5372	no_basename	0			481	semantic-review-required
+tests/starter-workforce/scheduling/pass12-final-certification.test.mjs	8f3cfa0527c166a535571a22ccf5a5883784105e	5454	no_basename	0			481	semantic-review-required
+tests/starter-workforce/starter-agent-registry-completeness.test.mjs	791cf287ce727de5bbafbe6f15ccc7dbfb3a58b9	564	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass01_authority_audit.test.mjs	0862171b07f2934cf7d276b670d07c1c6aea5879	3212	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass02_contract.test.mjs	654aff8df7d07bd6635726836d74d732b67bc3a5	4579	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass03_lifecycle_adapter.test.mjs	560f0e578b663e721bc48984feb264690b7d47c8	3852	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass04_readiness.test.mjs	03de6cf23737302a7005cc90d5f7a2e0e0d283b8	4452	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass05_exact_money.test.mjs	c04819e2093b957b2757f066a984cead6a50613e	3915	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass06_review_gates.test.mjs	a0aecadbc80532c905b948cccbe21c7ee4d50f40	4814	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass07_issue_send.test.mjs	547d10de2cbd95b937472e938477cac8edabdf00	4837	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass08_payment_monitoring.test.mjs	daf3d51cfecfe5cb2990bc3abb3c904554eff2db	5508	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass09_corrections.test.mjs	b572fa7a97da3d3be0f2138001747140a2b488c3	6085	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass10_settings.test.mjs	f0a34251d9b5debbfb445a102ca5cdc294dc9edc	5892	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass11_adversarial_financial.test.mjs	32fc7d05b7c89b01c2754f7443884ad1da7ab5fc	8721	no_basename	0			481	semantic-review-required
+tests/starter_invoicing_agent_pass12_final_integration.test.mjs	e72981128867904e914265789f3203cf6edb472c	9554	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass01_audit.test.mjs	89c1ac688016f32c0adda279791468321c440d1d	2228	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass02_contract.test.mjs	faa3ce5c1e78fc56f2550732ae19b311009f1c4b	2048	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass03_detector.test.mjs	bde8c8bdacd57bf12c456a08f022c5b6183a96df	2732	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass04_due_date_candidates.test.mjs	ff9d782022a92b85a84fdbf877a54eb886dbf756	3752	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass05_recommendation_scoring.test.mjs	bc40fca0e789edc023e68f9373efbf3e4ab36383	5118	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass06_governed_outreach.test.mjs	d92912ee6e06a3c115082ba7dd0c2125d4f5d9f5	6682	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass07_response_handoff.test.mjs	59ca2ba51d9bf881eaea0d82daed94cfa92a6fc7	7897	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass08_recurring_lifecycle.test.mjs	ae535a8dd6b5793bcea7d2bc918b35a8ee497574	8553	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass09_retention_analytics.test.mjs	5f31de57ceef5cd1a48e3047bfa24ee25eeef8b6	4828	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass10_settings_policy.test.mjs	e76d4bcb299eb8486859ae2bfa992be927e6dbd1	6236	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass11_adversarial.test.mjs	de89f85dac5b499166a5849ac2fa9db7a5d562db	17096	no_basename	0			481	semantic-review-required
+tests/starter_rebooking_pass12_end_to_end_certification.test.mjs	b3d09b625d19d3ed839171dc5bba75c16bc648fc	7926	no_basename	0			481	semantic-review-required
+tests/starter_scheduling_agent_pass01_inventory.test.mjs	59373c9e3b2eaf2d262879204fcc84ccf492d2d5	2588	no_basename	0			481	semantic-review-required
+tests/test_p2_008_monica_background_boundary.py	7d1ab24424634cdc1867ee172a65c9fa1bd01318	4359	no_basename	0			481	semantic-review-required
+tests/test_v11_convergence.py	e64f8ab52e3cb29095abfe154b0aebed725e0304	2555	no_basename	0			481	semantic-review-required
+tests/titan-accessibility-multimodal-static.test.mjs	6a1d337b4c26b30db1152aa582c5c947a4cf71c0	1251	no_basename	0			481	semantic-review-required
+tests/titan-generative-ui-envelope-static.test.mjs	c5528ad5cf3a93b91df8df171fe41da9f3061184	1605	no_basename	0			481	semantic-review-required
+tests/titan-go-field-runtime.test.mjs	82786bef5041de3e7afebf90a75cac77135fcb2e	4599	no_basename	0			481	semantic-review-required
+tests/titan-go-operational-ui.test.mjs	c078e5b8a3c17f3308f7c8507edd191ebec10321	2279	no_basename	0			481	semantic-review-required
+tests/titan-go-schedule-intelligence.test.mjs	099ce9e81c5a9b3e3ef10310892b1d7a9170bad2	2964	no_basename	0			481	semantic-review-required
+tests/titan-go-schedule-ui.test.mjs	eea7d11cf01d8957c0fa46d5302a10a79a2df66d	1058	no_basename	0			481	semantic-review-required
+tests/titan-interaction-client-static.test.mjs	261daec6b1c0bb86c222c716b4332b0003259d1e	1056	no_basename	0			481	semantic-review-required
+tests/titan-persistent-conversation-static.test.mjs	ca483523309dbb8547e7e1368646302e21d2d9c6	1306	no_basename	0			481	semantic-review-required
+tests/titan-streaming-interruption-static.test.mjs	dc35eefd8ceb1a0766a17ecefd2072700a64368d	1270	no_basename	0			481	semantic-review-required
+tests/tz_cleaning_tools_programme_pass01_registry.test.mjs	aeec3405ef832886e00fc32febf3c73eb6de9bdd	2269	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass01_inventory.test.mjs	84f117ba4dfa2adf9ace88a9d27f50db199cf0a3	1662	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass02_journey_state.test.mjs	fa0e24daf4b8d43d3b8b12e6d508d7b6359de04f	4010	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass03_business_setup.test.mjs	e09e4d6e17b0dd0cefb9da7d13d1c649c6d7df57	6874	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass04_cleaning_service_setup.test.mjs	983bdae73ac2c00c8cab4cdea2a9d2e9667ac45e	4667	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass05_workforce_setup.test.mjs	897f17a52e4c0250f7eb0644ecfc1ac1079fd796	5022	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass06_payments_communications_setup.test.mjs	690defacc00dced85f328859215f0c72b9f98d88	3333	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass07_import_staging.test.mjs	36e1f5154cdccb11b460620550c5eeae037d3678	3614	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass08_readiness.test.mjs	93bfb379c4a369f2dcffccb6fd62b46a820fe3eb	4353	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass09_regression_scenarios.test.mjs	6ba27423b21579f6edfb765bc8c648d739462b99	9877	no_basename	0			481	semantic-review-required
+tests/tz_next_015_pass10_final_certification.test.mjs	a37767ea86d7d6f7b187ac4030afa3527a3ebfb8	2645	no_basename	0			481	semantic-review-required
+tests/tz_tools_absorb_pass01_census.test.mjs	f3a9bb466d08f59e51b4fdc784a48f3d79b68d5a	2026	no_basename	0			481	semantic-review-required
+tests/tz_tools_absorb_pass03_language_workspace.test.mjs	bfb1da8def9808028704517a68a6daa437307772	2470	no_basename	0			481	semantic-review-required
+tests/tz_tools_absorb_pass05_document_tools.test.mjs	0ce682e7e5cb78dc0f149506c4b5949d303f3194	1964	no_basename	0			481	semantic-review-required
+tests/tz_tools_absorb_pass07_media_tools.test.mjs	e605cf59a207e29d55f40c0ad707f8097fde363d	2831	no_basename	0			481	semantic-review-required
+tests/ui_restore_primary_shell_pass3.test.mjs	3b75f3fddba227f3152965ee829c6c9d55435885	1450	no_basename	0			481	semantic-review-required
+tests/workforce-hierarchy/delegation-routing.test.mjs	db4d502392a2b23af27831a820b1971ea818dd05	2187	no_basename	0			481	semantic-review-required
+tests/workforce-hierarchy/five-tier-recovery.test.mjs	8ed5c7630b40557f9a74c9c4bbc5d8bd4032e68c	789	no_basename	0			481	semantic-review-required
+tests/workforce-hierarchy/organizational-graph.test.mjs	e622079eff6781531f486fbc14fd87e96af19dfe	1434	no_basename	0			481	semantic-review-required
+tests/workforce-readiness-smoke-fixture.test.mjs	080909108f6095bffc6afafdf542d028b3b3cd55	1502	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass02.test.mjs	7162155b3e270747a04b2f1bbc57efb4bd3cadab	2551	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass03.test.mjs	39fcad0dedc3bf2f5f2f39159ecd37039864b5e5	4315	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass04.test.mjs	6979cbadf70b2b166c85d93ae5f2a91bb3644d3a	4806	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass05.test.mjs	7cdb80e82934cc93e9a6d36974ac2ef866fe6687	4987	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass06.test.mjs	0d5bf5c7e4d3b70887d45e3d94ffc604ed62ec86	5955	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass07.test.mjs	8591350a7ceb5d0a959cff8cfa1b915d673b05a9	5196	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass08.test.mjs	1a0a92481b4f363f13e55ef8b99b8ce98f4a8632	4240	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass09_adversarial.test.mjs	772565da98bb872dd9a5bde55c16e62c2be7a735	6850	no_basename	0			481	semantic-review-required
+tests/workforce_scheduling_capacity_pass10_certification.test.mjs	89fda2c4755312bdaffd92eec770957f1cd7b1dc	4448	no_basename	0			481	semantic-review-required
+tests/zero-execution-recovery.test.ts	5dc8a3d2d60022dd2fd02b692787d68c621ce2dc	16240	no_basename	0			481	semantic-review-required
+tests/zero-storage-concurrency.test.ts	c630480f374dd4b15a689756e37218e023e5f6cc	1561	no_basename	0			481	semantic-review-required
+tests/zero-verified-job-schema.test.mjs	d25158dfd7094530ad01771cad3af1c5300e51de	1605	no_basename	0			481	semantic-review-required
+tests/zero-verified-job.test.ts	2b05d591b458b7dadfe5dfbfb718c07bdbab4ac2	17287	no_basename	0			481	semantic-review-required
+tests/zero-work-order-owner.test.ts	35c6ac2eb104d0aa9d16bd539031934d9bcc0ade	2076	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/CAPABILITY-MESH-PROTOCOL.md	cc6c2c8856d9553ff6dcf7d495850170806bb9b2	1648	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/FILE-MANIFEST.json	7957fc9812170b373c3fb9cea037158d8ade4e84	3971	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/HANDOFF.json	604712dcd26fafaecdf2ab7a140287c5adfa6e09	1015	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/README.md	64708985fc46d4d6b0c34c394598988f70ae488e	1505	ambiguous_basename	48			481	semantic-review-required
+tools/capability-mesh-bootstrap/TASK-PACKET.example.json	5ff340c1c512c05d8c77bfeb05c877e6a224cbed	601	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/VERIFICATION.txt	4876ac2673a31054a063d469e6388c33e0fea120	1250	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/schemas/capability.schema.json	d121d20fb93e86ce26848d69d9d38b02cbd7030a	1201	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/schemas/dependency-graph.schema.json	6b646dd2574d60d44e93303f151f787b46448a1b	1215	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/schemas/evidence.schema.json	41bd15d1023987a56eb1a3ea7cd90680d4222261	1023	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/schemas/task-packet.schema.json	f46623c02698624b5db270d81504bc3c0237280f	2039	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/state/CAPABILITIES.json	10dd3deb4f7b2e42366daf2f510ede51aadf6080	2049	unique_basename	1	Workforce-Source/port/teams/ledger-v1.20.0-rc.5/CAPABILITIES.json		481	semantic-review-required
+tools/capability-mesh-bootstrap/state/CONTRACTS.json	4c90dee698be36cfa05500a156346abbd79d840a	462	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/state/CURRENT_BASELINE.json	5b2b9f5e2b4bfdfa103219e33cb074c5e1b98140	350	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/state/DEPENDENCIES.json	18de3d60940ba0dd1ef46f67a37f916a03997eba	522	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/state/HOTSPOTS.json	ebab58445aaac443320eb560b1365e4a60c3fa26	338	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/state/OWNERSHIP.json	291eec2369f940c29517580490ea5809c46d5c1e	430	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/state/TEST_INDEX.json	556bb0fa351530ddf0c78c497bbf461450a5812d	665	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/tests/test_capability_mesh.py	28fd5c1d01697057ce24d967789cfd8c3793e814	1303	no_basename	0			481	semantic-review-required
+tools/capability-mesh-bootstrap/tools/capability_mesh.py	52f47c8be78cb92d0b3e727bc162e13deb855be5	2150	no_basename	0			481	semantic-review-required
+work/README.md	59ce36bf960364c09aef468b7653151ed1e7b8ba	634	ambiguous_basename	48			481	semantic-review-required
+workforce/contracts/WorkerDecisionPacket.schema.json	0938ea113b4ebc63ccdd96d1338d0404b78731b9	1427	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerDecisionPacket.schema.json		481	check-mount-and-equivalence
+workforce/contracts/WorkerEvidenceRef.schema.json	b87028d460d22ddc200f8194f3d201ce006d3379	1187	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerEvidenceRef.schema.json		481	check-mount-and-equivalence
+workforce/contracts/WorkerExecutionReceiptRef.schema.json	079f0f09377e725cf7b862f4d363b630e2ddb5b3	889	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerExecutionReceiptRef.schema.json		481	check-mount-and-equivalence
+workforce/contracts/WorkerHandoffPacket.schema.json	60989aac2c910b571555f0182ba9155a9fbc0b52	1085	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerHandoffPacket.schema.json		481	check-mount-and-equivalence
+workforce/contracts/WorkerMaterialActionEnvelope.schema.json	96b426918a9395da7eb71c91380d96219215d93c	1780	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerMaterialActionEnvelope.schema.json		481	check-mount-and-equivalence
+workforce/contracts/WorkerPostActionVerification.schema.json	55acb6df72b14126f15e8c7924cdc478ee5e82ed	783	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerPostActionVerification.schema.json		481	check-mount-and-equivalence
+workforce/contracts/WorkerRecommendationEnvelope.schema.json	c5a504e72be5e76c904fc5e7e275e6e91b235063	2119	exact_blob	1	Workforce-Source/port/teams/worker-evidence-step45/contracts/WorkerRecommendationEnvelope.schema.json		481	check-mount-and-equivalence
+workspaces/cross-system-audit/ACTIONS.md	3c1566dc7e125599fb14d53c731ecc3e80431b03	3995	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/CONFLICTS.md	8827c96c3bb35c9debb609034562a6e7cd266c59	4506	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/FINAL-CROSS-SYSTEM-AUDIT.md	0ab6fc6bf37d3033502b6db46605a1bf865f69e0	6905	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/FINDINGS.md	fd486161ee5d460add3618ba581e67293b9b32a5	95646	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/INGESTION-LEDGER.md	d346e02f9c9bc44b1b45d5983cd5a700bcaf74af	26814	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/MASTER-ACTION-MAP.md	06a8cd210f3515ac64f5faa3dfb3fd434783a649	36091	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/MASTER-CAPABILITY-MAP.md	991effa72c05d56b31a9ab93f99397e41ca89569	7778	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/README.md	871c522e181d5b157caff0bc7f2c0bb11fe1b8f9	1178	ambiguous_basename	48			481	semantic-review-required
+workspaces/cross-system-audit/SOURCE-REGISTER.md	f821004b154415075b4cccdff316156ceecfb061	4014	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/SOURCES.md	c804e126b8c4ae62ffd1a1bb2e6982f1ab4e4558	5473	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/STATUS.md	a1e92665639193794a1c766b7ea0a62aa7d9f382	5522	unique_basename	1	STATUS.md		481	semantic-review-required
+workspaces/cross-system-audit/TITAN-ZERO-CANONICAL-SYSTEM-REGISTER.md	3106be0402bc2b9188e73f914535bec04002de6c	4478	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/TITAN-ZERO-MASTER-CAPABILITY-MAP.md	f8a0e388b798e5db0b6d83c6174444931b55c1bf	5665	no_basename	0			481	semantic-review-required
+workspaces/cross-system-audit/TITAN-ZERO-MASTER-CONVERGENCE-ACTION-MAP.md	959271cbf1bd44b41948e7eb807a01e9527bb71e	2869	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/ACTIONS.md	dccbb73f7ebfcaa24e61d808bba9911ef7dac301	2832	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/BRANCH-LEDGER.md	c3c286ca76192ac53acc1dc9e2e164a48c45e661	4933	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/CANONICAL-OWNER-MAP.md	e20dc248cae5b0157e56328fcfe695d519190d2b	7839	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/CAPABILITY-RECOVERY-MATRIX.md	1d041fc84dcc25aa10aaea8d2ef3ab21468cd16c	6334	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/CURRENT-TYPESCRIPT-SEMANTIC-COMPARISON.md	7a1a5f9e912b2d03a4c59c39d68393ee5992cd58	6389	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/FINDINGS.md	1131a7d7a9a44f8a08ffbc86e11fb5663d13e450	15843	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/PIVOT-GAP-ARCHAEOLOGY-PASS6.md	06e5f31000a58792698b3e93898aa5ca2964bfe9	5391	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/README.md	98d36a2ce48834512eb8875a617ee6b2c0143f35	2362	ambiguous_basename	48			481	semantic-review-required
+workspaces/github-archaeology/REPOSITORY-LEDGER.md	f8f0a05f6f8f4a255f0098b26f2ac9bb2499675e	4343	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/SOURCES.md	9f2d3ab3237e9e7e759d9e4cb42c390b3591d836	4453	no_basename	0			481	semantic-review-required
+workspaces/github-archaeology/STATUS.md	eeb589bf72844561c540791e0320997d5cbf3055	3547	unique_basename	1	STATUS.md		481	semantic-review-required

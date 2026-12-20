@@ -1,0 +1,9 @@
+# Field Interaction Engine recovery and native integration
+
+Issue #736; related #735, #474, #733, #732, #481. Source pin: Masterleeaus/Titan-Zero-Field-Service-Workforce@e74cfa4523de1fc33fa7c7b867cc90accecc2923. All 27 original Interaction Engine TypeScript files and 11 original runtime test fixtures were verified against their original Git blob hashes; none had an exact matching blob in main at verification.
+
+The source tree is preserved, not a second running interaction engine. Original fixtures reference historical portable-core paths and dependencies and have not been executed in the host. Legacy browser storage, dynamic presentation generation, inferred authority, fuzzy matching, offline command dispatch and cross-surface transfer must not be activated as-is. Native identity, tenant/role checks, typed schemas, approved capability registry, current revision and budget gates remain authoritative. Do not render executable UI from model output.
+
+The native adaptation in this PR strengthens prepareLocalRequest: validate the entire server-owned required-slot catalogue before exact, ambiguous or unsupported routing. A malformed unselected capability must not allow fallback or expose a choice. Own data properties only for slot metadata, strict slot names, bounded arrays and no getters. Existing verified fact precedence, ambiguity and exact matching remain. This is defense in depth, not a permission grant or second resolver.
+
+Next: individually adapt missing conversation continuity, governed wizard/question resolution, offline recovery and typed presentation behavior against existing native owners. Original historical tests and dependencies, actual mounted consumer acceptance, independent CI/review, licensing/Fabric and phase gates remain outstanding. No new provider calls or deployment.

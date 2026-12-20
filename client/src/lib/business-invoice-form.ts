@@ -15,9 +15,13 @@ export type Invoice = {
   status: InvoiceStatus; currency: string; subtotalCents: number; taxCents: number;
   totalCents: number; paidCents: number; dueAt: string | null; issuedAt: string | null; paidAt: string | null;
 };
-export type Payment = { amountCents: number; currency: string; method: PaymentMethod; idempotencyKey: string };
+export type Payment = { amountCents: number; currency: string; method: PaymentMethod; idempotencyKey: string;
+  receivedOn: string; reference: string; evidenceNote: string; confirmedReceived: true };
 const money = (v: number) => Number.isSafeInteger(v) && v >= 0 && v <= MAX;
 const validCurrency = (v: string) => /^[A-Z]{3}$/.test(v);
+const validDateOnly = (v:string) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+  Number.isFinite(Date.parse(v+"T00:00:00.000Z")) && new Date(v+"T00:00:00.000Z").toISOString().slice(0,10) === v;
+const validEvidenceText = (v:unknown,max:number):v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v);
 export function invoicePath(id: string, action: "status" | "payments" | "payment-instructions") {
   if (!UUID.test(id)) throw new Error("Invalid invoice identifier.");
   return invoicesPath + "/" + id + "/" + action;
@@ -85,20 +89,27 @@ export function invoiceActions(i: Invoice, now = Date.now()): InvoiceAction[] {
 export function canRecordPayment(i: Invoice) {
   return invoiceBalance(i) > 0 && ["sent", "partial", "overdue"].includes(i.status);
 }
-export function paymentPayload(i: Invoice, amount: string, method: PaymentMethod, key: string): Payment {
+export function paymentPayload(i: Invoice, amount: string, method: PaymentMethod, key: string,
+  evidence:{receivedOn:string;reference:string;evidenceNote:string;confirmedReceived:boolean}): Payment {
   const m = /^(\d{1,8})(?:\.(\d{1,2}))?$/.exec(amount.trim());
   if (!m || !canRecordPayment(i)) throw new Error("Enter a valid amount for a payable invoice.");
   const amountCents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
   if (!money(amountCents) || amountCents === 0 || amountCents > invoiceBalance(i)) throw new Error("Payment must be positive and no more than the outstanding balance.");
-  if (!paymentMethods.includes(method) || !/^[A-Za-z0-9_-]{1,128}$/.test(key)) throw new Error("Invalid payment method or retry key.");
-  return Object.freeze({ amountCents, currency: i.currency, method, idempotencyKey: key });
+  if (!paymentMethods.includes(method) || !/^[A-Za-z0-9_-]{1,128}$/.test(key) || !evidence ||
+    !validDateOnly(evidence.receivedOn) || !validEvidenceText(evidence.reference,128) ||
+    !validEvidenceText(evidence.evidenceNote,1000) || evidence.confirmedReceived !== true)
+    throw new Error("Enter the receipt date, reference, evidence checked, and confirm the funds were actually received.");
+  return Object.freeze({ amountCents, currency: i.currency, method, idempotencyKey: key,
+    receivedOn:evidence.receivedOn,reference:evidence.reference,evidenceNote:evidence.evidenceNote,confirmedReceived:true });
 }
 export function pendingPayment(value: string, currency: string): Payment {
   const p = JSON.parse(value) as Payment;
   if (!p || !money(p.amountCents) || p.amountCents === 0 || p.currency !== currency || !validCurrency(currency) ||
-    !paymentMethods.includes(p.method) || typeof p.idempotencyKey !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(p.idempotencyKey))
+    !paymentMethods.includes(p.method) || typeof p.idempotencyKey !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(p.idempotencyKey) ||
+    !validDateOnly(p.receivedOn) || !validEvidenceText(p.reference,128) || !validEvidenceText(p.evidenceNote,1000) || p.confirmedReceived !== true)
     throw new Error("Saved payment retry is invalid. Reconcile the recorded payment before retrying.");
-  return { amountCents: p.amountCents, currency, method: p.method, idempotencyKey: p.idempotencyKey };
+  return { amountCents: p.amountCents, currency, method: p.method, idempotencyKey: p.idempotencyKey,
+    receivedOn:p.receivedOn,reference:p.reference,evidenceNote:p.evidenceNote,confirmedReceived:true };
 }
 export function paymentStorageKey(companyId: string, invoiceId: string) {
   if (!UUID.test(companyId) || !UUID.test(invoiceId)) throw new Error("Invalid payment scope.");
@@ -143,7 +154,8 @@ export function verifiedInvoice(value: Invoice, companyId: string, id: string): 
   invoiceBalance(value);
   return value;
 }
-export type InvoiceReceipt = { id: string; amountCents: number; currency: string; method: PaymentMethod; recordedAt: string };
+export type InvoiceReceipt = { id: string; amountCents: number; currency: string; method: PaymentMethod; recordedAt: string;
+  receivedOn:string;reference:string;evidenceNote:string;recordedBy:string };
 export type InvoiceReceipts = { evidence: "recorded"; receipts: InvoiceReceipt[] } | { evidence: "unverified"; receipts: null };
 const receiptLimit = 500;
 /** Check the server's receipt history against the invoice on screen. Recorded money only, never bank settlement. */
@@ -167,10 +179,13 @@ export function verifiedInvoiceReceipts(value: unknown, invoice: Invoice): Invoi
     const r = raw as Partial<InvoiceReceipt> | null;
     if (!r || typeof r.id !== "string" || !UUID.test(r.id) || seen.has(r.id) || typeof r.amountCents !== "number" ||
       !money(r.amountCents) || r.amountCents === 0 || r.currency !== invoice.currency ||
-      !paymentMethods.includes(r.method as PaymentMethod) || typeof r.recordedAt !== "string" || !Number.isFinite(Date.parse(r.recordedAt)))
+      !paymentMethods.includes(r.method as PaymentMethod) || typeof r.recordedAt !== "string" || !Number.isFinite(Date.parse(r.recordedAt)) ||
+      !validDateOnly(r.receivedOn) || !validEvidenceText(r.reference,128) || !validEvidenceText(r.evidenceNote,1000) ||
+      typeof r.recordedBy !== "string" || !r.recordedBy.trim() || r.recordedBy.length > 255)
       throw new Error("Receipt history unavailable. Refresh the invoice.");
     seen.add(r.id); sum += r.amountCents;
-    return { id: r.id, amountCents: r.amountCents, currency: r.currency, method: r.method as PaymentMethod, recordedAt: r.recordedAt };
+    return { id: r.id, amountCents: r.amountCents, currency: r.currency, method: r.method as PaymentMethod, recordedAt: r.recordedAt,
+      receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy };
   });
   if (sum !== invoice.paidCents) return changed();
   return { evidence: "recorded", receipts };
@@ -247,7 +262,9 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
   if (customer.companyId !== i.companyId || customer.id !== i.clientId || typeof customer.name !== "string" || !customer.name.trim())
     throw new Error("Verify the invoice customer before exporting.");
   const balance=invoiceBalance(i);
-  if(receipts!==null&&(receipts.some(r=>r.currency!==i.currency)||receipts.reduce((sum,r)=>sum+r.amountCents,0)!==i.paidCents))
+  if(receipts!==null&&(receipts.some(r=>r.currency!==i.currency||!validDateOnly(r.receivedOn)||!validEvidenceText(r.reference,128)||
+    !validEvidenceText(r.evidenceNote,1000)||typeof r.recordedBy!=="string"||!r.recordedBy.trim())||
+    receipts.reduce((sum,r)=>sum+r.amountCents,0)!==i.paidCents))
     throw new Error("Receipt history does not match the invoice. Refresh before exporting.");
   const seenMethods=new Set<string>();
   if(!Array.isArray(instructions)||instructions.some(m=>m.currency!==i.currency||!directPaymentMethods.includes(m.method)||seenMethods.has(m.method)||
@@ -268,7 +285,7 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
     "Recorded payments: "+amount(i.paidCents),"Outstanding: "+(i.status==="void"?"Not payable":amount(balance)),
     "Due (UTC): "+date(i.dueAt),"Issued (UTC): "+date(i.issuedAt),"Settled (UTC): "+date(i.paidAt),
     ...(receipts===null?["Recorded receipts: not included"]:receipts.length===0?["Recorded receipts: none"]:
-      ["Recorded receipts:",...receipts.map(r=>"- "+date(r.recordedAt)+" · "+r.method.replaceAll("_"," ")+" · "+amount(r.amountCents)+" · "+r.id)]),
+      ["Recorded receipts:",...receipts.map(r=>"- "+r.receivedOn+" · "+r.method.replaceAll("_"," ")+" · "+amount(r.amountCents)+" · reference "+r.reference+" · "+r.id)]),
     "Payment instructions:",
     ...(i.status==="draft"?["Payment methods are captured when the invoice is issued."]:
       i.status==="void"||i.status==="paid"?["No new payment instructions are payable for this invoice."]:
@@ -287,7 +304,8 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
 
 type RetryStore = Pick<Storage,"getItem"|"setItem"|"removeItem">;
 export function samePayment(a:Payment,b:Payment) {
-  return a.idempotencyKey===b.idempotencyKey && a.amountCents===b.amountCents && a.currency===b.currency && a.method===b.method;
+  return a.idempotencyKey===b.idempotencyKey && a.amountCents===b.amountCents && a.currency===b.currency && a.method===b.method &&
+    a.receivedOn===b.receivedOn && a.reference===b.reference && a.evidenceNote===b.evidenceNote && a.confirmedReceived===b.confirmedReceived;
 }
 // Keep one company/invoice-wide lock and key. Do not erase uncertain receipts
 // at sign-out or adopt unowned legacy entries: either can cause duplicate writes.

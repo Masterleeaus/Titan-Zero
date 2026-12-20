@@ -6,6 +6,10 @@
  * never inferred from role names.
  */
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { AuthStorage } from "@/lib/auth-storage";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,6 +20,7 @@ import {
   type HierarchyNode,
 } from "./workforce-screen-logic";
 import { useScopedRoster } from "./Roster";
+import { blockerLabels, parseDelegationPreview } from "./delegation-preview-logic";
 
 function HierarchyRow({ node }: { node: HierarchyNode }) {
   const { item } = node;
@@ -50,7 +55,17 @@ function HierarchyRow({ node }: { node: HierarchyNode }) {
 }
 
 export default function Hierarchy() {
-  const { query, valid, loading } = useScopedRoster();
+  const { query, valid, loading, companyId, actorId } = useScopedRoster();
+  const preview=useQuery({
+    queryKey:["workforce-delegation-preview",companyId,actorId],
+    enabled:valid&&!loading,staleTime:0,retry:false,refetchOnMount:"always",refetchOnWindowFocus:true,
+    queryFn:async()=>{
+      const res=await apiRequest("GET","/api/workforce/delegation-preview",undefined,{expectedCompanyId:companyId,expectedActorId:actorId});
+      const body:unknown=await res.json();
+      checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),companyId,actorId);
+      return parseDelegationPreview(body,companyId);
+    }
+  });
 
   const nodes = valid && !loading && !query.error && query.data ? buildHierarchy(query.data) : [];
   const hasCoordinatorData = query.data?.some((item) => item.coordinatorId !== null) ?? false;
@@ -87,6 +102,18 @@ export default function Hierarchy() {
           The roster does not list coordinators yet, so every agent is shown at the top level.
         </p>
       )}
+
+      {valid&&!loading&&<Card className="space-y-3 p-4" aria-label="MVP duty coordination preview">
+        <h2 className="text-xl font-semibold">MVP duty coordination</h2>
+        <p className="text-sm text-muted-foreground">Matches the planned duty roles to active agents on their recorded teams. This is a staffing preview, not a reporting line, permission grant, schedule activation or dispatch approval.</p>
+        {preview.isFetching?<p role="status">Checking team staffing…</p>:preview.isError?<p role="alert">Could not verify team staffing.</p>:preview.data?.map(d=><div className="space-y-1 border-t pt-3" key={d.key}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{d.dutyId.replaceAll("-"," ")} · {teamLabel(d.teamId)}</p><Badge variant="outline">{d.staffingCandidate?"Staffing candidate":"Needs attention"}</Badge></div>
+          <p className="text-sm break-words">Coordinator: {d.coordinatorAgentId??d.coordinatorRoleId+" (unresolved)"}</p>
+          <p className="text-sm break-words">Specialist: {d.specialistAgentId??d.specialistRoleId+" (unresolved)"}</p>
+          {d.blockers.map(b=><p key={b} className="text-sm text-destructive">{blockerLabels[b]}{b==="specialist_permissions_missing"&&d.missingToolCount!==null?" ("+d.missingToolCount+")":""}</p>)}
+        </div>)}
+        <button type="button" className="text-sm underline" disabled={preview.isFetching} onClick={()=>void preview.refetch()}>Refresh staffing preview</button>
+      </Card>}
 
       {nodes.length > 0 && (
         <ul className="space-y-4" aria-label="Agent hierarchy">

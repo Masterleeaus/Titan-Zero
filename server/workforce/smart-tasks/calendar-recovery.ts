@@ -8,6 +8,9 @@ import type { CalendarCursor } from './calendar-cursor-store.ts';
 import { dueWallClockSlots, type WallClockSlot } from './schedule-slots.ts';
 import { durableRunKey, type DurableClaims } from './durable-claims.ts';
 
+/** Bound catch-up per tenant/task/pass; retain pending slots at the durable watermark. */
+export const MAX_RECOVERY_SLOTS_PER_PASS = 8;
+
 export interface CalendarRecoveryDeps {
   cursors: {
     current(companyId: string, taskId: string): Promise<CalendarCursor | null>;
@@ -43,6 +46,9 @@ export async function recoverCalendarTask(companyId: string, taskId: string, thr
   if (through - cursor.watermark > 31*86400000) return finish('blocked','recovery_window_exceeded');
   const slots = dueWallClockSlots(cursor.schedule,cursor.watermark,through);
   for (const slot of slots) {
+    // Stop before reading or dispatching another occurrence. Only committed
+    // terminal claims advance the cursor; the next pass resumes the backlog.
+    if (processed >= MAX_RECOVERY_SLOTS_PER_PASS) return finish('advanced','recovery_batch_limit');
     const latest = await deps.cursors.current(companyId,taskId);
     if (!latest || !sameActivation(original,latest) || latest.revision !== cursor.revision ||
         latest.watermark !== cursor.watermark) return finish('changed','calendar_cursor_changed');

@@ -56,9 +56,10 @@ test('golden overpayment: locked canonical balance rejects amount without receip
   const { input, expected } = fixture('payment-overpayment');
   assert.equal(expected.outcome, 'deny');
   const row = invoice(input.balanceCents);
-  const payment = { amountCents: input.requestedCents, currency: row.currency, method: 'cash', idempotencyKey: 'overpayment-1' };
+  const payment = { amountCents: input.requestedCents, currency: row.currency, method: 'cash', idempotencyKey: 'overpayment-1',
+    receivedOn: '2027-01-18', reference: 'cash-receipt-1', evidenceNote: 'Cash receipt checked', confirmedReceived: true };
   const db = readOnly([invoiceLock(row), ledgerLookup(payment.idempotencyKey, null)]);
-  await assert.rejects(recordServicePayment(db, company, invoiceId, payment), /Payment exceeds remaining balance/);
+  await assert.rejects(recordServicePayment(db, company, invoiceId, payment, 'staff-1'), /Payment exceeds remaining balance/);
   assert.equal(expected.facts.overpayment, true);
   assert.equal(row.paidCents, 0);
   db.done();
@@ -69,15 +70,16 @@ test('golden payment replay: return prior receipt even after settlement, reject 
   assert.equal(expected.outcome, 'replay');
   assert.equal(input.payloadUnchanged, true);
   const row = invoice(10000, 10000);
-  const payment = { amountCents: 10000, currency: row.currency, method: 'cash', idempotencyKey: input.effectKey };
-  const receipt = Object.freeze({ ...payment, id: receiptId, companyId: company, invoiceId });
+  const payment = { amountCents: 10000, currency: row.currency, method: 'cash', idempotencyKey: input.effectKey,
+    receivedOn: '2027-01-18', reference: 'cash-receipt-1', evidenceNote: 'Cash receipt checked', confirmedReceived: true };
+  const receipt = Object.freeze({ ...payment, recordedBy: 'staff-1', id: receiptId, companyId: company, invoiceId });
   const steps = [invoiceLock(row), ledgerLookup(payment.idempotencyKey, receipt)];
   const db = readOnly([...steps, ...steps]);
-  assert.deepEqual(await recordServicePayment(db, company, invoiceId, payment), { created: false, paymentId: receiptId });
+  assert.deepEqual(await recordServicePayment(db, company, invoiceId, payment, 'staff-1'), { created: false, paymentId: receiptId });
   assert.equal(expected.facts.receiptId, input.priorReceipt);
-  await assert.rejects(recordServicePayment(db, company, invoiceId, { ...payment, amountCents: 9999 }), /Payment idempotency conflict/);
+  await assert.rejects(recordServicePayment(db, company, invoiceId, { ...payment, amountCents: 9999 }, 'staff-1'), /Payment idempotency conflict/);
   db.done();
   const foreign = readOnly([{ pattern: /FROM service_invoices WHERE company_id=\$1 AND id=\$2 FOR UPDATE$/, args: [other, invoiceId], rows: [] }]);
-  assert.equal(await recordServicePayment(foreign, other, invoiceId, payment), null);
+  assert.equal(await recordServicePayment(foreign, other, invoiceId, payment, 'staff-1'), null);
   foreign.done();
 });

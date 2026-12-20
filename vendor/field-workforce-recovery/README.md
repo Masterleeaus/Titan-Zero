@@ -1,0 +1,3 @@
+# Native Field Service Workforce recovery guard candidates
+
+Issue #932 / #481. The source manifest pins forty original guard modules. Preserved verbatim for review, not registered in the runtime. Source files retain upstream `@ts-nocheck`; review input contracts, replace permissive defaults with fail-closed native validation, and add strict native tests before mounting. No execution authority, second ledger, scheduler, database or changes to approval policy. Bind trusted company-scoped inputs to existing recovery lifecycle; never accept donor results as authorization. Source rights/passport, Fabric and original regression evidence outstanding. Do not activate without independent verification.

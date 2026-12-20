@@ -4,7 +4,7 @@ import pg from 'pg';
 import {withTenant} from '../../server/infrastructure/database/tenant-context.ts';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './support/tenancy-migration-chain.mjs';
 import {createJobVisit,assignJobVisit,changeJobVisit,changeWorkOrder} from '../../server/modules/business/job-visit-store.mjs';
-import {readJobRequirements,setJobRequirement,readStaffCredentials,issueStaffCredential,revokeStaffCredential} from '../../server/workforce/courses/store/competency-store.mjs';
+import {readJobRequirements,readJobStaffCompetencyPreview,setJobRequirement,readStaffCredentials,issueStaffCredential,revokeStaffCredential} from '../../server/workforce/courses/store/competency-store.mjs';
 import {businessHandler} from '../../server/modules/business/business-http.mjs';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',U='33333333-3333-4333-8333-333333333333',V='44444444-4444-4444-8444-444444444444',C='55555555-5555-4555-8555-555555555555',D='66666666-6666-4666-8666-666666666666';
 test('workforce competency evidence gates canonical assignment, revocation and visit start',{skip:enabled?false:'requires disposable PostgreSQL'},async()=>{
@@ -43,10 +43,17 @@ test('workforce competency evidence gates canonical assignment, revocation and v
   assert.equal((await issue(B,'other-owner',U,proof)).code,409);
   assert.equal((await issue(A,'owner',U,{...proof,id:D,expiresAt:new Date('2029-01-01')})).code,200);
   assert.equal((await assign(U)).code,409); // expiry before scheduled visit end
+  const preview=staff=>scope(A,c=>readJobStaffCompetencyPreview(c,A,job,staff));
+  const short=await preview(U);
+  assert.deepEqual(short.missing,[required.skillCode]);assert.equal(short.competencySatisfied,false);
+  assert.equal(short.requiredThrough,'2030-01-01T01:00:00.000Z');assert.equal(short.assignmentAuthorized,false);
+  assert.equal(await scope(B,c=>readJobStaffCompetencyPreview(c,B,job,U)),null);
   assert.equal((await issue(A,'owner',U,proof)).code,409); // same evidence cannot be reissued
   const valid={...proof,evidenceRef:'assessment-review-2'};
   assert.equal((await issue(A,'owner',U,valid)).code,200);
   assert.equal((await issue(A,'owner',U,valid)).code,200);
+  assert.equal((await preview(U)).competencySatisfied,true);
+  assert.deepEqual((await preview(V)).missing,[required.skillCode]);
   assert.equal((await assign(V)).code,409);
   assert.equal((await assign(U)).code,200);
   assert.equal((await requirement(A,'owner',{...required,required:false,expectedVersion:1})).code,409);
@@ -55,6 +62,8 @@ test('workforce competency evidence gates canonical assignment, revocation and v
   assert.equal((await revoke(B,'other-owner')).code,404);
   assert.equal((await revoke(A,'owner')).code,200);
   assert.equal((await revoke(A,'owner')).code,200);
+  assert.equal((await preview(U)).competencySatisfied,false);
+  assert.deepEqual((await preview(U)).missing,[required.skillCode]);
   const arrive=()=>invoke(A,'owner',{},(c,co)=>changeJobVisit(c,co,job,visit,'arrived'),'business.visit.transition',data=>data.id);
   assert.equal((await arrive()).code,409);
   const current=await scope(A,c=>readStaffCredentials(c,A,U));

@@ -202,3 +202,39 @@ describe('approval routes company scope', () => {
     assert.equal(calls.length, 0);
   });
 });
+
+
+test('autonomy progress and verification routes enforce trusted session scope and explicit service availability',async()=>{
+ const calls=[];
+ const app=express();app.use(express.json());
+ app.use('/api/approvals',(req,res,next)=>{
+  res.locals.companyId=req.headers['x-test-no-tenant']==='1'?undefined:TENANT;
+  req.userId=req.headers['x-test-anonymous']==='1'?undefined:'u1';
+  next();
+ });
+ app.use('/api/approvals',createApprovalRouter(makeService([]),{
+  autonomyDashboard:{async read(company,actor){calls.push(['read',company,actor]);return {kind:'ok',view:{companyId:company,state:'unavailable',rows:[],truncated:false,requiredOutputs:20,requiredDays:30,authorityGranted:false}};}},
+  autonomyVerification:{async verify(company,actor,input){calls.push(['verify',company,actor,input]);return {kind:'conflict'};}}
+ }));
+ const srv=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
+ const base='http://127.0.0.1:'+srv.address().port+'/api/approvals';
+ try{
+  const progress=await fetch(base+'/autonomy-progress?companyId='+ATTACKER);
+  assert.equal(progress.status,200);assert.equal(progress.headers.get('cache-control'),'no-store');
+  assert.equal((await progress.json()).companyId,TENANT);
+  assert.deepEqual(calls[0],['read',TENANT,'u1']);
+  assert.equal((await fetch(base+'/autonomy-progress',{headers:{'x-test-anonymous':'1'}})).status,401);
+  assert.equal((await fetch(base+'/autonomy-progress',{headers:{'x-test-no-tenant':'1'}})).status,403);
+  const verify=await fetch(base+'/autonomy-verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({companyId:ATTACKER,actorId:'other'})});
+  assert.equal(verify.status,409);
+  assert.deepEqual(calls[1],['verify',TENANT,'u1',{companyId:ATTACKER,actorId:'other'}]);
+  assert.equal(calls.length,2);
+ }finally{await new Promise(resolve=>srv.close(resolve));}
+ const bare=express();bare.use((req,res,next)=>{res.locals.companyId=TENANT;req.userId='u1';next();});
+ bare.use('/api/approvals',createApprovalRouter(makeService([])));
+ const disabled=await new Promise(resolve=>{const s=bare.listen(0,'127.0.0.1',()=>resolve(s));});
+ try{
+  const res=await fetch('http://127.0.0.1:'+disabled.address().port+'/api/approvals/autonomy-verify',{method:'POST'});
+  assert.equal(res.status,503);
+ }finally{await new Promise(resolve=>disabled.close(resolve));}
+});

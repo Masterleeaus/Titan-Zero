@@ -3,7 +3,7 @@
 export type WorkspaceRole = "owner" | "admin" | "member" | null;
 type IconKey = "home" | "customers" | "calendar" | "quote" | "job" | "invoice" | "service" | "team" | "automation" | "intelligence" | "offline";
 type Access = "all" | "membership" | "manager";
-type Feature = { id: string; href: string; labelKey: string; label: string; icon: IconKey; access: Access; shortcut?: boolean; offline?: boolean };
+type Feature = { id: string; href: string; labelKey: string; label: string; icon: IconKey; access: Access; shortcut?: boolean; offline?: boolean; attendance?: boolean };
 export const WORKSPACE_FEATURES: readonly Feature[] = [
   { id: "home", href: "/app", labelKey: "nav.home", label: "Home", icon: "home", access: "all" },
   { id: "customers", href: "/app/customers", labelKey: "nav.customers", label: "Customers", icon: "customers", access: "membership", shortcut: true },
@@ -13,6 +13,7 @@ export const WORKSPACE_FEATURES: readonly Feature[] = [
   { id: "invoices", href: "/app/invoices", labelKey: "nav.businessInvoices", label: "Invoices", icon: "invoice", access: "manager", shortcut: true },
   { id: "services", href: "/app/services", labelKey: "nav.businessServices", label: "Services", icon: "service", access: "manager", shortcut: true },
   { id: "my-visits", href: "/app/my-visits", labelKey: "nav.myVisits", label: "My visits", icon: "calendar", access: "membership", shortcut: true },
+  { id: "attendance", href: "/app/attendance", labelKey: "nav.attendance", label: "Staff attendance", icon: "team", access: "membership", attendance: true },
   { id: "offline-visits", href: "/app/offline-visits", labelKey: "nav.offlineVisits", label: "Offline field operations", icon: "offline", access: "membership", offline: true },
   { id: "intelligence", href: "/app/intelligence", labelKey: "nav.intelligence", label: "Intelligence", icon: "intelligence", access: "membership", shortcut: true },
   { id: "smart-tasks", href: "/app/settings?tab=smart-tasks", labelKey: "nav.smartTasks", label: "Smart Tasks", icon: "automation", access: "manager", shortcut: true },
@@ -28,6 +29,7 @@ export function workspaceFeatures(role: WorkspaceRole, offlineEnabled: boolean, 
   const features: readonly Feature[] = procurementEnabled ? [...WORKSPACE_FEATURES, { id: "procurement", href: "/app/procurement", labelKey: "nav.procurement", label: "Materials & procurement", icon: "service", access: "manager" }] : WORKSPACE_FEATURES;
   return features.filter(feature =>
     (!feature.offline || offlineEnabled) &&
+    (!feature.attendance || import.meta.env?.VITE_STAFF_ATTENDANCE_ENABLED==="true") &&
     (feature.access === "all" || (feature.access === "membership" && verified !== null) || (feature.access === "manager" && manager))
   );
 }

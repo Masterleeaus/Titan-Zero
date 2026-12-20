@@ -51,3 +51,26 @@ test("size, nested slots, non-finite values and sparse evidence are rejected", (
   rejects(() => validateRequest(request({ evidence: Array(1) }), context));
   rejects(() => validateRequest(request({ intent: { name: "job.status", slots: Object.fromEntries(Array.from({ length: 33 }, (_, i) => ["slot" + i, i])) } }), context));
 });
+
+
+test("same-revision disagreement across sources fails before recommendation or routing", () => {
+  const conflicting = { ...evidence, source: "inspection", value: "in_progress" };
+  rejects(() => validateRequest(request({ evidence: [evidence, conflicting] }), context));
+  rejects(() => validateRequest(request({ evidence: [conflicting, evidence] }), context));
+  rejects(() => validateRequest(request({ evidence: [evidence, { ...conflicting, value: null }] }), context));
+  rejects(() => validateRequest(request({ evidence: [{ ...evidence, value: 1 }, { ...conflicting, value: "1" }] }), context));
+});
+
+test("agreement is permitted as evidence, not authority; different records, fields and revisions remain distinct", () => {
+  for (const other of [
+    { ...evidence, source: "inspection" },
+    { ...evidence, source: "inspection", revision: "v4", value: "in_progress" },
+    { ...evidence, source: "inspection", field: "quality", value: "pending" },
+    { ...evidence, source: "inspection", recordId: "job-2", value: "in_progress" }
+  ]) {
+    const result = validateRequest(request({ evidence: [evidence, other] }), context);
+    assert.equal(result.evidence.length, 2);
+    assert.equal("approved" in result, false);
+    assert.equal("confidence" in result, false);
+  }
+});

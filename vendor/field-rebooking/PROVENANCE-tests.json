@@ -1,0 +1,67 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original upstream tests; passes 02–11 executable with temporary import-path remapping; passes 01 and 12 historical cross-product audit retained but not run",
+  "files": [
+    {
+      "source": "tests/starter_rebooking_pass01_audit.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass01_audit.test.mjs",
+      "blob": "89c1ac688016f32c0adda279791468321c440d1d"
+    },
+    {
+      "source": "tests/starter_rebooking_pass02_contract.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass02_contract.test.mjs",
+      "blob": "faa3ce5c1e78fc56f2550732ae19b311009f1c4b"
+    },
+    {
+      "source": "tests/starter_rebooking_pass03_detector.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass03_detector.test.mjs",
+      "blob": "bde8c8bdacd57bf12c456a08f022c5b6183a96df"
+    },
+    {
+      "source": "tests/starter_rebooking_pass04_due_date_candidates.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass04_due_date_candidates.test.mjs",
+      "blob": "ff9d782022a92b85a84fdbf877a54eb886dbf756"
+    },
+    {
+      "source": "tests/starter_rebooking_pass05_recommendation_scoring.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass05_recommendation_scoring.test.mjs",
+      "blob": "bc40fca0e789edc023e68f9373efbf3e4ab36383"
+    },
+    {
+      "source": "tests/starter_rebooking_pass06_governed_outreach.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass06_governed_outreach.test.mjs",
+      "blob": "d92912ee6e06a3c115082ba7dd0c2125d4f5d9f5"
+    },
+    {
+      "source": "tests/starter_rebooking_pass07_response_handoff.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass07_response_handoff.test.mjs",
+      "blob": "59ca2ba51d9bf881eaea0d82daed94cfa92a6fc7"
+    },
+    {
+      "source": "tests/starter_rebooking_pass08_recurring_lifecycle.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass08_recurring_lifecycle.test.mjs",
+      "blob": "ae535a8dd6b5793bcea7d2bc918b35a8ee497574"
+    },
+    {
+      "source": "tests/starter_rebooking_pass09_retention_analytics.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass09_retention_analytics.test.mjs",
+      "blob": "5f31de57ceef5cd1a48e3047bfa24ee25eeef8b6"
+    },
+    {
+      "source": "tests/starter_rebooking_pass10_settings_policy.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass10_settings_policy.test.mjs",
+      "blob": "e76d4bcb299eb8486859ae2bfa992be927e6dbd1"
+    },
+    {
+      "source": "tests/starter_rebooking_pass11_adversarial.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass11_adversarial.test.mjs",
+      "blob": "de89f85dac5b499166a5849ac2fa9db7a5d562db"
+    },
+    {
+      "source": "tests/starter_rebooking_pass12_end_to_end_certification.test.mjs",
+      "destination": "vendor/field-rebooking/upstream-tests/starter_rebooking_pass12_end_to_end_certification.test.mjs",
+      "blob": "b3d09b625d19d3ed839171dc5bba75c16bc648fc"
+    }
+  ]
+}

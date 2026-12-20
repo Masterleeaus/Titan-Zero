@@ -4,6 +4,7 @@ import {planVisitAssignment,planVisitTransition,planJobTransition} from './job-l
 import {unchangedBusinessRow} from './business-mutation-result.mjs';
 import {draftCustomerCompletionSummary} from './job-completion-summary.mjs';
 import {jobCompletionReadiness} from './job-completion-readiness.mjs';
+import {jobWorkload} from './job-workload.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function ids(...v){if(v.some(x=>typeof x!=='string'||!UUID.test(x)))throw TypeError('Invalid identity');}
 const vc='id,company_id AS "companyId",work_order_id AS "workOrderId",assigned_user_id AS "assignedUserId",status,scheduled_start AS "scheduledStart",scheduled_end AS "scheduledEnd",arrived_at AS "arrivedAt",completed_at AS "completedAt",tech_notes AS "techNotes"';
@@ -78,7 +79,7 @@ export async function getJobVisitPage(c,co,j,offset=0){
   }
  }
  const total=snapshot.visits.length;
- return {companyId:co,jobId:j,jobStatus:job.status,total,offset,rows:snapshot.visits.slice(offset,offset+100),actions};
+ return {companyId:co,jobId:j,jobStatus:job.status,total,offset,rows:snapshot.visits.slice(offset,offset+100),actions,workload:jobWorkload(co,j,snapshot.visits)};
 }
 export async function changeWorkOrder(c,co,j,next){
  ids(co,j);

@@ -2,9 +2,14 @@
 import type { SqlExecutor } from '../../workforce/runtime/pg-store.ts';
 
 export const MISSING_INVOICE_GRACE_MINUTES: 60;
-export type JobCompletionReadiness =
+export type CompletionProgress = Readonly<{
+  totalVisits: number; completedVisits: number; cancelledVisits: number; outstandingVisits: number;
+  missingEvidenceVisits: number; requiredCriteria: number; remainingRequiredCriteria: number;
+}>;
+export type JobCompletionReadiness = (
   | Readonly<{ state: 'ready' | 'already_completed'; blocker: null }>
-  | Readonly<{ state: 'blocked'; blocker: 'job_not_in_progress' | 'visits_outstanding' | 'completion_evidence_missing' | 'required_criteria_outstanding' }>;
+  | Readonly<{ state: 'blocked'; blocker: 'job_not_in_progress' | 'visits_outstanding' | 'completion_evidence_missing' | 'required_criteria_outstanding' }>
+) & Readonly<{ progress?: CompletionProgress | null }>;
 export interface CompletionSummary {
   readonly kind: 'customer_completion_summary';
   readonly status: 'draft';

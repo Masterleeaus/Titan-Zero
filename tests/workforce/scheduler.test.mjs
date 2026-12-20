@@ -415,3 +415,56 @@ test('nonfinite dispatch clock refuses work without a retry', async () => {
   assert.equal(s.deadLetters('co-a')[0].error,'invalid dispatch clock');
   assert.deepEqual(s.list('co-a'),[]);
 });
+
+test('bounded tick preserves due work and rotates companies under sustained overload', async () => {
+  const c = clock(1000);
+  const s = createScheduler({ now: c.now, retry: RETRY, maxAttemptsPerTick: 2, maxAttemptsPerCompanyPerTick: 1 });
+  const seen = [];
+  for (const companyId of ['co-a', 'co-b', 'co-c']) {
+    for (const id of ['first', 'second']) {
+      s.schedule(job({ companyId, id, work: ctx => seen.push(ctx.companyId + ':' + ctx.jobId) }));
+    }
+  }
+  assert.equal((await s.tick()).attempts, 2);
+  assert.deepEqual(seen, ['co-a:first', 'co-b:first']);
+  assert.equal(s.list('co-c').length, 2);
+  assert.equal((await s.tick()).attempts, 2);
+  assert.deepEqual(seen.slice(2), ['co-c:first', 'co-a:second']);
+  assert.equal((await s.tick()).attempts, 2);
+  assert.equal(new Set(seen).size, 6);
+  assert.equal((await s.tick()).attempts, 0);
+});
+
+test('synchronous worker reentry cannot dispatch the same occurrence again', async () => {
+  const c = clock(1000);
+  const s = createScheduler({ now: c.now, retry: RETRY });
+  let calls = 0;
+  let nested;
+  s.schedule(job({ work: () => { calls++; if (calls === 1) nested = s.tick(); } }));
+  assert.equal((await s.tick()).attempts, 1);
+  assert.equal((await nested).attempts, 0);
+  assert.equal(calls, 1);
+});
+
+test('backpressure never changes the original recurring slot or deadline', async () => {
+  const c = clock(1000);
+  const s = createScheduler({ now: c.now, retry: RETRY, maxAttemptsPerTick: 1, maxAttemptsPerCompanyPerTick: 1 });
+  const slots = [];
+  s.schedule(job({id:'first'}));
+  s.schedule(job({id:'recurring',kind:'recurring',intervalMs:100,work:ctx=>slots.push(ctx.slotAt)}));
+  s.schedule(job({id:'expires',deadlineAt:1000,work:()=>assert.fail('expired work dispatched')}));
+  await s.tick();
+  c.t = 1001;
+  await s.tick();
+  assert.deepEqual(slots,[1000]);
+  assert.equal(s.list('co-a').find(x=>x.id==='recurring').runAt,1100);
+  await s.tick();
+  assert.equal(s.deadLetters('co-a')[0].jobId,'expires');
+});
+
+test('dispatch limits reject invalid values', () => {
+  for (const value of [0,-1,0.5,NaN,Infinity]) {
+    assert.throws(()=>createScheduler({now:()=>0,retry:RETRY,maxAttemptsPerTick:value}),TypeError);
+    assert.throws(()=>createScheduler({now:()=>0,retry:RETRY,maxAttemptsPerCompanyPerTick:value}),TypeError);
+  }
+});

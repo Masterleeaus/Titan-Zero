@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { linkedRecord } from "@/lib/business-record-links";
+import SiteHistoryWorkspace from "@/components/site-history/SiteHistoryWorkspace";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -233,6 +234,7 @@ function Directory({ companyId, role, actorId }: { companyId: string; role: stri
             {property.notes && <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{property.notes}</p>}
             <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={() => setPropertyEditor(property)}>Edit property</Button>
             {canRemoveCustomer(role) && <Button variant="outline" disabled={busy} onClick={() => remove(property.name || property.address, { method: "DELETE", path: propertiesPath(current.id, property.id) })}>Delete property</Button>}</div>
+            {import.meta.env.VITE_SITE_HISTORY_ENABLED==="true" && canRemoveCustomer(role) && <SiteHistoryWorkspace key={property.id+":"+actorId} scope={{companyId,actorId,propertyId:property.id}}/>}
           </article>)}
         </Section></>}
         {!selected && !customerEditor && <Section title="Customer details"><p className="text-muted-foreground">Select a customer or add a new one.</p></Section>}

@@ -34,6 +34,35 @@ test('invalid quote totals or currency cannot acknowledge existing job or create
 test('valid unlinked quote still creates and links a single job',async()=>{
  const c=db([[quote({work_order_id:null})],[{id:J}],[{id:Q}]]);
  assert.deepEqual(await createJobFromApprovedQuote(c,A,Q,' Clean '),{id:J,created:true});
- assert.deepEqual(c.calls[1].args,[A,C,P,'Clean',11000,'AUD']);
+ assert.deepEqual(c.calls[1].args,[A,C,P,'Clean',11000,'AUD',null]);
  assert.deepEqual(c.calls[2].args,[A,Q,J]);
+});
+
+test('new catalogue and multiline jobs retain approved scope; retry never rewrites existing scope',async()=>{
+ const recorded={service_id:id(8),service_name:'Deep clean',service_version:3,duration_minutes:120,notes:'private'};
+ const first=db([[quote({...recorded,work_order_id:null})],[{id:J}],[{id:Q}]]);
+ await createJobFromApprovedQuote(first,A,Q,'Clean');
+ assert.match(first.calls[1].sql,/currency,scope/);
+ assert.equal(first.calls[1].args[6],'Approved service scope (quoted durations):\n1 × Deep clean — 120 min per unit');
+ const replay=db([[quote(recorded)],[{id:J}]]);
+ await createJobFromApprovedQuote(replay,A,Q,'Edited');
+ assert.ok(replay.calls.every(c=>c.sql.startsWith('SELECT')));
+ const multi=db([[quote({work_order_id:null,multiline_snapshot:{version:1,lines:[
+  {id:id(9),serviceName:'Bathroom cleaning',serviceVersion:1,quantity:2,durationMinutes:30},
+  {id:id(10),serviceName:'Kitchen cleaning',serviceVersion:4,quantity:1,durationMinutes:60}
+ ]}})],[{id:J}],[{id:Q}]]);
+ await createJobFromApprovedQuote(multi,A,Q,'Clean');
+ assert.equal(multi.calls[1].args[6],'Approved service scope (quoted durations):\n2 × Bathroom cleaning — 30 min per unit\n1 × Kitchen cleaning — 60 min per unit');
+});
+test('invalid saved scope blocks new job before any write',async()=>{
+ const c=db([[quote({work_order_id:null,service_id:id(8),service_name:'Clean',service_version:1,duration_minutes:0})]]);
+ await assert.rejects(createJobFromApprovedQuote(c,A,Q,'Clean'),/scope requires reconciliation/);
+ assert.equal(c.calls.length,1);
+});
+
+test('optional snapshot projection also supports older migration fixtures',async()=>{
+ const c=db([[quote({work_order_id:null})],[{id:J}],[{id:Q}]]);
+ await createJobFromApprovedQuote(c,A,Q,'Legacy');
+ for(const col of ['service_id','service_name','service_version','duration_minutes','multiline_snapshot'])assert.ok(c.calls[0].sql.includes("to_jsonb(estimates)->")&&c.calls[0].sql.includes("'"+col+"' AS "+col));
+ assert.equal(c.calls[1].args[6],null);
 });

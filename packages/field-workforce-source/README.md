@@ -1,0 +1,3 @@
+# Field workforce source migration
+
+Original source groups and tests from pinned donor; SOURCE-MANIFEST.json records issue routing and exact blob identities. Not mounted, not a second runtime, and not production-ready. Next.js adapters require native Express/PostgreSQL authority adaptation; units, external dependencies, rights, CI and tenant safety must be reviewed. Do not duplicate an active module or introduce a second database/scheduler. No release until donor rights confirmed. See sibling field-workforce-domain for shared domain logic. Existing adapted asset/fleet PRs #1174/#1180 and attendance #1182 take precedence; reconcile instead of replacing.

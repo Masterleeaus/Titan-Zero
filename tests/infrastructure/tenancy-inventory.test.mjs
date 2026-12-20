@@ -102,6 +102,19 @@ test('direct payment instructions are versioned, tenant scoped and pinned to inv
   assert.match(down, /0078 down refused, nothing was dropped/);
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Direct customer payment instructions \(#1115\)/);
 });
+test('staff recorded receipt evidence is tenant pinned and irreversible once written', () => {
+  const sql = read('migrations/0079_service_invoice_payment_evidence.sql');
+  const down = read('migrations/0079_service_invoice_payment_evidence.down.sql');
+  const journal = read('migrations/meta/_journal.json');
+  assert.match(runner, /file: '0079_service_invoice_payment_evidence\.sql', required: true/);
+  assert.match(journal, /"tag": "0079_service_invoice_payment_evidence"/);
+  for (const column of ['received_on date', 'payment_reference text', 'evidence_note text', 'recorded_by text']) assert.ok(sql.includes(column));
+  assert.match(sql, /current_setting\('app\.company_id',true\)/);
+  assert.match(sql, /Verified payment receipt evidence required/);
+  assert.match(sql, /BEFORE INSERT ON public\.service_invoice_payments/);
+  assert.match(down, /0079 down refused, nothing was dropped: receipt evidence exists/);
+  assert.match(down, /ACCESS EXCLUSIVE MODE/);
+});
 test('job cost assessments have active restricted tenant migration coverage', () => {
   const sql = read('migrations/0064_job_cost_assessments.sql');
   assert.match(runner, /file: '0064_job_cost_assessments\.sql', required: true/);

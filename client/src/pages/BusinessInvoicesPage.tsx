@@ -125,6 +125,11 @@ function CustomerCareEvidence({ invoice:i, actorId, busy }: { invoice:Invoice; a
 function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh:()=>Promise<unknown>;busy:boolean;actorId:string}){
   const [amount,setAmount]=useState("");
   const [method,setMethod]=useState<PaymentMethod>("cash");
+  const localDateInput=()=>{const date=new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+  const [receivedOn,setReceivedOn]=useState(localDateInput);
+  const [reference,setReference]=useState("");
+  const [evidenceNote,setEvidenceNote]=useState("");
+  const [confirmedReceived,setConfirmedReceived]=useState(false);
   const [confirm,setConfirm]=useState<InvoiceAction|null>(null);
   const [retry,setRetry]=useState<PaymentRetry>(()=>loadRetry(i,actorId));
   const [error,setError]=useState<string|null>(null);
@@ -133,7 +138,9 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
   useEffect(()=>{
     const sync=()=>{
       const next=loadRetry(i,actorId);setRetry(next);
-      try{checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);}catch{setReceipt(null);setReceiptWarning(null);setAmount("");}
+      try{checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);}catch{
+        setReceipt(null);setReceiptWarning(null);setAmount("");setReference("");setEvidenceNote("");setConfirmedReceived(false);
+      }
     };
     const onStorage=()=>sync();
     window.addEventListener("storage",onStorage);window.addEventListener("focus",sync);
@@ -141,14 +148,16 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
     return()=>{window.removeEventListener("storage",onStorage);window.removeEventListener("focus",sync);};
   },[i,actorId]);
   const payment=useMutation({
-    mutationFn:async(op:{expected:Payment|null;amount:string;method:PaymentMethod})=>{
+    mutationFn:async(op:{expected:Payment|null;amount:string;method:PaymentMethod;receivedOn:string;reference:string;evidenceNote:string;confirmedReceived:boolean})=>{
       checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);
       if(!navigator.locks)throw new Error("Secure payment coordination is unavailable in this browser.");
       return navigator.locks.request(paymentStorageKey(i.companyId,i.id),{mode:"exclusive",ifAvailable:true},async lock=>{
         if(!lock)throw new Error("This invoice is being reconciled in another tab. Refresh before retrying.");
         return executePaymentAttempt(i,actorId,op.expected,localStorage,sessionStorage,async()=>{
           const fresh=await read<{data:Invoice}>(invoiceDetailPath(i.id),{companyId:i.companyId,actorId});
-          return paymentPayload(requireFreshPaymentInvoice(i,fresh.data),op.amount,op.method,crypto.randomUUID());
+          return paymentPayload(requireFreshPaymentInvoice(i,fresh.data),op.amount,op.method,crypto.randomUUID(),{
+            receivedOn:op.receivedOn,reference:op.reference,evidenceNote:op.evidenceNote,confirmedReceived:op.confirmedReceived,
+          });
         },async p=>{
           try {
             verifyScope({companyId:i.companyId,actorId});
@@ -165,7 +174,8 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
       });
     },
     onSuccess:async(result)=>{
-      const retryState=loadRetry(i,actorId);setRetry(retryState);setAmount("");
+      const retryState=loadRetry(i,actorId);setRetry(retryState);setAmount("");setReference("");setEvidenceNote("");setConfirmedReceived(false);
+      setReceivedOn(localDateInput());
       try{checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);setReceipt(result.receiptId);setReceiptWarning(result.warning);}catch{setReceipt(null);setReceiptWarning(null);}
       await refresh();
     },
@@ -192,7 +202,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
       if(retry.error)throw new Error(retry.error);
       // Never silently turn an explicit retry into a new payment, or a new
       // payment into a retry discovered in a different tab.
-      payment.mutate({expected:retry.payment,amount,method});
+      payment.mutate({expected:retry.payment,amount,method,receivedOn,reference:reference.trim(),evidenceNote:evidenceNote.trim(),confirmedReceived});
     }catch(e){setError(message(e));}
   };
   const customer=useQuery({queryKey:["invoice-customer",i.companyId,actorId,i.clientId],queryFn:async()=>{
@@ -240,7 +250,10 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
       {receiptData&&(receiptData.evidence==="unverified"
         ?<p role="alert" className="text-sm">Recorded receipts do not match the invoice balance. Reconcile before relying on them or recording another payment.</p>
         :receiptData.receipts.length===0?<p className="text-sm text-muted-foreground">No payments recorded.</p>
-        :<ul className="space-y-1 text-sm">{receiptData.receipts.map(r=><li key={r.id} className="break-all">{localTime(r.recordedAt)} · {r.method.replaceAll("_"," ")} · {quoteMoney(r.amountCents,r.currency)} · {r.id}{r.id===receipt?" (just recorded)":""}</li>)}</ul>)}
+        :<ul className="space-y-2 text-sm">{receiptData.receipts.map(r=><li key={r.id} className="break-all">
+          <div>{r.receivedOn} · {r.method.replaceAll("_"," ")} · {quoteMoney(r.amountCents,r.currency)} · reference {r.reference} · {r.id}{r.id===receipt?" (just recorded)":""}</div>
+          <div className="text-muted-foreground">Evidence checked: {r.evidenceNote} · recorded by {r.recordedBy}</div>
+        </li>)}</ul>)}
       <p className="text-xs text-muted-foreground">Money recorded by your team. Each receipt appears once. This is not bank or card settlement.</p>
     </section>
     <section className="space-y-2 rounded border p-3" aria-label="Customer payment instructions">
@@ -267,12 +280,16 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
     <ErrorNotice error={receiptWarning}/>
     {(canRecordPayment(i)||retry.payment||retry.error)&&<form onSubmit={record} className="space-y-3 border-t pt-4">
       <h3 className="font-semibold">Record payment received</h3>
-      <p className="text-sm text-muted-foreground">Only record money already received. This does not charge a card, transfer funds or independently confirm bank settlement. Pending receipts are saved for the originating user in this browser. Reconcile before changing devices or clearing browser data. Payment entry requires a secure browser supporting Web Locks and local storage.</p>
-      {retry.payment?<p role="status" className="text-sm">Pending receipt: {quoteMoney(retry.payment.amountCents,retry.payment.currency)} · {retry.payment.method.replaceAll("_"," ")}. Saved in this browser until confirmed. Retry the exact same request to avoid duplicate recording.</p>:<>
+      <p className="text-sm text-muted-foreground">Record only funds already received and checked by authorized staff. This does not charge a card, transfer funds or independently verify a bank statement. Pending receipts are saved for the originating user in this browser. Reconcile before changing devices or clearing browser data. Payment entry requires a secure browser supporting Web Locks and local storage.</p>
+      {retry.payment?<p role="status" className="text-sm">Pending receipt: {quoteMoney(retry.payment.amountCents,retry.payment.currency)} · {retry.payment.method.replaceAll("_"," ")} · {retry.payment.receivedOn} · reference {retry.payment.reference}. Saved in this browser until confirmed. Retry the exact same request to avoid duplicate recording.</p>:<>
         <Label className="grid gap-2">Amount ({i.currency})<Input inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} required disabled={locked||!!retry.error}/></Label>
         <Label className="grid gap-2">Method<select className="h-11 rounded border bg-background px-3" value={method} onChange={e=>setMethod(e.target.value as PaymentMethod)} disabled={locked||!!retry.error}>{paymentMethods.map(m=><option key={m} value={m}>{m.replaceAll("_"," ")}</option>)}</select></Label>
+        <Label className="grid gap-2">Date received<Input type="date" value={receivedOn} onChange={e=>setReceivedOn(e.target.value)} required disabled={locked||!!retry.error}/></Label>
+        <Label className="grid gap-2">Payment reference or cash receipt number<Input value={reference} maxLength={128} onChange={e=>setReference(e.target.value)} required disabled={locked||!!retry.error}/></Label>
+        <Label className="grid gap-2">Evidence checked<Input value={evidenceNote} maxLength={1000} onChange={e=>setEvidenceNote(e.target.value)} placeholder="Bank statement entry or cash receipt checked" required disabled={locked||!!retry.error}/></Label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmedReceived} onChange={e=>setConfirmedReceived(e.target.checked)} required disabled={locked||!!retry.error}/><span>I confirm the funds were received and the evidence was checked by authorized staff.</span></label>
       </>}
-      {retry.error?<p className="text-sm">Payment entry is disabled until the pending receipt can be reconciled safely.</p>:<Button type="submit" disabled={locked}>{retry.payment?"Retry pending receipt":"Record received payment"}</Button>}
+      {retry.error?<p className="text-sm">Payment entry is disabled until the pending receipt can be reconciled safely.</p>:<Button type="submit" disabled={locked||(!retry.payment&&!confirmedReceived)}>{retry.payment?"Retry pending receipt":"Record receipt"}</Button>}
     </form>}
   </Card>;
 }

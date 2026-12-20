@@ -11,7 +11,11 @@ const schema=z.object({
   companyId:z.string().uuid(),jobId:z.string().uuid(),actorUserId:z.string(),taskId:z.literal("job-completion"),manualOnly:z.boolean(),
   state:z.enum(["not_configured","draft","active","paused","cancelled"]),revision:z.number().int().positive().nullable(),
   version:z.string().nullable(),jobStatus:z.string(),planKey:z.string().regex(/^[0-9a-f]{64}$/),
-  readiness:z.object({state:z.enum(["ready","blocked","already_completed"]),blocker:z.string().nullable()}),
+  readiness:z.object({state:z.enum(["ready","blocked","already_completed"]),blocker:z.string().nullable(),
+    progress:z.object({totalVisits:z.number().int().nonnegative(),completedVisits:z.number().int().nonnegative(),cancelledVisits:z.number().int().nonnegative(),
+      outstandingVisits:z.number().int().nonnegative(),missingEvidenceVisits:z.number().int().nonnegative(),requiredCriteria:z.number().int().nonnegative(),
+      remainingRequiredCriteria:z.number().int().nonnegative()}).refine(p=>p.totalVisits===p.completedVisits+p.cancelledVisits+p.outstandingVisits&&
+      p.missingEvidenceVisits<=p.completedVisits&&p.remainingRequiredCriteria<=p.requiredCriteria).nullable().optional()}),
   summaryState:z.enum(["not_completed","unverified","verified"]),
   summary:z.object({status:z.literal("draft"),subject:z.string(),body:z.string()}).nullable(),
   invoice:z.object({status:z.enum(["existing","blocked","approval_required"]),reason:z.string().optional()}),
@@ -68,6 +72,14 @@ export default function JobCompletionReviewPanel({companyId,jobId,actorId,busy}:
       <p className="text-sm">Company task: {data.state.replaceAll("_"," ")} · {data.manualOnly?"Manual mode":"Automatic mode selected (check Settings for availability)"}</p>
       {!data.manualOnly&&data.state!=="active"&&<p className="text-sm">Automatic review is not active. <a className="underline" href="/app/settings?tab=smart-tasks">Review or enable the mode in Settings.</a></p>}
       <p className="text-sm">Completion readiness: {data.readiness.state==="blocked"?(labels[data.readiness.blocker??""]??"Review outstanding evidence."):data.readiness.state==="ready"?"Ready for the existing job completion action.":"Already completed."}</p>
+      {data.readiness.progress ? <div className="rounded border p-3 text-sm space-y-1">
+        <h3 className="font-medium">Completion evidence progress</h3>
+        <p>Visits: {data.readiness.progress.completedVisits} completed, {data.readiness.progress.outstandingVisits} outstanding, {data.readiness.progress.cancelledVisits} cancelled.</p>
+        <p>Completed visits missing notes or signoff: {data.readiness.progress.missingEvidenceVisits}.</p>
+        <p>Required checklist items: {data.readiness.progress.requiredCriteria-data.readiness.progress.remainingRequiredCriteria} of {data.readiness.progress.requiredCriteria} recorded complete; {data.readiness.progress.remainingRequiredCriteria} outstanding.</p>
+        {data.readiness.progress.requiredCriteria===0&&<p className="text-xs text-muted-foreground">No required criteria recorded; this is not a quality certification.</p>}
+        <p className="text-xs text-muted-foreground">Recorded evidence only. The existing completion action still checks authority and the full snapshot.</p>
+      </div> : <p className="text-sm text-muted-foreground">Detailed completion evidence progress unavailable.</p>}
       <p className="text-sm">Invoice: {data.invoice.status==="existing"?"Already recorded":data.invoice.status==="approval_required"?"Eligible for invoice preparation; use the approved invoice workflow.":"Not eligible or requires reconciliation."}</p>
       {data.summary&&<div className="rounded border p-3 text-sm"><h3 className="font-medium">{data.summary.subject} (draft)</h3><p className="whitespace-pre-wrap">{data.summary.body}</p><p className="text-xs text-muted-foreground">Not sent.</p></div>}
       {!data.summary&&<p className="text-sm">Customer summary: {data.summaryState==="unverified"?"Evidence could not be verified.":"Available after verified job completion."}</p>}

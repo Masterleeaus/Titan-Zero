@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readJobRequirements,setJobRequirement,readStaffCredentials,issueStaffCredential,revokeStaffCredential} from '../../server/workforce/courses/store/competency-store.mjs';
+import {readJobRequirements,readJobStaffCompetencyPreview,setJobRequirement,readStaffCredentials,issueStaffCredential,revokeStaffCredential} from '../../server/workforce/courses/store/competency-store.mjs';
 import {businessHandler} from '../../server/modules/business/business-http.mjs';
 import {isUnchangedBusinessRow} from '../../server/modules/business/business-mutation-result.mjs';
 const uid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -72,4 +72,23 @@ test('canonical business HTTP maps competency refusal without disclosing credent
   assert.equal(res.code,role==='owner'?409:403);assert.equal(ran,role==='owner');assert.equal(c.calls.length,1);
   if(role==='owner')assert.equal(res.body.code,'STAFF_COMPETENCY_REQUIRED');
  }
+});
+
+test('donor competency preview uses a single read-only tenant snapshot and never authorizes assignment',async()=>{
+ const at=new Date('2030-01-01T00:00:00Z'),through=new Date('2030-01-02T01:00:00Z');
+ const r={companyId:co,jobId:j,staffUserId:staff,jobStatus:'scheduled',assessedAt:at,requiredThrough:through,staffActive:true,skillCode:'equipment-safety',matched:true};
+ const c=fake([[r,{...r,skillCode:'surface-care',matched:false}]]);
+ const p=await readJobStaffCompetencyPreview(c,co,j,staff);
+ assert.deepEqual(p.missing,['surface-care']);assert.equal(p.competencySatisfied,false);assert.equal(p.assignmentAuthorized,false);
+ assert.equal(p.requiredThrough,through.toISOString());assert.deepEqual(c.calls[0].args,[co,j,staff]);
+ assert.match(c.calls[0].sql,/e\.company_id=s\.company_id AND e\.staff_user_id/);
+ assert.match(c.calls[0].sql,/e\.revoked_at IS NULL AND e\.verified_at<=s\.assessed_at AND e\.expires_at>s\.required_through/);
+ assert.match(c.calls[0].sql,/v\.company_id=w\.company_id AND v\.work_order_id=w\.id/);
+ assert.doesNotMatch(c.calls[0].sql,/\b(INSERT|UPDATE|DELETE)\b/i);
+ const good=await readJobStaffCompetencyPreview(fake([[r]]),co,j,staff);assert.equal(good.competencySatisfied,true);
+ const inactive=await readJobStaffCompetencyPreview(fake([[{...r,staffActive:false}]]),co,j,staff);assert.equal(inactive.competencySatisfied,false);assert.deepEqual(inactive.missing,[r.skillCode]);
+ const empty=await readJobStaffCompetencyPreview(fake([[{...r,skillCode:null,matched:null}]]),co,j,staff);assert.equal(empty.competencySatisfied,true);
+ assert.equal(await readJobStaffCompetencyPreview(fake([[]]),co,j,staff),null);
+ for(const invalid of [[{...r,companyId:uid(9)}],[{...r,staffUserId:uid(9)}],[r,r],[{...r,matched:null}],[{...r,requiredThrough:new Date(0)}]])
+  await assert.rejects(readJobStaffCompetencyPreview(fake([invalid]),co,j,staff),/Invalid competency preview/);
 });

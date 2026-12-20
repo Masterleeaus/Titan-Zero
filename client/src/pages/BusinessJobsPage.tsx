@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { bookingToPaymentView } from "@/lib/booking-to-payment-view";
+import { dispatchPreviewPath, validatedDispatchCandidate, dispatchReasons, type DispatchScope } from "@/lib/visit-dispatch-preview";
 import { linkedRecord } from "@/lib/business-record-links";
 import { BusinessRecordLink } from "@/components/business/BusinessRecordLink";
 import JobCompletionReviewPanel from "@/components/business/JobCompletionReviewPanel";
@@ -30,6 +31,30 @@ async function read<T>(path:string,scope?:JobScope):Promise<T>{
 }
 function ErrorNotice({error}:{error:unknown}){return error?<p role="alert" className="rounded border border-destructive p-3 text-sm text-destructive">{error instanceof Error?error.message:"Request failed."}</p>:null;}
 const localTime=(value:string|null)=>value?new Date(value).toLocaleString():"—";
+function DispatchPreviewPanel({scope,actorId,search,disabled}:{scope:DispatchScope;actorId:string;search:string;disabled:boolean}){
+  const [requested,setRequested]=useState(false);
+  const query=useQuery({
+    queryKey:["visit-dispatch-preview",scope.companyId,actorId,scope.jobId,scope.visitId,scope.staffId,scope.scheduledStart,scope.scheduledEnd,scope.offset,search.trim()],
+    queryFn:async()=>validatedDispatchCandidate((await read<{data:unknown}>(dispatchPreviewPath(scope,search),{companyId:scope.companyId,actorId})).data,scope),
+    enabled:false,retry:false,staleTime:0,gcTime:0
+  });
+  const current=requested&&query.isFetchedAfterMount&&query.isSuccess&&!query.isFetching?query.data:null;
+  return <section className="rounded border p-3 space-y-2 text-sm" aria-label="Dispatch availability preview">
+    <Button type="button" variant="outline" disabled={disabled||query.isFetching} onClick={()=>{setRequested(true);void query.refetch();}}>
+      {query.isFetching?"Checking dispatch…":"Check dispatch availability"}
+    </Button>
+    {requested&&query.isError&&<ErrorNotice error={query.error}/>}
+    {current&&<div role="status" className="space-y-2">
+      <p className="font-medium">{current.availability==="blocked"?"Conflict found":current.availability==="review_required"?"Review required":"No conflict observed in checked records"}</p>
+      {current.reasons.length>0&&<ul className="list-disc pl-5">{current.reasons.map(reason=><li key={reason}>{dispatchReasons[reason]}</li>)}</ul>}
+      {current.travelGaps.map(leg=><p key={leg.direction}>
+        {leg.direction==="previous"?"From prior visit":"To next visit"}: {Math.round(leg.gapMinutes*10)/10} min scheduled gap — {leg.siteRelation==="same_recorded_property"?"same recorded property":leg.siteRelation==="different_recorded_property"?"different property; travel time unverified":"property unknown; travel time unverified"}
+      </p>)}
+      <p className="text-xs text-muted-foreground">Snapshot of recorded visits, bookings, holds, hours and leave. Neighbouring field visits checked within 24 hours; route durations and competency are not verified here.</p>
+    </div>}
+    <p className="text-xs text-muted-foreground">Advisory only. Review findings before assigning; existing server assignment checks still apply.</p>
+  </section>;
+}
 function VisitEditor({job,visit,actorId,busy,perform}:{job:Job;visit:Visit;actorId:string;busy:boolean;perform:(op:Operation)=>void}){
   const [userId,setUserId]=useState(visit.assignedUserId??"");
   const [search,setSearch]=useState("");
@@ -63,6 +88,7 @@ function VisitEditor({job,visit,actorId,busy,perform}:{job:Job;visit:Visit;actor
         <option value="">Select active staff</option>
         {staffRows.map(s=><option key={s.id} value={s.id}>{s.name||"Staff "+s.id.slice(0,8)} · {s.role}</option>)}
       </select></Label>
+      {selected&&!staff.isFetching&&<DispatchPreviewPanel key={[job.companyId,actorId,job.id,visit.id,visit.scheduledStart,visit.scheduledEnd,selected.id,search.trim(),offset].join(":")} scope={{companyId:job.companyId,jobId:job.id,visitId:visit.id,scheduledStart:visit.scheduledStart,scheduledEnd:visit.scheduledEnd,staffId:selected.id,offset}} actorId={actorId} search={search} disabled={busy}/>}
       {staff.isSuccess&&staffRows.length===0&&<p className="text-sm text-muted-foreground">No matching active staff on this page.</p>}
       <div className="flex flex-wrap gap-2">
         {offset>0&&<Button type="button" variant="outline" disabled={busy||staff.isFetching} onClick={()=>changePage(offset-100)}>Previous staff</Button>}

@@ -4235,6 +4235,10 @@ export const serviceInvoicePayments = pgTable("service_invoice_payments", {
   method: text("method").notNull(),
   idempotencyKey: text("idempotency_key").notNull(),
   recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  receivedOn: date("received_on"),
+  paymentReference: text("payment_reference"),
+  evidenceNote: text("evidence_note"),
+  recordedBy: text("recorded_by"),
 }, (t) => ({
   servicePaymentReplay: unique("service_invoice_payments_company_id_invoice_id_idempotency_key_key").on(t.companyId, t.invoiceId, t.idempotencyKey),
   servicePaymentInvoiceFk: foreignKey({ columns: [t.companyId, t.invoiceId], foreignColumns: [serviceInvoices.companyId, serviceInvoices.id] }).onDelete("restrict"),

@@ -8,6 +8,14 @@ const cents = v => Number.isSafeInteger(v) && v >= 0 && v <= MAX;
 const currency = v => typeof v === 'string' && /^[A-Z]{3}$/.test(v);
 const payable = new Set(['sent', 'partial', 'overdue']);
 const methods = new Set(['cash', 'payid', 'bank_transfer', 'card', 'other']);
+function validDateOnly(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function evidenceText(value, max) {
+  return typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= max && !/[\u0000-\u001f\u007f]/.test(value);
+}
 function instant(v) {
   if (!(v instanceof Date) || !Number.isFinite(v.getTime())) throw Error('Invalid timestamp');
   return v.getTime();
@@ -67,9 +75,14 @@ export function planPayment(companyId, invoice, payment, existingPayment, now) {
   const at = instant(now);
   if (!payment || !cents(payment.amountCents) || payment.amountCents === 0 || payment.currency !== invoice.currency ||
       !methods.has(payment.method) || typeof payment.idempotencyKey !== 'string' ||
-      !/^[A-Za-z0-9_-]{1,128}$/.test(payment.idempotencyKey)) throw Error('Invalid payment');
+      !/^[A-Za-z0-9_-]{1,128}$/.test(payment.idempotencyKey) || !validDateOnly(payment.receivedOn) ||
+      !evidenceText(payment.reference, 128) || !evidenceText(payment.evidenceNote, 1000) ||
+      payment.confirmedReceived !== true) throw TypeError('Invalid payment');
+  if (typeof payment.recordedBy !== 'string' || !payment.recordedBy.trim() || payment.recordedBy.length > 255 || payment.recordedBy.trim() !== payment.recordedBy)
+    throw TypeError('Invalid payment actor');
   const ledger = { companyId, invoiceId: invoice.id, amountCents: payment.amountCents,
-    currency: payment.currency, method: payment.method, idempotencyKey: payment.idempotencyKey };
+    currency: payment.currency, method: payment.method, idempotencyKey: payment.idempotencyKey,
+    receivedOn: payment.receivedOn, reference: payment.reference, evidenceNote: payment.evidenceNote, recordedBy: payment.recordedBy };
   if (existingPayment !== null) {
     if (!existingPayment || !id(existingPayment.id) || Object.entries(ledger).some(([k, v]) => existingPayment[k] !== v)) throw Error('Payment idempotency conflict');
     // An exact key proves identity, not that the locked invoice reflects the receipt.

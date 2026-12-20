@@ -1,0 +1,77 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Unmodified donor planning source; not mounted; no authority; licence terms unverified. Reception voice/authority adapters excluded from this import; native authority remains canonical.",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-native/reception.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/reception.ts",
+      "blob": "2bcfff54d9651d44bf28b0ddb40035520de7486c"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-native/governance.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/governance.ts",
+      "blob": "87d9158f49be57df438a70c5b7d0a962b43f2dee"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-native/workflow.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/workflow.ts",
+      "blob": "407ce1fdbc94670d1dcda175fe4ce2e792c7681e"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-native/index.ts",
+      "destination": "vendor/field-native-planning/src/workforce-native/index.ts",
+      "blob": "4d8cacf26c04980519f1cb6268ce54f69a22c7dd"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/reception-handoffs.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/reception-handoffs.ts",
+      "blob": "995da3df2b735a6feaccb07c0961db260a79a03f"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/reception-inbound-intake.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/reception-inbound-intake.ts",
+      "blob": "a0a8c8a2b4010fd61b0e8a61fbb4b275ccee90fc"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/reception-knowledge-resolver.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/reception-knowledge-resolver.ts",
+      "blob": "aa7ed69ea34eb5e67d908fb475ac2d47445d6d8e"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/reception-prompt-compiler.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/reception-prompt-compiler.ts",
+      "blob": "199151f7058d5aa6315b0db9996569fc4e35d6b2"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/reception-qualification.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/reception-qualification.ts",
+      "blob": "cee901e8ddb088c4b1618cf72a2f327f0924fbc6"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-agent/starter-workforce/reception/runtime/reception-settings.ts",
+      "destination": "vendor/field-native-planning/src/ported/titan-agent/starter-workforce/reception/runtime/reception-settings.ts",
+      "blob": "18a38ed5926a3ec53637627f40312bf826bbfd75"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-reception.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-reception.test.mjs",
+      "blob": "556a9610f9a971800578b631704a4999089ec72f"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-workflow.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-workflow.test.mjs",
+      "blob": "3c57c81ec40adeef6cc93594c5ada1519825e53a"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-governance.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-governance.test.mjs",
+      "blob": "811087b8d9648a80faff2111512d89e17135d09d"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-native-contracts.test.mjs",
+      "destination": "vendor/field-native-planning/upstream-tests/workforce-native-contracts.test.mjs",
+      "blob": "5c1c68dd38e6a653a494d52619f4146e2d9703a0"
+    }
+  ]
+}

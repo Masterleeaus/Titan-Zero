@@ -1,0 +1,319 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "isolated integration candidate; not runtime activation or authority",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-offline/conflict-retry-policy.ts",
+      "target": "packages/field-workforce-lifecycle/src/ported/titan-offline/conflict-retry-policy.ts",
+      "sourceBlob": "f44a34d38319ae1460d7036d78ab419e704516cd",
+      "targetBlob": "8a5d95e0648988d541379ada8aea2333f83466c1",
+      "bytes": 3630,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/gateway/failure-retry.ts",
+      "target": "packages/field-workforce-lifecycle/src/ported/titan-workforce/gateway/failure-retry.ts",
+      "sourceBlob": "6ac8a43d8100f9735df22344b38308f052ff6d8d",
+      "targetBlob": "f164990be9cc7559b04111b76e93f601a33a01af",
+      "bytes": 5063,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/starter-agent-registry.json",
+      "target": "packages/field-workforce-lifecycle/src/ported/titan-workforce/starter-agents/starter-agent-registry.json",
+      "sourceBlob": "65db34abdc5cdd1631aa79a0061f99e5158ddbfe",
+      "targetBlob": "65db34abdc5cdd1631aa79a0061f99e5158ddbfe",
+      "bytes": 5699,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/starter-agent-registry.ts",
+      "target": "packages/field-workforce-lifecycle/src/ported/titan-workforce/starter-agents/starter-agent-registry.ts",
+      "sourceBlob": "90539c233f44b0fa5b7b762de71e0ba2691ed2b8",
+      "targetBlob": "119eba20a6f85a4efde07149b05aa3196489798a",
+      "bytes": 876,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-delegation/certification.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-delegation/certification.ts",
+      "sourceBlob": "4d5b7880d413eea47bc5aed251324d231aa5cce3",
+      "targetBlob": "4ae634b8f83e45b29f2fb825a38e6210c70460c3",
+      "bytes": 6994,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-delegation/index.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-delegation/index.ts",
+      "sourceBlob": "a1385636d89972643d1d030227a5939f1713cc3f",
+      "targetBlob": "11d068d6dda5bd9af1f3f2270b06db88c7d83ef8",
+      "bytes": 40687,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-delegation/simulation.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-delegation/simulation.ts",
+      "sourceBlob": "8764268d730bb4814159ecbff5390dfcee6a8c7c",
+      "targetBlob": "e7c5f70271c66509c1fc61c0d61442d26fe9067c",
+      "bytes": 9066,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-delegation/telemetry.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-delegation/telemetry.ts",
+      "sourceBlob": "f8af47df3b584fafa70487c3484a8d344b83c8f4",
+      "targetBlob": "76284e994843e72f96b65f0567918a648a65edc3",
+      "bytes": 9459,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/configuration.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/configuration.ts",
+      "sourceBlob": "a8f0747de9b5d702534d1147fad4a970b6bf1bfe",
+      "targetBlob": "19ebd30848e15e8bbf9c49daa060b8f492a9a1f0",
+      "bytes": 9288,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/contracts.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/contracts.ts",
+      "sourceBlob": "bba57fa04f27dcca662f4965f6347d707aa7216b",
+      "targetBlob": "4563e43bb792c1da14aab3e60c0edc7bf10c3571",
+      "bytes": 3752,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/health.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/health.ts",
+      "sourceBlob": "d10855e59e495bacb88b782ebcd35483dd9f02c6",
+      "targetBlob": "8baa2cea73fe73144002d6b4b408be2f29bb4181",
+      "bytes": 6115,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/index.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/index.ts",
+      "sourceBlob": "110511210a109a1d3fffcc77f15e1c7fe0b88ab1",
+      "targetBlob": "8d540b03c7fe7ac6692957eca36c031a753fb0f8",
+      "bytes": 459,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/migration.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/migration.ts",
+      "sourceBlob": "ee135d4eb19a9d1b6a97398b7b491fb16e55fec9",
+      "targetBlob": "f3d3618612a9a059b8f746e0d79e97afe3bf2aab",
+      "bytes": 9995,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/registration.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/registration.ts",
+      "sourceBlob": "da211a2973eabeda4f78d9c0c609f415b3a5abfe",
+      "targetBlob": "3ce339a3a3d13f15723a14febe66912b74e10385",
+      "bytes": 9439,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/replacement.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/replacement.ts",
+      "sourceBlob": "7d4b32f9f4aabe852c4e9e8778fa20aefac6bfff",
+      "targetBlob": "e82b33d69afd8ce659a536173bb1c09c73e29627",
+      "bytes": 10330,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/retirement.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/retirement.ts",
+      "sourceBlob": "286849813cbc429b85543c2008e42657aff98504",
+      "targetBlob": "cba4d183a6bcfdea7b847b2ebf9c57c9e56f3732",
+      "bytes": 10976,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/roadmap-impact.schema.json",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/roadmap-impact.schema.json",
+      "sourceBlob": "823966a20b97be27740cb7a0eaa36055453ec46f",
+      "targetBlob": "823966a20b97be27740cb7a0eaa36055453ec46f",
+      "bytes": 1349,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/roadmap-impact.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/roadmap-impact.ts",
+      "sourceBlob": "6fe82116d700e81b052db95b4784bb2eebf6758c",
+      "targetBlob": "549580f8ae6c537f2629e94b807275d3ca9f6247",
+      "bytes": 28609,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-lifecycle/transitions.ts",
+      "target": "packages/field-workforce-lifecycle/src/workforce-lifecycle/transitions.ts",
+      "sourceBlob": "1cd74f428be8dffd08bba01fe0989c336e938eca",
+      "targetBlob": "7acbe9ae2d87adc94499fcbb1e62fa55cf8c9bc7",
+      "bytes": 7485,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass01.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass01.test.mjs",
+      "sourceBlob": "33a3056b3d65038fb11756af08391da673671b49",
+      "targetBlob": "b762348e58e66f16892dbfab9b8a52f7da9b2764",
+      "bytes": 2734,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass02.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass02.test.mjs",
+      "sourceBlob": "2b2c24222cfeaaec45342a344f7fb66e6a4a76ae",
+      "targetBlob": "71a2ec64a26cfbf426ae15b2a365a27cddd96b6f",
+      "bytes": 3472,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass03.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass03.test.mjs",
+      "sourceBlob": "90622190832f56e76b958e449dd17e3c6a4ae856",
+      "targetBlob": "cc6c62b99dca77ba8b49a070c3b79107edc47514",
+      "bytes": 2668,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass04.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass04.test.mjs",
+      "sourceBlob": "286e2ad0b5948bfecfab87f2792d06bf8cc7d3ca",
+      "targetBlob": "fd8ecf00ce8ecd4065c9d991d180d3a90cd52aae",
+      "bytes": 4365,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass05.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass05.test.mjs",
+      "sourceBlob": "6644fa842b9152ae6ec305b16326d25153a00359",
+      "targetBlob": "5dc3c4d57a70690ef24c182047c6642a41ede77d",
+      "bytes": 3921,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass06.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass06.test.mjs",
+      "sourceBlob": "475d716403e24828ccfa72b6c1242b14bb76ce6c",
+      "targetBlob": "a7d8dfa8c7906fb8e67a3f3ba874b4adaea1c326",
+      "bytes": 3528,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass07.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass07.test.mjs",
+      "sourceBlob": "f398e3ff4a914a9c0459ac8dff33d5c7c6bb35d1",
+      "targetBlob": "1f2e1e114e8f9d4c667f39966bcf1dfe84c795cd",
+      "bytes": 4490,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass08.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass08.test.mjs",
+      "sourceBlob": "2c440f8c1668fc285d55e90e200fbd5160b67a75",
+      "targetBlob": "972a2704ea56d3fc2e1265f1c4d9bd965c7cf094",
+      "bytes": 3984,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass09.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass09.test.mjs",
+      "sourceBlob": "4a2f85d13e97ac472cd51249042c1426b4e71482",
+      "targetBlob": "972d066dd23037ad2a07a6da629a1495a676ccb8",
+      "bytes": 1799,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-delegation-pass10.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/delegation-pass10.test.mjs",
+      "sourceBlob": "595dad8dc36914659128f689b3ea0b25781a4670",
+      "targetBlob": "6bbdbc882e67894a9cb7978ff869d1fced4191ee",
+      "bytes": 2569,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-configuration.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-configuration.test.mjs",
+      "sourceBlob": "dbf1266b5809245574421f821220407a5e6cf92f",
+      "targetBlob": "d27a6329ae2c34fa4dde31071b2ad5a6eb4cee8d",
+      "bytes": 4162,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-contracts.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-contracts.test.mjs",
+      "sourceBlob": "87214c2fec1043bd28559be5aa6753bdf991d4b3",
+      "targetBlob": "761385b1ee94d90f333e9846234eb2d23250f2ec",
+      "bytes": 2701,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-health.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-health.test.mjs",
+      "sourceBlob": "8b770ca8db36a951bd9651d4af96dd082235ccc3",
+      "targetBlob": "fe5a13927629b3425543a0f72fff86639c3aaddf",
+      "bytes": 4293,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-migration.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-migration.test.mjs",
+      "sourceBlob": "ed1b74e9ec5e94969b924d8ba3c09dca811bf964",
+      "targetBlob": "ba905be3198596eb1e155bbd1b48706030b2ffe3",
+      "bytes": 4542,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-pass10-chaos.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-pass10-chaos.test.mjs",
+      "sourceBlob": "0b1b1a3171d70102aecffdf70e2c12f071e21271",
+      "targetBlob": "7745d75e31e0ca24bf68e57318ce203fbf82faf6",
+      "bytes": 12099,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-registration.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-registration.test.mjs",
+      "sourceBlob": "03f74f38273823644afc1fbc1fba9f6f40ebbb87",
+      "targetBlob": "0e425a60b25769e4ecf4d37e628c3d8169254e4a",
+      "bytes": 4314,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-replacement.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-replacement.test.mjs",
+      "sourceBlob": "8009b82c4de9357b0a4a100c6b564cb77650fc7a",
+      "targetBlob": "ffdca41c4b0c51678e53d680696e583cfd088b78",
+      "bytes": 5614,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-retirement.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-retirement.test.mjs",
+      "sourceBlob": "0d5061389953525a4a0411fb358d8e1c383776a1",
+      "targetBlob": "b7a455843190ed8a00af744949e9d2f524ea9a15",
+      "bytes": 5651,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-transitions.test.mjs",
+      "target": "tests/donors/field-workforce-lifecycle/lifecycle-transitions.test.mjs",
+      "sourceBlob": "1df44cc4757466dbceef3c926df926e53f54ba2b",
+      "targetBlob": "7d9653ec7b266b7cf89bf55aa8d74e3790e543fe",
+      "bytes": 4370,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-lifecycle-ui-integration.test.mjs",
+      "target": "packages/field-workforce-lifecycle/reference/workforce-lifecycle-ui-integration.mjs",
+      "sourceBlob": "a7af1fcb42b9fcd1d893ac61683a8bed64a3beb3",
+      "targetBlob": "8532ac1f9e9596fe07f769c674f18a6ac6c54b2a",
+      "bytes": 1933,
+      "disposition": "reference-only donor UI test"
+    }
+  ]
+}

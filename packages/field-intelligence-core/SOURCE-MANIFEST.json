@@ -1,0 +1,251 @@
+{
+  "repository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "phase": "native_adaptation_and_original_test_fixture_recovery",
+  "runtimeAdapter": "server/intelligence/evidence-consistency.ts",
+  "runtimeCaller": "server/intelligence/contracts.ts",
+  "nativeRegression": "tests/infrastructure/intelligence-contracts.test.mjs",
+  "rights": "owner-directed reuse; independent license verification outstanding",
+  "files": [
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/consequence-intelligence.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/consequence-intelligence.test.mjs",
+      "blob": "2422cdb8726176b5d956424b6cdfe7284fe126bf",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/convergence-intelligence.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/convergence-intelligence.test.mjs",
+      "blob": "dcfff07341f899f8aaf6cb431643b72875e82ba5",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/divergence-intelligence.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/divergence-intelligence.test.mjs",
+      "blob": "d880d94738be402942845a8a31ae011aa1bc0291",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/divergence-severity.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/divergence-severity.test.mjs",
+      "blob": "ec5b6345e4e379a4326ba7b4d7f7fe8f1b42c06e",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/dynamic-intelligence-topology.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/dynamic-intelligence-topology.test.mjs",
+      "blob": "e79eb9adb937b8c7111cae1d989fbd6b42a8264b",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/elevated-authorised-state.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/elevated-authorised-state.test.mjs",
+      "blob": "98cbbdaca9c947eabd4b06b7156bf15b5539bc21",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/evidence-independence-tracking.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/evidence-independence-tracking.test.mjs",
+      "blob": "8ad393b2098111485d3d648c45a07b1d486ec6b9",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/flux-sovereign-isolation.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/flux-sovereign-isolation.test.mjs",
+      "blob": "4c88b4eda8d2d8051fe1d4e1f0f15769015fac79",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/high-risk-agreement-challenge.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/high-risk-agreement-challenge.test.mjs",
+      "blob": "3cac2e913e732ca690eaaa59dc618286db27b6c8",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/intelligence-processing-lifecycle.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/intelligence-processing-lifecycle.test.mjs",
+      "blob": "603ab053f094de2d602f91ac6a6355191c5494e8",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/intelligence-team-a.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/intelligence-team-a.test.mjs",
+      "blob": "185087e8ac9f0272d7c6c8a88decf49d6d72b8b9",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/intelligence-team-b.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/intelligence-team-b.test.mjs",
+      "blob": "c1212a009f0bef301e15df59a846eef5d1967abc",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/intelligence-team-c.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/intelligence-team-c.test.mjs",
+      "blob": "aa7cf150112bc04df1a173d576f28af1cb23c1c2",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/lens-assignment-engine.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/lens-assignment-engine.test.mjs",
+      "blob": "0de0561b9d2216669726392d626b6c4d263f8153",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/material-revision-reset.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/material-revision-reset.test.mjs",
+      "blob": "5ebcc97e1ca566eb10b47773709922c3b07a6663",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/persistent-assistant-core.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/persistent-assistant-core.test.mjs",
+      "blob": "ea0569e565eb4300c11d5887b20a1ac9482ed605",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/receiving-domain-acceptance.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/receiving-domain-acceptance.test.mjs",
+      "blob": "2459667eade0630810ae309c9c0176a034fbaf15",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/risk-classification-core.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/risk-classification-core.test.mjs",
+      "blob": "4b2e1b265a832d58245ec4a6dd5fd26704fb8187",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/shared-blind-spot.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/shared-blind-spot.test.mjs",
+      "blob": "85f19bf75d6c0338a42e311f176ef149740347da",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/migration-tests/titan-intelligence/tests/zero-synthesis-authority.test.mjs",
+      "destination": "packages/field-intelligence-core/source/migration-tests/titan-intelligence/tests/zero-synthesis-authority.test.mjs",
+      "blob": "c15a409b0d80647d5f8acc8d43850ad12cfe5f95",
+      "disposition": "original_test_fixture_not_executable_in_host"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/consequence-intelligence.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/consequence-intelligence.ts",
+      "blob": "beec0a0718d14898ea9dad19ae4c154f81787097",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/convergence-intelligence.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/convergence-intelligence.ts",
+      "blob": "c6186078a43f107ef00a3179dae3c02bd6dbd103",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/defaults.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/defaults.ts",
+      "blob": "0fcea6dbbb582b4db70655abc9b10a49a9d38797",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/divergence-intelligence.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/divergence-intelligence.ts",
+      "blob": "d5544567a78c6a6358841ea68295706ab21adf19",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/divergence-severity.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/divergence-severity.ts",
+      "blob": "7cf5232ff0718ffc550c57f575b9f17086118c66",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/dynamic-intelligence-topology.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/dynamic-intelligence-topology.ts",
+      "blob": "8c9c1c34898ff8ab1a049bfdefe9c061f22058c5",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/evidence-independence.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/evidence-independence.ts",
+      "blob": "742701570c3385ec5dafb083fe0be8b40219617e",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/high-risk-agreement-challenge.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/high-risk-agreement-challenge.ts",
+      "blob": "cedd51e4a589b7c869c2582bc33483023601207a",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/intelligence-team-a.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/intelligence-team-a.ts",
+      "blob": "5f5e2a946b545b3df49ccc72d0ea810dba6b4740",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/intelligence-team-b.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/intelligence-team-b.ts",
+      "blob": "1140d3b1ff05bf1bff07bf2a2f09912315ae3d54",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/intelligence-team-c.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/intelligence-team-c.ts",
+      "blob": "bc5a3639354086c8e3f14a08eb11d227f889b942",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/lens-assignment.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/lens-assignment.ts",
+      "blob": "b8010e86a07747f909d88130e1bb1a5ee52ef31e",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/persistent-core.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/persistent-core.ts",
+      "blob": "750d024f58d320bf7624f0d5c2085963f56d4390",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/processing-lifecycle.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/processing-lifecycle.ts",
+      "blob": "111eb9a617722e315caedc4a34bd5ba1ea2ce959",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/reality-provenance-evidence.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/reality-provenance-evidence.ts",
+      "blob": "8d4083b75f21aaa4ed28fd8994fe1c3d500086a4",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/risk-classification.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/risk-classification.ts",
+      "blob": "c604b81cbd5a614b7ee3d6d6fefab9608528195a",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/semantic-evidence.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/semantic-evidence.ts",
+      "blob": "64360a1ad44e788f7e62fcab3e752489f91e9ed4",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/shared-blind-spot.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/shared-blind-spot.ts",
+      "blob": "fba799c13c9cbb5019a10525e789378c1d4a27a7",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/storage.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/storage.ts",
+      "blob": "da00853fd9c4cfb87ffa3118352bc9a5b9afd135",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/zero-synthesis.ts",
+      "destination": "vendor/field-workforce-intelligence/src/core/zero-synthesis.ts",
+      "blob": "8a355232da752838e526d66323d396aa06adea09",
+      "disposition": "canonical_source_in_earlier_PR_1197_not_copied_here"
+    }
+  ]
+}
