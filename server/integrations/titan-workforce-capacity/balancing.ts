@@ -83,6 +83,7 @@ export function buildSupervisorBalancingPlan(input: SupervisorBalancingInput) {
 
   const proposals: Array<Record<string, unknown>> = [];
   const skipped: Array<Record<string, unknown>> = [];
+  const proposedIntake = new Map<string, number>();
 
   const work = [...(Array.isArray(input.work) ? input.work : [])].sort((a, b) => {
     const priorityDelta = bounded(b.priority_score, 0, 100, 0) - bounded(a.priority_score, 0, 100, 0);
@@ -119,12 +120,25 @@ export function buildSupervisorBalancingPlan(input: SupervisorBalancingInput) {
       .filter((candidate) => candidate.subject_id !== source.subject_id)
       .filter((candidate) => !scope.size || scope.has(candidate.subject_id))
       .filter(eligibleTarget)
-      .map((candidate) => ({
-        candidate,
-        utilization: utilization(candidate),
-        quality: qualityScore(candidate.subject_id, quality_scores),
-      }))
-      .filter(({ utilization: candidateUtilization }) => candidateUtilization < sourceUtilization)
+      .flatMap((candidate) => {
+        const { limit, committed } = candidate.concurrency;
+        // Missing concurrency evidence is not spare capacity. Each proposal uses
+        // one provisional slot; durations and costs are still unknown.
+        if (limit === null || limit <= 0) return [];
+        const key = subjectKey(candidate.subject_kind, candidate.subject_id);
+        const reserved = proposedIntake.get(key) ?? 0;
+        if (committed + reserved + 1 > limit) return [];
+        const current = utilization(candidate);
+        return [{
+          candidate,
+          key,
+          reserved,
+          utilization: Math.max(current, (committed + reserved) / limit),
+          projectedAfter: Math.max(current, (committed + reserved + 1) / limit),
+          quality: qualityScore(candidate.subject_id, quality_scores),
+        }];
+      })
+      .filter(({ utilization: candidateUtilization, projectedAfter }) => candidateUtilization < sourceUtilization && projectedAfter <= 1)
       .sort((a, b) => {
         if (a.utilization !== b.utilization) return a.utilization - b.utilization;
         if (a.quality !== b.quality) return b.quality - a.quality;
@@ -137,6 +151,7 @@ export function buildSupervisorBalancingPlan(input: SupervisorBalancingInput) {
       continue;
     }
 
+    proposedIntake.set(target.key, target.reserved + 1);
     const reasons = [...source.blockers];
     if (source.concurrency.queued > 0) reasons.push('QUEUE_PRESSURE');
     proposals.push({
@@ -151,6 +166,7 @@ export function buildSupervisorBalancingPlan(input: SupervisorBalancingInput) {
       source_utilization: Number(sourceUtilization.toFixed(4)),
       target_state: target.candidate.state,
       target_utilization: Number(target.utilization.toFixed(4)),
+      projected_target_utilization_after_move: Number(target.projectedAfter.toFixed(4)),
       target_quality_score: target.quality,
       reasons: unique(reasons),
       source_refs: unique(item.source_refs),
@@ -178,6 +194,7 @@ export function buildSupervisorBalancingPlan(input: SupervisorBalancingInput) {
       proposal_limit: max_proposals,
     },
     bounded_reassignment_recommendations: true,
+    projected_load_accounting: true,
     requires_approval: true,
     automatic_assignment: false,
     automatic_reassignment: false,

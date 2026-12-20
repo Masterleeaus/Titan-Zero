@@ -78,3 +78,10 @@ export function parseAssistantRead(body: unknown): AssistantReadResult {
 /** Jason, 18 Dec 2026: every AI output carries this notice. Same wording as the earned-autonomy
  * CONDITIONAL_AI_NOTICE proposed in #1101; use one shared constant once that lands. */
 export const AI_OUTPUT_NOTICE = 'This AI-generated output is subject to site viewing or staff confirmation.';
+
+/** The text a "Copy draft" button puts on the clipboard: the draft followed by the notice, so a
+ * draft pasted into an email or message keeps it (owner direction on #474, 19 Dec 2026). */
+export function copyableDraft(text: string): string {
+  const draft = text.trim();
+  return draft.endsWith(AI_OUTPUT_NOTICE) ? draft : draft + "\n\n" + AI_OUTPUT_NOTICE;
+}

@@ -21,13 +21,6 @@ async function loadInvoicePreparation(client,companyId,quoteId) {
  if(q.status!=='approved'||!q.work_order_id) return {status:'blocked',reason:'approved_quote_required'};
  const j=(await client.query('SELECT status,client_id,currency,total_cents FROM work_orders WHERE company_id=$1 AND id=$2 FOR UPDATE',[companyId,q.work_order_id])).rows[0];
  if(!j||j.status!=='completed'||j.client_id!==q.client_id||j.currency!==q.currency||j.total_cents!==q.total_cents) return {status:'blocked',reason:'completed_matching_job_required'};
- // Validate the same canonical financial evidence for preview and actual creation.
- const amounts=[q.subtotal_cents,q.tax_cents,q.total_cents];
- if(!amounts.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2147483647)||amounts[0]+amounts[1]!==amounts[2]||
-   typeof q.currency!=='string'||!/^[A-Z]{3}$/.test(q.currency))throw Error('Invalid invoice preparation amounts');
- ids(q.id,q.work_order_id,q.client_id);
- // PostgreSQL uuid reads use canonical lowercase; valid caller input may not.
- if(q.id.toLowerCase()!==quoteId.toLowerCase())throw Error('Invalid record identity');
  return {status:'approval_required',quote:q};
 }
 
@@ -39,7 +32,11 @@ export async function inspectServiceInvoicePreparation(client,companyId,quoteId)
  if(result.status==='blocked') return Object.freeze({status:'blocked',reason:result.reason});
  if(result.status==='approval_required'){
   const q=result.quote;
+  // Canonical, integer-valued financial evidence, not a permission grant.
   const amounts=[q.subtotal_cents,q.tax_cents,q.total_cents];
+  if(!amounts.every(n=>Number.isSafeInteger(n)&&n>=0)||amounts[0]+amounts[1]!==amounts[2]||
+    typeof q.currency!=='string'||!/^[A-Z]{3}$/.test(q.currency))throw Error('Invalid invoice preparation amounts');
+  ids(q.id,q.work_order_id,q.client_id);
   return Object.freeze({status:'approval_required',evidence:Object.freeze({
    quoteId:q.id,jobId:q.work_order_id,clientId:q.client_id,currency:q.currency,
    subtotalCents:amounts[0],taxCents:amounts[1],totalCents:amounts[2]

@@ -7,17 +7,17 @@
       "source": "packages/titan-platform/src/ported/titan-offline/conflict-retry-policy.ts",
       "target": "packages/field-workforce-lifecycle/src/ported/titan-offline/conflict-retry-policy.ts",
       "sourceBlob": "f44a34d38319ae1460d7036d78ab419e704516cd",
-      "targetBlob": "8a5d95e0648988d541379ada8aea2333f83466c1",
-      "bytes": 3630,
-      "disposition": "adapted import paths and provenance"
+      "targetBlob": "a6400400bea9879298c46d25e4cc24c9e252d366",
+      "bytes": 4234,
+      "disposition": "adapted import paths and provenance; explicit TypeScript inputs and optional clone capability"
     },
     {
       "source": "packages/titan-platform/src/ported/titan-workforce/gateway/failure-retry.ts",
       "target": "packages/field-workforce-lifecycle/src/ported/titan-workforce/gateway/failure-retry.ts",
       "sourceBlob": "6ac8a43d8100f9735df22344b38308f052ff6d8d",
-      "targetBlob": "f164990be9cc7559b04111b76e93f601a33a01af",
-      "bytes": 5063,
-      "disposition": "adapted import paths and provenance"
+      "targetBlob": "49dc0a1b10282956e7761bec866d0a5de94c805d",
+      "bytes": 5565,
+      "disposition": "adapted import paths and provenance; explicit TypeScript inputs and optional clone capability"
     },
     {
       "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/starter-agent-registry.json",
@@ -31,9 +31,9 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/starter-agents/starter-agent-registry.ts",
       "target": "packages/field-workforce-lifecycle/src/ported/titan-workforce/starter-agents/starter-agent-registry.ts",
       "sourceBlob": "90539c233f44b0fa5b7b762de71e0ba2691ed2b8",
-      "targetBlob": "119eba20a6f85a4efde07149b05aa3196489798a",
-      "bytes": 876,
-      "disposition": "adapted import paths and provenance"
+      "targetBlob": "919b8144d1545e0e3c77deef96500b0515a24bc2",
+      "bytes": 907,
+      "disposition": "adapted import paths and provenance; explicit TypeScript inputs instead of legacy nocheck"
     },
     {
       "source": "packages/titan-platform/src/workforce-delegation/certification.ts",
@@ -63,9 +63,9 @@
       "source": "packages/titan-platform/src/workforce-delegation/telemetry.ts",
       "target": "packages/field-workforce-lifecycle/src/workforce-delegation/telemetry.ts",
       "sourceBlob": "f8af47df3b584fafa70487c3484a8d344b83c8f4",
-      "targetBlob": "76284e994843e72f96b65f0567918a648a65edc3",
-      "bytes": 9459,
-      "disposition": "adapted import paths and provenance"
+      "targetBlob": "daffaa2defaf4be52fc6acb56d240e638d8598f8",
+      "bytes": 9435,
+      "disposition": "adapted import paths and provenance; equivalent type/value imports consolidated"
     },
     {
       "source": "packages/titan-platform/src/workforce-lifecycle/configuration.ts",

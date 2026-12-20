@@ -41,6 +41,7 @@ import type { BudgetLedger } from './budgets.ts';
 import { canStartWork, createControlState, isRunStopped, seedControls, type ControlState, type RosterSeed } from './controls.ts';
 import { recoverInterruptedRuns } from './recovery.ts';
 import { siteModelRunId, siteReviewRunId, SITE_DRAFT_ROLE, type SiteModelIdentity } from './site-model-identity.ts';
+import type { AssistantDraftField } from './assistant-fields.ts';
 import { SITE_REVIEWS, isSiteReview, reviewSummary, encodeReviewSummary, type SiteReviewId, type SiteReviewAssignment } from '../../infrastructure/front-desk/site-team-review.ts';
 import { DUTY_DRAFT_TOOL, TEAM_DUTY_RUNS, dutyOfRun, dutyOutcome, dutyReads, dutyTools, encodeDutyReceipt, isTeamDuty,
   type DutyAssignment, type DutyDraft, type DutyFinding, type DutyInput, type DutyReceipt, type TeamDutyId } from '../capabilities/mvp-duty-runs.ts';
@@ -146,7 +147,7 @@ export interface WorkforceRuntime {
   /** Configuration metadata only. No transport callable is exposed to consumers. */
   model: Readonly<Pick<ModelProvider, 'version' | 'model'>> | null;
   /** Trusted server caller only: creates its own persisted run, never accepts a client run id or team. */
-  draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput): Promise<ModelRunResult>;
+  draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, field?: AssistantDraftField): Promise<ModelRunResult>;
   /** Trusted signed site adapter only. Recheck the live site grant before every protected model effect. */
   draftForSite(companyId: unknown, identity: SiteModelIdentity, authorize: () => Promise<boolean>, input: ModelDraftInput): Promise<ModelRunResult>;
   /** A bounded canonical read performed by an assigned Team specialist, with no model or write tools. */
@@ -417,7 +418,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     }
   }
 
-  async function draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, teamId?: string, businessContext = false): Promise<ModelRunResult> {
+  async function draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, teamId?: string, businessContext = false, field?: AssistantDraftField): Promise<ModelRunResult> {
     if (!actorDraftConfigured || !modelConfig) return { ok:false, reason:'model_not_configured', run:null };
     const company = tryCompanyId(companyId);
     if (!company || (scoped !== null && company !== scoped) || typeof actorId !== 'string' || !actorId.trim() || actorId.length > 128)
@@ -442,6 +443,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
         modelRequestedBy:actorId,
         ...(agentId ? {modelRequestedAgent:agentId} : {}),
         ...(businessContext ? {modelBusinessContext:true} : {}),
+        ...(field !== undefined ? {modelAssistantField:field} : {}),
       });
       if (!created.ok) return created;
       const result = await startDraft(company,created.run.id,input,actorId,agentId ?? undefined,businessContext);
@@ -742,7 +744,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     engine,
     controls,
     model: configuredModel ? Object.freeze({model:configuredModel.model,version:configuredModel.version}) : actorDraftConfigured && modelConfig ? Object.freeze({model:modelConfig.policy.model,version:'workforce-model-v1' as const}) : null,
-    draftForActor: (companyId,actorId,input) => draftForActor(companyId,actorId,input),
+    draftForActor: (companyId,actorId,input,field) => draftForActor(companyId,actorId,input,undefined,false,field),
     draftForSite,
     runSiteReview,
     runTeamDuty,
