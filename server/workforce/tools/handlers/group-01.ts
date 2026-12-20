@@ -23,6 +23,7 @@
  *   - identity.verify_request: there is no verification source, so the handler returns not_implemented and writes nothing.
  */
 import { z } from 'zod';
+import { quoteAmounts } from '../../../modules/business/quote-create-store.mjs';
 import { requireCompanyId } from '../../../services/ai-runtime/company.ts';
 import type { CompanyId } from '../../../services/ai-runtime/types.ts';
 import type { SqlExecutor } from '../../runtime/pg-store.ts';
@@ -129,6 +130,8 @@ const estimateCreateInput = z
     workOrderId: uuid.optional(),
     subtotalCents: cents,
     taxCents: cents.optional(),
+    /** Tax rate in basis points (1000 = 10%). When given, tax is computed with the app's quote rule. */
+    taxRateBps: z.number().int().min(0).max(10_000).optional(),
     notes: shortText(2000).optional(),
     internalNotes: shortText(2000).optional(),
   })
@@ -243,6 +246,26 @@ const iso = (value: unknown): string | null =>
 
 function notImplemented(reason: string) {
   return { status: 'not_implemented', reason };
+}
+
+/**
+ * Quote draft totals. With a tax rate, tax comes from the app's own quote rule (quoteAmounts: half-up rounding,
+ * same range check as catalogue quotes), so a model never does the tax arithmetic. A taxCents that disagrees with
+ * the rate is refused. Without a rate, the given taxCents (default 0) is used as before.
+ */
+export function estimateTotals(args: { subtotalCents: number; taxCents?: number; taxRateBps?: number }): {
+  taxCents: number;
+  totalCents: number;
+} {
+  if (args.taxRateBps === undefined) {
+    const taxCents = args.taxCents ?? 0;
+    return { taxCents, totalCents: args.subtotalCents + taxCents };
+  }
+  const amounts = quoteAmounts(args.subtotalCents, args.taxRateBps);
+  if (args.taxCents !== undefined && args.taxCents !== amounts.taxCents) {
+    throw new Group01InputError('invalid input: taxCents');
+  }
+  return { taxCents: amounts.taxCents, totalCents: amounts.totalCents };
 }
 
 function firstRow(rows: Record<string, unknown>[], what: string): Record<string, unknown> {
@@ -474,13 +497,13 @@ const SPECS: readonly Group01Spec[] = [
       workOrderId: field('string'),
       subtotalCents: field('number', true),
       taxCents: field('number'),
+      taxRateBps: field('number'),
       notes: field('string'),
       internalNotes: field('string'),
     },
     run: async (args, companyId, db) => {
       // Always a draft. Sending a quote is a customer contact and is not done here.
-      const taxCents = args.taxCents ?? 0;
-      const totalCents = args.subtotalCents + taxCents;
+      const { taxCents, totalCents } = estimateTotals(args);
       const result = await need(db).query(
         `INSERT INTO estimates
            (company_id, client_id, property_id, work_order_id, status, subtotal_cents, tax_cents, total_cents,
