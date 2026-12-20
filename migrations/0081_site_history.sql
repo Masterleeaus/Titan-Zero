@@ -1,4 +1,5 @@
--- #1163 candidate; register only after independent migration owner review.
+-- #1163: property site history, condition notes and issue events (promoted from candidates on owner request, 20 Dec 2026).
+-- Routes stay off until SITE_HISTORY_ENABLED=true (server) and VITE_SITE_HISTORY_ENABLED=true (client build).
 BEGIN;
 DO $guard$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='desk_app' AND NOT rolsuper AND NOT rolbypassrls) THEN RAISE EXCEPTION 'Site history requires restricted desk_app'; END IF;

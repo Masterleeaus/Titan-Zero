@@ -14,7 +14,7 @@ const SELECT='id,company_id AS "companyId",asset_type AS "assetType",name,serial
 const id=v=>{if(typeof v!=='string'||!UUID.test(v))throw new TypeError('Invalid identifier');return v.toLowerCase();};
 function integer(v,min,max){if(!Number.isSafeInteger(v)||v<min||v>max)throw new RangeError('Invalid integer');return v;}
 function strict(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!keys.includes(k)))throw new TypeError('Invalid asset input');}
-function clean(value,max){if(typeof value!=='string'||!value.trim()||value.trim().length>max||/[\u0000-\u001f\u007f]/.test(value))throw new TypeError('Invalid asset text');return value.trim();}
+function clean(value,max){if(typeof value!=='string'||!value.trim()||value.trim().length>max||Array.prototype.some.call(value, (_, index) => { const code = value.charCodeAt(index); return code <= 31 || code === 127; }))throw new TypeError('Invalid asset text');return value.trim();}
 export function validateAssetRegistration(input){
  strict(input,['assetType','name','serialNumber','conditionState']);
  const {assetType,name,serialNumber=null,conditionState='unknown'}=input;

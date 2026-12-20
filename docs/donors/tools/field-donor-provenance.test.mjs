@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {auditManifest,summarize,isManifestPath} from "../../scripts/audit-field-donor-provenance.mjs";
+import {auditManifest,summarize,isManifestPath} from "./audit-field-donor-provenance.mjs";
 const a="a".repeat(40),b="b".repeat(40),c="c".repeat(40),repo="Masterleeaus/Titan-Zero-Field-Service-Workforce";
 const src=new Map([["src/a.ts",a],["src/b.ts",b]]);
 const dst=new Map([["vendor/field-a/a.ts",a],["vendor/field-a/b.ts",c],["vendor/field-b/a.ts",a]]);

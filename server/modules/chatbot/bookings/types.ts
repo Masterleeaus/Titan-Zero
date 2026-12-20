@@ -16,14 +16,25 @@ export type ReminderStatus = (typeof REMINDER_STATUSES)[number];
 export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 
+/** A break inside one day's hours (#630, Scheduled BreakWindow), such as lunch. Times are "HH:MM", 24-hour. */
+export interface DayBreak {
+  start: string;
+  end: string;
+}
+
 /** Working hours for one weekday in the calendar's own timezone. Times are "HH:MM", 24-hour. */
 export interface DayHours {
   enabled: boolean;
   start: string;
   end: string;
+  /** Times inside start..end that are not bookable (#630). Optional; absent means no breaks. */
+  breaks?: DayBreak[];
 }
 
-/** Same shape as the Desk appointment_settings.working_hours column (shared/schema.ts). */
+/**
+ * Same shape as the Desk appointment_settings.working_hours column (shared/schema.ts), plus the optional breaks
+ * list (#630) that only bookings read.
+ */
 export type WeeklyAvailability = Partial<Record<Weekday, DayHours>>;
 
 export interface CalendarRecord {

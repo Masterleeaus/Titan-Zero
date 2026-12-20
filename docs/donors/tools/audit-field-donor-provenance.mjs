@@ -62,7 +62,7 @@ export function auditCommits(targetRepo,targetCommit,donorRepo,donorCommit){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
     const [targetCommit,donorRepo,donorCommit]=process.argv.slice(2);
-    if(!targetCommit||!donorRepo||!donorCommit||process.argv.length!==5)throw Error("Usage: node scripts/audit-field-donor-provenance.mjs <target-commit> <local-donor-repo> <donor-commit>");
+    if(!targetCommit||!donorRepo||!donorCommit||process.argv.length!==5)throw Error("Usage: node docs/donors/tools/audit-field-donor-provenance.mjs <target-commit> <local-donor-repo> <donor-commit>");
     const result=auditCommits(".",targetCommit,donorRepo,donorCommit);
     console.log(JSON.stringify(result,null,2));
     const s=result.summary;

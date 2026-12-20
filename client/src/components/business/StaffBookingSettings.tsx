@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { weekdays, normalizedHours, checkedHours, checkedLeaveList, checkedLeaveResult, hoursPayload, leavePayload, settingsPath, type Hours, type HoursRow, type Conflict } from "@/lib/staff-booking-settings";
+import { weekdays, MAX_BREAKS_PER_DAY, normalizedHours, checkedHours, checkedLeaveList, checkedLeaveResult, hoursPayload, leavePayload, settingsPath, type Hours, type HoursRow, type Conflict, type Day, type Break } from "@/lib/staff-booking-settings";
 import type { Staff } from "@/lib/business-job-form";
 
 type Draft={timezone:string;availability:Hours;original:HoursRow|null};
@@ -16,6 +16,7 @@ const utcDate=(days:number)=>new Date(Date.now()+days*86400000).toISOString().sl
 export function StaffBookingSettings({companyId,actorId,staff,timezone,disabled,onChanged}:{companyId:string;actorId:string;staff:Staff;timezone:string;disabled:boolean;onChanged:()=>void}){
   const client=useQueryClient();
   const [draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+  const setBreaks=(day:Day,breaks:Break[])=>setDraft(d=>d&&{...d,availability:{...d.availability,[day]:{...d.availability[day],breaks}}});
   const [from,setFrom]=useState(()=>utcDate(0)),[to,setTo]=useState(()=>utcDate(31));
   const [start,setStart]=useState(""),[end,setEnd]=useState(""),[reason,setReason]=useState("");
   const [conflicts,setConflicts]=useState<Conflict[]>([]);
@@ -95,6 +96,13 @@ export function StaffBookingSettings({companyId,actorId,staff,timezone,disabled,
         <Label className="flex items-center gap-2 capitalize"><input type="checkbox" checked={draft.availability[day].enabled} disabled={blocked} onChange={e=>setDraft({...draft,availability:{...draft.availability,[day]:{...draft.availability[day],enabled:e.target.checked}}})}/>{day}</Label>
         <Input aria-label={day+" start"} type="time" value={draft.availability[day].start} disabled={blocked||!draft.availability[day].enabled} onChange={e=>setDraft({...draft,availability:{...draft.availability,[day]:{...draft.availability[day],start:e.target.value}}})}/>
         <Input aria-label={day+" end"} type="time" value={draft.availability[day].end} disabled={blocked||!draft.availability[day].enabled} onChange={e=>setDraft({...draft,availability:{...draft.availability,[day]:{...draft.availability[day],end:e.target.value}}})}/>
+        {(draft.availability[day].breaks??[]).map((b,i)=><div key={i} className="flex flex-wrap items-center gap-2 sm:col-span-3 sm:pl-6">
+          <span className="text-sm">Break</span>
+          <Input aria-label={day+" break "+(i+1)+" start"} type="time" className="w-32" value={b.start} disabled={blocked||!draft.availability[day].enabled} onChange={e=>setBreaks(day,(draft.availability[day].breaks??[]).map((x,j)=>j===i?{...x,start:e.target.value}:x))}/>
+          <Input aria-label={day+" break "+(i+1)+" end"} type="time" className="w-32" value={b.end} disabled={blocked||!draft.availability[day].enabled} onChange={e=>setBreaks(day,(draft.availability[day].breaks??[]).map((x,j)=>j===i?{...x,end:e.target.value}:x))}/>
+          <Button type="button" variant="outline" disabled={blocked} onClick={()=>setBreaks(day,(draft.availability[day].breaks??[]).filter((_,j)=>j!==i))}>Remove break</Button>
+        </div>)}
+        {draft.availability[day].enabled&&(draft.availability[day].breaks??[]).length<MAX_BREAKS_PER_DAY&&<div className="sm:col-span-3 sm:pl-6"><Button type="button" variant="outline" disabled={blocked} onClick={()=>setBreaks(day,[...(draft.availability[day].breaks??[]),{start:"12:00",end:"12:30"}])}>Add break</Button></div>}
       </div>)}
       {!unchanged&&<p role="status">Settings are refreshing or changed. Reload before saving.</p>}
       <div className="flex gap-2"><Button type="submit" disabled={blocked||!unchanged}>Save weekly hours</Button><Button type="button" variant="outline" disabled={blocked} onClick={()=>setDraft(null)}>Cancel</Button></div>

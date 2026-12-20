@@ -1,6 +1,6 @@
 # Field donor provenance: pinned-main audit (#1215)
 
-Target commit: `4c6f1941a22ecd9cf17aece6c7c7c158087f0471`; donor commit: `e74cfa4523de1fc33fa7c7b867cc90accecc2923`. Two JSON shards in `audit/` contain all manifest rows, independently compared with exact Git trees (regular tracked blobs only). The scripts read a local Git object store without modifying either checkout; no network or runtime activation. Run `node scripts/audit-field-donor-provenance.mjs <target-commit> <local-donor-repo> <donor-commit>` from the Titan Zero repository. Nonzero exit means unresolved provenance, not necessarily a release defect. Scope is the 18 discovered top-level field/hierarchy-source manifests at this exact commit, not all donor trees, open PRs or unmanifested files. The 20 earlier-PR references remain pending until their declared destinations exist on main; do not recopy them.
+Target commit: `4c6f1941a22ecd9cf17aece6c7c7c158087f0471`; donor commit: `e74cfa4523de1fc33fa7c7b867cc90accecc2923`. Two JSON shards in `audit/` contain all manifest rows, independently compared with exact Git trees (regular tracked blobs only). The scripts read a local Git object store without modifying either checkout; no network or runtime activation. Run `node docs/donors/tools/audit-field-donor-provenance.mjs <target-commit> <local-donor-repo> <donor-commit>` from the Titan Zero repository. Nonzero exit means unresolved provenance, not necessarily a release defect. Scope is the 18 discovered top-level field/hierarchy-source manifests at this exact commit, not all donor trees, open PRs or unmanifested files. The 20 earlier-PR references remain pending until their declared destinations exist on main; do not recopy them.
 
 ## Combined results
 
@@ -55,3 +55,7 @@ Main `25b0568e711657b455d0c77f241eb1838de145d8` was independently audited after 
 ```
 
 This is a second pinned snapshot, not an additional intake. It does not establish redistribution rights or production integration. The 20 pending #1197 references remain separately tracked; #1263 is still outside main at this pin.
+
+## Audit boundary
+
+The read-only audit and its regression fixtures live with donor evidence, outside ordinary application and tooling paths. Run `node --test docs/donors/tools/field-donor-provenance.test.mjs` explicitly. The existing archive isolation guard and standard runtime test command remain unchanged. This offline audit does not import donor code.

@@ -31,3 +31,5 @@ err2.json
 **/*.pid
 **/.titan-backup/
 **/.claude
+# Detached Field workforce reference payload is not a build input.
+vendor/field-service-workforce-originals

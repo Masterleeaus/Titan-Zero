@@ -44,6 +44,8 @@ import { registerAdminUserRoutes } from "./routes/core/admin-user-routes";
 import { registerContactsToolsRoutes } from "./routes/core/contacts-tools-routes";
 import { registerClientRoutes } from "./routes/core/client-routes";
 import { registerVisitDispatchRoutes } from "./routes/core/visit-dispatch-routes";
+import { registerAssetRegisterRoutes } from "./routes/core/asset-register-routes";
+import { registerFleetRoutes } from "./routes/core/fleet-routes";
 import { registerCustomerCareRoutes } from "./routes/core/customer-care-routes";
 import { registerElevenLabsAgentRoutes } from "./routes/core/elevenlabs-agent-routes";
 import { registerElevenLabsVoiceRoutes } from "./routes/core/elevenlabs-voice-routes";
@@ -158,6 +160,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Routes: company-scoped business customers and property records.
   registerClientRoutes(app);
   registerVisitDispatchRoutes(app);
+  // #1153/#1154: default off; each registrar returns early unless its env flag is "true".
+  registerAssetRegisterRoutes(app);
+  registerFleetRoutes(app);
   registerCustomerCareRoutes(app);
 
   // Routes: ElevenLabs agents, see server/routes/core/elevenlabs-agent-routes.ts
