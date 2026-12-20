@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { litresToMl, odometer, serviceTypeKey, assetPath, prepareRegistration, prepareFuel, prepareService, confirmsAttempt, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, validAttempt } from "../../client/src/lib/asset-entry.ts";
+import { litresToMl, odometer, serviceTypeKey, assetPath, prepareRegistration, prepareFuel, prepareService, confirmsAttempt, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, validAttempt, runAttemptSave, runAttemptDiscard } from "../../client/src/lib/asset-entry.ts";
 
 const read = (rel) => readFileSync(new URL("../../" + rel, import.meta.url), "utf8");
 
@@ -92,7 +92,7 @@ test("a full page offers the next page instead of looking complete", () => {
 
 test("the page clears entered values only after a confirmed save and keeps the exact attempt for retry", () => {
   const page = read("client/src/pages/AssetsPage.tsx");
-  assert.match(page, /try \{ await send\(attempt\); clearAttempt\(localStorage, key\); setPending\(null\); return true; \}/);
+  assert.match(page, /case "saved": setError\(""\); return true;/);
   assert.match(page, /if \(ok\) \{ setLitres\(""\); setFuelKm\(""\); void load\(\); \}/);
   assert.match(page, /fuel\.save\(fuel\.pending, sendFuel\)/);
   assert.match(page, /registerAsset\(scope, x\)/);
@@ -148,6 +148,58 @@ test("an old save callback refreshes the view showing now, not the one it was cr
   assert.deepEqual(shown, { filter: "vehicle", rows: "vehicle" });
   const page = read("client/src/pages/AssetsPage.tsx");
   assert.match(page, /const \{ filter: type, offset: from \} = view\.current;/);
-  assert.match(page, /writeAttempt\(localStorage, key, attempt\); setPending\(attempt\);/);
-  assert.match(page, /if \(running\.current\) return false;/);
+  assert.match(page, /runAttemptSave\(\{ store: localStorage, key, kind, attempt, send, lock: browserLock \}\)/);
+  assert.match(page, /if \(running\.current\) return null;/);
+  assert.match(page, /navigator\.locks\.request\(key, \{ mode: "exclusive", ifAvailable: true \}/);
+});
+
+// One shared storage and one shared lock stand in for two browser tabs.
+function sharedLock() {
+  const held = new Set();
+  return async (key, work) => { if (held.has(key)) return null; held.add(key); try { return await work(); } finally { held.delete(key); } };
+}
+const att = (n) => Object.freeze({ id: "00000000-0000-4000-8000-00000000000" + n, filledAt: "2026-12-20T00:00:00.000Z", odometerKm: null, fuelMl: 1000, isFullTank: true, odometerSuspect: false });
+
+test("two tabs: a tab cannot overwrite or clear another tab's unconfirmed save", async () => {
+  const store = memoryStore(), lock = sharedLock(), key = attemptKey(CO, "owner", "fuel", VAN);
+  const committed = [];
+  let releaseA; const slowA = new Promise((r) => { releaseA = r; });
+  // Tab A starts a save and waits for its response while holding the lock.
+  const a = runAttemptSave({ store, key, kind: "fuel", attempt: att(1), lock, send: async (x) => { committed.push(x.id); await slowA; } });
+  await new Promise((r) => setImmediate(r));
+  // Tab B tries meanwhile: refused, nothing written, nothing sent.
+  const b = await runAttemptSave({ store, key, kind: "fuel", attempt: att(2), lock, send: async (x) => { committed.push(x.id); } });
+  assert.equal(b.status, "busy");
+  assert.equal(store.getItem(key), JSON.stringify(att(1)));
+  releaseA();
+  assert.equal((await a).status, "saved");
+  assert.equal(store.getItem(key), null);
+  // Tab B now saves ID 2, which commits but loses its response: the journal keeps ID 2.
+  const lost = await runAttemptSave({ store, key, kind: "fuel", attempt: att(2), lock, send: async (x) => { committed.push(x.id); throw new Error("network"); } });
+  assert.equal(lost.status, "failed");
+  // A stale tab with no pending attempt tries ID 3: refused, and shown ID 2 to retry instead.
+  const stale = await runAttemptSave({ store, key, kind: "fuel", attempt: att(3), lock, send: async (x) => { committed.push(x.id); } });
+  assert.equal(stale.status, "conflict");
+  assert.deepEqual(stale.pending, att(2));
+  // A tab discarding what it saw earlier (ID 1) cannot remove ID 2.
+  const wrongDiscard = await runAttemptDiscard({ store, key, kind: "fuel", expected: att(1), lock });
+  assert.equal(wrongDiscard.status, "changed");
+  assert.equal(store.getItem(key), JSON.stringify(att(2)));
+  assert.deepEqual(committed, [att(1).id, att(2).id]);
+  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", expected: att(2), lock })).status, "discarded");
+});
+
+test("a confirmed save stays confirmed when journal cleanup fails, and a failed discard keeps the journal", async () => {
+  const base = memoryStore(), key = attemptKey(CO, "owner", "fuel", VAN);
+  let failRemove = true;
+  const store = { getItem: base.getItem, setItem: base.setItem, removeItem: (k) => { if (failRemove) throw new Error("quota"); base.removeItem(k); } };
+  const saved = await runAttemptSave({ store, key, kind: "fuel", attempt: att(4), lock: sharedLock(), send: async () => ({}) });
+  assert.equal(saved.status, "saved_cleanup_failed");
+  const kept = await runAttemptDiscard({ store, key, kind: "fuel", expected: att(4), lock: sharedLock() });
+  assert.equal(kept.status, "storage_failed");
+  assert.deepEqual(kept.pending, att(4));
+  assert.equal(store.getItem(key), JSON.stringify(att(4)));
+  failRemove = false;
+  assert.equal((await runAttemptDiscard({ store, key, kind: "fuel", expected: att(4), lock: sharedLock() })).status, "discarded");
+  assert.equal((await runAttemptSave({ store, key, kind: "fuel", attempt: att(5), lock: null, send: async () => { throw new Error("must not send"); } })).status, "unavailable");
 });

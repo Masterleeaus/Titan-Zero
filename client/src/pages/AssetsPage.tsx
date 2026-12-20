@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  ASSET_CONDITIONS, ASSET_TYPES, ASSET_TYPE_LABELS, assetPaging, assetScope, changeCondition, clearAttempt, latestRequests, listAssets, litresToMl,
-  attemptKey, odometer, prepareFuel, prepareRegistration, prepareService, readAttempt, readFleet, recordFuel, recordService, registerAsset, serviceTypeKey, writeAttempt,
-  type Asset, type AssetScope, type AttemptKind, type FleetOverview,
+  ASSET_CONDITIONS, ASSET_TYPES, ASSET_TYPE_LABELS, assetPaging, assetScope, changeCondition, latestRequests, listAssets, litresToMl, runAttemptDiscard, runAttemptSave,
+  attemptKey, odometer, prepareFuel, prepareRegistration, prepareService, readAttempt, readFleet, recordFuel, recordService, registerAsset, serviceTypeKey,
+  type Asset, type AssetScope, type AttemptKind, type AttemptLock, type FleetOverview,
 } from "@/lib/asset-register-client";
 
 const fleetEnabled = import.meta.env.VITE_BUSINESS_FLEET_ENABLED === "true";
@@ -18,8 +18,14 @@ const today = () => new Date().toISOString().slice(0, 10);
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 const newId = () => crypto.randomUUID();
 
-/** Runs one save for a fixed attempt, kept in local storage until confirmed, so leaving and coming back retries
- * the same record. Returns true only on a confirmed save. The ref lock stops a second submit before state updates. */
+// Web Locks coordinate saves and discards between tabs; without them nothing is sent.
+const browserLock: AttemptLock | null = typeof navigator !== "undefined" && navigator.locks
+  ? (key, work) => navigator.locks.request(key, { mode: "exclusive", ifAvailable: true }, (lock) => (lock ? work() : null))
+  : null;
+
+/** Runs one save for a fixed attempt. The attempt is journaled in local storage under a cross-tab lock until the
+ * server confirms it, so leaving, remounting or another tab can only retry the same record. Returns true only on a
+ * confirmed save. The ref lock stops a second submit in this tab before state updates. */
 function useAttempt<A>(scope: AssetScope, kind: AttemptKind, assetId?: string) {
   const key = attemptKey(scope.companyId, scope.actorId, kind, assetId);
   const [stored] = useState(() => { try { return readAttempt<A>(localStorage, key, kind); } catch { return { attempt: null, unreadable: true }; } });
@@ -27,18 +33,36 @@ function useAttempt<A>(scope: AssetScope, kind: AttemptKind, assetId?: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(stored.unreadable ? "A saved attempt in this browser could not be read." : "");
   const running = useRef(false);
-  async function save(attempt: A, send: (a: A) => Promise<unknown>): Promise<boolean> {
-    if (running.current) return false;
-    running.current = true; setBusy(true); setError("");
-    try { writeAttempt(localStorage, key, attempt); setPending(attempt); }
-    catch { running.current = false; setBusy(false); setError("This browser can't keep a copy of the save, so nothing was sent. Check browser storage and try again."); return false; }
-    try { await send(attempt); clearAttempt(localStorage, key); setPending(null); return true; }
-    catch (e) { setError(message(e)); return false; }
-    finally { running.current = false; setBusy(false); }
+  async function guarded<T>(work: () => Promise<T>): Promise<T | null> {
+    if (running.current) return null;
+    running.current = true; setBusy(true);
+    try { return await work(); } finally { running.current = false; setBusy(false); }
   }
-  function discard() { if (running.current) return; try { clearAttempt(localStorage, key); } catch { /* storage unavailable: state still clears */ } setPending(null); setError(""); }
+  async function save(attempt: A, send: (a: A) => Promise<unknown>): Promise<boolean> {
+    const out = await guarded(() => runAttemptSave({ store: localStorage, key, kind, attempt, send, lock: browserLock }));
+    if (!out) return false;
+    setPending(out.pending);
+    switch (out.status) {
+      case "saved": setError(""); return true;
+      case "saved_cleanup_failed": setError("Saved. This browser couldn't clear its note of the save; dismiss it below."); return true;
+      case "failed": setError(message(out.error)); return false;
+      case "conflict": setError("Another tab has an unconfirmed save for this record. Retry or discard that one first."); return false;
+      case "busy": setError("Another tab is saving this record right now. Wait for it to finish, then refresh."); return false;
+      case "unavailable": setError("This browser can't coordinate saves between tabs, so nothing was sent. Use a current browser."); return false;
+      default: setError("This browser can't keep a copy of the save, so nothing was sent. Check browser storage and try again."); return false;
+    }
+  }
+  async function discard() {
+    const out = await guarded(() => runAttemptDiscard({ store: localStorage, key, kind, expected: pending, lock: browserLock }));
+    if (!out) return;
+    setPending(out.pending);
+    if (out.status === "discarded") setError("");
+    else if (out.status === "changed") setError("This record changed in another tab. Check it before discarding.");
+    else if (out.status === "busy") setError("Another tab is saving this record right now. Try again shortly.");
+    else setError("This browser couldn't remove its note of the save, so it is kept. Check browser storage and try again.");
+  }
   const blocked = stored.unreadable && pending === null && error !== "";
-  return { pending, busy, error, save, discard, locked: busy || pending !== null || blocked };
+  return { pending, busy, error, save, discard: () => void discard(), locked: busy || pending !== null || blocked };
 }
 
 function PendingNotice({ pending, error, busy, discard, children }: { pending: unknown; error: string; busy: boolean; discard: () => void; children: ReactNode }) {

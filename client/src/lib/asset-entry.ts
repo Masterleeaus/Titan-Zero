@@ -80,3 +80,45 @@ export function readAttempt<A>(store: AttemptStore, key: string, kind: AttemptKi
 }
 export function writeAttempt(store: AttemptStore, key: string, attempt: unknown): void { store.setItem(key, JSON.stringify(attempt)); }
 export function clearAttempt(store: AttemptStore, key: string): void { store.removeItem(key); }
+
+// Cross-tab coordination. Every save and discard runs under an exclusive Web Lock for its journal key, re-reads
+// the journal inside the lock, never overwrites a different attempt, and only removes the exact entry it owns.
+// Without Web Locks nothing is sent. Transport success and journal cleanup are reported separately.
+export type AttemptLock = <T>(key: string, work: () => Promise<T>) => Promise<T | null>;
+export type SaveOutcome<A> =
+  | { status: "saved"; pending: null }
+  | { status: "saved_cleanup_failed"; pending: A }
+  | { status: "failed"; pending: A; error: unknown }
+  | { status: "conflict"; pending: A | null }
+  | { status: "busy" | "unavailable" | "storage_failed"; pending: A | null };
+export async function runAttemptSave<A>(o: { store: AttemptStore; key: string; kind: AttemptKind; attempt: A; send: (a: A) => Promise<unknown>; lock: AttemptLock | null }): Promise<SaveOutcome<A>> {
+  if (!o.lock) return { status: "unavailable", pending: null };
+  const own = JSON.stringify(o.attempt);
+  const result = await o.lock(o.key, async (): Promise<SaveOutcome<A>> => {
+    let current: { attempt: A | null; unreadable: boolean };
+    try { current = readAttempt<A>(o.store, o.key, o.kind); } catch { return { status: "storage_failed", pending: null }; }
+    if (current.unreadable) return { status: "conflict", pending: null };
+    if (current.attempt && JSON.stringify(current.attempt) !== own) return { status: "conflict", pending: current.attempt };
+    if (!current.attempt) { try { writeAttempt(o.store, o.key, o.attempt); } catch { return { status: "storage_failed", pending: null }; } }
+    try { await o.send(o.attempt); } catch (error) { return { status: "failed", pending: o.attempt, error }; }
+    try { if (o.store.getItem(o.key) === own) clearAttempt(o.store, o.key); } catch { return { status: "saved_cleanup_failed", pending: o.attempt }; }
+    return { status: "saved", pending: null };
+  });
+  return result ?? { status: "busy", pending: o.attempt };
+}
+export type DiscardOutcome<A> = { status: "discarded"; pending: null } | { status: "changed" | "busy" | "unavailable" | "storage_failed"; pending: A | null };
+export async function runAttemptDiscard<A>(o: { store: AttemptStore; key: string; kind: AttemptKind; expected: A | null; lock: AttemptLock | null }): Promise<DiscardOutcome<A>> {
+  if (!o.lock) return { status: "unavailable", pending: o.expected };
+  const result = await o.lock(o.key, async (): Promise<DiscardOutcome<A>> => {
+    let raw: string | null;
+    try { raw = o.store.getItem(o.key); } catch { return { status: "storage_failed", pending: o.expected }; }
+    // Only remove the entry this tab showed (or an unreadable one it reported); another tab's attempt stays.
+    if (raw !== null && o.expected !== null && raw !== JSON.stringify(o.expected)) {
+      const now = readAttempt<A>(o.store, o.key, o.kind);
+      return { status: "changed", pending: now.attempt };
+    }
+    try { if (raw !== null) clearAttempt(o.store, o.key); } catch { return { status: "storage_failed", pending: o.expected }; }
+    return { status: "discarded", pending: null };
+  });
+  return result ?? { status: "busy", pending: o.expected };
+}

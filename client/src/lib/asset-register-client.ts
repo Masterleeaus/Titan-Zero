@@ -5,7 +5,7 @@ import { AuthStorage } from "@/lib/auth-storage";
 import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
 import { apiRequest } from "@/lib/queryClient";
 import { assetPath, confirmsAttempt, ASSET_PAGE_SIZE, type RegistrationAttempt, type FuelAttempt, type ServiceAttempt } from "@/lib/asset-entry";
-export { assetPath, litresToMl, odometer, serviceTypeKey, prepareRegistration, prepareFuel, prepareService, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, type AttemptKind, type RegistrationAttempt, type FuelAttempt, type ServiceAttempt } from "@/lib/asset-entry";
+export { assetPath, litresToMl, odometer, serviceTypeKey, prepareRegistration, prepareFuel, prepareService, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, runAttemptSave, runAttemptDiscard, type AttemptKind, type AttemptLock, type RegistrationAttempt, type FuelAttempt, type ServiceAttempt } from "@/lib/asset-entry";
 
 export type AssetScope = { companyId: string; actorId: string };
 export const ASSET_TYPES = ["equipment", "vehicle", "tool", "ppe_reusable", "container", "other"] as const;
