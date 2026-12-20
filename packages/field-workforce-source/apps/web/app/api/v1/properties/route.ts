@@ -1,8 +1,8 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withRole } from "@/lib/auth/middleware";
-import type { AuthSession } from "@/lib/auth/middleware";
+import { withRole, type AuthSession } from "@/lib/auth/middleware";
+
 import { appendAuditLog } from "@/lib/db/audit";
 import { portableQuery, withPortableTransaction } from "@/lib/db/portable";
 import { logger } from "@/lib/logger";
@@ -23,7 +23,7 @@ export const GET = withRole(["owner", "admin"], async (request: NextRequest, ses
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") ?? "").trim().toLowerCase();
   const clientId = searchParams.get("client_id") ?? "";
-  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") ?? "100"), 1), 200);
+  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") ?? "100", 10), 1), 200);
 
   const params: unknown[] = [session.accountId];
   const conditions = ["p.account_id = $1"];

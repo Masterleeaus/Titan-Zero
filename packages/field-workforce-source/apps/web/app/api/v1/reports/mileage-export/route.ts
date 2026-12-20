@@ -9,8 +9,8 @@ import {
   hybridMileageExportToCsv,
   type MilesSource,
 } from "@titan-zero/domain";
-import { withRole } from "@/lib/auth/middleware";
-import type { AuthSession } from "@/lib/auth/middleware";
+import { withRole, type AuthSession } from "@/lib/auth/middleware";
+
 import { query } from "@/lib/db";
 import { logger } from "@/lib/logger";
 

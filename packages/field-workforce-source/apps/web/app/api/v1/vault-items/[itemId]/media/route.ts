@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import { withAuth } from "../../../../../../lib/auth/middleware";
-import type { AuthSession } from "../../../../../../lib/auth/middleware";
+import { withAuth, type AuthSession } from "../../../../../../lib/auth/middleware";
+
 import { getPool, query, queryOne } from "../../../../../../lib/db";
 import { logger } from "../../../../../../lib/logger";
 

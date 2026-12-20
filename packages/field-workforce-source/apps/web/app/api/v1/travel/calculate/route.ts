@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withRole } from "@/lib/auth/middleware";
-import type { AuthSession } from "@/lib/auth/middleware";
+import { withRole, type AuthSession } from "@/lib/auth/middleware";
+
 import { withPortableTransaction } from "@/lib/db/portable";
 import { logger } from "@/lib/logger";
 import { calculateTravelForAccount } from "@/lib/travel/calculate";

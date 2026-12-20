@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
-import { withAuth } from "../../../../../../../../lib/auth/middleware";
-import type { AuthSession } from "../../../../../../../../lib/auth/middleware";
+import { withAuth, type AuthSession } from "../../../../../../../../lib/auth/middleware";
+
 import { queryOne } from "../../../../../../../../lib/db";
 import { logger } from "../../../../../../../../lib/logger";
 
