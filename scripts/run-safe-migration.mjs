@@ -164,6 +164,8 @@ const MIGRATIONS = [
   { file: '0077_company_ai_monthly_budget.sql', required: true },
   { file: '0078_service_payment_methods.sql', required: true },
   { file: '0079_service_invoice_payment_evidence.sql', required: true },
+  // Issue #489/#1218: durable per-source claims for Agent Team duty drafts.
+  { file: '0081_workforce_duty_item_claims.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

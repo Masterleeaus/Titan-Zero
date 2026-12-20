@@ -310,6 +310,29 @@ test('a repeat is skipped before the cap, so the next quote takes its place',asy
  assert.equal(decodeDutyReceipt(second.run.reason).truncated,false);
 });
 
+test('two quotes with the same wording are separate items, so the second is still followed up',async()=>{
+ const same={client_id:C1,status:'sent',total_cents:5000,expires_at:null};
+ const quoteA={...same,company_id:A,id:'q-a',sent_at:'2026-12-10T09:00:00.000Z',created_at:'2026-12-10T09:00:00.000Z'};
+ const quoteB={...same,company_id:A,id:'q-b',sent_at:'2026-12-10T10:00:00.000Z',created_at:'2026-12-10T10:00:00.000Z'};
+ const f=fixture({estimates:[quoteA]});
+ const first=await f.run('quiet-quote-follow-up');
+ assert.deepEqual(first.drafts.map(d=>d.sourceId),['q-a']);
+ f.data.estimates=[quoteB];
+ const second=await f.run('quiet-quote-follow-up');
+ assert.equal(second.drafts[0]?.body,first.drafts[0].body,'the wording is identical');
+ assert.deepEqual(second.drafts.map(d=>d.sourceId),['q-b'],'a different quote with the same wording is not a repeat');
+});
+
+test('two runs at the same time ask about each quote once between them',async()=>{
+ const f=fixture();
+ const [one,two]=await Promise.all([f.run('quiet-quote-follow-up'),f.run('quiet-quote-follow-up')]);
+ const drafted=[...one.drafts,...two.drafts].map(d=>d.sourceId);
+ assert.deepEqual(drafted,['q-quiet'],'only one of the two runs drafts the quote');
+ const staged=[];
+ for(const run of await f.store.listRuns(A)) staged.push(...(await f.store.listAudit(A,run.id)).filter(e=>e.data?.outcome==='staged'));
+ assert.equal(staged.length,1);
+});
+
 test('a reminder the owner turned down is not asked again within seven days, but a changed balance is',async()=>{
  const f=fixture();
  const first=await f.run('overdue-reminders');

@@ -40,6 +40,7 @@ import type { AuditSink, RunStore } from './store.ts';
 import type { BudgetLedger } from './budgets.ts';
 import { canStartWork, createControlState, isRunStopped, seedControls, type ControlState, type RosterSeed } from './controls.ts';
 import { recoverInterruptedRuns } from './recovery.ts';
+import { createMemoryDutyItemClaims, dutyItemId, type DutyItemClaims } from './duty-item-claims.ts';
 import { siteModelRunId, siteReviewRunId, SITE_DRAFT_ROLE, type SiteModelIdentity } from './site-model-identity.ts';
 import { SITE_REVIEWS, isSiteReview, reviewSummary, encodeReviewSummary, type SiteReviewId, type SiteReviewAssignment } from '../../infrastructure/front-desk/site-team-review.ts';
 import { DUTY_DRAFT_TOOL, REPEAT_DRAFT_DAYS, TEAM_DUTY_RUNS, dutyDraftParams, dutyOfRun, dutyOutcome, dutyReads, dutyTools, encodeDutyReceipt, isTeamDuty,
@@ -77,6 +78,11 @@ export interface WorkforceRuntimeDeps {
   availabilityReads?: AvailabilityBinding;
   /** Secret redactor for tool output and refusal messages. Required by the tool registry. */
   redact: Redactor;
+  /**
+   * Optional: the repeat rule for team duty drafts (duty-item-claims.ts). Absent: claims are kept in this process
+   * only. Production with more than one process should pass createPostgresDutyItemClaims.
+   */
+  dutyClaims?: DutyItemClaims;
   /** The company this process serves. Optional at compose time; health reports identity not ready when absent or invalid. */
   companyScope?: unknown;
   /** Defaults to the store's audit log. */
@@ -264,6 +270,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     rosterStore === null ? [] : rosterStore.listAgents(companyId).filter((agent) => agent.roleId === roleId).map((agent) => agent.agentId);
 
   const gate = createApprovalGate(deps.approvalService);
+  const dutyClaims: DutyItemClaims = deps.dutyClaims ?? createMemoryDutyItemClaims();
   const audit = deps.audit ?? { record: (event) => deps.store.appendAudit(event) };
   const registry = createToolRegistry({ gate, redact: deps.redact, audit, now: deps.now, companyPolicy: deps.companyPolicy });
   registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads);
@@ -601,27 +608,6 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     return {staged,pending:null};
   }
 
-  /**
-   * Params hashes of this duty's drafts asked about in the last REPEAT_DRAFT_DAYS days: staged, or sent for approval
-   * (whatever the answer). Read from this company's own duty runs and their audit; the current run is skipped.
-   */
-  async function recentDutyDrafts(company:CompanyId,dutyId:TeamDutyId,currentRunId:string,now:Date):Promise<Set<string>> {
-    const since=now.getTime()-REPEAT_DRAFT_DAYS*86_400_000;
-    const seen=new Set<string>();
-    const runs=await deps.store.listRuns(company);
-    for(const run of runs) {
-      if(run.id===currentRunId || dutyOfRun(run.team)!==dutyId) continue;
-      const created=Date.parse(run.createdAt);
-      if(!Number.isFinite(created) || created<since) continue;
-      for(const event of await deps.store.listAudit(company,run.id)) {
-        const data=event.data as Record<string,unknown>|null;
-        if(event.kind!=='tool.decision' || !data || data.toolId!==DUTY_DRAFT_TOOL) continue;
-        if((data.outcome==='staged' || data.outcome==='awaiting_approval') && typeof data.paramsSha256==='string') seen.add(data.paramsSha256);
-      }
-    }
-    return seen;
-  }
-
   async function finishDuty(company:CompanyId,runId:string,receipt:DutyReceipt,allowed:()=>Promise<boolean>):Promise<RunRecord|null> {
     const completed=await engineCore.complete(company,runId,encodeDutyReceipt(receipt));
     notifyFinished(company,runId,completed);
@@ -673,11 +659,19 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
         outputs.push(result.tool.output);
       }
       const now=(deps.now??(()=>new Date()))();
-      const recent=def.drafts?await recentDutyDrafts(company,dutyId,id,now):new Set<string>();
-      const outcome=dutyOutcome(dutyId,outputs,now,draft=>recent.has(hashToolParams(dutyDraftParams(draft))));
-      if(!outcome || outcome.drafts.length>def.maxDrafts) {
+      const recent=def.drafts?await dutyClaims.recent(company,dutyId,REPEAT_DRAFT_DAYS,now):new Set<string>();
+      const itemId=(draft:DutyDraft)=>dutyItemId(draft.sourceId,hashToolParams(dutyDraftParams(draft)));
+      const found=dutyOutcome(dutyId,outputs,now,draft=>recent.has(itemId(draft)));
+      if(!found || found.drafts.length>def.maxDrafts) {
         await engineCore.fail(company,id,'team_duty_read_invalid');return null;
       }
+      // Claim each draft before it is staged or sent for approval. A run that loses the claim to another run leaves
+      // the draft out, so two runs never ask about the same item in the repeat window.
+      const claimed:DutyDraft[]=[];
+      for(const draft of found.drafts) {
+        if(await dutyClaims.claim(company,{duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(dutyDraftParams(draft))},id,REPEAT_DRAFT_DAYS,now)) claimed.push(draft);
+      }
+      const outcome={...found,drafts:claimed};
       const staging=await stageDutyDrafts(company,id,outcome.drafts,actor,allowed,withdrawn);
       if(!staging) return null;
       if(staging.pending) {
