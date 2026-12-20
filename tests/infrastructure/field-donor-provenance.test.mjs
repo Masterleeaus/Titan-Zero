@@ -29,3 +29,8 @@ test("caller tracking is file existence only, no production mount inferred",()=>
  assert.equal(isManifestPath("packages/field-a/SOURCE-MANIFEST-P003.json"),true);
  assert.equal(isManifestPath("vendor/field-a/nested/PROVENANCE.json"),false);
 });
+
+test("discovers governed archive manifests without admitting arbitrary nested vendor trees",()=>{
+ for(const path of ["vendor/field-service-workforce-originals/field-interaction-engine/SOURCE-MANIFEST.json","vendor/field-service-workforce-originals/field-workforce-domain/SOURCE-MANIFEST-P010.json","vendor/field-service-workforce-originals/field-workforce-source/SOURCE-MANIFEST-P007.json"])assert.equal(isManifestPath(path),true);
+ for(const path of ["vendor/field-service-workforce-originals/unrelated/SOURCE-MANIFEST.json","vendor/field-service-workforce-originals/field-workforce-source/src/SOURCE-MANIFEST.json"])assert.equal(isManifestPath(path),false);
+});

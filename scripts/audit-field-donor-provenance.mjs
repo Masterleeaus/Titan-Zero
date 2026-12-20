@@ -1,4 +1,4 @@
-function isManifestPath(path){return /^(?:packages\/field-[^/]+|vendor\/field-[^/]+|server\/workforce\/settings\/hierarchy-source)\/(?:SOURCE[-_]MANIFEST[^/]*|PROVENANCE[^/]*)\.json$/i.test(path);}
+function isManifestPath(path){return /^(?:packages\/field-[^/]+|vendor\/field-[^/]+|vendor\/field-service-workforce-originals\/field-[^/]+|server\/workforce\/settings\/hierarchy-source)\/(?:SOURCE[-_]MANIFEST[^/]*|PROVENANCE[^/]*)\.json$/i.test(path);}
 
 function safePath(p){return typeof p==="string"&&p.length>0&&!p.startsWith("/")&&!p.includes("\\")&&!p.includes("\0")&&p.split("/").every(x=>x&&x!=="."&&x!=="..");}
 
