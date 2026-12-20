@@ -16,7 +16,7 @@ test('condition change marks hazards and never clears maintenance or active cust
  for(const state of ['retired','lost','assigned','in_service'])assert.equal(planAssetCondition({...row,lifecycleState:state},'good'),null);
 });
 test('tenant filters and bounded query parameters',async()=>{
- const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:[]}}};
+ const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:[]};}};
  await listAssets(client,C,{assetType:'vehicle',limit:12});
  assert.match(calls[0].sql,/company_id=\$1/);
  assert.deepEqual(calls[0].args,[C,'vehicle',null,12,0]);
@@ -25,7 +25,7 @@ test('tenant filters and bounded query parameters',async()=>{
  assert.equal(calls.length,1);
 });
 test('registration uses canonical identity, and exact retries are no-ops',async()=>{
- const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[]:[{...row}]}}};
+ const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[]:[{...row}]};}};
  assert.equal(isUnchangedBusinessRow(await registerAsset(client,C,A,fields)),true);
  assert.match(calls[0].sql,/ON CONFLICT DO NOTHING/);
  assert.deepEqual(calls[0].args,[C,A,'equipment','Vacuum','V-01','good','registered']);
@@ -38,7 +38,7 @@ test('changed retry or cross-tenant missing row never claims success',async()=>{
  }
 });
 test('condition update locks row, checks version and emits one scoped mutation',async()=>{
- const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[{...row}]:[{...row,conditionState:'damaged',lifecycleState:'damaged',version:2}]}}};
+ const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[{...row}]:[{...row,conditionState:'damaged',lifecycleState:'damaged',version:2}]};}};
  const result=await changeAssetCondition(client,C,A,1,'damaged');
  assert.equal(result.version,2);assert.match(calls[0].sql,/FOR UPDATE/);
  assert.match(calls[1].sql,/company_id=\$1 AND id=\$2 AND version=\$3/);
@@ -46,7 +46,7 @@ test('condition update locks row, checks version and emits one scoped mutation',
 });
 test('stale versions and active custody do not update, unchanged condition is no-op',async()=>{
  for(const [record,version,expectedNoop] of [[row,2,false],[{...row,lifecycleState:'assigned'},1,false],[row,1,true]]){
-  let count=0;const client={query:async()=>{count++;return {rows:[{...record}]}}};
+  let count=0;const client={query:async()=>{count++;return {rows:[{...record}]};}};
   const result=await changeAssetCondition(client,C,A,version,'good');
   assert.equal(count,1);
   if(expectedNoop)assert.equal(isUnchangedBusinessRow(result),true);else assert.equal(result,null);
