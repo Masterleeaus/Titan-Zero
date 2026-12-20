@@ -7,6 +7,7 @@
  *   an approverId starting with 'agent:' is refused with 'human_only'.
  * - recall() returns approved entries for one company and one agent that have not expired.
  *   An entry expires retentionMs after it was proposed, measured with the injected now().
+ *   Expiry observed by a scoped operation is irreversible within this memory instance.
  * - forget() deletes an entry in any status. Entries are only visible to their own company.
  * - Text is refused when it is over MAX_TEXT_LENGTH characters or contains an email address,
  *   a phone-like number or a card-like number ('sensitive_content').
@@ -108,6 +109,7 @@ export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
   const { now, retentionMs } = options
   if (!Number.isSafeInteger(retentionMs) || retentionMs <= 0 || typeof now !== 'function') throw new TypeError('Invalid memory retention or clock')
   const entries = new Map<string, MemoryEntry>()
+  const expiredEntries = new WeakSet<MemoryEntry>()
   const clock = (): number | null => {
     try {
       const at = now()
@@ -118,8 +120,14 @@ export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
   const companyOk = (companyId: unknown): companyId is string =>
     typeof companyId === 'string' && UUID.test(companyId)
 
-  const isExpired = (entry: MemoryEntry, at: number): boolean =>
-    at < entry.createdAt || at - entry.createdAt >= retentionMs
+  const isExpired = (entry: MemoryEntry, at: number): boolean => {
+    if (expiredEntries.has(entry)) return true
+    if (at < entry.createdAt || at - entry.createdAt >= retentionMs) {
+      expiredEntries.add(entry)
+      return true
+    }
+    return false
+  }
 
   const propose: AgentMemory['propose'] = (companyId, input) => {
     if (!companyOk(companyId)) return { ok: false, error: 'invalid_company' }
@@ -185,8 +193,8 @@ export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
     for (const entry of entries.values()) {
       if (entry.companyId !== companyId) continue
       if (entry.agentId !== agentId) continue
-      if (entry.status !== 'approved') continue
-      if (isExpired(entry, at) || entry.approvedAt === null || entry.approvedAt > at) continue
+      if (isExpired(entry, at)) continue
+      if (entry.status !== 'approved' || entry.approvedAt === null || entry.approvedAt > at) continue
       found.push(copyEntry(entry))
     }
     return { ok: true, entries: found }
