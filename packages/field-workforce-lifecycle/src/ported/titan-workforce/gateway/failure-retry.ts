@@ -1,11 +1,12 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-workforce/gateway/failure-retry.ts; blob 6ac8a43d8100f9735df22344b38308f052ff6d8d.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-workforce/gateway/failure-retry.mjs
-import { createOfflineConflictRetryPolicy } from '../../titan-offline/conflict-retry-policy.ts';
+import { createOfflineConflictRetryPolicy, type RetryConfiguration } from '../../titan-offline/conflict-retry-policy.ts';
 
-const clean=value=>String(value??'').trim();
+type FailureInput = Readonly<Partial<Record<'operation_kind'|'kind'|'phase'|'http_status'|'status'|'error_code'|'code'|'error'|'message'|'dispatch_proven'|'read_only'|'offline'|'retry_safe', unknown>>>;
+type WorkforceRetryInput = FailureInput & Readonly<Partial<Record<'company_id'|'retry_count'|'terminal'|'operation_id'|'idempotency_key'|'max_retries'|'base_delay_ms'|'max_delay_ms', unknown>>>;
+const clean=(value:unknown)=>String(value??'').trim();
 
-export function classifyWorkforceFailure(raw={}){
+export function classifyWorkforceFailure(raw:FailureInput={}){
   const operation_kind=clean(raw.operation_kind||raw.kind||'proposal').toLowerCase();
   const phase=clean(raw.phase||'after_dispatch').toLowerCase();
   const status=Number(raw.http_status||raw.status||0);
@@ -27,11 +28,11 @@ export function classifyWorkforceFailure(raw={}){
   return Object.freeze({category,failure_class,reason,operation_kind,phase,http_status:status||null,dispatch_proven:raw.dispatch_proven===true?true:raw.dispatch_proven===false?false:null,read_only:readOnly,grants_authority:false,authority_effect:false});
 }
 
-export function createWorkforceRetryEvaluator({clock=()=>Date.now(),base_delay_ms=1000,max_delay_ms=60000,max_retries=5}={}){
+export function createWorkforceRetryEvaluator({clock=()=>Date.now(),base_delay_ms=1000,max_delay_ms=60000,max_retries=5}:RetryConfiguration={}){
   const policy=createOfflineConflictRetryPolicy({clock,base_delay_ms,max_delay_ms,max_retries});
   return Object.freeze({
     classify:classifyWorkforceFailure,
-    evaluate(raw={},options={}){
+    evaluate(raw:WorkforceRetryInput={},options:Readonly<{company_id?:unknown}>={}){
       const company_id=clean(options.company_id||raw.company_id);
       if(!company_id)throw new Error('company_id-required');
       if(raw.company_id&&clean(raw.company_id)!==company_id)throw new Error('cross-company:workforce-retry');
