@@ -50,8 +50,11 @@ test('six-agent Field planning package compiles and original nine upstream suite
    return out;
   });
   // Original index is now present; no test source rewrites.
-  const run=spawnSync(process.execPath,['--test',...paths],{cwd:tmp,encoding:'utf8',timeout:80000,maxBuffer:4*1024*1024});
+  const env={...process.env};
+  delete env.NODE_TEST_CONTEXT; // Nested node:test otherwise skips every child suite.
+  const run=spawnSync(process.execPath,['--test','--test-reporter=tap',...paths],{cwd:tmp,env,encoding:'utf8',timeout:80000,maxBuffer:4*1024*1024});
   assert.equal(run.status,0,run.error?.message||run.stdout+'\n'+run.stderr);
+  assert.match(run.stdout,/# tests [1-9]\d*/);
   assert.match(run.stdout,/# fail 0/);
   console.log(run.stdout.split('\n').filter(line=>/^# (tests|pass|fail|skipped) /.test(line)).join('\n'));
  }finally{rmSync(tmp,{recursive:true,force:true});}

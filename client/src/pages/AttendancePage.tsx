@@ -13,9 +13,10 @@ function Workspace({scope}:{scope:Scope}){
  const initial=initialAttendancePeriod(),[from,setFrom]=useState(initial.from),[to,setTo]=useState(initial.to),[staff,setStaff]=useState<string|null>(null);
  const [self,setSelf]=useState<History|null>(null),[history,setHistory]=useState<History|null>(null),[selection,setSelection]=useState<Session|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[lost,setLost]=useState(false);
  const [pending,setPending]=useState<ClockAttempt|null>(null),[journalError,setJournalError]=useState('');
+ const [dismissCommandId,setDismissCommandId]=useState<string|null>(null);
  const running=useRef(false),alive=useRef(true);
  function syncJournal(){try{authorize(scope);if(!navigator.locks)throw Error('Secure browser coordination is required for clock changes.');setPending(readClockAttempt(scope,localStorage));setJournalError('');}catch(e){setJournalError(e instanceof Error?e.message:'Clock retry storage unavailable');setPending(null);}}
- async function reload(selected=staff){if(running.current)return;running.current=true;setBusy(true);setError('');setSelection(null);setHistory(null);setSelf(null);
+ async function reload(selected=staff){if(running.current)return;setDismissCommandId(null);running.current=true;setBusy(true);setError('');setSelection(null);setHistory(null);setSelf(null);
   try{const period=attendancePeriod(from,to),mine=await readHistory(scope,null,period.from,period.to);
    if(!alive.current)return;setSelf(mine);
    if(selected&&mine.canManage){const data=await readHistory(scope,selected,period.from,period.to);if(alive.current)setHistory(data);}
@@ -28,6 +29,7 @@ function Workspace({scope}:{scope:Scope}){
   const current=self.current;
   const attempt:ClockAttempt|null=retry?pending:current?{path:'/clock-out',body:{commandId:crypto.randomUUID(),sessionId:current.id,version:current.version}}:{path:'/clock-in',body:{commandId:crypto.randomUUID()}};
   if(!attempt)return;
+  setDismissCommandId(null);
   running.current=true;setBusy(true);setError('');
   let warning:string|null=null;
   try{authorize(scope);const outcome=await navigator.locks.request(attendanceRetryKey(scope),{mode:'exclusive',ifAvailable:true},async lock=>{
@@ -40,8 +42,8 @@ function Workspace({scope}:{scope:Scope}){
   if(alive.current){await reload();if(warning)setError(warning);}
  }
  async function dismiss(){
-  if(!pending||!self||running.current||journalError)return;
-  if(!window.confirm('Only dismiss after checking your current attendance and confirming this command must not be retried. Continue?'))return;
+  if(!pending||!self||running.current||journalError||dismissCommandId!==pending.body.commandId)return;
+  setDismissCommandId(null);
   running.current=true;setBusy(true);
   try{await navigator.locks.request(attendanceRetryKey(scope),{mode:'exclusive',ifAvailable:true},async lock=>{
    if(!lock)throw Error('Another tab is reconciling attendance');authorize(scope);clearClockAttempt(scope,localStorage,pending);
@@ -54,7 +56,7 @@ function Workspace({scope}:{scope:Scope}){
  return <div className="space-y-4 p-4"><h1 className="text-xl font-semibold">Staff attendance</h1><p className="text-sm text-muted-foreground">Record working time separately from cleaning visits and payroll.</p>
  {self&&<AttendanceClock current={self.current} busy={busy||!!pending||!!journalError} action={()=>void clock()}/>}
  {journalError&&<p role="alert">{journalError}</p>}
- {pending&&<Card className="p-3 space-y-2"><p>A self-clock command is saved in this browser. Refresh and reconcile recorded attendance before repeating. The exact retry uses the original command identity.</p><div className="flex gap-2"><button disabled={busy||!self} onClick={()=>void clock(true)}>Retry saved command</button><button disabled={busy||!self} onClick={()=>void dismiss()}>Dismiss after review</button></div></Card>}
+ {pending&&<Card className="p-3 space-y-2"><p>A self-clock command is saved in this browser. Refresh and reconcile recorded attendance before repeating. The exact retry uses the original command identity.</p><div className="flex gap-2"><button disabled={busy||!self} onClick={()=>void clock(true)}>Retry saved command</button><button disabled={busy||!self} onClick={()=>setDismissCommandId(pending.body.commandId)}>Dismiss after review</button></div>{dismissCommandId===pending.body.commandId&&<div role="group" aria-label="Confirm dismissing the saved command"><p>Only dismiss after checking your current attendance and confirming this command must not be retried.</p><button type="button" onClick={()=>setDismissCommandId(null)}>Keep saved command</button><button type="button" disabled={busy||!self||!!journalError} onClick={()=>void dismiss()}>Confirm dismissal</button></div>}</Card>}
  <Card className="space-y-3 p-4"><AttendancePeriod from={from} to={to} setFrom={setFrom} setTo={setTo} refresh={()=>void reload()} busy={busy}/>
  {self?.canManage&&<AttendanceStaffPicker scope={scope} busy={busy} onSelect={next=>{setStaff(next);void reload(next);}}/>}
  {busy&&<p role="status">Loading attendance…</p>}{error&&<p role="alert">{error}</p>}{history&&<><AttendanceHistory sessions={history.sessions} select={staff&&history.canManage?setSelection:undefined}/>{staff&&history.staffId===staff&&history.canManage&&<AttendanceExport key={staff+history.from+history.to} scope={scope} staff={staff} from={history.from} to={history.to}/>}</>}{staff&&selection&&<AttendanceReview key={selection.id+':'+selection.version} scope={scope} staff={staff} session={selection} close={()=>setSelection(null)} refresh={()=>void reload()}/>}</Card></div>;

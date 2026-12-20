@@ -68,13 +68,16 @@ test('cross-company and legacy tenant boundaries fail closed', () => {
 
 import fs from 'node:fs';
 
-test('shared public export surface preserves native, delegation and capacity lanes', () => {
-  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.exports['./workforce-native'], './src/workforce-native/index.ts');
-  assert.equal(pkg.exports['./workforce-delegation'], './src/workforce-delegation/index.ts');
-  assert.equal(pkg.exports['./workforce-capacity'], './src/workforce-capacity/index.ts');
-  const index = fs.readFileSync(new URL('../src/index.ts', import.meta.url), 'utf8');
-  assert.match(index, /workforce-native\/index\.js/);
-  assert.match(index, /workforce-delegation\/index\.js/);
-  assert.match(index, /workforce-capacity\/index\.js/);
+test('native planner, delegation and capacity barrels resolve their own checked-in exports', () => {
+  const surfaces = [
+    ['../../../vendor/field-native-planning/src/workforce-native/index.ts', './booking.js', 'booking.ts'],
+    ['../../../packages/field-workforce-lifecycle/src/workforce-delegation/index.ts', './simulation.ts', 'simulation.ts'],
+    ['../../../server/integrations/titan-workforce-capacity/index.ts', './backpressure.ts', 'backpressure.ts'],
+  ];
+  for (const [path, specifier, source] of surfaces) {
+    const barrel = new URL(path, import.meta.url);
+    assert.ok(fs.readFileSync(barrel, 'utf8').split('\n').some(line =>
+      line.startsWith('export * from ') && (line.includes(`'${specifier}'`) || line.includes(`"${specifier}"`))), path);
+    assert.ok(fs.statSync(new URL(source, barrel)).isFile(), source);
+  }
 });
