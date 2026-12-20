@@ -238,3 +238,53 @@ test('invalid retention configuration is rejected', () => {
     assert.throws(()=>createAgentMemory({now:()=>100,retentionMs}),/Invalid memory retention/);
   }
 });
+
+test('observed approved expiry cannot reverse after a backward clock correction', () => {
+  const { memory, clock } = setup(100);
+  const id = memory.propose(COMPANY_A, summary()).entryId;
+  assert.equal(memory.approve(COMPANY_A, id, HUMAN).ok, true);
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 50;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  assert.deepEqual(memory.forget(COMPANY_A, id), {ok:true});
+});
+
+test('observed pending expiry cannot reverse after a backward clock correction', () => {
+  const { memory, clock } = setup(100);
+  const id = memory.propose(COMPANY_A, summary()).entryId;
+  clock.t += 100;
+  assert.equal(memory.approve(COMPANY_A, id, HUMAN).error, 'expired');
+  clock.t -= 50;
+  assert.equal(memory.approve(COMPANY_A, id, HUMAN).error, 'expired');
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+});
+
+test('scoped recall also observes pending expiry without exposing pending data', () => {
+  const { memory, clock } = setup(100);
+  const id = memory.propose(COMPANY_A, summary()).entryId;
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 50;
+  assert.equal(memory.approve(COMPANY_A, id, HUMAN).error, 'expired');
+});
+
+test('observed expiry remains scoped; new memory and forgetting still work', () => {
+  const { memory, clock } = setup(100);
+  const a = memory.propose(COMPANY_A, summary()).entryId;
+  const b = memory.propose(COMPANY_B, summary()).entryId;
+  const other = memory.propose(COMPANY_A, {...summary(), agentId:OTHER_AGENT}).entryId;
+  for (const [company, id] of [[COMPANY_A, a], [COMPANY_B, b], [COMPANY_A, other]]) {
+    assert.equal(memory.approve(company, id, HUMAN).ok, true);
+  }
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 50;
+  assert.equal(memory.recall(COMPANY_B, AGENT).entries.length, 1);
+  assert.equal(memory.recall(COMPANY_A, OTHER_AGENT).entries.length, 1);
+  assert.equal(memory.forget(COMPANY_B, a).error, 'not_found');
+  assert.equal(memory.forget(COMPANY_A, a).ok, true);
+  const fresh = memory.propose(COMPANY_A, summary()).entryId;
+  assert.equal(memory.approve(COMPANY_A, fresh, HUMAN).ok, true);
+  assert.equal(memory.recall(COMPANY_A, AGENT).entries.length, 1);
+});
