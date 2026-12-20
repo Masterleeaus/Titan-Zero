@@ -43,7 +43,7 @@ test('registration renewal status honours actual days and inactivity',()=>{
 });
 const car={id:A,companyId:C,lifecycleState:'registered'};
 test('fuel capture locks canonical vehicle and binds company asset and identity',async()=>{
- const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[car]:calls.length===2?[]:[{id:I}]}}};
+ const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[car]:calls.length===2?[]:[{id:I}]};}};
  await recordFuel(client,C,A,I,fill('01',1000,10000));
  assert.match(calls[0].sql,/asset_type='vehicle' FOR UPDATE/);
  assert.deepEqual(calls[2].args,[C,A,I,'2026-01-01T10:00:00.000Z',1000,10000,true,false]);
@@ -58,11 +58,11 @@ test('fuel replay no-op and changed payload conflict; missing vehicle cannot wri
  }
 });
 test('service capture uses scoped immutable record and rejects retired vehicle',async()=>{
- const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[{...car,lifecycleState:'retired'}]:[]}}};
+ const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[{...car,lifecycleState:'retired'}]:[]};}};
  assert.equal(await recordService(client,C,A,I,service),null);assert.equal(calls.length,2);
 });
 test('overview queries tenant and asset; no independent dispatch authority',async()=>{
- const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[car]:[]}}};
+ const calls=[];const client={query:async(sql,args)=>{calls.push({sql,args});return {rows:calls.length===1?[car]:[]};}};
  const result=await readFleetOverview(client,C,A,'2026-02-01');
  assert.equal(result.dispatchAuthority,false);assert.equal(result.currentOdometerKm,null);assert.equal(result.fuel.latest,null);assert.equal(calls.length,5);
  for(const call of calls)assert.deepEqual(call.args.slice(0,2),[C,A]);

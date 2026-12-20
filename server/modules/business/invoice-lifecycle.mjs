@@ -14,7 +14,7 @@ function validDateOnly(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 function evidenceText(value, max) {
-  return typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= max && !/[\u0000-\u001f\u007f]/.test(value);
+  return typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= max && !Array.prototype.some.call(value, (_, index) => { const code = value.charCodeAt(index); return code <= 31 || code === 127; });
 }
 function instant(v) {
   if (!(v instanceof Date) || !Number.isFinite(v.getTime())) throw Error('Invalid timestamp');
