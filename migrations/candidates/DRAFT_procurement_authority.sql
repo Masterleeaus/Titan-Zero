@@ -15,6 +15,41 @@ DO $scope$ DECLARE t text; BEGIN
   EXECUTE format('GRANT SELECT,INSERT,UPDATE ON public.%I TO desk_app',t);
  END LOOP;
 END $scope$;
+-- Immutable scoped receipt; adding one is part of the material create transaction.
+CREATE TABLE IF NOT EXISTS public.job_material_create_receipts(
+ material_id uuid PRIMARY KEY REFERENCES public.job_material_lines(id) ON DELETE CASCADE,
+ company_id uuid NOT NULL,
+ work_order_id uuid NOT NULL,
+ intent jsonb NOT NULL CHECK(jsonb_typeof(intent)='object'),
+ response jsonb NOT NULL CHECK(jsonb_typeof(response)='object')
+);
+ALTER TABLE public.job_material_create_receipts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS procurement_receipt_scope ON public.job_material_create_receipts;
+DROP POLICY IF EXISTS procurement_receipt_fence ON public.job_material_create_receipts;
+CREATE POLICY procurement_receipt_scope ON public.job_material_create_receipts FOR SELECT TO desk_app
+ USING (company_id=nullif(current_setting('app.company_id',true),'')::uuid);
+CREATE POLICY procurement_receipt_fence ON public.job_material_create_receipts AS RESTRICTIVE FOR SELECT TO desk_app
+ USING (company_id=nullif(current_setting('app.company_id',true),'')::uuid);
+REVOKE ALL ON public.job_material_create_receipts FROM PUBLIC,desk_app;
+GRANT SELECT ON public.job_material_create_receipts TO desk_app;
+CREATE OR REPLACE FUNCTION public.business_capture_job_material_receipt()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $receipt$
+DECLARE original_intent jsonb;
+BEGIN
+ IF NEW.source='manual' AND NEW.status='needed' THEN
+  original_intent:=jsonb_build_object('jobId',NEW.work_order_id,'name',NEW.name,
+   'quantity',NEW.quantity::text,'unitLabel',NEW.unit_label,'storeSection',NEW.store_section,'sku',NEW.sku);
+  INSERT INTO public.job_material_create_receipts(material_id,company_id,work_order_id,intent,response)
+  VALUES(NEW.id,NEW.company_id,NEW.work_order_id,original_intent,
+   original_intent||jsonb_build_object('id',NEW.id,'companyId',NEW.company_id,'status',NEW.status,
+    'source',NEW.source,'sortOrder',NEW.sort_order,'revision',NEW.updated_at::text));
+ END IF;
+ RETURN NEW;
+END $receipt$;
+REVOKE ALL ON FUNCTION public.business_capture_job_material_receipt() FROM PUBLIC,desk_app;
+DROP TRIGGER IF EXISTS capture_job_material_create_receipt ON public.job_material_lines;
+CREATE TRIGGER capture_job_material_create_receipt AFTER INSERT ON public.job_material_lines
+ FOR EACH ROW EXECUTE FUNCTION public.business_capture_job_material_receipt();
 CREATE OR REPLACE FUNCTION public.business_append_procurement_audit(p_company uuid,p_actor text,p_action text,p_resource uuid)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $fn$
 DECLARE resource_type text; found_record boolean;

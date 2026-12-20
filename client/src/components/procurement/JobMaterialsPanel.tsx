@@ -18,7 +18,7 @@ function BuyList({scope,job,write}:{scope:Scope;job:JobRow;write:ProcurementWrit
  }
  return <div className="space-y-4 border-t pt-4">
   <h3 className="font-semibold break-words">{job.title} — buy list</h3>
-  <p className="text-sm text-muted-foreground">The recorded status is a manual field observation. It does not purchase, allocate or deduct stock. A stock match is per line, not shared capacity.</p>
+  <p className="text-sm text-muted-foreground">The recorded status is a manual field observation. It does not purchase, allocate or deduct stock. Recorded stock is compared with combined demand for the matched stock item across this job. It doesn’t account for other jobs or reserve stock.</p>
   <PageControls {...page} error={page.query.error} reload={()=>void page.query.refetch()} disabled={write.busy}/>
   <SaveNotice {...write}/>
   {page.ready&&!valid&&<p role="alert">Job material response scope mismatch.</p>}
@@ -31,7 +31,7 @@ function BuyList({scope,job,write}:{scope:Scope;job:JobRow;write:ProcurementWrit
   {valid&&page.rows.map(row=><Card key={row.id+":"+row.revision} className="space-y-2 p-4">
    <h4 className="font-medium break-words">{row.name} · {row.quantity} {row.unitLabel??"unit unconfirmed"}</h4>
    <p className="text-sm">Status: {readable(row.status)} · {readable(row.availability.status)}</p>
-   {row.availability.available!==null&&<p className="text-sm">Recorded stock {row.availability.available}, shortfall {row.availability.shortfall}</p>}
+   {row.availability.available!==null&&<p className="text-sm">Recorded stock {row.availability.available}, job shortfall {row.availability.shortfall}</p>}
    {row.storeSection&&<p className="text-sm">Section: {row.storeSection}</p>}
    <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();if(!valid||write.blocked||closed)return;void write.run("PATCH",path+"/"+row.id,{status:field(new FormData(e.currentTarget),"status"),revision:row.revision},row.id);}}>
     <Label>Record status<select className="block rounded border bg-background p-2" name="status" defaultValue={row.status} disabled={write.blocked||closed}>

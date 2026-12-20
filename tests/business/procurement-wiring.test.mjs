@@ -27,5 +27,8 @@ test('candidate migration preserves existing canonical tables and does not grant
  assert.match(migration,/AS RESTRICTIVE TO desk_app/);
  assert.match(migration,/business_actor_role\(p_company,p_actor\)/);
  assert.match(migration,/REVOKE ALL ON FUNCTION public\.business_append_procurement_audit/);
- assert.doesNotMatch(migration,/CREATE TABLE|GRANT DELETE|payment\.record|supplier_bill\.pay/);
+ assert.deepEqual([...migration.matchAll(/CREATE TABLE IF NOT EXISTS public\.(\w+)/g)].map(match=>match[1]),['job_material_create_receipts']);
+ assert.match(migration,/GRANT SELECT ON public\.job_material_create_receipts TO desk_app/);
+ assert.match(migration,/AFTER INSERT ON public\.job_material_lines/);
+ assert.doesNotMatch(migration,/GRANT DELETE|payment\.record|supplier_bill\.pay/);
 });

@@ -24,19 +24,38 @@ export async function listJobMaterials(client,companyId,jobId,input={}){
  const rows=[];
  for(const line of out.rows){
   if(line.jobId!==jobId||!materialStatuses.includes(line.status))throw Error('Invalid job material');
-  const stock=(await client.query("SELECT "+stockColumns+" FROM public.inventory_items WHERE company_id=$1 AND lower(btrim(unit_label))=lower(btrim($2)) AND CASE WHEN $3::text IS NOT NULL AND btrim($3)<>'' THEN lower(btrim(sku))=lower(btrim($3)) ELSE lower(btrim(name))=lower(btrim($4)) END ORDER BY id LIMIT 2",[companyId,line.unitLabel,line.sku,line.name])).rows;
-  rows.push({...line,availability:materialAvailability(line,stock)});
+  const stock=(await client.query(`SELECT ${stockColumns}, (
+   SELECT COALESCE(SUM(d.quantity),0)::text FROM public.job_material_lines d
+   WHERE d.company_id=$1 AND d.work_order_id=$5 AND d.status<>'not_needed'
+     AND lower(btrim(d.unit_label))=lower(btrim(inv.unit_label))
+     AND CASE WHEN nullif(btrim(d.sku),'') IS NOT NULL
+       THEN lower(btrim(d.sku))=lower(btrim(inv.sku))
+       ELSE lower(btrim(d.name))=lower(btrim(inv.name)) END
+  ) AS demand FROM public.inventory_items inv
+  WHERE company_id=$1 AND lower(btrim(unit_label))=lower(btrim($2))
+    AND CASE WHEN nullif(btrim($3::text),'') IS NOT NULL
+      THEN lower(btrim(sku))=lower(btrim($3)) ELSE lower(btrim(name))=lower(btrim($4)) END
+  ORDER BY id LIMIT 2`,[companyId,line.unitLabel,line.sku,line.name,jobId])).rows;
+  rows.push({...line,availability:materialAvailability(line,stock,{aggregateJobDemand:true})});
  }
  return {...out,jobId,jobStatus:parent.status,rows};
 }
 export async function addJobMaterial(client,companyId,actorId,input){
- requireIds(companyId,input.jobId,input.id);if(!await editableJob(client,companyId,input.jobId))return null;
- const expected={jobId:input.jobId,name:cleanText(input.name,200),quantity:quantityText(quantity(input.quantity,true)),unitLabel:cleanText(input.unitLabel,50),storeSection:cleanText(input.storeSection,100,true),sku:cleanText(input.sku,100,true),status:'needed',source:'manual'};
- const args=[companyId,input.jobId,input.id,expected.name,expected.quantity,expected.unitLabel,expected.storeSection,expected.sku];
+ requireIds(companyId,input.jobId,input.id);
+ const parent=await job(client,companyId,input.jobId,true);if(!parent)return null;
+ const intent={jobId:input.jobId,name:cleanText(input.name,200),quantity:quantityText(quantity(input.quantity,true)),unitLabel:cleanText(input.unitLabel,50),storeSection:cleanText(input.storeSection,100,true),sku:cleanText(input.sku,100,true)};
+ const receipt=await one(client,'SELECT material_id AS id,company_id AS "companyId",intent,response FROM public.job_material_create_receipts WHERE company_id=$1 AND work_order_id=$2 AND material_id=$3',[companyId,input.jobId,input.id],companyId);
+ if(receipt){
+  if(!receipt.intent||!same(receipt.intent,intent)||!receipt.response||receipt.response.companyId!==companyId||receipt.response.id!==input.id||!same(receipt.response,{...intent,status:'needed',source:'manual'}))conflict();
+  return receipt.response;
+ }
+ if(['completed','cancelled'].includes(parent.status))conflict();
+ const args=[companyId,input.jobId,input.id,intent.name,intent.quantity,intent.unitLabel,intent.storeSection,intent.sku];
  const added=await one(client,"INSERT INTO public.job_material_lines(company_id,work_order_id,id,name,quantity,unit_label,store_section,sku,status,source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'needed','manual') ON CONFLICT(id) DO NOTHING RETURNING "+columns,args,companyId);
- if(added){await audit(client,companyId,actorId,'job_material.create',added.id);return added;}
- const prior=await one(client,'SELECT '+columns+' FROM public.job_material_lines WHERE company_id=$1 AND work_order_id=$2 AND id=$3',[companyId,input.jobId,input.id],companyId);
- if(!prior||!same(prior,expected))conflict();return prior;
+ // An existing legacy row cannot establish the original accepted request.
+ if(!added)conflict();
+ await audit(client,companyId,actorId,'job_material.create',added.id);
+ return added;
 }
 export async function recordJobMaterialStatus(client,companyId,actorId,input){
  requireIds(companyId,input.jobId,input.id);if(!await editableJob(client,companyId,input.jobId))return null;

@@ -27,3 +27,9 @@ Server registers /api/desk/business/procurement under PROCUREMENT_ENABLED=true; 
 
 ## Remaining acceptance
 Independently clear source rights, run exact-head CI and real PostgreSQL candidate test, register/rollback-review migration in coordinated order, run authenticated mounted browser scenario and inspect real permissions. Add receipt line identity, currency, stock movement ledger, supplier preferences, product safety, purchase price observations, allocation/consumption, field-member workflows and financial reconciliation in subsequent owning slices. No external transfer or supplier action without current owner authorization.
+
+### Material-create replay and readiness
+
+The #1156 candidate migration records the normalized accepted material-create input and original response in an append-only receipt. The scoped job lock serializes same-job writes; the receipt and existing audit succeed or roll back with creation. An exact retry can return the original response after status changes or job closure. Unproven legacy rows and changed requests remain conflicts; replay is not a read of the current row.
+
+Readiness compares recorded stock against combined same-item demand for the whole canonical job, excluding lines marked not needed. Search and pagination only filter the displayed lines. This remains advisory, counts recorded quantities only, and neither reserves stock nor compares demand from other jobs. The migration remains unregistered and both feature flags remain default-off.
