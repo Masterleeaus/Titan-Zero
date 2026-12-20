@@ -41,6 +41,20 @@ test('spike balancing accounts for projected target load instead of stampeding o
   assert.ok(plan.proposals.every((p) => p.projected_target_utilization_after_move <= 1));
 });
 
+test('projected intake never exceeds known remaining slots or assumes unmeasured capacity', () => {
+  const subjects = [
+    worker('source', { limit: 4, active: 4, queued: 2 }),
+    worker('one-slot', { limit: 2, active: 1 }),
+    worker('unknown', { limit: null }),
+  ];
+  const work = ['first', 'second'].map(work_id => ({ company_id, work_id, assigned_subject_kind: 'worker', assigned_subject_id: 'source' }));
+  const plan = buildSupervisorBalancingPlan({ company_id, supervisor: supervisor(['source', 'one-slot', 'unknown']), subjects, work });
+  assert.deepEqual(plan.proposals.map(p => [p.to_subject_id, p.projected_target_utilization_after_move]), [['one-slot', 1]]);
+  assert.equal(plan.skipped.length, 1);
+  assert.equal(plan.execution_permitted, false);
+  assert.equal(plan.grants_authority, false);
+});
+
 test('priority inversion is prevented when proposal cap is smaller than stressed queue', () => {
   const subjects = [worker('source', { limit: 10, active: 10, queued: 10 }), worker('target', { limit: 10 })];
   const work = [
