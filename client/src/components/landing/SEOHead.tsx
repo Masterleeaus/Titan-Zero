@@ -9,6 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
+import { PLATFORM_UI_NAME } from "@shared/brand";
 import { useEffect } from "react";
 import { useBranding } from "@/components/BrandingProvider";
 
@@ -234,7 +235,7 @@ export function SEOHead({
   structuredDataProduct
 }: SEOHeadProps): null {
   const { branding } = useBranding();
-  const effectiveSiteName = ogSiteName || branding.app_name || "Supercharged";
+  const effectiveSiteName = ogSiteName || branding.app_name || PLATFORM_UI_NAME;
   
   useEffect(() => {
     // Build the branding base title (what BrandingProvider sets)
