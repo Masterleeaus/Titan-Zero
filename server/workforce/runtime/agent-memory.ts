@@ -7,6 +7,7 @@
  *   an approverId starting with 'agent:' is refused with 'human_only'.
  * - recall() returns approved entries for one company and one agent that have not expired.
  *   An entry expires retentionMs after it was proposed, measured with the injected now().
+ *   Once observed in its company/agent scope, expiry is final even if the clock moves backward.
  * - forget() deletes an entry in any status. Entries are only visible to their own company.
  * - Text is refused when it is over MAX_TEXT_LENGTH characters or contains an email address,
  *   a phone-like number or a card-like number ('sensitive_content').
@@ -106,20 +107,29 @@ const copyEntry = (entry: MemoryEntry): MemoryEntry => ({
 
 export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
   const { now, retentionMs } = options
-  if (!Number.isSafeInteger(retentionMs) || retentionMs <= 0 || typeof now !== 'function') throw new TypeError('Invalid memory retention or clock')
+  if (!Number.isSafeInteger(retentionMs) || retentionMs <= 0 || typeof now !== 'function') throw new TypeError('Invalid memory retention or clock');
   const entries = new Map<string, MemoryEntry>()
+  // Weak keys do not retain entries after an explicit forget().
+  const observedExpired = new WeakSet<MemoryEntry>();
   const clock = (): number | null => {
     try {
-      const at = now()
-      return Number.isSafeInteger(at) && at >= 0 ? at : null
-    } catch { return null }
-  }
+      const at = now();
+      return Number.isSafeInteger(at) && at >= 0 ? at : null;
+    } catch { return null; }
+  };
 
   const companyOk = (companyId: unknown): companyId is string =>
     typeof companyId === 'string' && UUID.test(companyId)
 
-  const isExpired = (entry: MemoryEntry, at: number): boolean =>
-    at < entry.createdAt || at - entry.createdAt >= retentionMs
+  const isUnavailableAt = (entry: MemoryEntry, at: number): boolean => {
+    if (observedExpired.has(entry)) return true;
+    // A genuine retention boundary, not a future-dated timestamp, is irreversible.
+    if (at - entry.createdAt >= retentionMs) {
+      observedExpired.add(entry);
+      return true;
+    }
+    return at < entry.createdAt;
+  };
 
   const propose: AgentMemory['propose'] = (companyId, input) => {
     if (!companyOk(companyId)) return { ok: false, error: 'invalid_company' }
@@ -136,8 +146,8 @@ export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
       return { ok: false, error: 'record_id_required' }
     }
 
-    const createdAt = clock()
-    if (createdAt === null) return { ok: false, error: 'invalid_clock' }
+    const createdAt = clock();
+    if (createdAt === null) return { ok: false, error: 'invalid_clock' };
     const id = crypto.randomUUID()
     entries.set(id, {
       id,
@@ -166,12 +176,12 @@ export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
     if (!entry || entry.companyId !== companyId) return { ok: false, error: 'not_found' }
     if (entry.status !== 'pending') return { ok: false, error: 'not_pending' }
 
-    const at = clock()
-    if (at === null) return { ok: false, error: 'invalid_clock' }
-    if (isExpired(entry, at)) return { ok: false, error: 'expired' }
+    const at = clock();
+    if (at === null) return { ok: false, error: 'invalid_clock' };
+    if (isUnavailableAt(entry, at)) return { ok: false, error: 'expired' };
     entry.status = 'approved'
     entry.approvedBy = approverId
-    entry.approvedAt = at
+    entry.approvedAt = at;
     return { ok: true, entry: copyEntry(entry) }
   }
 
@@ -179,14 +189,15 @@ export function createAgentMemory(options: AgentMemoryOptions): AgentMemory {
     if (!companyOk(companyId)) return { ok: false, error: 'invalid_company' }
     if (!isNonEmptyString(agentId)) return { ok: false, error: 'invalid_agent' }
 
-    const at = clock()
-    if (at === null) return { ok: false, error: 'invalid_clock' }
+    const at = clock();
+    if (at === null) return { ok: false, error: 'invalid_clock' };
     const found: MemoryEntry[] = []
     for (const entry of entries.values()) {
       if (entry.companyId !== companyId) continue
       if (entry.agentId !== agentId) continue
+      if (isUnavailableAt(entry, at)) continue;
       if (entry.status !== 'approved') continue
-      if (isExpired(entry, at) || entry.approvedAt === null || entry.approvedAt > at) continue
+      if (entry.approvedAt === null || entry.approvedAt > at) continue;
       found.push(copyEntry(entry))
     }
     return { ok: true, entries: found }

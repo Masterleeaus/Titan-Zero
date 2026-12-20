@@ -238,3 +238,47 @@ test('invalid retention configuration is rejected', () => {
     assert.throws(()=>createAgentMemory({now:()=>100,retentionMs}),/Invalid memory retention/);
   }
 });
+
+test('observed approved expiry cannot revive after the clock rolls back', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).ok, true);
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 1;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  assert.equal(memory.forget(COMPANY_A, p.entryId).ok, true);
+});
+
+test('observed pending expiry stays closed after the clock rolls back', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  clock.t += 100;
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).error, 'expired');
+  clock.t -= 1;
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).error, 'expired');
+  assert.equal(memory.forget(COMPANY_A, p.entryId).ok, true);
+});
+
+test('recall observes expiry only within the requested company and agent', () => {
+  const { memory, clock } = setup(100);
+  const one = memory.propose(COMPANY_A, summary());
+  const anotherAgent = memory.propose(COMPANY_A, { ...summary(), agentId: OTHER_AGENT });
+  const anotherCompany = memory.propose(COMPANY_B, summary());
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 1;
+  assert.equal(memory.approve(COMPANY_A, one.entryId, HUMAN).error, 'expired');
+  assert.equal(memory.approve(COMPANY_A, anotherAgent.entryId, HUMAN).ok, true);
+  assert.equal(memory.approve(COMPANY_B, anotherCompany.entryId, HUMAN).ok, true);
+});
+
+test('future-dated entries are hidden temporarily, not observed as retention expiry', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).ok, true);
+  clock.t -= 1;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t += 1;
+  assert.equal(memory.recall(COMPANY_A, AGENT).entries[0]?.id, p.entryId);
+});
