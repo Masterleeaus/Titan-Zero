@@ -107,7 +107,7 @@ test('Assistant follow-ups send the question in full and earlier turns newest fi
     '{"earlierTurn":2,"question":"middle q","answer":"middle a"}',
     '{"earlierTurn":3,"question":"oldest q","answer":"oldest a"}',
   ]);
-  assert.deepEqual(generalReplyInput(' hello  there ', []), { system: GENERAL_REPLY_SYSTEM, prompt: 'hello there', maxOutputTokens: 256 });
+  assert.deepEqual(generalReplyInput(' hello  there ', []), { system: GENERAL_REPLY_SYSTEM, prompt: 'hello there', maxOutputTokens: 300 });
 });
 
 test('Front Desk drafts send the question with extra whitespace removed', async () => {

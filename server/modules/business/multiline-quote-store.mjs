@@ -2,6 +2,7 @@
 import {calculateMultiline} from './multiline-money.mjs';
 import {snapshotServicePrice} from './service-pricing.mjs';
 import {quoteProjection} from './quote-create-store.mjs';
+import {isServiceLabel} from './service-label.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const id=v=>typeof v==='string'&&UUID.test(v);
 const whole=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -43,7 +44,7 @@ export async function createMultilineQuote(c,co,input){
  for(const l of i.lines){
   const s=services.get(l.serviceId);if(!s)return null;
   const p=snapshotServicePrice(co,s,l.durationMinutes);
-  if(!whole(s.version,1,2147483647)||typeof s.name!=='string'||!s.name.trim())throw Error('Quote requires verified totals and currency');
+  if(!whole(s.version,1,2147483647)||!isServiceLabel(s.name))throw Error('Quote requires verified totals and currency');
   if(currency!==null&&currency!==p.currency)throw Error('Quote requires verified totals and currency');
   currency=p.currency;
   prices.push({ref:l.id,companyId:co,currency,version:'quote-v1',unitMinor:p.subtotalCents,taxMode:l.taxBps===0?'exempt':'exclusive',taxBps:l.taxBps});

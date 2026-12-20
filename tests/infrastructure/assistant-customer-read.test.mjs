@@ -119,7 +119,7 @@ test('mounted Assistant preserves multiline text for explicit team drafts only',
     const draft = await send('Sales team: ' + prompt);
     assert.equal(draft.status, 200);
     assert.deepEqual((await draft.json()).data, { kind: 'draft', text: 'Thanks. Friday works.' });
-    assert.deepEqual(requests, [{ company: A, actor: context.actorId, team: 'sales', prompt, maxTokens: 256 }]);
+    assert.deepEqual(requests, [{ company: A, actor: context.actorId, team: 'sales', prompt, maxTokens: 400 }]);
     assert.equal((await send('Operations team: ' + prompt)).status, 403);
     assert.equal(requests[1]?.team, 'operations');
     assert.equal((await send('Sales team: ' + 'a'.repeat(257))).status, 400);
@@ -137,7 +137,7 @@ test('mounted business review uses only fresh registry aggregates and never call
  const {businessCountDefinition,JOB_COUNT_TOOL,OVERDUE_COUNT_TOOL}=await import('../../server/intelligence/assistant-business-read.ts');
  const {registry}=setup();let allowed=true, jobs=2, overdue=1;const requests=[];
  for(const tool of [JOB_COUNT_TOOL,OVERDUE_COUNT_TOOL])registry.register(businessCountDefinition(tool,async(_co,_actor,id)=>{if(!allowed)throw Error('denied');return id===JOB_COUNT_TOOL?jobs:overdue;}));
- setActiveWorkforceRuntime({async draftForBusiness(co,actor,input){requests.push({co,actor,prompt:JSON.parse(input.prompt)});return {ok:true,detail:{draft:'Review overdue invoices.'}};}});
+ setActiveWorkforceRuntime({async draftForBusiness(co,actor,input){assert.equal(input.maxOutputTokens,300);requests.push({co,actor,prompt:JSON.parse(input.prompt)});return {ok:true,detail:{draft:'Review overdue invoices.'}};}});
  const app=express();app.use(express.json());registerAssistantReadRoutes(app,{registry,authenticate(req,_res,next){req.userId=context.actorId;req.user={id:context.actorId,companyId:A};next();},requireMember(_req,_res,next){next();}});
  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  const send=text=>fetch('http://127.0.0.1:'+server.address().port+'/api/desk/assistant/read',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
@@ -152,7 +152,7 @@ test('mounted business review uses only fresh registry aggregates and never call
 
 test('mounted Assistant accepts explicit bounded prior-draft refinement only, retains team authorization and rejects scope overrides',async()=>{
  const {registry,reads}=setup();const calls=[];
- setActiveWorkforceRuntime({async draftForActor(co,actor,input){calls.push({co,actor,team:null,prompt:JSON.parse(input.prompt)});return {ok:true,detail:{draft:'Short reply'}};},async draftForTeam(co,actor,team,input){calls.push({co,actor,team,prompt:JSON.parse(input.prompt)});return {ok:false,reason:'model_authorization_denied'};}});
+ setActiveWorkforceRuntime({async draftForActor(co,actor,input,field){assert.equal(field,'revise_draft');assert.equal(input.maxOutputTokens,400);calls.push({co,actor,team:null,prompt:JSON.parse(input.prompt)});return {ok:true,detail:{draft:'Short reply'}};},async draftForTeam(co,actor,team,input){calls.push({co,actor,team,prompt:JSON.parse(input.prompt)});return {ok:false,reason:'model_authorization_denied'};}});
  const app=express();app.use(express.json());registerAssistantReadRoutes(app,{registry,authenticate(req,_res,next){req.userId=context.actorId;req.user={id:context.actorId,companyId:A};next();},requireMember(req,res,next){if(req.headers.authorization==='revoked')return res.sendStatus(403);next();}});
  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  const send=(body,authorization='valid')=>fetch('http://127.0.0.1:'+server.address().port+'/api/desk/assistant/read',{method:'POST',headers:{'content-type':'application/json',authorization},body:JSON.stringify(body)});
@@ -186,7 +186,7 @@ test('other questions get one bounded general reply with only the question text,
   const calls = [];
   let outcome = { ok: true, detail: { draft: 'Send quotes within a day and follow up after three days.' } };
   setActiveWorkforceRuntime({
-    async draftForActor(company, actor, input) { calls.push({ company, actor, input }); return outcome; },
+    async draftForActor(company, actor, input, field) { calls.push({ company, actor, input, field }); return outcome; },
     draftForTeam() { assert.fail('General questions never use a team'); },
     draftForBusiness() { assert.fail('General questions never receive business context'); },
   });
@@ -204,7 +204,7 @@ test('other questions get one bounded general reply with only the question text,
     const ok = await send(question);
     assert.equal(ok.status, 200); assert.equal(ok.headers.get('cache-control'), 'no-store');
     assert.deepEqual((await ok.json()).data, { kind: 'reply', text: 'Send quotes within a day and follow up after three days.' });
-    assert.deepEqual(calls, [{ company: A, actor: context.actorId, input: { system: GENERAL_REPLY_SYSTEM, prompt: question.trim(), maxOutputTokens: 256 } }]);
+    assert.deepEqual(calls, [{ company: A, actor: context.actorId, input: { system: GENERAL_REPLY_SYSTEM, prompt: question.trim(), maxOutputTokens: 300 }, field: 'general_reply' }]);
     assert.match(GENERAL_REPLY_SYSTEM, /cannot see or change any business records/);
     assert.deepEqual(reads, []);
     // Verified and vague counts never reach the model.
@@ -251,9 +251,9 @@ test('plain count phrasings stay within the alias limit and resolve to their ver
 
 test('follow-up history is bounded, strict, never stored and reaches only the general reply', async () => {
   const { registry, reads } = setup();
-  const calls = [], contexts = [];
+  const calls = [], fields = [], outputs = [], contexts = [];
   setActiveWorkforceRuntime({
-    async draftForActor(company, actor, input) { calls.push(input.prompt); contexts.push(input.optionalContext); return { ok: true, detail: { draft: 'Shorter: follow up in three days.' } }; },
+    async draftForActor(company, actor, input, field) { calls.push(input.prompt); contexts.push(input.optionalContext); fields.push(field); outputs.push(input.maxOutputTokens); return { ok: true, detail: { draft: 'Shorter: follow up in three days.' } }; },
   });
   const app = express(); app.use(express.json());
   registerAssistantReadRoutes(app, { registry,
@@ -280,6 +280,11 @@ test('follow-up history is bounded, strict, never stored and reaches only the ge
     // Empty history keeps the plain question prompt.
     await send({ text: 'What is a deposit?', history: [] });
     assert.equal(calls[1], 'What is a deposit?');
+    // Each kind of request is tagged server-side, so the token policy applies its own limits.
+    assert.deepEqual(fields, ['follow_up', 'follow_up', 'general_reply']);
+    assert.deepEqual((await (await send({ text: 'draft a thank you note' })).json()).data.kind, 'draft');
+    assert.deepEqual(fields.slice(3), ['draft']); assert.deepEqual(outputs, [300, 300, 300, 400]);
+    calls.splice(2);
     // Deterministic reads ignore history and never call the model.
     assert.equal((await (await send({ text: 'customer count', history: earlier })).json()).data.count, 3);
     assert.equal(calls.length, 2);

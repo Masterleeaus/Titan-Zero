@@ -19,6 +19,30 @@ Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with
 
 Owner decision, 18 December 2026 (#710, #1089), replacing the earlier $1 per business per day cap: paid AI is capped per business per month at $8 for the Assistant (`WORKFORCE_MODEL_ASSISTANT_MONTH_MICROS=8000000`) and $25 for Agent Teams (`WORKFORCE_MODEL_TEAMS_MONTH_MICROS=25000000`), the same in the app and the Front Desk plugin. Open on #1089: the currency, whether the $25 includes the $8, and whether paid Smart Task AI steps count.
 
+### Agent Teams per-request token limits
+
+Owner decision, 20 December 2026 (#489, Jason, card press on the limits proposed there): the Agent Teams' AI wording is limited per request by team, read from `WORKFORCE_MODEL_DOMAIN_POLICY_JSON` with `WORKFORCE_MODEL_DOMAIN_POLICY_REVISION` (`server/workforce/runtime/commercial-runtime-config.ts`). The code keeps no default; these rows are the approved values to configure. Each team has one draft scope today, so each team's limit covers all of that team's AI drafts.
+
+| Team | Scope (`domain` / `action` / `field`) | Input | Output | Total | Sized for |
+|---|---|---|---|---|---|
+| Sales | `sales` / `draft` / `response` | 2000 | 300 | 2300 | one quote follow-up |
+| Finance Administration | `finance-admin` / `draft` / `response` | 1500 | 250 | 1750 | one payment reminder |
+| Operations | `operations` / `draft` / `response` | 6000 | 600 | 6600 | one morning schedule brief (up to 50 visits) |
+
+Message subjects and the site viewing or staff confirmation note are fixed wording and never use AI. The three duties on main today write their messages from fixed wording and use no tokens; these limits apply when a team uses the model to word an output.
+
+<!-- agent-teams-token-policy:start -->
+```json
+[
+  {"domain":"sales","action":"draft","field":"response","maxInputTokens":2000,"maxOutputTokens":300,"maxTotalTokens":2300},
+  {"domain":"finance-admin","action":"draft","field":"response","maxInputTokens":1500,"maxOutputTokens":250,"maxTotalTokens":1750},
+  {"domain":"operations","action":"draft","field":"response","maxInputTokens":6000,"maxOutputTokens":600,"maxTotalTokens":6600}
+]
+```
+<!-- agent-teams-token-policy:end -->
+
+Production combines these rows with the Assistant and Front Desk rows in one JSON array. Exceptions: none by default. The owner may grant one scope a higher limit for a set time, with a reason and an end date, through the exception receipt in `domain-token-policy.ts`; until a canonical receipt resolver exists, no live exception is accepted. An exception never lifts earned autonomy rules or the monthly caps, and no AI output can start a direct money transfer out of the business, which always needs fresh owner approval.
+
 ### Approved price and spend caps
 
 Read by `server/workforce/runtime/model-policy-env.ts` for the priced budget (`model-budget.mjs`). All eight are required when the model is enabled. Each must be a plain positive whole number with no default; anything missing or malformed keeps the model off. Prices and spend are in millionths of a dollar (micros).
@@ -87,3 +111,25 @@ The commercial ledger accepts trusted monthly company token and/or AUD cost caps
 ### Live commercial reservation policy
 
 A commercial ledger port requires `resolveCommercialUnderLock(client, companyId)` to read current authoritative budget/grant policy through the same restricted tenant transaction after acquiring the company advisory lock. Owner policy writes must serialize on `pg_advisory_xact_lock(hashtextextended(companyId::text,710))` as well. Missing/revoked policy, changed funding/tier/price identity, malformed caps or resolver error denies the reservation. Current caps, not the configuration snapshot, govern every reservation including retries. Existing reservations remain accounted when caps are lowered. This contract is not itself an owner settings store or runtime mounting; those are required before commercial activation.
+
+## Assistant per-field token limits
+
+Owner decision, 20 December 2026 (#474): each kind of Assistant request has its own per-request token limit. The Assistant route tags each reactive run with its kind (`modelAssistantField` in the run.created audit), chosen from the branch the server took, never from prompt text or the client. The token policy reads that tag to pick the entry. Input is counted conservatively (UTF-8 bytes plus 256), so the limits leave room for non-English text.
+
+| Domain · action · field | Request | Max input | Max output | Max total |
+|---|---|---|---|---|
+| `assistant` · `general_reply` · `question` | General question | 2000 | 300 | 2300 |
+| `assistant` · `general_reply` · `follow_up` | Follow-up with up to 3 earlier turns | 6000 | 300 | 6300 |
+| `assistant` · `draft` · `text` | Draft, rewrite or summary | 1500 | 400 | 1900 |
+| `assistant` · `revise_draft` · `previous_draft` | Revise the previous draft | 3000 | 400 | 3400 |
+| `assistant` · `business_review` · `counts` | AI business review | 1000 | 300 | 1300 |
+
+The route asks for 300 output tokens for answers and the review, and 400 for drafts; the policy entry still caps it. Team drafts made through the Assistant use their team's own entry (#489). An Assistant run with no kind (no current caller) uses `assistant` · `draft` · `response`, which is left unset so it fails closed.
+
+Server setting (one line in the environment; add the team and Front Desk entries alongside):
+
+```
+WORKFORCE_MODEL_DOMAIN_POLICY_JSON=[{"domain":"assistant","action":"general_reply","field":"question","maxInputTokens":2000,"maxOutputTokens":300,"maxTotalTokens":2300},{"domain":"assistant","action":"general_reply","field":"follow_up","maxInputTokens":6000,"maxOutputTokens":300,"maxTotalTokens":6300},{"domain":"assistant","action":"draft","field":"text","maxInputTokens":1500,"maxOutputTokens":400,"maxTotalTokens":1900},{"domain":"assistant","action":"revise_draft","field":"previous_draft","maxInputTokens":3000,"maxOutputTokens":400,"maxTotalTokens":3400},{"domain":"assistant","action":"business_review","field":"counts","maxInputTokens":1000,"maxOutputTokens":300,"maxTotalTokens":1300}]
+```
+
+Owner exceptions (a reason and an end date for one field) go through the exception receipts in `domain-token-policy.ts`; the live receipt store is not mounted yet.
