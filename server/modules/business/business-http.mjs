@@ -19,6 +19,7 @@ const conflicts=new Set([
 // Only known lifecycle failures get actionable public text; never reflect database text.
 const lifecycleConflicts=new Map([
  ['Receipt ledger requires reconciliation',['PAYMENT_LEDGER_UNVERIFIED','Reconcile the recorded receipts before entering another payment.']],
+ ['Receipt history verification limit reached',['PAYMENT_HISTORY_LIMIT','The complete receipt history has reached its verification limit. Contact support before entering another payment.']],
  ['Verified competency required for assignment or visit start',['STAFF_COMPETENCY_REQUIRED','This staff member lacks current verified evidence for the job requirements. Choose eligible staff or review their credentials before assigning or starting work.']],
  ['Completion evidence replay conflict',['COMPLETION_EVIDENCE_CONFLICT','The visit already has different completion evidence. Reload and reconcile the recorded evidence.']],
  ['Staff already assigned to overlapping visit',['STAFF_VISIT_CONFLICT','This staff member already has an overlapping active visit. Choose another staff member or time.']],
