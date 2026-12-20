@@ -16,6 +16,7 @@
  *
  * Pure module: no database, network or environment access. compose.ts runs the plan (runTeamDuty).
  */
+import { checkDraftFacts, type RulePack } from '../runtime/draft-checks.ts';
 import type { RosterAgent } from '../roster.ts';
 import { MVP_TEAM_DUTIES } from './mvp-teams.ts';
 
@@ -180,6 +181,27 @@ function capped(all: DutyDraft[], cap: number, skip: ((draft: DutyDraft) => bool
   return { drafts: fresh.slice(0, cap), more: fresh.length > cap };
 }
 
+/**
+ * The facts a team draft rests on, checked with the ported draft checks (runtime/draft-checks.ts) before anything is
+ * drafted: amounts may not be negative, a quote's expiry may not come before it was sent, an invoice may not fall due
+ * before it was issued. A record that fails a hard check is left out rather than written up for a customer.
+ */
+export const DUTY_FACT_RULES: RulePack = Object.freeze({
+  key: 'team_duty.v1',
+  version: '1.0.0',
+  rules: {
+    contextNumericThresholds: { quote_amount: { min: 0 }, invoice_amount: { min: 0 }, outstanding_amount: { min: 0 } },
+    contextDateOrderings: [
+      { start: 'quote_sent_at', end: 'quote_expires_at' },
+      { start: 'invoice_issued_at', end: 'invoice_due_at' },
+    ],
+  },
+}) as RulePack;
+
+function factsHold(context: Record<string, unknown>): boolean {
+  return checkDraftFacts(context, DUTY_FACT_RULES).status === 'passed';
+}
+
 function quoteDrafts(list: Rows, now: number, cap: number, skip?: (draft: DutyDraft) => boolean): DutyOutcome {
   const quiet = list.rows.filter((q) => {
     const sent = time(q.sentAt);
@@ -187,7 +209,8 @@ function quoteDrafts(list: Rows, now: number, cap: number, skip?: (draft: DutyDr
     return q.status === 'sent' && str(q.id) !== null && typeof q.clientId === 'string' && UUID.test(q.clientId) &&
       sent !== null && sent <= now - QUIET_QUOTE_DAYS * 86_400_000 &&
       (q.expiresAt === null || q.expiresAt === undefined || (expires !== null && expires > now)) &&
-      Number.isSafeInteger(q.totalCents) && (q.totalCents as number) > 0;
+      Number.isSafeInteger(q.totalCents) && (q.totalCents as number) > 0 &&
+      factsHold({ quote_amount: (q.totalCents as number) / 100, quote_sent_at: q.sentAt, quote_expires_at: q.expiresAt ?? null });
   });
   // Oldest first: the quote that has waited longest is followed up first.
   quiet.sort((a, b) => (time(a.sentAt) as number) - (time(b.sentAt) as number) || String(a.id).localeCompare(String(b.id)));
@@ -212,13 +235,26 @@ function amount(value: unknown): number | null {
   return Math.round(Number(value) * 100);
 }
 
+/** The ported checks, plus one the pack cannot say: what is still owed may not be more than the invoice total. */
+function invoiceFactsHold(i: Record<string, unknown>, balanceCents: number): boolean {
+  const totalCents = i.total === undefined || i.total === null ? null : amount(i.total);
+  if (i.total !== undefined && i.total !== null && totalCents === null) return false;
+  if (totalCents !== null && balanceCents > totalCents) return false;
+  return factsHold({
+    invoice_amount: totalCents === null ? null : totalCents / 100,
+    outstanding_amount: balanceCents / 100,
+    invoice_issued_at: i.issuedAt ?? null,
+    invoice_due_at: i.dueAt ?? null,
+  });
+}
+
 function invoiceDrafts(list: Rows, now: number, cap: number, skip?: (draft: DutyDraft) => boolean): DutyOutcome {
   const overdue = list.rows.filter((i) => {
     const balance = amount(i.outstanding);
     const due = time(i.dueAt);
     // Canonical reads return the stored label, even when sent/partial invoices are past due.
     return (i.status === 'sent' || i.status === 'partial' || i.status === 'overdue') && str(i.id) !== null && typeof i.clientId === 'string' && UUID.test(i.clientId) &&
-      balance !== null && balance > 0 && due !== null && due < now;
+      balance !== null && balance > 0 && due !== null && due < now && invoiceFactsHold(i, balance);
   });
   overdue.sort((a, b) => (time(a.dueAt) as number) - (time(b.dueAt) as number) || String(a.id).localeCompare(String(b.id)));
   const all = overdue.map((i) => {
