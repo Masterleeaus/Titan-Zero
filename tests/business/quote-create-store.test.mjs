@@ -67,3 +67,16 @@ test('historical quote replay does not require the current service version or na
  assert.deepEqual(await createCatalogueQuote(c,company,input),{created:false,quote:old});
  assert.equal(c.calls.length,2);
 });
+
+test('a new quote refuses non-convertible catalogue labels without changing old replays',async()=>{
+ const customer={id:client,transactionTime:new Date()};
+ for(const name of ['Bad\nlabel','Bad\x7flabel','x'.repeat(201)]){
+  const c=db([[],[],[customer],[{...active,name}],[{id:quote}]]);
+  await assert.rejects(createCatalogueQuote(c,company,input),/verified totals and currency/);
+  assert.equal(c.calls.length,4);
+  const old={id:quote,...input,propertyId:null,notes:null,expiresAt:null,serviceVersion:1,serviceName:name};
+  const replay=db([[],[old]]);
+  assert.deepEqual(await createCatalogueQuote(replay,company,input),{created:false,quote:old});
+  assert.equal(replay.calls.length,2);
+ }
+});

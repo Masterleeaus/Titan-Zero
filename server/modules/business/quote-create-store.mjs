@@ -1,5 +1,6 @@
 // One catalogue service per MVP quote. Caller must use an authorized withTenant transaction.
 import {snapshotServicePrice} from './service-pricing.mjs';
+import {isServiceLabel} from './service-label.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KEY=/^[A-Za-z0-9_-]{1,128}$/;
 const MAX=2147483647;
@@ -48,7 +49,7 @@ export async function createCatalogueQuote(c,companyId,input){
  if(!service)return null;
  const snapshot=snapshotServicePrice(companyId,service,i.durationMinutes);
  // Persist only verified versioned catalogue evidence, matching multiline quote creation.
- if(!whole(service.version,1,MAX)||typeof service.name!=='string'||!service.name.trim())throw Error('Quote requires verified totals and currency');
+ if(!whole(service.version,1,MAX)||!isServiceLabel(service.name))throw Error('Quote requires verified totals and currency');
  const amounts=quoteAmounts(snapshot.subtotalCents,i.taxRateBps);
  const result=await c.query('INSERT INTO estimates(company_id,client_id,property_id,service_id,service_version,service_name,pricing_mode,rate_cents,duration_minutes,tax_rate_bps,creation_key,currency,subtotal_cents,tax_cents,total_cents,notes,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING '+quoteProjection,
  [companyId,i.clientId,i.propertyId,snapshot.serviceId,service.version,service.name,snapshot.pricingMode,snapshot.rateCents,snapshot.durationMinutes,i.taxRateBps,i.creationKey,snapshot.currency,amounts.subtotalCents,amounts.taxCents,amounts.totalCents,i.notes,i.expiresAt]);
