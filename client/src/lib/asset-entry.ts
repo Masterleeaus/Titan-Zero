@@ -52,3 +52,31 @@ export const ASSET_PAGE_SIZE = 100;
 export function assetPaging(offset: number, rowsOnPage: number) {
   return { from: rowsOnPage ? offset + 1 : 0, to: offset + rowsOnPage, hasPrevious: offset > 0, hasNext: rowsOnPage === ASSET_PAGE_SIZE, previous: Math.max(0, offset - ASSET_PAGE_SIZE), next: offset + ASSET_PAGE_SIZE };
 }
+
+// Unconfirmed attempts outlive the row or form that made them (hide/show, filter or page change, leaving the page),
+// so re-entering can only retry the same record. Scoped to company, actor, action and asset.
+type AttemptStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+export type AttemptKind = "register" | "fuel" | "service";
+export function attemptKey(companyId: string, actorId: string, kind: AttemptKind, assetId?: string): string {
+  if (!UUID.test(companyId) || typeof actorId !== "string" || !actorId || actorId.length > 255 || (assetId !== undefined && !UUID.test(assetId))) throw new Error("Invalid asset attempt scope.");
+  return ["asset-attempt", "v1", companyId.toLowerCase(), actorId, kind, assetId?.toLowerCase() ?? "-"].join(":");
+}
+const str = (v: unknown, max: number) => typeof v === "string" && v.length > 0 && v.length <= max;
+const km = (v: unknown) => v === null || (Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= 10000000);
+const exactKeys = (v: Record<string, unknown>, keys: string[]) => Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
+export function validAttempt(kind: AttemptKind, v: unknown): boolean {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const a = v as Record<string, unknown>;
+  if (kind === "register") return exactKeys(a, ["assetId", "assetType", "name", "serialNumber", "conditionState"]) && UUID.test(String(a.assetId)) && str(a.assetType, 40) && str(a.name, 200) && (a.serialNumber === null || str(a.serialNumber, 128)) && str(a.conditionState, 40);
+  if (kind === "fuel") return exactKeys(a, ["id", "filledAt", "odometerKm", "fuelMl", "isFullTank", "odometerSuspect"]) && UUID.test(String(a.id)) && str(a.filledAt, 24) && Number.isFinite(Date.parse(String(a.filledAt))) && km(a.odometerKm) && Number.isSafeInteger(a.fuelMl) && (a.fuelMl as number) >= 1 && (a.fuelMl as number) <= 1000000 && typeof a.isFullTank === "boolean" && a.odometerSuspect === false;
+  return exactKeys(a, ["id", "servicedOn", "serviceType", "odometerKm", "odometerSuspect"]) && UUID.test(String(a.id)) && /^\d{4}-\d{2}-\d{2}$/.test(String(a.servicedOn)) && /^[a-z][a-z0-9_]{0,63}$/.test(String(a.serviceType)) && km(a.odometerKm) && a.odometerSuspect === false;
+}
+/** A stored attempt that cannot be read or fails its shape check is reported, never silently replaced by a new one. */
+export function readAttempt<A>(store: AttemptStore, key: string, kind: AttemptKind): { attempt: A | null; unreadable: boolean } {
+  const raw = store.getItem(key);
+  if (raw === null) return { attempt: null, unreadable: false };
+  try { const v = JSON.parse(raw); return validAttempt(kind, v) ? { attempt: Object.freeze(v) as A, unreadable: false } : { attempt: null, unreadable: true }; }
+  catch { return { attempt: null, unreadable: true }; }
+}
+export function writeAttempt(store: AttemptStore, key: string, attempt: unknown): void { store.setItem(key, JSON.stringify(attempt)); }
+export function clearAttempt(store: AttemptStore, key: string): void { store.removeItem(key); }

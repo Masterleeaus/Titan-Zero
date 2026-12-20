@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { litresToMl, odometer, serviceTypeKey, assetPath, prepareRegistration, prepareFuel, prepareService, confirmsAttempt, latestRequests, assetPaging, ASSET_PAGE_SIZE } from "../../client/src/lib/asset-entry.ts";
+import { litresToMl, odometer, serviceTypeKey, assetPath, prepareRegistration, prepareFuel, prepareService, confirmsAttempt, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, validAttempt } from "../../client/src/lib/asset-entry.ts";
 
 const read = (rel) => readFileSync(new URL("../../" + rel, import.meta.url), "utf8");
 
@@ -92,10 +92,62 @@ test("a full page offers the next page instead of looking complete", () => {
 
 test("the page clears entered values only after a confirmed save and keeps the exact attempt for retry", () => {
   const page = read("client/src/pages/AssetsPage.tsx");
-  assert.match(page, /try \{ await send\(attempt\); setPending\(null\); return true; \}/);
+  assert.match(page, /try \{ await send\(attempt\); clearAttempt\(localStorage, key\); setPending\(null\); return true; \}/);
   assert.match(page, /if \(ok\) \{ setLitres\(""\); setFuelKm\(""\); void load\(\); \}/);
   assert.match(page, /fuel\.save\(fuel\.pending, sendFuel\)/);
   assert.match(page, /registerAsset\(scope, x\)/);
   assert.doesNotMatch(read("client/src/lib/asset-register-client.ts"), /randomUUID/);
   assert.match(page, /latest\.current\.isCurrent\(n\)/);
+});
+
+const memoryStore = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), size: () => m.size }; };
+const CO = "11111111-1111-4111-8111-111111111111", VAN = "33333333-3333-4333-8333-333333333333";
+
+test("an unconfirmed attempt survives unmount and remount, so re-entry retries the same record", async () => {
+  const store = memoryStore(), key = attemptKey(CO, "owner", "fuel", VAN);
+  let ids = 0;
+  const first = prepareFuel({ odometerKm: 10, fuelMl: 1000, isFullTank: true }, new Date("2026-12-20T00:00:00.000Z"), () => "00000000-0000-4000-8000-00000000000" + ++ids);
+  // Save: journal first, the request commits, the response is lost, then the form unmounts.
+  writeAttempt(store, key, first);
+  const records = new Map([[first.id, first]]);
+  // Remount: the panel reads the journal instead of starting blank.
+  const restored = readAttempt(store, key, "fuel");
+  assert.equal(restored.unreadable, false);
+  assert.deepEqual(restored.attempt, first);
+  assert.ok(Object.isFrozen(restored.attempt));
+  records.set(restored.attempt.id, restored.attempt);
+  assert.equal(records.size, 1);
+  clearAttempt(store, key);
+  assert.equal(readAttempt(store, key, "fuel").attempt, null);
+});
+
+test("attempt keys are scoped by company, actor, action and asset, and bad journal entries are reported", () => {
+  assert.notEqual(attemptKey(CO, "owner", "fuel", VAN), attemptKey(CO, "owner", "service", VAN));
+  assert.notEqual(attemptKey(CO, "owner", "fuel", VAN), attemptKey(CO, "staff", "fuel", VAN));
+  assert.throws(() => attemptKey("nope", "owner", "register"), /Invalid asset attempt scope/);
+  const store = memoryStore(), key = attemptKey(CO, "owner", "register");
+  store.setItem(key, "{not json");
+  assert.deepEqual(readAttempt(store, key, "register"), { attempt: null, unreadable: true });
+  store.setItem(key, JSON.stringify({ assetId: VAN, assetType: "vehicle", name: "Van", serialNumber: null, conditionState: "good", extra: 1 }));
+  assert.equal(readAttempt(store, key, "register").unreadable, true);
+  assert.equal(validAttempt("service", { id: VAN, servicedOn: "2026-12-20", serviceType: "oil_change", odometerKm: null, odometerSuspect: false }), true);
+  assert.equal(validAttempt("service", { id: VAN, servicedOn: "2026-12-20", serviceType: "Oil change", odometerKm: null, odometerSuspect: false }), false);
+});
+
+test("an old save callback refreshes the view showing now, not the one it was created in", async () => {
+  // Mirrors AssetsPage: load() reads the current filter from a ref and only the newest request applies.
+  const latest = latestRequests();
+  const view = { current: { filter: "", offset: 0 } };
+  let shown = null;
+  const fetchRows = async (filter) => filter || "all";
+  const load = async () => { const { filter } = view.current; const n = latest.begin(); const rows = await fetchRows(filter); if (latest.isCurrent(n)) shown = { filter, rows }; };
+  const oldSaveCallback = () => load();
+  view.current = { filter: "vehicle", offset: 0 };
+  await load();
+  await oldSaveCallback();
+  assert.deepEqual(shown, { filter: "vehicle", rows: "vehicle" });
+  const page = read("client/src/pages/AssetsPage.tsx");
+  assert.match(page, /const \{ filter: type, offset: from \} = view\.current;/);
+  assert.match(page, /writeAttempt\(localStorage, key, attempt\); setPending\(attempt\);/);
+  assert.match(page, /if \(running\.current\) return false;/);
 });
