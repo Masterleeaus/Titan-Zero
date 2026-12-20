@@ -16,3 +16,13 @@ test('attendance API authenticates current identity before every operation',()=>
  assert.match(code,/\/staff\/:staffId\/export/);
 });
 
+
+test('dismissing the current clock attempt requires explicit scoped confirmation',()=>{
+ const code=read('client/src/pages/AttendancePage.tsx');
+ assert.doesNotMatch(code,/window\.confirm\(/);
+ assert.match(code,/setDismissCommandId\(pending\.body\.commandId\)/);
+ assert.match(code,/dismissCommandId!==pending\.body\.commandId/);
+ assert.match(code,/Keep saved command/);
+ assert.match(code,/Confirm dismissal/);
+ assert.match(code,/authorize\(scope\);clearClockAttempt\(scope,localStorage,pending\)/);
+});

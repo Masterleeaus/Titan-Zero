@@ -22,6 +22,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { replayableReceiptEvidence0079 } from './migration-0079-replay.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
@@ -163,6 +164,10 @@ const MIGRATIONS = [
   { file: '0077_company_ai_monthly_budget.sql', required: true },
   { file: '0078_service_payment_methods.sql', required: true },
   { file: '0079_service_invoice_payment_evidence.sql', required: true },
+  // Owner-requested activation of post-MVP features (#1164, #1163, #1153, #1154). Routes stay default off.
+  { file: '0080_staff_attendance.sql', required: true },
+  { file: '0081_site_history.sql', required: true },
+  { file: '0082_business_assets_fleet.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);
@@ -270,8 +275,11 @@ async function runMigrations() {
           continue;
         }
 
-        const sql = readFileSync(migrationFile, 'utf8');
+        const journalSql = readFileSync(migrationFile, 'utf8');
         const fileName = migrationFile.split('/').pop();
+        const sql = entry.file === '0079_service_invoice_payment_evidence.sql'
+          ? replayableReceiptEvidence0079(journalSql)
+          : journalSql;
         const statementCount = countStatements(sql);
 
         console.log(`📄 Applying: ${fileName} (${statementCount} statements)`);

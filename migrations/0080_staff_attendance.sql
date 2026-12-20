@@ -1,4 +1,5 @@
--- #1164 candidate only: reserve numbered migration after existing shared claims release.
+-- #1164: staff time clock and attendance evidence (promoted from candidates on owner request, 20 Dec 2026).
+-- Routes stay off until STAFF_ATTENDANCE_ENABLED=true (server) and VITE_STAFF_ATTENDANCE_ENABLED=true (client build).
 BEGIN;
 DO $guard$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='desk_app' AND NOT rolsuper AND NOT rolbypassrls) OR to_regclass('public.companies') IS NULL THEN

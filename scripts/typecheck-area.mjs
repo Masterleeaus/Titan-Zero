@@ -92,7 +92,12 @@ export function checkArea(area) {
     if (rel.startsWith('..') || rel.includes(`node_modules${sep}`)) return false;
     return files.includes(sf.fileName);
   };
-  const program = ts.createProgram({ rootNames: files, options: loadOptions() });
+  // The scoped walk excludes declaration files; explicitly load the canonical Vite
+  // ambient types for client programs without expanding their diagnostic ownership.
+  const programRoots = AREAS[area].startsWith('client/src/')
+    ? [...files, join(root, 'client/src/vite-env.d.ts')]
+    : files;
+  const program = ts.createProgram({ rootNames: programRoots, options: loadOptions() });
   const diagnostics = [];
   for (const sf of program.getSourceFiles()) {
     if (!inArea(sf)) continue;

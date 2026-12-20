@@ -1,5 +1,5 @@
-// #1153: route implementation only. Registration is intentionally deferred
-// until the owning migration, audit action allowlist and route registry are reconciled.
+// #1153: serialized asset register. Tables and audit actions come from migration 0082.
+// Mounted from server/routes.ts; stays off unless BUSINESS_ASSETS_ENABLED=true.
 import type { Express, RequestHandler } from 'express';
 import { z } from 'zod';
 import { pool } from '../../db';

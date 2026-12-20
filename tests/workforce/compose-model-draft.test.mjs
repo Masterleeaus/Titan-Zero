@@ -222,3 +222,18 @@ test('business context draft reuses priced runtime, denies missing admin scope, 
  assert.equal(result.ok,false);assert.equal(result.detail,undefined);assert.equal(revoked.calls(),1);
  assert.equal([...revoked.rows.values()][0].outcome,'success');
 });
+
+test('Assistant request kind is persisted in run.created only for reactive actor drafts; unknown kinds refuse before dispatch',async()=>{
+ const f=fixture({companyScope:undefined,actorMode:true});
+ for(const field of ['general_reply','follow_up','draft','revise_draft']){
+  const answer=await f.runtime.draftForActor(A,'member-a',draft,field);
+  assert.equal(answer.ok,true,field);
+  const event=(await f.store.listAudit(A,answer.run.id)).find(e=>e.kind==='run.created');
+  assert.equal(event.data.modelAssistantField,field);assert.equal(event.data.modelBusinessContext,undefined);
+ }
+ const plain=await f.runtime.draftForActor(A,'member-a',draft);
+ assert.equal((await f.store.listAudit(A,plain.run.id)).find(e=>e.kind==='run.created').data.modelAssistantField,undefined);
+ const before=f.calls();
+ const bad=await f.runtime.draftForActor(A,'member-a',draft,'quote_total');
+ assert.equal(bad.ok,false);assert.equal(f.calls(),before);
+});

@@ -9,7 +9,7 @@ import { AuthStorage } from "@/lib/auth-storage";
 import { TeamAuth } from "@/lib/team-auth";
 import { IntelligenceHomeLink, IntelligenceNavigation } from "./IntelligenceNavigation";
 import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
-import { assistantReadPath, assistantQuestion, parseAssistantRead, draftContext, addTurn, conversationHistory, AI_OUTPUT_NOTICE, type ConversationTurn, type DraftContext, type AssistantReadResult, type AssistantOverview } from "@/lib/assistant-read";
+import { assistantReadPath, assistantQuestion, parseAssistantRead, draftContext, addTurn, conversationHistory, AI_OUTPUT_NOTICE, copyableDraft, type ConversationTurn, type DraftContext, type AssistantReadResult, type AssistantOverview } from "@/lib/assistant-read";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
 
@@ -27,10 +27,19 @@ function Overview({ facts }: { facts: AssistantOverview }) {
 function AiNotice() {
   return <p className="whitespace-pre-wrap text-xs text-muted-foreground mt-2">{AI_OUTPUT_NOTICE}</p>;
 }
+/** Copies the draft with its notice. Clipboard access can be refused; the draft stays on screen either way. */
+function CopyDraft({ text }: { text: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  async function copy() {
+    try { await navigator.clipboard.writeText(copyableDraft(text)); setState("copied"); }
+    catch { setState("failed"); }
+  }
+  return <div className="flex items-center gap-2 mt-2"><Button type="button" variant="outline" size="sm" onClick={copy}>Copy draft</Button>{state !== "idle" && <span role="status" className="text-xs text-muted-foreground">{state === "copied" ? "Copied with the AI notice." : "Couldn't copy. Select the text above instead."}</span>}</div>;
+}
 function TurnResult({ result, administrator, busy, onPrepareReview }: { result: AssistantReadResult; administrator: boolean; busy: boolean; onPrepareReview: () => void }) {
   if (result.kind === "answer") return <p className="text-sm">{result.text}</p>;
   if (result.kind === "overview" || result.kind === "review") return <div className="text-sm space-y-3"><Overview facts={result.kind === "overview" ? result : result.overview} />{result.kind === "review" ? <div><p className="font-medium">AI suggestions — review before use</p><p className="whitespace-pre-wrap">{result.text}</p><AiNotice /></div> : administrator && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onPrepareReview}>Prepare AI review request</Button>}</div>;
-  if (result.kind === "draft") return <div className="text-sm"><p className="font-medium">AI draft — review before use</p><p className="whitespace-pre-wrap">{result.text}</p><AiNotice /></div>;
+  if (result.kind === "draft") return <div className="text-sm"><p className="font-medium">AI draft — review before use</p><p className="whitespace-pre-wrap">{result.text}</p><AiNotice /><CopyDraft text={result.text} /></div>;
   if (result.kind === "reply") return <div className="text-sm"><p className="font-medium">AI answer: general guidance, it can't see your records</p><p className="whitespace-pre-wrap">{result.text}</p><AiNotice /></div>;
   if (result.kind === "limit") return <p className="text-sm">Your business has reached its AI usage limit for now. Verified counts and the business overview still work, and AI answers come back when the limit resets.</p>;
   if (result.kind === "clarify") return <p className="text-sm">Which count do you need? {administrator ? "Choose customer count, job count or overdue invoice count above. Total invoice count is not supported." : "Choose customer count above. Other business counts require additional access."} No records were changed.</p>;

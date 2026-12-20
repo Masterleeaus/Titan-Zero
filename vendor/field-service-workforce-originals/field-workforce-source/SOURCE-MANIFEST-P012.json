@@ -1,0 +1,473 @@
+{
+  "repository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "phase": "reference_only_canonical_archive",
+  "nativeCaller": "server/modules/business/quote-create-store.mjs",
+  "nativeRegression": "tests/business/quote-create-store.test.mjs",
+  "rights": "owner-directed source reuse; independent rights verification outstanding",
+  "files": [
+    {
+      "source": "apps/web/lib/estimates/__tests__/ai-provider-neutral.contract.test.ts",
+      "blob": "87454a102fa0fe53fce476b1ca12ea06e3936ec6",
+      "bytes": 448,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/ai-provider-neutral.contract.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/ai-provider-neutral.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/approval-artifacts.unit.test.ts",
+      "blob": "be08acbbaffbb242aa044186f056ee6edd2675ec",
+      "bytes": 16191,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/approval-artifacts.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/approval-artifacts.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/assessment-context.unit.test.ts",
+      "blob": "56dee25f7b1a6ccc8811196e17c898b099413fa7",
+      "bytes": 8898,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/assessment-context.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/assessment-context.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/assessment-summary-loader.unit.test.ts",
+      "blob": "9f67fb4f26849204538467a9fe90156056e6db89",
+      "bytes": 2681,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/assessment-summary-loader.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/assessment-summary-loader.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/commercial-pricing.unit.test.ts",
+      "blob": "efc20dec96397a3024448991fa4841a046ac635e",
+      "bytes": 1659,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/commercial-pricing.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/commercial-pricing.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/deposit-carry-forward.contract.test.ts",
+      "blob": "5ce159f47bcb32f3172c5a7ec4f5a159d521ad26",
+      "bytes": 534,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/deposit-carry-forward.contract.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/deposit-carry-forward.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/deposit-policy.unit.test.ts",
+      "blob": "2025cbb18a98f469bcc0b2c34e7c5942ff4a8d2e",
+      "bytes": 5453,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/deposit-policy.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/deposit-policy.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/estimates.integration.test.ts",
+      "blob": "ca524dc18ab684f6c2db6dcb39c9441a74b0eac5",
+      "bytes": 10562,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/estimates.integration.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/estimates.integration.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/estimates.unit.test.ts",
+      "blob": "bb694bea5ce82e048d6995bb98470b1f5b8331d0",
+      "bytes": 4975,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/estimates.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/estimates.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/form-helpers-1007.unit.test.ts",
+      "blob": "a6884c81f59a14f492952626316a7cb5feae7b78",
+      "bytes": 2077,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/form-helpers-1007.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/form-helpers-1007.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/guardrails.unit.test.ts",
+      "blob": "487fcb805c3ea6116661405b37bbe09e96fb81fe",
+      "bytes": 4030,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/guardrails.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/guardrails.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/job-from-estimate.unit.test.ts",
+      "blob": "4a797651f6c7803cad17bd68aff890d3a3242da7",
+      "bytes": 1963,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/job-from-estimate.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/job-from-estimate.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/job-tm-briefing.unit.test.ts",
+      "blob": "8b61e1d54177be1d0459b41cd4d857cf0209c64b",
+      "bytes": 1967,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/job-tm-briefing.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/job-tm-briefing.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/lifecycle-mysql-portability.contract.test.ts",
+      "blob": "37a3a79d26fdac62f10bc8049ca882c09baec0d2",
+      "bytes": 739,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/lifecycle-mysql-portability.contract.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/lifecycle-mysql-portability.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/materials-delta.unit.test.ts",
+      "blob": "970015232d3c535233872a98335c388819b9ce76",
+      "bytes": 8111,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/materials-delta.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/materials-delta.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/materials-generator.unit.test.ts",
+      "blob": "c4d59204906668ff538e28860e1faa1f21e41d42",
+      "bytes": 4725,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/materials-generator.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/materials-generator.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/mysql-portability.contract.test.ts",
+      "blob": "b72744039d0a17bcf2c136e99a5f889cd6897355",
+      "bytes": 1154,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/mysql-portability.contract.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/mysql-portability.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/public-acceptance.contract.test.ts",
+      "blob": "86df61d57be76d9c9f759392c26c9f950904dd64",
+      "bytes": 764,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/public-acceptance.contract.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/public-acceptance.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/quick-materials.unit.test.ts",
+      "blob": "b1cd2535248d28a21db02b97c421d865c7d69bcd",
+      "bytes": 1502,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/quick-materials.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/quick-materials.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/review.unit.test.ts",
+      "blob": "ead6254ce30dd4d818f0b35396ceb7d221c1aaa3",
+      "bytes": 6043,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/review.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/review.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/revision-lineage.contract.test.ts",
+      "blob": "7d181106ba21c038d21cd7f9a3759a78a1926773",
+      "bytes": 569,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/revision-lineage.contract.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/revision-lineage.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/scope.unit.test.ts",
+      "blob": "564e01030b04505705b3b4086c79426c583a45d6",
+      "bytes": 4085,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/scope.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/scope.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/shopping-list-display.unit.test.ts",
+      "blob": "a02e3b9100b11c7a16742525ea0bdc4ffadb45ff",
+      "bytes": 1001,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/shopping-list-display.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/shopping-list-display.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/task-decomposer.unit.test.ts",
+      "blob": "544722e8f30f406d17d382564d712c0342a2fcc2",
+      "bytes": 2716,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/task-decomposer.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/task-decomposer.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/tm-briefing.unit.test.ts",
+      "blob": "08fc4cb70650aec2d4b40d33a804af5f8f8fc16f",
+      "bytes": 5913,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/tm-briefing.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/tm-briefing.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/transitions.unit.test.ts",
+      "blob": "65283097516bc4b85380e029406ffdca37f2ec5e",
+      "bytes": 1686,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/transitions.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/transitions.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/__tests__/walkthrough-prefill.unit.test.ts",
+      "blob": "48232697c46be63b657897b71faeb4b6836e8bbc",
+      "bytes": 2357,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/__tests__/walkthrough-prefill.unit.test.ts",
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/__tests__/walkthrough-prefill.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/approve.ts",
+      "blob": "64f30edf2235cf5e7a2c3c6eaedc143adf4a56ba",
+      "bytes": 3198,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/approve.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/approve.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/assessment-context.ts",
+      "blob": "8b97c997e0ec357eb84bb1964549e74d90360bc4",
+      "bytes": 5980,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/assessment-context.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/assessment-context.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/assessment-summary-loader.ts",
+      "blob": "716fcf111b15b1468aa7ffc68ec254e98eea21d0",
+      "bytes": 4733,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/assessment-summary-loader.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/assessment-summary-loader.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/commercial-pricing.ts",
+      "blob": "4ec7ced28d3b0a2e49f2111200abfc9ff9fd2173",
+      "bytes": 1670,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/commercial-pricing.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/commercial-pricing.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/compute.ts",
+      "blob": "093929e9ece6f26aacdc798f1fe6d1ec26147c39",
+      "bytes": 5378,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/compute.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/compute.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/create-job-db.ts",
+      "blob": "db23a7b840855cf9491facda52ed5ae5a615fa1a",
+      "bytes": 10929,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/create-job-db.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/create-job-db.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/db.ts",
+      "blob": "bfb62720af5b25037ecd1f54632375461d75abe6",
+      "bytes": 1338,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/db.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/db.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/deposit-policy.ts",
+      "blob": "224911a00aa148e8a9a1e3d8ed04c9adad82888c",
+      "bytes": 2968,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/deposit-policy.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/deposit-policy.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/flatten-decomposition.ts",
+      "blob": "0e8a7406d2d2678232053a0508816c88763f51c0",
+      "bytes": 1137,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/flatten-decomposition.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/flatten-decomposition.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/form-helpers.ts",
+      "blob": "629fd060b2f0623c17e7f77bc763a9c3afbd16cb",
+      "bytes": 5569,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/form-helpers.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/form-helpers.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/guardrails.ts",
+      "blob": "4993ceb30136c79eeab4a6c05cd7355dfa6efb37",
+      "bytes": 6580,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/guardrails.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/guardrails.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/interview-agent.ts",
+      "blob": "c49b5bad90cd8fcc6f58b87c8f74796793302453",
+      "bytes": 8484,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/interview-agent.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/interview-agent.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/item-suggester.ts",
+      "blob": "1f68fb5937fa0c2e8b378519468333d768177c2e",
+      "bytes": 9365,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/item-suggester.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/item-suggester.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/job-from-estimate.ts",
+      "blob": "58902fb9db865b6941cef7fa866ab409d1d6eccc",
+      "bytes": 1873,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/job-from-estimate.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/job-from-estimate.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/job-tm-briefing.ts",
+      "blob": "420d5072f156b85a090d2397f3e5c321e0aab003",
+      "bytes": 2604,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/job-tm-briefing.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/job-tm-briefing.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/materials-delta.ts",
+      "blob": "34c6c047fa118d9ad796576055064c4b72e52b9c",
+      "bytes": 6364,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/materials-delta.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/materials-delta.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/materials-generator.ts",
+      "blob": "a2968689f7488b419857fb7a188ef3a4b0a0e523",
+      "bytes": 19963,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/materials-generator.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/materials-generator.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/math.ts",
+      "blob": "dbd4fc3b67627aac67a3149de6fc9f88b1f458ae",
+      "bytes": 863,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/math.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/math.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/pricing.ts",
+      "blob": "7d43d62e9ef1d28c9e8033bb2464fa1ec20d1ecc",
+      "bytes": 623,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/pricing.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/pricing.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/quick-materials.ts",
+      "blob": "e76486d411de1b90d8d3aa7e7be4be94162494c6",
+      "bytes": 704,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/quick-materials.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/quick-materials.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/repository.ts",
+      "blob": "514723c0fd8c99a5d9c730518a3b71a72da2de60",
+      "bytes": 25205,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/repository.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/repository.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/scope.ts",
+      "blob": "6123e6a103b7395e6f9621dce88444c94e85d01f",
+      "bytes": 11568,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/scope.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/scope.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/shopping-list-display.ts",
+      "blob": "98b4293097f02ec1c42ce541347cc53b39f115c3",
+      "bytes": 1293,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/shopping-list-display.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/shopping-list-display.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/task-decomposer.ts",
+      "blob": "e9efc10ece6d45352c6a5c8e8946310fdd16a2cc",
+      "bytes": 6991,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/task-decomposer.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/task-decomposer.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/tm-briefing.ts",
+      "blob": "f24f7dbdb96d253afe04a722de2eba1a702a15b5",
+      "bytes": 26043,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/tm-briefing.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/tm-briefing.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/transitions.ts",
+      "blob": "8a782b3edb570803e3496de280394712031055d8",
+      "bytes": 1073,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/transitions.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/transitions.ts"
+    },
+    {
+      "source": "apps/web/lib/estimates/walkthrough-prefill.ts",
+      "blob": "1db5a34d3ab65b815be29e6d19c6c82b8fb967d9",
+      "bytes": 2482,
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/estimates/walkthrough-prefill.ts",
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-estimate-workflow/source/apps/web/lib/estimates/walkthrough-prefill.ts"
+    }
+  ],
+  "nativeSplit": 1258,
+  "originalPullRequest": 1222,
+  "originalHead": "da971938b52ee9b900952a85526fea9d68b73cd7",
+  "referenceRoot": "vendor/field-service-workforce-originals/field-workforce-source/",
+  "originalPackageReadme": "# Field estimate workflow source recovery\n\nIssues #876, #792, #927, #481. Pinned source Masterleeaus/Titan-Zero-Field-Service-Workforce@e74cfa4523de1fc33fa7c7b867cc90accecc2923. Twenty-seven original source modules and twenty-seven original test files were recovered and compared byte-for-byte by Git blob hash. Four direct AI/provider/review files are excluded from this pass and identified in SOURCE-MANIFEST.json. Historical fixtures may depend on the omitted files and original Next.js, domain, database and test infrastructure. They are not host test passes.\n\nNo imports from the staged source into production. The original repository, DB writers, provider calls, non-cleaning trade rates, US tax/legal assumptions, inferred owner approval, and old account-scoped persistence are not authorized to operate in Titan Zero. Some retained source (including interview and suggestion flows) also needs provider and privacy review. Use the existing canonical PostgreSQL records, tenant authorization, approved currency, current pricing version, native exact-money calculator, and #710 managed/BYOK budget and receipt gates. Do not activate historical guardrails or inferred margin/approval defaults.\n\nThe native adaptation in this PR requires a valid positive integer catalogue service version and nonblank service name before inserting a new single-service quote. It aligns this path with the existing multiline quote invariant and preserves existing immutable replay, currency, tenant and tax rules. Source inspiration: the donor compute.ts persists rules_version and engine_version, and the existing native multiline store verifies service version/name. The native tests cover rejected evidence and historical replay.\n\nNext: map compatible scope, approval artifact, deposit, assessment and handoff behavior individually into canonical owners #876/#792/#927/#1161. Original test compatibility, exact-head CI, independent review, licensing/Fabric and mounted acceptance remain outstanding. No second calculator, ledger, runtime or deployment.\n",
+  "excludedSource": [
+    {
+      "source": "apps/web/lib/estimates/ai-draft.ts",
+      "blob": "e75770bc118aebf2359ad04a866cb4bba2c44384",
+      "bytes": 32127,
+      "disposition": "excluded_from_this_pass_direct_provider_or_legacy_AI_review"
+    },
+    {
+      "source": "apps/web/lib/estimates/ai-persistence.ts",
+      "blob": "97c9aba0a03f355beabe06aa75b598d606d4ec07",
+      "bytes": 749,
+      "disposition": "excluded_from_this_pass_direct_provider_or_legacy_AI_review"
+    },
+    {
+      "source": "apps/web/lib/estimates/ai-provider.ts",
+      "blob": "2ae4b137383a641940aad0cb45c53bede0819f9e",
+      "bytes": 734,
+      "disposition": "excluded_from_this_pass_direct_provider_or_legacy_AI_review"
+    },
+    {
+      "source": "apps/web/lib/estimates/review.ts",
+      "blob": "a073af491a1c496bcb351f246153548e4803a6e2",
+      "bytes": 12625,
+      "disposition": "excluded_from_this_pass_direct_provider_or_legacy_AI_review"
+    }
+  ]
+}
