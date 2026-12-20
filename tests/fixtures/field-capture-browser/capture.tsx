@@ -42,7 +42,7 @@ async function run() {
       return Response.json({ error: "Invalid capture request" }, { status: 400 });
     }
     if (requests.length === 2) throw new TypeError("synthetic network interruption");
-    check(requests.length === 4, "unexpected additional capture attempt");
+    check(requests.length === 4 || requests.length === 5, "unexpected additional capture attempt");
     return Response.json({ data: { ...JSON.parse(init.body), ...scope, createdAt: "2026-01-01T00:00:00.000Z" } });
   };
 
@@ -77,6 +77,17 @@ async function run() {
   check(Number(requests.length) === 4 && requests[3] === requests[1], "later retry must still send the exact original JSON");
   check(Number(saved) === 1 && !fieldset.disabled, "matching receipt must confirm exactly one save and unlock the form");
   check(!document.querySelector("[role=alert]"), "matching receipt must clear alerts");
+  // A verified write followed by a failing view callback must never offer a write retry.
+  await act(async () => root.render(<CaptureForm scope={scope} disabled={false} onSaved={() => { saved += 1; throw new Error("synthetic refresh failure"); }} />));
+  await change(by<HTMLTextAreaElement>("textarea"), "Second synthetic field note");
+  await click(by<HTMLInputElement>("input[type=checkbox]"));
+  await click(submit);
+  check(Number(requests.length) === 5 && Number(saved) === 2, "the second receipt must be confirmed exactly once");
+  check(fieldset.disabled, "stale view must prevent a fresh write until reopened");
+  check(by("[role=alert]").textContent?.includes("Save confirmed"), "confirmed save refresh warning missing");
+  check(!document.querySelector("form > div button[type=button]"), "confirmed save must not offer a write retry");
+  await click(submit);
+  check(Number(requests.length) === 5, "confirmed save must not be resent from a stale view");
   AuthStorage.clearAuth();
 }
 
