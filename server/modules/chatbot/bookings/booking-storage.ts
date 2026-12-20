@@ -285,6 +285,7 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
         availability: input.availability,
         bufferMinutes: input.bufferMinutes,
         minNoticeMinutes: input.minNoticeMinutes,
+        slotIntervalMinutes: input.slotIntervalMinutes,
         version: 1,
         createdAt: now,
         updatedAt: now,
@@ -302,6 +303,7 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
       row.availability = input.availability;
       row.bufferMinutes = input.bufferMinutes;
       row.minNoticeMinutes = input.minNoticeMinutes;
+      row.slotIntervalMinutes = input.slotIntervalMinutes;
       row.version += 1;
       row.updatedAt = now;
       return { ok: true, calendar: copy(row) };

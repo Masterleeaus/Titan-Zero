@@ -173,6 +173,7 @@ export const bookingQueries = {
         availability: input.availability as Record<string, { enabled: boolean; start: string; end: string }> | null,
         bufferMinutes: input.bufferMinutes,
         minNoticeMinutes: input.minNoticeMinutes,
+        slotIntervalMinutes: input.slotIntervalMinutes,
         createdAt: now,
         updatedAt: now,
       })
@@ -196,6 +197,7 @@ export const bookingQueries = {
         availability: input.availability as Record<string, { enabled: boolean; start: string; end: string }> | null,
         bufferMinutes: input.bufferMinutes,
         minNoticeMinutes: input.minNoticeMinutes,
+        slotIntervalMinutes: input.slotIntervalMinutes,
         version: sql`${calendars.version} + 1`,
         updatedAt: now,
       })
@@ -656,6 +658,7 @@ function toCalendar(row: typeof calendars.$inferSelect): CalendarRecord {
     availability: (row.availability as WeeklyAvailability | null) ?? null,
     bufferMinutes: row.bufferMinutes,
     minNoticeMinutes: row.minNoticeMinutes,
+    slotIntervalMinutes: row.slotIntervalMinutes ?? null,
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

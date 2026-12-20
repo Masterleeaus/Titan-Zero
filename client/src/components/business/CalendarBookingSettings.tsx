@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { calendarWeekdays, calendarHours, checkedCalendarSettings, calendarSettingsPayload, calendarSettingsPath, noticeMinutes, noticeParts, MAX_BUFFER_MINUTES, type CalendarHours, type CalendarSettings } from "@/lib/calendar-booking-settings";
+import { calendarWeekdays, calendarHours, checkedCalendarSettings, calendarSettingsPayload, calendarSettingsPath, noticeMinutes, noticeParts, MAX_BUFFER_MINUTES, SLOT_INTERVAL_CHOICES, type CalendarHours, type CalendarSettings } from "@/lib/calendar-booking-settings";
 
 type Unit="minutes"|"hours"|"days";
-type Draft={hours:CalendarHours;buffer:string;notice:string;unit:Unit;original:CalendarSettings};
+type Draft={hours:CalendarHours;buffer:string;notice:string;unit:Unit;interval:string;original:CalendarSettings};
 
 /** Owner and admin settings for one booking calendar (#630): weekly hours, buffer between bookings and minimum notice. */
 export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabled,onChanged}:{companyId:string;actorId:string;calendarNumber:number;disabled:boolean;onChanged:()=>void}){
@@ -31,7 +31,7 @@ export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabl
   function edit(){
     const row=settings.data;if(!row)return;
     const parts=noticeParts(row.minNoticeMinutes);
-    setDraft({hours:calendarHours(row.availability),buffer:String(row.bufferMinutes),notice:parts.amount,unit:parts.unit,original:row});setError("");setNotice("");
+    setDraft({hours:calendarHours(row.availability),buffer:String(row.bufferMinutes),notice:parts.amount,unit:parts.unit,interval:row.slotIntervalMinutes===null?"":String(row.slotIntervalMinutes),original:row});setError("");setNotice("");
   }
   async function save(e:FormEvent){
     e.preventDefault();
@@ -39,7 +39,7 @@ export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabl
     running.current=true;setBusy(true);setError("");setNotice("");onChanged();
     try{
       const buffer=/^\d{1,3}$/.test(draft.buffer)?Number(draft.buffer):-1;
-      const body=calendarSettingsPayload(draft.original,draft.hours,buffer,noticeMinutes(draft.notice,draft.unit));
+      const body=calendarSettingsPayload(draft.original,draft.hours,buffer,noticeMinutes(draft.notice,draft.unit),draft.interval===""?null:Number(draft.interval));
       checkedCalendarSettings(await request("PUT",calendarSettingsPath(calendarNumber),body),calendarNumber);
       setDraft(null);setNotice("Calendar settings saved. Existing bookings were not moved.");
     }catch(err){setError(err instanceof Error?err.message:"Request failed. Reload the calendar settings before trying again.");}
@@ -51,7 +51,7 @@ export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabl
     <p className="text-sm text-muted-foreground">Working hours, the gap between bookings and how much notice customers must give. Changes never move or cancel existing bookings.</p>
     {settings.isError&&<p role="alert">Calendar settings are unavailable. Only an owner or admin can change them.</p>}
     {settings.isSuccess&&!draft&&<div className="space-y-2">
-      <p>{settings.data.name} · {settings.data.timezone} · {settings.data.bufferMinutes} minutes between bookings · {settings.data.minNoticeMinutes===0?"no minimum notice":"at least "+noticeParts(settings.data.minNoticeMinutes).amount+" "+noticeParts(settings.data.minNoticeMinutes).unit+" notice"}</p>
+      <p>{settings.data.name} · {settings.data.timezone} · {settings.data.bufferMinutes} minutes between bookings · {settings.data.minNoticeMinutes===0?"no minimum notice":"at least "+noticeParts(settings.data.minNoticeMinutes).amount+" "+noticeParts(settings.data.minNoticeMinutes).unit+" notice"} · {settings.data.slotIntervalMinutes===null?"start times one booking apart":"start times every "+settings.data.slotIntervalMinutes+" minutes"}</p>
       <Button variant="outline" disabled={blocked||settings.isFetching} onClick={edit}>Edit calendar settings</Button>
     </div>}
     {draft&&<form className="space-y-3" onSubmit={save}>
@@ -65,6 +65,7 @@ export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabl
         <Label className="grid gap-2">Minimum notice<Input inputMode="numeric" value={draft.notice} disabled={blocked} onChange={e=>setDraft({...draft,notice:e.target.value})}/></Label>
         <Label className="grid gap-2">Unit<select className="h-10 rounded border px-2" value={draft.unit} disabled={blocked} onChange={e=>setDraft({...draft,unit:e.target.value as Unit})}><option value="minutes">minutes</option><option value="hours">hours</option><option value="days">days</option></select></Label>
       </div>
+      <Label className="grid gap-2">Offer start times<select className="h-10 rounded border px-2" value={draft.interval} disabled={blocked} onChange={e=>setDraft({...draft,interval:e.target.value})}><option value="">One booking length apart</option>{[...new Set([...SLOT_INTERVAL_CHOICES,...(draft.original.slotIntervalMinutes===null?[]:[draft.original.slotIntervalMinutes])])].map(m=><option key={m} value={String(m)}>Every {m} minutes</option>)}</select></Label>
       {!unchanged&&<p role="status">Settings are refreshing or changed. Reload before saving.</p>}
       <div className="flex gap-2"><Button type="submit" disabled={blocked||!unchanged}>Save calendar settings</Button><Button type="button" variant="outline" disabled={blocked} onClick={()=>setDraft(null)}>Cancel</Button></div>
     </form>}

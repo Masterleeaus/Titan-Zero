@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calendarSettingsPath, calendarHours, checkedCalendarSettings, calendarSettingsPayload, noticeMinutes, noticeParts } from "../../client/src/lib/calendar-booking-settings.ts";
 
-const row={id:3,name:"Crew",timezone:"Australia/Melbourne",availability:{tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[{start:"12:00",end:"12:30"}]}},bufferMinutes:15,minNoticeMinutes:120,version:4,updatedAt:"2026-12-20T00:00:00.000Z"};
+const row={id:3,name:"Crew",timezone:"Australia/Melbourne",availability:{tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[{start:"12:00",end:"12:30"}]}},bufferMinutes:15,minNoticeMinutes:120,slotIntervalMinutes:30,version:4,updatedAt:"2026-12-20T00:00:00.000Z"};
 
 test("calendar settings are checked against the calendar asked for (#630)",()=>{
  assert.equal(calendarSettingsPath(3),"/api/desk/business/booking-calendars/3/settings");
@@ -22,6 +22,10 @@ test("an edit sends the whole set with the version read, and keeps other day key
  assert.equal(body.min_notice_minutes,1440);
  assert.equal(body.availability.tuesday.end,"16:00");
  assert.deepEqual(body.availability.tuesday.breaks,[{start:"12:00",end:"12:30"}]);
+ assert.equal(body.slot_interval_minutes,30,"the interval is kept when not changed");
+ assert.equal(calendarSettingsPayload(row,hours,0,0,null).slot_interval_minutes,null);
+ assert.throws(()=>calendarSettingsPayload(row,hours,0,0,3));
+ assert.throws(()=>checkedCalendarSettings({...row,slotIntervalMinutes:241},3));
  assert.throws(()=>calendarSettingsPayload(row,hours,241,0));
  assert.throws(()=>calendarSettingsPayload(row,hours,0,-1));
 });

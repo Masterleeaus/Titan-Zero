@@ -36,6 +36,8 @@ export interface CalendarRecord {
   bufferMinutes: number;
   /** Earliest bookable start is now plus this many minutes (#630, migration 0080). 0 means any future time. */
   minNoticeMinutes: number;
+  /** Start times step by this many minutes (#630, 0080). Null steps by the booking's own length. */
+  slotIntervalMinutes: number | null;
   /** Bumped on every owner edit, so a stale edit is refused (#630). */
   version: number;
   createdAt: Date;
@@ -48,6 +50,7 @@ export interface NewCalendar {
   availability: WeeklyAvailability | null;
   bufferMinutes: number;
   minNoticeMinutes: number;
+  slotIntervalMinutes: number | null;
 }
 
 export interface AppointmentRecord {

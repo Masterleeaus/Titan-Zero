@@ -309,5 +309,10 @@ Open for review. Each was the best option I could see; say if any should change.
   like staff settings. The calendar number is the id the booking screens already use.
 - CN4. **An edit never moves or cancels bookings.** Existing bookings stay as they are when hours, buffer or notice
   change.
+- CN6. **Start times can step by a set interval.** 0080 also adds `slot_interval_minutes` (5 to 240, or null) to the
+  calendar, following Scheduled's `slot_interval_minutes`. Null keeps today's grid, where starts are one booking length
+  apart. With 30, a 3-hour clean can start at 09:00, 09:30, 10:00 and so on, so customers get more choices. Starts are
+  still anchored to the start of each working window (after a break too), and overlap and buffer rules are unchanged.
+  The interval lives on the calendar, not on the service, so the shared service catalogue (#629) is left alone.
 - CN5. **The settings card keeps day keys it does not edit.** It edits on/off, start and end per day, the buffer and
   the notice, and sends any other keys a day already holds (such as breaks from #1255) back unchanged.

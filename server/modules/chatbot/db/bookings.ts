@@ -66,6 +66,8 @@ export const chatbotBookingCalendars = pgTable(
     bufferMinutes: integer("buffer_minutes").notNull().default(0),
     // Migration 0080 (#630): earliest bookable start is now plus this many minutes, and a version for owner edits.
     minNoticeMinutes: integer("min_notice_minutes").notNull().default(0),
+    // Start times step by this many minutes; null steps by the booking's own length (0080, Scheduled slot interval).
+    slotIntervalMinutes: integer("slot_interval_minutes"),
     version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -77,6 +79,10 @@ export const chatbotBookingCalendars = pgTable(
     check(
       "chatbot_booking_calendars_min_notice_chk",
       sql`${table.minNoticeMinutes} >= 0 AND ${table.minNoticeMinutes} <= 43200`,
+    ),
+    check(
+      "chatbot_booking_calendars_slot_interval_chk",
+      sql`${table.slotIntervalMinutes} IS NULL OR (${table.slotIntervalMinutes} >= 5 AND ${table.slotIntervalMinutes} <= 240)`,
     ),
     check("chatbot_booking_calendars_version_chk", sql`${table.version} > 0`),
   ],

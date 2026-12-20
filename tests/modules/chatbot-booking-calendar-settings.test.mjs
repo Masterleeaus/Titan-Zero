@@ -105,3 +105,33 @@ test('an edit never moves or cancels existing bookings', async () => {
   const rows = await h.service.listAppointments(CO_A, cal.id, { from: iso(0), to: iso(48 * HOUR) });
   assert.deepEqual(rows.map((r) => [r.id, r.status, r.startsAt.toISOString()]), [[booked.id, 'confirmed', booked.startsAt.toISOString()]]);
 });
+
+test('a start-time interval lets a long clean start every 30 minutes; none keeps back-to-back starts', async () => {
+  const h = harness();
+  const hours = { tuesday: { enabled: true, start: '09:00', end: '17:00' } };
+  // Tuesday 2026-12-15, Melbourne, UTC+11: 09:00 local is 2026-12-14T22:00Z.
+  const day = { from: '2026-12-14T13:00:00.000Z', to: '2026-12-15T13:00:00.000Z', duration_minutes: 180 };
+  const plain = await h.service.createCalendar(CO_A, calendarBody({ availability: hours }));
+  assert.equal(plain.slotIntervalMinutes, null);
+  const back = await h.service.getAvailability(CO_A, plain.id, day);
+  assert.deepEqual(back.slots.map((s) => s.start), ['2026-12-14T22:00:00.000Z', '2026-12-15T01:00:00.000Z']);
+  const stepped = await h.service.createCalendar(CO_A, calendarBody({ availability: hours, slot_interval_minutes: 30 }));
+  assert.equal(stepped.slotIntervalMinutes, 30);
+  const free = await h.service.getAvailability(CO_A, stepped.id, day);
+  assert.equal(free.slots.length, 11, '09:00 to 14:00 every 30 minutes');
+  assert.equal(free.slots[1].start, '2026-12-14T22:30:00.000Z');
+  assert.equal(free.slots.at(-1).end, '2026-12-15T06:00:00.000Z');
+  // A booking still blocks every start that would overlap it.
+  await h.service.book(CO_A, booking(stepped.id, Date.parse('2026-12-15T01:00:00Z') - NOW.getTime(), 60));
+  const after = await h.service.getAvailability(CO_A, stepped.id, day);
+  assert.ok(after.slots.every((s) => Date.parse(s.end) <= Date.parse('2026-12-15T01:00:00Z') || Date.parse(s.start) >= Date.parse('2026-12-15T02:00:00Z')));
+});
+
+test('the interval must be 5 to 240 whole minutes, or left out', () => {
+  assert.equal(validateCalendarInput(calendarBody()).slotIntervalMinutes, null);
+  assert.equal(validateCalendarInput(calendarBody({ slot_interval_minutes: null })).slotIntervalMinutes, null);
+  assert.equal(validateCalendarInput(calendarBody({ slot_interval_minutes: 15 })).slotIntervalMinutes, 15);
+  for (const bad of [0, 4, 241, 7.5, '30']) {
+    assert.throws(() => validateCalendarInput(calendarBody({ slot_interval_minutes: bad })), /slot_interval_minutes/);
+  }
+});

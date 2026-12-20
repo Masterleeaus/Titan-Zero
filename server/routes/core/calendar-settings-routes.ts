@@ -33,6 +33,7 @@ function view(row: CalendarRow, id: number) {
     availability: row.availability ?? null,
     bufferMinutes: row.bufferMinutes,
     minNoticeMinutes: row.minNoticeMinutes,
+    slotIntervalMinutes: row.slotIntervalMinutes ?? null,
     version: row.version,
     updatedAt: row.updatedAt.toISOString(),
   };

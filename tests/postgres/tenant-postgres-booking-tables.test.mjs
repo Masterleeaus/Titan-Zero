@@ -765,9 +765,13 @@ test('0080: existing calendars keep 0 notice at version 1, and the limits hold f
     const id = await calendar(f.pool, A);
     const { rows } = await f.pool.query('SELECT min_notice_minutes, version FROM chatbot_booking_calendars WHERE id = $1', [id]);
     assert.deepEqual(rows[0], { min_notice_minutes: 0, version: 1 });
+    const { rows: step } = await f.pool.query('SELECT slot_interval_minutes FROM chatbot_booking_calendars WHERE id = $1', [id]);
+    assert.equal(step[0].slot_interval_minutes, null);
     await asTenant(f.pool, A, async (c) => {
       await c.query('SAVEPOINT s');
       await rejects(c.query('UPDATE chatbot_booking_calendars SET min_notice_minutes = 43201 WHERE id = $1', [id]), '23514');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      await rejects(c.query('UPDATE chatbot_booking_calendars SET slot_interval_minutes = 4 WHERE id = $1', [id]), '23514');
       await c.query('ROLLBACK TO SAVEPOINT s');
       await rejects(c.query('UPDATE chatbot_booking_calendars SET version = 0 WHERE id = $1', [id]), '23514');
     });

@@ -4,9 +4,12 @@ export type CalendarDay = typeof calendarWeekdays[number];
 /** A day's hours. Any other keys the server stores on a day (such as breaks) are carried through unchanged. */
 export type CalendarDayHours = {enabled:boolean;start:string;end:string;[extra:string]:unknown};
 export type CalendarHours = Record<CalendarDay,CalendarDayHours>;
-export type CalendarSettings = {id:number;name:string;timezone:string;availability:Partial<CalendarHours>|null;bufferMinutes:number;minNoticeMinutes:number;version:number;updatedAt:string};
+export type CalendarSettings = {id:number;name:string;timezone:string;availability:Partial<CalendarHours>|null;bufferMinutes:number;minNoticeMinutes:number;slotIntervalMinutes:number|null;version:number;updatedAt:string};
 export const MAX_BUFFER_MINUTES = 240;
 export const MAX_MIN_NOTICE_MINUTES = 43200;
+/** Start-time choices offered on the card; the server takes any whole number from 5 to 240, or none. */
+export const SLOT_INTERVAL_CHOICES = [15,30,60] as const;
+const interval=(v:unknown):v is number|null=>v===null||(typeof v==="number"&&Number.isInteger(v)&&v>=5&&v<=240);
 const time=/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const whole=(v:unknown,max:number):v is number=>typeof v==="number"&&Number.isInteger(v)&&v>=0&&v<=max;
@@ -27,14 +30,14 @@ export function calendarHours(value:unknown):CalendarHours{
   })) as CalendarHours;
 }
 export function checkedCalendarSettings(v:unknown,calendarNumber:number):CalendarSettings{
-  if(!object(v)||v.id!==calendarNumber||typeof v.name!=="string"||!v.name||typeof v.timezone!=="string"||!whole(v.bufferMinutes,MAX_BUFFER_MINUTES)||!whole(v.minNoticeMinutes,MAX_MIN_NOTICE_MINUTES)||typeof v.version!=="number"||!Number.isInteger(v.version)||v.version<1||typeof v.updatedAt!=="string"||!Number.isFinite(Date.parse(v.updatedAt)))return fail();
+  if(!object(v)||v.id!==calendarNumber||typeof v.name!=="string"||!v.name||typeof v.timezone!=="string"||!whole(v.bufferMinutes,MAX_BUFFER_MINUTES)||!whole(v.minNoticeMinutes,MAX_MIN_NOTICE_MINUTES)||!interval(v.slotIntervalMinutes)||typeof v.version!=="number"||!Number.isInteger(v.version)||v.version<1||typeof v.updatedAt!=="string"||!Number.isFinite(Date.parse(v.updatedAt)))return fail();
   calendarHours(v.availability??null);
   return v as CalendarSettings;
 }
 /** The whole settings set, as the server replaces it, with the version the owner last read. */
-export function calendarSettingsPayload(original:CalendarSettings,hours:CalendarHours,bufferMinutes:number,minNoticeMinutes:number){
-  if(!whole(bufferMinutes,MAX_BUFFER_MINUTES)||!whole(minNoticeMinutes,MAX_MIN_NOTICE_MINUTES))return fail();
-  return {name:original.name,timezone:original.timezone,availability:calendarHours(hours),buffer_minutes:bufferMinutes,min_notice_minutes:minNoticeMinutes,expected_version:original.version};
+export function calendarSettingsPayload(original:CalendarSettings,hours:CalendarHours,bufferMinutes:number,minNoticeMinutes:number,slotIntervalMinutes:number|null=original.slotIntervalMinutes){
+  if(!whole(bufferMinutes,MAX_BUFFER_MINUTES)||!whole(minNoticeMinutes,MAX_MIN_NOTICE_MINUTES)||!interval(slotIntervalMinutes))return fail();
+  return {name:original.name,timezone:original.timezone,availability:calendarHours(hours),buffer_minutes:bufferMinutes,min_notice_minutes:minNoticeMinutes,slot_interval_minutes:slotIntervalMinutes,expected_version:original.version};
 }
 /** Notice entered as a number and a unit, stored in minutes. */
 export function noticeMinutes(amount:string,unit:"minutes"|"hours"|"days"):number{

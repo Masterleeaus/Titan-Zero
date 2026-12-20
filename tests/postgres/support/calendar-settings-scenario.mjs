@@ -45,7 +45,7 @@ assert.ok(enabled,'Disposable PostgreSQL opt-in required');
   await call('GET',owner,'abc',undefined,400);
   const read=await call('GET',owner,n,undefined,200);
   assert.equal(read.id,n);assert.equal(read.version,1);assert.equal(read.minNoticeMinutes,0);
-  const settings={name:read.name,timezone:read.timezone,availability:read.availability,buffer_minutes:15,min_notice_minutes:1440,expected_version:1};
+  const settings={name:read.name,timezone:read.timezone,availability:read.availability,buffer_minutes:15,min_notice_minutes:1440,slot_interval_minutes:30,expected_version:1};
   await call('PUT',owner,n,{...settings,min_notice_minutes:43201},422);
   await call('PUT',owner,n,{...settings,expected_version:undefined},422);
   await call('PUT',owner,n,{...settings,companyId:B},422);
@@ -55,7 +55,8 @@ assert.ok(enabled,'Disposable PostgreSQL opt-in required');
   assert.equal(raced.filter(r=>r.status==='fulfilled').length,1,'exactly one concurrent edit is saved');
   await call('PUT',owner,n,settings,409);
   const now=await call('GET',owner,n,undefined,200);
-  assert.equal(now.version,2);assert.equal(now.bufferMinutes,15);assert.equal(now.minNoticeMinutes,1440);
+  assert.equal(now.version,2);assert.equal(now.bufferMinutes,15);assert.equal(now.minNoticeMinutes,1440);assert.equal(now.slotIntervalMinutes,30);
+  await call('PUT',owner,n,{...settings,slot_interval_minutes:3,expected_version:2},422);
   // The saved notice reaches the booking service on the same tables.
   const NOW=new Date('2026-12-14T00:00:00Z');
   const service=createBookingService({storage:createDrizzleBookingStorage({db:database.db,now:()=>NOW}),now:()=>NOW,enabled:true});

@@ -37,6 +37,9 @@ const DEFAULT_DURATION_MINUTES = 30;
 const MAX_BUFFER_MINUTES = 240;
 /** Up to 30 days of minimum booking notice (#630); same limit as the 0080 check. */
 export const MAX_MIN_NOTICE_MINUTES = 43200;
+/** Start times may step by 5 to 240 minutes (#630); same limits as the 0080 check. */
+export const MIN_SLOT_INTERVAL_MINUTES = 5;
+export const MAX_SLOT_INTERVAL_MINUTES = 240;
 
 export interface AppointmentInput {
   calendarId: string;
@@ -188,7 +191,11 @@ export function validateCalendarInput(input: unknown): NewCalendar {
   const obj = asObject(input, issues, "calendar");
   if (!obj) throwIfIssues(issues);
   const body = obj as Obj;
-  rejectUnknownKeys(body, ["name", "timezone", "availability", "buffer_minutes", "min_notice_minutes"], issues);
+  rejectUnknownKeys(
+    body,
+    ["name", "timezone", "availability", "buffer_minutes", "min_notice_minutes", "slot_interval_minutes"],
+    issues,
+  );
   const calendar = readCalendarFields(body, issues);
   throwIfIssues(issues);
   return calendar;
@@ -201,7 +208,18 @@ function readCalendarFields(body: Obj, issues: string[]): NewCalendar {
   const availability = validateWeeklyAvailability(body.availability, issues);
   const bufferMinutes = readMinutes(body, "buffer_minutes", 0, MAX_BUFFER_MINUTES, 0, issues);
   const minNoticeMinutes = readMinutes(body, "min_notice_minutes", 0, MAX_MIN_NOTICE_MINUTES, 0, issues);
-  return { name, timezone, availability, bufferMinutes, minNoticeMinutes };
+  let slotIntervalMinutes: number | null = null;
+  if (body.slot_interval_minutes !== undefined && body.slot_interval_minutes !== null) {
+    slotIntervalMinutes = readMinutes(
+      body,
+      "slot_interval_minutes",
+      MIN_SLOT_INTERVAL_MINUTES,
+      MAX_SLOT_INTERVAL_MINUTES,
+      MIN_SLOT_INTERVAL_MINUTES,
+      issues,
+    );
+  }
+  return { name, timezone, availability, bufferMinutes, minNoticeMinutes, slotIntervalMinutes };
 }
 
 /**
@@ -215,7 +233,15 @@ export function validateCalendarUpdate(input: unknown): { calendar: NewCalendar;
   const body = obj as Obj;
   rejectUnknownKeys(
     body,
-    ["name", "timezone", "availability", "buffer_minutes", "min_notice_minutes", "expected_version"],
+    [
+      "name",
+      "timezone",
+      "availability",
+      "buffer_minutes",
+      "min_notice_minutes",
+      "slot_interval_minutes",
+      "expected_version",
+    ],
     issues,
   );
   const calendar = readCalendarFields(body, issues);

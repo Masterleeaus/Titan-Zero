@@ -10,6 +10,8 @@ END $$;
 ALTER TABLE public.chatbot_booking_calendars
  DROP CONSTRAINT IF EXISTS chatbot_booking_calendars_min_notice_chk,
  DROP CONSTRAINT IF EXISTS chatbot_booking_calendars_version_chk,
+ DROP CONSTRAINT IF EXISTS chatbot_booking_calendars_slot_interval_chk,
  DROP COLUMN IF EXISTS min_notice_minutes,
+ DROP COLUMN IF EXISTS slot_interval_minutes,
  DROP COLUMN IF EXISTS version;
 COMMIT;

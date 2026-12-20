@@ -600,7 +600,9 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
 
       // Minimum notice (#630): no slot starts sooner than now plus the calendar's notice.
       const earliest = new Date(current.getTime() + calendar.minNoticeMinutes * MINUTE_MS);
-      const slots = generateSlots(windows, busy, durationMs, bufferMs, earliest).filter(
+      // With an interval (#630), a long clean can start every 30 minutes instead of only every few hours.
+      const stepMs = calendar.slotIntervalMinutes === null ? durationMs : calendar.slotIntervalMinutes * MINUTE_MS;
+      const slots = generateSlots(windows, busy, durationMs, bufferMs, earliest, stepMs).filter(
         (s) => s.start.getTime() >= range.from.getTime() && s.end.getTime() <= range.to.getTime(),
       );
       return {
