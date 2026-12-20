@@ -1,5 +1,5 @@
 /**
- * Company controls for the SuperchargedAt.Work team: turn roles on or off, set each role's tier (up to its cap),
+ * Company controls for the Titan Zero team: turn roles on or off, set each role's tier (up to its cap),
  * list denied tools and extra approval rules, and set budgets. Admin only. The server checks everything again
  * on save and refuses bad values, so this page only helps the admin enter them.
  *
