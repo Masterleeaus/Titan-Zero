@@ -76,6 +76,21 @@ export async function recordServicePayment(client,companyId,invoiceId,payment,ac
  const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy" FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
  const plan=planPayment(companyId,invoice,{...payment,recordedBy:actorId},existing,invoice.transactionTime);
  if(plan.action==='existing') return {created:false,paymentId:plan.paymentId};
+ // The locked invoice serializes receipt writers. Legacy rows may balance but
+ // lack the evidence added by 0079; do not add a new receipt until reconciled.
+ // Aggregate all existing rows rather than imposing the display history limit.
+ const evidence=(await client.query(`SELECT COALESCE(sum(amount_cents),0)::text AS "ledgerCents",
+  COALESCE(bool_or(currency IS DISTINCT FROM $3 OR amount_cents<=0
+   OR method IS NULL OR method NOT IN ('cash','payid','bank_transfer','card','other')
+   OR recorded_at IS NULL OR NOT isfinite(recorded_at) OR recorded_at>statement_timestamp()
+   OR received_on IS NULL OR NOT isfinite(received_on)
+   OR payment_reference IS NULL OR btrim(payment_reference)='' OR length(payment_reference)>128
+   OR evidence_note IS NULL OR btrim(evidence_note)='' OR length(evidence_note)>1000
+   OR recorded_by IS NULL OR btrim(recorded_by)='' OR length(recorded_by)>255),false) AS "invalidReceipt"
+  FROM public.service_invoice_payments WHERE company_id=$1 AND invoice_id=$2`,
+  [companyId,invoiceId,invoice.currency])).rows[0];
+ if(evidence?.ledgerCents!==String(invoice.paidCents)||evidence.invalidReceipt!==false)
+  throw Error('Receipt ledger requires reconciliation');
  // The database trigger is the only balance writer. Receipt and balance commit together.
  const receipt=(await client.query('INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,recorded_at,received_on,payment_reference,evidence_note,recorded_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id',[companyId,invoiceId,plan.payment.amountCents,plan.payment.currency,plan.payment.method,plan.payment.idempotencyKey,plan.payment.recordedAt,plan.payment.receivedOn,plan.payment.reference,plan.payment.evidenceNote,plan.payment.recordedBy])).rows[0];
  if(!receipt) throw Error('Payment receipt failed');
