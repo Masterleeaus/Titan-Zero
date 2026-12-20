@@ -38,11 +38,17 @@ async function run() {
     check(url === `/api/desk/business/field-capture/jobs/${  scope.jobId}` && init?.method === "POST", "unexpected outbound request");
     check(typeof init.body === "string", "capture did not send a JSON body");
     requests.push(init.body);
-    if (requests.length === 1 || requests.length === 3) {
+    if (requests.length === 1) {
       return Response.json({ error: "Invalid capture request" }, { status: 400 });
     }
-    if (requests.length === 2) throw new TypeError("synthetic network interruption");
-    check(requests.length === 4, "unexpected additional capture attempt");
+    if (requests.length === 2 || requests.length === 4) {
+      return Response.json({ error: "Invalid capture visit" }, { status: 422 });
+    }
+    if (requests.length === 3) throw new TypeError("synthetic network interruption");
+    if (requests.length === 5 || requests.length === 7) {
+      return Response.json({ error: "Capture changed or conflicts. Reload and review." }, { status: 409 });
+    }
+    check(requests.length === 6, "unexpected additional capture attempt");
     return Response.json({ data: { ...JSON.parse(init.body), ...scope, createdAt: "2026-01-01T00:00:00.000Z" } });
   };
 
@@ -62,21 +68,36 @@ async function run() {
 
   await change(visit, "bb6b4fe8-d716-4a23-9bbc-69bcc4669a26");
   await click(submit);
+  check(!fieldset.disabled, "first scoped invalid-visit rejection must unlock the form");
+  check(by("[role=alert]").textContent?.includes("Capture was not saved"), "editable invalid-visit notice absent");
+  check(Number(requests.length) === 2 && Number(saved) === 0, "invalid visit must not automatically replay or save");
+  check(JSON.parse(requests[0]).id !== JSON.parse(requests[1]).id, "first corrected request must have a new ID");
+
+  await change(visit, "");
+  await click(submit);
   check(fieldset.disabled, "uncertain response must lock the editable request");
-  check(Number(requests.length) === 2 && Number(saved) === 0, "uncertain response must not automatically replay");
-  check(JSON.parse(requests[0]).id !== JSON.parse(requests[1]).id, "corrected request must have a new ID");
+  check(Number(requests.length) === 3 && Number(saved) === 0, "uncertain response must not automatically replay");
+  check(JSON.parse(requests[1]).id !== JSON.parse(requests[2]).id, "correcting the invalid visit must use a new ID");
   const retry = () => by<HTMLButtonElement>("form > div button[type=button]");
 
   await click(retry());
-  check(Number(requests.length) === 3 && requests[2] === requests[1], "retry must send the exact original request and ID");
-  check(fieldset.disabled, "a definitive rejection after an uncertain attempt must leave the original request pending");
+  check(Number(requests.length) === 4 && requests[3] === requests[2], "invalid-visit retry must preserve exact original JSON");
+  check(fieldset.disabled, "invalid visit after an uncertain attempt must leave the original request pending");
   check(by("[role=alert]").textContent?.includes("Save not confirmed"), "uncertain retry notice must remain");
-  check(Number(saved) === 0, "a rejected retry must not save");
 
   await click(retry());
-  check(Number(requests.length) === 4 && requests[3] === requests[1], "later retry must still send the exact original JSON");
+  check(Number(requests.length) === 5 && requests[4] === requests[2], "generic conflict retry must preserve exact original JSON");
+  check(fieldset.disabled && Number(saved) === 0, "generic conflict remains uncertain and must not save");
+
+  await click(retry());
+  check(Number(requests.length) === 6 && requests[5] === requests[2], "final retry must still send the exact original JSON");
   check(Number(saved) === 1 && !fieldset.disabled, "matching receipt must confirm exactly one save and unlock the form");
   check(!document.querySelector("[role=alert]"), "matching receipt must clear alerts");
+  await change(by<HTMLTextAreaElement>("textarea"), "Another synthetic note");
+  await click(by<HTMLInputElement>("input[type=checkbox]"));
+  await click(submit);
+  check(Number(requests.length) === 7 && Number(saved) === 1, "a generic conflict cannot confirm or automatically replay a fresh save");
+  check(fieldset.disabled && by("[role=alert]").textContent?.includes("Save not confirmed"), "a generic first-attempt conflict must not be treated as definitive validation");
   AuthStorage.clearAuth();
 }
 
