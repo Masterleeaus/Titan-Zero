@@ -27,3 +27,31 @@ Target commit: `4c6f1941a22ecd9cf17aece6c7c7c158087f0471`; donor commit: `e74cfa
 ```
 
 The source and target checks are separate. Derivative entries are checked against their separately declared target hash. Caller and regression file presence is only a declared path check, not proof of mounting, authorization or test execution. Duplicate destination groups and source aliases are diagnostic, not automatic deletion instructions. No dependency closure, source rights clearance, runtime parity or release readiness is inferred. Original tests and native integration still need their owning reviewers. At creation, the combined native release repair is tracked separately by #1246; this audit does not change CI rules or the app.
+
+## After release repair and archive relocation
+
+Main `25b0568e711657b455d0c77f241eb1838de145d8` was independently audited after #1246 and #1255. The updated discovery supports the canonical `vendor/field-service-workforce-originals/field-*/SOURCE-MANIFEST*.json` layout without accepting arbitrary nested vendor directories. See `audit/field-provenance-25b0568e-part1.json` and part2 for exact row evidence.
+
+```json
+{
+  "manifests": 18,
+  "invalidManifests": 0,
+  "rows": 668,
+  "source": {
+    "verified": 668
+  },
+  "target": {
+    "verified": 648,
+    "reference_pending": 20
+  },
+  "kinds": {
+    "original": 611,
+    "reference": 20,
+    "derivative": 37
+  },
+  "duplicateDestinationGroups": 0,
+  "sourceAliasGroups": 1
+}
+```
+
+This is a second pinned snapshot, not an additional intake. It does not establish redistribution rights or production integration. The 20 pending #1197 references remain separately tracked; #1263 is still outside main at this pin.
