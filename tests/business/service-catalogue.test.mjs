@@ -23,3 +23,10 @@ test('missing and stale services return null; invalid tenant never queries',asyn
  assert.equal(await replaceService(client,A,S,1,input()),null);
  await assert.rejects(listServices({query:()=>assert.fail('query called')},'bad'),/Invalid identifier/);
 });
+
+test('catalogue only accepts plain-text names that can convert from quote to job',()=>{
+ assert.equal(validateService({...input(),name:'é'.repeat(200)}).name.length,200);
+ for(const name of ['Bad\nlabel','\tCleaning','Bad\x7flabel','x'.repeat(201)]) {
+  assert.throws(()=>validateService({...input(),name}),/Invalid service fields/);
+ }
+});
