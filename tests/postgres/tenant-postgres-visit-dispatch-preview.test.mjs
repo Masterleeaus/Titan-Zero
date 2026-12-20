@@ -19,7 +19,7 @@ test('native dispatch preview: real tenant SQL, overlapping visits, adjacency, c
   await db.query(readMigration('0010c_chatbot'));
   await db.query(readMigration('0014_workforce_tool_tables'));
   await db.query("INSERT INTO companies(id,name) VALUES($1,'A'),($2,'B')",[A,B]);
-  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0072_booking_quote_reissue','0080_booking_calendar_settings']) await db.query(readMigration(m));
+  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0072_booking_quote_reissue','0083_booking_calendar_settings']) await db.query(readMigration(m));
   await db.query("INSERT INTO users(id,name) VALUES('a-owner','Owner A'),('b-owner','Owner B'),($1,'Alex'),($2,'Wren'),($3,'Outside')",[U,W,X]);
   await db.query("INSERT INTO user_company_memberships VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),($3,$1,'member'),($4,$1,'member'),($5,$2,'member')",[A,B,U,W,X]);
   const scope=(co,fn)=>withTenant(pool,co,fn,{appRole:'desk_app'});

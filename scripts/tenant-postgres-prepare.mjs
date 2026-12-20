@@ -19,7 +19,7 @@ const SELF_TRANSACTED = [
   // Staff weekly hours and time off (#630).
   new URL('../migrations/0056_chatbot_booking_staff_hours.sql', import.meta.url),
   // Minimum booking notice and a version for owner edits on booking calendars (#630).
-  new URL('../migrations/0080_booking_calendar_settings.sql', import.meta.url),
+  new URL('../migrations/0083_booking_calendar_settings.sql', import.meta.url),
 ];
 
 const MIGRATIONS = [
@@ -83,5 +83,5 @@ export async function prepareTenantPostgres(connectionString) {
 
 if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {
   await prepareTenantPostgres(process.env.TENANT_PG_INTEGRATION_URL);
-  console.log('Disposable tenant PostgreSQL schema prepared (0010c chatbot, 0014 workforce, 0015 quiet hours, 0016 chatbot pipeline, 0017 memberships, 0020 scheduled booking mirror, 0046 service catalogue, 0052 booking tables, 0053 booking service link, 0056 staff hours, 0080 calendar settings). Production migrations unchanged.');
+  console.log('Disposable tenant PostgreSQL schema prepared (0010c chatbot, 0014 workforce, 0015 quiet hours, 0016 chatbot pipeline, 0017 memberships, 0020 scheduled booking mirror, 0046 service catalogue, 0052 booking tables, 0053 booking service link, 0056 staff hours, 0083 calendar settings). Production migrations unchanged.');
 }

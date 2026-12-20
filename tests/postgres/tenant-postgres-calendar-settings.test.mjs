@@ -1,4 +1,4 @@
-// Owner calendar settings over mounted HTTP (#630, migration 0080). Uses the repo's TS loader in an isolated process,
+// Owner calendar settings over mounted HTTP (#630, migration 0083). Uses the repo's TS loader in an isolated process,
 // matching the onboarding calendar acceptance.
 import test from 'node:test';
 import assert from 'node:assert/strict';

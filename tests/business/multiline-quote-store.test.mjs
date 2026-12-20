@@ -40,3 +40,17 @@ test('unknown customer and property fail closed, expiry and integer bounds enfor
  await assert.rejects(createMultilineQuote(db([[],[],[{id:C,transactionTime:new Date('2026-12-15')}]]),A,{...request,expiresAt:new Date('2026-12-14')}),/expired/);
  await assert.rejects(createMultilineQuote(fresh([service(S,100000000)]),A,{...request,lines:[{...request.lines[0],quantity:1000000}]}),/pricing evidence/);
 });
+
+test('new multiline rows reject non-convertible labels, preserving historical snapshots',async()=>{
+ const current=await createMultilineQuote(fresh(),A,request);
+ for(const serviceName of ['Bad\nlabel','Bad\x7flabel','x'.repeat(201)]){
+  const candidate=fresh([catalogue[0],service(T,500,{name:serviceName})]);
+  await assert.rejects(createMultilineQuote(candidate,A,request),/verified totals and currency/);
+  assert.equal(candidate.calls.length,4);
+  const old={...current.quote,multilineSnapshot:{...current.quote.multilineSnapshot,
+   lines:current.quote.multilineSnapshot.lines.map((line,index)=>index===1?{...line,serviceName}:line)}};
+  const replay=db([[],[old]]);
+  assert.deepEqual(await createMultilineQuote(replay,A,request),{created:false,quote:old});
+  assert.equal(replay.calls.length,2);
+ }
+});
