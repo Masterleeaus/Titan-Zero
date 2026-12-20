@@ -19,6 +19,30 @@ Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with
 
 Owner decision, 18 December 2026 (#710, #1089), replacing the earlier $1 per business per day cap: paid AI is capped per business per month at $8 for the Assistant (`WORKFORCE_MODEL_ASSISTANT_MONTH_MICROS=8000000`) and $25 for Agent Teams (`WORKFORCE_MODEL_TEAMS_MONTH_MICROS=25000000`), the same in the app and the Front Desk plugin. Open on #1089: the currency, whether the $25 includes the $8, and whether paid Smart Task AI steps count.
 
+### Agent Teams per-request token limits
+
+Owner decision, 20 December 2026 (#489, Jason, card press on the limits proposed there): the Agent Teams' AI wording is limited per request by team, read from `WORKFORCE_MODEL_DOMAIN_POLICY_JSON` with `WORKFORCE_MODEL_DOMAIN_POLICY_REVISION` (`server/workforce/runtime/commercial-runtime-config.ts`). The code keeps no default; these rows are the approved values to configure. Each team has one draft scope today, so each team's limit covers all of that team's AI drafts.
+
+| Team | Scope (`domain` / `action` / `field`) | Input | Output | Total | Sized for |
+|---|---|---|---|---|---|
+| Sales | `sales` / `draft` / `response` | 2000 | 300 | 2300 | one quote follow-up |
+| Finance Administration | `finance-admin` / `draft` / `response` | 1500 | 250 | 1750 | one payment reminder |
+| Operations | `operations` / `draft` / `response` | 6000 | 600 | 6600 | one morning schedule brief (up to 50 visits) |
+
+Message subjects and the site viewing or staff confirmation note are fixed wording and never use AI. The three duties on main today write their messages from fixed wording and use no tokens; these limits apply when a team uses the model to word an output.
+
+<!-- agent-teams-token-policy:start -->
+```json
+[
+  {"domain":"sales","action":"draft","field":"response","maxInputTokens":2000,"maxOutputTokens":300,"maxTotalTokens":2300},
+  {"domain":"finance-admin","action":"draft","field":"response","maxInputTokens":1500,"maxOutputTokens":250,"maxTotalTokens":1750},
+  {"domain":"operations","action":"draft","field":"response","maxInputTokens":6000,"maxOutputTokens":600,"maxTotalTokens":6600}
+]
+```
+<!-- agent-teams-token-policy:end -->
+
+Production combines these rows with the Assistant and Front Desk rows in one JSON array. Exceptions: none by default. The owner may grant one scope a higher limit for a set time, with a reason and an end date, through the exception receipt in `domain-token-policy.ts`; until a canonical receipt resolver exists, no live exception is accepted. An exception never lifts earned autonomy rules or the monthly caps, and no AI output can start a direct money transfer out of the business, which always needs fresh owner approval.
+
 ### Approved price and spend caps
 
 Read by `server/workforce/runtime/model-policy-env.ts` for the priced budget (`model-budget.mjs`). All eight are required when the model is enabled. Each must be a plain positive whole number with no default; anything missing or malformed keeps the model off. Prices and spend are in millionths of a dollar (micros).
