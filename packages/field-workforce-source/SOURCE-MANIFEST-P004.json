@@ -6,17 +6,23 @@
     1165,
     706
   ],
-  "disposition": "original source transferred, not mounted",
+  "disposition": "source provenance; original or explicitly recorded unmounted lint-compatible derivatives",
   "files": [
     {
       "source": "apps/web/app/api/v1/activities/[id]/route.ts",
       "sha": "10f848b3aba6ed865e1fac41132aa987065517a6",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/route.ts",
+      "derivativeSha": "fd1df18ff58c3c3c2d349125b06e504398a52634",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/activities/[id]/split/route.ts",
       "sha": "2c6d1b7caab2664e8000cd4c6bc15ada98de31d3",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/split/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/split/route.ts",
+      "derivativeSha": "41cadfa2584150dfa1ec2a3683e32c414d6132fc",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/activities/__tests__/activities.unit.test.ts",
@@ -31,7 +37,10 @@
     {
       "source": "apps/web/app/api/v1/activities/insert/route.ts",
       "sha": "0c43c267c699676bb4053c8aa6fe02115522808a",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/insert/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/activities/insert/route.ts",
+      "derivativeSha": "71b971ff9b7bb155646eb6a45fee6748a16437e4",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/activities/log/route.ts",
@@ -76,7 +85,10 @@
     {
       "source": "apps/web/app/api/v1/day-review/close/route.ts",
       "sha": "6c84cf9e29d8d65e97be1b751e0539c9e2f483f6",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/day-review/close/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/day-review/close/route.ts",
+      "derivativeSha": "9e15d564251e53c724e356c3a088af6c82942562",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/day-review/stops/route.ts",
@@ -121,7 +133,10 @@
     {
       "source": "apps/web/app/app/day-review/ProductionStorySection.tsx",
       "sha": "a6d40af2bfdd3154b2929e9a64f02da943f355f1",
-      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/ProductionStorySection.tsx"
+      "destination": "packages/field-workforce-source/apps/web/app/app/day-review/ProductionStorySection.tsx",
+      "derivativeSha": "7e60f69a3c77169d1ec41c389f786c7948cccd09",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/app/day-review/PromiseStrip.tsx",
@@ -171,7 +186,10 @@
     {
       "source": "apps/web/app/app/my-day/MyDayMobileLayout.tsx",
       "sha": "b57270ac870e0dead7cb4dab647e6fd99edc7fd7",
-      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/MyDayMobileLayout.tsx"
+      "destination": "packages/field-workforce-source/apps/web/app/app/my-day/MyDayMobileLayout.tsx",
+      "derivativeSha": "ac151ab495e2e10a1dc78b4e35e7f972a93df849",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/app/my-day/NextVisitHero.tsx",

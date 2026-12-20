@@ -7,7 +7,7 @@
     1162,
     800
   ],
-  "disposition": "original source transferred, not mounted",
+  "disposition": "source provenance; original or explicitly recorded unmounted lint-compatible derivatives",
   "files": [
     {
       "source": "apps/web/app/api/v1/captures/[id]/audio/route.ts",
@@ -42,7 +42,10 @@
     {
       "source": "apps/web/app/api/v1/captures/route.ts",
       "sha": "adf1c809bbc3cdd5393fa51900e9b59bb86b5764",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/captures/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/captures/route.ts",
+      "derivativeSha": "90ce1f1cb27f4882130fee6061c65d48c8e61e8f",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/captures/serve-original.ts",
@@ -67,52 +70,82 @@
     {
       "source": "apps/web/app/api/v1/properties/[id]/issues/[issueId]/route.ts",
       "sha": "32c2be6878e9c9ece2266a8207f939385d21c2a5",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/[issueId]/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/[issueId]/route.ts",
+      "derivativeSha": "e16a19f3083cf3ac2a59e049d2098bf61e731ebf",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/properties/[id]/issues/route.ts",
       "sha": "88362446190f1d2153a5477b687fc66430225890",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/route.ts",
+      "derivativeSha": "4e2ab53983b98718d1ba0dbdf5e4881f6806f363",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/properties/[id]/notes/route.ts",
       "sha": "c51bad2cb6d81fa16dd06a7756ee2c1e9c387385",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/notes/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/notes/route.ts",
+      "derivativeSha": "d02709a209df4cb7cd603fef461e9570ba1c6cc6",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/properties/[id]/route.ts",
       "sha": "13dd19742d988f2ba05b5131c869623951c10e1a",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/route.ts",
+      "derivativeSha": "b6091b474ebaef21f4f0d98310a838d96e7d7287",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/properties/[id]/vault-items/route.ts",
       "sha": "985914ed7cfcf539e257b8bd362ff1a8e8ad978c",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/vault-items/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/vault-items/route.ts",
+      "derivativeSha": "cb0c3c8589a1774955c995c9456ced63908326f0",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/properties/route.ts",
       "sha": "8ec580b5539cbd48168ba0c0e1e83800929580e0",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/properties/route.ts",
+      "derivativeSha": "05307d8fe65904d13f3c49a4d78cc6a22108dff7",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports; explicit decimal pagination radix"
     },
     {
       "source": "apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/image/route.ts",
       "sha": "ce257cd0abbc0fc5c85537e94808620650fdfa2a",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/image/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/image/route.ts",
+      "derivativeSha": "7b8af80391fea9b38e3ff7fd77b3328ec5f81884",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/route.ts",
       "sha": "3246530f59dee0c35803bff7e5e379b47fe02b40",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/route.ts",
+      "derivativeSha": "cfb460fd638c8a4f094d6f7de9ffa2d30e6575f1",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/vault-items/[itemId]/media/route.ts",
       "sha": "84d8effc8331438cf2363f755b3fcd07c8c26b73",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/route.ts",
+      "derivativeSha": "c5763b1261b94f4123d2c537ffa859cc051cf3cf",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/vault-items/[itemId]/route.ts",
       "sha": "57c29dcc20063854d82e6e573cdbc2802d8e607e",
-      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/route.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/route.ts",
+      "derivativeSha": "35021597b3d9ecc3e08065e876d8b8ad0f71ef31",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/app/properties/PropertyForm.tsx",
@@ -122,7 +155,10 @@
     {
       "source": "apps/web/app/app/properties/PropertyVaultSection.tsx",
       "sha": "30bb2628900b9686354b04df7a2281ca31e87f37",
-      "destination": "packages/field-workforce-source/apps/web/app/app/properties/PropertyVaultSection.tsx"
+      "destination": "packages/field-workforce-source/apps/web/app/app/properties/PropertyVaultSection.tsx",
+      "derivativeSha": "e4ce627cb1ac516210167390b4fb81b1af9442c5",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/app/properties/VaultItemPhotoPanel.tsx",
@@ -152,7 +188,10 @@
     {
       "source": "apps/web/app/app/properties/[id]/__tests__/property-history.unit.test.ts",
       "sha": "8d21da5a209a6066cdedf4e8d7c0d323b9c8ccbc",
-      "destination": "packages/field-workforce-source/apps/web/app/app/properties/[id]/__tests__/property-history.unit.test.ts"
+      "destination": "packages/field-workforce-source/apps/web/app/app/properties/[id]/__tests__/property-history.unit.test.ts",
+      "derivativeSha": "406b520b92f118821262de5450a346e3f07e86ed",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/app/properties/[id]/loading.tsx",
@@ -162,7 +201,10 @@
     {
       "source": "apps/web/app/app/properties/[id]/page.tsx",
       "sha": "c7b1190d54d90f8dda7b384d3c8f42a2d47928fd",
-      "destination": "packages/field-workforce-source/apps/web/app/app/properties/[id]/page.tsx"
+      "destination": "packages/field-workforce-source/apps/web/app/app/properties/[id]/page.tsx",
+      "derivativeSha": "394b7ffcd53396165a0820dd2b3217f1cc9f0971",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/app/properties/[id]/property-history-helpers.ts",
@@ -182,7 +224,10 @@
     {
       "source": "apps/web/app/app/properties/page.tsx",
       "sha": "6a2b45ea2b4f07d46a177e9c4dd2db3fe4208bcb",
-      "destination": "packages/field-workforce-source/apps/web/app/app/properties/page.tsx"
+      "destination": "packages/field-workforce-source/apps/web/app/app/properties/page.tsx",
+      "derivativeSha": "9a3e7ac0933f216de3f02f24fe73f59ed09911fd",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/components/documents/DocumentClientLocationCard.tsx",
@@ -257,7 +302,10 @@
     {
       "source": "apps/web/lib/paperless/__tests__/paperless.unit.test.ts",
       "sha": "bc19409596a240b4bfd61465d9bff711e990ad86",
-      "destination": "packages/field-workforce-source/apps/web/lib/paperless/__tests__/paperless.unit.test.ts"
+      "destination": "packages/field-workforce-source/apps/web/lib/paperless/__tests__/paperless.unit.test.ts",
+      "derivativeSha": "99022e856e465722566504c36ab63c475d9530ff",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/lib/paperless/__tests__/receipt-sync.unit.test.ts",

@@ -1,0 +1,180 @@
+{
+  "sourceRepository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "sourceRevision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "originalTargetCommit": "4c6f1941a22ecd9cf17aece6c7c7c158087f0471",
+  "derivativeCommit": "b58a68246784b3e4fad8e1581880ace6ed75b329",
+  "issue": 1213,
+  "disposition": "unmounted source derivatives; original Git blobs retained in pinned history; exact hosted lint and independent review pending",
+  "files": [
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/route.ts",
+      "original": "10f848b3aba6ed865e1fac41132aa987065517a6",
+      "derivative": "fd1df18ff58c3c3c2d349125b06e504398a52634"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/activities/[id]/split/route.ts",
+      "original": "2c6d1b7caab2664e8000cd4c6bc15ada98de31d3",
+      "derivative": "41cadfa2584150dfa1ec2a3683e32c414d6132fc"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/activities/insert/route.ts",
+      "original": "0c43c267c699676bb4053c8aa6fe02115522808a",
+      "derivative": "71b971ff9b7bb155646eb6a45fee6748a16437e4"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/captures/route.ts",
+      "original": "adf1c809bbc3cdd5393fa51900e9b59bb86b5764",
+      "derivative": "90ce1f1cb27f4882130fee6061c65d48c8e61e8f"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/day-review/close/route.ts",
+      "original": "6c84cf9e29d8d65e97be1b751e0539c9e2f483f6",
+      "derivative": "9e15d564251e53c724e356c3a088af6c82942562"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/expenses/receipt-review/route.ts",
+      "original": "3954351ec21d2a1d0dcdf9080b323cbf6f3e2d1d",
+      "derivative": "97314c44e301fd8ae5aac4450acd37131d971d66"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/expenses/scan-receipt/route.ts",
+      "original": "168974db331fb54044431e556087638003355670",
+      "derivative": "251d68dd4a0081078d38e1c9947ebf6ab949dab4"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/materials/[id]/route.ts",
+      "original": "e13b04ddc75fa59b148d0105dc9de2cee026df22",
+      "derivative": "c0f9fe5db3534fb02a56e645d7c408cd8b5d5702"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/materials/import/route.ts",
+      "original": "fd8e00f4f4db876e91cde43736e6ca714f9b5329",
+      "derivative": "371a8f204314452b5ddaeb315957b28be5ed4d91"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/materials/route.ts",
+      "original": "eedeaa44e7e2707c47f777c4256f4d03ef886106",
+      "derivative": "f3cb110ba836e74c2edfd50be7a41f3049729fdf"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/[issueId]/route.ts",
+      "original": "32c2be6878e9c9ece2266a8207f939385d21c2a5",
+      "derivative": "e16a19f3083cf3ac2a59e049d2098bf61e731ebf"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/route.ts",
+      "original": "88362446190f1d2153a5477b687fc66430225890",
+      "derivative": "4e2ab53983b98718d1ba0dbdf5e4881f6806f363"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/notes/route.ts",
+      "original": "c51bad2cb6d81fa16dd06a7756ee2c1e9c387385",
+      "derivative": "d02709a209df4cb7cd603fef461e9570ba1c6cc6"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/route.ts",
+      "original": "13dd19742d988f2ba05b5131c869623951c10e1a",
+      "derivative": "b6091b474ebaef21f4f0d98310a838d96e7d7287"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/properties/[id]/vault-items/route.ts",
+      "original": "985914ed7cfcf539e257b8bd362ff1a8e8ad978c",
+      "derivative": "cb0c3c8589a1774955c995c9456ced63908326f0"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/properties/route.ts",
+      "original": "8ec580b5539cbd48168ba0c0e1e83800929580e0",
+      "derivative": "05307d8fe65904d13f3c49a4d78cc6a22108dff7"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/reports/mileage-export/route.ts",
+      "original": "813b711ac02f7877f9656ebef508204a0c6e8f71",
+      "derivative": "1ef7cad194a3454159af91a21cf758ee99905510"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/reports/month-end-export/route.ts",
+      "original": "265556b4af959872be59e0cd49d12efb0c40e889",
+      "derivative": "6671e69a0fdfecd5eb034537dfcef99c61f8b77b"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/travel/calculate/route.ts",
+      "original": "ad8d9b98f80a5499b53350bdfd018d877f1458a8",
+      "derivative": "897e7544caa0125ad4f8a3cce18e5c9b3cddde04"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/travel/rates/route.ts",
+      "original": "2b64104b29438983e2e4ee94c48650483aa01364",
+      "derivative": "8bb8b72d66242199636a9635833807f61b73e46f"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/travel/settings/route.ts",
+      "original": "e96d38d1a67f02da11cf56e57dec12cb924be5cd",
+      "derivative": "9f53262c8eca8004ab62567d332cba6e7f1eb04f"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/image/route.ts",
+      "original": "ce257cd0abbc0fc5c85537e94808620650fdfa2a",
+      "derivative": "7b8af80391fea9b38e3ff7fd77b3328ec5f81884"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/route.ts",
+      "original": "3246530f59dee0c35803bff7e5e379b47fe02b40",
+      "derivative": "cfb460fd638c8a4f094d6f7de9ffa2d30e6575f1"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/route.ts",
+      "original": "84d8effc8331438cf2363f755b3fcd07c8c26b73",
+      "derivative": "c5763b1261b94f4123d2c537ffa859cc051cf3cf"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/route.ts",
+      "original": "57c29dcc20063854d82e6e573cdbc2802d8e607e",
+      "derivative": "35021597b3d9ecc3e08065e876d8b8ad0f71ef31"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/app/day-review/ProductionStorySection.tsx",
+      "original": "a6d40af2bfdd3154b2929e9a64f02da943f355f1",
+      "derivative": "7e60f69a3c77169d1ec41c389f786c7948cccd09"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/app/my-day/MyDayMobileLayout.tsx",
+      "original": "b57270ac870e0dead7cb4dab647e6fd99edc7fd7",
+      "derivative": "ac151ab495e2e10a1dc78b4e35e7f972a93df849"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/app/properties/PropertyVaultSection.tsx",
+      "original": "30bb2628900b9686354b04df7a2281ca31e87f37",
+      "derivative": "e4ce627cb1ac516210167390b4fb81b1af9442c5"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/app/properties/[id]/__tests__/property-history.unit.test.ts",
+      "original": "8d21da5a209a6066cdedf4e8d7c0d323b9c8ccbc",
+      "derivative": "406b520b92f118821262de5450a346e3f07e86ed"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/app/properties/[id]/page.tsx",
+      "original": "c7b1190d54d90f8dda7b384d3c8f42a2d47928fd",
+      "derivative": "394b7ffcd53396165a0820dd2b3217f1cc9f0971"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/app/app/properties/page.tsx",
+      "original": "6a2b45ea2b4f07d46a177e9c4dd2db3fe4208bcb",
+      "derivative": "9a3e7ac0933f216de3f02f24fe73f59ed09911fd"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/lib/dispatch/capacity.ts",
+      "original": "8a7ac3a657295e5fcd7a1228fad138853c81bdc1",
+      "derivative": "d00de5e25c8bfedd73172497e08052eccfe94105"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/lib/paperless/__tests__/paperless.unit.test.ts",
+      "original": "bc19409596a240b4bfd61465d9bff711e990ad86",
+      "derivative": "99022e856e465722566504c36ab63c475d9530ff"
+    },
+    {
+      "path": "packages/field-workforce-source/apps/web/lib/visits/closeout.ts",
+      "original": "8c1ca081ed94a40200a4e70d514169fc98931d96",
+      "derivative": "47a0bb8a1b404bd987f68b7a5a12c1cd409b6601"
+    }
+  ]
+}

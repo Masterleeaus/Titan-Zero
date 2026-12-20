@@ -1,7 +1,7 @@
 {
   "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
   "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
-  "disposition": "transferred-original-not-mounted",
+  "disposition": "source provenance; original or explicitly recorded unmounted lint-compatible derivatives",
   "files": [
     {
       "source": "apps/web/app/api/v1/assets/[id]/route.ts",
@@ -79,7 +79,10 @@
       "source": "apps/web/app/api/v1/expenses/receipt-review/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/expenses/receipt-review/route.ts",
       "sha": "3954351ec21d2a1d0dcdf9080b323cbf6f3e2d1d",
-      "issues": "#1157"
+      "issues": "#1157",
+      "derivativeSha": "97314c44e301fd8ae5aac4450acd37131d971d66",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/expenses/route.ts",
@@ -91,13 +94,19 @@
       "source": "apps/web/app/api/v1/expenses/scan-receipt/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/expenses/scan-receipt/route.ts",
       "sha": "168974db331fb54044431e556087638003355670",
-      "issues": "#1157"
+      "issues": "#1157",
+      "derivativeSha": "251d68dd4a0081078d38e1c9947ebf6ab949dab4",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/materials/[id]/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/materials/[id]/route.ts",
       "sha": "e13b04ddc75fa59b148d0105dc9de2cee026df22",
-      "issues": "#1156"
+      "issues": "#1156",
+      "derivativeSha": "c0f9fe5db3534fb02a56e645d7c408cd8b5d5702",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/materials/__tests__/materials.unit.test.ts",
@@ -109,7 +118,10 @@
       "source": "apps/web/app/api/v1/materials/import/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/materials/import/route.ts",
       "sha": "fd8e00f4f4db876e91cde43736e6ca714f9b5329",
-      "issues": "#1156"
+      "issues": "#1156",
+      "derivativeSha": "371a8f204314452b5ddaeb315957b28be5ed4d91",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/materials/quick/route.ts",
@@ -121,7 +133,10 @@
       "source": "apps/web/app/api/v1/materials/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/materials/route.ts",
       "sha": "eedeaa44e7e2707c47f777c4256f4d03ef886106",
-      "issues": "#1156"
+      "issues": "#1156",
+      "derivativeSha": "f3cb110ba836e74c2edfd50be7a41f3049729fdf",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/materials/supplier-preferences/__tests__/route.unit.test.ts",
@@ -139,13 +154,19 @@
       "source": "apps/web/app/api/v1/reports/mileage-export/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/reports/mileage-export/route.ts",
       "sha": "813b711ac02f7877f9656ebef508204a0c6e8f71",
-      "issues": "#1160"
+      "issues": "#1160",
+      "derivativeSha": "1ef7cad194a3454159af91a21cf758ee99905510",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/reports/month-end-export/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/reports/month-end-export/route.ts",
       "sha": "265556b4af959872be59e0cd49d12efb0c40e889",
-      "issues": "#1160"
+      "issues": "#1160",
+      "derivativeSha": "6671e69a0fdfecd5eb034537dfcef99c61f8b77b",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/reports/period-closes/route.ts",
@@ -157,19 +178,28 @@
       "source": "apps/web/app/api/v1/travel/calculate/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/travel/calculate/route.ts",
       "sha": "ad8d9b98f80a5499b53350bdfd018d877f1458a8",
-      "issues": "#1155"
+      "issues": "#1155",
+      "derivativeSha": "897e7544caa0125ad4f8a3cce18e5c9b3cddde04",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/travel/rates/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/travel/rates/route.ts",
       "sha": "2b64104b29438983e2e4ee94c48650483aa01364",
-      "issues": "#1155"
+      "issues": "#1155",
+      "derivativeSha": "8bb8b72d66242199636a9635833807f61b73e46f",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/travel/settings/route.ts",
       "destination": "packages/field-workforce-source/apps/web/app/api/v1/travel/settings/route.ts",
       "sha": "e96d38d1a67f02da11cf56e57dec12cb924be5cd",
-      "issues": "#1155"
+      "issues": "#1155",
+      "derivativeSha": "9f53262c8eca8004ab62567d332cba6e7f1eb04f",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/app/api/v1/vehicles/[id]/fuel/route.ts",
@@ -229,7 +259,10 @@
       "source": "apps/web/lib/dispatch/capacity.ts",
       "destination": "packages/field-workforce-source/apps/web/lib/dispatch/capacity.ts",
       "sha": "8a7ac3a657295e5fcd7a1228fad138853c81bdc1",
-      "issues": "#706 #1154"
+      "issues": "#706 #1154",
+      "derivativeSha": "d00de5e25c8bfedd73172497e08052eccfe94105",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/lib/dispatch/routing.test.ts",
@@ -469,7 +502,10 @@
       "source": "apps/web/lib/visits/closeout.ts",
       "destination": "packages/field-workforce-source/apps/web/lib/visits/closeout.ts",
       "sha": "8c1ca081ed94a40200a4e70d514169fc98931d96",
-      "issues": "#706 #800 #1162 #1163"
+      "issues": "#706 #800 #1162 #1163",
+      "derivativeSha": "47a0bb8a1b404bd987f68b7a5a12c1cd409b6601",
+      "derivativeDisposition": "unmounted lint-compatible derivative",
+      "derivativeReason": "Consolidated duplicate named imports"
     },
     {
       "source": "apps/web/lib/visits/condition-seeding.ts",
