@@ -1,0 +1,316 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "issues": [
+    1155,
+    1157,
+    1154
+  ],
+  "disposition": "original source transferred, not mounted",
+  "files": [
+    {
+      "source": "apps/web/app/api/v1/sessions/[id]/activities/route.ts",
+      "sha": "57c3b0abc46df013d70ab55e736a469db35bcafb",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/[id]/activities/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/[id]/checkpoint/route.ts",
+      "sha": "d5a0e91f2a6162d14c44b422703bf8ca862af56f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/[id]/checkpoint/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/[id]/route.ts",
+      "sha": "125b2f3a57094eba7aa309c9466cfd6100937f13",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/__tests__/checkpoint.unit.test.ts",
+      "sha": "bb9bde11f4ef620cd18168575d0c0844fe9df10c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/__tests__/checkpoint.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/__tests__/open-session.unit.test.ts",
+      "sha": "b661d70866c0efaf92ef95913e1f83133d9f875d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/__tests__/open-session.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/__tests__/vehicle-sessions.unit.test.ts",
+      "sha": "22de1ea36f0a7b79a4738c184c9501fccdbd3fa7",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/__tests__/vehicle-sessions.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/open/route.ts",
+      "sha": "24ab569a2db90a5422e1932d9fecbed55809834b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/open/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/route.ts",
+      "sha": "d20c2423e948df2f5497df2bd8c4caf5a1b5db2a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/start/route.ts",
+      "sha": "a8d83382bd5ac0436da34878e78accc0ca43086a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/start/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/suggestions/route.ts",
+      "sha": "448f443cd75edfe374b461fa38a6947c74fff32e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/suggestions/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/sessions/switch/route.ts",
+      "sha": "4c226d7941d24608cb01f46bc01ef817aa36b451",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/sessions/switch/route.ts"
+    },
+    {
+      "source": "apps/web/app/app/expenses/[id]/ExpenseEditForm.tsx",
+      "sha": "1b82cf945c48292b83da5fd5678089479b5fa50b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/[id]/ExpenseEditForm.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/[id]/ExpenseLineItemsEditor.tsx",
+      "sha": "892fa8472467b47a77ff36b1553a21fa5a670585",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/[id]/ExpenseLineItemsEditor.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/[id]/loading.tsx",
+      "sha": "b3a16b3bd78675304bed3193731713d225d0ccd1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/[id]/loading.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/[id]/page.tsx",
+      "sha": "443f0a6368d11c86bde90cdfe6363547781cacba",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/[id]/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/loading.tsx",
+      "sha": "e2517275fcca1b991db1aa2a10e736d887f36a25",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/loading.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/new/ExpenseForm.tsx",
+      "sha": "c07726ee182c66c865778352b7d11c5a76079738",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/new/ExpenseForm.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/new/page.tsx",
+      "sha": "59b59df3206774e900bad03abf6322c0974bc740",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/new/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/page.tsx",
+      "sha": "bb70ec46e6c9dfab2c2ae95f874bc07dd463fa8b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/receipt-review/ReceiptReviewClient.tsx",
+      "sha": "fdf707191d37ed5968b5f3133f2bad7564f57611",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/receipt-review/ReceiptReviewClient.tsx"
+    },
+    {
+      "source": "apps/web/app/app/expenses/receipt-review/page.tsx",
+      "sha": "907e869fb6eb13a8731671dfffe35b2cd4a14ef0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/expenses/receipt-review/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/mileage/new/page.tsx",
+      "sha": "59b3dba276254f0b4b37e7c76398692a1e9c5107",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/mileage/new/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/mileage/page.tsx",
+      "sha": "58d6fffc40385218bf57954a1f3e25a54ee753bb",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/mileage/page.tsx"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/attach-fuel-expense.unit.test.ts",
+      "sha": "c3a10ed7680d8db07f95cc6e4d98575807166bc0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/attach-fuel-expense.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/attribution-portability.contract.test.ts",
+      "sha": "9c57d3f1ed573457c4d6dfabd5aa06435327651f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/attribution-portability.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/attribution.unit.test.ts",
+      "sha": "365300efd9c655d06c1481a6fbb72d4fbbe24b4d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/attribution.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/destinations.unit.test.ts",
+      "sha": "ea1c1bed2a71618b19996bade9df642f72609e3f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/destinations.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/duplicate-match.unit.test.ts",
+      "sha": "b614081bfba3d0d928de3c73cdbd5fba194e4704",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/duplicate-match.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/expense-ui.unit.test.ts",
+      "sha": "b9245a9cfc9e9d8ffcf0a74137b3f4df5472791b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/expense-ui.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/expenses.unit.test.ts",
+      "sha": "c08345d0338380f8d09fea33351a16ec08489aba",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/expenses.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/fuel-from-receipt.unit.test.ts",
+      "sha": "0c9e2a7d6becad5e90796fd5de0ffa0952f1c01f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/fuel-from-receipt.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/match-job-po.unit.test.ts",
+      "sha": "a77e21e73ec4e10b25f3b6af05870c33d97c177f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/match-job-po.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/open-jobs.unit.test.ts",
+      "sha": "9a2417ff7405337f7e9957a24a692dff9f930583",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/open-jobs.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/__tests__/receipt-line-items.unit.test.ts",
+      "sha": "6dc35a8b831d0aa36604368125c34c0ea57b45b7",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/__tests__/receipt-line-items.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/attach-fuel-expense.ts",
+      "sha": "4389f9adab0add570e5576b8d09fef7f632b1636",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/attach-fuel-expense.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/attribution.ts",
+      "sha": "b1df0b31aa4419114be0f3182a669a3b74dd4511",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/attribution.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/db.ts",
+      "sha": "a097fbd8798d2a5b1d198c0514c2c15234bf8fd9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/db.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/destinations.ts",
+      "sha": "1830ef528fabf8f569e3793775f3b295b2d54131",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/destinations.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/duplicate-match.ts",
+      "sha": "9a96c7a6c079def2adc95fc95393052fc27b22ca",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/duplicate-match.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/fuel-from-receipt.ts",
+      "sha": "edffef6f9d2dbe623bb113842ac2455aab6c4630",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/fuel-from-receipt.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/line-items.ts",
+      "sha": "56bcd99fad2e29e9eddd92309547ccd842df45b4",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/line-items.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/match-job-po.ts",
+      "sha": "1490bda24355ff5ecc6959c42edc6eeb4aff7d9c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/match-job-po.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/math.ts",
+      "sha": "630b2975856bc8e4d17ae6be51fba8408ae62955",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/math.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/open-jobs.ts",
+      "sha": "c6f27775260c82e1851f682aba8c0917157ebb0b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/open-jobs.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/receipt-line-items.ts",
+      "sha": "8ca78e5d5d4e9ce3cdeaccf9ee0ab261e48de886",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/receipt-line-items.ts"
+    },
+    {
+      "source": "apps/web/lib/expenses/ui.ts",
+      "sha": "0ed0ed8c98e3eda2f60e90a72a3d841c2aa3da2c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/expenses/ui.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/__tests__/hybrid-day.unit.test.ts",
+      "sha": "0e7321dff3744710071233ff916581a967d9b11c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/__tests__/hybrid-day.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/__tests__/linking.unit.test.ts",
+      "sha": "3ea71c0df6b6a6f545f93c8ceae826fc6ba4f3af",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/__tests__/linking.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/__tests__/sessions.unit.test.ts",
+      "sha": "e364f5196010cd500072e2447a7149285ef611c9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/__tests__/sessions.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/__tests__/start-day.unit.test.ts",
+      "sha": "3bbc0f2f097838043b102a9ba289782c0dd0f2f2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/__tests__/start-day.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/confirm-trip.ts",
+      "sha": "9083e6732d10c4df3af76b1718d96c1b85717996",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/confirm-trip.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/hybrid-day.ts",
+      "sha": "9fed3c0a3be2d04cdbd07181c5a6b050fc56efef",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/hybrid-day.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/linking.ts",
+      "sha": "034d7bfa4cfe7739f29a8c100f16167f66dd05ab",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/linking.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/sessions.ts",
+      "sha": "242501602d986d5f0b6af3ca6ce30693e427e192",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/sessions.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/start-day.ts",
+      "sha": "12f44b44113d33f870cfa0de5c25660839c5d727",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/start-day.ts"
+    },
+    {
+      "source": "apps/web/lib/mileage/tag-from-visit.ts",
+      "sha": "1d2a5d110904cef3fae6bda4f9cbb601dbd623f1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/mileage/tag-from-visit.ts"
+    },
+    {
+      "source": "apps/web/lib/travel/calculate.ts",
+      "sha": "63080591963bf215c0aa8c387c0698676c4f9ed0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/travel/calculate.ts"
+    },
+    {
+      "source": "apps/web/lib/travel/distance.ts",
+      "sha": "885b77ee973a5dc7a27ea14bcccd9ddb798bd5ed",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/travel/distance.ts"
+    },
+    {
+      "source": "apps/web/lib/travel/settings.ts",
+      "sha": "7d8cef8a6d4d1f68e743760c16e268eae01d339e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/travel/settings.ts"
+    },
+    {
+      "source": "apps/web/lib/travel/snapshots.ts",
+      "sha": "2bfca3dc47363aca38236b183a13ae04339b6be2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/travel/snapshots.ts"
+    }
+  ],
+  "notes": [
+    "Existing vehicle sources in #1183 excluded; US retail-specific import modules excluded from Australian cleaning scope.",
+    "Next.js routes, account identity and storage adapters require mapping to native tenant-scoped API, canonical vehicle identity, money and audit services. No original test execution or rights certification claimed."
+  ]
+}
