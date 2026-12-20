@@ -8,6 +8,7 @@ import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
 import { unchangedBusinessRow } from "../../modules/business/business-mutation-result.mjs";
 import { listServices, createService, createServiceOnce, readService, replaceService } from "../../modules/business/service-catalogue.mjs";
+import { isServiceLabel } from "../../modules/business/service-label.mjs";
 import { suggestStarter } from "../../modules/business/onboarding-starter.mjs";
 import { planQuoteTransition } from "../../modules/business/quote-lifecycle.mjs";
 import { createCatalogueQuote, quoteProjection } from "../../modules/business/quote-create-store.mjs";
@@ -24,7 +25,7 @@ const money = z.number().int().min(0).max(2147483647);
 const date = z.string().datetime({ offset: true }).transform(s => new Date(s));
 const empty = z.object({}).strict();
 const service = z.object({
-  name: z.string().trim().min(1).max(200), description: z.string().max(5000).nullable().optional(),
+  name: z.string().refine(isServiceLabel, "Invalid service name").transform(name => name.trim()), description: z.string().max(5000).nullable().optional(),
   pricingMode: z.enum(["fixed","hourly"]), rateCents: money.max(100000000),
   currency: z.string().regex(/^[A-Z]{3}$/), durationMinutes: z.number().int().min(5).max(480),
   active: z.boolean().optional(),

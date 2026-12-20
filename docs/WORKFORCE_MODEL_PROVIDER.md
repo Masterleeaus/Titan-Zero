@@ -102,3 +102,25 @@ The commercial ledger accepts trusted monthly company token and/or AUD cost caps
 ### Live commercial reservation policy
 
 A commercial ledger port requires `resolveCommercialUnderLock(client, companyId)` to read current authoritative budget/grant policy through the same restricted tenant transaction after acquiring the company advisory lock. Owner policy writes must serialize on `pg_advisory_xact_lock(hashtextextended(companyId::text,710))` as well. Missing/revoked policy, changed funding/tier/price identity, malformed caps or resolver error denies the reservation. Current caps, not the configuration snapshot, govern every reservation including retries. Existing reservations remain accounted when caps are lowered. This contract is not itself an owner settings store or runtime mounting; those are required before commercial activation.
+
+## Assistant per-field token limits
+
+Owner decision, 20 December 2026 (#474): each kind of Assistant request has its own per-request token limit. The Assistant route tags each reactive run with its kind (`modelAssistantField` in the run.created audit), chosen from the branch the server took, never from prompt text or the client. The token policy reads that tag to pick the entry. Input is counted conservatively (UTF-8 bytes plus 256), so the limits leave room for non-English text.
+
+| Domain · action · field | Request | Max input | Max output | Max total |
+|---|---|---|---|---|
+| `assistant` · `general_reply` · `question` | General question | 2000 | 300 | 2300 |
+| `assistant` · `general_reply` · `follow_up` | Follow-up with up to 3 earlier turns | 6000 | 300 | 6300 |
+| `assistant` · `draft` · `text` | Draft, rewrite or summary | 1500 | 400 | 1900 |
+| `assistant` · `revise_draft` · `previous_draft` | Revise the previous draft | 3000 | 400 | 3400 |
+| `assistant` · `business_review` · `counts` | AI business review | 1000 | 300 | 1300 |
+
+The route asks for 300 output tokens for answers and the review, and 400 for drafts; the policy entry still caps it. Team drafts made through the Assistant use their team's own entry (#489). An Assistant run with no kind (no current caller) uses `assistant` · `draft` · `response`, which is left unset so it fails closed.
+
+Server setting (one line in the environment; add the team and Front Desk entries alongside):
+
+```
+WORKFORCE_MODEL_DOMAIN_POLICY_JSON=[{"domain":"assistant","action":"general_reply","field":"question","maxInputTokens":2000,"maxOutputTokens":300,"maxTotalTokens":2300},{"domain":"assistant","action":"general_reply","field":"follow_up","maxInputTokens":6000,"maxOutputTokens":300,"maxTotalTokens":6300},{"domain":"assistant","action":"draft","field":"text","maxInputTokens":1500,"maxOutputTokens":400,"maxTotalTokens":1900},{"domain":"assistant","action":"revise_draft","field":"previous_draft","maxInputTokens":3000,"maxOutputTokens":400,"maxTotalTokens":3400},{"domain":"assistant","action":"business_review","field":"counts","maxInputTokens":1000,"maxOutputTokens":300,"maxTotalTokens":1300}]
+```
+
+Owner exceptions (a reason and an end date for one field) go through the exception receipts in `domain-token-policy.ts`; the live receipt store is not mounted yet.
