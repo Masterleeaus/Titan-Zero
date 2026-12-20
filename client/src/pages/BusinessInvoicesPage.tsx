@@ -14,6 +14,8 @@ import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
 import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
 
+import { blocksNewInvoiceReceipt } from "@/lib/invoice-receipt-entry-policy";
+
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
 type PaymentRetry = { payment: Payment | null; error: string | null };
 const labels: Record<InvoiceAction,string> = { issue:"Record issue",mark_overdue:"Mark overdue",void:"Void invoice" };
@@ -217,7 +219,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
   const instructions=useQuery({queryKey:["invoice-payment-instructions",i.companyId,actorId,i.id,i.status,i.issuedAt],queryFn:async()=>
     verifiedInvoicePaymentInstructions((await read<{data:unknown}>(invoicePath(i.id,"payment-instructions"),{companyId:i.companyId,actorId})).data,i),
     retry:false,staleTime:0,refetchOnMount:"always"});
-  const newReceiptBlocked=!retry.payment&&receipts.data?.evidence==="unverified";
+  const newReceiptBlocked=blocksNewInvoiceReceipt(retry.payment!==null,receipts.data?.evidence);
   const receiptData=receipts.isSuccess&&receipts.isFetchedAfterMount&&!receipts.isFetching?receipts.data:null;
   const instructionData=instructions.isSuccess&&instructions.isFetchedAfterMount&&!instructions.isFetching?instructions.data:null;
   const exportCopy=()=>{
