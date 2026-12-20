@@ -68,6 +68,26 @@ Scheduled holds two booking engines. Use the newer one as the primary reference.
 8. `blocked_range` exclusion constraint is a draft and has not run on Postgres.
 9. Two booking tables exist: legacy `appointments` (user-scoped, nullable `company_id`, no overlap guard) and the chatbot booking tables. ChatGPT should pick one canonical table for MVP (DECISIONS REVIEW item).
 
+### Where each gap stands (20 Dec 2026)
+
+Checked against main on 20 Dec 2026 by Claude account 2. Merged means on main. Open means a draft PR waiting for review.
+
+| Gap | Status |
+|---|---|
+| 1. Idempotency key on create | Merged: `bookings/idempotency.ts` and the 0052 request ledger. |
+| 2. Reschedule | Merged: `reschedule-policy.ts`, which checks the version and excludes the booking being moved. |
+| 3. Staff on a booking | Merged: `staff_user_id` on bookings. Staff weekly hours and time off came in 0056 (#715), with owner settings in #829/#838/#848. |
+| 4. Holds | Deferred for the first release (bookings DECISIONS SL6). |
+| 5. Cancel version and who cancelled | Merged: expected version plus `cancelled_by`. |
+| 6. Daylight-saving refusal | Merged: `local-time.ts` refuses nonexistent and ambiguous local starts. |
+| 7. Server-side price | Merged: the price comes from the service catalogue (0053 and `pricing.ts`). |
+| 8. `blocked_range` on Postgres | Merged: 0052 derives it with a guard trigger, and it is tested on real Postgres. |
+| 9. One canonical booking table | The chatbot booking tables (0052 onward) are the ones in use. |
+| Daily breaks (`BreakWindow`) | Open: #1255. Breaks live inside the weekly hours JSON. No migration. |
+| Minimum notice and start-time interval (`min_notice_minutes`, `slot_interval_minutes`) | Open: #1264. Migration 0080 puts both on the calendar, and owners edit calendar settings there. |
+
+Still out of first-release scope: holds, deposits and card payments, recurrence (#706), staff who can only do some services (competency, #631), and the event outbox.
+
 ## Donor rules to carry over
 
 **Idempotency**
