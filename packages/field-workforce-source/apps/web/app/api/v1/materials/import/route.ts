@@ -2,8 +2,8 @@
  * POST /api/v1/materials/import — owner-only Home Depot purchase history CSV import.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { withRole } from "@/lib/auth/middleware";
-import type { AuthSession } from "@/lib/auth/middleware";
+import { withRole, type AuthSession } from "@/lib/auth/middleware";
+
 import { getPool } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { learnMaterialsFromLineItems } from "@/lib/materials/catalog";

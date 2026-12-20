@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withAuth } from "@/lib/auth/middleware";
-import type { AuthSession } from "@/lib/auth/middleware";
+import { withAuth, type AuthSession } from "@/lib/auth/middleware";
+
 import { getPool } from "@/lib/db";
 import { appendAuditLog } from "@/lib/db/audit";
 import { logger } from "@/lib/logger";

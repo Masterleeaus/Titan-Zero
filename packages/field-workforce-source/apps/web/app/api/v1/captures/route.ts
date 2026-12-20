@@ -6,8 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import { randomUUID } from "crypto";
 import { z } from "zod";
-import { withRole } from "@/lib/auth/middleware";
-import type { AuthSession } from "@/lib/auth/middleware";
+import { withRole, type AuthSession } from "@/lib/auth/middleware";
+
 import { withDbSession } from "@/lib/db";
 import { requireCompanyId } from "@/lib/db/contracts";
 import { logger } from "@/lib/logger";

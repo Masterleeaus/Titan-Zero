@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { withAuth } from "../../../../../lib/auth/middleware";
-import type { AuthSession } from "../../../../../lib/auth/middleware";
+import { withAuth, type AuthSession } from "../../../../../lib/auth/middleware";
+
 import { canManageExpenses } from "../../../../../lib/auth/permissions";
 import { logger } from "../../../../../lib/logger";
 import {
