@@ -252,8 +252,11 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
     return selected;
   }
 
-  async function runJob(job: Job): Promise<void> {
+  async function runJob(job: Job): Promise<boolean> {
     const startedAt = now();
+    // A previous worker or a clock correction can make the due snapshot stale.
+    // Keep the same occurrence and retry schedule; no attempt has been made.
+    if (isFiniteNumber(startedAt) && startedAt < job.runAt) return false;
     const attempt = job.failures + 1;
     let failed = false;
     let error = '';
@@ -283,6 +286,8 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
         stopRetry = true;
         throw new Error(isFiniteNumber(dispatchAt) ? 'job deadline elapsed before dispatch' : 'invalid dispatch clock');
       }
+      // Calendar resolution can also move the clock backward before dispatch.
+      if (dispatchAt < job.runAt) return false;
       await job.work({ companyId: job.companyId, jobId: job.id, agentId: job.agentId,
         slotAt: job.slotAt, occurrenceKey, attempt });
     } catch (err) {
@@ -309,7 +314,7 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
         job.slotAt = nextSlot;
         job.runAt = job.slotAt;
       }
-      return;
+      return true;
     }
 
     attemptLog.push({
@@ -343,17 +348,17 @@ export function createScheduler(options: SchedulerOptions): Scheduler {
         error,
         deadAt: finishedAt,
       });
-      return;
+      return true;
     }
     job.runAt = finishedAt + delay;
+    return true;
   }
 
   async function runTick(): Promise<TickResult> {
     const at = now();
     let attempts = 0;
     for (const job of boundedDue(at)) {
-      attempts += 1;
-      await runJob(job);
+      if (await runJob(job)) attempts += 1;
     }
     return { attempts };
   }
