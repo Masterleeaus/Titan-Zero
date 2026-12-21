@@ -351,6 +351,7 @@ test('startup passes explicit duty claims through runtime recreation and refuses
   const date = new Date('2026-12-18T00:00:00.000Z');
   let approvals = 0;
   let reads = 0;
+  const pending = new Map();
   const overrides = {
     catalogue: new Map([[paymentReminder.id, paymentReminder]]),
     now: () => date,
@@ -369,10 +370,15 @@ test('startup passes explicit duty claims through runtime recreation and refuses
     },
     approvalService: {
       ...approvalService,
-      async gateAction() {
+      async gateAction(req) {
         approvals += 1;
-        return {status: 'pending', approval: {id: 'approval-' + approvals}};
+        const id = 'approval-' + approvals;
+        // A pending owner approval, as the approval service records it, so the duty waits on it.
+        pending.set(id, {id, action: req.action, params: req.params, paramsSha256: req.context.paramsSha256,
+          teamId: req.context.teamId ?? null, status: 'pending', decidedBy: null, executedAt: null, teamApproved: false});
+        return {status: 'pending', approval: {id}};
       },
+      async getApproval(_company, id) { return pending.get(id) ?? null; },
     },
   };
   const resolve = async () => ({agentId:'reminders',leadId:'finance-lead',autonomy:'auto'});

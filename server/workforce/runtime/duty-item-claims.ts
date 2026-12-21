@@ -19,6 +19,11 @@ export interface DutyItemClaims {
   recent(companyId: CompanyId, duty: string, windowDays: number, now: Date): Promise<Set<string>>;
   /** Takes the claim when the key is free or its last claim is older than windowDays. True when this call took it. */
   claim(companyId: CompanyId, key: DutyItemKey, runId: string, windowDays: number, now: Date): Promise<boolean>;
+  /**
+   * Gives back a claim this run took, only when the run knows nothing came of it (the draft was refused before it was
+   * staged or sent for approval). A claim held by another run is never touched.
+   */
+  release(companyId: CompanyId, key: DutyItemKey, runId: string): Promise<void>;
 }
 
 const SHA = /^[0-9a-f]{64}$/;
@@ -38,7 +43,7 @@ function validKey(key: DutyItemKey, runId: string, windowDays: number): boolean 
 
 /** In-process claims. Atomic within one process; use the PostgreSQL store when runs can happen in more than one. */
 export function createMemoryDutyItemClaims(): DutyItemClaims {
-  const claims = new Map<string, number>();
+  const claims = new Map<string, { at: number; runId: string }>();
   const at = (companyId: string, duty: string, id: string) => JSON.stringify([companyId, duty, id]);
   return {
     async recent(companyId, duty, windowDays, now) {
@@ -46,7 +51,7 @@ export function createMemoryDutyItemClaims(): DutyItemClaims {
       const out = new Set<string>();
       for (const [k, when] of claims) {
         const [c, d, id] = JSON.parse(k) as [string, string, string];
-        if (c === companyId && d === duty && when > since) out.add(id);
+        if (c === companyId && d === duty && when.at > since) out.add(id);
       }
       return out;
     },
@@ -54,9 +59,13 @@ export function createMemoryDutyItemClaims(): DutyItemClaims {
       if (!validKey(key, runId, windowDays)) return false;
       const k = at(companyId, key.duty, dutyItemId(key.sourceId, key.paramsSha256));
       const last = claims.get(k);
-      if (last !== undefined && last > now.getTime() - windowDays * DAY_MS) return false;
-      claims.set(k, now.getTime());
+      if (last !== undefined && last.at > now.getTime() - windowDays * DAY_MS) return false;
+      claims.set(k, { at: now.getTime(), runId });
       return true;
+    },
+    async release(companyId, key, runId) {
+      const k = at(companyId, key.duty, dutyItemId(key.sourceId, key.paramsSha256));
+      if (claims.get(k)?.runId === runId) claims.delete(k);
     },
   };
 }
@@ -89,6 +98,15 @@ export function createPostgresDutyItemClaims(pool: TenantPool): DutyItemClaims {
            RETURNING 1 AS claimed`,
           [companyId, key.duty, key.sourceId, key.paramsSha256, runId, windowDays]);
         return rows.length === 1;
+      }, { appRole: 'desk_app' });
+    },
+    async release(companyId, key, runId) {
+      if (!validKey(key, runId, 1)) return;
+      await withTenant(pool, companyId, async (db) => {
+        await db.query(
+          `DELETE FROM public.workforce_duty_item_claims
+            WHERE company_id = $1::uuid AND duty = $2 AND source_id = $3 AND params_sha256 = $4 AND run_id = $5`,
+          [companyId, key.duty, key.sourceId, key.paramsSha256, runId]);
       }, { appRole: 'desk_app' });
     },
   };

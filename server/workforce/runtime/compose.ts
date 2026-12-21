@@ -590,12 +590,24 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
   }
 
   /** Stages drafts in order until one waits for approval. Returns the drafts staged, the one waiting, or null on failure. */
-  async function stageDutyDrafts(company:CompanyId,runId:string,drafts:readonly DutyDraft[],actor:{kind:'agent';agentId:string;roleId:string},
+  /**
+   * Stages drafts one at a time. Each draft's repeat claim is taken just before its own call, so a run that stops
+   * part way holds no claim for drafts it never reached. A claim is given back only when the call was refused before
+   * anything was staged or sent for approval; a staged draft, a pending approval or any other outcome keeps it.
+   */
+  async function stageDutyDrafts(company:CompanyId,runId:string,dutyId:TeamDutyId,drafts:readonly DutyDraft[],now:Date,
+    actor:{kind:'agent';agentId:string;roleId:string},
     allowed:()=>Promise<boolean>,withdrawn:(run:RunRecord|null)=>Promise<null>):Promise<{staged:DutyDraft[];pending:{approvalId:string;draft:DutyDraft}|null}|null> {
     const staged:DutyDraft[]=[];
     for(const draft of drafts) {
-      const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,
-        params:dutyDraftParams(draft),actor});
+      const params=dutyDraftParams(draft);
+      const key={duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(params)};
+      // Another run asked about this item in the window, or is asking now: leave it out.
+      if(!(await dutyClaims.claim(company,key,runId,REPEAT_DRAFT_DAYS,now))) continue;
+      const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,params,actor});
+      const effect=result.ok && (result.tool?.outcome==='staged' || result.tool?.outcome==='awaiting_approval');
+      const nothingHappened=!effect && (result.tool===null || result.tool===undefined || result.tool.outcome==='refused');
+      if(nothingHappened) await dutyClaims.release(company,key,runId);
       if(!(await allowed())) return withdrawn(result.run);
       // The team rule asks before a Finance Administration change: the run waits, nothing is staged yet.
       if(result.ok && result.tool?.outcome==='awaiting_approval' && result.run.status==='awaiting_approval')
@@ -667,14 +679,8 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       if(!found || found.drafts.length>def.maxDrafts) {
         await engineCore.fail(company,id,'team_duty_read_invalid');return null;
       }
-      // Claim each draft before it is staged or sent for approval. A run that loses the claim to another run leaves
-      // the draft out, so two runs never ask about the same item in the repeat window.
-      const claimed:DutyDraft[]=[];
-      for(const draft of found.drafts) {
-        if(await dutyClaims.claim(company,{duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(dutyDraftParams(draft))},id,REPEAT_DRAFT_DAYS,now)) claimed.push(draft);
-      }
-      const outcome={...found,drafts:claimed};
-      const staging=await stageDutyDrafts(company,id,outcome.drafts,actor,allowed,withdrawn);
+      const outcome=found;
+      const staging=await stageDutyDrafts(company,id,dutyId,outcome.drafts,now,actor,allowed,withdrawn);
       if(!staging) return null;
       if(staging.pending) {
         const waiting=await engineCore.getRun(company,id);

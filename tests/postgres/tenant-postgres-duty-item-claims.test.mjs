@@ -57,6 +57,14 @@ test('duty item claims are atomic, tenant scoped, windowed and never silently dr
     const again = await Promise.all([claims.claim(A, key, 'run-z1', 7, now), claims.claim(A, key, 'run-z2', 7, now)]);
     assert.equal(again.filter(Boolean).length, 1);
 
+    // A run gives back only its own claim.
+    const freed = { ...key, sourceId: 'quote-9' };
+    assert.equal(await claims.claim(A, freed, 'run-owner', 7, now), true);
+    await claims.release(A, freed, 'run-other');
+    assert.equal(await claims.claim(A, freed, 'run-third', 7, now), false, 'another run cannot release it');
+    await claims.release(A, freed, 'run-owner');
+    assert.equal(await claims.claim(A, freed, 'run-third', 7, now), true, 'released by its own run, it can be claimed again');
+
     // Bad input is refused without a write; an unknown duty is refused by the table.
     assert.equal(await claims.claim(A, { ...key, paramsSha256: 'nope' }, 'run', 7, now), false);
     await assert.rejects(db.query("INSERT INTO public.workforce_duty_item_claims(company_id,duty,source_id,params_sha256,run_id) VALUES($1,'other','q',$2,'r')", [A, HASH]));
