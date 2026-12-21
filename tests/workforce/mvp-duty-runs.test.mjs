@@ -253,6 +253,9 @@ test('a stop from the controls ends the duty before drafts are staged',async()=>
  const [run]=await f.store.listRuns(A);
  assert.equal(run.status,'cancelled');
  assert.ok(!(await f.store.listAudit(A,run.id)).some(e=>e.data?.outcome==='staged'));
+ // Nothing was staged, so the quote is not held for the repeat window: the next run asks about it.
+ const next=await f.run('quiet-quote-follow-up');
+ assert.deepEqual(next.drafts.map(d=>d.sourceId),['q-quiet']);
 });
 
 test('the switch that stops all agent work ends a running duty and refuses new ones until a human lifts it',async()=>{

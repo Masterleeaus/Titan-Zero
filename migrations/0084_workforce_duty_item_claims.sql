@@ -30,4 +30,6 @@ REVOKE ALL ON public.workforce_duty_item_claims FROM PUBLIC, desk_app;
 GRANT SELECT ON public.workforce_duty_item_claims TO desk_app;
 GRANT INSERT (company_id, duty, source_id, params_sha256, run_id) ON public.workforce_duty_item_claims TO desk_app;
 GRANT UPDATE (claimed_at, run_id) ON public.workforce_duty_item_claims TO desk_app;
+-- A run gives back only its own claim, and only when nothing came of the draft (see duty-item-claims.ts release).
+GRANT DELETE ON public.workforce_duty_item_claims TO desk_app;
 COMMIT;

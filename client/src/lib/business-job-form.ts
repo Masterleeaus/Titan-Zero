@@ -90,7 +90,39 @@ export function jobActions(job: JobStatus, visits: Pick<Visit,"status"|"assigned
   return actions;
 }
 
-export type JobVisitPage = { companyId: string; jobId: string; jobStatus: JobStatus; total: number; offset: number; rows: Visit[]; actions: Exclude<JobStatus,"draft">[] };
+// #1219: scheduled demand for the whole job, computed by the server across every visit page.
+// It is planned effort only: not staff capacity, availability, actual time or permission to assign.
+export type JobWorkload = {
+  assignedVisits: number; unassignedVisits: number; assignedStaffCount: number; invalidIntervals: number;
+  assignedScheduledMinutes: number | null; unassignedScheduledMinutes: number | null; totalScheduledMinutes: number | null;
+};
+const WORKLOAD_KEYS = ["assignedVisits","unassignedVisits","assignedStaffCount","invalidIntervals","assignedScheduledMinutes","unassignedScheduledMinutes","totalScheduledMinutes"] as const;
+const count = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+const minutes = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER / 60000;
+export function validJobWorkload(value: unknown, totalVisits: number): value is JobWorkload {
+  if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).length !== WORKLOAD_KEYS.length ||
+      WORKLOAD_KEYS.some(k => !Object.hasOwn(value, k))) return false;
+  const w = value as Record<(typeof WORKLOAD_KEYS)[number], unknown>;
+  if (![w.assignedVisits, w.unassignedVisits, w.assignedStaffCount, w.invalidIntervals].every(count)) return false;
+  const assigned = w.assignedVisits as number, unassigned = w.unassignedVisits as number;
+  const open = assigned + unassigned;
+  if (open > totalVisits || (w.assignedStaffCount as number) > assigned || (assigned > 0) !== ((w.assignedStaffCount as number) > 0) ||
+      (w.invalidIntervals as number) > open) return false;
+  const times = [w.assignedScheduledMinutes, w.unassignedScheduledMinutes, w.totalScheduledMinutes];
+  // Any missing or invalid open-visit interval makes every scheduled total unknown, never a partial zero.
+  if ((w.invalidIntervals as number) > 0) return times.every(t => t === null);
+  if (!times.every(minutes)) return false;
+  const [a, u, t] = times as number[];
+  return (a > 0) === (assigned > 0) && (u > 0) === (unassigned > 0) && Math.abs(a + u - t) <= 1e-6 * Math.max(1, t);
+}
+export function jobScheduledTime(value: number | null): string {
+  if (value === null || !minutes(value)) return "Unknown";
+  const whole = Math.round(value), h = Math.floor(whole / 60), m = whole % 60;
+  if (value > 0 && whole === 0) return "Under 1 min";
+  return h ? h + " h" + (m ? " " + m + " min" : "") : m + " min";
+}
+
+export type JobVisitPage = { companyId: string; jobId: string; jobStatus: JobStatus; total: number; offset: number; rows: Visit[]; actions: Exclude<JobStatus,"draft">[]; workload: JobWorkload };
 export function jobVisitPagePath(id: string, offset = 0) {
   if (!UUID.test(id) || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000 || offset % 100 !== 0) throw new Error("Invalid visit page.");
   return jobsPath + "/" + id + "/visit-page?offset=" + offset;
@@ -105,7 +137,7 @@ export function validatedJobVisitPage(value: unknown, companyId: string, jobId: 
         !["scheduled","arrived","in_progress","completed","cancelled"].includes(v.status)) ||
       new Set(page.rows.map(v => v.id)).size !== page.rows.length ||
       !Array.isArray(page.actions) || page.actions.some(a => !["scheduled","in_progress","completed","cancelled"].includes(a)) ||
-      new Set(page.actions).size !== page.actions.length) throw new Error("Visit page unavailable. Reload the job.");
+      new Set(page.actions).size !== page.actions.length || !validJobWorkload(page.workload, page.total)) throw new Error("Visit page unavailable. Reload the job.");
   return page as JobVisitPage;
 }
 
@@ -157,6 +189,8 @@ export type JobCostMap<T> = Record<JobCostBucket,T>;
 export type JobFinancialSummary = {
   companyId:string; jobId:string; currency:string|null; version:number;
   estimated:JobCostMap<number|null>; actual:JobCostMap<number|null>;
+  /** #1219: actual minus estimate per bucket; null when either side is unknown. */
+  varianceByBucket:JobCostMap<number|null>;
   estimatedTotal:number|null; actualTotal:number|null; soldExTax:number|null; billedExTax:number|null;
   collectedGross:number|null; variance:number|null; grossContribution:number|null;
   billingReconciliationRequired:boolean; costReconciliationRequired:boolean;
@@ -170,6 +204,12 @@ const validCostMap=(value:unknown):value is JobCostMap<number|null>=>{
   return jobCostBuckets.every(b=>Object.hasOwn(row,b)&&(row[b]===null||validCost(row[b])))&&
     jobCostBuckets.reduce((n,b)=>n+(typeof row[b]==="number"?row[b]:0),0)<=jobCostMax;
 };
+const bucketVariance=(s:Pick<JobFinancialSummary,"estimated"|"actual">,b:JobCostBucket)=>s.estimated[b]===null||s.actual[b]===null?null:s.actual[b]-s.estimated[b];
+const validVarianceMap=(value:unknown,s:Pick<JobFinancialSummary,"estimated"|"actual">)=>{
+  if(!value||typeof value!=="object"||Array.isArray(value)||Object.keys(value).length!==jobCostBuckets.length)return false;
+  const row=value as Record<string,unknown>;
+  return jobCostBuckets.every(b=>Object.hasOwn(row,b)&&row[b]===bucketVariance(s,b));
+};
 const costTotal=(map:JobCostMap<number|null>)=>jobCostBuckets.some(b=>map[b]===null)?null:jobCostBuckets.reduce((n,b)=>n+(map[b]??0),0);
 export function jobFinancialPath(jobId:string){
   if(!UUID.test(jobId))throw Error("Invalid job identifier.");
@@ -180,7 +220,7 @@ export function validatedJobFinancialSummary(value:unknown,companyId:string,jobI
   if(!value||typeof value!=="object"||Array.isArray(value))return fail();
   const s=value as JobFinancialSummary;
   if(s.companyId!==companyId||s.jobId!==jobId||!(s.currency===null||validCostCurrency(s.currency))||
-     !validCost(s.version)||!validCostMap(s.estimated)||!validCostMap(s.actual)||
+     !validCost(s.version)||!validCostMap(s.estimated)||!validCostMap(s.actual)||!validVarianceMap(s.varianceByBucket,s)||
      typeof s.billingReconciliationRequired!=="boolean"||typeof s.costReconciliationRequired!=="boolean"||
      ![s.estimatedTotal,s.actualTotal,s.soldExTax,s.billedExTax,s.collectedGross].every(v=>v===null||validCost(v))||
      s.estimatedTotal!==costTotal(s.estimated)||s.actualTotal!==costTotal(s.actual)||

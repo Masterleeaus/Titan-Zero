@@ -15,6 +15,8 @@ import { RETENTION_JOB_ID } from '../../server/workforce/runtime/retention.ts';
 import { OVERDUE_SWEEP_JOB_ID, OVERDUE_SWEEP_OWNER, OVERDUE_SWEEP_INTERVAL_MS } from '../../server/workforce/smart-tasks/overdue-sweep.ts';
 import { COMPLETION_SWEEP_JOB_ID } from '../../server/workforce/smart-tasks/completion-sweep.ts';
 import { StoreUnavailableError } from '../../server/workforce/runtime/store.ts';
+import { createMemoryDutyItemClaims } from '../../server/workforce/runtime/duty-item-claims.ts';
+import { role as paymentReminder } from '../../server/workforce/catalogue/roles/payment-reminder.ts';
 
 const CO = 'co-1';
 const NOW = new Date('2026-11-03T12:00:00.000Z');
@@ -340,4 +342,75 @@ test('startup names a configured reasoning effort and leaves the line unchanged 
   assert.ok(result.runtime);
   assert.ok(logger.lines.includes('log [workforce] AI model settings found: Assistant and Agent Teams AI is for paid-plan businesses only; reasoning effort low (if every AI call fails as unavailable, check that this model accepts it)'));
   result.stop();
+});
+
+test('startup passes explicit duty claims through runtime recreation and refuses unavailable claims', async () => {
+  const company = '11111111-1111-4111-8111-111111111111';
+  const clientId = '22222222-2222-4222-8222-222222222222';
+  const sharedClaims = createMemoryDutyItemClaims();
+  const date = new Date('2026-12-18T00:00:00.000Z');
+  let approvals = 0;
+  let reads = 0;
+  const pending = new Map();
+  const overrides = {
+    catalogue: new Map([[paymentReminder.id, paymentReminder]]),
+    now: () => date,
+    readStore: {
+      ...createUnavailableReadStore(),
+      async listInvoices(tenant) {
+        assert.equal(tenant, company);
+        reads += 1;
+        return [{
+          companyId: company, id: 'invoice-test', invoiceNumber: 'INV-1', clientId,
+          customerName: 'Synthetic', status: 'partial', total: '250.00', outstanding: '200.00',
+          currency: 'AUD', issuedAt: '2026-11-01T00:00:00.000Z',
+          dueAt: '2026-12-01T00:00:00.000Z', paidAt: null,
+        }];
+      },
+    },
+    approvalService: {
+      ...approvalService,
+      async gateAction(req) {
+        approvals += 1;
+        const id = 'approval-' + approvals;
+        // A pending owner approval, as the approval service records it, so the duty waits on it.
+        pending.set(id, {id, action: req.action, params: req.params, paramsSha256: req.context.paramsSha256,
+          teamId: req.context.teamId ?? null, status: 'pending', decidedBy: null, executedAt: null, teamApproved: false});
+        return {status: 'pending', approval: {id}};
+      },
+      async getApproval(_company, id) { return pending.get(id) ?? null; },
+    },
+  };
+  const resolve = async () => ({agentId:'reminders',leadId:'finance-lead',autonomy:'auto'});
+  const run = (startup) => startup.runtime.runTeamDuty(company, 'overdue-reminders', {}, async () => true, resolve);
+  resetCompanySweepsForTests();
+  const first = await startWorkforceRuntime(baseDeps({...overrides, dutyClaims: sharedClaims}));
+  try {
+    assert.ok(first.runtime);
+    assert.equal((await run(first))?.status, 'awaiting_approval');
+    assert.equal(approvals, 1);
+  } finally { first.stop(); }
+  resetCompanySweepsForTests();
+  const second = await startWorkforceRuntime(baseDeps({...overrides, dutyClaims: sharedClaims}));
+  try {
+    assert.ok(second.runtime);
+    const result = await run(second);
+    assert.equal(result?.status, 'completed');
+    assert.deepEqual(result?.drafts, []);
+    assert.equal(approvals, 1, 'the recreated runtime must not ask for the same draft again');
+  } finally { second.stop(); }
+  resetCompanySweepsForTests();
+  const unavailable = await startWorkforceRuntime(baseDeps({
+    ...overrides,
+    dutyClaims: {
+      async recent() { throw new Error('synthetic claim store outage'); },
+      async claim() { assert.fail('claim cannot follow failed recent lookup'); },
+    },
+  }));
+  try {
+    assert.ok(unavailable.runtime);
+    assert.equal(await run(unavailable), null);
+    assert.equal(approvals, 1, 'claim store failure cannot stage an approval');
+    assert.equal(reads, 3);
+  } finally { unavailable.stop(); }
 });

@@ -42,6 +42,7 @@ import { canStartWork, createControlState, isRunStopped, seedControls, type Cont
 import { recoverInterruptedRuns } from './recovery.ts';
 import { createMemoryDutyItemClaims, dutyItemId, type DutyItemClaims } from './duty-item-claims.ts';
 import { siteModelRunId, siteReviewRunId, SITE_DRAFT_ROLE, type SiteModelIdentity } from './site-model-identity.ts';
+import type { AssistantDraftField } from './assistant-fields.ts';
 import { SITE_REVIEWS, isSiteReview, reviewSummary, encodeReviewSummary, type SiteReviewId, type SiteReviewAssignment } from '../../infrastructure/front-desk/site-team-review.ts';
 import { DUTY_DRAFT_TOOL, REPEAT_DRAFT_DAYS, TEAM_DUTY_RUNS, dutyDraftParams, dutyOfRun, dutyOutcome, dutyReads, dutyTools, encodeDutyReceipt, isTeamDuty,
   type DutyAssignment, type DutyDraft, type DutyFinding, type DutyInput, type DutyReceipt, type TeamDutyId } from '../capabilities/mvp-duty-runs.ts';
@@ -152,7 +153,7 @@ export interface WorkforceRuntime {
   /** Configuration metadata only. No transport callable is exposed to consumers. */
   model: Readonly<Pick<ModelProvider, 'version' | 'model'>> | null;
   /** Trusted server caller only: creates its own persisted run, never accepts a client run id or team. */
-  draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput): Promise<ModelRunResult>;
+  draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, field?: AssistantDraftField): Promise<ModelRunResult>;
   /** Trusted signed site adapter only. Recheck the live site grant before every protected model effect. */
   draftForSite(companyId: unknown, identity: SiteModelIdentity, authorize: () => Promise<boolean>, input: ModelDraftInput): Promise<ModelRunResult>;
   /** A bounded canonical read performed by an assigned Team specialist, with no model or write tools. */
@@ -424,7 +425,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     }
   }
 
-  async function draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, teamId?: string, businessContext = false): Promise<ModelRunResult> {
+  async function draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, teamId?: string, businessContext = false, field?: AssistantDraftField): Promise<ModelRunResult> {
     if (!actorDraftConfigured || !modelConfig) return { ok:false, reason:'model_not_configured', run:null };
     const company = tryCompanyId(companyId);
     if (!company || (scoped !== null && company !== scoped) || typeof actorId !== 'string' || !actorId.trim() || actorId.length > 128)
@@ -449,6 +450,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
         modelRequestedBy:actorId,
         ...(agentId ? {modelRequestedAgent:agentId} : {}),
         ...(businessContext ? {modelBusinessContext:true} : {}),
+        ...(field !== undefined ? {modelAssistantField:field} : {}),
       });
       if (!created.ok) return created;
       const result = await startDraft(company,created.run.id,input,actorId,agentId ?? undefined,businessContext);
@@ -588,12 +590,24 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
   }
 
   /** Stages drafts in order until one waits for approval. Returns the drafts staged, the one waiting, or null on failure. */
-  async function stageDutyDrafts(company:CompanyId,runId:string,drafts:readonly DutyDraft[],actor:{kind:'agent';agentId:string;roleId:string},
+  /**
+   * Stages drafts one at a time. Each draft's repeat claim is taken just before its own call, so a run that stops
+   * part way holds no claim for drafts it never reached. A claim is given back only when the call was refused before
+   * anything was staged or sent for approval; a staged draft, a pending approval or any other outcome keeps it.
+   */
+  async function stageDutyDrafts(company:CompanyId,runId:string,dutyId:TeamDutyId,drafts:readonly DutyDraft[],now:Date,
+    actor:{kind:'agent';agentId:string;roleId:string},
     allowed:()=>Promise<boolean>,withdrawn:(run:RunRecord|null)=>Promise<null>):Promise<{staged:DutyDraft[];pending:{approvalId:string;draft:DutyDraft}|null}|null> {
     const staged:DutyDraft[]=[];
     for(const draft of drafts) {
-      const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,
-        params:dutyDraftParams(draft),actor});
+      const params=dutyDraftParams(draft);
+      const key={duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(params)};
+      // Another run asked about this item in the window, or is asking now: leave it out.
+      if(!(await dutyClaims.claim(company,key,runId,REPEAT_DRAFT_DAYS,now))) continue;
+      const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,params,actor});
+      const effect=result.ok && (result.tool?.outcome==='staged' || result.tool?.outcome==='awaiting_approval');
+      const nothingHappened=!effect && (result.tool===null || result.tool===undefined || result.tool.outcome==='refused');
+      if(nothingHappened) await dutyClaims.release(company,key,runId);
       if(!(await allowed())) return withdrawn(result.run);
       // The team rule asks before a Finance Administration change: the run waits, nothing is staged yet.
       if(result.ok && result.tool?.outcome==='awaiting_approval' && result.run.status==='awaiting_approval')
@@ -665,14 +679,8 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       if(!found || found.drafts.length>def.maxDrafts) {
         await engineCore.fail(company,id,'team_duty_read_invalid');return null;
       }
-      // Claim each draft before it is staged or sent for approval. A run that loses the claim to another run leaves
-      // the draft out, so two runs never ask about the same item in the repeat window.
-      const claimed:DutyDraft[]=[];
-      for(const draft of found.drafts) {
-        if(await dutyClaims.claim(company,{duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(dutyDraftParams(draft))},id,REPEAT_DRAFT_DAYS,now)) claimed.push(draft);
-      }
-      const outcome={...found,drafts:claimed};
-      const staging=await stageDutyDrafts(company,id,outcome.drafts,actor,allowed,withdrawn);
+      const outcome=found;
+      const staging=await stageDutyDrafts(company,id,dutyId,outcome.drafts,now,actor,allowed,withdrawn);
       if(!staging) return null;
       if(staging.pending) {
         const waiting=await engineCore.getRun(company,id);
@@ -759,7 +767,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     engine,
     controls,
     model: configuredModel ? Object.freeze({model:configuredModel.model,version:configuredModel.version}) : actorDraftConfigured && modelConfig ? Object.freeze({model:modelConfig.policy.model,version:'workforce-model-v1' as const}) : null,
-    draftForActor: (companyId,actorId,input) => draftForActor(companyId,actorId,input),
+    draftForActor: (companyId,actorId,input,field) => draftForActor(companyId,actorId,input,undefined,false,field),
     draftForSite,
     runSiteReview,
     runTeamDuty,

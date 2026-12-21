@@ -1,4 +1,4 @@
-// #489 / #1218: durable per-source claims for Agent Team duty drafts (migration 0081), on real PostgreSQL with the
+// #489 / #1218: durable per-source claims for Agent Team duty drafts (migration 0084), on real PostgreSQL with the
 // restricted desk_app role and row-level security. Skipped unless TENANT_PG_DISPOSABLE=true and TEST_DATABASE_URL.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ test('duty item claims are atomic, tenant scoped, windowed and never silently dr
   try {
     await db.connect();
     await ensureRestrictedRole(db);
-    await db.query(readMigration('0081_workforce_duty_item_claims'));
+    await db.query(readMigration('0084_workforce_duty_item_claims'));
     const claims = createPostgresDutyItemClaims(pool);
     const key = { duty: DUTY, sourceId: 'quote-1', paramsSha256: HASH };
 
@@ -57,12 +57,20 @@ test('duty item claims are atomic, tenant scoped, windowed and never silently dr
     const again = await Promise.all([claims.claim(A, key, 'run-z1', 7, now), claims.claim(A, key, 'run-z2', 7, now)]);
     assert.equal(again.filter(Boolean).length, 1);
 
+    // A run gives back only its own claim.
+    const freed = { ...key, sourceId: 'quote-9' };
+    assert.equal(await claims.claim(A, freed, 'run-owner', 7, now), true);
+    await claims.release(A, freed, 'run-other');
+    assert.equal(await claims.claim(A, freed, 'run-third', 7, now), false, 'another run cannot release it');
+    await claims.release(A, freed, 'run-owner');
+    assert.equal(await claims.claim(A, freed, 'run-third', 7, now), true, 'released by its own run, it can be claimed again');
+
     // Bad input is refused without a write; an unknown duty is refused by the table.
     assert.equal(await claims.claim(A, { ...key, paramsSha256: 'nope' }, 'run', 7, now), false);
     await assert.rejects(db.query("INSERT INTO public.workforce_duty_item_claims(company_id,duty,source_id,params_sha256,run_id) VALUES($1,'other','q',$2,'r')", [A, HASH]));
 
     // The down migration refuses while claims exist.
-    await assert.rejects(db.query(readMigration('0081_workforce_duty_item_claims', 'down')), /0081 down refused/);
+    await assert.rejects(db.query(readMigration('0084_workforce_duty_item_claims', 'down')), /0084 down refused/);
   } finally {
     await pool.end().catch(() => {});
     await db.end().catch(() => {});

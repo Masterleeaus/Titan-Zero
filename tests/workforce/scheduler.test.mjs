@@ -468,3 +468,66 @@ test('dispatch limits reject invalid values', () => {
     assert.throws(()=>createScheduler({now:()=>0,retry:RETRY,maxAttemptsPerCompanyPerTick:value}),TypeError);
   }
 });
+
+
+test('backward clock correction between workers defers a selected job until its due time', async () => {
+  const c = clock(2000);
+  const s = createScheduler({now:c.now,retry:RETRY});
+  const calls = [];
+  s.schedule(job({id:'first',runAt:1000,work:()=>{calls.push('first');c.t=1500;}}));
+  s.schedule(job({id:'second',runAt:2000,work:()=>calls.push('second')}));
+  assert.equal((await s.tick()).attempts,1);
+  assert.deepEqual(calls,['first']);
+  assert.equal(s.list('co-a')[0].runAt,2000);
+  assert.equal(s.list('co-a')[0].failures,0);
+  assert.equal(s.attempts('co-a').length,1);
+  c.t=2000;
+  assert.equal((await s.tick()).attempts,1);
+  assert.deepEqual(calls,['first','second']);
+});
+
+test('clock correction during recurrence calculation preserves the pending occurrence', async () => {
+  const c = clock(1000);
+  const s = createScheduler({now:c.now,retry:RETRY});
+  let rewind=true;
+  const slots=[];
+  s.schedule(job({kind:'recurring',nextSlotAt:slot=>{
+    if(rewind){rewind=false;c.t=999;}
+    return slot+100;
+  },work:ctx=>slots.push(ctx.slotAt)}));
+  assert.equal((await s.tick()).attempts,0);
+  assert.deepEqual(slots,[]);
+  assert.equal(s.list('co-a')[0].runAt,1000);
+  assert.deepEqual(s.attempts('co-a'),[]);
+  assert.deepEqual(s.deadLetters('co-a'),[]);
+  c.t=1000;
+  assert.equal((await s.tick()).attempts,1);
+  assert.deepEqual(slots,[1000]);
+  assert.equal(s.list('co-a')[0].runAt,1100);
+});
+
+test('clock correction defers a retry without consuming attempts or changing occurrence identity', async () => {
+  const c = clock(1000);
+  const s = createScheduler({now:c.now,retry:RETRY});
+  const seen=[];
+  let rewind=false;
+  s.schedule(job({kind:'recurring',nextSlotAt:slot=>{
+    if(rewind){rewind=false;c.t=1009;}
+    return slot+100;
+  },work:ctx=>{seen.push(ctx);if(seen.length===1)throw new Error('retry');}}));
+  assert.equal((await s.tick()).attempts,1);
+  const retryAt=s.list('co-a')[0].runAt;
+  assert.equal(retryAt,1010);
+  c.t=retryAt;
+  rewind=true;
+  assert.equal((await s.tick()).attempts,0);
+  assert.equal(s.list('co-a')[0].failures,1);
+  assert.equal(s.list('co-a')[0].runAt,retryAt);
+  assert.equal(s.attempts('co-a').length,1);
+  c.t=retryAt;
+  assert.equal((await s.tick()).attempts,1);
+  assert.equal(seen[1].attempt,2);
+  assert.equal(seen[1].slotAt,seen[0].slotAt);
+  assert.equal(seen[1].occurrenceKey,seen[0].occurrenceKey);
+  assert.equal(s.list('co-a')[0].runAt,1100);
+});

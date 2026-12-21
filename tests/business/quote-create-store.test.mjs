@@ -50,3 +50,33 @@ test('rejects client price or currency overrides and missing tax decision',async
   const c=db([]);await assert.rejects(createCatalogueQuote(c,company,bad),/Invalid quote request/);assert.equal(c.calls.length,0);
  }
 });
+
+
+test('new single-service quotes reject missing or malformed versioned catalogue evidence before insert',async()=>{
+ const customer={id:client,transactionTime:new Date()};
+ for(const patch of [{version:null},{version:undefined},{version:0},{version:-1},{version:1.5},{version:2147483648},{version:'3'},{name:null},{name:undefined},{name:'   '},{name:42}]){
+  const c=db([[],[],[customer],[{...active,...patch}]]);
+  await assert.rejects(createCatalogueQuote(c,company,input),/verified totals and currency/);
+  assert.equal(c.calls.length,4);
+  assert.equal(c.calls.some(x=>/INSERT INTO estimates/.test(x.sql)),false);
+ }
+});
+test('historical quote replay does not require the current service version or name',async()=>{
+ const old={id:quote,...input,propertyId:null,notes:null,expiresAt:null,subtotalCents:152,serviceVersion:1,serviceName:'Historical cleaning'};
+ const c=db([[],[old]]);
+ assert.deepEqual(await createCatalogueQuote(c,company,input),{created:false,quote:old});
+ assert.equal(c.calls.length,2);
+});
+
+test('a new quote refuses non-convertible catalogue labels without changing old replays',async()=>{
+ const customer={id:client,transactionTime:new Date()};
+ for(const name of ['Bad\nlabel','Bad\x7flabel','x'.repeat(201)]){
+  const c=db([[],[],[customer],[{...active,name}],[{id:quote}]]);
+  await assert.rejects(createCatalogueQuote(c,company,input),/verified totals and currency/);
+  assert.equal(c.calls.length,4);
+  const old={id:quote,...input,propertyId:null,notes:null,expiresAt:null,serviceVersion:1,serviceName:name};
+  const replay=db([[],[old]]);
+  assert.deepEqual(await createCatalogueQuote(replay,company,input),{created:false,quote:old});
+  assert.equal(replay.calls.length,2);
+ }
+});
