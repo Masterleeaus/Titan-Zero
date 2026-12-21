@@ -6,7 +6,8 @@ import {createControlState,seedControls,pauseAgent,stopRun,stopAllAgentWork,resu
 import {role as quoteFollowUp} from '../../server/workforce/catalogue/roles/quote-follow-up.ts';
 import {role as scheduleBrief} from '../../server/workforce/catalogue/roles/field-daily-schedule-brief.ts';
 import {role as paymentReminder} from '../../server/workforce/catalogue/roles/payment-reminder.ts';
-import {dutyAgent,dutyReads,dutyTools,dutyOutcome,decodeDutyReceipt,encodeDutyReceipt,MAX_DUTY_DRAFTS,REPEAT_DRAFT_DAYS,QUOTE_SITE_VIEWING_NOTE,REMINDER_CONFIRMATION_NOTE,QUOTE_FOLLOW_UP_SUBJECT,INVOICE_REMINDER_SUBJECT} from '../../server/workforce/capabilities/mvp-duty-runs.ts';
+import {checkDraftFacts} from '../../server/workforce/runtime/draft-checks.ts';
+import {dutyAgent,dutyReads,dutyTools,dutyOutcome,decodeDutyReceipt,encodeDutyReceipt,MAX_DUTY_DRAFTS,REPEAT_DRAFT_DAYS,DUTY_FACT_RULES,QUOTE_SITE_VIEWING_NOTE,REMINDER_CONFIRMATION_NOTE,QUOTE_FOLLOW_UP_SUBJECT,INVOICE_REMINDER_SUBJECT} from '../../server/workforce/capabilities/mvp-duty-runs.ts';
 
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
 const C1='33333333-3333-4333-8333-333333333333', C2='44444444-4444-4444-8444-444444444444';
@@ -352,6 +353,31 @@ test('a reminder the owner turned down is not asked again within seven days, but
  assert.equal(changed.status,'awaiting_approval');
  assert.match(changed.pending.draft.body,/\$150\.00 is still outstanding/);
  assert.equal(f.calls.approvals,2);
+});
+
+test('the ported draft checks leave out records whose figures or dates do not hold',()=>{
+ const now=NOW;
+ assert.equal(DUTY_FACT_RULES.key,'team_duty.v1');
+ assert.deepEqual(checkDraftFacts({quote_amount:-1,quote_sent_at:daysAgo(2),quote_expires_at:daysAgo(9)},DUTY_FACT_RULES).findings.map(f=>f.code),
+  ['context_numeric_minimum','context_date_order_invalid']);
+ // For quotes the open-quote filter already implies these facts; the checks are a backstop there.
+ const q=dutyOutcome('quiet-quote-follow-up',[{rows:[{id:'q-good',clientId:C1,status:'sent',totalCents:10000,sentAt:daysAgo(5),expiresAt:daysAgo(-5)}],truncated:false}],now);
+ assert.deepEqual(q.drafts.map(d=>d.sourceId),['q-good']);
+ const invoices={rows:[
+  {id:'i-good',invoiceNumber:'INV-1',clientId:C2,total:'250.00',outstanding:'200.00',currency:'AUD',status:'partial',issuedAt:daysAgo(40),dueAt:daysAgo(10)},
+  {id:'i-over',invoiceNumber:'INV-2',clientId:C2,total:'100.00',outstanding:'150.00',currency:'AUD',status:'overdue',issuedAt:daysAgo(40),dueAt:daysAgo(10)},
+  {id:'i-backwards',invoiceNumber:'INV-3',clientId:C2,total:'100.00',outstanding:'50.00',currency:'AUD',status:'overdue',issuedAt:daysAgo(5),dueAt:daysAgo(10)},
+  {id:'i-bad-total',invoiceNumber:'INV-4',clientId:C2,total:'lots',outstanding:'50.00',currency:'AUD',status:'overdue',issuedAt:daysAgo(40),dueAt:daysAgo(9)},
+ ],truncated:false};
+ const all=[];
+ let rows=invoices.rows;
+ // The finance duty drafts one reminder a run; take them one at a time by skipping what was drafted.
+ for(let i=0;i<rows.length;i++){
+  const out=dutyOutcome('overdue-reminders',[{rows,truncated:false}],now,d=>all.includes(d.sourceId));
+  if(!out.drafts.length) break;
+  all.push(out.drafts[0].sourceId);
+ }
+ assert.deepEqual(all,['i-good'],'owing more than the total, due before issue or an unreadable total is never drafted');
 });
 
 test('finance duty agrees with canonical overdue status and date rules',()=>{
