@@ -170,6 +170,8 @@ const MIGRATIONS = [
   { file: '0082_business_assets_fleet.sql', required: true },
   // Issue #489/#1218: durable per-source claims for Agent Team duty drafts.
   { file: '0084_workforce_duty_item_claims.sql', required: true },
+  // Issue #489/#1218: durable send record for approved Agent Team customer emails.
+  { file: '0085_workforce_customer_email_outbox.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

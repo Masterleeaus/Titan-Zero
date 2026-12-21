@@ -761,7 +761,8 @@ export function createGroup01ToolDefinitions(options: Group01Options = {}): Tool
           const message = args as z.output<typeof messageInput>;
           if (message.channel !== 'email') return notImplemented('Only email is wired for customer messages. Nothing was sent.');
           return customerEmail(companyId, { clientId: message.clientId, body: message.body, subject: message.subject }, db,
-            context.humanActorId ?? 'agent-team', context.idempotencyKey, context.signal);
+            // The approver from the verified approval comes first, so the send record names who said yes.
+            context.approvedBy ?? context.humanActorId ?? 'agent-team', context.idempotencyKey, context.signal);
         }
         return spec.run(args, companyId, db);
       },

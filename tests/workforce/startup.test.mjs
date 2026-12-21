@@ -414,3 +414,20 @@ test('startup passes explicit duty claims through runtime recreation and refuses
     assert.equal(reads, 3);
   } finally { unavailable.stop(); }
 });
+
+// Issue 489: approved team emails are sent only when an operator turns them on.
+test('startup reports whether approved team emails are sent', async () => {
+  resetCompanySweepsForTests();
+  const off = recordingLogger();
+  const first = await startWorkforceRuntime(baseDeps({ logger: off }));
+  assert.ok(off.lines.includes('log [workforce] Agent Team customer email OFF: approved messages are not sent (set WORKFORCE_CUSTOMER_EMAIL=on to send)'));
+  first.stop();
+
+  resetCompanySweepsForTests();
+  const on = recordingLogger();
+  const customerEmail = async () => ({ status: 'sent', sent: true, channel: 'email', messageId: 'm-1' });
+  const second = await startWorkforceRuntime(baseDeps({ logger: on, customerEmail }));
+  assert.ok(on.lines.includes('log [workforce] Agent Team customer email ON: approved messages are sent once, with a durable send record'));
+  assert.ok(second.runtime.registry.has('customer_messages.send'));
+  second.stop();
+});

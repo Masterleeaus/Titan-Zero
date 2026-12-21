@@ -589,6 +589,13 @@
       "when": 1797900000000,
       "tag": "0084_workforce_duty_item_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797950000000,
+      "tag": "0085_workforce_customer_email_outbox",
+      "breakpoints": true
     }
   ]
 }

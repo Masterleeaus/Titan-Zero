@@ -51,7 +51,7 @@ test('down file revokes database grants and policies while preserving the cluste
   assert.match(read('migrations/0074_auth_login_restricted_role.down.sql'), /PostgreSQL roles are cluster-wide/);
 });
 
-test('journal and runner preserve the ordered 0074 through 0084 migration sequence', () => {
+test('journal and runner preserve the ordered 0074 through 0085 migration sequence', () => {
   const entry = journal.entries.find((e) => e.tag === '0074_auth_login_restricted_role');
   assert.ok(entry && entry.idx === 74);
   const expected = [
@@ -67,6 +67,7 @@ test('journal and runner preserve the ordered 0074 through 0084 migration sequen
     // 0083 is reserved by open PRs #1264/#1278, so this file is named 0084 but sits at journal position 83.
     // Whichever of those lands next takes position 84 and adds its row after this one.
     ['0084_workforce_duty_item_claims', 83],
+    ['0085_workforce_customer_email_outbox', 84],
   ];
   for (const [tag, idx] of expected) {
     assert.equal(journal.entries.find((e) => e.tag === tag)?.idx, idx, `${tag} journal index`);
