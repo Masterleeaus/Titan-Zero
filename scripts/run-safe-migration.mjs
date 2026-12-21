@@ -168,6 +168,8 @@ const MIGRATIONS = [
   { file: '0080_staff_attendance.sql', required: true },
   { file: '0081_site_history.sql', required: true },
   { file: '0082_business_assets_fleet.sql', required: true },
+  // Issue #630: minimum notice and versioned calendar edits.
+  { file: '0083_booking_calendar_settings.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

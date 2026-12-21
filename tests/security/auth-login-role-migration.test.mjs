@@ -70,5 +70,5 @@ test('journal and runner preserve the ordered 0074 through 0082 migration sequen
     assert.ok(runner.includes(`{ file: '${tag}.sql', required: true }`), `${tag} runner entry`);
   }
   const orderedTags = journal.entries.map((e) => e.tag);
-  assert.deepEqual(orderedTags.slice(-expected.length), expected.map(([tag]) => tag));
+  assert.deepEqual(orderedTags.slice(expected[0][1], expected[0][1] + expected.length), expected.map(([tag]) => tag));
 });

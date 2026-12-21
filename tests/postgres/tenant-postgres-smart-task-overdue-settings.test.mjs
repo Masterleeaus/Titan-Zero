@@ -103,6 +103,7 @@ test('owner settings activate and pause atomically with canonical calendar and l
   // adapter. The production mount supplies authenticateToken instead.
   await admin.query(readMigration('0010c_chatbot'));
   await admin.query(readMigration('0052_chatbot_booking_tables'));
+  await admin.query(readMigration('0083_booking_calendar_settings'));
   await admin.query(readMigration('0057_workforce_model_budget'));
   await admin.query(readMigration('0076_workforce_model_budget_pool'));
   await admin.query("CREATE TABLE plans(id varchar PRIMARY KEY,name text NOT NULL,monthly_price numeric NOT NULL,yearly_price numeric,is_active boolean NOT NULL DEFAULT true);CREATE TABLE user_subscriptions(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar NOT NULL,plan_id varchar NOT NULL,status text NOT NULL,current_period_end timestamp NOT NULL,company_id uuid);");

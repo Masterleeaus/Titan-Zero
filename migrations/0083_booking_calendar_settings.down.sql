@@ -1,0 +1,17 @@
+-- Reverses 0083. Roll back the application first. Refuses while any calendar uses
+-- non-default notice or start intervals, so rollback cannot silently discard those settings.
+BEGIN;
+DO $$
+BEGIN
+ IF EXISTS (SELECT 1 FROM public.chatbot_booking_calendars WHERE min_notice_minutes <> 0 OR slot_interval_minutes IS NOT NULL) THEN
+  RAISE EXCEPTION 'booking calendars use notice or slot intervals; keep 0083' USING ERRCODE = '55000';
+ END IF;
+END $$;
+ALTER TABLE public.chatbot_booking_calendars
+ DROP CONSTRAINT IF EXISTS chatbot_booking_calendars_min_notice_chk,
+ DROP CONSTRAINT IF EXISTS chatbot_booking_calendars_version_chk,
+ DROP CONSTRAINT IF EXISTS chatbot_booking_calendars_slot_interval_chk,
+ DROP COLUMN IF EXISTS min_notice_minutes,
+ DROP COLUMN IF EXISTS slot_interval_minutes,
+ DROP COLUMN IF EXISTS version;
+COMMIT;
