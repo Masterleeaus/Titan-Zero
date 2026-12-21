@@ -17,6 +17,7 @@ const {
   GROUP01_WRITE_TIMEOUT_MS,
   Group01UnavailableError,
   Group01InputError,
+  estimateTotals,
 } = await import('../../server/workforce/tools/handlers/group-01.ts');
 
 const CO_A = 'company-a';
@@ -328,3 +329,36 @@ for (const id of ESCALATION_IDS) {
     await assert.rejects(() => defsById({})[id].handler({ reason: 'x' }, ctx(CO_A)), Group01UnavailableError);
   });
 }
+
+// Quote drafts take the tax rate and let the app compute tax with its own quote rule (quoteAmounts).
+test('estimateTotals: tax from a rate uses the quote rule, and a disagreeing taxCents is refused', () => {
+  assert.deepEqual(estimateTotals({ subtotalCents: 152, taxRateBps: 1000 }), { taxCents: 15, totalCents: 167 });
+  assert.deepEqual(estimateTotals({ subtotalCents: 5, taxRateBps: 1000 }), { taxCents: 1, totalCents: 6 }, 'half up');
+  assert.deepEqual(estimateTotals({ subtotalCents: 37500, taxRateBps: 1000, taxCents: 3750 }), { taxCents: 3750, totalCents: 41250 });
+  assert.throws(() => estimateTotals({ subtotalCents: 37500, taxRateBps: 1000, taxCents: 3700 }), Group01InputError);
+  assert.deepEqual(estimateTotals({ subtotalCents: 1000, taxCents: 100 }), { taxCents: 100, totalCents: 1100 }, 'no rate: unchanged');
+  assert.deepEqual(estimateTotals({ subtotalCents: 1000 }), { taxCents: 0, totalCents: 1000 });
+});
+
+test('estimates.create with a tax rate inserts the computed tax and total', async () => {
+  const db = fakeDb({}, [{ id: 'est-2', company_id: CO_A, status: 'draft', total_cents: 41250 }]);
+  const out = await defsById({})['estimates.create'].handler({ clientId: V1, subtotalCents: 37500, taxRateBps: 1000 }, ctx(CO_A, db));
+  assert.equal(out.totalCents, 41250);
+  assert.equal(db.calls.length, 1);
+  assert.equal(db.calls[0].values[5], 3750, 'tax_cents computed by the app');
+  assert.equal(db.calls[0].values[6], 41250, 'total_cents computed by the app');
+});
+
+test('estimates.create refuses a tax amount that disagrees with the rate before any SQL', async () => {
+  const db = fakeDb({}, [{ id: 'est-3', company_id: CO_A, status: 'draft', total_cents: 0 }]);
+  await assert.rejects(
+    () => defsById({})['estimates.create'].handler({ clientId: V1, subtotalCents: 37500, taxRateBps: 1000, taxCents: 1 }, ctx(CO_A, db)),
+    Group01InputError,
+  );
+  await assert.rejects(
+    () => defsById({})['estimates.create'].handler({ clientId: V1, subtotalCents: 100, taxRateBps: 10001 }, ctx(CO_A, db)),
+    Group01InputError,
+    'a rate above 100% fails the input schema',
+  );
+  assert.equal(db.calls.length, 0);
+});

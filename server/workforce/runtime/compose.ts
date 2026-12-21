@@ -28,6 +28,7 @@ import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { registerReadTools, type ReadStore, type TenantReadBinding } from '../tools/read-handlers.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import { createRunEngine, type RunEngine, type RunRecord, type RunResult } from './run.ts';
+import { validOptionalContext } from './question-trim.ts';
 import { createTenantModelProvider, type ModelAllowance } from './tenant-model-provider.ts';
 import type { ModelDraftConfig } from './model-draft-config.ts';
 import { readModelPolicy } from './model-policy-env.ts';
@@ -123,7 +124,8 @@ export interface RosterRefusal {
   run: null;
 }
 
-export interface ModelDraftInput { system: string; prompt: string; maxOutputTokens: number }
+/** optionalContext: context the draft can do without, most useful first; sent only while it fits the caps (#710). */
+export interface ModelDraftInput { system: string; prompt: string; maxOutputTokens: number; optionalContext?: readonly string[] }
 export type ModelRunResult = RunResult | { ok: false; reason: ModelFailure | 'model_not_configured' | 'model_input_required' | 'model_run_not_supported' | 'model_authorization_denied'; run: RunRecord | null };
 
 /** startRun accepts an explicitly prepared text-only draft; lower-level model settlement stays internal. */
@@ -329,16 +331,19 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       return { ok: false, reason: 'model_authorization_denied', run: null };
     }
     if (!input || typeof input !== 'object' || ![Object.prototype,null].includes(Object.getPrototypeOf(input)) ||
-        Reflect.ownKeys(input).length !== 3) return { ok: false, reason: 'model_input_required', run: null };
+        Reflect.ownKeys(input).length !== (Object.hasOwn(input,'optionalContext') ? 4 : 3)) return { ok: false, reason: 'model_input_required', run: null };
     const system = Object.getOwnPropertyDescriptor(input,'system');
     const prompt = Object.getOwnPropertyDescriptor(input,'prompt');
     const limit = Object.getOwnPropertyDescriptor(input,'maxOutputTokens');
+    const extra = Object.getOwnPropertyDescriptor(input,'optionalContext');
+    if (extra && (!('value' in extra) || !validOptionalContext(extra.value))) return { ok: false, reason: 'invalid_input', run: null };
     if (!system || !('value' in system) || typeof system.value !== 'string' ||
         !prompt || !('value' in prompt) || typeof prompt.value !== 'string' || !prompt.value.trim() ||
         !limit || !('value' in limit) || !Number.isSafeInteger(limit.value) || limit.value < 1 || limit.value > 2048) {
       return { ok: false, reason: 'invalid_input', run: null };
     }
-    const request = { companyId:company, runId, callId:runId, system:system.value as string, prompt:prompt.value as string, maxOutputTokens:limit.value as number };
+    const request = { companyId:company, runId, callId:runId, system:system.value as string, prompt:prompt.value as string, maxOutputTokens:limit.value as number,
+      ...(extra ? { optionalContext:Object.freeze([...(extra.value as readonly string[])]) } : {}) };
     // The persisted run UUID is the one logical call id. No client turn id,
     // random replay id or additional call record can grant another dispatch.
     const allowed = async (run: RunRecord): Promise<boolean> => {
