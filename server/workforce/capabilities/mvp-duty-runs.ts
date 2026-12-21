@@ -162,7 +162,25 @@ function money(cents: number): string {
   return `$${(cents / 100).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function quoteDrafts(list: Rows, now: number, cap: number): DutyOutcome {
+/**
+ * A team does not draft for the same quote or invoice again within this many days of asking about it, whether the
+ * draft was staged, is waiting for approval or was turned down. Changed wording (for example a new balance after a part
+ * payment) is a new draft.
+ */
+export const REPEAT_DRAFT_DAYS = 7;
+
+/** The exact tool input for a draft. Staging and the repeat check both use it, so they hash the same params. */
+export function dutyDraftParams(draft: DutyDraft): { clientId: string; channel: 'email'; subject: string; body: string } {
+  return { clientId: draft.clientId, channel: draft.channel, subject: draft.subject, body: draft.body };
+}
+
+/** Drops drafts the caller marks as repeats, then applies the cap, so a repeat never takes the place of a new item. */
+function capped(all: DutyDraft[], cap: number, skip: ((draft: DutyDraft) => boolean) | undefined): { drafts: DutyDraft[]; more: boolean } {
+  const fresh = skip === undefined ? all : all.filter((d) => !skip(d));
+  return { drafts: fresh.slice(0, cap), more: fresh.length > cap };
+}
+
+function quoteDrafts(list: Rows, now: number, cap: number, skip?: (draft: DutyDraft) => boolean): DutyOutcome {
   const quiet = list.rows.filter((q) => {
     const sent = time(q.sentAt);
     const expires = q.expiresAt === null || q.expiresAt === undefined ? null : time(q.expiresAt);
@@ -173,7 +191,7 @@ function quoteDrafts(list: Rows, now: number, cap: number): DutyOutcome {
   });
   // Oldest first: the quote that has waited longest is followed up first.
   quiet.sort((a, b) => (time(a.sentAt) as number) - (time(b.sentAt) as number) || String(a.id).localeCompare(String(b.id)));
-  const drafts = quiet.slice(0, cap).map((q) => {
+  const all = quiet.map((q) => {
     const expires = time(q.expiresAt);
     const body = [
       'Hi,',
@@ -185,7 +203,8 @@ function quoteDrafts(list: Rows, now: number, cap: number): DutyOutcome {
     ].filter((line): line is string => line !== null).join('\n');
     return { sourceId: q.id as string, clientId: q.clientId as string, channel: 'email' as const, subject: QUOTE_FOLLOW_UP_SUBJECT, body };
   });
-  return { drafts, findings: [], truncated: list.truncated || quiet.length > cap };
+  const { drafts, more } = capped(all, cap, skip);
+  return { drafts, findings: [], truncated: list.truncated || more };
 }
 
 function amount(value: unknown): number | null {
@@ -193,7 +212,7 @@ function amount(value: unknown): number | null {
   return Math.round(Number(value) * 100);
 }
 
-function invoiceDrafts(list: Rows, now: number, cap: number): DutyOutcome {
+function invoiceDrafts(list: Rows, now: number, cap: number, skip?: (draft: DutyDraft) => boolean): DutyOutcome {
   const overdue = list.rows.filter((i) => {
     const balance = amount(i.outstanding);
     const due = time(i.dueAt);
@@ -202,7 +221,7 @@ function invoiceDrafts(list: Rows, now: number, cap: number): DutyOutcome {
       balance !== null && balance > 0 && due !== null && due < now;
   });
   overdue.sort((a, b) => (time(a.dueAt) as number) - (time(b.dueAt) as number) || String(a.id).localeCompare(String(b.id)));
-  const drafts = overdue.slice(0, cap).map((i) => {
+  const all = overdue.map((i) => {
     const number = str(i.invoiceNumber);
     const currency = str(i.currency);
     const balance = money(amount(i.outstanding) as number) + (currency && currency !== 'AUD' ? ` ${currency}` : '');
@@ -215,7 +234,8 @@ function invoiceDrafts(list: Rows, now: number, cap: number): DutyOutcome {
     ].join('\n');
     return { sourceId: i.id as string, clientId: i.clientId as string, channel: 'email' as const, subject: INVOICE_REMINDER_SUBJECT, body };
   });
-  return { drafts, findings: [], truncated: list.truncated || overdue.length > cap };
+  const { drafts, more } = capped(all, cap, skip);
+  return { drafts, findings: [], truncated: list.truncated || more };
 }
 
 const OPEN_VISIT = new Set(['scheduled', 'arrived', 'in_progress']);
@@ -245,14 +265,15 @@ function scheduleBrief(visits: Rows, cancelledJobs: Rows, staff: Rows): DutyOutc
 }
 
 /** Turns the fixed reads' outputs into drafts or brief items. Null when an output is not the expected shape. */
-export function dutyOutcome(id: TeamDutyId, outputs: readonly unknown[], now: Date): DutyOutcome | null {
+/** skip marks drafts that repeat a recent ask (see REPEAT_DRAFT_DAYS); they are left out before the cap is applied. */
+export function dutyOutcome(id: TeamDutyId, outputs: readonly unknown[], now: Date, skip?: (draft: DutyDraft) => boolean): DutyOutcome | null {
   if (!isTeamDuty(id) || !Array.isArray(outputs) || !(now instanceof Date) || !Number.isFinite(now.getTime())) return null;
   const lists = outputs.map(listOf);
   if (lists.some((l) => l === null)) return null;
   const [first, second, third] = lists as Rows[];
   const cap = TEAM_DUTY_RUNS[id].maxDrafts;
-  if (id === 'quiet-quote-follow-up') return lists.length === 1 ? quoteDrafts(first, now.getTime(), cap) : null;
-  if (id === 'overdue-reminders') return lists.length === 1 ? invoiceDrafts(first, now.getTime(), cap) : null;
+  if (id === 'quiet-quote-follow-up') return lists.length === 1 ? quoteDrafts(first, now.getTime(), cap, skip) : null;
+  if (id === 'overdue-reminders') return lists.length === 1 ? invoiceDrafts(first, now.getTime(), cap, skip) : null;
   return lists.length === 3 ? scheduleBrief(first, second, third) : null;
 }
 

@@ -36,6 +36,7 @@ import { RETENTION_JOB_ID, createPgRetentionStore, scheduleRetentionPruning, typ
 import { createScheduler, type Scheduler } from './scheduler.ts';
 import { StoreUnavailableError, type RunStore } from './store.ts';
 import { createPgRunStore, type SqlExecutor, type SqlResult } from './pg-store.ts';
+import { createPostgresDutyItemClaims, type DutyItemClaims } from './duty-item-claims.ts';
 import { runtimeHealth } from './health.ts';
 import {COMPLETION_SWEEP_JOB_ID,completionRollout,scheduleCompletionSweep} from '../smart-tasks/completion-sweep.ts';
 import { OVERDUE_SWEEP_JOB_ID, scheduleTenantOverdueSweep } from '../smart-tasks/overdue-sweep.ts';
@@ -54,6 +55,8 @@ export type StartupLogger = Pick<Console, 'log' | 'error'>;
 export interface WorkforceStartupDeps {
   catalogue?: RoleCatalogue;
   store?: RunStore;
+  /** Explicit test/host binding for injected run stores. Default production storage uses PostgreSQL claims. */
+  dutyClaims?: DutyItemClaims;
   readStore?: ReadStore;
   approvalService?: ApprovalServiceLike;
   controls?: ControlSource;
@@ -129,12 +132,16 @@ function reasonOf(err: unknown, fallback: string): string {
 }
 
 /** The database-backed store and retention store, over the app pool. Throws when the database module cannot load. */
-async function pgStores(): Promise<{ store: RunStore; retentionStore: RetentionStore & { listCompanyIds(): Promise<string[]> } }> {
+async function pgStores(): Promise<{ store: RunStore; retentionStore: RetentionStore & { listCompanyIds(): Promise<string[]> }; dutyClaims: DutyItemClaims }> {
   const { pool } = await import('../../db.ts');
   const executor: SqlExecutor = {
     query: async (text, values) => (await pool.query(text, [...values])) as unknown as SqlResult,
   };
-  return { store: createPgRunStore(executor), retentionStore: createPgRetentionStore(executor) };
+  return {
+    store: createPgRunStore(executor),
+    retentionStore: createPgRetentionStore(executor),
+    dutyClaims: createPostgresDutyItemClaims(pool as unknown as TenantPool),
+  };
 }
 
 /**
@@ -275,11 +282,15 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
     // Resolve the stores. A default that cannot load leaves the run store unset, which fails closed below.
     let store = deps.store;
     let retentionStore = deps.retentionStore;
+    let dutyClaims = deps.dutyClaims;
     if (store === undefined || retentionStore === undefined) {
       try {
         const pg = await pgStores();
         store = store ?? pg.store;
         retentionStore = retentionStore ?? pg.retentionStore;
+        // A production run store must always share the durable claim backend.
+        // Never replace it with process-local claims, even if a caller injects a different adapter.
+        if (deps.store === undefined) dutyClaims = pg.dutyClaims;
       } catch {
         if (store === undefined) reason = 'store_unavailable';
       }
@@ -330,6 +341,7 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
       if (effort) modelLine += `; reasoning effort ${effort} (if every AI call fails as unavailable, check that this model accepts it)`;
       runtime = composeWorkforceRuntime({
         store,
+        ...(dutyClaims !== undefined ? { dutyClaims } : {}),
         catalogue,
         approvalService,
         // Only the production path (no injected run store) gets database reads; injected stores keep reads unavailable.
