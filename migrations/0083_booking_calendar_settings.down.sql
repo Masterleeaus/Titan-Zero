@@ -3,7 +3,7 @@
 BEGIN;
 -- Keep the refusal check and column removal atomic with respect to settings writes.
 LOCK TABLE public.chatbot_booking_calendars IN ACCESS EXCLUSIVE MODE;
-DO $
+DO $$
 BEGIN
  IF EXISTS (SELECT 1 FROM public.chatbot_booking_calendars WHERE min_notice_minutes <> 0 OR slot_interval_minutes IS NOT NULL) THEN
   RAISE EXCEPTION 'booking calendars use notice or slot intervals; keep 0083' USING ERRCODE = '55000';
