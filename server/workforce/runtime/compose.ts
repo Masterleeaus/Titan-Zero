@@ -26,6 +26,7 @@ import { createApprovalGate, type ApprovalServiceLike } from '../../modules/appr
 import { evaluatePolicy, type CompanyPolicy } from '../../modules/approvals/policy-evaluator.ts';
 import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { registerReadTools, type ReadStore, type TenantReadBinding } from '../tools/read-handlers.ts';
+import type { CustomerEmailSend } from '../tools/customer-email.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import { createRunEngine, type RunEngine, type RunRecord, type RunResult } from './run.ts';
 import { validOptionalContext } from './question-trim.ts';
@@ -85,6 +86,11 @@ export interface WorkforceRuntimeDeps {
    * only. Production with more than one process should pass createPostgresDutyItemClaims.
    */
   dutyClaims?: DutyItemClaims;
+  /**
+   * Optional: email delivery for approved customer_messages.send calls (tools/customer-email.ts over the durable
+   * outbox in tools/customer-email-outbox.ts). Absent: that tool returns not_implemented and nothing is sent.
+   */
+  customerEmail?: CustomerEmailSend;
   /** The company this process serves. Optional at compose time; health reports identity not ready when absent or invalid. */
   companyScope?: unknown;
   /** Defaults to the store's audit log. */
@@ -276,7 +282,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
   const dutyClaims: DutyItemClaims = deps.dutyClaims ?? createMemoryDutyItemClaims();
   const audit = deps.audit ?? { record: (event) => deps.store.appendAudit(event) };
   const registry = createToolRegistry({ gate, redact: deps.redact, audit, now: deps.now, companyPolicy: deps.companyPolicy });
-  registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads);
+  registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads, deps.customerEmail);
 
   const engineCore = withRunTelemetry(createRunEngine({
     registry,
