@@ -9,6 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
+import { PLATFORM_UI_NAME } from "@shared/brand";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -1003,7 +1004,7 @@ export default function Dashboard() {
                 Dashboard Demonstration Video
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-400">
-                Watch a overview demonstration of the Supercharged platform dashboard features.
+                Watch an overview of the {PLATFORM_UI_NAME} dashboard.
               </DialogDescription>
             </DialogHeader>
             <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800">

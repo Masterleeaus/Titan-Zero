@@ -4,6 +4,7 @@
  * Includes inline Forgot Password flow
  * ============================================================
  */
+import { PLATFORM_UI_NAME } from "@shared/brand";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
@@ -1082,7 +1083,7 @@ export default function LoginPage() {
                   className="w-full h-full border-0"
                   allow="autoplay; encrypted-media; picture-in-picture"
                   allowFullScreen
-                  title={`${branding.app_name || "Supercharged"} Demo Video`}
+                  title={`${branding.app_name || PLATFORM_UI_NAME} Demo Video`}
                 />
               )}
             </div>

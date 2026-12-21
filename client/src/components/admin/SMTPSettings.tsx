@@ -9,6 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
+import { PLATFORM_UI_NAME } from "@shared/brand";
 import type { AppError } from "@/components/app-error";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -216,7 +217,7 @@ export default function SMTPSettings() {
             <Input
               value={formData.smtp_from_name}
               onChange={(e) => handleChange("smtp_from_name", e.target.value)}
-              placeholder="Supercharged"
+              placeholder={PLATFORM_UI_NAME}
               data-testid="input-smtp-from-name"
             />
           </div>

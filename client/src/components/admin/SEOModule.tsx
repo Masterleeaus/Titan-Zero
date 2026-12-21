@@ -9,6 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
+import { PLATFORM_UI_NAME } from "@shared/brand";
 import type { AppError } from "@/components/app-error";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -1045,7 +1046,7 @@ Disallow: /api/`}
                         <Input
                           value={formData.structuredDataProduct?.name || ""}
                           onChange={(e) => handleProductChange("name", e.target.value)}
-                          placeholder="Supercharged Pro"
+                          placeholder={PLATFORM_UI_NAME}
                           data-testid="input-product-name"
                         />
                       </div>
@@ -1054,7 +1055,7 @@ Disallow: /api/`}
                         <Input
                           value={formData.structuredDataProduct?.brand || ""}
                           onChange={(e) => handleProductChange("brand", e.target.value)}
-                          placeholder="Supercharged"
+                          placeholder={PLATFORM_UI_NAME}
                           data-testid="input-product-brand"
                         />
                       </div>
@@ -1082,7 +1083,7 @@ Disallow: /api/`}
                         <Input
                           value={formData.structuredDataProduct?.sku || ""}
                           onChange={(e) => handleProductChange("sku", e.target.value)}
-                          placeholder="SUPERCHARGED-PRO-001"
+                          placeholder="TITAN-ZERO-001"
                           data-testid="input-product-sku"
                         />
                       </div>

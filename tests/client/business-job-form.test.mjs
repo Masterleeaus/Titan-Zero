@@ -68,13 +68,14 @@ test('recovery actions expose normal parent steps for persisted advanced assigne
 
 test('visit pages validate scope, complete-page length, and server eligibility independently of the page size',()=>{
  const rows=Array.from({length:100},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1000).padStart(12,'0'),companyId:A,workOrderId:B,status:'completed'}));
- const p={companyId:A,jobId:B,jobStatus:'in_progress',total:100,offset:0,rows,actions:['completed','cancelled']};
+ const workload={assignedVisits:0,unassignedVisits:0,assignedStaffCount:0,invalidIntervals:0,assignedScheduledMinutes:0,unassignedScheduledMinutes:0,totalScheduledMinutes:0};
+ const p={companyId:A,jobId:B,jobStatus:'in_progress',total:100,offset:0,rows,actions:['completed','cancelled'],workload};
  assert.equal(jobVisitPagePath(B,100),'/api/desk/business/jobs/'+B+'/visit-page?offset=100');
  assert.deepEqual(validatedJobVisitPage(p,A,B,0).actions,['completed','cancelled']);
  assert.deepEqual(validatedJobVisitPage({...p,total:101,actions:[]},A,B,0).actions,[]);
  const tail={...p,total:101,offset:100,rows:[{...rows[0],status:'scheduled'}],actions:[]};
  assert.deepEqual(validatedJobVisitPage(tail,A,B,100).rows,tail.rows);
- for(const patch of [{companyId:B},{jobId:A},{offset:100},{total:99},{rows:[...rows.slice(0,99),rows[0]]},{actions:['complete']},{actions:['completed','completed']}])assert.throws(()=>validatedJobVisitPage({...p,...patch},A,B,0),/unavailable/);
+ for(const patch of [{companyId:B},{jobId:A},{offset:100},{total:99},{rows:[...rows.slice(0,99),rows[0]]},{actions:['complete']},{actions:['completed','completed']},{workload:undefined}])assert.throws(()=>validatedJobVisitPage({...p,...patch},A,B,0),/unavailable/);
  assert.throws(()=>jobVisitPagePath(B,1),/page/);
 });
 
