@@ -1,6 +1,10 @@
 export const weekdays = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"] as const;
 export type Day = typeof weekdays[number];
-export type Hours = Record<Day,{enabled:boolean;start:string;end:string}>;
+export type Break = {start:string;end:string};
+export type DayHours = {enabled:boolean;start:string;end:string;breaks?:Break[]};
+export type Hours = Record<Day,DayHours>;
+/** Same limit as the server (#630): breaks such as lunch inside one day's hours. */
+export const MAX_BREAKS_PER_DAY = 4;
 export type HoursRow = {companyId:string;staffUserId:string;timezone:string;availability:Partial<Hours>;version:number;generation:string;createdAt:string;updatedAt:string};
 export type LeaveRow = {id:string;companyId:string;staffUserId:string;startsAt:string;endsAt:string;reason:string|null};
 export type Conflict = {id:string;startsAt:string;endsAt:string;status:"confirmed"};
@@ -20,8 +24,18 @@ export function normalizedHours(value:unknown):Hours{
     const v=value[day];
     if(v===undefined)return [day,{enabled:false,start:"09:00",end:"17:00"}];
     if(!object(v)||typeof v.enabled!=="boolean"||typeof v.start!=="string"||typeof v.end!=="string"||!time.test(v.start)||!time.test(v.end)||v.start>=v.end)return fail();
-    return [day,{enabled:v.enabled,start:v.start,end:v.end}];
+    const breaks=normalizedBreaks(v.breaks);
+    return [day,breaks.length>0?{enabled:v.enabled,start:v.start,end:v.end,breaks}:{enabled:v.enabled,start:v.start,end:v.end}];
   })) as Hours;
+}
+/** Breaks kept exactly as the server stores them, so saving hours never drops a break (#630). */
+function normalizedBreaks(value:unknown):Break[]{
+  if(value===undefined||value===null)return [];
+  if(!Array.isArray(value)||value.length>MAX_BREAKS_PER_DAY)return fail();
+  return value.map(b=>{
+    if(!object(b)||Object.keys(b).some(k=>k!=="start"&&k!=="end")||typeof b.start!=="string"||typeof b.end!=="string"||!time.test(b.start)||!time.test(b.end)||b.start>=b.end)return fail();
+    return {start:b.start,end:b.end};
+  });
 }
 export function hoursPayload(timezone:string,availability:unknown,expectedVersion:number|null,expectedGeneration:string|null){
   if(typeof timezone!=="string"||!timezone||timezone.length>64||(expectedVersion!==null&&(!Number.isInteger(expectedVersion)||expectedVersion<1||expectedVersion>2147483646)))return fail();

@@ -115,6 +115,32 @@ test('staff recorded receipt evidence is tenant pinned and irreversible once wri
   assert.match(down, /0079 down refused, nothing was dropped: receipt evidence exists/);
   assert.match(down, /ACCESS EXCLUSIVE MODE/);
 });
+test('owner-activated attendance, site history, asset and fleet migrations are registered and tenant fenced', () => {
+  const journal = read('migrations/meta/_journal.json');
+  for (const tag of ['0080_staff_attendance', '0081_site_history', '0082_business_assets_fleet']) {
+    assert.match(runner, new RegExp(`file: '${tag}\\.sql', required: true`));
+    assert.match(journal, new RegExp(`"tag": "${tag}"`));
+    read(`migrations/${tag}.down.sql`);
+  }
+  const attendance = read('migrations/0080_staff_attendance.sql');
+  assert.match(attendance, /ARRAY\['staff_attendance_sessions','staff_attendance_events'\]/);
+  assert.match(attendance, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(attendance, /Attendance events are append-only/);
+  const site = read('migrations/0081_site_history.sql');
+  assert.match(site, /AS RESTRICTIVE TO desk_app/);
+  const assets = read('migrations/0082_business_assets_fleet.sql');
+  for (const table of ['business_assets','business_vehicle_fuel','business_vehicle_service','business_vehicle_schedules','business_vehicle_renewals']) {
+    assert.match(assets, new RegExp(`CREATE TABLE IF NOT EXISTS public\\.${table} \\(`));
+  }
+  assert.match(assets, /ALTER TABLE public\.business_assets FORCE ROW LEVEL SECURITY;/);
+  for (const action of ['business.asset.register','business.asset.condition','business.fleet.fuel.record','business.fleet.service.record']) {
+    assert.ok(assets.includes(`WHEN '${action}'`), action);
+  }
+  assert.ok(assets.includes("WHEN 'business.payment.record' THEN 'service_invoice_payment'"), 'keeps the 0068 allowlist');
+  assert.match(read('migrations/0082_business_assets_fleet.down.sql'), /0082 down refused, nothing was dropped/);
+  assert.match(read('server/routes.ts'), /registerAssetRegisterRoutes\(app\);\n {2}registerFleetRoutes\(app\);/);
+  assert.match(read('docs/TENANCY-INVENTORY.md'), /Staff attendance, site history, assets and fleet/);
+});
 test('job cost assessments have active restricted tenant migration coverage', () => {
   const sql = read('migrations/0064_job_cost_assessments.sql');
   assert.match(runner, /file: '0064_job_cost_assessments\.sql', required: true/);
