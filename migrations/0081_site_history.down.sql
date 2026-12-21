@@ -1,4 +1,4 @@
--- Candidate rollback: preserve evidence; refuse destructive rollback when evidence exists.
+-- 0081 rollback: preserve evidence; refuse destructive rollback when evidence exists.
 BEGIN;
 DO $guard$ BEGIN
  IF EXISTS(SELECT 1 FROM public.property_site_observations) OR EXISTS(SELECT 1 FROM public.property_issue_events) THEN RAISE EXCEPTION 'Site history evidence requires governed retention before rollback'; END IF;

@@ -4,6 +4,7 @@
  * Main landing page with all sections
  * ============================================================
  */
+import { PLATFORM_UI_NAME } from "@shared/brand";
 import { SEOHead } from "@/components/landing/SEOHead";
 import { Navbar } from "@/components/landing/Navbar";
 import { HeroSection } from "@/components/landing/HeroSection";
@@ -41,7 +42,7 @@ export default function LandingPage() {
     "Twilio integration"
   ];
 
-  const seoTitle = seoSettings?.defaultTitle || `${branding.app_name || "Supercharged"} | AI Communications and Business Operations`;
+  const seoTitle = seoSettings?.defaultTitle || `${branding.app_name || PLATFORM_UI_NAME} | AI Communications and Business Operations`;
   const seoDescription = seoSettings?.defaultDescription || branding.app_tagline || "Manage customer communications and business operations with connected AI-powered tools.";
   const seoKeywords = (seoSettings?.defaultKeywords && seoSettings.defaultKeywords.length > 0) 
     ? seoSettings.defaultKeywords 

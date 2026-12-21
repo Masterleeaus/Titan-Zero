@@ -1,5 +1,5 @@
 /**
- * Durable repeat rule for Agent Team duty drafts (#489, #1218; migration 0081).
+ * Durable repeat rule for Agent Team duty drafts (#489, #1218; migration 0084).
  *
  * A claim names one company, one duty, one source record (the quote or invoice id) and the exact draft payload hash.
  * claim() succeeds when no claim exists for that key, or the last one is older than the repeat window, and it takes

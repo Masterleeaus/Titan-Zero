@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {jobCostInputs,costAssessmentPayload,validatedJobFinancialSummary,verifiedCostAssessmentReceipt,jobFinancialPath,jobFinancialMoney} from '../../client/src/lib/business-job-form.ts';
 const co='11111111-1111-4111-8111-111111111111',j='22222222-2222-4222-8222-222222222222';
 const costs=labour=>({labour,materials:0,equipment:0,transport:0,overhead:0,other:0});
-const s={companyId:co,jobId:j,currency:'AUD',version:1,estimated:costs(8000),actual:costs(null),estimatedTotal:8000,actualTotal:null,soldExTax:10000,billedExTax:10000,collectedGross:4400,variance:null,grossContribution:null,billingReconciliationRequired:false,costReconciliationRequired:false};
+const s={companyId:co,jobId:j,currency:'AUD',version:1,estimated:costs(8000),actual:costs(null),varianceByBucket:{labour:null,materials:0,equipment:0,transport:0,overhead:0,other:0},estimatedTotal:8000,actualTotal:null,soldExTax:10000,billedExTax:10000,collectedGross:4400,variance:null,grossContribution:null,billingReconciliationRequired:false,costReconciliationRequired:false};
 test('cost forms preserve explicit zero versus unknown and exact cents',()=>{
  const estimated=jobCostInputs(s.estimated),actual=jobCostInputs(s.actual);
  assert.equal(actual.labour,'');assert.equal(actual.materials,'0.00');
@@ -25,9 +25,9 @@ test('financial read and save receipt bind tenant, job, version and recorded buc
   assert.throws(()=>validatedJobFinancialSummary({...s,...patch},co,j));
  }
  const p=costAssessmentPayload(s,jobCostInputs(s.estimated),{...jobCostInputs(s.actual),labour:'120'});
- const saved={...s,version:2,actual:p.actual,actualTotal:12000,variance:4000,grossContribution:-2000};
+ const saved={...s,version:2,actual:p.actual,varianceByBucket:{...s.varianceByBucket,labour:4000},actualTotal:12000,variance:4000,grossContribution:-2000};
  assert.equal(verifiedCostAssessmentReceipt(saved,s,p),saved);
- for(const patch of [{version:1},{jobId:co},{actual:costs(11000),actualTotal:11000,variance:3000,grossContribution:-1000}]){
+ for(const patch of [{version:1},{jobId:co},{actual:costs(11000),varianceByBucket:{...saved.varianceByBucket,labour:3000},actualTotal:11000,variance:3000,grossContribution:-1000}]){
   assert.throws(()=>verifiedCostAssessmentReceipt({...saved,...patch},s,p));
  }
 });

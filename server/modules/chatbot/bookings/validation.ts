@@ -8,6 +8,7 @@ import { MAX_RANGE_DAYS, parseTimeOfDay, isValidTimezone } from "./availability.
 import {
   REMINDER_CHANNELS,
   WEEKDAYS,
+  type DayBreak,
   type NewCalendar,
   type NewReminder,
   type NewStaffHours,
@@ -157,7 +158,7 @@ function validateWeeklyAvailability(raw: unknown, issues: string[]): WeeklyAvail
     if (entry === undefined) continue;
     const dayObj = asObject(entry, issues, `availability.${day}`);
     if (!dayObj) continue;
-    rejectUnknownKeys(dayObj, ["enabled", "start", "end"], issues);
+    rejectUnknownKeys(dayObj, ["enabled", "start", "end", "breaks"], issues);
     if (typeof dayObj.enabled !== "boolean") {
       issues.push(`availability.${day}.enabled must be a boolean`);
       continue;
@@ -172,9 +173,71 @@ function validateWeeklyAvailability(raw: unknown, issues: string[]): WeeklyAvail
       issues.push(`availability.${day} end must be after start`);
       continue;
     }
+    const breaks = validateDayBreaks(dayObj.breaks, day, start, end, dayObj.enabled, issues);
+    if (breaks === false) continue;
     out[day] = { enabled: dayObj.enabled, start: dayObj.start as string, end: dayObj.end as string };
+    if (breaks.length > 0) out[day]!.breaks = breaks;
   }
   return out;
+}
+
+/** At most this many breaks per day (#630). Enough for morning tea, lunch and afternoon tea plus one more. */
+export const MAX_BREAKS_PER_DAY = 4;
+
+/**
+ * Breaks inside one day's hours (#630, Scheduled BreakWindow). Each is HH:MM to HH:MM, end after start. On an enabled
+ * day each must sit inside the day's hours and no two may overlap; on a disabled day they are kept but never used.
+ * Returns the breaks sorted by start, or false after pushing an issue.
+ */
+function validateDayBreaks(
+  raw: unknown,
+  day: string,
+  dayStart: { hour: number; minute: number },
+  dayEnd: { hour: number; minute: number },
+  enabled: boolean,
+  issues: string[],
+): DayBreak[] | false {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) {
+    issues.push(`availability.${day}.breaks must be a list`);
+    return false;
+  }
+  if (raw.length > MAX_BREAKS_PER_DAY) {
+    issues.push(`availability.${day}.breaks may hold at most ${MAX_BREAKS_PER_DAY} breaks`);
+    return false;
+  }
+  const minutes = (t: { hour: number; minute: number }) => t.hour * 60 + t.minute;
+  const parsed: { start: string; end: string; from: number; to: number }[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const entry = asObject(raw[i], issues, `availability.${day}.breaks[${i}]`);
+    if (!entry) return false;
+    const before = issues.length;
+    rejectUnknownKeys(entry, ["start", "end"], issues);
+    if (issues.length > before) return false;
+    const start = parseTimeOfDay(entry.start);
+    const end = parseTimeOfDay(entry.end);
+    if (!start || !end) {
+      issues.push(`availability.${day}.breaks[${i}] start and end must be HH:MM`);
+      return false;
+    }
+    if (minutes(start) >= minutes(end)) {
+      issues.push(`availability.${day}.breaks[${i}] end must be after start`);
+      return false;
+    }
+    if (enabled && (minutes(start) < minutes(dayStart) || minutes(end) > minutes(dayEnd))) {
+      issues.push(`availability.${day}.breaks[${i}] must be inside the day's hours`);
+      return false;
+    }
+    parsed.push({ start: entry.start as string, end: entry.end as string, from: minutes(start), to: minutes(end) });
+  }
+  parsed.sort((a, b) => a.from - b.from);
+  for (let i = 1; i < parsed.length; i += 1) {
+    if (enabled && parsed[i].from < parsed[i - 1].to) {
+      issues.push(`availability.${day}.breaks must not overlap`);
+      return false;
+    }
+  }
+  return parsed.map(({ start, end }) => ({ start, end }));
 }
 
 function throwIfIssues(issues: string[]): void {

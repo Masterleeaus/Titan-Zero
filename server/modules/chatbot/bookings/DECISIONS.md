@@ -293,3 +293,21 @@ Open for review. Each was the best option I could see; say if any should change.
   version when none is stored) is a 409. Clearing the hours returns the staff member to the calendar's hours.
 - SH9. **Service methods only.** `getStaffHours`, `setStaffHours`, `clearStaffHours`, `listTimeOff`, `addTimeOff` and
   `removeTimeOff` are on the booking service. The HTTP routes for the owner's settings screen come in a separate PR.
+
+## Daily breaks (#630, Scheduled BreakWindow, 20 Dec 2026)
+
+- BR1. **Breaks live in the weekly hours JSON.** Each day may carry `breaks: [{start, end}]` (HH:MM), at most 4. No
+  migration: the staff hours and calendar `availability` columns are already JSON objects. Absent or empty means no
+  breaks, and the stored day has no `breaks` key, so existing rows and clients are unchanged.
+- BR2. **Calendars and staff hours both take breaks.** They share one validator. A calendar break applies to everyone
+  booked on that calendar; a staff break narrows that person's hours further.
+- BR3. **Checked on an enabled day only.** On an enabled day each break must sit inside the day's hours and no two may
+  overlap. On a day that is off, breaks are kept as sent (sorted) and never used, so switching a day off and on again
+  does not lose them.
+- BR4. **A break splits the day's window.** `workingWindows` returns the pieces either side of each break. Slots start
+  again at the end of the break, and a booking or a move that would start in, or run across, a break is refused with
+  the existing "outside working hours" 422. Breaks take no buffer: the calendar buffer is between bookings only.
+- BR5. **Times are local wall times.** Like the day's hours, a break is resolved in the hours' own timezone each day,
+  so it stays at 12:00 across a daylight saving change.
+- BR6. **The staff settings screen keeps breaks.** The client helper keeps breaks on load and save, so editing hours
+  never drops one, and each day has Add break and Remove break.
