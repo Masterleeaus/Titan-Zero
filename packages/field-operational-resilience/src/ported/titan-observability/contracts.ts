@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-observability/contracts.ts; blob 6f796c94007437120d9a69375687d6e8a43e23cb.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-observability/contracts.mjs
 export const OBSERVABILITY_PROTOCOL='titan.observability.v1';
 export const OBSERVABILITY_MODULE_ID='titan.observability';
@@ -8,8 +7,8 @@ export const OBSERVABILITY_COLLECTION='events';
 const LEGACY_COMPANY_KEYS=new Set(['tenant_id','tenant_company_id','tenant_company','tenant','tenantCompanyId','organisation_id','organization_id','workspace_tenant_id']);
 const SEVERITIES=new Set(['debug','info','warn','error','critical']);
 const clone=value=>value==null?value:JSON.parse(JSON.stringify(value));
-const text=(value,field)=>{const out=String(value??'').trim();if(!out)throw new TypeError(`${field}-required`);return out};
-const optional=value=>{const out=String(value??'').trim();return out||null};
+const text=(value,field)=>{const out=String(value??'').trim();if(!out)throw new TypeError(`${field}-required`);return out;};
+const optional=value=>{const out=String(value??'').trim();return out||null;};
 
 function rejectLegacy(value,path='observation'){
   if(!value||typeof value!=='object')return;

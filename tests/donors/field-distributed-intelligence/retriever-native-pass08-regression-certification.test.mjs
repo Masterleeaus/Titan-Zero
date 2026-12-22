@@ -26,10 +26,10 @@ function harness(nowRef={value:1000}){
   const calls=[];
   const executor=createRetrieverNativeExecutor({
     handlers:{
-      work_submission:async input=>{calls.push(['submit',input]);return {accepted:true}},
-      progress_observation:async input=>{calls.push(['progress',input]);return {observed:true}},
-      result_delivery:async input=>{calls.push(['complete',input]);return {delivered:true}},
-      cancellation:async input=>{calls.push(['cancel',input]);return {cancelled:true}},
+      work_submission:async input=>{calls.push(['submit',input]);return {accepted:true};},
+      progress_observation:async input=>{calls.push(['progress',input]);return {observed:true};},
+      result_delivery:async input=>{calls.push(['complete',input]);return {delivered:true};},
+      cancellation:async input=>{calls.push(['cancel',input]);return {cancelled:true};},
     },
   });
   const lifecycle=createRetrieverNativeLifecycle({

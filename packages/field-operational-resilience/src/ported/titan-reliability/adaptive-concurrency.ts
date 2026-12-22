@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/adaptive-concurrency.ts; blob 5d1ad3e3d023ce47f30305dbf911f53f4d5ffdeb.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/adaptive-concurrency.mjs
 const clean = value => String(value ?? '').trim();
 const arr = value => Array.isArray(value) ? value : [];

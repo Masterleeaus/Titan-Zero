@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/diagnostics/startup/startup-order-contract.ts; blob 769fbb8df5faf59207d1ae516d445e78212f85a6.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): diagnostics/startup/startup-order-contract.mjs
 export const TITAN_BACKGROUND_STARTUP_IMPORT_ORDER = Object.freeze([
   './titan-modules/module-host.js',

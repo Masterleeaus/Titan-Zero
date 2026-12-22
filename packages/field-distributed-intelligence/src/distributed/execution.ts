@@ -1,7 +1,6 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/distributed/execution.ts; blob 19d6a1a1d60c048bad4dc9dd04040f533ef2c286.
 import type { CompanyBound, DistributedFailure } from './contracts.ts';
-import type { PlacementCandidate, PlacementRequest } from './placement.ts';
-import { rankPlacementCandidates } from './placement.ts';
+import { type PlacementCandidate, type PlacementRequest, rankPlacementCandidates } from './placement.ts';
 
 export interface ExecutionLease extends CompanyBound {
   lease_id: string;
@@ -44,8 +43,7 @@ export function selectWithFailover(request: PlacementRequest, candidates: readon
   return {attempted_target_ids:attempted,failure:{company_id:request.company_id,code:'NO_EXECUTION_TARGET',disposition:request.network==='offline'?'queue_for_recheck':'deny',authority_may_increase:false,reason:'no-eligible-or-available-target'},reason_codes:['NO_EXECUTION_TARGET']};
 }
 
-import type { DistributedAuthorityDecision, DistributedIdentityEvidence } from './authority.ts';
-import { assertIdentityAuthorityNeutral, assertPlacementWithinAuthority } from './authority.ts';
+import { type DistributedAuthorityDecision, type DistributedIdentityEvidence, assertIdentityAuthorityNeutral, assertPlacementWithinAuthority } from './authority.ts';
 
 export interface GovernedExecutionLease extends ExecutionLease {
   authority_ref: string;

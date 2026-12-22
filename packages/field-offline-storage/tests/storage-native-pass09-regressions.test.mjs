@@ -20,12 +20,12 @@ test('concurrent migration invocation runs a stage exactly once and the peer ski
   const migrations=createMigrationCoordinator({repository,clock:()=>1000});
   let calls=0;
   let release;
-  const gate=new Promise((resolve)=>{release=resolve});
+  const gate=new Promise((resolve)=>{release=resolve;});
   const migration={
     id:'009-concurrency',
     version:1,
     checksum:'same',
-    up:async()=>{calls+=1; await gate; return {ok:true}},
+    up:async()=>{calls+=1; await gate; return {ok:true};},
   };
   const a=migrations.run(ctx(),migration);
   const b=migrations.run(ctx(),migration);

@@ -52,12 +52,20 @@ export function acceptBusinessEvidence(input: Omit<BusinessEvidence, "evidence_v
   if (classification !== "factual" && acceptance_state === "accepted") {
     throw new Error("business-evidence-simulated-cannot-enter-factual-ledger");
   }
+  const event_type = required(input.event_type, "event-type");
+  if (event_type === "job.status.verified" &&
+      (typeof input.verification_id !== "string" || !input.verification_id.trim())) {
+    throw new Error("business-evidence-verification-required");
+  }
+  if (event_type === "execution.provider_acknowledged" && input.verification_id != null) {
+    throw new Error("business-evidence-provider-ack-cannot-carry-verification");
+  }
   return Object.freeze({
     ...input,
     evidence_id: required(input.evidence_id, "evidence-id"),
     evidence_version: 1 as const,
     company_id: required(input.company_id, "company-id"),
-    event_type: required(input.event_type, "event-type"),
+    event_type,
     subject_type: required(input.subject_type, "subject-type"),
     subject_id: required(input.subject_id, "subject-id"),
     classification,

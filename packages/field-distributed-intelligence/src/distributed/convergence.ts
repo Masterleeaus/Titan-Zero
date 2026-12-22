@@ -1,9 +1,7 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/distributed/convergence.ts; blob 6bdf6c2e9c41003eed8c4c82bb95b5f4cf3c94bb.
 import type { DataLocality } from './contracts.ts';
-import type { CanonicalDistributedContext } from './context.ts';
-import { assertCanonicalDistributedContext } from './context.ts';
-import type { OfflineCommand } from './safety.ts';
-import { assertCanonicalMutationReleased } from './safety.ts';
+import { type CanonicalDistributedContext, assertCanonicalDistributedContext } from './context.ts';
+import { type OfflineCommand, assertCanonicalMutationReleased } from './safety.ts';
 
 export type DistributedMutationState='prepared'|'authority_rechecked'|'command_bus_accepted'|'canonical_mutated'|'signalled'|'assured'|'denied';
 export interface DistributedMutationEnvelope extends CanonicalDistributedContext {

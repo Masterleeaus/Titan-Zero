@@ -4,7 +4,7 @@ import {createMemoryStorageAdapter,createCompanyRepository} from "../.test-dist/
 import {createOfflineSyncCoordinator} from "../.test-dist/offline/index.js";
 
 const ctx=(company_id="company-a")=>({company_id,actor_id:"sync",operation_id:"sync-test"});
-function setup(){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const sync=createOfflineSyncCoordinator({repository,clock:()=>now});return{sync,setNow:v=>{now=v}};}
+function setup(){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const sync=createOfflineSyncCoordinator({repository,clock:()=>now});return{sync,setNow:v=>{now=v;}};}
 
 test("snapshot is company scoped and authority neutral",async()=>{const{sync}=setup();await sync.writeLocal(ctx(),{module_id:"crm",collection:"jobs",record_id:"j1",revision:1,data:{status:"open"}});const s=await sync.snapshot(ctx(),{module_id:"crm",collection:"jobs"});assert.equal(s.records.length,1);assert.equal(s.company_id,"company-a");assert.equal(s.grants_authority,false);});
 test("clean local record accepts newer remote revision",async()=>{const{sync}=setup();await sync.applyPull(ctx(),{module_id:"crm",collection:"jobs",generation:1,cursor:"c1",records:[{record_id:"j1",revision:1,data:{status:"open"}}]});const r=await sync.applyPull(ctx(),{module_id:"crm",collection:"jobs",generation:2,cursor:"c2",records:[{record_id:"j1",revision:2,data:{status:"done"}}]});assert.equal(r.results[0].status,"remote_applied");});

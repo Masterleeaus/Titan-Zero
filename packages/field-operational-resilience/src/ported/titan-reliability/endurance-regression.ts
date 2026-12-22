@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/endurance-regression.ts; blob b061c49953db3638a658186687be0c2a2d3372e3.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/endurance-regression.mjs
 import { createBoundedWorkQueue } from './bounded-work-queue.ts';
 import { createFaultInjectionHarness } from './fault-injection-harness.ts';

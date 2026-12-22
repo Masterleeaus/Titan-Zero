@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-runtime/adapters/execution-adapter-protocol.ts; blob c412c361c8d6dae5ed3b68b274f923a6df64e589.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-runtime/adapters/execution-adapter-protocol.mjs
 export const TITAN_EXECUTION_ADAPTER_PROTOCOL = 'TITAN_EXECUTION_ADAPTER';
 export const TITAN_EXECUTION_ADAPTER_VERSION = '1.0';

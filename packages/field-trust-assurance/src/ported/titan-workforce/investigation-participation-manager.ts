@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-workforce/investigation-participation-manager.ts; blob 86b06ae3670d1a3bb68432a2dff6f2f0363bebc3.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-workforce/investigation-participation-manager.mjs
 const LEGACY_COMPANY_KEYS=Object.freeze(['tenant_id','tenant_company_id','tenant_company','tenant','tenantCompanyId','organisation_id','organization_id','workspace_tenant_id']);
 const text=v=>String(v??'').trim();
