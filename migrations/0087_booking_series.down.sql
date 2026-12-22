@@ -3,7 +3,7 @@
 BEGIN;
 -- Make the refusal checks and schema removal atomic with respect to in-flight booking/receipt writes.
 LOCK TABLE public.chatbot_appointments, public.chatbot_booking_requests IN ACCESS EXCLUSIVE MODE;
-DO $
+DO $$
 BEGIN
  IF EXISTS (SELECT 1 FROM public.chatbot_appointments WHERE series_id IS NOT NULL) THEN
   RAISE EXCEPTION 'bookings belong to a series; keep 0087' USING ERRCODE = '55000';
