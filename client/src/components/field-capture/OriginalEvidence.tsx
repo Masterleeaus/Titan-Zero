@@ -1,0 +1,2 @@
+import type {Item} from "@/lib/field-capture-contract";
+export function OriginalEvidence({row}:{row:Item}){return <details className="space-y-2"><summary className="font-medium">Original {row.source==="manual_note"?"note":"manual transcript"}</summary><p className="whitespace-pre-wrap break-words text-sm">{row.originalText}</p><p className="text-xs">Recorded {row.createdAt}{row.visitId?" · Visit "+row.visitId:""}</p><p className="text-xs">Original evidence retained unchanged; record corrections through review.</p></details>;}

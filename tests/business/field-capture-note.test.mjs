@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {captureInput} from '../../server/modules/business/field-capture/note-policy.mjs';import {note} from './field-capture-fixtures.mjs';
+test('consent and bounded immutable original, no file data accepted',()=>{assert.equal(captureInput({...note,originalText:'  note  '}).originalText,'  note  ');assert.throws(()=>captureInput({...note,consentConfirmed:false}));assert.throws(()=>captureInput({...note,source:'audio'}));assert.throws(()=>captureInput({...note,originalText:'a'.repeat(6001)}));});

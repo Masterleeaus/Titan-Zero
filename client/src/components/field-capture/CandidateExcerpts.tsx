@@ -1,0 +1,2 @@
+import type {Item} from "@/lib/field-capture-contract";
+export function CandidateExcerpts({row,select}:{row:Item;select:(text:string)=>void}){return <div className="space-y-1"><p className="text-sm">Possible commitment excerpts — not verified promises.</p>{row.candidates.length===0?<p className="text-xs">No matching language. Review original manually.</p>:row.candidates.map(x=><button type="button" className="block w-full rounded border p-2 text-left text-sm" key={x.excerpt} onClick={()=>select(x.excerpt)}>{x.excerpt}</button>)}</div>;}
