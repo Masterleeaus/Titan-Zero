@@ -1,0 +1,95 @@
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import AssetsPage from "@/pages/AssetsPage";
+import { AuthStorage } from "@/lib/auth-storage";
+
+const co = "11111111-1111-4111-8111-111111111111", actor = "synthetic-owner";
+const payload = btoa(JSON.stringify({companyId:co,userId:actor,exp:Math.floor(Date.now()/1000)+3600})).replace(/=+$/, "");
+const prefix = "/api/desk/business/assets";
+const data = (value: unknown) => Response.json({data:value});
+const writes: {path:string;body:string}[] = [];
+let asset: Record<string, unknown> | null = null;
+function check(condition: unknown, label: string): asserts condition {
+  if (!condition) throw new Error(label);
+}
+function by<T extends HTMLElement>(selector: string, within: ParentNode = document): T {
+  const item = within.querySelector<T>(selector);
+  if (!item) throw new Error(`Missing ${  selector}`);
+  return item;
+}
+function btn(text:string,within:ParentNode=document): HTMLButtonElement {
+  const item=Array.from(within.querySelectorAll("button")).find(x=>x.textContent?.trim()===text);
+  if(!item)throw new Error(`Missing button ${text}`);
+  return item;
+}
+async function change(field: HTMLInputElement|HTMLSelectElement,value:string) {
+  const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),"value")?.set;
+  check(setter,"Native value setter missing");
+  await act(async()=>{
+    setter.call(field,value);
+    field.dispatchEvent(new Event(field instanceof HTMLSelectElement?"change":"input",{bubbles:true}));
+  });
+}
+const click=(item:HTMLElement)=>act(async()=>{item.click();await new Promise<void>(r=>setTimeout(r,30));});
+async function run() {
+  Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});
+  check(AuthStorage.setToken(`test.${payload}.fixture`),"fixture token not stored");
+  AuthStorage.setTokenExpiry(3600);
+  check(navigator.locks,"Web Locks unavailable");
+  window.fetch=async(url,init)=>{
+    const path=String(url),method=init?.method;
+    check(path.startsWith(prefix),`unexpected outbound request ${path}`);
+    if(method==="GET"){
+      if(path.startsWith(`${prefix}?`))return data(asset?[asset]:[]);
+      check(asset&&path.startsWith(`${prefix}/${asset.id}/fleet?`),"unexpected fleet read");
+      const asOf=new URLSearchParams(path.split("?")[1]).get("asOf");
+      return data({asset,asOf,currentOdometerKm:null,fuel:{rolling:null},serviceDues:[],renewalDues:[]});
+    }
+    check(typeof init?.body==="string","Expected JSON");
+    const body=JSON.parse(init.body);writes.push({path,body:init.body});
+    if(path===prefix&&method==="POST"){
+      const {assetId,...fields}=body;
+      asset={...fields,id:assetId,companyId:co,version:1,lifecycleState:"registered"};
+      return data(writes.length===1?{...asset,name:"Wrong receipt"}:asset);
+    }
+    check(asset&&path.startsWith(`${prefix}/${asset.id}`),"asset identity changed");
+    if(path.endsWith("/condition")&&method==="PATCH"){
+      asset={...asset,conditionState:body.conditionState,version:2};
+      return data({...asset,id:co});
+    }
+    check(path.endsWith("/fleet/fuel")&&method==="POST","unexpected mutation");
+    const result={...body,companyId:co,assetId:asset.id};
+    return data(writes.length===4?{...result,fuelMl:1}:result);
+  };
+  const root=createRoot(by("#assets-test"));
+  await act(async()=>{root.render(<AssetsPage/>);await new Promise<void>(r=>setTimeout(r,30));});
+  const register=by<HTMLFormElement>('form[aria-label="Register an asset"]');
+  await change(by<HTMLSelectElement>("select", register),"vehicle");
+  const name=by<HTMLInputElement>("input", register);
+  await change(name,"Synthetic cleaning van");
+  await click(btn("Register asset",register));
+  check(name.value==="Synthetic cleaning van"&&name.disabled,"mismatched registration receipt must retain and lock input");
+  check(register.querySelector('[role="alert"]')?.textContent?.includes("did not match"),"registration reconciliation warning absent");
+  await click(btn("Retry saving",register));
+  check(Number(writes.length)===2&&writes[0].body===writes[1].body,"registration retry must be byte-identical");
+  check(name.value===""&&!name.disabled,"confirmed registration must clear input");
+  check(by("li").textContent?.includes("Synthetic cleaning van"),"saved asset not mounted");
+  await change(by<HTMLSelectElement>("li select"),"fair");
+  check(by("li [role=alert]").textContent?.includes("did not match"),"wrong asset condition receipt must not confirm");
+  await click(btn("Refresh"));
+  check(by<HTMLSelectElement>("li select").value==="fair","confirmed persisted condition absent after refresh");
+  await click(btn("Fleet log"));
+  const fuel=by<HTMLFormElement>('form[aria-label="Record fuel"]');
+  const litres=by<HTMLInputElement>("input", fuel);
+  await change(litres,"1e1");
+  check(btn("Record fuel",fuel).disabled,"scientific notation must not be accepted");
+  await change(litres,"20");
+  await click(btn("Record fuel",fuel));
+  check(litres.value==="20"&&litres.disabled,"mismatched fuel receipt must retain and lock input");
+  await click(btn("Retry saving",fuel));
+  check(Number(writes.length)===5&&writes[3].body===writes[4].body,"fuel retry must be byte-identical");
+  check(litres.value===""&&!litres.disabled,"exact fuel receipt must clear input");
+  await act(async()=>root.unmount());
+  AuthStorage.clearAuth();
+}
+void run().then(()=>console.log("ASSETS_BROWSER_PASS"),(error:unknown)=>console.error(`ASSETS_BROWSER_FAIL: ${error instanceof Error?error.message:String(error)}`));
