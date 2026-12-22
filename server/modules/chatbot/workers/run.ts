@@ -256,9 +256,10 @@ const JOBS: readonly JobDefinition[] = [
     defaultIntervalMs: WORKER_JOB_DEFAULTS.reminders,
     wired: (s) => s.reminders !== undefined,
     async runForCompany(companyId, ctx) {
-      // ReminderDispatcher.runDue returns { due, sent, failed, skipped }.
+      // ReminderDispatcher.runDue returns { due, sent, failed, skipped, uncertain }. Uncertain sends stopped mid-send
+      // and are never retried; reporting the count is how they reach reconciliation instead of vanishing.
       const r = await ctx.services.reminders!.runDue(companyId);
-      return { due: r.due, sent: r.sent, failed: r.failed, skipped: r.skipped };
+      return { due: r.due, sent: r.sent, failed: r.failed, skipped: r.skipped, uncertain: r.uncertain ?? 0 };
     },
   },
   {

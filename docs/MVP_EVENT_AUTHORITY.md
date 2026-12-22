@@ -34,6 +34,15 @@ This inventory covers the reviewed core producers and the required Smart Task in
 
 Evidence: [unit tests](../tests/business/committed-transition.test.mjs) and the [disposable PostgreSQL scenario](../tests/postgres/support/committed-transition-scenario.mjs), which drives the mounted business routes and checks committed versus rolled-back writes, replays, concurrent duplicate payments, partial versus full payment and two-company denial.
 
+## Booking reminder delivery recovery (#196)
+
+The booking reminder dispatcher ([reminders.ts](../server/modules/chatbot/booking-providers/reminders.ts)) is the MVP's one customer-facing asynchronous send. Its ledger row (`chatbot_booking_reminder_sends`) is claimed as `sending` before the booking is re-read and the sender is called. The row now records `transport_started` in its existing `reason` column just before the provider call, so the two ways a run can stop are told apart without a schema change:
+
+* Stopped after the claim, before the provider call: no send happened. After a 10-minute lease a later run takes the claim over, re-reads the booking and sends once. A run that lost its claim can neither start the send nor release the new owner's claim.
+* Stopped during the provider call: delivery is uncertain. The row is never taken over or resent. Each run counts such rows (from the lease back 7 days) as `uncertain` in its summary, which the workers tick reports, so they reach reconciliation instead of vanishing.
+
+Evidence: unit regressions in [chatbot-booking-providers.test.mjs](../tests/modules/chatbot-booking-providers.test.mjs) (they fail on the previous code) and a PostgreSQL ledger test in [tenant-postgres-chatbot.test.mjs](../tests/postgres/tenant-postgres-chatbot.test.mjs) covering the lease, a concurrent takeover race, token guards, company scope and uncertain counts. A booking whose reminder window passes while its claim is stuck still gets no reminder; that is reported nowhere yet.
+
 ## Evidence required before checking off #196
 
 1. Inventory mounted producers/consumers, including booking confirmation/move/cancel, completion and invoice transitions, and document any legacy path explicitly disabled or deferred. Confirm exact current head and active feature flags; do not infer a mount from a helper.
