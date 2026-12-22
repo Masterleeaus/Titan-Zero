@@ -251,9 +251,9 @@ test('plain count phrasings stay within the alias limit and resolve to their ver
 
 test('follow-up history is bounded, strict, never stored and reaches only the general reply', async () => {
   const { registry, reads } = setup();
-  const calls = [], fields = [], outputs = [];
+  const calls = [], fields = [], outputs = [], contexts = [];
   setActiveWorkforceRuntime({
-    async draftForActor(company, actor, input, field) { calls.push(input.prompt); fields.push(field); outputs.push(input.maxOutputTokens); return { ok: true, detail: { draft: 'Shorter: follow up in three days.' } }; },
+    async draftForActor(company, actor, input, field) { calls.push(input.prompt); contexts.push(input.optionalContext); fields.push(field); outputs.push(input.maxOutputTokens); return { ok: true, detail: { draft: 'Shorter: follow up in three days.' } }; },
   });
   const app = express(); app.use(express.json());
   registerAssistantReadRoutes(app, { registry,
@@ -269,7 +269,9 @@ test('follow-up history is bounded, strict, never stored and reaches only the ge
     const ok = await send({ text: 'Make that shorter', history: earlier });
     assert.equal(ok.status, 200);
     assert.deepEqual((await ok.json()).data, { kind: 'reply', text: 'Shorter: follow up in three days.' });
-    assert.deepEqual(JSON.parse(calls[0]), { earlier, question: 'Make that shorter' });
+    // #710 question trimming: the question is required, earlier turns are optional context, newest first.
+    assert.deepEqual(JSON.parse(calls[0]), { question: 'Make that shorter' });
+    assert.deepEqual(contexts[0].map(c => JSON.parse(c)), [{ earlierTurn: 1, ...earlier[0] }]);
     // In a follow-up, editing words reach the general reply; record questions still abstain.
     assert.equal((await (await send({ text: 'Change that to sound friendlier', history: earlier })).json()).data.kind, 'reply');
     assert.deepEqual((await (await send({ text: 'Count jobs and delete them', history: earlier })).json()).data, { kind: 'unsupported' });

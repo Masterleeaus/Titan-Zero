@@ -36,9 +36,9 @@ const MIN_DURATION_MINUTES = 5;
 const MAX_DURATION_MINUTES = 480;
 const DEFAULT_DURATION_MINUTES = 30;
 const MAX_BUFFER_MINUTES = 240;
-/** Up to 30 days of minimum booking notice (#630); same limit as the 0083 check. */
+/** Up to 30 days of minimum booking notice (#630); same limit as the 0086 check. */
 export const MAX_MIN_NOTICE_MINUTES = 43200;
-/** Start times may step by 5 to 240 minutes (#630); same limits as the 0083 check. */
+/** Start times may step by 5 to 240 minutes (#630); same limits as the 0086 check. */
 export const MIN_SLOT_INTERVAL_MINUTES = 5;
 export const MAX_SLOT_INTERVAL_MINUTES = 240;
 

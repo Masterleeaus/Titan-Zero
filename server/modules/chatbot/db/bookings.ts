@@ -64,9 +64,9 @@ export const chatbotBookingCalendars = pgTable(
     // Same weekly shape as bookings/types.ts WeeklyAvailability. Null means no bookable hours (fail closed).
     availability: jsonb("availability").$type<Record<string, { enabled: boolean; start: string; end: string }>>(),
     bufferMinutes: integer("buffer_minutes").notNull().default(0),
-    // Migration 0083 (#630): earliest bookable start is now plus this many minutes, and a version for owner edits.
+    // Migration 0086 (#630): earliest bookable start is now plus this many minutes, and a version for owner edits.
     minNoticeMinutes: integer("min_notice_minutes").notNull().default(0),
-    // Start times step by this many minutes; null steps by the booking's own length (0083, Scheduled slot interval).
+    // Start times step by this many minutes; null steps by the booking's own length (0086, Scheduled slot interval).
     slotIntervalMinutes: integer("slot_interval_minutes"),
     version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at").notNull().defaultNow(),

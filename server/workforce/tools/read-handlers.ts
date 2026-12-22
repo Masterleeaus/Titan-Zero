@@ -10,6 +10,7 @@
  * port: no existing storage method is scoped by companyId yet, so this module does not query the database.
  * No network, database or environment access happens in this file.
  */
+import type { CustomerEmailSend } from './customer-email.ts';
 import { z } from 'zod';
 import { requireCompanyId } from '../../services/ai-runtime/company.ts';
 import type { CompanyId } from '../../services/ai-runtime/types.ts';
@@ -310,10 +311,10 @@ export function createReadToolSpecs(store: ReadStore): ReadToolSpec[] {
 }
 
 /** Handler groups 00 to 04, with their read executor. */
-function groupToolDefinitions(db: SqlExecutor | undefined): ToolDefinition[] {
+function groupToolDefinitions(db: SqlExecutor | undefined, customerEmail?: CustomerEmailSend): ToolDefinition[] {
   return [
     ...createGroup00ToolDefinitions(db),
-    ...createGroup01ToolDefinitions({ db }),
+    ...createGroup01ToolDefinitions({ db, ...(customerEmail !== undefined ? { customerEmail } : {}) }),
     ...createGroup02ToolDefinitions({ db }),
     ...createGroup03ToolDefinitions({ sql: db }),
     // Group 04 handler definitions: reads and writes, each with its own access class and timeout (handlers/group-04.ts).
@@ -362,8 +363,11 @@ export function createReadToolDefinitions(
   group00Db?: SqlExecutor,
   tenantReads?: TenantReadBinding,
   availability?: AvailabilityBinding,
+  customerEmail?: CustomerEmailSend,
 ): ToolDefinition[] {
-  const built = groupToolDefinitions(group00Db);
+  // customerEmail is a write (customer_messages.send), so only this build carries it; tenant-pinned reads rebuild
+  // the read tools alone.
+  const built = groupToolDefinitions(group00Db, customerEmail);
   const pinned = group00Db === undefined && tenantReads !== undefined ? tenantPinnedGroupReads(built, tenantReads) : built;
   // With a booking availability binding, availability.read answers from canonical booking availability (free slots
   // after confirmed bookings), not from configured business_hours.
@@ -397,6 +401,7 @@ export function registerReadTools(
   group00Db?: SqlExecutor,
   tenantReads?: TenantReadBinding,
   availability?: AvailabilityBinding,
+  customerEmail?: CustomerEmailSend,
 ): void {
-  for (const definition of createReadToolDefinitions(store, group00Db, tenantReads, availability)) registry.register(definition);
+  for (const definition of createReadToolDefinitions(store, group00Db, tenantReads, availability, customerEmail)) registry.register(definition);
 }

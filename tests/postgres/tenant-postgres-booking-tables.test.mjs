@@ -1,4 +1,4 @@
-// Migrations 0052, 0053, 0056 and 0083 (issue #630): the booking tables, the Scheduled booking fields, staff hours and
+// Migrations 0052, 0053, 0056 and 0086 (issue #630): the booking tables, the Scheduled booking fields, staff hours and
 // time off, and calendar notice and versions, on real PostgreSQL.
 // Runs only against the disposable database built by scripts/tenant-postgres-prepare.mjs (CI job tenant-postgres).
 // Covers: chatbot_booking_calendars, chatbot_appointments, chatbot_booking_reminders, chatbot_booking_settings,
@@ -757,9 +757,9 @@ test('0056: applying it twice changes nothing, and the down file refuses while r
   }
 });
 
-/* ---------- 0083: minimum booking notice and owner edits of calendar settings ---------- */
+/* ---------- 0086: minimum booking notice and owner edits of calendar settings ---------- */
 
-test('0083: existing calendars keep 0 notice at version 1, and the limits hold for desk_app', { skip: !enabled }, async () => {
+test('0086: existing calendars keep 0 notice at version 1, and the limits hold for desk_app', { skip: !enabled }, async () => {
   const f = await setup();
   try {
     const id = await calendar(f.pool, A);
@@ -785,7 +785,7 @@ test('0083: existing calendars keep 0 notice at version 1, and the limits hold f
   }
 });
 
-test('0083 service: an owner edit bumps the version, a stale edit is refused, and notice shapes free times', { skip: !enabled }, async () => {
+test('0086 service: an owner edit bumps the version, a stale edit is refused, and notice shapes free times', { skip: !enabled }, async () => {
   const f = await serviceSetup();
   try {
     const cal = await serviceCalendar(f.service);
@@ -819,15 +819,15 @@ test('0083 service: an owner edit bumps the version, a stale edit is refused, an
   }
 });
 
-test('0083: applying it twice changes nothing, and the down file refuses while a calendar uses notice or an interval', { skip: !enabled }, async () => {
+test('0086: applying it twice changes nothing, and the down file refuses while a calendar uses notice or an interval', { skip: !enabled }, async () => {
   const f = await setup();
   const c = await f.pool.connect();
   try {
-    const up = readFileSync(new URL('../../migrations/0083_booking_calendar_settings.sql', import.meta.url), 'utf8');
+    const up = readFileSync(new URL('../../migrations/0086_booking_calendar_settings.sql', import.meta.url), 'utf8');
     await c.query(up);
     const id = await calendar(f.pool, A);
     await f.pool.query('UPDATE chatbot_booking_calendars SET min_notice_minutes = 120 WHERE id = $1', [id]);
-    const down = readFileSync(new URL('../../migrations/0083_booking_calendar_settings.down.sql', import.meta.url), 'utf8');
+    const down = readFileSync(new URL('../../migrations/0086_booking_calendar_settings.down.sql', import.meta.url), 'utf8');
     await rejects(c.query(down), '55000');
     await c.query('ROLLBACK');
     const { rows } = await f.pool.query('SELECT min_notice_minutes FROM chatbot_booking_calendars WHERE id = $1', [id]);

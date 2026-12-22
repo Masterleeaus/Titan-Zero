@@ -26,6 +26,7 @@ import { AiRuntimeError } from '../../services/ai-runtime/types.ts';
 import type { ApprovalServiceLike } from '../../modules/approvals/approval-gate-adapter.ts';
 import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { getActiveCatalogue } from '../catalogue/startup.ts';
+import type { CustomerEmailSend } from '../tools/customer-email.ts';
 import type { ReadStore, TenantReadBinding } from '../tools/read-handlers.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import type { TenantPool } from '../../infrastructure/database/tenant-context.ts';
@@ -36,6 +37,7 @@ import { RETENTION_JOB_ID, createPgRetentionStore, scheduleRetentionPruning, typ
 import { createScheduler, type Scheduler } from './scheduler.ts';
 import { StoreUnavailableError, type RunStore } from './store.ts';
 import { createPgRunStore, type SqlExecutor, type SqlResult } from './pg-store.ts';
+import { createPostgresDutyItemClaims, type DutyItemClaims } from './duty-item-claims.ts';
 import { runtimeHealth } from './health.ts';
 import {COMPLETION_SWEEP_JOB_ID,completionRollout,scheduleCompletionSweep} from '../smart-tasks/completion-sweep.ts';
 import { OVERDUE_SWEEP_JOB_ID, scheduleTenantOverdueSweep } from '../smart-tasks/overdue-sweep.ts';
@@ -54,6 +56,8 @@ export type StartupLogger = Pick<Console, 'log' | 'error'>;
 export interface WorkforceStartupDeps {
   catalogue?: RoleCatalogue;
   store?: RunStore;
+  /** Explicit test/host binding for injected run stores. Default production storage uses PostgreSQL claims. */
+  dutyClaims?: DutyItemClaims;
   readStore?: ReadStore;
   approvalService?: ApprovalServiceLike;
   controls?: ControlSource;
@@ -83,6 +87,11 @@ export interface WorkforceStartupDeps {
   modelDraft?: ModelDraftConfig | null;
   /** Server environment for the default model draft settings. Defaults to process.env. */
   env?: Record<string, string | undefined>;
+  /**
+   * Email delivery for approved team messages. undefined: the production path builds it only when
+   * WORKFORCE_CUSTOMER_EMAIL is exactly 'on' (durable outbox over the app's EmailService). null: always off.
+   */
+  customerEmail?: CustomerEmailSend | null;
   now?: () => Date;
   /** How often the scheduler is ticked. Defaults to one minute. */
   tickMs?: number;
@@ -129,12 +138,16 @@ function reasonOf(err: unknown, fallback: string): string {
 }
 
 /** The database-backed store and retention store, over the app pool. Throws when the database module cannot load. */
-async function pgStores(): Promise<{ store: RunStore; retentionStore: RetentionStore & { listCompanyIds(): Promise<string[]> } }> {
+async function pgStores(): Promise<{ store: RunStore; retentionStore: RetentionStore & { listCompanyIds(): Promise<string[]> }; dutyClaims: DutyItemClaims }> {
   const { pool } = await import('../../db.ts');
   const executor: SqlExecutor = {
     query: async (text, values) => (await pool.query(text, [...values])) as unknown as SqlResult,
   };
-  return { store: createPgRunStore(executor), retentionStore: createPgRetentionStore(executor) };
+  return {
+    store: createPgRunStore(executor),
+    retentionStore: createPgRetentionStore(executor),
+    dutyClaims: createPostgresDutyItemClaims(pool as unknown as TenantPool),
+  };
 }
 
 /**
@@ -194,6 +207,37 @@ async function availabilityReadsDefault(): Promise<AvailabilityBinding | undefin
     return createTenantAvailabilityBinding({ pool: pool as unknown as TenantPool });
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Approved customer email for Agent Teams (#489): the shared pre-send gate, the client address read in its own short
+ * tenant transaction, and the durable send record (migration 0085) in front of the app's EmailService. Off unless
+ * WORKFORCE_CUSTOMER_EMAIL is exactly 'on'. Null when off or when a module cannot load, so the tool keeps refusing.
+ */
+async function customerEmailDefault(env: Record<string, string | undefined>): Promise<CustomerEmailSend | null> {
+  if (env.WORKFORCE_CUSTOMER_EMAIL !== 'on') return null;
+  try {
+    const { pool } = await import('../../db.ts');
+    const { withTenant } = await import('../../infrastructure/database/tenant-context.ts');
+    const { createPostgresPreSendGate } = await import('../../modules/comms/production-presend-gate.ts');
+    const { logAuditEvent } = await import('../../services/audit-log.ts');
+    const { createEmailServiceSender } = await import('../../modules/comms/email-provider-adapter.ts');
+    const { createCustomerEmailSend } = await import('../tools/customer-email.ts');
+    const { createPostgresCustomerEmailOutbox, providerFromEmailSender } = await import('../tools/customer-email-outbox.ts');
+    const tenantPool = pool as unknown as TenantPool;
+    return createCustomerEmailSend({
+      transport: createPostgresCustomerEmailOutbox(tenantPool, providerFromEmailSender(await createEmailServiceSender())),
+      gate: createPostgresPreSendGate({ pool: tenantPool, write: logAuditEvent }),
+      readDb: (companyId, work) => withTenant(tenantPool, companyId, (client) => work({
+        async query(text, values) {
+          const result = await client.query<Record<string, unknown>>(text, [...values]);
+          return { rows: result.rows, rowCount: result.rows.length };
+        },
+      }), { appRole: 'desk_app' }),
+    });
+  } catch {
+    return null;
   }
 }
 
@@ -270,16 +314,21 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
   let reason: string | null = null;
   let runtime: WorkforceRuntime | null = null;
   let modelLine = 'AI model NOT CONFIGURED: model runs cannot start';
+  let emailLine = 'Agent Team customer email OFF: the runtime did not start';
 
   try {
     // Resolve the stores. A default that cannot load leaves the run store unset, which fails closed below.
     let store = deps.store;
     let retentionStore = deps.retentionStore;
+    let dutyClaims = deps.dutyClaims;
     if (store === undefined || retentionStore === undefined) {
       try {
         const pg = await pgStores();
         store = store ?? pg.store;
         retentionStore = retentionStore ?? pg.retentionStore;
+        // A production run store must always share the durable claim backend.
+        // Never replace it with process-local claims, even if a caller injects a different adapter.
+        if (deps.store === undefined) dutyClaims = pg.dutyClaims;
       } catch {
         if (store === undefined) reason = 'store_unavailable';
       }
@@ -328,8 +377,16 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
       // makes every call fail as unavailable even though startup reports the model as configured.
       const effort = modelDraft?.env ? readReasoningEffort(modelDraft.env) : undefined;
       if (effort) modelLine += `; reasoning effort ${effort} (if every AI call fails as unavailable, check that this model accepts it)`;
+      let customerEmail: CustomerEmailSend | null = null;
+      if (deps.customerEmail !== undefined) customerEmail = deps.customerEmail;
+      else if (deps.store === undefined) customerEmail = await customerEmailDefault(deps.env ?? process.env);
+      emailLine = customerEmail === null
+        ? 'Agent Team customer email OFF: approved messages are not sent (set WORKFORCE_CUSTOMER_EMAIL=on to send)'
+        : 'Agent Team customer email ON: approved messages are sent once, with a durable send record';
       runtime = composeWorkforceRuntime({
         store,
+        ...(customerEmail !== null ? { customerEmail } : {}),
+        ...(dutyClaims !== undefined ? { dutyClaims } : {}),
         catalogue,
         approvalService,
         // Only the production path (no injected run store) gets database reads; injected stores keep reads unavailable.
@@ -432,6 +489,7 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
     logger.error(`[workforce] runtime not composed (${reason ?? 'unknown'}); health NOT_READY`);
   }
   logger.log(`[workforce] ${modelLine}`);
+  logger.log(`[workforce] ${emailLine}`);
   logger.log(`[workforce] scheduled jobs: ${jobs.length > 0 ? jobs.join(', ') : 'none'}`);
 
   return { runtime, reason: runtime === null ? reason : null, jobs, scheduler, stop };

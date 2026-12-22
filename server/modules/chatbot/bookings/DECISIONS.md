@@ -314,7 +314,7 @@ Open for review. Each was the best option I could see; say if any should change.
 
 ## Minimum notice and owner calendar settings (#630, Scheduled min_notice, 20 Dec 2026)
 
-- CN1. **Notice lives on the calendar.** Migration 0083 (numbered after 0080 to 0082, which #1265 has claimed) adds `min_notice_minutes` (0 to 43200, that is 30 days, default
+- CN1. **Notice lives on the calendar.** Migration 0086 (numbered after 0080 to 0082, which #1265 has claimed) adds `min_notice_minutes` (0 to 43200, that is 30 days, default
   0) and `version` (default 1) to `chatbot_booking_calendars`. Existing calendars keep today's behaviour. The down
   file refuses while any calendar asks for notice, so a rollback cannot quietly allow short-notice bookings.
 - CN2. **Notice applies to every new or moved start.** Free times never start sooner than now plus the notice, and
@@ -327,7 +327,7 @@ Open for review. Each was the best option I could see; say if any should change.
   like staff settings. The calendar number is the id the booking screens already use.
 - CN4. **An edit never moves or cancels bookings.** Existing bookings stay as they are when hours, buffer or notice
   change.
-- CN6. **Start times can step by a set interval.** 0083 also adds `slot_interval_minutes` (5 to 240, or null) to the
+- CN6. **Start times can step by a set interval.** 0086 also adds `slot_interval_minutes` (5 to 240, or null) to the
   calendar, following Scheduled's `slot_interval_minutes`. Null keeps today's grid, where starts are one booking length
   apart. With 30, a 3-hour clean can start at 09:00, 09:30, 10:00 and so on, so customers get more choices. Starts are
   still anchored to the start of each working window (after a break too), and overlap and buffer rules are unchanged.

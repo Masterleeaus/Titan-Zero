@@ -168,8 +168,12 @@ const MIGRATIONS = [
   { file: '0080_staff_attendance.sql', required: true },
   { file: '0081_site_history.sql', required: true },
   { file: '0082_business_assets_fleet.sql', required: true },
-  // Issue #630: minimum notice and versioned calendar edits.
-  { file: '0083_booking_calendar_settings.sql', required: true },
+  // Issue #489/#1218: durable per-source claims for Agent Team duty drafts.
+  { file: '0084_workforce_duty_item_claims.sql', required: true },
+  // Issue #489/#1218: durable send record for approved Agent Team customer emails.
+  { file: '0085_workforce_customer_email_outbox.sql', required: true },
+  // Issue #630: versioned booking calendar settings.
+  { file: '0086_booking_calendar_settings.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);
