@@ -6,7 +6,8 @@ import {createControlState,seedControls,pauseAgent,stopRun,stopAllAgentWork,resu
 import {role as quoteFollowUp} from '../../server/workforce/catalogue/roles/quote-follow-up.ts';
 import {role as scheduleBrief} from '../../server/workforce/catalogue/roles/field-daily-schedule-brief.ts';
 import {role as paymentReminder} from '../../server/workforce/catalogue/roles/payment-reminder.ts';
-import {dutyAgent,dutyReads,dutyTools,dutyOutcome,decodeDutyReceipt,encodeDutyReceipt,MAX_DUTY_DRAFTS,QUOTE_SITE_VIEWING_NOTE,REMINDER_CONFIRMATION_NOTE,QUOTE_FOLLOW_UP_SUBJECT,INVOICE_REMINDER_SUBJECT} from '../../server/workforce/capabilities/mvp-duty-runs.ts';
+import {checkDraftFacts} from '../../server/workforce/runtime/draft-checks.ts';
+import {dutyAgent,dutyReads,dutyTools,dutyOutcome,decodeDutyReceipt,encodeDutyReceipt,MAX_DUTY_DRAFTS,REPEAT_DRAFT_DAYS,DUTY_FACT_RULES,QUOTE_SITE_VIEWING_NOTE,REMINDER_CONFIRMATION_NOTE,QUOTE_FOLLOW_UP_SUBJECT,INVOICE_REMINDER_SUBJECT} from '../../server/workforce/capabilities/mvp-duty-runs.ts';
 
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
 const C1='33333333-3333-4333-8333-333333333333', C2='44444444-4444-4444-8444-444444444444';
@@ -54,7 +55,7 @@ function fixture(overrides={}){
   ...overrides,
  };
  const after=()=>{ if(state.afterRead){const f=state.afterRead;state.afterRead=null;f();} };
- const runtime=composeWorkforceRuntime({store,now:()=>NOW,controls:{state:()=>state.controls},
+ const runtime=composeWorkforceRuntime({store,now:()=>state.now??NOW,controls:{state:()=>state.controls},
   catalogue:new Map([quoteFollowUp,scheduleBrief,paymentReminder].map(r=>[r.id,r])),
   approvalService:{
    async gateAction(req){calls.approvals++;const id=`approval-${approvals.size+1}`;
@@ -78,7 +79,7 @@ function fixture(overrides={}){
  const run=(duty,input={})=>runtime.runTeamDuty(A,duty,input,authorize,resolveFor(duty));
  const decide=(id,status)=>Object.assign(approvals.get(id),{status,decidedBy:'dashboard:owner-user',teamApproved:status==='approved'});
  const resume=(runId,draft)=>runtime.resumeTeamDuty(A,runId,draft,authorize,resolveFor('overdue-reminders'));
- return {store,agents,calls,state,runtime,run,authorize,resolveFor,approvals,decide,resume};
+ return {store,agents,calls,state,runtime,run,authorize,resolveFor,approvals,decide,resume,data};
 }
 
 test('duty plans match the MVP pack, take fixed inputs and pick the team members exactly',()=>{
@@ -174,12 +175,14 @@ test('a rejected reminder fails the run, and a lost membership cancels a waiting
  f.decide(first.pending.approvalId,'rejected');
  assert.equal(await f.resume(first.run.id,first.pending.draft),null);
  assert.equal((await f.store.getRun(A,first.run.id)).status,'failed');
- const second=await f.run('overdue-reminders');
- f.decide(second.pending.approvalId,'approved');
- f.state.owner=false;
- assert.equal(await f.resume(second.run.id,second.pending.draft),null);
- assert.equal((await f.store.getRun(A,second.run.id)).status,'cancelled');
- assert.ok(!(await f.store.listAudit(A,second.run.id)).some(e=>e.data?.outcome==='staged'));
+ // A fresh business: the turned-down reminder above is not asked again within the repeat window.
+ const g=fixture();
+ const second=await g.run('overdue-reminders');
+ g.decide(second.pending.approvalId,'approved');
+ g.state.owner=false;
+ assert.equal(await g.resume(second.run.id,second.pending.draft),null);
+ assert.equal((await g.store.getRun(A,second.run.id)).status,'cancelled');
+ assert.ok(!(await g.store.listAudit(A,second.run.id)).some(e=>e.data?.outcome==='staged'));
 });
 
 test('Operations briefs the day: unassigned, off-roster and cancelled-job visits, with no writes',async()=>{
@@ -250,6 +253,9 @@ test('a stop from the controls ends the duty before drafts are staged',async()=>
  const [run]=await f.store.listRuns(A);
  assert.equal(run.status,'cancelled');
  assert.ok(!(await f.store.listAudit(A,run.id)).some(e=>e.data?.outcome==='staged'));
+ // Nothing was staged, so the quote is not held for the repeat window: the next run asks about it.
+ const next=await f.run('quiet-quote-follow-up');
+ assert.deepEqual(next.drafts.map(d=>d.sourceId),['q-quiet']);
 });
 
 test('the switch that stops all agent work ends a running duty and refuses new ones until a human lifts it',async()=>{
@@ -279,6 +285,99 @@ test('the switch that stops all agent work ends a running duty and refuses new o
  assert.equal(lifted.ok,true);f.state.controls=lifted.state;
  const again=await f.runtime.runTeamDuty(A,'quiet-quote-follow-up',{},async()=>true,f.resolveFor('quiet-quote-follow-up'));
  assert.equal(again?.status,'completed');
+});
+
+test('a team does not draft again for the same quote within seven days, and drafts again after that',async()=>{
+ const f=fixture();
+ const first=await f.run('quiet-quote-follow-up');
+ assert.deepEqual(first.drafts.map(d=>d.sourceId),['q-quiet']);
+ const second=await f.run('quiet-quote-follow-up');
+ assert.equal(second.status,'completed');
+ assert.deepEqual(second.drafts,[],'the same quote is not drafted again the next run');
+ assert.deepEqual(decodeDutyReceipt(second.run.reason),{duty:'quiet-quote-follow-up',items:0,drafts:0,truncated:false});
+ f.state.now=new Date(NOW.getTime()+(REPEAT_DRAFT_DAYS+1)*86_400_000);
+ const later=await f.run('quiet-quote-follow-up');
+ // q-recent has also gone quiet by then, so it is drafted for the first time.
+ assert.deepEqual(later.drafts.map(d=>d.sourceId),['q-quiet','q-recent'],'after the repeat window the quote is followed up again');
+});
+
+test('a repeat is skipped before the cap, so the next quote takes its place',async()=>{
+ const extra=[];
+ for(let i=0;i<MAX_DUTY_DRAFTS+2;i++) extra.push({company_id:A,id:`q-${String(i).padStart(2,'0')}`,client_id:C1,status:'sent',total_cents:1000+i,
+  sent_at:daysAgo(30-i),expires_at:null,created_at:daysAgo(30-i)});
+ const f=fixture({estimates:extra});
+ const first=await f.run('quiet-quote-follow-up');
+ assert.equal(first.drafts.length,MAX_DUTY_DRAFTS);
+ assert.equal(decodeDutyReceipt(first.run.reason).truncated,true);
+ const second=await f.run('quiet-quote-follow-up');
+ assert.deepEqual(second.drafts.map(d=>d.sourceId),extra.slice(MAX_DUTY_DRAFTS).map(q=>q.id),'only the quotes not yet asked about');
+ assert.equal(decodeDutyReceipt(second.run.reason).truncated,false);
+});
+
+test('two quotes with the same wording are separate items, so the second is still followed up',async()=>{
+ const same={client_id:C1,status:'sent',total_cents:5000,expires_at:null};
+ const quoteA={...same,company_id:A,id:'q-a',sent_at:'2026-12-10T09:00:00.000Z',created_at:'2026-12-10T09:00:00.000Z'};
+ const quoteB={...same,company_id:A,id:'q-b',sent_at:'2026-12-10T10:00:00.000Z',created_at:'2026-12-10T10:00:00.000Z'};
+ const f=fixture({estimates:[quoteA]});
+ const first=await f.run('quiet-quote-follow-up');
+ assert.deepEqual(first.drafts.map(d=>d.sourceId),['q-a']);
+ f.data.estimates=[quoteB];
+ const second=await f.run('quiet-quote-follow-up');
+ assert.equal(second.drafts[0]?.body,first.drafts[0].body,'the wording is identical');
+ assert.deepEqual(second.drafts.map(d=>d.sourceId),['q-b'],'a different quote with the same wording is not a repeat');
+});
+
+test('two runs at the same time ask about each quote once between them',async()=>{
+ const f=fixture();
+ const [one,two]=await Promise.all([f.run('quiet-quote-follow-up'),f.run('quiet-quote-follow-up')]);
+ const drafted=[...one.drafts,...two.drafts].map(d=>d.sourceId);
+ assert.deepEqual(drafted,['q-quiet'],'only one of the two runs drafts the quote');
+ const staged=[];
+ for(const run of await f.store.listRuns(A)) staged.push(...(await f.store.listAudit(A,run.id)).filter(e=>e.data?.outcome==='staged'));
+ assert.equal(staged.length,1);
+});
+
+test('a reminder the owner turned down is not asked again within seven days, but a changed balance is',async()=>{
+ const f=fixture();
+ const first=await f.run('overdue-reminders');
+ assert.equal(first.status,'awaiting_approval');
+ f.decide(first.pending.approvalId,'rejected');
+ assert.equal(await f.resume(first.run.id,first.pending.draft),null);
+ assert.equal(f.calls.approvals,1);
+ const again=await f.run('overdue-reminders');
+ assert.equal(again.status,'completed');
+ assert.deepEqual(again.drafts,[]);
+ assert.equal(f.calls.approvals,1,'no second approval request for the same reminder');
+ f.data.invoices[0].outstanding='150.00';
+ const changed=await f.run('overdue-reminders');
+ assert.equal(changed.status,'awaiting_approval');
+ assert.match(changed.pending.draft.body,/\$150\.00 is still outstanding/);
+ assert.equal(f.calls.approvals,2);
+});
+
+test('the ported draft checks leave out records whose figures or dates do not hold',()=>{
+ const now=NOW;
+ assert.equal(DUTY_FACT_RULES.key,'team_duty.v1');
+ assert.deepEqual(checkDraftFacts({quote_amount:-1,quote_sent_at:daysAgo(2),quote_expires_at:daysAgo(9)},DUTY_FACT_RULES).findings.map(f=>f.code),
+  ['context_numeric_minimum','context_date_order_invalid']);
+ // For quotes the open-quote filter already implies these facts; the checks are a backstop there.
+ const q=dutyOutcome('quiet-quote-follow-up',[{rows:[{id:'q-good',clientId:C1,status:'sent',totalCents:10000,sentAt:daysAgo(5),expiresAt:daysAgo(-5)}],truncated:false}],now);
+ assert.deepEqual(q.drafts.map(d=>d.sourceId),['q-good']);
+ const invoices={rows:[
+  {id:'i-good',invoiceNumber:'INV-1',clientId:C2,total:'250.00',outstanding:'200.00',currency:'AUD',status:'partial',issuedAt:daysAgo(40),dueAt:daysAgo(10)},
+  {id:'i-over',invoiceNumber:'INV-2',clientId:C2,total:'100.00',outstanding:'150.00',currency:'AUD',status:'overdue',issuedAt:daysAgo(40),dueAt:daysAgo(10)},
+  {id:'i-backwards',invoiceNumber:'INV-3',clientId:C2,total:'100.00',outstanding:'50.00',currency:'AUD',status:'overdue',issuedAt:daysAgo(5),dueAt:daysAgo(10)},
+  {id:'i-bad-total',invoiceNumber:'INV-4',clientId:C2,total:'lots',outstanding:'50.00',currency:'AUD',status:'overdue',issuedAt:daysAgo(40),dueAt:daysAgo(9)},
+ ],truncated:false};
+ const all=[];
+ let rows=invoices.rows;
+ // The finance duty drafts one reminder a run; take them one at a time by skipping what was drafted.
+ for(let i=0;i<rows.length;i++){
+  const out=dutyOutcome('overdue-reminders',[{rows,truncated:false}],now,d=>all.includes(d.sourceId));
+  if(!out.drafts.length) break;
+  all.push(out.drafts[0].sourceId);
+ }
+ assert.deepEqual(all,['i-good'],'owing more than the total, due before issue or an unreadable total is never drafted');
 });
 
 test('finance duty agrees with canonical overdue status and date rules',()=>{

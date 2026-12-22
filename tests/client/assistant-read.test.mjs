@@ -88,3 +88,13 @@ test('every AI output on the Assistant panel shows the site viewing notice',asyn
  assert.match(source,/function AiNotice\(\) \{\n\s*return <p[^>]*>\{AI_OUTPUT_NOTICE\}<\/p>;/);
  assert.doesNotMatch(source,/daily allowance|today's AI allowance/);
 });
+
+test('a copied draft carries the AI notice once, and the panel copies through it',async()=>{
+ const {readFileSync}=await import('node:fs');const {copyableDraft,AI_OUTPUT_NOTICE}=await import('../../client/src/lib/assistant-read.ts');
+ assert.equal(copyableDraft('Hi Sam,\nFriday works.\n'),'Hi Sam,\nFriday works.\n\n'+AI_OUTPUT_NOTICE);
+ assert.equal(copyableDraft(copyableDraft('Thanks.')),'Thanks.\n\n'+AI_OUTPUT_NOTICE);
+ const source=readFileSync(new URL('../../client/src/components/business/AssistantReadPanel.tsx',import.meta.url),'utf8');
+ assert.match(source,/navigator\.clipboard\.writeText\(copyableDraft\(text\)\)/);
+ assert.match(source,/\{result\.text\}<\/p><AiNotice \/><CopyDraft text=\{result\.text\} \/>/);
+ assert.equal((source.match(/navigator\.clipboard/g)||[]).length,1,'the only clipboard write goes through copyableDraft');
+});

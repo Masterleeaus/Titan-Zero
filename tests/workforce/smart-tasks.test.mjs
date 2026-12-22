@@ -242,6 +242,13 @@ test('the receipt records outcomes, not the facts or outputs', async () => {
 
 // ---------- runner: AI steps ----------
 
+test('#710 question trimming: an AI step gets compacted text and no blank or missing inputs', async () => {
+  const d = deps({ ai: fakeAi({ category: 'quote' }), budget: fakeBudget() });
+  const r = await runSmartTask(active('new-enquiry-routing'), enquiry({ subject: '  Leaking   tap\n\n\n\nkitchen ', preview: '   ' }, 'msg-trim'), d);
+  assert.equal(r.receipt.aiCalls, 1);
+  assert.deepEqual(d.ai.calls[0].input, { 'message.subject': 'Leaking tap\n\nkitchen' });
+});
+
 test('the AI step is called only when needed, with only its listed inputs', async () => {
   const given = deps({ ai: fakeAi({ category: 'quote' }), budget: fakeBudget() });
   const r1 = await runSmartTask(active('new-enquiry-routing'), enquiry({ category: 'booking' }), given);

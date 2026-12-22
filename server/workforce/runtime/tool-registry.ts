@@ -103,6 +103,11 @@ export interface ToolHandlerContext {
   companyId: CompanyId;
   /** Normalized human identity from the registry invocation, not tool parameters. */
   humanActorId?: string;
+  /**
+   * The human who approved this call, read from the verified approval record (decidedBy), set only when the call ran
+   * on an approval. Never taken from tool parameters.
+   */
+  approvedBy?: string;
   signal: AbortSignal;
   /**
    * The idempotency key of this write call, when it has one. A retry of the same call carries the same key, so the
@@ -647,7 +652,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
     toolId: string,
     paramsSha256: string,
     teamId: string | null,
-  ): Promise<{ state: 'approved' } | { state: 'pending' } | { state: 'refused'; reason: RefusalReason }> {
+  ): Promise<{ state: 'approved'; decidedBy: string } | { state: 'pending' } | { state: 'refused'; reason: RefusalReason }> {
     let record: ApprovalRecord | null;
     try {
       record = await gate.readApproval(companyId, approvalId);
@@ -673,7 +678,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
         if (!isHumanDecision(record.decidedBy)) return { state: 'refused', reason: 'approval_not_human' };
         // A team request counts only when the team decision route (owner or admin, with the amount check) approved it.
         if (teamId !== null && record.teamApproved !== true) return { state: 'refused', reason: 'approval_mismatch' };
-        return { state: 'approved' };
+        return { state: 'approved', decidedBy: record.decidedBy as string };
       default:
         return { state: 'refused', reason: 'gate_error' };
     }
@@ -704,6 +709,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
     idem: IdemClaim | null,
     db: SqlExecutor | undefined,
     humanActorId: string | undefined,
+    approvedBy: string | null,
   ): Promise<AttemptRun> {
     const toolId = definition.id;
     const isWrite = (definition.access ?? 'write') === 'write';
@@ -713,7 +719,11 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
 
     const handler: ToolHandler = async (input, context) => {
       try {
-        return await definition.handler(input, { ...context, idempotencyKey: idem?.providerKey, db, ...(humanActorId ? { humanActorId } : {}) });
+        return await definition.handler(input, {
+          ...context, idempotencyKey: idem?.providerKey, db,
+          ...(humanActorId ? { humanActorId } : {}),
+          ...(approvedBy !== null ? { approvedBy } : {}),
+        });
       } catch (error) {
         transient = isTransientError(error);
         failure = errorText(error);
@@ -798,6 +808,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
     definition: ToolDefinition,
     params: Record<string, unknown>,
     idem: IdemClaim | null,
+    approvedBy: string | null = null,
   ): Promise<ToolInvocationResult> {
     const toolId = definition.id;
     const tier = base.tier;
@@ -833,7 +844,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
               },
             };
             try {
-              return await runAttempts(companyId, definition, params, idem, scoped, base.actorKind === 'human' ? base.actorId ?? undefined : undefined);
+              return await runAttempts(companyId, definition, params, idem, scoped, base.actorKind === 'human' ? base.actorId ?? undefined : undefined, approvedBy);
             } finally {
               open = false;
             }
@@ -844,7 +855,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
         attempted = null;
       }
     } else {
-      attempted = await runAttempts(companyId, definition, params, idem, undefined, base.actorKind === 'human' ? base.actorId ?? undefined : undefined);
+      attempted = await runAttempts(companyId, definition, params, idem, undefined, base.actorKind === 'human' ? base.actorId ?? undefined : undefined, approvedBy);
     }
 
     const finish = async (data: Record<string, unknown>): Promise<void> => {
@@ -1047,6 +1058,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
       }
 
       let approvalUsed: string | null = null;
+      let approvedBy: string | null = null;
       if (first.decision === 'require_approval' || teamNeedsApproval) {
         let approvalId: string;
         if (typeof invocation.approvalId === 'string' && invocation.approvalId !== '') {
@@ -1096,6 +1108,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
         const second = evaluatePolicy({ ...policyBase, approvalState: 'approved' });
         if (second.decision !== 'allow') return refuse(companyId, base, 'authority_denied', second.reason);
         approvalUsed = approvalId;
+        approvedBy = check.decidedBy;
       }
 
       const allowed = await auditSafely({
@@ -1192,7 +1205,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
         if (!marked) return refuse(companyId, base, 'audit_unavailable', 'Decision could not be recorded. Nothing ran.');
       }
 
-      const outcome = await execute(companyId, base, definition, params, idempotent);
+      const outcome = await execute(companyId, base, definition, params, idempotent, approvedBy);
 
       // Completion is recorded only after a successful run. A failed run leaves the key claimed but not completed,
       // so a repeat is refused as in-flight until the claim expires. If the write fails, the same thing happens.

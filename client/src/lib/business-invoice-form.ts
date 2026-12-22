@@ -21,7 +21,7 @@ const money = (v: number) => Number.isSafeInteger(v) && v >= 0 && v <= MAX;
 const validCurrency = (v: string) => /^[A-Z]{3}$/.test(v);
 const validDateOnly = (v:string) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
   Number.isFinite(Date.parse(v+"T00:00:00.000Z")) && new Date(v+"T00:00:00.000Z").toISOString().slice(0,10) === v;
-const validEvidenceText = (v:unknown,max:number):v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v);
+const validEvidenceText = (v:unknown,max:number):v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max && !Array.prototype.some.call(v, (_, index: number) => { const code = v.charCodeAt(index); return code <= 31 || code === 127; });
 export function invoicePath(id: string, action: "status" | "payments" | "payment-instructions") {
   if (!UUID.test(id)) throw new Error("Invalid invoice identifier.");
   return invoicesPath + "/" + id + "/" + action;

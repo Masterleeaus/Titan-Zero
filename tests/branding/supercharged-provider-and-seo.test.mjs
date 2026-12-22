@@ -44,7 +44,7 @@ test("invalid v3 cached branding payload is rejected", () => {
 });
 
 test("landing fallback uses tenant identity and does not claim unverified offers", () => {
-  assert.match(landing, /\$\{branding\.app_name \|\| "Supercharged"\} \| AI Communications and Business Operations/);
+  assert.match(landing, /\$\{branding\.app_name \|\| PLATFORM_UI_NAME\} \| AI Communications and Business Operations/);
   assert.doesNotMatch(seoSeeds, /Start free with 50 credits|Start your free trial today/);
   assert.match(seoSeeds, /Explore available plans and choose the capabilities/);
 });
