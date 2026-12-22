@@ -11,6 +11,7 @@ import { quotesPath } from "@/lib/business-quote-form";
 import { jobsPath } from "@/lib/business-job-form";
 import { invoiceListPath } from "@/lib/business-invoice-form";
 import { bookingWindow, bookingOverview, quoteOverview, jobOverview, invoiceOverview, overviewLimits } from "@/lib/business-overview";
+import OperationsReview from "@/components/operations-review/OperationsReview";
 
 type Scope = { companyId: string; actorId: string };
 function currentScope(scope: Scope) {
@@ -61,6 +62,7 @@ export function BusinessOverview(scope: Scope) {
       <div><h2 id="business-overview-title" className="text-lg font-semibold">Business overview</h2><p className="text-sm text-muted-foreground">Live records from your current company. This is a bounded overview, not a full financial report.</p></div>
       <Button variant="outline" type="button" disabled={busy} onClick={() => { void bookings.refetch(); void quotes.refetch(); void jobs.refetch(); void invoices.refetch(); }}>Refresh overview</Button>
     </div>
+    {import.meta.env.VITE_OPERATIONS_REVIEW_ENABLED==="true"&&<OperationsReview key={companyId+":"+actorId} scope={scope}/>}
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <MetricCard title="Bookings" href="/app/bookings" loading={bookings.isFetching || bookings.isPending} failed={bookings.isError}>
         {b && <><p className="text-2xl font-semibold tabular-nums">{b.confirmed}</p><p className="text-sm">Confirmed in the next 7 days</p><p className="text-sm">{b.waitlisted} waitlisted</p><Coverage reviewed={b.reviewed} limited={b.limited} noun="bookings"/><p className="text-xs text-muted-foreground">{b.calendarsReviewed} of {b.calendarsAvailable} available calendars checked (up to 100 records each).</p></>}
