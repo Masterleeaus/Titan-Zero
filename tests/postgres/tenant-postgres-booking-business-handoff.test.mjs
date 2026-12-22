@@ -21,7 +21,7 @@ test('canonical booking to quote to one scheduled job/visit, with tenant and rol
   await db.query('INSERT INTO users(id) VALUES($1)',[U]);
   await db.query("INSERT INTO user_company_memberships VALUES($1,$2,'owner')",[U,A]);
   // Intentionally requires the real reviewed booking migration, not an invented stub.
-  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link'])await db.query(readMigration(m));
+  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0086_booking_calendar_settings'])await db.query(readMigration(m));
   await db.query(readMigration('0054_booking_quote_link'));
   await db.query(readMigration('0054_booking_quote_link','down'));
   await db.query(readMigration('0054_booking_quote_link'));

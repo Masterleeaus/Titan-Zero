@@ -26,7 +26,7 @@ test('availability.read returns the pinned company’s free slots after confirme
     await admin.query(readMigration('0010c_chatbot'));
     await admin.query(readMigration('0014_workforce_tool_tables'));
     await admin.query("INSERT INTO companies(id,name) VALUES($1,'A'),($2,'B')", [A, B]);
-    for (const m of ['0044_clients_properties', '0046_business_services', '0047_quote_job_foundation', '0049_job_visits', '0050_business_api_authority', '0051_quote_price_snapshots', '0052_chatbot_booking_tables', '0053_chatbot_booking_service_link']) {
+    for (const m of ['0044_clients_properties', '0046_business_services', '0047_quote_job_foundation', '0049_job_visits', '0050_business_api_authority', '0051_quote_price_snapshots', '0052_chatbot_booking_tables', '0053_chatbot_booking_service_link', '0086_booking_calendar_settings']) {
       await admin.query(readMigration(m));
     }
     await admin.query('GRANT USAGE ON SCHEMA public TO desk_app');
