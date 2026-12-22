@@ -494,17 +494,26 @@ jobs:
         run: node scripts/check-rollback-floor.mjs
       # Issue #254: back up a seeded two-company database with deploy.sh's pg_dump format, restore it into a fresh
       # database, compare schema and every row, re-check the receipt ledger and RLS, then repeat the migration run.
-      # pg_dump/pg_restore must match the postgres:16 service; the runner's default client is newer.
-      - name: Install the PostgreSQL 16 client
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-16
-          /usr/lib/postgresql/16/bin/pg_restore --version
+      # pg_dump/pg_restore must match the server's major version, and the runner's client is newer than the
+      # postgres:16 service. Run the service container's own client tools; the backup file stays inside it.
       - name: Back up, restore and repeat the migration run
         env:
           RESTORE_PG_DISPOSABLE: 'true'
           RESTORE_PG_URL: ${{ env.BOOT_PG_URL }}
-        run: node scripts/check-backup-restore.mjs
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/pg-client"
+          mkdir -p "$bin"
+          for tool in pg_dump pg_restore; do
+            cat > "$bin/$tool" <<SH
+          #!/bin/sh
+          for a in "\$@"; do case "\$a" in --file=*) f="\${a#--file=}"; docker exec "\$PG_CONTAINER" mkdir -p "\$(dirname "\$f")";; esac; done
+          exec docker exec -i "\$PG_CONTAINER" $tool "\$@"
+          SH
+            chmod +x "$bin/$tool"
+          done
+          RESTORE_PG_BIN="$bin" node scripts/check-backup-restore.mjs
 
   migration-inventory:
     name: Migration inventory
