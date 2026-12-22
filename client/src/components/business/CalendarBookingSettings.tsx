@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { calendarWeekdays, calendarHours, checkedCalendarSettings, calendarSettingsPayload, calendarSettingsPath, noticeMinutes, noticeParts, MAX_BUFFER_MINUTES, SLOT_INTERVAL_CHOICES, type CalendarHours, type CalendarSettings } from "@/lib/calendar-booking-settings";
+import { calendarWeekdays, calendarHours, checkedCalendarSettings, calendarSettingsPayload, calendarSettingsPath, noticeMinutes, noticeParts, MAX_BUFFER_MINUTES, SLOT_INTERVAL_CHOICES, MAX_CALENDAR_BREAKS_PER_DAY, type CalendarBreak, type CalendarHours, type CalendarSettings } from "@/lib/calendar-booking-settings";
 
 type Unit="minutes"|"hours"|"days";
 type Draft={hours:CalendarHours;buffer:string;notice:string;unit:Unit;interval:string;original:CalendarSettings};
@@ -46,9 +46,10 @@ export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabl
     finally{running.current=false;setBusy(false);await client.invalidateQueries({queryKey:key});onChanged();}
   }
   const setDay=(day:typeof calendarWeekdays[number],patch:Partial<CalendarHours[typeof day]>)=>setDraft(d=>d&&{...d,hours:{...d.hours,[day]:{...d.hours[day],...patch}}});
+  const setBreaks=(day:typeof calendarWeekdays[number],breaks:CalendarBreak[])=>setDay(day,{breaks});
   return <Card className="space-y-3 p-4">
     <h3 className="font-semibold">Calendar booking settings</h3>
-    <p className="text-sm text-muted-foreground">Working hours, the gap between bookings and how much notice customers must give. Changes never move or cancel existing bookings.</p>
+    <p className="text-sm text-muted-foreground">Working hours with breaks such as lunch, the gap between bookings and how much notice customers must give. Changes never move or cancel existing bookings.</p>
     {settings.isError&&<p role="alert">Calendar settings are unavailable. Only an owner or admin can change them.</p>}
     {settings.isSuccess&&!draft&&<div className="space-y-2">
       <p>{settings.data.name} · {settings.data.timezone} · {settings.data.bufferMinutes} minutes between bookings · {settings.data.minNoticeMinutes===0?"no minimum notice":"at least "+noticeParts(settings.data.minNoticeMinutes).amount+" "+noticeParts(settings.data.minNoticeMinutes).unit+" notice"} · {settings.data.slotIntervalMinutes===null?"start times one booking apart":"start times every "+settings.data.slotIntervalMinutes+" minutes"}</p>
@@ -59,6 +60,13 @@ export function CalendarBookingSettings({companyId,actorId,calendarNumber,disabl
         <Label className="flex items-center gap-2 capitalize"><input type="checkbox" checked={draft.hours[day].enabled} disabled={blocked} onChange={e=>setDay(day,{enabled:e.target.checked})}/>{day}</Label>
         <Input aria-label={"Calendar "+day+" start"} type="time" value={draft.hours[day].start} disabled={blocked||!draft.hours[day].enabled} onChange={e=>setDay(day,{start:e.target.value})}/>
         <Input aria-label={"Calendar "+day+" end"} type="time" value={draft.hours[day].end} disabled={blocked||!draft.hours[day].enabled} onChange={e=>setDay(day,{end:e.target.value})}/>
+        {(draft.hours[day].breaks??[]).map((b,i)=><div key={i} className="flex flex-wrap items-center gap-2 sm:col-span-3 sm:pl-6">
+          <span className="text-sm">Break</span>
+          <Input aria-label={"Calendar "+day+" break "+(i+1)+" start"} type="time" className="w-32" value={b.start} disabled={blocked||!draft.hours[day].enabled} onChange={e=>setBreaks(day,(draft.hours[day].breaks??[]).map((x,j)=>j===i?{...x,start:e.target.value}:x))}/>
+          <Input aria-label={"Calendar "+day+" break "+(i+1)+" end"} type="time" className="w-32" value={b.end} disabled={blocked||!draft.hours[day].enabled} onChange={e=>setBreaks(day,(draft.hours[day].breaks??[]).map((x,j)=>j===i?{...x,end:e.target.value}:x))}/>
+          <Button type="button" variant="outline" disabled={blocked} onClick={()=>setBreaks(day,(draft.hours[day].breaks??[]).filter((_,j)=>j!==i))}>Remove break</Button>
+        </div>)}
+        {draft.hours[day].enabled&&(draft.hours[day].breaks??[]).length<MAX_CALENDAR_BREAKS_PER_DAY&&<div className="sm:col-span-3 sm:pl-6"><Button type="button" variant="outline" disabled={blocked} onClick={()=>setBreaks(day,[...(draft.hours[day].breaks??[]),{start:"12:00",end:"12:30"}])}>Add break</Button></div>}
       </div>)}
       <Label className="grid gap-2">Minutes between bookings (0 to {MAX_BUFFER_MINUTES})<Input inputMode="numeric" value={draft.buffer} disabled={blocked} onChange={e=>setDraft({...draft,buffer:e.target.value})}/></Label>
       <div className="grid gap-2 sm:grid-cols-2">

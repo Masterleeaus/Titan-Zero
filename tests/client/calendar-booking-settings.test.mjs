@@ -40,3 +40,16 @@ test("notice converts between minutes and what the owner types",()=>{
  assert.deepEqual(noticeParts(180),{amount:"3",unit:"hours"});
  assert.deepEqual(noticeParts(0),{amount:"0",unit:"minutes"});
 });
+
+test("calendar breaks are read, edited and sent as the server stores them (#630)",()=>{
+ const h=calendarHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[{start:"12:00",end:"12:30"}]}});
+ assert.deepEqual(h.tuesday.breaks,[{start:"12:00",end:"12:30"}]);
+ assert.equal("breaks" in h.monday,false);
+ const edited={...h,tuesday:{...h.tuesday,breaks:[{start:"12:00",end:"13:00"},{start:"15:00",end:"15:15"}]}};
+ const body=calendarSettingsPayload(row,edited,0,0);
+ assert.deepEqual(body.availability.tuesday.breaks,[{start:"12:00",end:"13:00"},{start:"15:00",end:"15:15"}]);
+ const cleared=calendarSettingsPayload(row,{...h,tuesday:{...h.tuesday,breaks:[]}},0,0);
+ assert.equal("breaks" in cleared.availability.tuesday,false,"no breaks key once the last break is removed");
+ assert.throws(()=>calendarHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[{start:"13:00",end:"12:00"}]}}));
+ assert.throws(()=>calendarHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:Array.from({length:5},()=>({start:"12:00",end:"12:10"}))}}));
+});
