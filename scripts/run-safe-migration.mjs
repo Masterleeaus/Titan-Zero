@@ -174,6 +174,8 @@ const MIGRATIONS = [
   { file: '0085_workforce_customer_email_outbox.sql', required: true },
   // Issue #630: versioned booking calendar settings.
   { file: '0086_booking_calendar_settings.sql', required: true },
+  // Issue #1115/#684: revocable customer view links for issued service invoices.
+  { file: '0088_service_invoice_share_links.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

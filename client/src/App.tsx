@@ -85,6 +85,7 @@ import BlogPost from "@/pages/BlogPost";
 import Contact from "@/pages/Contact";
 import LoginPage from "@/pages/LoginPage";
 import AcceptInvitation from "@/pages/AcceptInvitation";
+import PublicInvoicePage from "@/pages/PublicInvoicePage";
 import TwoStepSignIn from "@/pages/TwoStepSignIn";
 import TeamMemberLogin from "@/pages/TeamMemberLogin";
 import AdminTeamLogin from "@/pages/AdminTeamLogin";
@@ -223,6 +224,7 @@ function PublicRouter() {
         <Route path="/login" component={LoginPage} />
         <Route path="/two-step" component={TwoStepSignIn} />
         <Route path="/invite/:token" component={AcceptInvitation} />
+        <Route path="/invoice-view/:companyId/:token" component={PublicInvoicePage} />
         <Route path="/register" component={LoginPage} />
         <Route path="/team/login" component={TeamMemberLogin} />
         <Route path="/admin/team/login" component={AdminTeamLogin} />

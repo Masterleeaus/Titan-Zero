@@ -23,6 +23,7 @@ import { guardedJobTransition } from "../../modules/business/job-intake/transiti
 import { registerJobIntakeRoutes } from "./job-intake-routes";
 import { registerFieldCaptureRoutes } from "./field-capture-routes";
 import { registerOperationsReviewRoutes } from "./operations-review-routes";
+import { createServiceInvoiceShareLink, revokeServiceInvoiceShareLink, readServiceInvoiceShareLink } from "../../modules/business/service-invoice-share-store.mjs";
 
 const uuid = z.string().uuid();
 const money = z.number().int().min(0).max(2147483647);
@@ -232,6 +233,13 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
   register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
+  // Customer view link (#1115): the secret is returned once on creation; reads show status only.
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+    (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
+  register("post","/invoices/:invoiceId/share-link",input(invoiceId),
+    (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");
+  register("post","/invoices/:invoiceId/share-link/revoke",input(invoiceId),
+    (c,co,i,actor)=>revokeServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share_revoke");
   register("get","/payment-methods",req=>checked(empty,req.query),(c,co)=>listServicePaymentMethods(c,co),null,undefined,undefined,"owner");
   register("put","/payment-methods/:method",input(paymentMethodParams,paymentMethodSettings),
     (c,co,{method,...settings},actor)=>replaceServicePaymentMethod(c,co,actor,method,settings),null,undefined,undefined,"owner");

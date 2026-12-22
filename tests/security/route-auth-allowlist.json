@@ -608,6 +608,14 @@
       "path": "/api/bridge/:companyId/:bridgeId",
       "reason": "Zapier, Make and n8n bridge inbound (#359). Signed only: createBridgeHandler in server/connectors/bridge/inbound.ts checks an HMAC-SHA256 signature over the raw body and a timestamp inside a five-minute window, refuses a replayed signature, rate limits per bridge, and looks the bridge up only inside the company in the path. Unsigned, stale, replayed or unknown requests all get 401.",
       "approvedBy": "owner approved 2026-12-13 (issue #359), signed requests only"
+    },
+    {
+      "file": "server/routes/core/public-invoice-routes.ts",
+      "receiver": "app",
+      "method": "GET",
+      "path": "<publicInvoiceViewPath>",
+      "reason": "Customer view of one issued service invoice (#1115). The 256-bit link secret is the credential: only its SHA-256 is stored, links expire and can be revoked, and the read runs in the named company's own tenant transaction under RLS. Returns business name, reference, totals, dates and issue-time payment instructions only; every refused link gets the same 404. Read only.",
+      "approvedBy": "pending owner sign-off (customer invoice link PR, #1115)"
     }
   ]
 }
