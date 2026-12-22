@@ -1,10 +1,10 @@
 'use strict';
 // Diagnostic render/navigation only. The source ZIP and restricted UID are verified by the workflow.
-const assert = require('node:assert/strict');
-const { spawn, execFileSync } = require('node:child_process');
-const { join } = require('node:path');
-const { setTimeout: delay } = require('node:timers/promises');
-const { chromium } = require('playwright');
+const assert = process.getBuiltinModule('node:assert/strict');
+const { spawn, execFileSync } = process.getBuiltinModule('node:child_process');
+const { join } = process.getBuiltinModule('node:path');
+const { setTimeout: delay } = process.getBuiltinModule('node:timers/promises');
+const { chromium } = process.getBuiltinModule('node:module').createRequire(__filename)('playwright');
 const wpRoot = process.env.WP_DIR;
 const wpCli = process.env.WP_CLI;
 assert.match(wpRoot ?? '', /^\/tmp\/477-wp-pilot\.[A-Za-z0-9]+\/wp$/);

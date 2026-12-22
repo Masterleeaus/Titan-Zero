@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-observability/runtime.ts; blob 16483abb34b3a94f71d990ef6becc2ae95f3c5b1.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-observability/runtime.mjs
 import { normalizeObservation, OBSERVABILITY_PROTOCOL, OBSERVABILITY_MODULE_ID, OBSERVABILITY_COLLECTION } from './contracts.ts';
 

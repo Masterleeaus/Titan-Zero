@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/resource-lifecycle-tracker.ts; blob f62eda803b44607fe0ca54b7d084ea9fb53bcb90.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/resource-lifecycle-tracker.mjs
 const freeze = value => Object.freeze(value);
 

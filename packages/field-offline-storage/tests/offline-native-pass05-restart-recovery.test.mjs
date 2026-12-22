@@ -4,7 +4,7 @@ import {createMemoryStorageAdapter,createCompanyRepository} from "../.test-dist/
 import {createRestartRecoveryCoordinator} from "../.test-dist/offline/index.js";
 
 const ctx=(company_id="company-a")=>({company_id,actor_id:"worker",operation_id:"restart-test"});
-function setup(){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const recovery=createRestartRecoveryCoordinator({repository,clock:()=>now});return{repository,recovery,setNow:v=>{now=v}};}
+function setup(){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const recovery=createRestartRecoveryCoordinator({repository,clock:()=>now});return{repository,recovery,setNow:v=>{now=v;}};}
 
 test("checkpoint is durable, company scoped and replay neutral",async()=>{const{recovery}=setup();const c=await recovery.checkpoint(ctx(),{operation_id:"op1",idempotency_key:"idem1",phase:"dispatch",payload:{x:1}});assert.equal(c.company_id,"company-a");assert.equal(c.automatic_effect_replay,false);assert.equal(c.grants_authority,false);assert.equal((await recovery.read(ctx(),"op1")).data.phase,"dispatch");});
 test("restart moves interrupted work to recovery_required without replay",async()=>{const{recovery}=setup();await recovery.checkpoint(ctx(),{operation_id:"op1",idempotency_key:"idem1"});const r=await recovery.afterStart(ctx());assert.equal(r.status,"recovery-required");assert.equal(r.recovered[0].state,"recovery_required");assert.equal(r.recovered[0].requires_explicit_resume,true);assert.equal(r.automatic_effect_replay,false);});

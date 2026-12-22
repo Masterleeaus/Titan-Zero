@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/startup-recovery.ts; blob 41f54a951cb5e9cd15c6acf3fa034a16adaa549b.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/startup-recovery.mjs
 const clean = value => String(value ?? '').trim();
 const arr = value => Array.isArray(value) ? value : [];

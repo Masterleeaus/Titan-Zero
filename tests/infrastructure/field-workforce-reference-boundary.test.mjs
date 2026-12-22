@@ -11,7 +11,7 @@ const archive = "vendor/field-service-workforce-originals";
 const groups = ["field-interaction-engine", "field-workforce-domain", "field-workforce-source"];
 const requiredManifests = new Map(groups.map(group => [group, group === "field-workforce-source"
   ? ["SOURCE-MANIFEST.json", "SOURCE-MANIFEST-P003.json", "SOURCE-MANIFEST-P004.json"]
-  : ["SOURCE-MANIFEST.json"]]));
+  : group === "field-workforce-domain" ? ["SOURCE-MANIFEST.json", "SOURCE-MANIFEST-P010.json"] : ["SOURCE-MANIFEST.json"]]));
 const isManifest = name => /^SOURCE-MANIFEST(?:-P[0-9]{3})?\.json$/.test(name);
 
 // Accept existing donor manifest schemas without accepting contradictory pins.
@@ -103,5 +103,38 @@ test("ordinary application and tooling paths cannot reference field workforce ar
   for (const file of trackedFiles().filter(file => file !== harness &&
     (runtimeConfig.test(file) || (textCode.test(file) && roots.some(prefix => file.startsWith(prefix)))))) {
     assert.doesNotMatch(readFileSync(join(root, file), "utf8"), forbiddenReference, file);
+  }
+});
+
+test("semicolon-only lint allowance is confined to exact pinned donor fixtures with no app callers", async () => {
+  const { default: config } = await import("../../eslint.config.js");
+  const scopes = config.filter(entry => entry.rules?.semi === "off");
+  assert.equal(scopes.length, 1);
+  const scope = scopes[0];
+  assert.deepEqual(scope.rules, { semi: "off" });
+  const planning = "server/workforce/settings/starter-planning-source/";
+  const cash = "server/workforce/settings/starter-evidence-to-cash-source/";
+  const pinned = new Map();
+  for (const { destination, sha } of JSON.parse(readFileSync(join(root, planning, "SOURCE-MANIFEST.json"), "utf8")).files) {
+    assert.ok(destination.startsWith(planning + "source/"));
+    pinned.set(destination, sha);
+  }
+  for (const { destination, gitBlob } of JSON.parse(readFileSync(join(root, cash, "SOURCE-MANIFEST.json"), "utf8")).files) {
+    const file = cash + destination.replace(/^\.\//, "");
+    assert.ok(file.startsWith(cash + "source/"));
+    pinned.set(file, gitBlob);
+  }
+  assert.equal(scope.files.length, 12);
+  for (const file of scope.files) {
+    assert.equal(typeof file, "string");
+    assert.ok(pinned.has(file), file);
+    const bytes = readFileSync(join(root, file));
+    assert.equal(createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex"), pinned.get(file), file);
+  }
+  for (const file of trackedFiles().filter(file =>
+    /^(?:server|client|shared|packages|scripts|plugins)\//.test(file) &&
+    /\.(?:[mc]?[tj]sx?|json|sh|ya?ml)$/.test(file) &&
+    !file.startsWith(planning) && !file.startsWith(cash))) {
+    assert.doesNotMatch(readFileSync(join(root, file), "utf8"), /starter-(?:planning|evidence-to-cash)-source/, file);
   }
 });

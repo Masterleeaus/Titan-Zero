@@ -7,7 +7,7 @@ import {prepareUpwardEvidence} from "./propagation.ts";
 import {bindHumanParticipant,attachHumanToWork,type HumanParticipant} from "./human-participant.ts";
 import {getWorkforceAgent} from "../workforce-registry/registry.ts";
 
-const req=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x};
+const req=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x;};
 const kindByPosition={Worker:"bounded_execution",Specialist:"complex_judgement",Manager:"outcome_family",Orchestrator:"cross_domain_coordination"} as const;
 
 export function resolveGovernedWorkforceIdentity(company_id:string,agent_id:string){

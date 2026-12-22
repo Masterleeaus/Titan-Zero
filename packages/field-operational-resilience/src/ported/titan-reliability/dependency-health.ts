@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/dependency-health.ts; blob a8b39af35678f5b9257d83fe499839ba604469bd.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/dependency-health.mjs
 const DEPENDENCY_KINDS = new Set(['browser','storage','local_bridge','network']);
 const STATUSES = new Set(['healthy','degraded','unhealthy','unavailable','unknown']);

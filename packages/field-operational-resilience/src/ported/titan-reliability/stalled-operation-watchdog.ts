@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/stalled-operation-watchdog.ts; blob 118e626e5379295fcb97cb2e449dbf3735439445.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/stalled-operation-watchdog.mjs
 const clean = value => String(value ?? '').trim();
 const arr = value => Array.isArray(value) ? value : [];

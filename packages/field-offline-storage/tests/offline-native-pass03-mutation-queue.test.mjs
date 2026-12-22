@@ -8,7 +8,7 @@ function setup(opts={}){
   let now=1000;
   const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});
   const queue=createOfflineMutationQueue({repository,clock:()=>now,base_delay_ms:100,max_delay_ms:500,max_retries:2,...opts});
-  return {queue,setNow:v=>{now=v}};
+  return {queue,setNow:v=>{now=v;}};
 }
 const item=(id="op1")=>({operation_id:id,idempotency_key:`idem-${id}`,mutation_kind:"update",target:`jobs/${id}`,payload:{status:"done"}});
 

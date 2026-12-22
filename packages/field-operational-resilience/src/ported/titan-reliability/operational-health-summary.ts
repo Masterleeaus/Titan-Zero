@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/operational-health-summary.ts; blob b4b067954ae8bc40b6b97940c4384137001225da.
-// @ts-nocheck
 // Ported from Titan Zero extension (ui-or-browser-adaptation): titan-reliability/operational-health-summary.mjs
 // QUARANTINE: not exported to standalone runtime until browser/DOM dependencies are adapted.
 const clean = value => String(value ?? '').trim();

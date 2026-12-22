@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-workforce/learning/learning-governor-runtime.ts; blob 745ee6b6a255b74639b63bbbb8a3cfeccc2d963f.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-workforce/learning/learning-governor-runtime.mjs
 const clean=(v,max=320)=>String(v??'').trim().slice(0,max);
 const arr=v=>Array.isArray(v)?v:[];
