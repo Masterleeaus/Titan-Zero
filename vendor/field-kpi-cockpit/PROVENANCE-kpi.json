@@ -1,0 +1,87 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original KPI source and substantive contracts; source intake only, native reports authoritative",
+  "files": [
+    {
+      "source": "packages/titan-runtime/analytics/analytics-summary-snapshots.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/analytics-summary-snapshots.mjs",
+      "blob": "f4527c66a081ba553457a3b418800b3088b5a8c4"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/analytics-ui-contributions.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/analytics-ui-contributions.mjs",
+      "blob": "c64dbd78eb13ee64d1b48668ad44a6019474eec1"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/cleaning-kpi-definitions.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/cleaning-kpi-definitions.mjs",
+      "blob": "429ac6473e3a650f43be87f1291d9236da841c9c"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/kpi-aggregation-runtime.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/kpi-aggregation-runtime.mjs",
+      "blob": "4ec1326a072f4be7ee6d866eaf543429c261ead2"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/kpi-contracts.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/kpi-contracts.mjs",
+      "blob": "76205c82cb7b07ece0fc58dfc59dce97613f84ea"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/kpi-evidence-drilldown.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/kpi-evidence-drilldown.mjs",
+      "blob": "8066d02a1e435edaa8a59e81c7473b6dc69547a8"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/kpi-trend-variance.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/kpi-trend-variance.mjs",
+      "blob": "2080725f6846c7aac661599e9b7f18ef9c853beb"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass01/KPI-SOURCE-MAP.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass01/KPI-SOURCE-MAP.json",
+      "blob": "7293bbc58fe54cf746ef42d91c3320e498da5751"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass02/KPI-REGISTRY.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass02/KPI-REGISTRY.json",
+      "blob": "06dff7a71322954962bf16c59da4a0abcd2cfc91"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass02/KPI-VALUE.schema.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass02/KPI-VALUE.schema.json",
+      "blob": "1f60a2eabe6d64b648f205017d3de33929f17cc2"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass04/CLEANING-KPI-REGISTRY.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass04/CLEANING-KPI-REGISTRY.json",
+      "blob": "14132baa922360220137bfc7ecbc13c846e2089b"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass06/UI-CONTRIBUTION-DESCRIPTOR.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass06/UI-CONTRIBUTION-DESCRIPTOR.json",
+      "blob": "2f1175a61e76a517bcd005ff6adb11f480e05311"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass07/EVIDENCE-DRILLDOWN-CONTRACT.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass07/EVIDENCE-DRILLDOWN-CONTRACT.json",
+      "blob": "4c73e6a76bb805830f81f43c8cab6dad85798b2a"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass08/SUMMARY-SNAPSHOT-CONTRACT.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass08/SUMMARY-SNAPSHOT-CONTRACT.json",
+      "blob": "56193c5bd0a06765f4008f178e4b9164e9fe333a"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass09/ADVERSARIAL-MATRIX.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass09/ADVERSARIAL-MATRIX.json",
+      "blob": "0fe84f28f665d4a9c0b01621f7757c2848ee31ee"
+    },
+    {
+      "source": "packages/titan-runtime/analytics/pass10/FINAL-CERTIFICATION.json",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-runtime/analytics/pass10/FINAL-CERTIFICATION.json",
+      "blob": "50682927cbc63a7d2047d6ca7957602c634769e6"
+    }
+  ]
+}
