@@ -983,3 +983,39 @@ test('0087: rollback waits for an in-flight series and refuses after its commit'
     await f.close();
   }
 });
+
+test('0087: clean down and reapply preserve ordinary booking and receipt', { skip: !enabled }, async () => {
+  const f = await setup();
+  const c = await f.pool.connect();
+  const up = readFileSync(new URL('../../migrations/0087_booking_series.sql', import.meta.url), 'utf8');
+  const down = readFileSync(new URL('../../migrations/0087_booking_series.down.sql', import.meta.url), 'utf8');
+  try {
+    const cal = await calendar(f.pool, A);
+    const one = await appointment(f.pool, A, cal, T1, T2);
+    await f.pool.query(
+      `INSERT INTO chatbot_booking_requests (company_id, operation, actor, idempotency_key, request_hash, appointment_id)
+       VALUES ($1, 'create', 'user:x', $2, $3, $4)`, [A, KEY, HASH, one.id]);
+    await c.query(down);
+    const { rows: remaining } = await c.query(
+      `SELECT a.id, r.operation FROM chatbot_appointments a
+       JOIN chatbot_booking_requests r ON r.appointment_id = a.id WHERE a.id = $1`, [one.id]);
+    assert.deepEqual(remaining, [{ id: one.id, operation: 'create' }]);
+    const { rows: removed } = await c.query(
+      `SELECT count(*)::int AS n FROM information_schema.columns
+       WHERE table_schema='public' AND table_name='chatbot_appointments' AND column_name IN ('series_id', 'series_index')`);
+    assert.equal(removed[0].n, 0);
+    await c.query(up);
+    await c.query(up);
+    const { rows: restored } = await c.query('SELECT series_id, series_index FROM chatbot_appointments WHERE id=$1', [one.id]);
+    assert.deepEqual(restored, [{ series_id: null, series_index: null }]);
+    const { rows: receipt } = await c.query('SELECT operation FROM chatbot_booking_requests WHERE appointment_id=$1', [one.id]);
+    assert.deepEqual(receipt, [{ operation: 'create' }]);
+    const { rows: index } = await c.query("SELECT to_regclass('public.chatbot_appointments_series_uidx') IS NOT NULL AS present");
+    assert.equal(index[0].present, true);
+  } finally {
+    await c.query('ROLLBACK');
+    await c.query(up);
+    c.release();
+    await f.close();
+  }
+});
