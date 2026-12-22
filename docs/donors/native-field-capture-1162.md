@@ -1,0 +1,8 @@
+# Native capture and commitment review (#1162 / #800)
+Pinned donor e74cfa4523de1fc33fa7c7b867cc90accecc2923. Original source transfer #1200; no duplicate copies.
+- captures/route.ts adf1c809: immutable original manual text and client-generated id, strict replay/tenant/job/visit and consent checks. No file or microphone endpoint.
+- captures/[id]/review/route.ts bb89b4bc: explicit human confirm/revise/dismiss/snooze/resolve, immutable review versions, auditable evidence, no action execution.
+- packages/domain/src/promise-capture.ts be47b6ad: literal candidate excerpts for review, deliberately no high-confidence claim.
+- apps/web/lib/captures/promise-queue.ts 045f9781: job-scoped open commitment and overdue projection, review eligibility filtered before pagination.
+- capture/pending-queue.ts 48f3137f: exact ID retry scoped to authenticated actor and company; in-memory only while mounted, no plaintext durable browser store.
+Five native manager endpoints and existing Jobs workspace; candidate tables retain original notes and review events, not another job or property identity. Existing task and communication authorities untouched. Flags FIELD_CAPTURE_ENABLED and VITE_FIELD_CAPTURE_ENABLED default off; no AI or new message writer, no payment, job or booking transition. Photo/audio/retention and authenticated media serving require verified existing blob authority, consent and quota; durable offline capture needs governed encryption/device policy; cross-job manager exception projection and canonical task handoff remain outstanding. Migration registration, right to erase, independent review, full mounted PostgreSQL/browser verification, original test parity and source rights/Fabric remain open. Do not activate or close #1162.

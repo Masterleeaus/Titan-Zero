@@ -5,6 +5,7 @@ import { linkedRecord } from "@/lib/business-record-links";
 import { BusinessRecordLink } from "@/components/business/BusinessRecordLink";
 import JobCompletionReviewPanel from "@/components/business/JobCompletionReviewPanel";
 import JobIntakeWorkspace from "@/components/job-intake/JobIntakeWorkspace";
+import FieldCaptureWorkspace from "@/components/field-capture/FieldCaptureWorkspace";
 import JobCompetencyPanel from "@/components/workforce/JobCompetencyPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -246,6 +247,7 @@ function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;ac
     </Card>
     <BookingToPaymentPanel key={job.companyId+":"+actorId+":"+job.id+":"+job.status+":"+job.completedAt} job={job} actorId={actorId} busy={busy||uncertain}/>
     {import.meta.env.VITE_JOB_INTAKE_ENABLED==="true"&&<JobIntakeWorkspace key={job.companyId+":"+actorId+":"+job.id} scope={{companyId:job.companyId,actorId,jobId:job.id}} disabled={busy||uncertain}/>}
+    {import.meta.env.VITE_FIELD_CAPTURE_ENABLED==="true"&&<FieldCaptureWorkspace key={job.companyId+":"+actorId+":"+job.id} scope={{companyId:job.companyId,actorId,jobId:job.id}} disabled={busy||uncertain}/>}
     <JobCompletionReviewPanel key={job.companyId+":"+actorId+":"+job.id} companyId={job.companyId} jobId={job.id} actorId={actorId} busy={busy||uncertain}/>
     {import.meta.env.VITE_JOB_COST_ASSESSMENTS_ENABLED==="true"&&<JobFinancialPanel job={job} actorId={actorId} busy={busy||uncertain}/>}
     {import.meta.env.VITE_WORKFORCE_COMPETENCY_ENABLED==="true"&&<JobCompetencyPanel companyId={job.companyId} jobId={job.id} actorId={actorId} jobStatus={job.status} busy={busy||uncertain} onRequirementsChanged={()=>{void visits.refetch();}}/>}

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ids,text,timestamp} from '../../server/modules/business/field-capture/validation.mjs';
+test('strict identities, preserve original text and explicit valid due timezone',()=>{assert.throws(()=>ids('bad'));assert.equal(text('  note  ',20,true),'  note  ');assert.throws(()=>text(' ',20));assert.throws(()=>timestamp('2026-02-30T10:00:00Z'));assert.throws(()=>timestamp('2026-12-19'));assert.equal(timestamp('2026-12-19T11:00:00+11:00'),'2026-12-19T00:00:00.000Z');});

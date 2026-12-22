@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {commitmentCandidates} from '../../server/modules/business/field-capture/commitment-candidates.mjs';
+test('literal candidate only, uncertain or negated language not promoted',()=>{const a=commitmentCandidates('I promised to call. I will not send it. Maybe I will visit. We will confirm the date.');assert.equal(a.length,2);assert.equal(a[0].excerpt,'I promised to call.');assert.equal(a[0].automaticActionAuthorized,false);assert.equal(a[0].reviewRequired,true);});
