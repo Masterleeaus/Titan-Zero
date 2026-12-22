@@ -49,7 +49,8 @@ test('one-turn refinement preserves team context and never attaches prior text t
 
 test('clarification is a narrow typed response, never arbitrary instructions',()=>{
  assert.deepEqual(parseAssistantRead({data:{kind:'clarify',reason:'choose_count'}}),{kind:'clarify',reason:'choose_count'});
- for(const data of [{kind:'clarify'},{kind:'clarify',reason:'delete'},{kind:'clarify',reason:'choose_count',text:'untrusted'}])assert.throws(()=>parseAssistantRead({data}),/unavailable/);
+ assert.deepEqual(parseAssistantRead({data:{kind:'clarify',reason:'unclear_request'}}),{kind:'clarify',reason:'unclear_request'});
+ for(const data of [{kind:'clarify'},{kind:'clarify',reason:'delete'},{kind:'clarify',reason:'choose_count',text:'untrusted'},{kind:'clarify',reason:'unclear_request',text:'untrusted'}])assert.throws(()=>parseAssistantRead({data}),/unavailable/);
 });
 
 test('general AI replies and the daily allowance message are typed and strict',()=>{
