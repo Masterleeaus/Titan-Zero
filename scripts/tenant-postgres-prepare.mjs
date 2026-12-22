@@ -20,6 +20,8 @@ const SELF_TRANSACTED = [
   new URL('../migrations/0056_chatbot_booking_staff_hours.sql', import.meta.url),
   // Minimum booking notice and a version for owner edits on booking calendars (#630).
   new URL('../migrations/0086_booking_calendar_settings.sql', import.meta.url),
+  // Recurring cleans: booking series columns and the 'series' request key space (#706/#630).
+  new URL('../migrations/0087_booking_series.sql', import.meta.url),
 ];
 
 const MIGRATIONS = [
@@ -83,5 +85,5 @@ export async function prepareTenantPostgres(connectionString) {
 
 if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {
   await prepareTenantPostgres(process.env.TENANT_PG_INTEGRATION_URL);
-  console.log('Disposable tenant PostgreSQL schema prepared (0010c chatbot, 0014 workforce, 0015 quiet hours, 0016 chatbot pipeline, 0017 memberships, 0020 scheduled booking mirror, 0046 service catalogue, 0052 booking tables, 0053 booking service link, 0056 staff hours, 0086 calendar settings). Production migrations unchanged.');
+  console.log('Disposable tenant PostgreSQL schema prepared (0010c chatbot, 0014 workforce, 0015 quiet hours, 0016 chatbot pipeline, 0017 memberships, 0020 scheduled booking mirror, 0046 service catalogue, 0052 booking tables, 0053 booking service link, 0056 staff hours, 0086 calendar settings, 0087 booking series). Production migrations unchanged.');
 }

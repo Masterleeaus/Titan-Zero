@@ -46,6 +46,7 @@ import type {
   BookingRequestEntry,
   BookingStorage,
   InsertAppointmentResult,
+  InsertSeriesResult,
   RescheduleChange,
   SaveStaffHoursResult,
   RescheduleResult,
@@ -451,6 +452,15 @@ export const bookingQueries = {
       );
   },
 
+  /** The visits of one repeating booking, in visit order (#706). */
+  seriesAppointments(db: Executor, companyId: string, seriesId: string) {
+    return db
+      .select()
+      .from(appointments)
+      .where(and(eq(appointments.companyId, companyId), eq(appointments.seriesId, seriesId)))
+      .orderBy(asc(appointments.seriesIndex));
+  },
+
   appointmentById(db: Executor, companyId: string, id: string) {
     return db
       .select()
@@ -482,6 +492,8 @@ export const bookingQueries = {
         currency: input.currency ?? null,
         serviceId: input.serviceId ?? null,
         serviceVersion: input.serviceVersion ?? null,
+        seriesId: input.seriesId ?? null,
+        seriesIndex: input.seriesIndex ?? null,
         createdAt: now,
         updatedAt: now,
       })
@@ -687,6 +699,8 @@ function toAppointment(row: typeof appointments.$inferSelect): AppointmentRecord
     currency: row.currency ?? null,
     serviceId: row.serviceId ?? null,
     serviceVersion: row.serviceVersion ?? null,
+    seriesId: row.seriesId ?? null,
+    seriesIndex: row.seriesIndex ?? null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -872,6 +886,52 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
         if (isOverlapViolation(err)) return { ok: false, reason: "overlap" };
         throw err;
       }
+    },
+
+    async insertSeries(companyId, inputs, guards, at, request): Promise<InsertSeriesResult> {
+      const scope = requireCompanyId(companyId);
+      const first = inputs[0];
+      if (!first || inputs.length !== guards.length) throw new Error("insertSeries needs one guard per visit");
+      try {
+        return await db.transaction(async (tx): Promise<InsertSeriesResult> => {
+          // One calendar and one staff member for the whole series, so one lock of each covers every visit.
+          const calendar = (await bookingQueries.lockCalendar(tx, scope, first.calendarId))[0];
+          if (!calendar || inputs.some((input) => input.calendarId !== first.calendarId)) {
+            return { ok: false, reason: "calendar_not_found" };
+          }
+          if (request && (await bookingQueries.bookingRequest(tx, scope, request.operation, request.actor, request.key))[0]) {
+            return { ok: false, reason: "duplicate_request" };
+          }
+          const bufferMs = calendar.bufferMinutes * MINUTE_MS;
+          const positions: number[] = [];
+          for (const [i, guard] of guards.entries()) {
+            if (
+              (await hasConflict(tx, scope, first.calendarId, guard.startsAt, guard.endsAt, bufferMs, null)) ||
+              (await hasStaffConflict(tx, scope, inputs[i]!.staffUserId, guard.startsAt, guard.endsAt, bufferMs, null))
+            ) {
+              positions.push(i);
+            }
+          }
+          if (positions.length > 0) return { ok: false, reason: "overlap", positions };
+          const records: AppointmentRecord[] = [];
+          for (const input of inputs) {
+            const rows = await bookingQueries.insertAppointment(tx, scope, input, bufferMs, at);
+            records.push(toAppointment(rows[0]!));
+          }
+          await recordRequest(tx, scope, request, records[0]!.id, at);
+          return { ok: true, records };
+        });
+      } catch (err) {
+        if (err instanceof DuplicateBookingRequest) return { ok: false, reason: "duplicate_request" };
+        // The exclusion constraint caught a clash the checks above missed; which visit is unknown, so name none.
+        if (isOverlapViolation(err)) return { ok: false, reason: "overlap", positions: [] };
+        throw err;
+      }
+    },
+
+    async listSeries(companyId, seriesId) {
+      const rows = await bookingQueries.seriesAppointments(db, requireCompanyId(companyId), seriesId);
+      return rows.map(toAppointment);
     },
 
     async findBookingRequest(companyId, operation, actor, key) {

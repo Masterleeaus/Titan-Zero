@@ -92,6 +92,9 @@ export interface AppointmentRecord {
   serviceId: string | null;
   /** The service's version when the booking was made. Set exactly when serviceId is; never changes afterwards. */
   serviceVersion: number | null;
+  /** Recurring cleans (#706/#630): the series this visit belongs to, and its place in it (1 first). */
+  seriesId: string | null;
+  seriesIndex: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -116,6 +119,9 @@ export interface NewAppointment {
   currency?: string | null;
   serviceId?: string | null;
   serviceVersion?: number | null;
+  /** Recurring cleans (#706/#630, 0087): the series and the visit's place in it, 1 first. Both or neither. */
+  seriesId?: string | null;
+  seriesIndex?: number | null;
 }
 
 /** One row of the business service catalogue (business_services, migration 0046), as bookings read it (#630). */

@@ -1,5 +1,5 @@
-// Migrations 0052, 0053, 0056 and 0086 (issue #630): the booking tables, the Scheduled booking fields, staff hours and
-// time off, and calendar notice and versions, on real PostgreSQL.
+// Migrations 0052, 0053, 0056, 0086 and 0087 (issues #630, #706): the booking tables, the Scheduled booking fields, staff hours and
+// time off, calendar notice and versions, and repeating cleans, on real PostgreSQL.
 // Runs only against the disposable database built by scripts/tenant-postgres-prepare.mjs (CI job tenant-postgres).
 // Covers: chatbot_booking_calendars, chatbot_appointments, chatbot_booking_reminders, chatbot_booking_settings,
 // chatbot_booking_requests and chatbot_booking_holds, and the booking service on the Drizzle storage (repeat-request
@@ -837,6 +837,106 @@ test('0086: applying it twice changes nothing, and the down file refuses while a
     await c.query('ROLLBACK');
     const { rows: interval } = await f.pool.query('SELECT slot_interval_minutes FROM chatbot_booking_calendars WHERE id = $1', [id]);
     assert.equal(interval[0].slot_interval_minutes, 30);
+  } finally {
+    c.release();
+    await f.close();
+  }
+});
+
+// 0087 (#706 booking side): repeating cleans. Tuesday 2027-03-23 09:00 Melbourne is 2027-03-22T22:00Z.
+const SERIES_FIRST = '2027-03-22T22:00:00.000Z';
+const seriesBody = (calendarId, extra = {}) => ({
+  ...body(calendarId, SERIES_FIRST, '2027-03-23T00:00:00.000Z'), repeat_every: 'week', repeat_count: 4, ...extra,
+});
+
+test('0087: series columns keep their rules for desk_app, and the ledger accepts series keys', { skip: !enabled }, async () => {
+  const f = await setup();
+  try {
+    const cal = await calendar(f.pool, A);
+    await asTenant(f.pool, A, async (c) => {
+      const one = await appointment(c, A, cal, T1, T2, { series_id: 's-1', series_index: 1 });
+      assert.ok(one.id);
+      await c.query('SAVEPOINT s');
+      await rejects(appointment(c, A, cal, T2, T3, { series_id: 's-1', series_index: 1 }), '23505');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      await rejects(appointment(c, A, cal, T2, T3, { series_id: 's-1' }), '23514');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      await rejects(appointment(c, A, cal, T2, T3, { series_id: 's-1', series_index: 53 }), '23514');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      await c.query(
+        `INSERT INTO chatbot_booking_requests (company_id, operation, actor, idempotency_key, request_hash, appointment_id)
+         VALUES ($1, 'series', 'user:x', $2, $3, $4)`, [A, KEY, HASH, one.id]);
+    });
+  } finally {
+    await f.close();
+  }
+});
+
+test('0087 service: a series books every visit at the same local time, or nothing when one clashes', { skip: !enabled }, async () => {
+  const f = await serviceSetup();
+  try {
+    const cal = await serviceCalendar(f.service);
+    await f.service.book(A, body(cal.id, '2027-04-05T23:30:00.000Z', '2027-04-06T00:30:00.000Z'));
+    await assert.rejects(f.service.bookSeries(A, seriesBody(cal.id)), (e) => e.status === 409 && /visit 3\b/.test(e.message));
+    const { rows: none } = await f.pool.query('SELECT count(*)::int AS n FROM chatbot_appointments WHERE series_id IS NOT NULL');
+    assert.equal(none[0].n, 0);
+
+    const options = { idempotencyKey: 'series-0001-key', actor: USER };
+    const made = await f.service.bookSeries(A, seriesBody(cal.id, { starts_at: '2027-03-23T03:00:00.000Z', ends_at: '2027-03-23T04:00:00.000Z' }), options);
+    assert.deepEqual(made.appointments.map((a) => a.seriesIndex), [1, 2, 3, 4]);
+    assert.deepEqual(made.appointments.map((a) => a.startsAt.toISOString()), [
+      '2027-03-23T03:00:00.000Z', '2027-03-30T03:00:00.000Z', '2027-04-06T04:00:00.000Z', '2027-04-13T04:00:00.000Z',
+    ]);
+    const again = await f.service.bookSeries(A, seriesBody(cal.id, { starts_at: '2027-03-23T03:00:00.000Z', ends_at: '2027-03-23T04:00:00.000Z' }), options);
+    assert.equal(again.seriesId, made.seriesId);
+    const { rows: ledger } = await f.pool.query(`SELECT count(*)::int AS n FROM chatbot_booking_requests WHERE operation = 'series'`);
+    assert.equal(ledger[0].n, 1);
+    const cancelled = await f.service.cancelSeries(A, made.seriesId, null, { fromVisit: 2 });
+    assert.deepEqual(cancelled.map((a) => a.seriesIndex), [2, 3, 4]);
+    await rejectsStatus(f.service.listSeries(B, made.seriesId), 404);
+  } finally {
+    await f.close();
+  }
+});
+
+test('0087 service: two series racing for the same times: one lands whole, the other books nothing', { skip: !enabled }, async () => {
+  for (let round = 0; round < 3; round += 1) {
+    const f = await serviceSetup();
+    try {
+      const cal = await serviceCalendar(f.service);
+      const results = await Promise.allSettled([
+        f.service.bookSeries(A, seriesBody(cal.id)),
+        f.service.bookSeries(A, seriesBody(cal.id, { customer_name: 'Lee' })),
+      ]);
+      assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1, `round ${round}`);
+      assert.equal(results.find((r) => r.status === 'rejected').reason.status, 409);
+      const { rows } = await f.pool.query('SELECT count(*)::int AS n, count(DISTINCT series_id)::int AS s FROM chatbot_appointments');
+      assert.deepEqual(rows[0], { n: 4, s: 1 });
+    } finally {
+      await f.close();
+    }
+  }
+});
+
+test('0087: applying it twice changes nothing, and the down file refuses while series rows or receipts exist', { skip: !enabled }, async () => {
+  const f = await setup();
+  const c = await f.pool.connect();
+  try {
+    const up = readFileSync(new URL('../../migrations/0087_booking_series.sql', import.meta.url), 'utf8');
+    await c.query(up);
+    const cal = await calendar(f.pool, A);
+    const one = await appointment(f.pool, A, cal, T1, T2, { series_id: 's-2', series_index: 1 });
+    const down = readFileSync(new URL('../../migrations/0087_booking_series.down.sql', import.meta.url), 'utf8');
+    await rejects(c.query(down), '55000');
+    await c.query('ROLLBACK');
+    await f.pool.query('UPDATE chatbot_appointments SET series_id = NULL, series_index = NULL WHERE id = $1', [one.id]);
+    await f.pool.query(
+      `INSERT INTO chatbot_booking_requests (company_id, operation, actor, idempotency_key, request_hash, appointment_id)
+       VALUES ($1, 'series', 'user:x', $2, $3, $4)`, [A, KEY, HASH, one.id]);
+    await rejects(c.query(down), '55000');
+    await c.query('ROLLBACK');
+    const { rows } = await f.pool.query(`SELECT count(*)::int AS n FROM chatbot_booking_requests WHERE operation = 'series'`);
+    assert.equal(rows[0].n, 1);
   } finally {
     c.release();
     await f.close();

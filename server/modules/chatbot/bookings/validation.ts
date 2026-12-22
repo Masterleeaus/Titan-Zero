@@ -548,3 +548,48 @@ export function validateTimeOffInput(input: unknown): TimeOffInput {
   throwIfIssues(issues);
   return { startsAt: startsAt as Date, endsAt: endsAt as Date, reason: validateReason(body.reason) };
 }
+
+/** How often a repeating booking comes round (#706, booking side), in days. */
+export const SERIES_STEP_DAYS = { week: 7, fortnight: 14, four_weeks: 28 } as const;
+export type SeriesEvery = keyof typeof SERIES_STEP_DAYS;
+export const MIN_SERIES_VISITS = 2;
+export const MAX_SERIES_VISITS = 26;
+/** The last visit starts at most this many days after the first, like a move (#630). */
+export const MAX_SERIES_SPAN_DAYS = 364;
+
+export interface SeriesInput {
+  appointment: AppointmentInput;
+  every: SeriesEvery;
+  count: number;
+}
+
+/**
+ * Body of a repeating booking (#706): an ordinary booking body for the first visit, plus repeat_every (week,
+ * fortnight or four_weeks) and repeat_count (2 to 26 visits, the first included). The last visit must start within
+ * 364 days of the first.
+ */
+export function validateSeriesInput(input: unknown): SeriesInput {
+  const issues: string[] = [];
+  const obj = asObject(input, issues, "series");
+  if (!obj) throwIfIssues(issues);
+  const { repeat_every: every, repeat_count: count, ...rest } = obj as Obj;
+  if (typeof every !== "string" || !Object.hasOwn(SERIES_STEP_DAYS, every)) {
+    issues.push("repeat_every must be week, fortnight or four_weeks");
+  }
+  if (typeof count !== "number" || !Number.isInteger(count) || count < MIN_SERIES_VISITS || count > MAX_SERIES_VISITS) {
+    issues.push(`repeat_count must be a whole number from ${MIN_SERIES_VISITS} to ${MAX_SERIES_VISITS}`);
+  }
+  throwIfIssues(issues);
+  const step = SERIES_STEP_DAYS[every as SeriesEvery];
+  if (((count as number) - 1) * step > MAX_SERIES_SPAN_DAYS) {
+    issues.push(`the last visit must start within ${MAX_SERIES_SPAN_DAYS} days of the first; book fewer visits`);
+  }
+  throwIfIssues(issues);
+  return { appointment: validateAppointmentInput(rest, null), every: every as SeriesEvery, count: count as number };
+}
+
+/** A series id from a path or body: the UUID a repeating booking was given (#706). */
+export function validateSeriesId(value: unknown): string {
+  if (typeof value !== "string" || !UUID_RE.test(value)) throw new BookingValidationError(["series id must be a UUID"]);
+  return value.toLowerCase();
+}

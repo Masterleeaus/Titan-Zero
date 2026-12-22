@@ -334,3 +334,28 @@ Open for review. Each was the best option I could see; say if any should change.
   The interval lives on the calendar, not on the service, so the shared service catalogue (#629) is left alone.
 - CN5. **The settings card keeps day keys it does not edit.** It edits on/off, start and end per day, the buffer and
   the notice, and sends any other keys a day already holds (such as breaks from #1255) back unchanged.
+
+## Repeating cleans (#706 booking side, #630 after-release, 22 Dec 2026)
+
+- RS1. **A repeating clean is a set of ordinary bookings.** `bookSeries` books every visit as its own confirmed
+  appointment, so reminders, moves, cancels, invoices and the quote handoff work on each visit unchanged. Migration
+  0087 adds `series_id` and `series_index` (1 to 52) to `chatbot_appointments`, and two rows of one company can never
+  share a series and visit number. Service agreements, visit generation and dispatch stay with #706; this is only the booking side.
+- RS2. **Repeats are every week, fortnight or four weeks, for 2 to 26 visits.** The last visit must start within 364
+  days of the first, the same horizon as a move. Calendar months are left out: "the 3rd Tuesday" and "the 31st" need
+  rules of their own and owners mostly ask for the three steps above.
+- RS3. **Each visit keeps the first visit's local time.** A 9:00 weekly clean stays at 9:00 when the clocks change. A
+  visit whose local time does not exist that day, or happens twice, is named as a problem, not shifted, matching how a
+  single local start is refused.
+- RS4. **All or nothing.** Every visit is checked for notice, working hours (calendar and staff) and time off, and the
+  422 names each visit that fails, so the owner can fix them all in one go. Storage then checks every visit for
+  clashes and time off under the calendar and staff locks in one transaction; a clash anywhere books nothing and the
+  409 names the visits. Booking only the free visits would leave the customer with gaps nobody asked for. The
+  PostgreSQL tests confirm this with two series racing for the same times.
+- RS5. **A repeat request returns the same series.** The new `series` ledger operation stores the first visit; a
+  replay finds the rest through its `series_id`. The same key with a different body is a 409.
+- RS6. **Cancelling a series cancels what is still to come.** `cancelSeries` cancels confirmed or waitlisted visits
+  that have not started, from a chosen visit number on, one at a time through the ordinary cancel, so each visit gets
+  its own status event. Visits already over or already cancelled are left alone.
+- RS7. **HTTP routes come next.** This change adds the service and storage only, like holds (HO6). The booking routes
+  and the booking assistant pick it up in a follow-up.
