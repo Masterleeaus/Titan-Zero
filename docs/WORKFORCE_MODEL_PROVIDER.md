@@ -150,3 +150,12 @@ A Front Desk question can be up to 1,000 characters. In English that fits with r
 <!-- front-desk-smart-task-token-policy:end -->
 
 Add these two rows to `WORKFORCE_MODEL_DOMAIN_POLICY_JSON` with the Assistant and team rows. Every request kind the app can send now has an approved limit.
+
+## Titan's managed AI ceiling
+
+Owner decision, 22 December 2026 (#710, #1089, Jason, 23:19 UTC): when Titan pays the AI provider (managed funding), each business's monthly managed AI spend is capped at A$20 on the Assistant plan and A$50 on the Agent Teams plan. Agent Teams includes the Assistant, so its A$50 is the total, not A$50 on top of A$20. Each owner's own monthly cap (`company_ai_monthly_budgets`) still applies underneath, and a business using its own key (BYOK) is not limited by this ceiling. Without these settings the code refuses managed AI.
+
+```
+WORKFORCE_MANAGED_ASSISTANT_MONTH_AUD_MICROS=20000000
+WORKFORCE_MANAGED_TEAM_MONTH_AUD_MICROS=50000000
+```

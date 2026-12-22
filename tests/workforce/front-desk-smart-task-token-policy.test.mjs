@@ -51,3 +51,17 @@ test('the longest English request each caller can send fits its limit', () => {
   assert.ok(conservativeInputTokens(stSystem, 'a'.repeat(256)) <= APPROVED.smart_task[0]);
   assert.ok(/maxOutputTokens:48/.test(setupFile));
 });
+
+test('the documented managed AI ceiling is A$20 Assistant and A$50 Agent Teams, and the runtime reads it', async () => {
+  const { createCommercialRuntimeConfig } = await import('../../server/workforce/runtime/commercial-runtime-config.ts');
+  const value = name => Number(new RegExp(`^${name}=(\\d+)$`, 'm').exec(text)?.[1]);
+  assert.equal(value('WORKFORCE_MANAGED_ASSISTANT_MONTH_AUD_MICROS'), 20_000_000);
+  assert.equal(value('WORKFORCE_MANAGED_TEAM_MONTH_AUD_MICROS'), 50_000_000);
+  const all = [...assistantRows(), ...rowsBetween('agent-teams-token-policy'), ...rowsBetween('front-desk-smart-task-token-policy')];
+  const config = createCommercialRuntimeConfig({
+    WORKFORCE_MODEL_ENABLED: 'true', WORKFORCE_MODEL_PRICE_CURRENCY: 'AUD', WORKFORCE_MODEL_PRICE_REVISION: 'approved-2026-12-22',
+    WORKFORCE_MODEL_DOMAIN_POLICY_JSON: JSON.stringify(all), WORKFORCE_MODEL_DOMAIN_POLICY_REVISION: 'approved-2026-12-22',
+    WORKFORCE_MANAGED_ASSISTANT_MONTH_AUD_MICROS: '20000000', WORKFORCE_MANAGED_TEAM_MONTH_AUD_MICROS: '50000000',
+  }, { connect: async () => { throw Error('no database in this check'); } });
+  assert.deepEqual({ ...config.commercial.managedCeilings }, { assistant: 20_000_000, agent_team: 50_000_000 });
+});
