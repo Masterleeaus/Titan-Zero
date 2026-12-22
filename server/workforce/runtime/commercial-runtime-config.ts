@@ -22,7 +22,11 @@ const TEAM_LEADS:Readonly<Record<string,string>>=Object.freeze({
 });
 type FieldScope=Readonly<Pick<TokenScope,'domain'|'action'|'field'>>;
 const fieldKey=(scope:FieldScope)=>JSON.stringify([scope.domain,scope.action,scope.field]);
+// Bounded native setup previews use a server-generated request identity and the
+// same registry; they are not persisted workforce runs or tool authority.
+export const SMART_TASK_OVERDUE_SETUP_SCOPE:FieldScope=Object.freeze({domain:'smart_task',action:'setup',field:'overdue_minimum'});
 const SCOPES:readonly FieldScope[]=Object.freeze([
+  SMART_TASK_OVERDUE_SETUP_SCOPE,
   {domain:'assistant',action:'draft',field:'response'},
   ...Object.values(ASSISTANT_FIELD_SCOPES),
   ASSISTANT_BUSINESS_REVIEW_SCOPE,
