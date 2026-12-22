@@ -2,7 +2,8 @@
 // scoped context/redaction and a durable budget port. This module never executes tools.
 import { ProviderCircuitBreaker } from './provider-circuit.ts';
 import {planContextBudget,readContextWindow} from '../../intelligence/context-budget.ts';
-import { conservativeInputTokens, validRequestTokenPolicy, type TokenPolicyResolver, type RequestTokenPolicy } from './domain-token-policy.ts';
+import { conservativeInputTokens, minimizeContext, validRequestTokenPolicy, type TokenPolicyResolver, type RequestTokenPolicy } from './domain-token-policy.ts';
+import { validOptionalContext } from './question-trim.ts';
 export const MODEL_PROVIDER_VERSION = 'workforce-model-v1' as const;
 const ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,7 +32,12 @@ export function readReasoningEffort(env: Record<string, string | undefined>): st
 }
 export type Usage = { inputTokens: number; outputTokens: number; totalTokens: number };
 // The trusted runtime persists one callId per logical model turn before dispatch.
-export type ModelRequest = { companyId: string; runId: string; callId: string; system: string; prompt: string; maxOutputTokens: number };
+/**
+ * optionalContext: earlier turns or other context the request can do without, most useful first.
+ * Each fragment is redacted and added whole, in order, only while the input still fits every cap
+ * (#710 question trimming). The prompt itself is always sent in full or the call is refused.
+ */
+export type ModelRequest = { companyId: string; runId: string; callId: string; system: string; prompt: string; maxOutputTokens: number; optionalContext?: readonly string[] };
 export type Reservation = { companyId: string; runId: string; callId: string; model: string; attempt: number; maxInputTokens: number; maxOutputTokens: number };
 export type Receipt = { outcome: 'success' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'usage_exceeded' | 'incomplete'; usage: Usage | null };
 export interface ModelBudgetPort {
@@ -86,7 +92,10 @@ export function createOpenAIModelProvider(env: Record<string, string | undefined
     version: MODEL_PROVIDER_VERSION, model,
     async complete(request: ModelRequest): Promise<ModelResult> {
       if (!request || typeof request.companyId !== 'string' || !UUID.test(request.companyId) || typeof request.callId !== 'string' || !UUID.test(request.callId) || typeof request.runId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(request.runId) || typeof request.system !== 'string' || typeof request.prompt !== 'string' || !request.prompt.trim() || !count(request.maxOutputTokens) || request.maxOutputTokens < 1 || request.maxOutputTokens > MAX_OUTPUT_TOKENS) return fail('invalid_input');
+      if (request.optionalContext !== undefined && !validOptionalContext(request.optionalContext)) return fail('invalid_input');
       const companyId = request.companyId.toLowerCase(), runId = request.runId, callId = request.callId.toLowerCase();
+      // Copy before any await so a caller cannot change the fragments mid-call.
+      const optional = Object.freeze([...(request.optionalContext ?? [])]);
       let maxOutputTokens = request.maxOutputTokens;
       const identity = Object.freeze({companyId,runId,callId});
       let limits: RequestTokenPolicy | null = null;
@@ -102,6 +111,19 @@ export function createOpenAIModelProvider(env: Record<string, string | undefined
       try { system = await deps.redact(companyId, request.system); prompt = await deps.redact(companyId, request.prompt); }
       catch { return fail('redaction_failed'); }
       if (typeof system !== 'string' || typeof prompt !== 'string' || !prompt.trim()) return fail('redaction_failed');
+      if (optional.length > 0) {
+        const fragments: string[] = [];
+        try { for (const fragment of optional) fragments.push(await deps.redact(companyId, fragment)); }
+        catch { return fail('redaction_failed'); }
+        if (!fragments.every(f => typeof f === 'string')) return fail('redaction_failed');
+        // The tightest input room left by the byte limit, the request's token cap, its total cap and the
+        // model window. Optional fragments are added whole only while they fit; none are cut.
+        let room = MAX_INPUT_BYTES + 256;
+        if (limits) room = Math.min(room, limits.maxInputTokens, limits.maxTotalTokens - maxOutputTokens);
+        if (contextWindow !== undefined) room = Math.min(room, contextWindow - maxOutputTokens);
+        const kept = fragments.filter(f => f.trim().length > 0);
+        if (room >= 257 && kept.length > 0) prompt = minimizeContext(system, [prompt], kept, room) ?? prompt;
+      }
       const bytes = new TextEncoder().encode(system).length + new TextEncoder().encode(prompt).length;
       if (bytes > MAX_INPUT_BYTES) return fail('invalid_input');
       // Conservative byte-based allowance plus message overhead, not a provider tokenizer.
