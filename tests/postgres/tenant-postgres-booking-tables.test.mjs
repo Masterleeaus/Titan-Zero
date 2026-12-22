@@ -942,3 +942,44 @@ test('0087: applying it twice changes nothing, and the down file refuses while s
     await f.close();
   }
 });
+
+test('0087: rollback waits for an in-flight series and refuses after its commit', { skip: !enabled }, async () => {
+  const f = await setup();
+  const writer = await f.pool.connect();
+  const rollback = await f.pool.connect();
+  const up = readFileSync(new URL('../../migrations/0087_booking_series.sql', import.meta.url), 'utf8');
+  const down = readFileSync(new URL('../../migrations/0087_booking_series.down.sql', import.meta.url), 'utf8');
+  let pending;
+  try {
+    const cal = await calendar(f.pool, A);
+    await writer.query('BEGIN');
+    const row = await appointment(writer, A, cal, T1, T2, { series_id: 'in-flight', series_index: 1 });
+    await rollback.query("SET statement_timeout = '15s'");
+    const pid = (await rollback.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+    // Start rollback while the new series is still invisible to other transactions.
+    pending = rollback.query(down).then(() => null, (e) => e);
+    let blocked = false;
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const { rows } = await f.pool.query('SELECT cardinality(pg_blocking_pids($1)) > 0 AS blocked', [pid]);
+      if (rows[0].blocked) { blocked = true; break; }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    assert.ok(blocked, 'rollback must wait for the writer');
+    await writer.query('COMMIT');
+    const error = await pending;
+    assert.equal(error?.code, '55000');
+    await rollback.query('ROLLBACK');
+    const { rows } = await f.pool.query('SELECT series_id, series_index FROM chatbot_appointments WHERE id = $1', [row.id]);
+    assert.deepEqual(rows[0], { series_id: 'in-flight', series_index: 1 });
+  } finally {
+    await writer.query('ROLLBACK');
+    if (pending) await pending;
+    await rollback.query('ROLLBACK');
+    await rollback.query('RESET statement_timeout');
+    // Restore the disposable schema in case an unsafe down migration unexpectedly succeeded.
+    await rollback.query(up);
+    writer.release();
+    rollback.release();
+    await f.close();
+  }
+});
