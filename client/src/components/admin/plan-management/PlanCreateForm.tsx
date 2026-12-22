@@ -19,6 +19,7 @@ import { InfoTooltip } from "@/components/ui/info-tooltip";
 import type { TFunction } from "i18next";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Plan, PaymentGatewayConfig } from "@/components/admin/plan-management/shared";
+import { CommercialPlanFields } from "@/components/admin/plan-management/CommercialPlanFields";
 
 export interface PlanCreateFormProps {
   t: TFunction<"translation", undefined>;
@@ -76,6 +77,13 @@ export function PlanCreateForm({ t, newPlanForm, updateNewPlanField, paymentGate
                 data-testid="input-new-plan-description"
               />
             </div>
+
+            <CommercialPlanFields
+              t={t}
+              value={newPlanForm.commercial ?? null}
+              onChange={(value) => updateNewPlanField("commercial", value)}
+              idSuffix="new"
+            />
 
             {paymentGateway?.stripeEnabled && (
               <div className="grid grid-cols-2 gap-4">

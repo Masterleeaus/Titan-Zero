@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useMemo } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { PluginCapabilities, Plan, PaymentGatewayConfig, MigrationState } from "@/components/admin/plan-management/shared";
+import { PluginCapabilities, Plan, PaymentGatewayConfig, MigrationState, commercialFromFeatures } from "@/components/admin/plan-management/shared";
 import { PlanCreateForm } from "@/components/admin/plan-management/PlanCreateForm";
 import { PlanCard } from "@/components/admin/plan-management/PlanCard";
 import { PlanDeleteDialog } from "@/components/admin/plan-management/PlanDeleteDialog";
@@ -404,7 +404,8 @@ export default function PlanManagement() {
     setEditingPlan(plan.id);
     setPlanForms({
       ...planForms,
-      [plan.id]: { ...plan }
+      // Features go to the server only through the typed Titan Zero choice (#707), never as raw JSON.
+      [plan.id]: { ...plan, commercial: commercialFromFeatures(plan.features) }
     });
   };
 
@@ -414,6 +415,8 @@ export default function PlanManagement() {
     
     // Normalize price fields to handle NaN and empty values
     const normalizedUpdates: Partial<Plan> = { ...updates };
+    // The server keeps the other feature flags; the Titan Zero tier travels as `commercial` (#707).
+    delete normalizedUpdates.features;
     
     // Handle USD price fields (must be numbers, default to 0)
     if (normalizedUpdates.monthlyPrice !== undefined) {

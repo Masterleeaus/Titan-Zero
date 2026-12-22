@@ -191,7 +191,7 @@ jobs:
       - name: Build the full schema on a disposable database
         run: node scripts/payment-postgres-prepare.mjs
       - name: Checkout, renewal, failed payment and cancellation against a local Stripe stand-in
-        run: node --test --test-force-exit tests/payment/stripe-subscription-postgres.test.mjs
+        run: node --test --test-force-exit tests/payment/stripe-subscription-postgres.test.mjs tests/payment/commercial-plan-admin-postgres.test.mjs
 
   inbox-postgres:
     name: Inbox PostgreSQL tenant isolation
