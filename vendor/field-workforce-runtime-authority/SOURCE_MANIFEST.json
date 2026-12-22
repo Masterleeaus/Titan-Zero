@@ -1,0 +1,306 @@
+{
+  "repository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "pin": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "sourceDisposition": "source-only quarantined; not active",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/WorkerAuthorityDecision.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/WorkerAuthorityDecision.schema.json",
+      "blobSha": "37f88d13daf1d814ed755564c913236745225615",
+      "bytes": 2404
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/authority-evaluator.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/authority-evaluator.ts",
+      "blobSha": "821cf3109d4eb266b173871cef8d2c3bd9180447",
+      "bytes": 22940
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/authority-lease.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/authority-lease.ts",
+      "blobSha": "c9d1b021795445bd2e73e013cf1bc6368ac92ee9",
+      "bytes": 15023
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/autonomy.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/autonomy.ts",
+      "blobSha": "47f6560b3bfb230262b82f1587b9e75e38722ef8",
+      "bytes": 7034
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/company-boundary.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/company-boundary.ts",
+      "blobSha": "259d5a1ac77437276f90c33c5aa355300c7832d3",
+      "bytes": 1125
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/delegation.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/delegation.ts",
+      "blobSha": "280aed83629989a39afb8518fa7034f0feca7617",
+      "bytes": 15667
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/execution-boundary.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/execution-boundary.ts",
+      "blobSha": "a97baf3a19acdd47120c231c072420f6f0271c09",
+      "bytes": 38709
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/history-integrity.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/history-integrity.ts",
+      "blobSha": "6d502164fac733b8294ced3c972c775a4ea720a4",
+      "bytes": 3823
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/index.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/index.ts",
+      "blobSha": "fac2bf4cef45cdfa42c52bc5b6c14a78db675a90",
+      "bytes": 3963
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/lease-control.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/lease-control.ts",
+      "blobSha": "c6643622d3005a7ecd400238cd1867b9d2289114",
+      "bytes": 17031
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/protected-actions.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/protected-actions.ts",
+      "blobSha": "75804bdd86dce223e8ecfb7cad5acf8070e6d574",
+      "bytes": 807
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/authority/worker-authority.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/authority/worker-authority.ts",
+      "blobSha": "8d7fcf92761f621fb4079af33c0682f1d37b0790",
+      "bytes": 3762
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/capability-policy/CapabilityOwnershipDecision.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/capability-policy/CapabilityOwnershipDecision.schema.json",
+      "blobSha": "4329a7f6d97dbeca6a0fd475abdc684a86df2a53",
+      "bytes": 926
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/capability-policy/RestrictedContextDecision.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/capability-policy/RestrictedContextDecision.schema.json",
+      "blobSha": "a525e7dcf5dbd24550969d95518d46dae40f6606",
+      "bytes": 1020
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/capability-policy/capability-ownership-policy.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/capability-policy/capability-ownership-policy.ts",
+      "blobSha": "b25d6d4dad99495bafe0773a2d1c8ec4c127a182",
+      "bytes": 6202
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/capability-policy/restricted-context-policy.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/capability-policy/restricted-context-policy.ts",
+      "blobSha": "12f08e9c22ec9947d6339c90354d0d6b8d1cd996",
+      "bytes": 6611
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/capability-policy/sensitive-capability-policy.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/capability-policy/sensitive-capability-policy.ts",
+      "blobSha": "2f3d52cb29144aa1345c0afcd830ae6dd9b5ff1f",
+      "bytes": 4627
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/index.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/index.ts",
+      "blobSha": "68d127b5f7812f80bf13147f95e9746ca660ad8a",
+      "bytes": 1130
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/registry.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/registry.json",
+      "blobSha": "94fbb43d3226eaa9d545603a462e01dc831bd920",
+      "bytes": 4366
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/AuthorityDecision.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/AuthorityDecision.schema.json",
+      "blobSha": "082430018f6e1472292583144da5d9d7bfe4f287",
+      "bytes": 1579
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/CapabilityContribution.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/CapabilityContribution.schema.json",
+      "blobSha": "c25225e189ca3b1740e9c155f7afd792e4da2fc0",
+      "bytes": 1122
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/DecisionPacket.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/DecisionPacket.schema.json",
+      "blobSha": "1f482e924f4f799b852c903df78b8ace326b66d7",
+      "bytes": 1437
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/InteractionContext.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/InteractionContext.schema.json",
+      "blobSha": "569d4acce90d5ceb6f4f626e109e20b52a75be70",
+      "bytes": 1242
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/InteractionInterpretation.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/InteractionInterpretation.schema.json",
+      "blobSha": "42d0deac031046a86ae1a3fab6a59fdf8ca9cab7",
+      "bytes": 1454
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/JourneyState.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/JourneyState.schema.json",
+      "blobSha": "11e7fcd0395ea531fad9fb29cdc65408e5629847",
+      "bytes": 1080
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/OperationIdentity.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/OperationIdentity.schema.json",
+      "blobSha": "7410a964ea2ce3109bc20a562b2282db56056966",
+      "bytes": 1263
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/PlatformServiceEnvelope.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/PlatformServiceEnvelope.schema.json",
+      "blobSha": "02f4116d97c161e8dfd7942fe853150d08f59e89",
+      "bytes": 931
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/PresentationIntent.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/PresentationIntent.schema.json",
+      "blobSha": "58ce2506556f7f4fa3ba42c0ed244aee266c5a36",
+      "bytes": 1067
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/PrimeMissionEnvelope.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/PrimeMissionEnvelope.schema.json",
+      "blobSha": "d57f0a864854593a05c9429c2faed35ca9b1ac9d",
+      "bytes": 1621
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/ProviderContribution.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/ProviderContribution.schema.json",
+      "blobSha": "20aca6e98d7426a97ffc356cc4d859668ab0ef26",
+      "bytes": 754
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/contracts/schemas/TitanEventEnvelope.schema.json",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/contracts/schemas/TitanEventEnvelope.schema.json",
+      "blobSha": "f65b29e23a968eddad9bd9a7917e6cacf7cb7e71",
+      "bytes": 1291
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/event-ledger/canonical-json.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/event-ledger/canonical-json.ts",
+      "blobSha": "0c0969b42bb84e43b9cb3186995afd3009ab9331",
+      "bytes": 890
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/event-ledger/event-ledger.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/event-ledger/event-ledger.ts",
+      "blobSha": "617503b52369ea1b34e7a46d62232b293c55101b",
+      "bytes": 7073
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/event-ledger/event-types.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/event-ledger/event-types.ts",
+      "blobSha": "cc6696df7624201dc6f423621940471d76c7b408",
+      "bytes": 575
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/event-ledger/index.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/event-ledger/index.ts",
+      "blobSha": "beb2a737f81eb7c5b0b92d0cdd8d67501c49455f",
+      "bytes": 211
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-causality.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-causality.ts",
+      "blobSha": "eb87de71a8217b4497702956a895a234ff0ce474",
+      "bytes": 6615
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-deduplication.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-deduplication.ts",
+      "blobSha": "de454afc5cedd744b9fb9694a794ce451f2612e7",
+      "bytes": 7697
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-delivery-replay-guard.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-delivery-replay-guard.ts",
+      "blobSha": "08de9ce49da5983ed27d124497afe99fdd60a507",
+      "bytes": 18889
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-human-decision-routing.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-human-decision-routing.ts",
+      "blobSha": "94609c03814ade6daf8b52b30871cf13e9deb99a",
+      "bytes": 5409
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-inbox-routing.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-inbox-routing.ts",
+      "blobSha": "3fe88f98ba90ed0de2de3e0fa4f17755decb8864",
+      "bytes": 8775
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-presentation-state.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-presentation-state.ts",
+      "blobSha": "e51305f7e9b4e9ab3df3c49ef5c00d4e179b3acc",
+      "bytes": 9481
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/feed/feed-source-ownership.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/feed/feed-source-ownership.ts",
+      "blobSha": "bb78f36d156071834549bc4be2e94970a4eb0174",
+      "bytes": 5479
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/operation-identity/envelope.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/operation-identity/envelope.ts",
+      "blobSha": "5f3a1dc4cd6b302937262f5b9482db8dfaf9f1df",
+      "bytes": 4469
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/operation-identity/identity.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/operation-identity/identity.ts",
+      "blobSha": "70de5b3d162bccc7101c820b4916461295755f1b",
+      "bytes": 8451
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/operation-identity/index-all.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/operation-identity/index-all.ts",
+      "blobSha": "7e9cabe87c70df8db7cbab2ccc38c5feaeece251",
+      "bytes": 171
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/operation-identity/index.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/operation-identity/index.ts",
+      "blobSha": "9fece29bdbdd837292ea0347bb42d2c8f58f72fe",
+      "bytes": 610
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/operation-identity/session.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/operation-identity/session.ts",
+      "blobSha": "308380e207b709d799e3a4044db490f8c97980ba",
+      "bytes": 995
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/operation-identity/store.ts",
+      "destination": "vendor/field-workforce-runtime-authority/src/ported/titan-runtime/operation-identity/store.ts",
+      "blobSha": "9939fe4513cf1d544774bdfc1297f05d016624b1",
+      "bytes": 3480
+    }
+  ],
+  "issues": [
+    196,
+    966,
+    931,
+    920,
+    735,
+    736,
+    921,
+    481
+  ],
+  "rights": "same owner public donor; licence and third-party rights unresolved"
+}

@@ -1,0 +1,14 @@
+import {useState,useRef} from "react";
+import {Card} from "@/components/ui/card";
+import {Button} from "@/components/ui/button";
+import {tiers,frequencies,type Scope,type Revision,type Tier,type Frequency,type Preview} from "@/lib/cleaning-scope-contract";
+import {plan,checkSession} from "@/lib/cleaning-scope-api";
+import {Choice,Money} from "./Controls";
+import {PreviewMaterials} from "./PreviewMaterials";
+export function TierPreview({scope,row}:{scope:Scope;row:Revision}){
+ const [tier,setTier]=useState<Tier>("budget"),[frequency,setFrequency]=useState<Frequency>("once"),[extras,setExtras]=useState<string[]>([]),[data,setData]=useState<Preview|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(false);const lock=useRef(false);
+ const available=row.config.tasks.filter(t=>t.optional&&tiers.indexOf(t.tier)<=tiers.indexOf(tier));
+ async function load(){if(lock.current)return;lock.current=true;setBusy(true);setData(null);setError(false);try{setData(await plan(scope,row,tier,frequency,extras));}catch{setError(true);}finally{setBusy(false);lock.current=false;}}
+ let current=false;try{checkSession(scope);current=true;}catch{}
+ return <Card className="space-y-3 p-4"><h4 className="font-semibold">Non-binding tier preview</h4><fieldset className="grid gap-2" disabled={busy||!current}><Choice label="Tier" value={tier} choices={tiers} change={v=>{setTier(v);setExtras([]);setData(null);}}/><Choice label="Frequency" value={frequency} choices={frequencies} change={v=>{setFrequency(v);setData(null);}}/>{available.map(t=><label key={t.id}><input type="checkbox" checked={extras.includes(t.id)} onChange={e=>{setExtras(xs=>e.target.checked?[...xs,t.id]:xs.filter(x=>x!==t.id));setData(null);}}/> {t.label}</label>)}<Button onClick={()=>void load()}>Calculate preview</Button></fieldset>{error&&<p role="alert">Preview unavailable. Verify service and template versions, scope quantities and duration.</p>}{current&&data&&<div className="space-y-3"><p className="text-lg font-semibold"><Money cents={data.price.subtotalCents} currency={data.price.currency}/> excluding tax · {data.price.durationMinutes} minutes</p><p>Base <Money cents={data.price.baseCents} currency={data.price.currency}/> · extras <Money cents={data.price.extraCents} currency={data.price.currency}/> · discount <Money cents={data.price.discountCents} currency={data.price.currency}/>{data.price.minimumApplied?" · minimum applied":""}</p><ul className="list-disc pl-5">{data.selectedTasks.map(t=><li key={t.id}>{t.label} · {t.quantity} {t.unit}</li>)}</ul><PreviewMaterials data={data}/><p className="text-sm">Assumptions: {data.assumptions.join("; ")||"None recorded"}</p><p className="text-sm">Exclusions: {data.exclusions.join("; ")||"None recorded"}</p><p className="text-xs">No quote saved, tax determined, inventory reserved or payment requested.</p></div>}</Card>;
+}

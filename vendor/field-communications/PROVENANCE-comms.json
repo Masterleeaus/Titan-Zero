@@ -1,0 +1,72 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original communications contracts and historical Next.js adapter/test sources; isolated; native authority retained",
+  "files": [
+    {
+      "source": "apps/web/lib/communications-log.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications-log.ts",
+      "blob": "9edc94d1a9ab8e053355b1144b9181e1024bef90"
+    },
+    {
+      "source": "apps/web/lib/communications/contracts.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/contracts.ts",
+      "blob": "f04e76e57a502265af4a82af544fb1fe3f1d7b42"
+    },
+    {
+      "source": "apps/web/lib/communications/idempotency.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/idempotency.ts",
+      "blob": "1a471a7eb62d28e4037128323d6230925e49e6be"
+    },
+    {
+      "source": "apps/web/lib/communications/inbound.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/inbound.ts",
+      "blob": "653b0b8e6a9b26900158a6e24354a2949d836d22"
+    },
+    {
+      "source": "apps/web/lib/communications/outbound-orchestrator.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/outbound-orchestrator.ts",
+      "blob": "bdc15b6827b4b822f215ba89bcdc0a6b007deffe"
+    },
+    {
+      "source": "apps/web/lib/communications/thread-projection.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/thread-projection.ts",
+      "blob": "9f7348dd6cf8f8fc36cc63a94f35ec23d2c3439c"
+    },
+    {
+      "source": "apps/web/lib/communications/voice-call.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/voice-call.ts",
+      "blob": "ebd302ce202fd6b982ce9d5ade5b2fdcee3b6d98"
+    },
+    {
+      "source": "apps/web/lib/communications/__tests__/communications-log.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/__tests__/communications-log.unit.test.ts",
+      "blob": "03d119245e7e14112ce33de10ea775790fb943cf"
+    },
+    {
+      "source": "apps/web/lib/communications/__tests__/contracts.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/__tests__/contracts.unit.test.ts",
+      "blob": "76efdeb02b267487e74b31170e7af859712dd984"
+    },
+    {
+      "source": "apps/web/lib/communications/__tests__/inbound.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/__tests__/inbound.unit.test.ts",
+      "blob": "999fea40f71463642854113772b385512540952d"
+    },
+    {
+      "source": "apps/web/lib/communications/__tests__/outbound-orchestrator.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/__tests__/outbound-orchestrator.unit.test.ts",
+      "blob": "05e4a298ea5a6cc81115aae06c32757fa1c674a5"
+    },
+    {
+      "source": "apps/web/lib/communications/__tests__/thread-projection.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/__tests__/thread-projection.unit.test.ts",
+      "blob": "9fdabb0b923274fadccd7acd89ad5ce8c8cae50e"
+    },
+    {
+      "source": "apps/web/lib/communications/__tests__/voice-call.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/communications/__tests__/voice-call.unit.test.ts",
+      "blob": "499b68c5e7f3070b08a8967aab19c8514ba2351a"
+    }
+  ]
+}

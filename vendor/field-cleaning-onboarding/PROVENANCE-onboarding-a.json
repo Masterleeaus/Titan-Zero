@@ -1,0 +1,87 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original native ESM onboarding package; inactive; native company and storage authority retained",
+  "files": [
+    {
+      "source": "packages/onboarding/inventory/merge42-onboarding-inventory.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/inventory/merge42-onboarding-inventory.json",
+      "blob": "d8d898bf0120841c4beb308e97252de1d3388865"
+    },
+    {
+      "source": "packages/onboarding/package.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/package.json",
+      "blob": "b011de7ef339861d89ce24d9b4f70c646bf5b47c"
+    },
+    {
+      "source": "packages/onboarding/runtime/business-setup-authority.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/business-setup-authority.mjs",
+      "blob": "9d828c7495154782b4ecf9d019207ff5c82963a2"
+    },
+    {
+      "source": "packages/onboarding/runtime/business-setup-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/business-setup-contract.json",
+      "blob": "50b4562690b90b195fa9f93a42f9cf13b6d08eb6"
+    },
+    {
+      "source": "packages/onboarding/runtime/cleaning-service-setup-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/cleaning-service-setup-contract.json",
+      "blob": "fbbda2227f29a7d418d96c8a323348881743fac6"
+    },
+    {
+      "source": "packages/onboarding/runtime/cleaning-service-setup.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/cleaning-service-setup.mjs",
+      "blob": "14d46bb1ce3ce479b90e35f23cdf758808efcffb"
+    },
+    {
+      "source": "packages/onboarding/runtime/commissioning-intent.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/commissioning-intent.mjs",
+      "blob": "4585203c089eb08b9e97a707fd6bda22c024aab9"
+    },
+    {
+      "source": "packages/onboarding/runtime/commissioning-intent.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/commissioning-intent.test.mjs",
+      "blob": "e9aa8c2701071e75ed358c9d39b29dffbd592601"
+    },
+    {
+      "source": "packages/onboarding/runtime/company-context.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/company-context.test.mjs",
+      "blob": "fb24621c522538d3ea9cf5b2d2c628c0882a6f1a"
+    },
+    {
+      "source": "packages/onboarding/runtime/company-isolation.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/company-isolation.test.mjs",
+      "blob": "4439d2e50a7bb975f88bf06d688a10736fe360d1"
+    },
+    {
+      "source": "packages/onboarding/runtime/import-graph.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/import-graph.test.mjs",
+      "blob": "5811816787d7f073352de2f36c1c50327a20e6f9"
+    },
+    {
+      "source": "packages/onboarding/runtime/import-staging-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/import-staging-contract.json",
+      "blob": "03a1763c657e792355d8c0f2e657751fc29d9912"
+    },
+    {
+      "source": "packages/onboarding/runtime/import-staging.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/import-staging.mjs",
+      "blob": "e855c93e49f9284ee10a6d228404b36ad7761b2b"
+    },
+    {
+      "source": "packages/onboarding/runtime/index.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/index.mjs",
+      "blob": "39e4d46d2b3394df058d5aefb373660fff40489b"
+    },
+    {
+      "source": "packages/onboarding/runtime/onboarding-journey-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/onboarding-journey-contract.json",
+      "blob": "637faece1a299ed46ae36d2679ddf616ae29df4c"
+    },
+    {
+      "source": "packages/onboarding/runtime/onboarding-journey-state.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/onboarding-journey-state.mjs",
+      "blob": "e89eac588aa9dd19546e23880631c6824a080e63"
+    }
+  ]
+}

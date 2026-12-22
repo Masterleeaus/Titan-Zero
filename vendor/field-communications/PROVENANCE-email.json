@@ -1,0 +1,62 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original email template exports and snapshot suite; attention template already assigned to #1226; no direct sending",
+  "files": [
+    {
+      "source": "packages/email-templates/src/automation.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/automation.ts",
+      "blob": "22b838b2de92f36bdb9f172224f377916d8b0d85"
+    },
+    {
+      "source": "packages/email-templates/src/estimate.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/estimate.ts",
+      "blob": "6158a05dd5e578d1981529feb619bd3a8d01b9b0"
+    },
+    {
+      "source": "packages/email-templates/src/index.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/index.ts",
+      "blob": "7dea0d84447d28c2a7dfa287f94f45b7148a2021"
+    },
+    {
+      "source": "packages/email-templates/src/intake.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/intake.ts",
+      "blob": "10bb327041c75d480cdfbd3be4dd1b7159918f81"
+    },
+    {
+      "source": "packages/email-templates/src/invoice.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/invoice.ts",
+      "blob": "8330911eecad10b4c06da10336509491185039ae"
+    },
+    {
+      "source": "packages/email-templates/src/layout.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/layout.ts",
+      "blob": "cfdf640fd112804f1af6899965afb9fbf8ed4793"
+    },
+    {
+      "source": "packages/email-templates/src/review.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/review.ts",
+      "blob": "cb15436bd0229a6058c35491e837dcb71b5f8ff3"
+    },
+    {
+      "source": "packages/email-templates/src/types.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/types.ts",
+      "blob": "72f8f70bada0d837332692aaac93d243e675ca3c"
+    },
+    {
+      "source": "packages/email-templates/src/visit.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/visit.ts",
+      "blob": "15e8cfd75a8ae9c6bb221748c4b512b182e212b4"
+    },
+    {
+      "source": "packages/email-templates/src/__tests__/templates.test.ts",
+      "destination": "vendor/field-communications/packages/email-templates/src/__tests__/templates.test.ts",
+      "blob": "fef9e987c192dae65d82f5403fa1f5774b0028b9"
+    },
+    {
+      "source": "packages/email-templates/src/__tests__/__snapshots__/templates.test.ts.snap",
+      "destination": "vendor/field-communications/packages/email-templates/src/__tests__/__snapshots__/templates.test.ts.snap",
+      "blob": "32e5a0f177ff0cf93dacfd577de5623327dd30e9"
+    }
+  ]
+}

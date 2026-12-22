@@ -208,8 +208,9 @@ export function coveredByWindows(windows: Interval[], start: Date, end: Date): b
 }
 
 /**
- * Splits each window into back-to-back slots of durationMs, skipping slots that start before now and
- * slots that conflict with a busy interval under the calendar buffer.
+ * Splits each window into slots of durationMs, skipping slots that start before now and slots that conflict with a
+ * busy interval under the calendar buffer. Start times step by stepMs from the window start (#630, Scheduled slot
+ * interval); without a step they are back to back, stepping by the duration.
  */
 export function generateSlots(
   windows: Interval[],
@@ -217,10 +218,12 @@ export function generateSlots(
   durationMs: number,
   bufferMs: number,
   now: Date,
+  stepMs: number = durationMs,
 ): Interval[] {
   const slots: Interval[] = [];
+  const step = stepMs > 0 ? stepMs : durationMs;
   for (const window of windows) {
-    for (let t = window.start.getTime(); t + durationMs <= window.end.getTime(); t += durationMs) {
+    for (let t = window.start.getTime(); t + durationMs <= window.end.getTime(); t += step) {
       if (t < now.getTime()) continue;
       const slotStart = new Date(t);
       const slotEnd = new Date(t + durationMs);

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { buildFieldVisitTimeline } from "@/lib/field-visit-timeline";
+import FieldDayWorkspace from "@/components/field-day/FieldDayWorkspace";
 import { AuthStorage } from "@/lib/auth-storage";
 import { apiRequest } from "@/lib/queryClient";
 import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
@@ -121,6 +122,6 @@ export default function AssignedVisitsPage() {
   return <div className="mx-auto max-w-3xl space-y-4">
     <h1 className="text-2xl font-semibold">My visits</h1>
     <p className="text-sm text-muted-foreground">Only your current company assignments are displayed. Record arrival, start your visit and submit completion evidence. Your administrator manages the parent job, assignments and invoicing.</p>
-    {current && scopeKey(current) === scopeKey(scope()) ? <ScopedVisits key={scopeKey(current)} {...current}/> : <p role="status">Select a company and sign in to view assignments.</p>}
+    {current && scopeKey(current) === scopeKey(scope()) ? <>{import.meta.env.VITE_FIELD_DAY_ENABLED==="true"&&<FieldDayWorkspace key={scopeKey(current)} scope={current}/>}<div id="assigned-visit-list"><ScopedVisits key={scopeKey(current)} {...current}/></div></> : <p role="status">Select a company and sign in to view assignments.</p>}
   </div>;
 }

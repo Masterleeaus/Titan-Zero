@@ -64,15 +64,15 @@ test('journal and runner preserve the ordered 0074 through 0085 migration sequen
     ['0080_staff_attendance', 80],
     ['0081_site_history', 81],
     ['0082_business_assets_fleet', 82],
-    // 0083 is reserved by open PRs #1264/#1278, so this file is named 0084 but sits at journal position 83.
-    // Whichever of those lands next takes position 84 and adds its row after this one.
+    // Filename numbers and journal positions diverge after the unreleased 0083.
     ['0084_workforce_duty_item_claims', 83],
     ['0085_workforce_customer_email_outbox', 84],
+    ['0086_booking_calendar_settings', 85],
   ];
   for (const [tag, idx] of expected) {
     assert.equal(journal.entries.find((e) => e.tag === tag)?.idx, idx, `${tag} journal index`);
     assert.ok(runner.includes(`{ file: '${tag}.sql', required: true }`), `${tag} runner entry`);
   }
   const orderedTags = journal.entries.map((e) => e.tag);
-  assert.deepEqual(orderedTags.slice(-expected.length), expected.map(([tag]) => tag));
+  assert.deepEqual(orderedTags.slice(expected[0][1], expected[0][1] + expected.length), expected.map(([tag]) => tag));
 });

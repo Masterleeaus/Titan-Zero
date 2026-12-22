@@ -1,0 +1,77 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original dashboard and operations health projections; all ten KPI suites and two cockpit/health suites preserved. Historical registry/source-map checks require upstream dependencies; do not fake or mount them.",
+  "files": [
+    {
+      "source": "tests/analytics_kpi_pass01_source_map.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass01_source_map.test.mjs",
+      "blob": "22216ff4832bbddd94d3438a189d4f466f684965"
+    },
+    {
+      "source": "tests/analytics_kpi_pass02_registry_contracts.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass02_registry_contracts.test.mjs",
+      "blob": "5647be4ba5ca9cfc06eb4a7671cfb850948c5dfd"
+    },
+    {
+      "source": "tests/analytics_kpi_pass03_aggregation_runtime.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass03_aggregation_runtime.test.mjs",
+      "blob": "b781cd7da5e6ba7fae1d1df108d5900e25d9da0c"
+    },
+    {
+      "source": "tests/analytics_kpi_pass04_cleaning_metrics.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass04_cleaning_metrics.test.mjs",
+      "blob": "86922937528b99120f6f8177719134ae2eeac710"
+    },
+    {
+      "source": "tests/analytics_kpi_pass05_trend_variance.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass05_trend_variance.test.mjs",
+      "blob": "8b491fa09bbc69d62ca452bad7f5402a4996eab4"
+    },
+    {
+      "source": "tests/analytics_kpi_pass06_ui_contributions.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass06_ui_contributions.test.mjs",
+      "blob": "0406f7341389316f9ec3333ae6e11ceb2211645d"
+    },
+    {
+      "source": "tests/analytics_kpi_pass07_evidence_drilldown.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass07_evidence_drilldown.test.mjs",
+      "blob": "da530e4f9c71fcb766b75d2d810326cdb03912fd"
+    },
+    {
+      "source": "tests/analytics_kpi_pass08_summary_snapshots.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass08_summary_snapshots.test.mjs",
+      "blob": "05f81f6ffb4dd223844ce136fe9303dce3046926"
+    },
+    {
+      "source": "tests/analytics_kpi_pass09_adversarial.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass09_adversarial.test.mjs",
+      "blob": "3161b5f6d16b35673369888e45fafab919bee927"
+    },
+    {
+      "source": "tests/analytics_kpi_pass10_certification.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/tests/analytics_kpi_pass10_certification.test.mjs",
+      "blob": "b18723e6400705135af4906a8627c49bb18809a7"
+    },
+    {
+      "source": "packages/titan-platform/src/zero-cockpit.ts",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-platform/src/zero-cockpit.ts",
+      "blob": "e23754911dea365a4eea1d97efd662797eb471c3"
+    },
+    {
+      "source": "packages/titan-platform/src/operations-health.ts",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-platform/src/operations-health.ts",
+      "blob": "92f4fdd8ccc777a70e7320968fe98b121d51c2cf"
+    },
+    {
+      "source": "packages/titan-platform/tests/zero-cockpit.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-platform/tests/zero-cockpit.test.mjs",
+      "blob": "5f21da78fdfda2a2183b1515fba70743b92cd256"
+    },
+    {
+      "source": "packages/titan-platform/tests/operations-health.test.mjs",
+      "destination": "vendor/field-kpi-cockpit/packages/titan-platform/tests/operations-health.test.mjs",
+      "blob": "f5e37c0bf4b464b09f528dedebf1f7b4d5ca6904"
+    }
+  ]
+}

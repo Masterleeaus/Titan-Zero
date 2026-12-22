@@ -1,0 +1,97 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original ESM readiness/commissioning and TS cleaning vertical; not mounted; no new record authority",
+  "files": [
+    {
+      "source": "packages/onboarding/runtime/onboarding-readiness-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/onboarding-readiness-contract.json",
+      "blob": "d5c9dded539ffbe0fc5f0800a086d7b879b13d4b"
+    },
+    {
+      "source": "packages/onboarding/runtime/onboarding-readiness.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/onboarding-readiness.mjs",
+      "blob": "47d26651ddc1905d06be75a3cf532ca0006447c9"
+    },
+    {
+      "source": "packages/onboarding/runtime/payments-communications-setup-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/payments-communications-setup-contract.json",
+      "blob": "cc2acd570a3e03772673ea925ea1f334eabd6894"
+    },
+    {
+      "source": "packages/onboarding/runtime/payments-communications-setup.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/payments-communications-setup.mjs",
+      "blob": "be7507d444f61f3d2c99a6dcaa66fa7271714277"
+    },
+    {
+      "source": "packages/onboarding/runtime/workforce-setup-contract.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/workforce-setup-contract.json",
+      "blob": "d39af880ab893ebe3f755225fe49ad2a7c0aa677"
+    },
+    {
+      "source": "packages/onboarding/runtime/workforce-setup.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/onboarding/runtime/workforce-setup.mjs",
+      "blob": "cccf889e6d69ce185bbc69348b0cc09e9a9122e9"
+    },
+    {
+      "source": "packages/tools/business-commissioning-lifecycle.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/tools/business-commissioning-lifecycle.mjs",
+      "blob": "ef149f82eb47d098eea2263bd090cc2e9644c56d"
+    },
+    {
+      "source": "packages/tools/business-commissioning-lifecycle.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/tools/business-commissioning-lifecycle.test.mjs",
+      "blob": "79b2f6881207b106a074398149359e6ec7b0b475"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/blueprint.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/blueprint.ts",
+      "blob": "4f77b70cb56df95a8911cb6c3cf83228be18ae8d"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/catalogue.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/catalogue.ts",
+      "blob": "9386545419063b176314f7f78b95d4f75e088aba"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/contracts.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/contracts.ts",
+      "blob": "7184b2e18829dda19a13b6a5c986f950611ac096"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/execution.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/execution.ts",
+      "blob": "903a02e6e394df33c0b79bbb8a5028bf6c558b75"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/language.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/language.ts",
+      "blob": "1b1bfc5aaf2cc75e5143a77221985ddbe2d29375"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/onboarding.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/onboarding.ts",
+      "blob": "9882869ad4539408ed18c9548db2a413d5f11fb4"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/pass01-gap-map.json",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/pass01-gap-map.json",
+      "blob": "000851eb351aa0ad0c0f56255148313c760fa53d"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/pricing.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/pricing.ts",
+      "blob": "2bd0c0d738d515d7f0590618ee7f7ad7270f34f0"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/qa.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/qa.ts",
+      "blob": "f4a4191d710c196e8f38ebe705e695908d3e5c00"
+    },
+    {
+      "source": "packages/titan-platform/src/verticals/cleaning/scheduling.ts",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/src/verticals/cleaning/scheduling.ts",
+      "blob": "6c18317f8c401e0205be7476fc3b374c6b2cc23a"
+    }
+  ]
+}

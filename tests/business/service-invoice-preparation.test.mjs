@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createServiceInvoice, inspectServiceInvoicePreparation } from "../../server/modules/business/service-invoice-store.mjs";
 
 const company="10000000-0000-4000-8000-000000000001";
-const quoteId="20000000-0000-4000-8000-000000000001";
+const quoteId="2abcdef0-0000-4000-8000-000000000001";
 const jobId="30000000-0000-4000-8000-000000000001";
 const clientId="40000000-0000-4000-8000-000000000001";
 const invoiceId="50000000-0000-4000-8000-000000000001";
@@ -15,10 +15,10 @@ function fixture({q=quote,j=job,existing=null}={}) {
  const client={async query(sql,params) {
   calls.push({sql,params});
   assert.equal(params[0],company);
-  if(sql.startsWith("SELECT")&&sql.includes("FROM estimates")) {assert.equal(params[1],quoteId);return {rows:q?[q]:[]};}
-  if(sql.startsWith("SELECT")&&sql.includes("FROM service_invoices")) {assert.equal(params[1],quoteId);return {rows:existing?[existing]:[]};}
+  if(sql.startsWith("SELECT")&&sql.includes("FROM estimates")) {assert.equal(params[1].toLowerCase(),quoteId);return {rows:q?[q]:[]};}
+  if(sql.startsWith("SELECT")&&sql.includes("FROM service_invoices")) {assert.equal(params[1].toLowerCase(),quoteId);return {rows:existing?[existing]:[]};}
   if(sql.startsWith("SELECT")&&sql.includes("FROM work_orders")) {assert.equal(params[1],jobId);return {rows:j?[j]:[]};}
-  if(sql.startsWith("INSERT INTO service_invoices")) {assert.deepEqual(params,[company,quoteId,jobId,clientId,"AUD",1000,100,1100,null]);return {rows:[invoice]};}
+  if(sql.startsWith("INSERT INTO service_invoices")) {assert.deepEqual([params[0],params[1].toLowerCase(),...params.slice(2)],[company,quoteId,jobId,clientId,"AUD",1000,100,1100,null]);return {rows:[invoice]};}
   throw Error("Unexpected SQL");
  }};
  return {client,calls};
@@ -74,4 +74,40 @@ test("invalid IDs and due date are rejected before query",async()=>{
  await assert.rejects(inspectServiceInvoicePreparation(client,company,"wrong"),/Invalid record identity/);
  await assert.rejects(createServiceInvoice(client,company,quoteId,new Date(NaN)),/Invalid due date/);
  assert.equal(calls.length,0);
+});
+
+
+test("preview and creation reject malformed canonical financial evidence identically without writes",async()=>{
+ for(const patch of [{subtotal_cents:-1},{subtotal_cents:999},{subtotal_cents:1000.5},{tax_cents:NaN},{subtotal_cents:"1000"},{subtotal_cents:2147483647,tax_cents:1,total_cents:2147483648},{currency:"aud"}]){
+  const q={...quote,...patch};
+  const j={...job,total_cents:q.total_cents,currency:q.currency};
+  const p=fixture({q,j}),c=fixture({q,j});
+  await assert.rejects(inspectServiceInvoicePreparation(p.client,company,quoteId),/Invalid invoice preparation amounts/);
+  await assert.rejects(createServiceInvoice(c.client,company,quoteId),/Invalid invoice preparation amounts/);
+  assert.deepEqual(c.calls,p.calls);
+  assert.ok(c.calls.every(call=>call.sql.startsWith("SELECT")));
+ }
+});
+test("preview and creation reject a mismatched quote identity before any insert",async()=>{
+ const q={...quote,id:invoiceId};
+ const p=fixture({q}),c=fixture({q});
+ await assert.rejects(inspectServiceInvoicePreparation(p.client,company,quoteId),/Invalid record identity/);
+ await assert.rejects(createServiceInvoice(c.client,company,quoteId),/Invalid record identity/);
+ assert.deepEqual(c.calls,p.calls);
+ assert.ok(c.calls.every(call=>call.sql.startsWith("SELECT")));
+});
+
+test("same quote UUID accepts mixed or uppercase input and preserves existing replay",async()=>{
+ for(const requestedId of [quoteId.toUpperCase(),quoteId.replace("abcd","ABcd")]) {
+  const preview=fixture(),create=fixture(),replay=fixture({existing:invoice});
+  assert.notEqual(requestedId,quoteId);
+  const p=await inspectServiceInvoicePreparation(preview.client,company,requestedId);
+  assert.equal(p.status,"approval_required");
+  assert.equal(p.evidence.quoteId,quoteId);
+  assert.deepEqual(await createServiceInvoice(create.client,company,requestedId),{created:true,invoice});
+  assert.deepEqual(create.calls.slice(0,3),preview.calls);
+  assert.deepEqual(await createServiceInvoice(replay.client,company,requestedId),{created:false,invoice});
+  assert.equal(replay.calls.length,2);
+  assert.ok(replay.calls.every(call=>call.sql.startsWith("SELECT")));
+ }
 });

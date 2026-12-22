@@ -45,6 +45,7 @@ import PhoneNumbers from "@/pages/PhoneNumbers";
 import AllContacts from "@/pages/AllContacts";
 import CustomersPage from "@/pages/CustomersPage";
 import BusinessServicesPage from "@/pages/BusinessServicesPage";
+import BusinessProcurementPage from "@/pages/BusinessProcurementPage";
 import BusinessQuotesPage from "@/pages/BusinessQuotesPage";
 import BusinessJobsPage from "@/pages/BusinessJobsPage";
 import AssignedVisitsPage from "@/pages/AssignedVisitsPage";
@@ -353,6 +354,7 @@ function UserRouter() {
                 <Route path="/app/contacts" component={AllContacts} />
                 <Route path="/app/customers" component={CustomersPage} />
                 <Route path="/app/services" component={BusinessServicesPage} />
+                {import.meta.env.VITE_PROCUREMENT_ENABLED === "true" && <Route path="/app/procurement" component={BusinessProcurementPage} />}
                 <Route path="/app/quotes" component={BusinessQuotesPage} />
                 <Route path="/app/jobs" component={BusinessJobsPage} />
                 <Route path="/app/my-visits" component={AssignedVisitsPage} />

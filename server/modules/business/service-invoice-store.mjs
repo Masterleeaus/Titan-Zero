@@ -21,6 +21,13 @@ async function loadInvoicePreparation(client,companyId,quoteId) {
  if(q.status!=='approved'||!q.work_order_id) return {status:'blocked',reason:'approved_quote_required'};
  const j=(await client.query('SELECT status,client_id,currency,total_cents FROM work_orders WHERE company_id=$1 AND id=$2 FOR UPDATE',[companyId,q.work_order_id])).rows[0];
  if(!j||j.status!=='completed'||j.client_id!==q.client_id||j.currency!==q.currency||j.total_cents!==q.total_cents) return {status:'blocked',reason:'completed_matching_job_required'};
+ // Validate the same canonical financial evidence for preview and actual creation.
+ const amounts=[q.subtotal_cents,q.tax_cents,q.total_cents];
+ if(!amounts.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2147483647)||amounts[0]+amounts[1]!==amounts[2]||
+   typeof q.currency!=='string'||!/^[A-Z]{3}$/.test(q.currency))throw Error('Invalid invoice preparation amounts');
+ ids(q.id,q.work_order_id,q.client_id);
+ // PostgreSQL uuid reads use canonical lowercase; valid caller input may not.
+ if(q.id.toLowerCase()!==quoteId.toLowerCase())throw Error('Invalid record identity');
  return {status:'approval_required',quote:q};
 }
 
@@ -32,11 +39,7 @@ export async function inspectServiceInvoicePreparation(client,companyId,quoteId)
  if(result.status==='blocked') return Object.freeze({status:'blocked',reason:result.reason});
  if(result.status==='approval_required'){
   const q=result.quote;
-  // Canonical, integer-valued financial evidence, not a permission grant.
   const amounts=[q.subtotal_cents,q.tax_cents,q.total_cents];
-  if(!amounts.every(n=>Number.isSafeInteger(n)&&n>=0)||amounts[0]+amounts[1]!==amounts[2]||
-    typeof q.currency!=='string'||!/^[A-Z]{3}$/.test(q.currency))throw Error('Invalid invoice preparation amounts');
-  ids(q.id,q.work_order_id,q.client_id);
   return Object.freeze({status:'approval_required',evidence:Object.freeze({
    quoteId:q.id,jobId:q.work_order_id,clientId:q.client_id,currency:q.currency,
    subtotalCents:amounts[0],taxCents:amounts[1],totalCents:amounts[2]
@@ -76,6 +79,16 @@ export async function recordServicePayment(client,companyId,invoiceId,payment,ac
  const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy" FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
  const plan=planPayment(companyId,invoice,{...payment,recordedBy:actorId},existing,invoice.transactionTime);
  if(plan.action==='existing') return {created:false,paymentId:plan.paymentId};
+ // Reuse the canonical receipt-history verifier under the locked invoice.
+ // This keeps read/write evidence rules identical, including JS whitespace
+ // semantics, exact balances and the bounded complete-history contract.
+ const history=await listServiceInvoiceReceipts(client,companyId,invoiceId);
+ if(history?.evidence!=='recorded'||history.paidCents!==invoice.paidCents||
+    history.totalCents!==invoice.totalCents||history.currency!==invoice.currency)
+  throw Error('Receipt ledger requires reconciliation');
+ // Never create a ledger which this application's complete-history reader
+ // would immediately mark unverified. Existing exact retries return above.
+ if(history.receiptCount>=RECEIPT_LIMIT)throw Error('Receipt history verification limit reached');
  // The database trigger is the only balance writer. Receipt and balance commit together.
  const receipt=(await client.query('INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,recorded_at,received_on,payment_reference,evidence_note,recorded_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id',[companyId,invoiceId,plan.payment.amountCents,plan.payment.currency,plan.payment.method,plan.payment.idempotencyKey,plan.payment.recordedAt,plan.payment.receivedOn,plan.payment.reference,plan.payment.evidenceNote,plan.payment.recordedBy])).rows[0];
  if(!receipt) throw Error('Payment receipt failed');

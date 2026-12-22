@@ -1,0 +1,327 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "isolated integration candidate; not runtime activation or authority",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/agent-binding.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/agent-binding.ts",
+      "sourceBlob": "ebbc8b86109f04911269c7e1bf0f32c341e6b0a4",
+      "targetBlob": "69b80171379f25fcf287093d14d246ecc7869b67",
+      "bytes": 7946,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/contract.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/contract.ts",
+      "sourceBlob": "50f855513f2767f6c7dc675fdcf6deee4b76476e",
+      "targetBlob": "ccd54bd6d136bc7fffbec71ef80fb64756c34eae",
+      "bytes": 3781,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/delegation-envelope.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/delegation-envelope.ts",
+      "sourceBlob": "d09e7f0e8dcb1636018c22dbef0d72a7cd9d5fc2",
+      "targetBlob": "ae7e393e1a1d9a2d0ecd28ac64709440d6e581e3",
+      "bytes": 10417,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/delegation.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/delegation.ts",
+      "sourceBlob": "5d9ebafec413111a2bc5d9051b4dbe8177c54297",
+      "targetBlob": "bcd25a456166de65cf68056bff3a98b055d3c2e1",
+      "bytes": 1626,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/diagnostics.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/diagnostics.ts",
+      "sourceBlob": "adfa2723244e0af259fdba7e070560c357330470",
+      "targetBlob": "b0a4bcd9bc85bd1b985b61743278e693aff8f8c1",
+      "bytes": 11485,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/e2e-verification.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/e2e-verification.ts",
+      "sourceBlob": "73da3a2d491f1c83b29a82808e06ef0ec35434eb",
+      "targetBlob": "0cf1f1e39d8a3db2772d6f0780b5b9e611c148ca",
+      "bytes": 9000,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/escalation-runtime.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/escalation-runtime.ts",
+      "sourceBlob": "2416cff348f7247f1d58b221bef24415eb2f49d9",
+      "targetBlob": "b77b8d82182f16d0c5b269aa281bb9df0dd482eb",
+      "bytes": 10691,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/hierarchy.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/hierarchy.ts",
+      "sourceBlob": "8a7f9d63113ba20ab1216631f008e15cb3ca15ac",
+      "targetBlob": "6a6d7edccc9d792256113f3392c2b8b30e8ee02a",
+      "bytes": 1635,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/human-participant.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/human-participant.ts",
+      "sourceBlob": "03e5ee8fb5b0a01582b882c5a4f3bab0c98526e2",
+      "targetBlob": "f642a5b2bf3612d3006f4f4a893ba55af54bb395",
+      "bytes": 1889,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/index.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/index.ts",
+      "sourceBlob": "d2439a2b6a097cf543a950fe29c1ea451318a1a5",
+      "targetBlob": "50a4e29f51864e7b7bba10890f0bf5f6d000640c",
+      "bytes": 715,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/manager-runtime.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/manager-runtime.ts",
+      "sourceBlob": "3a96e98b9586e4c3e8f8fe248196f64f1e792413",
+      "targetBlob": "c7907453601cface7f0af199ed9322f6c7c64502",
+      "bytes": 9958,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass01-inventory.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass01-inventory.json",
+      "sourceBlob": "2cf606722a5f61e6e840f8cbe47a7202d96489d7",
+      "targetBlob": "2cf606722a5f61e6e840f8cbe47a7202d96489d7",
+      "bytes": 2291,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass02-manager-runtime.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass02-manager-runtime.json",
+      "sourceBlob": "f2a1500d0fd10b49684db8290c258c65453048fc",
+      "targetBlob": "f2a1500d0fd10b49684db8290c258c65453048fc",
+      "bytes": 995,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass03-supervisor-runtime.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass03-supervisor-runtime.json",
+      "sourceBlob": "c43bc8813230ee69086a50678df58e72a38e2647",
+      "targetBlob": "c43bc8813230ee69086a50678df58e72a38e2647",
+      "bytes": 1415,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass04-agent-binding.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass04-agent-binding.json",
+      "sourceBlob": "1bbfa34999bf0af4e66d3ed399a687cbef0b479d",
+      "targetBlob": "1bbfa34999bf0af4e66d3ed399a687cbef0b479d",
+      "bytes": 841,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass05-worker-runtime.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass05-worker-runtime.json",
+      "sourceBlob": "9cebb184a9a2421edab8f7736dd9f07f82d8fead",
+      "targetBlob": "9cebb184a9a2421edab8f7736dd9f07f82d8fead",
+      "bytes": 1086,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass06-delegation-envelope.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass06-delegation-envelope.json",
+      "sourceBlob": "48cc85b53e7dcb057566a7f48c7a0282e63ece0a",
+      "targetBlob": "48cc85b53e7dcb057566a7f48c7a0282e63ece0a",
+      "bytes": 780,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass07-escalation-approval.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass07-escalation-approval.json",
+      "sourceBlob": "03a3d3861248630d4e5fa79c3701181ad456465a",
+      "targetBlob": "03a3d3861248630d4e5fa79c3701181ad456465a",
+      "bytes": 733,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass08-state-persistence.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass08-state-persistence.json",
+      "sourceBlob": "db0e16940479878923cfc0f23b3da2bf6feaeb92",
+      "targetBlob": "db0e16940479878923cfc0f23b3da2bf6feaeb92",
+      "bytes": 676,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass09-diagnostics-admin.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass09-diagnostics-admin.json",
+      "sourceBlob": "7e9aa54cc797eedafe9af41cfcb698996986186e",
+      "targetBlob": "7e9aa54cc797eedafe9af41cfcb698996986186e",
+      "bytes": 404,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/pass10-e2e-verification.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/pass10-e2e-verification.json",
+      "sourceBlob": "17ad2822941b984c7b47ceff842ebaa1de86a3fa",
+      "targetBlob": "17ad2822941b984c7b47ceff842ebaa1de86a3fa",
+      "bytes": 585,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/propagation.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/propagation.ts",
+      "sourceBlob": "a81e0de53c47eb4105501cbd3126cb28caff73bd",
+      "targetBlob": "c2b956e239e33f32092130f24c58acf8fb49d7dd",
+      "bytes": 1571,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/responsibility.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/responsibility.ts",
+      "sourceBlob": "797ea6288379f1ae515c15ccdafa0b0ccde3799b",
+      "targetBlob": "d0d6e85314e01bc579e313f8ee7eb93afd2e4521",
+      "bytes": 2046,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/role-leakage.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/role-leakage.ts",
+      "sourceBlob": "0001eae2a4bfb517869b69a11c8c4f662bb5b05b",
+      "targetBlob": "89b95ee41ff2af012fc57223eba6ac873f124910",
+      "bytes": 1605,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/runtime-integration.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/runtime-integration.ts",
+      "sourceBlob": "c5dadd0ef25adec559ff9e2b99efbc547ae28675",
+      "targetBlob": "10bcb6b74c226d0cc1bffb5c1bef789b19904940",
+      "bytes": 3652,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/state-persistence.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/state-persistence.ts",
+      "sourceBlob": "78f7de72089312e00b6c57adbd3a114359252e70",
+      "targetBlob": "a30d780449c0b6af822f6a9526e502d8b04dbf00",
+      "bytes": 25429,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/supervisor-runtime.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/supervisor-runtime.ts",
+      "sourceBlob": "4f3df270900d02131bddc7b86c8b3abbfc72176d",
+      "targetBlob": "8c6dd892efb8731d1f4cb3281b408455ed9ff101",
+      "bytes": 14424,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/worker-runtime.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/worker-runtime.ts",
+      "sourceBlob": "ab18276dfe037c8103f7c199bd4ace216362c988",
+      "targetBlob": "ee10e7ab069a5c542b0e46c8a5029ea45c770b04",
+      "bytes": 11477,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-hierarchy/workforce-hierarchy.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-hierarchy/workforce-hierarchy.json",
+      "sourceBlob": "67a36d360f411d0f34730f54a2a7f9a0dc3e3270",
+      "targetBlob": "67a36d360f411d0f34730f54a2a7f9a0dc3e3270",
+      "bytes": 30626,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-registry/capability-binding.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-registry/capability-binding.ts",
+      "sourceBlob": "d53daa6bbc9ba41a2e3ca9abac8e4284ef7c27ea",
+      "targetBlob": "148f9ee6d53bc0a9ff1b347fa84a59077b858658",
+      "bytes": 891,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-registry/index.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-registry/index.ts",
+      "sourceBlob": "5b0271589d5cb81c277afa94d30588c26d8e9f81",
+      "targetBlob": "12d1fc52d45622e474f0459f389cda3f164ae0c2",
+      "bytes": 260,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-registry/projection.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-registry/projection.ts",
+      "sourceBlob": "4c17fbe231059fe7b1b952026c4925dc4207ac05",
+      "targetBlob": "5fe5564717934d1b3cf70892a9f48be32d42ac83",
+      "bytes": 1235,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-registry/registry.ts",
+      "target": "packages/field-workforce-hierarchy/src/workforce-registry/registry.ts",
+      "sourceBlob": "82d6a2c74fa95ee664ecc30598276f2adb27456d",
+      "targetBlob": "79edaeab015c510d0d09bac74e7d512084d2112c",
+      "bytes": 953,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-registry/workforce-runtime-registry.json",
+      "target": "packages/field-workforce-hierarchy/src/workforce-registry/workforce-runtime-registry.json",
+      "sourceBlob": "a020358425fa484dc13d2fdb634908fb695ea0ec",
+      "targetBlob": "a020358425fa484dc13d2fdb634908fb695ea0ec",
+      "bytes": 125382,
+      "disposition": "unchanged reference data"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-hierarchy-contract.test.mjs",
+      "target": "tests/donors/field-workforce-hierarchy/contract.test.mjs",
+      "sourceBlob": "254b99ab484c0e4871966f9163d11478927f3f70",
+      "targetBlob": "ef5340a22ad174773dd00604b06d03fac039900c",
+      "bytes": 1940,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-hierarchy-delegation.test.mjs",
+      "target": "tests/donors/field-workforce-hierarchy/delegation.test.mjs",
+      "sourceBlob": "cd4d363ad73b5905776a45b9966af52a2859b122",
+      "targetBlob": "abdba15764ec1aa709c913cc5aaac44335051ddc",
+      "bytes": 4904,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-hierarchy-diagnostics.test.mjs",
+      "target": "tests/donors/field-workforce-hierarchy/diagnostics.test.mjs",
+      "sourceBlob": "48ebfdf3025ff0150063316fb2215b010285c24f",
+      "targetBlob": "1cdff11f8abfd3adf8e11e77c06c138315821881",
+      "bytes": 4680,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-hierarchy-e2e.test.mjs",
+      "target": "tests/donors/field-workforce-hierarchy/e2e.test.mjs",
+      "sourceBlob": "3f978a258cb55f773004a18897e8760b53ff07f6",
+      "targetBlob": "e8e8e80fa50ec77ad7a2d5a133ee501eaf74f2e9",
+      "bytes": 6269,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-hierarchy-escalation.test.mjs",
+      "target": "tests/donors/field-workforce-hierarchy/escalation.test.mjs",
+      "sourceBlob": "010f0570c6dc4866227425dc6a8ac1a4d6e36b35",
+      "targetBlob": "bf18f416ee62c50950569bb531b4d56cce80dddf",
+      "bytes": 7550,
+      "disposition": "adapted import paths and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-hierarchy-state-persistence.test.mjs",
+      "target": "tests/donors/field-workforce-hierarchy/state-persistence.test.mjs",
+      "sourceBlob": "a70ab00688604f77329286347052452058251ccf",
+      "targetBlob": "79880d8625c2a7149ae7d09a914596810c09360f",
+      "bytes": 8053,
+      "disposition": "adapted import paths and provenance"
+    }
+  ]
+}

@@ -9,7 +9,43 @@ import test from "node:test";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const archive = "vendor/field-service-workforce-originals";
 const groups = ["field-interaction-engine", "field-workforce-domain", "field-workforce-source"];
-const manifests = new Set(["SOURCE-MANIFEST.json", "SOURCE-MANIFEST-P003.json", "SOURCE-MANIFEST-P004.json"]);
+const requiredManifests = new Map(groups.map(group => [group, group === "field-workforce-source"
+  ? ["SOURCE-MANIFEST.json", "SOURCE-MANIFEST-P003.json", "SOURCE-MANIFEST-P004.json"]
+  : ["SOURCE-MANIFEST.json"]]));
+const isManifest = name => /^SOURCE-MANIFEST(?:-P[0-9]{3})?\.json$/.test(name);
+
+// Accept existing donor manifest schemas without accepting contradictory pins.
+function manifestValue(entry, keys) {
+  assert.ok(entry && typeof entry === "object" && !Array.isArray(entry), "Invalid manifest entry");
+  const values = keys.filter(key => Object.hasOwn(entry, key)).map(key => entry[key]);
+  assert.ok(values.length > 0 && values.every(value => typeof value === "string" && value === values[0]),
+    `Missing or inconsistent manifest fields: ${keys.join("/")}`);
+  return values[0];
+}
+
+function manifestPin(entry) {
+  return {
+    destination: manifestValue(entry, ["destination", "target"]),
+    expected: manifestValue(entry, ["blob", "sha", "sourceBlob"]),
+  };
+}
+
+test("numbered reference manifests support existing donor schemas and reject conflicting pins", () => {
+  const sha = "a".repeat(40);
+  for (const name of ["SOURCE-MANIFEST.json", "SOURCE-MANIFEST-P002.json", "SOURCE-MANIFEST-P010.json"]) {
+    assert.equal(isManifest(name), true);
+  }
+  for (const name of ["nested/SOURCE-MANIFEST-P002.json", "SOURCE-MANIFEST-P2.json", "SOURCE-MANIFEST-P002.json.bak"]) {
+    assert.equal(isManifest(name), false);
+  }
+  for (const entry of [{ destination: "p", sha }, { destination: "p", blob: sha }, { target: "p", sourceBlob: sha }]) {
+    assert.deepEqual(manifestPin(entry), { destination: "p", expected: sha });
+  }
+  assert.throws(() => manifestPin({ destination: "p", target: "q", sha }), /inconsistent/);
+  assert.throws(() => manifestPin({ destination: "p", sha, sourceBlob: "b".repeat(40) }), /inconsistent/);
+  assert.throws(() => manifestPin({ destination: "p", sha: null }), /inconsistent/);
+  assert.throws(() => manifestPin({ destination: "p" }), /inconsistent/);
+});
 const trackedFiles = () => execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
 
 function archiveFiles(path) {
@@ -29,17 +65,18 @@ test("all field workforce reference payloads retain their manifest-pinned Git bl
     const files = archiveFiles(groupRoot.slice(0, -1));
     const metadata = files.filter(file => {
       const name = file.slice(groupRoot.length);
-      return name === "README.md" || manifests.has(name);
+      return name === "README.md" || isManifest(name);
     });
     const pins = new Set();
-    let manifestCount = 0;
-    for (const file of metadata) {
-      if (!manifests.has(file.slice(groupRoot.length))) continue;
-      manifestCount++;
+    const manifestFiles = metadata.filter(file => isManifest(file.slice(groupRoot.length)));
+    for (const name of requiredManifests.get(group)) {
+      assert.ok(manifestFiles.includes(groupRoot + name), `Missing required reference manifest: ${groupRoot + name}`);
+    }
+    for (const file of manifestFiles) {
       const { files: entries } = JSON.parse(readFileSync(join(root, file), "utf8"));
       assert.ok(Array.isArray(entries) && entries.length > 0);
-      for (const { destination, blob, sha } of entries) {
-        const expected = blob ?? sha;
+      for (const entry of entries) {
+        const { destination, expected } = manifestPin(entry);
         assert.match(expected, /^[0-9a-f]{40}$/);
         assert.ok(destination.startsWith(groupRoot) && destination.split("/").every(part => part !== ".." && part !== "." && part !== ""), "Reference manifest must stay in its group");
         assert.ok(!pins.has(destination) && !metadata.includes(destination), `Invalid duplicate or metadata pin: ${destination}`);
@@ -50,7 +87,6 @@ test("all field workforce reference payloads retain their manifest-pinned Git bl
         assert.equal(hash, expected, destination);
       }
     }
-    assert.equal(manifestCount, group === "field-workforce-source" ? 3 : 1);
     assert.deepEqual([...pins].sort(), files.filter(file => !metadata.includes(file)).sort());
   }
 });

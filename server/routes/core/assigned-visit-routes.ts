@@ -7,6 +7,7 @@ import { getCompanyScope, CompanyScopeError } from "../../middleware/company-sco
 import { withTenant } from "../../infrastructure/database/tenant-context";
 import { changeJobVisit } from "../../modules/business/job-visit-store.mjs";
 import { isUnchangedBusinessRow } from "../../modules/business/business-mutation-result.mjs";
+import { registerFieldDayRoutes } from "./field-day-routes";
 
 // Native member self-service surface. Do not weaken businessHandler's owner/admin
 // boundary; this endpoint accepts no caller-supplied staff or tenant identity.
@@ -16,6 +17,7 @@ const visitParams = z.object({ jobId: z.string().uuid(), visitId: z.string().uui
 const visitChange = z.discriminatedUnion("status", [z.object({ status: z.literal("arrived") }).strict(), z.object({ status: z.literal("in_progress") }).strict(), z.object({ status: z.literal("completed"), completionNote: z.string().trim().min(1).max(4000) }).strict()]);
 const lifecycleMessages = new Map([["Schedule job before recording visit activity","Ask your administrator to schedule the job first."],["Start job before completing visit","Ask your administrator to start the parent job first."],["Invalid visit transition","Reload the visit and use its next available status."],["Completion evidence replay conflict","Different completion evidence is already recorded. Refresh and reconcile."],["Staff assignment required","The visit is no longer assigned."]]);
 export function registerAssignedVisitRoutes(app: Express, deps: { pool: Pool; authenticate: RequestHandler } = { pool, authenticate: authenticateToken as RequestHandler }): void {
+  registerFieldDayRoutes(app,deps);
   app.get("/api/desk/business/my-visits", (_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); }, deps.authenticate, async (req: AuthRequest, res: Response) => {
     const actor = req.userId;
     if (typeof actor !== "string" || !actor || req.user?.id !== actor) { res.status(401).json({ error: "Authentication required" }); return; }

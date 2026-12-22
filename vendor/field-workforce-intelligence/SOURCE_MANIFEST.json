@@ -1,0 +1,342 @@
+{
+  "sourceRepository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "sourceCommit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "sourcePrefix": "packages/titan-platform/src/ported/titan-intelligence/",
+  "disposition": "staged-original-unmounted",
+  "rights": "unconfirmed; review before activation",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/ai-core/provider-registry.ts",
+      "target": "vendor/field-workforce-intelligence/src/ai-core/provider-registry.ts",
+      "gitBlobSha": "905f9050c1d3b062432b29b56f2574589cbbb753",
+      "bytes": 3227
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/consequence-intelligence.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/consequence-intelligence.ts",
+      "gitBlobSha": "beec0a0718d14898ea9dad19ae4c154f81787097",
+      "bytes": 5601
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/convergence-intelligence.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/convergence-intelligence.ts",
+      "gitBlobSha": "c6186078a43f107ef00a3179dae3c02bd6dbd103",
+      "bytes": 4868
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/defaults.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/defaults.ts",
+      "gitBlobSha": "0fcea6dbbb582b4db70655abc9b10a49a9d38797",
+      "bytes": 1548
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/divergence-intelligence.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/divergence-intelligence.ts",
+      "gitBlobSha": "d5544567a78c6a6358841ea68295706ab21adf19",
+      "bytes": 5355
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/divergence-severity.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/divergence-severity.ts",
+      "gitBlobSha": "7cf5232ff0718ffc550c57f575b9f17086118c66",
+      "bytes": 6368
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/dynamic-intelligence-topology.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/dynamic-intelligence-topology.ts",
+      "gitBlobSha": "8c9c1c34898ff8ab1a049bfdefe9c061f22058c5",
+      "bytes": 2850
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/evidence-independence.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/evidence-independence.ts",
+      "gitBlobSha": "742701570c3385ec5dafb083fe0be8b40219617e",
+      "bytes": 4465
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/high-risk-agreement-challenge.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/high-risk-agreement-challenge.ts",
+      "gitBlobSha": "cedd51e4a589b7c869c2582bc33483023601207a",
+      "bytes": 4495
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/intelligence-team-a.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/intelligence-team-a.ts",
+      "gitBlobSha": "5f5e2a946b545b3df49ccc72d0ea810dba6b4740",
+      "bytes": 5136
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/intelligence-team-b.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/intelligence-team-b.ts",
+      "gitBlobSha": "1140d3b1ff05bf1bff07bf2a2f09912315ae3d54",
+      "bytes": 6013
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/intelligence-team-c.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/intelligence-team-c.ts",
+      "gitBlobSha": "bc5a3639354086c8e3f14a08eb11d227f889b942",
+      "bytes": 8414
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/lens-assignment.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/lens-assignment.ts",
+      "gitBlobSha": "b8010e86a07747f909d88130e1bb1a5ee52ef31e",
+      "bytes": 6823
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/persistent-core.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/persistent-core.ts",
+      "gitBlobSha": "750d024f58d320bf7624f0d5c2085963f56d4390",
+      "bytes": 8526
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/processing-lifecycle.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/processing-lifecycle.ts",
+      "gitBlobSha": "111eb9a617722e315caedc4a34bd5ba1ea2ce959",
+      "bytes": 27763
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/reality-provenance-evidence.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/reality-provenance-evidence.ts",
+      "gitBlobSha": "8d4083b75f21aaa4ed28fd8994fe1c3d500086a4",
+      "bytes": 2788
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/risk-classification.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/risk-classification.ts",
+      "gitBlobSha": "c604b81cbd5a614b7ee3d6d6fefab9608528195a",
+      "bytes": 5537
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/semantic-evidence.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/semantic-evidence.ts",
+      "gitBlobSha": "64360a1ad44e788f7e62fcab3e752489f91e9ed4",
+      "bytes": 2465
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/shared-blind-spot.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/shared-blind-spot.ts",
+      "gitBlobSha": "fba799c13c9cbb5019a10525e789378c1d4a27a7",
+      "bytes": 10747
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/storage.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/storage.ts",
+      "gitBlobSha": "da00853fd9c4cfb87ffa3118352bc9a5b9afd135",
+      "bytes": 1795
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/core/zero-synthesis.ts",
+      "target": "vendor/field-workforce-intelligence/src/core/zero-synthesis.ts",
+      "gitBlobSha": "8a355232da752838e526d66323d396aa06adea09",
+      "bytes": 5167
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/adapter-registry.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/adapter-registry.ts",
+      "gitBlobSha": "b0b3b4c33c561739bbe79c58386a29efb5efafb0",
+      "bytes": 3848
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/adaptive-risk-assessment.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/adaptive-risk-assessment.ts",
+      "gitBlobSha": "9586f6865da3f1516188da35d89716053bebf71b",
+      "bytes": 12492
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/adaptive-time-policy.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/adaptive-time-policy.ts",
+      "gitBlobSha": "0051edef5821ef571c4f5303d9ecc85e0dd21db4",
+      "bytes": 15183
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/authority-requirement-engine.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/authority-requirement-engine.ts",
+      "gitBlobSha": "ecc03d9d55b1da261fe281171b46226b0d543e1d",
+      "bytes": 14686
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/correlation-layer.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/correlation-layer.ts",
+      "gitBlobSha": "9862a9e49c6c29a546515bd60517726897961820",
+      "bytes": 5939
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/cross-domain-relationship-graph.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/cross-domain-relationship-graph.ts",
+      "gitBlobSha": "829053b703fef5d8bd319f8a687f13f2cbf4a0ae",
+      "bytes": 12585
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/decision-explanation-engine.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/decision-explanation-engine.ts",
+      "gitBlobSha": "f245aeb8d327361f07f303e839e1328eed024c87",
+      "bytes": 10750
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/decision-packet.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/decision-packet.ts",
+      "gitBlobSha": "567c7d0bc7cc154c2dc52b2e10037c90d629639b",
+      "bytes": 8890
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/packet-dedup-supersession.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/packet-dedup-supersession.ts",
+      "gitBlobSha": "36ada1b7aebfed28ec81622c269a774f852dc2bb",
+      "bytes": 11692
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/recommended-action.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/recommended-action.ts",
+      "gitBlobSha": "0403d504fdc39d9eed88b755f2d52917652bc08e",
+      "bytes": 18544
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/rewindable-decision-history.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/rewindable-decision-history.ts",
+      "gitBlobSha": "48062a1af0a6154d5ab695f9b7f61b96f08a0bbb",
+      "bytes": 13369
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/t0gm-decision-view.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/t0gm-decision-view.ts",
+      "gitBlobSha": "119a058b10958a61d57c9137fe6f8a95e091b33b",
+      "bytes": 9388
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/trust-aware-decision-gate.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/trust-aware-decision-gate.ts",
+      "gitBlobSha": "da11c09a5eee447e939990683b754838a5bfcfaa",
+      "bytes": 13113
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/decision/unified-decision-feed.ts",
+      "target": "vendor/field-workforce-intelligence/src/decision/unified-decision-feed.ts",
+      "gitBlobSha": "f99d5ca3efdea82dc03441b9958c8d4f8ae90678",
+      "bytes": 13319
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/financial-engine/decision-packet-adapter.ts",
+      "target": "vendor/field-workforce-intelligence/src/financial-engine/decision-packet-adapter.ts",
+      "gitBlobSha": "4f1e98c3e1ab0898676b22990f98104d73dfe152",
+      "bytes": 1103
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/financial-engine/decision-packet-convergence.ts",
+      "target": "vendor/field-workforce-intelligence/src/financial-engine/decision-packet-convergence.ts",
+      "gitBlobSha": "6c727d9834b3d61f7b1921c71e845a46bf6d4863",
+      "bytes": 10309
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/financial-engine/decision-packet-correlation.ts",
+      "target": "vendor/field-workforce-intelligence/src/financial-engine/decision-packet-correlation.ts",
+      "gitBlobSha": "0ea5affe23081c3b72134e09f6e545ee298d1389",
+      "bytes": 2046
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/financial-engine/money-action-queue.ts",
+      "target": "vendor/field-workforce-intelligence/src/financial-engine/money-action-queue.ts",
+      "gitBlobSha": "898536689ce437dfe913eabaa934cc607e4d5754",
+      "bytes": 1652
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/model-council/index.ts",
+      "target": "vendor/field-workforce-intelligence/src/model-council/index.ts",
+      "gitBlobSha": "f989f8ba7e39ba0e807251dc625edc2c2d2672c2",
+      "bytes": 1844
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/nexus/index.ts",
+      "target": "vendor/field-workforce-intelligence/src/nexus/index.ts",
+      "gitBlobSha": "f7936d44dcf30fd9cb0d091af0efbc10fbcd501a",
+      "bytes": 1287
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/overseer.ts",
+      "target": "vendor/field-workforce-intelligence/src/overseer.ts",
+      "gitBlobSha": "5259056a3561c450e15ed34081d16746215304cb",
+      "bytes": 9805
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/providers/ollama-local-provider.ts",
+      "target": "vendor/field-workforce-intelligence/src/providers/ollama-local-provider.ts",
+      "gitBlobSha": "3ecb6c8101bc98184457ebe2c74e3af441b084c2",
+      "bytes": 7642
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/rewind/decision-packet-adapter.ts",
+      "target": "vendor/field-workforce-intelligence/src/rewind/decision-packet-adapter.ts",
+      "gitBlobSha": "3471572b923bc771111f2f1e8469bed5fb3d74c6",
+      "bytes": 2783
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/rewind/decision-packet-correlation.ts",
+      "target": "vendor/field-workforce-intelligence/src/rewind/decision-packet-correlation.ts",
+      "gitBlobSha": "4c7845711464532789204c8644be761781c43c56",
+      "bytes": 1629
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/rewind/recovery-preview.ts",
+      "target": "vendor/field-workforce-intelligence/src/rewind/recovery-preview.ts",
+      "gitBlobSha": "00cb33a8e312942a50ce4cad38b23db978bc130e",
+      "bytes": 1402
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/shield/decision-packet-adapter.ts",
+      "target": "vendor/field-workforce-intelligence/src/shield/decision-packet-adapter.ts",
+      "gitBlobSha": "499acdc3ca3705ee6ffca2dee6e629013b298a34",
+      "bytes": 1838
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/shield/decision-packet-convergence.ts",
+      "target": "vendor/field-workforce-intelligence/src/shield/decision-packet-convergence.ts",
+      "gitBlobSha": "fda9ec27d2d6b2ef2d6e90957776b6ec96ab88fe",
+      "bytes": 10039
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/shield/decision-packet-correlation.ts",
+      "target": "vendor/field-workforce-intelligence/src/shield/decision-packet-correlation.ts",
+      "gitBlobSha": "8635a8f7626296722c4e00733e205f1e3e8f97cc",
+      "bytes": 2169
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/shield/remediation-preview.ts",
+      "target": "vendor/field-workforce-intelligence/src/shield/remediation-preview.ts",
+      "gitBlobSha": "1ea6807ad162185601ad9e68e000914cdbf17c2d",
+      "bytes": 3225
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/signal/index.ts",
+      "target": "vendor/field-workforce-intelligence/src/signal/index.ts",
+      "gitBlobSha": "847a14df1b68278330971a97c05d679d0f606e15",
+      "bytes": 1395
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/trust/decision-packet-adapter.ts",
+      "target": "vendor/field-workforce-intelligence/src/trust/decision-packet-adapter.ts",
+      "gitBlobSha": "5eb6cda3a8cebdc338435e1724df64a0ba01d40d",
+      "bytes": 2533
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/trust/decision-packet-correlation.ts",
+      "target": "vendor/field-workforce-intelligence/src/trust/decision-packet-correlation.ts",
+      "gitBlobSha": "98f0069d79f59bf35752fe7ce072224cb8bd74fc",
+      "bytes": 1395
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-intelligence/trust/evidence-quality-engine.ts",
+      "target": "vendor/field-workforce-intelligence/src/trust/evidence-quality-engine.ts",
+      "gitBlobSha": "a1a833a01450f88f9f2a8cc9bdbe7c60131e5284",
+      "bytes": 11362
+    }
+  ],
+  "issues": [
+    735,
+    736,
+    921,
+    920,
+    930,
+    932,
+    481
+  ]
+}

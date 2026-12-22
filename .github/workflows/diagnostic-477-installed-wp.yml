@@ -1,0 +1,115 @@
+name: Disposable installed WP booking transport pilot
+on:
+  push:
+    branches: [verify/477-loopback-reply-relay]
+    paths:
+      - '.github/workflows/diagnostic-477-installed-wp.yml'
+      - 'tests/postgres/diagnostic-477/**'
+      - 'tests/postgres/support/front-desk-booking-reply-relay.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installed-wp-transport:
+    if: github.ref == 'refs/heads/verify/477-loopback-reply-relay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-throwaway-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Masterleeaus/Scheduling-Enquiries-Manager
+          ref: 2daff57efc36807d48975195657d439168828f2d
+          path: pinned-scheduling
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, xml, mbstring, curl, zip, gd, intl
+      - name: Install exact native test dependencies
+        run: npm ci
+      - name: Provision public fixture tools and exact checkout ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          export WP_CLI="$RUNNER_TEMP/477-wp-cli.phar" WP_DIR="$RUNNER_TEMP/477-wp" PILOT_ZIP="$RUNNER_TEMP/477-scheduling.zip"
+          printf 'WP_CLI=%s\nWP_DIR=%s\nPILOT_ZIP=%s\n' "$WP_CLI" "$WP_DIR" "$PILOT_ZIP" >> "$GITHUB_ENV"
+          test "$(git -C pinned-scheduling rev-parse HEAD)" = 2daff57efc36807d48975195657d439168828f2d
+          bash pinned-scheduling/tools/release/build-zip.sh pinned-scheduling/titan-zero-scheduling-enquiries-manager "$PILOT_ZIP"
+          echo "PLUGIN_PIN=2daff57efc36807d48975195657d439168828f2d ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
+          curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$WP_CLI" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$RUNNER_TEMP/477-wp.zip" https://wordpress.org/latest.zip
+          unzip -q "$RUNNER_TEMP/477-wp.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/wordpress" "$WP_DIR"
+          mysql -h127.0.0.1 -P3306 -uroot -proot -e "CREATE DATABASE wp_477; CREATE USER 'wp477'@'%' IDENTIFIED BY 'wp477-test'; GRANT ALL ON wp_477.* TO 'wp477'@'%';"
+          php "$WP_CLI" --path="$WP_DIR" config create --dbname=wp_477 --dbuser=wp477 --dbpass=wp477-test --dbhost=127.0.0.1:3306 --skip-check
+          php "$WP_CLI" --path="$WP_DIR" config set DISABLE_WP_CRON true --raw
+          php "$WP_CLI" --path="$WP_DIR" core install --url=http://127.0.0.1:8090 --title="Disposable 477" --admin_user=pilot --admin_password='pilot-only-test-pass' --admin_email=pilot@example.test --skip-email
+          # WordPress CLI may infer the install directory as an asset URL path.
+          php "$WP_CLI" --path="$WP_DIR" option update home http://127.0.0.1:8090
+          php "$WP_CLI" --path="$WP_DIR" option update siteurl http://127.0.0.1:8090
+          php "$WP_CLI" --path="$WP_DIR" plugin install "$PILOT_ZIP"
+          mkdir -p "$RUNNER_TEMP/477-verification"
+          unzip -q "$PILOT_ZIP" -d "$RUNNER_TEMP/477-verification"
+          diff -qr "$RUNNER_TEMP/477-verification/titan-zero-scheduling-enquiries-manager" "$WP_DIR/wp-content/plugins/titan-zero-scheduling-enquiries-manager"
+          php "$WP_CLI" --path="$WP_DIR" core version
+          php -l tests/postgres/diagnostic-477/installed-booking-transport.php
+          chmod -R a+rX "$WP_DIR"
+          chmod a+r "$WP_CLI"
+      - name: Provision the pinned browser outside the measured boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/477-playwright --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers /tmp/477-playwright/node_modules/.bin/playwright install --with-deps chromium
+          chmod -R a+rX /tmp/477-playwright /tmp/477-playwright-browsers
+      - name: Activate and measure installed WordPress transport under loopback-only egress
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The runner checkout and runner.temp may not be traversable by nobody.
+          STAGE="$(mktemp -d /tmp/477-wp-pilot.XXXXXXXX)"
+          chmod 755 "$STAGE"
+          cp -a "$WP_DIR" "$STAGE/wp"
+          cp "$WP_CLI" "$STAGE/wp-cli.phar"
+          mkdir -p "$STAGE/diagnostic-477" "$STAGE/support"
+          cp tests/postgres/diagnostic-477/* "$STAGE/diagnostic-477/"
+          cp pinned-scheduling/tests/runtime/oversell-state.php "$STAGE/diagnostic-477/"
+          cp tests/postgres/support/front-desk-booking-reply-relay.mjs "$STAGE/support/"
+          chmod -R a+rX "$STAGE"
+          diff -qr "$WP_DIR/wp-content/plugins/titan-zero-scheduling-enquiries-manager" "$STAGE/wp/wp-content/plugins/titan-zero-scheduling-enquiries-manager"
+          WP_DIR="$STAGE/wp"
+          WP_CLI="$STAGE/wp-cli.phar"
+          export WP_DIR WP_CLI
+          TEST_UID="$(id -u nobody)"
+          NODE="$(command -v node)"
+          sudo iptables -I OUTPUT -m owner --uid-owner "$TEST_UID" ! -d 127.0.0.0/8 -j REJECT
+          trap 'sudo iptables -D OUTPUT -m owner --uid-owner "$TEST_UID" ! -d 127.0.0.0/8 -j REJECT; sudo ip6tables -D OUTPUT -m owner --uid-owner "$TEST_UID" ! -d ::1/128 -j REJECT || true; rm -rf "$STAGE"' EXIT
+          sudo ip6tables -I OUTPUT -m owner --uid-owner "$TEST_UID" ! -d ::1/128 -j REJECT
+          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" php "$WP_CLI" --path="$WP_DIR" plugin activate titan-zero-scheduling-enquiries-manager
+          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" "$NODE" "$STAGE/diagnostic-477/installed-booking-transport.mjs"
+          TENANT_PG_DISPOSABLE=true TENANT_PG_INTEGRATION_URL=postgres://postgres:ci-only-throwaway-password@127.0.0.1:5432/postgres \
+            "$NODE" --experimental-transform-types tests/postgres/diagnostic-477/installed-native-booking.mjs
+          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" NODE_PATH=/tmp/477-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers "$NODE" "$STAGE/diagnostic-477/installed-public-browser-ready.cjs"

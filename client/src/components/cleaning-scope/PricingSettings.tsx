@@ -1,0 +1,5 @@
+import {NumberField} from "./Controls";
+import type {Config} from "@/lib/cleaning-scope-contract";
+export function PricingSettings({config,change}:{config:Config;change:(c:Config)=>void}){
+ return <section className="grid gap-2"><h4 className="font-semibold">Planning price rules</h4><p className="text-sm">The current service rate and duration are the base. Extra task amounts are explicit additions; hourly extra minutes also extend the base. No tax or binding quote is calculated.</p><label><input type="checkbox" checked={config.minimumCents!==null} onChange={e=>change({...config,minimumCents:e.target.checked?0:null})}/> Set minimum ex-tax amount</label>{config.minimumCents!==null&&<NumberField label="Minimum (cents)" value={config.minimumCents} max={100000000} change={minimumCents=>change({...config,minimumCents})}/>}<div className="grid gap-2 sm:grid-cols-3">{(["weekly","fortnightly","monthly"] as const).map(k=><NumberField key={k} label={k+" discount (bps; 100 = 1%)"} value={config.frequencyDiscountBps[k]} max={10000} change={n=>change({...config,frequencyDiscountBps:{...config.frequencyDiscountBps,[k]:n}})}/>)}</div></section>;
+}

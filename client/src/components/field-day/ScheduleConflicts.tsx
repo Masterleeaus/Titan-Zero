@@ -1,0 +1,4 @@
+import {Card} from "@/components/ui/card";
+import type {FieldDay} from "@/lib/field-day-contract";
+import {displayTime,formatMinutes} from "@/lib/field-day-date";
+export function ScheduleConflicts({data}:{data:FieldDay}){const byId=new Map(data.visits.map(v=>[v.id,v]));return <section className="space-y-2"><h3 className="font-semibold">Schedule overlaps</h3><p className="text-sm">{data.conflicts.count} overlapping pairs · {formatMinutes(data.schedule.overlappingMinutes)} summed demand above union coverage. Ask an administrator to reconcile assignments.</p>{data.conflicts.truncated&&<p>First 50 pairs shown.</p>}{data.conflicts.pairs.map(p=><Card key={p.firstId+":"+p.secondId} className="p-3"><p>{byId.get(p.firstId)?.title} / {byId.get(p.secondId)?.title}</p><p>{displayTime(p.start,data.window.timezone)} · {formatMinutes(p.minutes)}</p></Card>)}</section>;}

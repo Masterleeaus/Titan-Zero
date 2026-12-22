@@ -1,0 +1,4 @@
+import {Card} from "@/components/ui/card";
+import type {FieldDay} from "@/lib/field-day-contract";
+import {reviewLabels} from "@/lib/field-day-review-labels";
+export function ReviewChecklist({data}:{data:FieldDay}){return <Card className="space-y-3 p-4"><h3 className="font-semibold">End-of-day evidence review</h3><p className="text-sm">{data.review.visitReviewClear?"No visit-only review flags":"Visit evidence needs review"} · {data.review.dayState} calendar day</p>{data.review.checks.map(c=><div key={c.key} className="flex flex-wrap justify-between gap-2 border-t pt-2 text-sm"><span>{reviewLabels[c.key]}</span><span>{c.state==="unknown"?"Not verified":c.state==="clear"?"No flag":c.count+" to review"}</span></div>)}<p className="text-xs">Attendance, activity, mileage, receipts and offline evidence are not integrated into this snapshot. Day close and payroll approval are unavailable; this checklist does not close or certify a day.</p></Card>;}

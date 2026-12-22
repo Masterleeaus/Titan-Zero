@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {localDate,shiftDate,formatMinutes,supportedZone} from '../../client/src/lib/field-day-date.ts';
+test('calendar day navigation does not add 24 hours to local DST midnight',()=>{assert.equal(localDate(new Date('2026-12-18T15:00:00Z'),'Australia/Melbourne'),'2026-12-19');assert.equal(shiftDate('2026-12-31',1),'2027-01-01');assert.equal(formatMinutes(90),'1h 30m');assert.equal(supportedZone('bad/zone'),false);});

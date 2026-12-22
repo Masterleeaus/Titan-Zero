@@ -20,6 +20,7 @@ import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvo
 import { getJobFinancialSummary, saveJobCosts } from "../../modules/business/job-financial-summary.mjs";
 import { registerNativeReportingRoutes } from "./native-reporting-routes";
 import { registerFieldCaptureRoutes } from "./field-capture-routes";
+import { registerOperationsReviewRoutes } from "./operations-review-routes";
 
 const uuid = z.string().uuid();
 const money = z.number().int().min(0).max(2147483647);
@@ -75,6 +76,7 @@ const invoiceColumns = 'id,company_id AS "companyId",quote_id AS "quoteId",work_
 export function registerBusinessWorkflowRoutes(app: Express): void {
   registerNativeReportingRoutes(app);
   registerFieldCaptureRoutes(app);
+  registerOperationsReviewRoutes(app);
   const prefix = "/api/desk/business";
   const transact = (companyId, work) => withTenant(pool,companyId,work);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {

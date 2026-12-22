@@ -1,0 +1,4 @@
+export const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),co=id(1),service={id:id(2),companyId:co,name:'Cleaning',pricingMode:'fixed',rateCents:10000,currency:'AUD',durationMinutes:60,active:true,version:1};
+export const task=(n,tier,extraCents=0,optional=false)=>({id:id(n),label:'Task '+n,tier,unit:'task',quantity:1,extraMinutes:0,extraCents,optional});
+export const config={name:'Scope',category:'regular',assumptions:[],exclusions:['External windows'],minimumCents:null,frequencyDiscountBps:{once:0,weekly:1000,fortnightly:0,monthly:0},tasks:[task(3,'budget'),task(4,'standard',1000),task(5,'premium',2000),task(6,'premium',500,true)],materials:[],active:true};
+export const revision={id:id(7),companyId:co,serviceId:service.id,templateId:id(8),version:1,serviceVersion:1,actorId:'owner',config};

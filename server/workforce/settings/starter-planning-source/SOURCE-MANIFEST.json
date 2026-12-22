@@ -1,0 +1,342 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "commit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "source_count": 55,
+  "source_bytes": 238931,
+  "excluded_rebooking": {
+    "pr": 1203,
+    "count": 30
+  },
+  "files": [
+    {
+      "source": "packages/workforce/capacity/WorkloadCapacitySnapshot.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/capacity/WorkloadCapacitySnapshot.schema.json",
+      "sha": "e19359cf15c10455a9227aaf197503f7d8762c1a",
+      "size": 942
+    },
+    {
+      "source": "packages/workforce/capacity/workload-capacity-runtime.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/capacity/workload-capacity-runtime.mjs",
+      "sha": "1b4d8058d6520e1c49141203107b4bc6b460e05b",
+      "size": 7740
+    },
+    {
+      "source": "packages/workforce/scheduling/WorkforceScheduleRecurrence.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/WorkforceScheduleRecurrence.schema.json",
+      "sha": "aa228c7cf1549ea645b05049e552abb2eee06284",
+      "size": 731
+    },
+    {
+      "source": "packages/workforce/scheduling/assignment-offline-restart-runtime.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/assignment-offline-restart-runtime.mjs",
+      "sha": "47792ddc5dffc134d6b4c1ddd60d34e39b6f59c9",
+      "size": 8698
+    },
+    {
+      "source": "packages/workforce/scheduling/cleaning-assignment-requirement-suggestions.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/cleaning-assignment-requirement-suggestions.mjs",
+      "sha": "59f5bed8b10ec2338527e38989a6c26722da6455",
+      "size": 10132
+    },
+    {
+      "source": "packages/workforce/scheduling/manager-supervisor-team-assignment-hierarchy.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/manager-supervisor-team-assignment-hierarchy.mjs",
+      "sha": "6dbfc80592e3230771bdebf6e97ab04eee0fc641",
+      "size": 9903
+    },
+    {
+      "source": "packages/workforce/scheduling/scheduling-approval-escalation-runtime.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/scheduling-approval-escalation-runtime.mjs",
+      "sha": "aa23c581aa1c09480b96573ed873e10e7bfbf0d1",
+      "size": 7113
+    },
+    {
+      "source": "packages/workforce/scheduling/worker-availability-capacity-state.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/worker-availability-capacity-state.mjs",
+      "sha": "5ff8d47d09b51d4fd6028d289f1c11c32702b408",
+      "size": 4604
+    },
+    {
+      "source": "packages/workforce/scheduling/worker-skill-role-site-match.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/worker-skill-role-site-match.mjs",
+      "sha": "67e084011f7a1ebe17e52400c0ccf8e8f005628f",
+      "size": 7179
+    },
+    {
+      "source": "packages/workforce/scheduling/workforce-schedule-recurrence-runtime.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/workforce-schedule-recurrence-runtime.mjs",
+      "sha": "6f546c74f6bf6a01152bc5c5fee54e5dc8914916",
+      "size": 205
+    },
+    {
+      "source": "packages/workforce/scheduling/workforce-scheduling-conflict-evaluator.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/scheduling/workforce-scheduling-conflict-evaluator.mjs",
+      "sha": "4189cd2b63d57367829846417cc34cb496597fb2",
+      "size": 9331
+    },
+    {
+      "source": "packages/workforce/starter-agents/dispatch/dispatch-agent.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/dispatch/dispatch-agent.mjs",
+      "sha": "580af12b9751ff3575c2587dc6529bd05cdb68df",
+      "size": 1922
+    },
+    {
+      "source": "packages/workforce/starter-agents/quote/quote-agent.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/quote/quote-agent.mjs",
+      "sha": "9a83e0848db5ce1d093627c7be671ba27e0e4562",
+      "size": 1656
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingAdversarialBatch.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingAdversarialBatch.schema.json",
+      "sha": "629e51434ed0dfff8869db2d738d22c0726efaec",
+      "size": 891
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingApprovalEscalation.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingApprovalEscalation.schema.json",
+      "sha": "e93778fe0922e2b4a6c99c3a750452b34f61d879",
+      "size": 1431
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingCertification.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingCertification.schema.json",
+      "sha": "874a09eb9dff0d044e4f0786db67a8c8498ed942",
+      "size": 1605
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingCleaningRecommendation.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingCleaningRecommendation.schema.json",
+      "sha": "b554140d97e2700c6593da32c6552138aa9641f9",
+      "size": 1395
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingConflict.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingConflict.schema.json",
+      "sha": "95f9a7e84675ecf57eb69fc52b7fc898364a3d6b",
+      "size": 747
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingIntent.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingIntent.schema.json",
+      "sha": "1c4f8532cb5923b9ee119272fe64a782627e2309",
+      "size": 932
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingObservability.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingObservability.schema.json",
+      "sha": "59d9b9352dfa1c504eaabc425fde5d44a18d03e3",
+      "size": 1411
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingOfflineReplay.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingOfflineReplay.schema.json",
+      "sha": "7541f11a7a52fcbadae351ee975ba57b10dd89ff",
+      "size": 1141
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingOperationalConflict.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingOperationalConflict.schema.json",
+      "sha": "7c26b1549d345fa93dcc11107e6ee53d12afd75c",
+      "size": 1315
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/contracts/SchedulingRecommendation.schema.json",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/contracts/SchedulingRecommendation.schema.json",
+      "sha": "12c796c578fd8f8c3b6fa52cea62545cc115e406",
+      "size": 2990
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-adapter.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-adapter.mjs",
+      "sha": "1e86548ae42bb9edbb7716ea854a17c8ccabb56b",
+      "size": 8699
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-adversarial-batch.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-adversarial-batch.mjs",
+      "sha": "0e50822c03e44e30799f68c02c3ad3f91bf84b01",
+      "size": 6056
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-agent.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-agent.mjs",
+      "sha": "59553c7a56e9cf305e7a0a73926e4cb976737e5f",
+      "size": 1188
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-approval-escalation.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-approval-escalation.mjs",
+      "sha": "239a74a071894237ccd773a929b6478a7d1eaef9",
+      "size": 5692
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-certification.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-certification.mjs",
+      "sha": "7bd611a45c96fd7ea441335dce9309dc25b22657",
+      "size": 3528
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-cleaning-requirements.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-cleaning-requirements.mjs",
+      "sha": "c3909782ec665b47003c535677bad2fad9dc9c7d",
+      "size": 7976
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-conflict-detector.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-conflict-detector.mjs",
+      "sha": "47f93e14004a57ff3803ec970c1a334daacf070b",
+      "size": 6968
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-matcher.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-matcher.mjs",
+      "sha": "746f5010469d6cb463c194ffd4fe28f06c5fd211",
+      "size": 5648
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-observability.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-observability.mjs",
+      "sha": "512ad0b5281cebc23fa7fb527a940415e2ff9680",
+      "size": 7526
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-offline-replay.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-offline-replay.mjs",
+      "sha": "582bf64226dad78bdf02adfdf2b1f5cde937fac6",
+      "size": 4162
+    },
+    {
+      "source": "packages/workforce/starter-agents/scheduling/scheduling-state-machine.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-state-machine.mjs",
+      "sha": "772c198126ebfb5afd9fd91fcd7cc32708e87b91",
+      "size": 2906
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass02-contract-state-adapter.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass02-contract-state-adapter.test.mjs",
+      "sha": "ef4780a4a75517a83cafdc83ae432842fe28840e",
+      "size": 2349
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass03-matching-conflicts.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass03-matching-conflicts.test.mjs",
+      "sha": "847e304af17504e67b124062b2495a199766be7f",
+      "size": 4793
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass04-proposal-scoring.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass04-proposal-scoring.test.mjs",
+      "sha": "8e7dbd1feb908529949f72d985bf49be13336160",
+      "size": 4327
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass05-operational-conflicts.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass05-operational-conflicts.test.mjs",
+      "sha": "96e16325f7c584ee871c6c6245e9e684823c320f",
+      "size": 3687
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass06-cleaning-requirements.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass06-cleaning-requirements.test.mjs",
+      "sha": "1057bfb907a7e2803f8b6dc553237be2e3a387ba",
+      "size": 4082
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass07-approval-escalation.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass07-approval-escalation.test.mjs",
+      "sha": "1767087ce0e1c02ea2ef86de36a7b83609634dd2",
+      "size": 3987
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass08-offline-replay.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass08-offline-replay.test.mjs",
+      "sha": "45075c57c2e34ccc32506b44ac9dceeb9c3fa54c",
+      "size": 3081
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass09-adversarial-batch.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass09-adversarial-batch.test.mjs",
+      "sha": "64a93bf8b750b16c052b9f6a532dfc095761e46f",
+      "size": 5478
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass10-observability-explainability.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass10-observability-explainability.test.mjs",
+      "sha": "22df08be6cb8398800d3f5850d2d41ee968a079b",
+      "size": 6022
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass11-integration-hardening.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass11-integration-hardening.test.mjs",
+      "sha": "00ab778d6f6c3ed6aeb7cb387e08889881281eac",
+      "size": 5372
+    },
+    {
+      "source": "tests/starter-workforce/scheduling/pass12-final-certification.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter-workforce/scheduling/pass12-final-certification.test.mjs",
+      "sha": "8f3cfa0527c166a535571a22ccf5a5883784105e",
+      "size": 5454
+    },
+    {
+      "source": "tests/starter_scheduling_agent_pass01_inventory.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/starter_scheduling_agent_pass01_inventory.test.mjs",
+      "sha": "59373c9e3b2eaf2d262879204fcc84ccf492d2d5",
+      "size": 2588
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass02.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass02.test.mjs",
+      "sha": "7162155b3e270747a04b2f1bbc57efb4bd3cadab",
+      "size": 2551
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass03.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass03.test.mjs",
+      "sha": "39fcad0dedc3bf2f5f2f39159ecd37039864b5e5",
+      "size": 4315
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass04.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass04.test.mjs",
+      "sha": "6979cbadf70b2b166c85d93ae5f2a91bb3644d3a",
+      "size": 4806
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass05.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass05.test.mjs",
+      "sha": "7cdb80e82934cc93e9a6d36974ac2ef866fe6687",
+      "size": 4987
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass06.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass06.test.mjs",
+      "sha": "0d5bf5c7e4d3b70887d45e3d94ffc604ed62ec86",
+      "size": 5955
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass07.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass07.test.mjs",
+      "sha": "8591350a7ceb5d0a959cff8cfa1b915d673b05a9",
+      "size": 5196
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass08.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass08.test.mjs",
+      "sha": "1a0a92481b4f363f13e55ef8b99b8ce98f4a8632",
+      "size": 4240
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass09_adversarial.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass09_adversarial.test.mjs",
+      "sha": "772565da98bb872dd9a5bde55c16e62c2be7a735",
+      "size": 6850
+    },
+    {
+      "source": "tests/workforce_scheduling_capacity_pass10_certification.test.mjs",
+      "destination": "server/workforce/settings/starter-planning-source/source/tests/workforce_scheduling_capacity_pass10_certification.test.mjs",
+      "sha": "89fda2c4755312bdaffd92eec770957f1cd7b1dc",
+      "size": 4448
+    }
+  ]
+}
