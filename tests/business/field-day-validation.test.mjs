@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {dateKey,zone,instant} from '../../server/modules/business/field-day/validation.mjs';
+test('strict real dates and IANA zones',()=>{assert.equal(dateKey('2024-02-29'),'2024-02-29');for(const x of ['2025-02-29','2026-13-01','2026-12-32',null])assert.throws(()=>dateKey(x));assert.equal(zone('Australia/Melbourne'),'Australia/Melbourne');assert.throws(()=>zone('not/a/zone'));assert.throws(()=>instant(null));});

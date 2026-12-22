@@ -1,0 +1,3 @@
+import {Card} from "@/components/ui/card";
+import type {FieldDay} from "@/lib/field-day-contract";
+export function EvidenceExceptions({data}:{data:FieldDay}){const rows=data.visits.filter(v=>v.evidenceIssue);return <section className="space-y-2"><h3 className="font-semibold">Visit evidence exceptions</h3>{rows.length===0&&<p>No timestamp exceptions detected in this snapshot.</p>}{rows.map(v=><Card key={v.id} className="space-y-1 p-3"><p className="font-medium">{v.title}</p><p className="text-sm">{v.status.replaceAll("_"," ")} · missing or inconsistent timestamp evidence</p><p className="text-xs">Review current assignments or ask an administrator; do not infer time.</p></Card>)}</section>;}

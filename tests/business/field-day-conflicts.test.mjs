@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildFieldDay} from '../../server/modules/business/field-day/day-projection.mjs';import {co,actor,date,timezone,visit,row} from './field-day-fixtures.mjs';
+test('half-open adjacency and cancelled rows do not overlap',()=>{const r=buildFieldDay(co,actor,date,timezone,row([visit(3,'09:00','10:00'),visit(4,'10:00','11:00'),visit(5,'09:30','10:30'),visit(6,'09:00','11:00',{status:'cancelled'})]));assert.equal(r.conflicts.count,2);assert.equal(r.schedule.overlappingMinutes,60);});
