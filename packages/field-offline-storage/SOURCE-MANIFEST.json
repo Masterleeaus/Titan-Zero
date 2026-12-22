@@ -1,0 +1,317 @@
+{
+  "sourceRepository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "sourceCommit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "destinationBase": "95cea183de153b1432857104f49e345cbd36939f",
+  "status": "source-candidate-only",
+  "sourceRights": "Owner-directed consolidation of same-account public repositories; donor license metadata absent; independent rights and release review pending",
+  "originals": [
+    {
+      "source": "packages/titan-platform/src/offline/authorization-contraction.ts",
+      "destination": "packages/field-offline-storage/src/offline/authorization-contraction.ts",
+      "sha": "8c22ef813de26082a0ff654aa779f8fb48e4f616",
+      "bytes": 7567,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/field-evidence-sync.ts",
+      "destination": "packages/field-offline-storage/src/offline/field-evidence-sync.ts",
+      "sha": "8730f09cb49c5f444361b6737328ab468d89887c",
+      "bytes": 14215,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/index.ts",
+      "destination": "packages/field-offline-storage/src/offline/index.ts",
+      "sha": "7952ea10d614d6b6c84f776067b4b7ff16274ed0",
+      "bytes": 469,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/inventory.ts",
+      "destination": "packages/field-offline-storage/src/offline/inventory.ts",
+      "sha": "7d41c1f198d7db8079b04934ba8d20a0ccfe0f53",
+      "bytes": 5926,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/mutation-queue.ts",
+      "destination": "packages/field-offline-storage/src/offline/mutation-queue.ts",
+      "sha": "68a5769608b7ac5258f35c390e62c0ea83bed63f",
+      "bytes": 8085,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/network-resilience.ts",
+      "destination": "packages/field-offline-storage/src/offline/network-resilience.ts",
+      "sha": "ca43aa8395a915daa269265abc876f87111f26b1",
+      "bytes": 12181,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/operation-identity.ts",
+      "destination": "packages/field-offline-storage/src/offline/operation-identity.ts",
+      "sha": "b0b2415d3cb7890ccee3d2b7e776b6300caf88e4",
+      "bytes": 10920,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/restart-recovery.ts",
+      "destination": "packages/field-offline-storage/src/offline/restart-recovery.ts",
+      "sha": "074fb309488faa085ac1b30ed3a1101c7adf98e2",
+      "bytes": 14449,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/offline/sync.ts",
+      "destination": "packages/field-offline-storage/src/offline/sync.ts",
+      "sha": "f8dd11484d31c720282de26e8a4cb5f26d00b74c",
+      "bytes": 6969,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/boundary.ts",
+      "destination": "packages/field-offline-storage/src/ported/titan-runtime/boundary.ts",
+      "sha": "c23f18a23a943da4bd820abfdc319f9eca969529",
+      "bytes": 1773,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/company-context.ts",
+      "destination": "packages/field-offline-storage/src/ported/titan-runtime/company-context.ts",
+      "sha": "d072cfe3c3242761535126f5774065f76f4d3a69",
+      "bytes": 2767,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/adapter-selection.ts",
+      "destination": "packages/field-offline-storage/src/storage/adapter-selection.ts",
+      "sha": "9178f506cad6d321ea11f99f93c840583ff9d173",
+      "bytes": 3158,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/backup-recovery.ts",
+      "destination": "packages/field-offline-storage/src/storage/backup-recovery.ts",
+      "sha": "9df427ccdcd286345e2e3af23d813d5760657c15",
+      "bytes": 10237,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/blob-contract.ts",
+      "destination": "packages/field-offline-storage/src/storage/blob-contract.ts",
+      "sha": "8a67ff3abdd8b0ea9a908af3e8743f1f2afbdc87",
+      "bytes": 2298,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/business-state-authority.ts",
+      "destination": "packages/field-offline-storage/src/storage/business-state-authority.ts",
+      "sha": "082831186fcdc1a2c46bdebc6d9f0bb4dd04861a",
+      "bytes": 12492,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/contracts.ts",
+      "destination": "packages/field-offline-storage/src/storage/contracts.ts",
+      "sha": "503da0ad67a9095c568fbbda0bc401017118292c",
+      "bytes": 2505,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/diagnostics.ts",
+      "destination": "packages/field-offline-storage/src/storage/diagnostics.ts",
+      "sha": "b2060db68ca84bb54821cc3574e8127f35164a94",
+      "bytes": 3678,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/index.ts",
+      "destination": "packages/field-offline-storage/src/storage/index.ts",
+      "sha": "0b6552b227726d7ab1652736c5d259e4f65ef687",
+      "bytes": 1356,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/memory-adapter.ts",
+      "destination": "packages/field-offline-storage/src/storage/memory-adapter.ts",
+      "sha": "09ab0f359412f2c3000bd9f4d7590b897659a61a",
+      "bytes": 1718,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/migrations.ts",
+      "destination": "packages/field-offline-storage/src/storage/migrations.ts",
+      "sha": "af0951495e4939d608aed8c21133eb352d6c1b66",
+      "bytes": 8784,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/reconciliation.ts",
+      "destination": "packages/field-offline-storage/src/storage/reconciliation.ts",
+      "sha": "f2970ab5d597aa7d5dc70c92dbe548bfcd0ea249",
+      "bytes": 12504,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/src/storage/repository.ts",
+      "destination": "packages/field-offline-storage/src/storage/repository.ts",
+      "sha": "16da7dc024bf4fef73b7061aa68501434d0b2ff8",
+      "bytes": 8045,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass01-inventory.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass01-inventory.test.mjs",
+      "sha": "91aa466517f2446468a789ed6836bc87e56a295d",
+      "bytes": 2561,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass02-operation-identity.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass02-operation-identity.test.mjs",
+      "sha": "842ebbd50fe9e60fc955797fa3983c06f87ef3a7",
+      "bytes": 4884,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass03-mutation-queue.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass03-mutation-queue.test.mjs",
+      "sha": "54da9431163f9bdc341e6bd8dfcb353da878b254",
+      "bytes": 3446,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass04-sync.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass04-sync.test.mjs",
+      "sha": "4f8a7f8c1af563c9db7aff6c5f20810169fcf4f4",
+      "bytes": 4686,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass05-restart-recovery.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass05-restart-recovery.test.mjs",
+      "sha": "40ecc585dd732a40cc6f19a56a6ab147b0b92bf5",
+      "bytes": 5059,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass06-authorization-contraction.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass06-authorization-contraction.test.mjs",
+      "sha": "e328b0db34df13427705d4d728bf0dce4cf47930",
+      "bytes": 4086,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass07-field-evidence-sync.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass07-field-evidence-sync.test.mjs",
+      "sha": "e0639744f02a64b3239ee0613c1605171aad9760",
+      "bytes": 5747,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/offline-native-pass08-network-resilience.test.mjs",
+      "destination": "packages/field-offline-storage/tests/offline-native-pass08-network-resilience.test.mjs",
+      "sha": "09ca6a2033bfd4188f7cec1584cf2e19a5759a46",
+      "bytes": 5448,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass02-repository.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass02-repository.test.mjs",
+      "sha": "befa9b1a6bfac4be42b5a839c7ed15c9a1c20b3b",
+      "bytes": 3964,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass03-adapter-selection.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass03-adapter-selection.test.mjs",
+      "sha": "704c65452a73624ff8b0d73447e41ee0b33d1e69",
+      "bytes": 3397,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass04-migrations.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass04-migrations.test.mjs",
+      "sha": "46e01979bedad6763e235e9978a4cbc1e594ba22",
+      "bytes": 4594,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass05-reconciliation.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass05-reconciliation.test.mjs",
+      "sha": "403318348b73ff585f3c09d805381b61dcb03d1a",
+      "bytes": 5020,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass07-business-state.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass07-business-state.test.mjs",
+      "sha": "8e1dbcecd932abcd108430db050b74cf565a16d4",
+      "bytes": 4680,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass08-backup-recovery.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass08-backup-recovery.test.mjs",
+      "sha": "f7d43182dd3445e8d53be413bcc35dc4caa90800",
+      "bytes": 6745,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    },
+    {
+      "source": "packages/titan-platform/tests/storage-native-pass09-regressions.test.mjs",
+      "destination": "packages/field-offline-storage/tests/storage-native-pass09-regressions.test.mjs",
+      "sha": "ba768c1ef67b71d4992aa99782f91a7a1b7201f3",
+      "bytes": 8198,
+      "already_in_main": false,
+      "disposition": "exact-source-candidate"
+    }
+  ],
+  "legacyOfflineExactMatchesReused": 25,
+  "exclusions": [
+    "donor full runtime exports",
+    "legacy identical offline files",
+    "historical pass JSON logs"
+  ],
+  "issues": [
+    794,
+    788,
+    1159,
+    481
+  ]
+}
