@@ -48,7 +48,7 @@ async function run() {
     if (requests.length === 5 || requests.length === 7) {
       return Response.json({ error: "Capture changed or conflicts. Reload and review." }, { status: 409 });
     }
-    check(requests.length === 6, "unexpected additional capture attempt");
+    check(requests.length === 6 || requests.length === 8, "unexpected additional capture attempt");
     return Response.json({ data: { ...JSON.parse(init.body), ...scope, createdAt: "2026-01-01T00:00:00.000Z" } });
   };
 
@@ -98,6 +98,16 @@ async function run() {
   await click(submit);
   check(Number(requests.length) === 7 && Number(saved) === 1, "a generic conflict cannot confirm or automatically replay a fresh save");
   check(fieldset.disabled && by("[role=alert]").textContent?.includes("Save not confirmed"), "a generic first-attempt conflict must not be treated as definitive validation");
+  // Reopen after unresolved generic conflict and verify a distinct confirmed save with failed refresh.
+  await act(async () => root.render(<CaptureForm key="reopen" scope={scope} disabled={false} onSaved={() => { saved += 1; throw new Error("synthetic refresh failure"); }} />));
+  await change(by<HTMLTextAreaElement>("textarea"), "Confirmed note");
+  await click(by<HTMLInputElement>("input[type=checkbox]"));
+  await click(by<HTMLButtonElement>("button[type=submit]"));
+  check(Number(requests.length) === 8 && Number(saved) === 2, "confirmed refresh-failed save must occur once");
+  check(by<HTMLFieldSetElement>("fieldset").disabled && by("[role=alert]").textContent?.includes("Save confirmed"), "stale view must stay locked after verified receipt");
+  check(!document.querySelector("form > div button[type=button]"), "confirmed save must not offer a write retry");
+  await click(by<HTMLButtonElement>("button[type=submit]"));
+  check(Number(requests.length) === 8, "stale view must not send another write");
   AuthStorage.clearAuth();
 }
 
