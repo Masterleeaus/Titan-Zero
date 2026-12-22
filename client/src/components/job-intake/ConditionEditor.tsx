@@ -1,0 +1,7 @@
+import type {Question} from "@/lib/job-intake-contract";
+export function ConditionEditor({question,prior,change}:{question:Question;prior:Question[];change:(q:Question)=>void}){
+ const choices=prior.filter(q=>q.type!=="text"),parent=choices.find(q=>q.id===question.condition?.questionId);
+ function choose(id:string){const q=choices.find(x=>x.id===id);change({...question,condition:q?{questionId:id,equals:q.type==="boolean"?true:q.type==="integer"?0:q.options[0]??""}:null});}
+ return <div className="grid gap-2"><label className="grid gap-1">Show this question only when<select value={parent?.id??""} onChange={e=>choose(e.target.value)} className="rounded border bg-background p-2"><option value="">Always visible</option>{choices.map(q=><option key={q.id} value={q.id}>{q.label||"Earlier question"}</option>)}</select></label>
+ {parent&&question.condition&&<label className="grid gap-1">Equals{parent.type==="integer"?<input type="number" min={0} max={1000000} value={Number(question.condition.equals)} onChange={e=>change({...question,condition:{questionId:parent.id,equals:Number(e.target.value)}})} className="rounded border bg-background p-2"/>:<select className="rounded border bg-background p-2" value={String(question.condition.equals)} onChange={e=>change({...question,condition:{questionId:parent.id,equals:parent.type==="boolean"?e.target.value==="true":e.target.value}})}>{(parent.type==="boolean"?["true","false"]:parent.options).map(x=><option key={x} value={x}>{x}</option>)}</select>}</label>}</div>;
+}

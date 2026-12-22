@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';const sql=readFileSync(new URL('../../migrations/candidates/DRAFT_job_intake.sql',import.meta.url),'utf8');
+test('append-only tenant scoped snapshots refer to canonical job and template',()=>{assert.match(sql,/REFERENCES public.work_orders\(company_id,id\)/);assert.match(sql,/REFERENCES public.job_intake_template_revisions\(company_id,id\)/);assert.match(sql,/GRANT SELECT,INSERT ON public.%I TO desk_app/);assert.match(sql,/business_actor_role\(p_company,p_actor\)/);});

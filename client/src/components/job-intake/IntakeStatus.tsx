@@ -1,0 +1,3 @@
+import {Card} from "@/components/ui/card";
+import type {Snapshot} from "@/lib/job-intake-contract";
+export function IntakeStatus({data}:{data:Snapshot}){const a=data.assessment;return <Card className="space-y-2 p-3"><h3 className="font-semibold">Intake readiness</h3>{a?<><p>Assessment v{a.version} · {a.decision.replaceAll("_"," ")}</p><p>{a.template.config.name} · pinned questionnaire v{a.template.version}</p><p>{data.gate.allowed?"Intake review satisfied":data.gate.reason}</p>{a.missing.length>0&&<p>Missing: {a.missing.map(m=>m.label).join(", ")}</p>}<p className="text-xs">Recorded reason: {a.reason}</p></>:<p>No intake configured. Existing job lifecycle applies until a reviewed intake is attached.</p>}</Card>;}

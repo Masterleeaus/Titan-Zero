@@ -1,0 +1,7 @@
+# Structured cleaning intake (#1165 / #706)
+Pinned donor e74cfa4523de1fc33fa7c7b867cc90accecc2923. Source originals already in merged #1204; original Next/account adapters are not imported.
+- apps/web/lib/intake/questions.ts 55c83664: conditional, typed cleaning-only questionnaire definitions; no trades defaults.
+- apps/web/lib/intake/records.ts 7df11e11 and app/api/v1/intake/route.ts 1e641047: reviewed intake records attached to canonical work_order, not a parallel booking/client/job creation path.
+- apps/web/lib/jobs/intake-guard.ts a9085e7e: missing required information and explicit decision block configured job schedule/start; existing unconfigured jobs and disabled flag preserve lifecycle; same native writer and transaction.
+- apps/web/lib/work-orders/field-job-templates.ts 45397f20: immutable versioned owner templates, pinned historical job evidence, no completion criteria duplication.
+Five feature-gated endpoints, existing Jobs page, internal manager review; no customer communication, AI call, consent change, price or new job writer. Candidate migration not registered, client/server flags JOB_INTAKE_ENABLED and VITE_JOB_INTAKE_ENABLED default off. Do not activate until independent review, migration registration, full mounted tests and retention/erasure approval. Remaining: canonical enquiry/lead-to-job linkage, public consented questionnaire transport, field-only disclosure and checklist binding, original test parity, Fabric/rights, real browser acceptance. No claim of complete #1165 or universal intake gate.

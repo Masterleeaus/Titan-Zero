@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {visibleAnswers,removeQuestion} from '../../client/src/lib/job-intake-form.ts';import {config,q1,q2} from '../business/job-intake-fixtures.mjs';
+test('hidden values removed when condition changes; removing question clears condition',()=>{const r=visibleAnswers(config.questions,{[q1.id]:false,[q2.id]:'old'});assert.equal(r.answers[q1.id],false);assert.equal(Object.hasOwn(r.answers,q2.id),false);assert.equal(removeQuestion(config,q1.id).questions[0].condition,null);});

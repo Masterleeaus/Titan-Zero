@@ -1,0 +1,2 @@
+import type {Question} from "@/lib/job-intake-contract";
+export function MissingAnswers({questions}:{questions:Question[]}){return questions.length?<div className="rounded border p-2 text-sm"><p className="font-medium">Missing required information</p><ul className="list-disc pl-5">{questions.map(q=><li key={q.id}>{q.label}</li>)}</ul></div>:<p className="text-sm">All visible required questions have a recorded answer. This is not safety or pricing approval.</p>;}

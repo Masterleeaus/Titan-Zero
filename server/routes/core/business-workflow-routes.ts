@@ -19,6 +19,8 @@ import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listS
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
 import { getJobFinancialSummary, saveJobCosts } from "../../modules/business/job-financial-summary.mjs";
 import { registerNativeReportingRoutes } from "./native-reporting-routes";
+import { guardedJobTransition } from "../../modules/business/job-intake/transition.mjs";
+import { registerJobIntakeRoutes } from "./job-intake-routes";
 import { registerFieldCaptureRoutes } from "./field-capture-routes";
 import { registerOperationsReviewRoutes } from "./operations-review-routes";
 
@@ -75,6 +77,7 @@ const invoiceColumns = 'id,company_id AS "companyId",quote_id AS "quoteId",work_
 
 export function registerBusinessWorkflowRoutes(app: Express): void {
   registerNativeReportingRoutes(app);
+  registerJobIntakeRoutes(app);
   registerFieldCaptureRoutes(app);
   registerOperationsReviewRoutes(app);
   const prefix = "/api/desk/business";
@@ -175,7 +178,7 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
       return result;
     },"business.job.cost_assessment",data=>data.jobId);
   }
-  register("patch","/jobs/:jobId/status",input(jobId,z.object({status:jobStatus}).strict()),(c,co,i)=>changeWorkOrder(c,co,i.jobId,i.status),"business.job.transition");
+  register("patch","/jobs/:jobId/status",input(jobId,z.object({status:jobStatus}).strict()),(c,co,i)=>guardedJobTransition(c,co,i.jobId,i.status,changeWorkOrder,process.env.JOB_INTAKE_ENABLED==="true"),"business.job.transition");
   register("get","/jobs/:jobId/visits",input(jobId),async(c,co,i)=>(await c.query('SELECT '+visitColumns+' FROM visits WHERE company_id=$1 AND work_order_id=$2 ORDER BY scheduled_start,id LIMIT 100',[co,i.jobId])).rows);
   register("get","/jobs/:jobId/visit-page",req=>({...checked(jobId,req.params),...checked(z.object({
     offset:z.string().regex(/^(?:0|[1-9][0-9]{0,5})$/).transform(Number).refine(v=>v<=100000&&v%100===0).optional(),

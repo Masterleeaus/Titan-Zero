@@ -1,0 +1,14 @@
+import {useState,useRef,type FormEvent} from "react";
+import {Button} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
+import {Textarea} from "@/components/ui/textarea";
+import {categories,config,type Scope,type Template,type Config} from "@/lib/job-intake-contract";
+import {newConfig,newQuestion,removeQuestion} from "@/lib/job-intake-form";
+import {saveTemplate} from "@/lib/job-intake-api";
+import {Text,Select} from "./IntakeControls";
+import {QuestionEditor} from "./QuestionEditor";
+export function TemplateEditor({scope,row,onSaved,disabled}:{scope:Scope;row:Template|null;onSaved:()=>void;disabled:boolean}){
+ const [draft,setDraft]=useState<Config>(()=>row?structuredClone(row.config):newConfig()),[busy,setBusy]=useState(false),[error,setError]=useState(""),[uncertain,setUncertain]=useState(false);const lock=useRef(false),pending=useRef<Parameters<typeof saveTemplate>[1]|null>(null);
+ async function save(e?:FormEvent){e?.preventDefault();if(disabled||lock.current)return;setError("");try{if(!pending.current)pending.current={id:crypto.randomUUID(),templateId:row?.templateId??crypto.randomUUID(),expectedVersion:row?.version??0,config:config.parse(draft)};}catch{setError("Check template fields.");return;}lock.current=true;setBusy(true);try{await saveTemplate(scope,pending.current);onSaved();}catch{setUncertain(true);setError("Publication not confirmed. Retry the identical revision or reload and verify.");}finally{lock.current=false;setBusy(false);}}
+ return <Card className="p-3"><form className="grid gap-3" onSubmit={save}><fieldset className="grid gap-3" disabled={disabled||busy||uncertain}><Text label="Template name" value={draft.name} change={name=>setDraft({...draft,name})}/><Select label="Cleaning category" value={draft.category} choices={categories} change={category=>setDraft({...draft,category})}/><label className="grid gap-1">Description<Textarea value={draft.description} maxLength={2000} onChange={e=>setDraft({...draft,description:e.target.value})}/></label><label><input type="checkbox" checked={draft.active} onChange={e=>setDraft({...draft,active:e.target.checked})}/> Active for new intake</label>{draft.questions.map((q,i)=><QuestionEditor key={q.id} question={q} prior={draft.questions.slice(0,i)} change={v=>setDraft(c=>({...c,questions:c.questions.map(x=>x.id===v.id?v:x)}))} remove={()=>setDraft(c=>removeQuestion(c,q.id))}/>)}<Button type="button" variant="outline" disabled={draft.questions.length>=50} onClick={()=>setDraft(c=>({...c,questions:[...c.questions,newQuestion()]}))}>Add question</Button><Button type="submit">Publish revision (owner only)</Button></fieldset>{error&&<p role="alert">{error}</p>}{uncertain&&<Button type="button" disabled={disabled||busy} onClick={()=>void save()}>Retry exact request</Button>}</form></Card>;
+}

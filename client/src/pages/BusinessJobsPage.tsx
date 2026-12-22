@@ -4,6 +4,7 @@ import { dispatchPreviewPath, validatedDispatchCandidate, dispatchReasons, type 
 import { linkedRecord } from "@/lib/business-record-links";
 import { BusinessRecordLink } from "@/components/business/BusinessRecordLink";
 import JobCompletionReviewPanel from "@/components/business/JobCompletionReviewPanel";
+import JobIntakeWorkspace from "@/components/job-intake/JobIntakeWorkspace";
 import FieldCaptureWorkspace from "@/components/field-capture/FieldCaptureWorkspace";
 import JobCompetencyPanel from "@/components/workforce/JobCompetencyPanel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -245,6 +246,7 @@ function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;ac
       {confirm?<div className="space-y-2 rounded border p-3"><p>Confirm: {labels[confirm]} this job. The server validates all visits and required evidence.</p><div className="flex gap-2"><Button disabled={busy||uncertain||!actions.includes(confirm)} onClick={()=>{perform({kind:"job-status",jobId:job.id,body:{status:confirm}});setConfirm(null);}}>Confirm</Button><Button variant="outline" disabled={busy} onClick={()=>setConfirm(null)}>Back</Button></div></div>:<div className="flex flex-wrap gap-2">{actions.map(status=><Button key={status} variant="outline" disabled={busy||uncertain} onClick={()=>setConfirm(status)}>{labels[status]}</Button>)}</div>}
     </Card>
     <BookingToPaymentPanel key={job.companyId+":"+actorId+":"+job.id+":"+job.status+":"+job.completedAt} job={job} actorId={actorId} busy={busy||uncertain}/>
+    {import.meta.env.VITE_JOB_INTAKE_ENABLED==="true"&&<JobIntakeWorkspace key={job.companyId+":"+actorId+":"+job.id} scope={{companyId:job.companyId,actorId,jobId:job.id}} disabled={busy||uncertain}/>}
     {import.meta.env.VITE_FIELD_CAPTURE_ENABLED==="true"&&<FieldCaptureWorkspace key={job.companyId+":"+actorId+":"+job.id} scope={{companyId:job.companyId,actorId,jobId:job.id}} disabled={busy||uncertain}/>}
     <JobCompletionReviewPanel key={job.companyId+":"+actorId+":"+job.id} companyId={job.companyId} jobId={job.id} actorId={actorId} busy={busy||uncertain}/>
     {import.meta.env.VITE_JOB_COST_ASSESSMENTS_ENABLED==="true"&&<JobFinancialPanel job={job} actorId={actorId} busy={busy||uncertain}/>}
