@@ -1,0 +1,163 @@
+{
+  "repository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "commit": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "rightsStatus": "owner-directed reuse; independent rights verification pending",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/workforce-context/access.ts",
+      "sourceBlob": "27f03e133952acb28577a0bdb9848ca4918f3437",
+      "destination": "packages/field-workforce-context/src/context/access.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/assembler.ts",
+      "sourceBlob": "ee014e264560becae4907187a8b50bb2c62089c6",
+      "destination": "packages/field-workforce-context/src/context/assembler.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/checkpoint.ts",
+      "sourceBlob": "79a64e83ba0fb7cb7aef7b8e752527f8dea14988",
+      "destination": "packages/field-workforce-context/src/context/checkpoint.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/compaction.ts",
+      "sourceBlob": "d83adf3dc083a7b5973b26c2909c814b8e37777b",
+      "destination": "packages/field-workforce-context/src/context/compaction.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/continuity.ts",
+      "sourceBlob": "f1c82d32dac0578245cca6b00daf72eaf03aabc3",
+      "destination": "packages/field-workforce-context/src/context/continuity.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/contract.ts",
+      "sourceBlob": "4e1901365e7fb556fd74d847b76ff03209d14e08",
+      "destination": "packages/field-workforce-context/src/context/contract.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/diagnostics.ts",
+      "sourceBlob": "227cc70cda9a37c47d35ff8bd5808fe85a5bcdfb",
+      "destination": "packages/field-workforce-context/src/context/diagnostics.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/freshness.ts",
+      "sourceBlob": "111123195ce4b7af0c3c2a4c5ed0763bf4362f68",
+      "destination": "packages/field-workforce-context/src/context/freshness.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/handoff.ts",
+      "sourceBlob": "1f675a469655fbe3fc3d87e53dff9f3b63e2e9e1",
+      "destination": "packages/field-workforce-context/src/context/handoff.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/projection.ts",
+      "sourceBlob": "041ee0628e750d017dc50d37675c67a894ae4f13",
+      "destination": "packages/field-workforce-context/src/context/projection.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-context/source-inventory.ts",
+      "sourceBlob": "865ce3fa515295ffd33be131bae8e6d61b5f16da",
+      "destination": "packages/field-workforce-context/src/context/source-inventory.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-evidence/contracts.ts",
+      "sourceBlob": "e514292df93f19e0d2073063159c7db57863851f",
+      "destination": "packages/field-workforce-context/src/evidence/contracts.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-evidence/index.ts",
+      "sourceBlob": "568debdec7f6ec9ed895a08271a0015d5cbc38e1",
+      "destination": "packages/field-workforce-context/src/evidence/index.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-evidence/learning-governor-bridge.ts",
+      "sourceBlob": "9700ac09039576f320cd4107922fb0f1eea8fa8f",
+      "destination": "packages/field-workforce-context/src/evidence/learning-governor-bridge.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-evidence/outcome-health.ts",
+      "sourceBlob": "0dcf6f7880e629cb23ca7b599011224c14fa75c2",
+      "destination": "packages/field-workforce-context/src/evidence/outcome-health.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/src/workforce-evidence/value-ledger.ts",
+      "sourceBlob": "2dd688033ceb9a6004abf870459c41789e819dda",
+      "destination": "packages/field-workforce-context/src/evidence/value-ledger.ts",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-access.test.mjs",
+      "sourceBlob": "b9871867bc30b0295649cedb44db55c683db376d",
+      "destination": "tests/donors/field-workforce-context/workforce-context-access.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-assembler.test.mjs",
+      "sourceBlob": "682d4f8ad22934b23e004200dc6a2f659b759171",
+      "destination": "tests/donors/field-workforce-context/workforce-context-assembler.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-checkpoint.test.mjs",
+      "sourceBlob": "ac09b45886c7146e650e63ccb75f1d9b15cb4aaa",
+      "destination": "tests/donors/field-workforce-context/workforce-context-checkpoint.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-compaction.test.mjs",
+      "sourceBlob": "301956d3e03a5a10f00e6d8634e782dbacedb75f",
+      "destination": "tests/donors/field-workforce-context/workforce-context-compaction.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-continuity.test.mjs",
+      "sourceBlob": "a093f9c9a3bfd47c5d02a372748b8fc6934acecb",
+      "destination": "tests/donors/field-workforce-context/workforce-context-continuity.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-contract.test.mjs",
+      "sourceBlob": "10f4cb5a2b1a6bb3b6d9c6aa24b49a33814744f3",
+      "destination": "tests/donors/field-workforce-context/workforce-context-contract.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-diagnostics.test.mjs",
+      "sourceBlob": "814817c76ec55b985c12f847a9790088f5140155",
+      "destination": "tests/donors/field-workforce-context/workforce-context-diagnostics.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-freshness.test.mjs",
+      "sourceBlob": "f502c5bbcf7962235bc30cc6964ff0dc2cd87a33",
+      "destination": "tests/donors/field-workforce-context/workforce-context-freshness.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-handoff.test.mjs",
+      "sourceBlob": "7edebfbc61ff99d556f07a099c8ead4270ad2c5a",
+      "destination": "tests/donors/field-workforce-context/workforce-context-handoff.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    },
+    {
+      "source": "packages/titan-platform/tests/workforce-context-projection.test.mjs",
+      "sourceBlob": "6ccf1e031ee622d9187df49815cea18890c10ec7",
+      "destination": "tests/donors/field-workforce-context/workforce-context-projection.test.mjs",
+      "disposition": "adapted-import-paths; package transfer; native runtime mount pending"
+    }
+  ]
+}
