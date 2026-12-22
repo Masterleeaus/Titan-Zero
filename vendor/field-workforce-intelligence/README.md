@@ -1,0 +1,5 @@
+# Field Workforce intelligence source
+
+Pinned original source from `Masterleeaus/Titan-Zero-Field-Service-Workforce` at `e74cfa4523de1fc33fa7c7b867cc90accecc2923`. Complete original `packages/titan-platform/src/ported/titan-intelligence/` subtree (54 files). Manifest records source, target, byte size, and blob SHA. This is source staging only; not a mounted feature or a second intelligence engine. Do not import directly into production until source rights, static dependencies, original tests, Fabric capability registration, native tenancy, budget and authority adapters, and independent exact-head acceptance are verified. Preserve existing canonical Decision/Interaction engines and provider; no parallel database, storage or unmanaged model calls.
+
+Route core evidence, convergence/divergence, risk and topology to #735/#736/#920; decision packets, explanation and correlation to #735/#921; financial adapters to #927; council/provider registry to #930 (do not bypass #710/#1089); rewind and shield/trust adapters to #932/#920/#966. Source transfer does not close issues. Do not duplicate copies from this folder; consume vetted functions via canonical runtime adapters.
