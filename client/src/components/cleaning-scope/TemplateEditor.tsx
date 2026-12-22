@@ -1,0 +1,19 @@
+import {useRef,useState,type FormEvent} from "react";
+import {Button} from "@/components/ui/button";
+import {Card} from "@/components/ui/card";
+import {categories,config as schema,type Scope,type Service,type Revision,type Config} from "@/lib/cleaning-scope-contract";
+import {newConfig,newTask,newMaterial,removeTask} from "@/lib/cleaning-scope-draft";
+import {publish} from "@/lib/cleaning-scope-api";
+import {Text,Choice} from "./Controls";
+import {TaskEditor} from "./TaskEditor";
+import {MaterialEditor} from "./MaterialEditor";
+import {PricingSettings} from "./PricingSettings";
+import {ScopeText} from "./ScopeText";
+export function TemplateEditor({scope,service,revision,onSaved}:{scope:Scope;service:Service;revision:Revision|null;onSaved:()=>void}){
+ const [draft,setDraft]=useState<Config>(()=>revision?structuredClone(revision.config):newConfig()),[busy,setBusy]=useState(false),[error,setError]=useState(""),[uncertain,setUncertain]=useState(false);
+ const lock=useRef(false),pending=useRef<{id:string;templateId:string;expectedVersion:number;serviceVersion:number;config:Config}|null>(null);
+ async function send(e?:FormEvent){e?.preventDefault();if(lock.current)return;setError("");try{if(!pending.current)pending.current={id:crypto.randomUUID(),templateId:revision?.templateId??crypto.randomUUID(),expectedVersion:revision?.version??0,serviceVersion:service.version,config:schema.parse(draft)};}catch{setError("Check scope fields and quantities.");return;}
+ lock.current=true;setBusy(true);try{await publish(scope,service.id,pending.current);pending.current=null;onSaved();}catch{setUncertain(true);setError("Publication unconfirmed. Retry the identical revision or reload and verify before editing.");}finally{lock.current=false;setBusy(false);}}
+ return <Card className="p-4"><form onSubmit={send} className="space-y-3"><fieldset disabled={busy||uncertain} className="space-y-3"><h3 className="font-semibold">{revision?"Publish next immutable revision":"New cleaning scope template"}</h3><Text label="Template name" value={draft.name} change={name=>setDraft({...draft,name})}/><Choice label="Cleaning category" value={draft.category} choices={categories} change={category=>setDraft({...draft,category})}/><label><input type="checkbox" checked={draft.active} onChange={e=>setDraft({...draft,active:e.target.checked})}/> Active for planning</label><ScopeText label="Assumptions" initial={draft.assumptions} change={assumptions=>setDraft(c=>({...c,assumptions}))}/><ScopeText label="Exclusions" initial={draft.exclusions} change={exclusions=>setDraft(c=>({...c,exclusions}))}/>
+ <PricingSettings config={draft} change={setDraft}/><h4 className="font-semibold">Tier scope</h4><p className="text-sm">Each successive tier must add at least one non-optional task. Extra minutes and charges are increments beyond the base.</p>{draft.tasks.map(t=><TaskEditor key={t.id} task={t} change={row=>setDraft(c=>({...c,tasks:c.tasks.map(x=>x.id===row.id?row:x)}))} remove={()=>setDraft(c=>removeTask(c,t.id))}/>)}<Button type="button" variant="outline" disabled={draft.tasks.length>=50} onClick={()=>setDraft(c=>({...c,tasks:[...c.tasks,newTask()]}))}>Add task</Button><h4 className="font-semibold">Material requirements</h4>{draft.materials.map(m=><MaterialEditor key={m.id} row={m} tasks={draft.tasks} change={row=>setDraft(c=>({...c,materials:c.materials.map(x=>x.id===row.id?row:x)}))} remove={()=>setDraft(c=>({...c,materials:c.materials.filter(x=>x.id!==m.id)}))}/>)}<Button type="button" variant="outline" disabled={!draft.tasks.length||draft.materials.length>=100} onClick={()=>setDraft(c=>({...c,materials:[...c.materials,newMaterial(c.tasks[0].id)]}))}>Add material</Button><Button type="submit">Publish revision (owner only)</Button></fieldset>{error&&<p role="alert">{error}</p>}{uncertain&&<Button type="button" disabled={busy} onClick={()=>void send()}>Retry exact revision</Button>}</form></Card>;
+}

@@ -1,0 +1,11 @@
+import {apiRequest} from "@/lib/queryClient";
+import {AuthStorage} from "@/lib/auth-storage";
+import {checkedWorkspaceAuthorization} from "@/lib/workspace-company-request";
+import {service,revision,preview,pageSchema,verifyScope,type Scope,type Config,type Revision,type Tier,type Frequency} from "./cleaning-scope-contract";
+export function checkSession(s:Scope){checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),s.companyId,s.actorId);}
+async function req(s:Scope,method:"GET"|"POST",path:string,body?:unknown){checkSession(s);const result=await(await apiRequest(method,"/api/desk/business/cleaning-scope"+path,body,{expectedCompanyId:s.companyId,expectedActorId:s.actorId})).json();checkSession(s);return result.data;}
+function servicePath(id:string){if(!/^[0-9a-f-]{36}$/i.test(id))throw Error("Invalid service");return "/services/"+id;}
+export async function services(s:Scope,offset:number){const p=verifyScope(pageSchema(service).parse(await req(s,"GET","/services?offset="+offset)),s);if(p.offset!==offset)throw Error("Page changed");for(const row of p.rows)verifyScope(row,s);return p;}
+export async function templates(s:Scope,id:string,offset:number){const p=verifyScope(pageSchema(revision).parse(await req(s,"GET",servicePath(id)+"/templates?offset="+offset)),s);if(p.offset!==offset||p.serviceId!==id)throw Error("Template page changed");for(const row of p.rows){verifyScope(row,s);if(row.serviceId!==id)throw Error("Service changed");}return p;}
+export async function publish(s:Scope,id:string,body:{id:string;templateId:string;expectedVersion:number;serviceVersion:number;config:Config}){const row=verifyScope(revision.parse(await req(s,"POST",servicePath(id)+"/templates",body)),s);if(row.id!==body.id||row.serviceId!==id||row.templateId!==body.templateId||row.version!==body.expectedVersion+1||row.serviceVersion!==body.serviceVersion)throw Error("Revision changed");return row;}
+export async function plan(s:Scope,r:Revision,tier:Tier,frequency:Frequency,extras:string[]){const p=verifyScope(preview.parse(await req(s,"POST",servicePath(r.serviceId)+"/templates/"+r.templateId+"/preview",{version:r.version,tier,frequency,extras})),s);if(p.revisionId!==r.id||p.serviceId!==r.serviceId||p.templateId!==r.templateId||p.version!==r.version||p.tier!==tier||p.frequency!==frequency)throw Error("Preview changed");return p;}

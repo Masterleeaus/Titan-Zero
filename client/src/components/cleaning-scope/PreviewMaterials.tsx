@@ -1,0 +1,2 @@
+import type {Preview} from "@/lib/cleaning-scope-contract";
+export function PreviewMaterials({data}:{data:Preview}){return <section><h5 className="font-medium">Material requirements</h5>{data.materials.length===0?<p className="text-sm">None recorded.</p>:<ul className="list-disc pl-5">{data.materials.map(m=><li key={m.id}>{m.name} · {m.quantityMilli/1000} {m.unit} · {m.inclusion.replaceAll("_"," ")}</li>)}</ul>}</section>;}
