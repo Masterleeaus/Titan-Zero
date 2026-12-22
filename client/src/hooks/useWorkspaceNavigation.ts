@@ -35,7 +35,7 @@ export function useWorkspaceNavigation() {
       catch { /* do not display stale company-specific features */ }
     }
   }
-  const features = workspaceFeatures(role, import.meta.env.VITE_OFFLINE_FIELD_OPERATIONS_ENABLED === "true")
+  const features = workspaceFeatures(role, import.meta.env.VITE_OFFLINE_FIELD_OPERATIONS_ENABLED === "true", import.meta.env.VITE_PROCUREMENT_ENABLED === "true")
     .map(feature => ({ ...feature, icon: icons[feature.icon] }));
   return { role, companyId, actorId, manager: role === "owner" || role === "admin", features };
 }
