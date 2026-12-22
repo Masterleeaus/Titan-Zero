@@ -24,6 +24,24 @@ export interface PluginCapabilities {
   teamManagement: boolean;
 }
 
+/** A Titan Zero paid plan's tier, AI funding and origin (#707). The server stores it in features. */
+export interface CommercialChoice {
+  tier: "assistant" | "agent_team";
+  funding: "managed" | "byok";
+  origin: "native" | "plugin";
+}
+
+/** The Titan Zero tier a stored plan carries, or null. The server re-checks it; this only fills the form. */
+export function commercialFromFeatures(features: unknown): CommercialChoice | null {
+  if (!features || typeof features !== "object" || Array.isArray(features)) return null;
+  const meta = (features as Record<string, unknown>).titan_zero_commercial;
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) return null;
+  const { tier, funding, origin } = meta as Record<string, unknown>;
+  if ((tier !== "assistant" && tier !== "agent_team") || (funding !== "managed" && funding !== "byok") ||
+      (origin !== "native" && origin !== "plugin")) return null;
+  return { tier, funding, origin };
+}
+
 export interface Plan {
   id: string;
   name: string;
@@ -56,6 +74,9 @@ export interface Plan {
   maxConcurrentSipCalls?: number;
   restApiEnabled: boolean;
   isActive: boolean;
+  features?: Record<string, unknown> | null;
+  /** Sent to the server instead of features; never stored on the plan itself. */
+  commercial?: CommercialChoice | null;
   stripeProductId?: string | null;
   stripeMonthlyPriceId?: string | null;
   stripeYearlyPriceId?: string | null;

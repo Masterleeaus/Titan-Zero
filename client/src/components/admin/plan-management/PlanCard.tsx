@@ -20,6 +20,7 @@ import type { TFunction } from "i18next";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { Dispatch, SetStateAction } from "react";
 import { Plan, PaymentGatewayConfig, RazorpaySyncStatus, StripeSyncStatus, PayPalSyncStatus, PaystackSyncStatus, MercadoPagoSyncStatus } from "@/components/admin/plan-management/shared";
+import { CommercialPlanFields } from "@/components/admin/plan-management/CommercialPlanFields";
 
 export interface PlanCardProps {
   plan: Plan;
@@ -71,6 +72,13 @@ export function PlanCard({ plan, paymentGateway, paypalCurrency, paystackCurrenc
               <CardContent className="space-y-4">
                 {isEditing ? (
                   <>
+                    <CommercialPlanFields
+                      t={t}
+                      value={formData.commercial ?? null}
+                      onChange={(value) => updateField(plan.id, "commercial", value)}
+                      idSuffix={plan.id}
+                    />
+
                     {paymentGateway?.stripeEnabled && (
                       <div className="grid grid-cols-2 gap-4">
                         <div>

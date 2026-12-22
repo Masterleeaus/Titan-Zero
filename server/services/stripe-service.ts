@@ -51,6 +51,17 @@ export function resetStripeClient(): void {
   stripeInstance = null;
 }
 
+/**
+ * Tests only: use a Stripe client pointed at a local stand-in (tests/payment). A secret key must still be
+ * configured, as in production. Refuses outside test runs so a deployed app can't be pointed elsewhere.
+ */
+export function useStripeClientForTests(client: Stripe | null): void {
+  if (process.env.NODE_ENV === 'production' || process.env.STRIPE_TEST_STAND_IN !== 'true') {
+    throw new Error('useStripeClientForTests is for tests only');
+  }
+  stripeInstance = client;
+}
+
 export async function isStripeConfigured(): Promise<boolean> {
   const dbSecretKey = await getStringSetting('stripe_secret_key');
   const dbPublishableKey = await getStringSetting('stripe_publishable_key');
