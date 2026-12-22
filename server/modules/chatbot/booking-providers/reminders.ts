@@ -5,7 +5,10 @@
  *  - A reminder is due at (appointment start minus leadMinutes). A booking that is already inside the lead
  *    window when it is made is due straight away.
  *  - Once per booking per channel. The ledger row for (company, appointment, channel) is claimed before the send.
- *    Any later run finds the row and skips.
+ *    Any later run finds the row and skips. Just before the sender is called the row is marked transport_started.
+ *    A run that stopped after the claim but before that mark left no send behind, so a later run takes the claim
+ *    over after REMINDER_CLAIM_LEASE_MS and re-checks everything. A started send with no outcome is never resent;
+ *    each run counts it as uncertain so the workers tick reports it for reconciliation.
  *  - Never after cancellation. The booking is read again after the claim and before the send. A cancelled or
  *    missing booking marks the ledger row cancelled and sends nothing. cancelReminders() also blocks future sends
  *    for a booking when the caller cancels it.
@@ -19,7 +22,7 @@ import type { BookingService } from "../bookings/index.ts";
 import type { AppointmentRecord, ReminderChannel } from "../bookings/types.ts";
 import { REMINDER_CHANNELS } from "../bookings/types.ts";
 import type { HttpClient, ReminderSendResult, ReminderSender } from "../contracts/index.ts";
-import { REMINDER_LEAD_MAX_MINUTES, REMINDER_LEAD_MIN_MINUTES, type ReminderLedgerStore } from "./types.ts";
+import { REMINDER_CLAIM_LEASE_MS, REMINDER_LEAD_MAX_MINUTES, REMINDER_LEAD_MIN_MINUTES, REMINDER_UNCERTAIN_WINDOW_MS, type ReminderLedgerStore } from "./types.ts";
 import { MINUTE_MS } from "./util.ts";
 import { logger } from '../../../utils/logger.ts';
 
@@ -59,6 +62,11 @@ export interface ReminderRunSummary {
   sent: number;
   failed: number;
   skipped: number;
+  /**
+   * Sends that were started but never recorded an outcome (the run stopped mid-send). Not retried. Always set by the
+   * dispatcher; optional so an activation gate's empty run can stay as it is.
+   */
+  uncertain?: number;
 }
 
 export interface ReminderDispatcher {
@@ -125,7 +133,7 @@ export function createReminderDispatcher(deps: ReminderDispatcherDeps): Reminder
       const scope = requireCompanyId(companyId);
       const current = now();
       const horizon = new Date(current.getTime() + leadMs);
-      const summary: ReminderRunSummary = { due: 0, sent: 0, failed: 0, skipped: 0 };
+      const summary: ReminderRunSummary = { due: 0, sent: 0, failed: 0, skipped: 0, uncertain: 0 };
 
       const calendars = await deps.bookings.listCalendars(scope);
       for (const calendar of calendars) {
@@ -176,11 +184,17 @@ export function createReminderDispatcher(deps: ReminderDispatcherDeps): Reminder
                recipientFor(channel,fresh)!==recipient||freshCalendar.timezone!==calendar.timezone||
                !Number.isFinite(at.getTime())||fresh.startsAt.getTime()<=at.getTime()||
                fresh.startsAt.getTime()-leadMs>at.getTime()){
-              await deps.ledger.release(scope,appointment.id,channel);
+              await deps.ledger.release(scope,appointment.id,channel,current);
               summary.skipped++;
               continue;
             }
 
+            // Last durable step before the provider call. If the claim was taken over meanwhile, do not send.
+            const startedAt=now();
+            if(!await deps.ledger.markTransportStarted(scope,appointment.id,channel,current,startedAt)){
+              summary.skipped++;
+              continue;
+            }
             let result: ReminderSendResult;
             try {
               result = await sender.send(
@@ -214,7 +228,7 @@ export function createReminderDispatcher(deps: ReminderDispatcherDeps): Reminder
                 }
               }
             } else if (result.retryable) {
-              await deps.ledger.release(scope, appointment.id, channel);
+              await deps.ledger.release(scope, appointment.id, channel, startedAt);
               summary.failed += 1;
             } else {
               await deps.ledger.complete(scope, appointment.id, channel, { status: "failed", reason: result.reason }, now());
@@ -223,6 +237,12 @@ export function createReminderDispatcher(deps: ReminderDispatcherDeps): Reminder
           }
         }
       }
+      const checked = now();
+      summary.uncertain = await deps.ledger.countUncertain(
+        scope,
+        new Date(checked.getTime() - REMINDER_UNCERTAIN_WINDOW_MS),
+        new Date(checked.getTime() - REMINDER_CLAIM_LEASE_MS),
+      );
       return summary;
     },
 
