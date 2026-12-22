@@ -1,0 +1,286 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "issues": [
+    1163,
+    1159,
+    1162,
+    800
+  ],
+  "disposition": "original source transferred, not mounted",
+  "files": [
+    {
+      "source": "apps/web/app/api/v1/captures/[id]/audio/route.ts",
+      "sha": "851dabd95f8c1cc92d11cfe17f7bbdeb12c501f6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/[id]/audio/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/[id]/photo/route.ts",
+      "sha": "ba606002db690b95a1cdfcd7832d19c93c87bcb1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/[id]/photo/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/[id]/review/__tests__/review.unit.test.ts",
+      "sha": "9f485341cdaa2b417d233128c565290a86383def",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/[id]/review/__tests__/review.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/[id]/review/route.ts",
+      "sha": "bb89b4bc99758d0cc37654c8705138c83002247f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/[id]/review/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/__tests__/captures.unit.test.ts",
+      "sha": "4f7c92f39094b5a403f7e4a7c3dbfb800434cd3f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/__tests__/captures.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/files.ts",
+      "sha": "e8201ae75ff239a045d5e277102003c1bca094d0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/files.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/route.ts",
+      "sha": "adf1c809bbc3cdd5393fa51900e9b59bb86b5764",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/captures/serve-original.ts",
+      "sha": "aac45b0024edaaddde2582052937d32851655d17",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/captures/serve-original.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/documents/[id]/route.ts",
+      "sha": "ce098598947e8d25943e2fc51e42fc4eebce49dd",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/documents/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/documents/paperless/route.ts",
+      "sha": "afcafb8c10181acd89d64a1107013f5d8704450b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/documents/paperless/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/documents/route.ts",
+      "sha": "8b78e1db3d0eb0aeac2927666d60fccbb44d6e1a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/documents/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/properties/[id]/issues/[issueId]/route.ts",
+      "sha": "32c2be6878e9c9ece2266a8207f939385d21c2a5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/[issueId]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/properties/[id]/issues/route.ts",
+      "sha": "88362446190f1d2153a5477b687fc66430225890",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/properties/[id]/issues/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/properties/[id]/notes/route.ts",
+      "sha": "c51bad2cb6d81fa16dd06a7756ee2c1e9c387385",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/properties/[id]/notes/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/properties/[id]/route.ts",
+      "sha": "13dd19742d988f2ba05b5131c869623951c10e1a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/properties/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/properties/[id]/vault-items/route.ts",
+      "sha": "985914ed7cfcf539e257b8bd362ff1a8e8ad978c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/properties/[id]/vault-items/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/properties/route.ts",
+      "sha": "8ec580b5539cbd48168ba0c0e1e83800929580e0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/properties/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/image/route.ts",
+      "sha": "ce257cd0abbc0fc5c85537e94808620650fdfa2a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/image/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/route.ts",
+      "sha": "3246530f59dee0c35803bff7e5e379b47fe02b40",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/[mediaId]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/vault-items/[itemId]/media/route.ts",
+      "sha": "84d8effc8331438cf2363f755b3fcd07c8c26b73",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/media/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/vault-items/[itemId]/route.ts",
+      "sha": "57c29dcc20063854d82e6e573cdbc2802d8e607e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/vault-items/[itemId]/route.ts"
+    },
+    {
+      "source": "apps/web/app/app/properties/PropertyForm.tsx",
+      "sha": "385449f3c8154ed858317210cc97d23592b8d355",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/PropertyForm.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/PropertyVaultSection.tsx",
+      "sha": "30bb2628900b9686354b04df7a2281ca31e87f37",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/PropertyVaultSection.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/VaultItemPhotoPanel.tsx",
+      "sha": "4099e62ac47b1f77bf46f02e8f88187237cc413a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/VaultItemPhotoPanel.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/PropertyConditionsPanel.tsx",
+      "sha": "69f5a5e78deebd9db51fe4a454e24bc7b7393d80",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/PropertyConditionsPanel.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/PropertyIssuesPanel.tsx",
+      "sha": "5e6e4550822a208d7b2a6f1fe537342219f352f7",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/PropertyIssuesPanel.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/PropertyServiceHistory.tsx",
+      "sha": "6029c56b375044e9f04dc151a75230f17c94771c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/PropertyServiceHistory.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/PropertyTimeline.tsx",
+      "sha": "9e1d86abdf0de6ddc7ef35d057c0806fbe3b6ba0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/PropertyTimeline.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/__tests__/property-history.unit.test.ts",
+      "sha": "8d21da5a209a6066cdedf4e8d7c0d323b9c8ccbc",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/__tests__/property-history.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/loading.tsx",
+      "sha": "affe86e3c6dbdc2025ae307ca9830e61bf8237f6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/loading.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/page.tsx",
+      "sha": "c7b1190d54d90f8dda7b384d3c8f42a2d47928fd",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/[id]/property-history-helpers.ts",
+      "sha": "5e4ed0cf8f87d27850200d28fcd0a788587d18d3",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/[id]/property-history-helpers.ts"
+    },
+    {
+      "source": "apps/web/app/app/properties/loading.tsx",
+      "sha": "308625e7d4933ef8d1ed769cac939b860f5ecd48",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/loading.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/new/page.tsx",
+      "sha": "fa7733ef9e4f5ca4bf1968b34ea3deb7d431b36c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/new/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/properties/page.tsx",
+      "sha": "6a2b45ea2b4f07d46a177e9c4dd2db3fe4208bcb",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/properties/page.tsx"
+    },
+    {
+      "source": "apps/web/components/documents/DocumentClientLocationCard.tsx",
+      "sha": "9f28768d4281531592956d240793e1acd2f8ee0a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/documents/DocumentClientLocationCard.tsx"
+    },
+    {
+      "source": "apps/web/components/documents/DocumentPanel.tsx",
+      "sha": "d1e7125c591d9302e13b6a82ebabe003edbd9791",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/documents/DocumentPanel.tsx"
+    },
+    {
+      "source": "apps/web/components/documents/DocumentPrintBar.tsx",
+      "sha": "4764bdaf6cd7efa8437049cfa55ff8bcf0d35e54",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/documents/DocumentPrintBar.tsx"
+    },
+    {
+      "source": "apps/web/components/documents/LinkedDocuments.tsx",
+      "sha": "f3ab4aeacbe1e57bddbec359295ec6f35a81483d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/documents/LinkedDocuments.tsx"
+    },
+    {
+      "source": "apps/web/lib/captures/__tests__/entity-picker.unit.test.ts",
+      "sha": "13c47efaf70f30a321cd0b63cb9b5fb0abe38dfa",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/captures/__tests__/entity-picker.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/captures/__tests__/promise-queue.unit.test.ts",
+      "sha": "2bdbe08dfd0cf7fa077f5c8e6465cb509c1d0150",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/captures/__tests__/promise-queue.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/captures/__tests__/review-query.unit.test.ts",
+      "sha": "e5cf9ff1f96ca41e1ce0d9985e17066243ee487f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/captures/__tests__/review-query.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/captures/entity-picker.ts",
+      "sha": "5be31013687219265c9eace20c9e90154587c8ec",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/captures/entity-picker.ts"
+    },
+    {
+      "source": "apps/web/lib/captures/promise-queue.ts",
+      "sha": "045f97813616a33b656c6431ecb3e91cad512198",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/captures/promise-queue.ts"
+    },
+    {
+      "source": "apps/web/lib/captures/review-query.ts",
+      "sha": "8f315fa77339ad547436d2a5f9eee4a87cc5469f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/captures/review-query.ts"
+    },
+    {
+      "source": "apps/web/lib/documents/__tests__/service-location.unit.test.ts",
+      "sha": "8f9e2e372d6196957de72fe02c023551efd14110",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/documents/__tests__/service-location.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/documents/document-links.ts",
+      "sha": "7b8cb25d649b24c617bb75f62043ce1904ea9d89",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/documents/document-links.ts"
+    },
+    {
+      "source": "apps/web/lib/documents/location-source.ts",
+      "sha": "abef8ae35a9461d3f0adf2e9ee4c102cc1fc7e59",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/documents/location-source.ts"
+    },
+    {
+      "source": "apps/web/lib/documents/service-location.ts",
+      "sha": "ae18ed6ae7e62de1c3433812752ce15e2eca1c4e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/documents/service-location.ts"
+    },
+    {
+      "source": "apps/web/lib/paperless/__tests__/paperless.unit.test.ts",
+      "sha": "bc19409596a240b4bfd61465d9bff711e990ad86",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/paperless/__tests__/paperless.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/paperless/__tests__/receipt-sync.unit.test.ts",
+      "sha": "cc13ce31f2ea6da3b380ef67c00bd18e84e4797f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/paperless/__tests__/receipt-sync.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/paperless/client.ts",
+      "sha": "bf1ca7518c478a499d721faf01b637ea4fea9b4a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/paperless/client.ts"
+    },
+    {
+      "source": "apps/web/lib/paperless/db.ts",
+      "sha": "c01876b09ccd8839a98f996e9cf862f1a4eef2f6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/paperless/db.ts"
+    },
+    {
+      "source": "apps/web/lib/paperless/receipt-sync.ts",
+      "sha": "bb4ee3754b74419ca8c7c79eb7b8afc2e1a66184",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/paperless/receipt-sync.ts"
+    }
+  ],
+  "notes": [
+    "Property and customer identity must bind to native company-scoped records. Next.js routes, object storage, Paperless access, authenticated media delivery and review commands require native boundary reconciliation. No external service enabled, no credentials imported, no original tests executed."
+  ]
+}

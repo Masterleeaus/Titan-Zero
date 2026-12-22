@@ -1,5 +1,5 @@
-// Migrations 0052, 0053 and 0055 (issue #630): the booking tables, the Scheduled booking fields and staff hours and
-// time off, on real PostgreSQL.
+// Migrations 0052, 0053, 0056 and 0086 (issue #630): the booking tables, the Scheduled booking fields, staff hours and
+// time off, and calendar notice and versions, on real PostgreSQL.
 // Runs only against the disposable database built by scripts/tenant-postgres-prepare.mjs (CI job tenant-postgres).
 // Covers: chatbot_booking_calendars, chatbot_appointments, chatbot_booking_reminders, chatbot_booking_settings,
 // chatbot_booking_requests and chatbot_booking_holds, and the booking service on the Drizzle storage (repeat-request
@@ -751,6 +751,92 @@ test('0056: applying it twice changes nothing, and the down file refuses while r
     await c.query('ROLLBACK');
     const { rows } = await f.pool.query(`SELECT to_regclass('public.chatbot_booking_staff_time_off') IS NOT NULL AS kept`);
     assert.equal(rows[0].kept, true);
+  } finally {
+    c.release();
+    await f.close();
+  }
+});
+
+/* ---------- 0086: minimum booking notice and owner edits of calendar settings ---------- */
+
+test('0086: existing calendars keep 0 notice at version 1, and the limits hold for desk_app', { skip: !enabled }, async () => {
+  const f = await setup();
+  try {
+    const id = await calendar(f.pool, A);
+    const { rows } = await f.pool.query('SELECT min_notice_minutes, version FROM chatbot_booking_calendars WHERE id = $1', [id]);
+    assert.deepEqual(rows[0], { min_notice_minutes: 0, version: 1 });
+    const { rows: step } = await f.pool.query('SELECT slot_interval_minutes FROM chatbot_booking_calendars WHERE id = $1', [id]);
+    assert.equal(step[0].slot_interval_minutes, null);
+    await asTenant(f.pool, A, async (c) => {
+      await c.query('SAVEPOINT s');
+      await rejects(c.query('UPDATE chatbot_booking_calendars SET min_notice_minutes = 43201 WHERE id = $1', [id]), '23514');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      await rejects(c.query('UPDATE chatbot_booking_calendars SET slot_interval_minutes = 4 WHERE id = $1', [id]), '23514');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      await rejects(c.query('UPDATE chatbot_booking_calendars SET version = 0 WHERE id = $1', [id]), '23514');
+    });
+    // Company B cannot see or edit company A's calendar.
+    await asTenant(f.pool, B, async (c) => {
+      const r = await c.query('UPDATE chatbot_booking_calendars SET min_notice_minutes = 60 WHERE id = $1', [id]);
+      assert.equal(r.rowCount, 0);
+    });
+  } finally {
+    await f.close();
+  }
+});
+
+test('0086 service: an owner edit bumps the version, a stale edit is refused, and notice shapes free times', { skip: !enabled }, async () => {
+  const f = await serviceSetup();
+  try {
+    const cal = await serviceCalendar(f.service);
+    assert.equal(cal.version, 1);
+    assert.equal(cal.minNoticeMinutes, 0);
+    const settings = {
+      name: 'Front desk', timezone: 'Australia/Melbourne', availability: EVERY_DAY, buffer_minutes: 0,
+      min_notice_minutes: 1440, expected_version: 1,
+    };
+    const updated = await f.service.updateCalendar(A, cal.id, settings);
+    assert.equal(updated.version, 2);
+    assert.equal(updated.minNoticeMinutes, 1440);
+    await rejectsStatus(f.service.updateCalendar(A, cal.id, settings), 409);
+    await rejectsStatus(f.service.updateCalendar(B, cal.id, { ...settings, expected_version: 2 }), 404);
+    // NOW plus one day: nothing sooner is offered or bookable.
+    const earliest = NOW.getTime() + 1440 * 60_000;
+    const free = await f.service.getAvailability(A, cal.id, {
+      from: NOW.toISOString(), to: new Date(NOW.getTime() + 3 * 86_400_000).toISOString(), duration_minutes: 60,
+    });
+    assert.ok(free.slots.length > 0);
+    assert.ok(free.slots.every((s) => new Date(s.start).getTime() >= earliest));
+    const soon = new Date(NOW.getTime() + 2 * 3_600_000).toISOString();
+    const soonEnd = new Date(NOW.getTime() + 3 * 3_600_000).toISOString();
+    await rejectsStatus(f.service.book(A, body(cal.id, soon, soonEnd)), 422);
+    const later = new Date(earliest + 3_600_000).toISOString();
+    const laterEnd = new Date(earliest + 2 * 3_600_000).toISOString();
+    const ok = await f.service.book(A, body(cal.id, later, laterEnd));
+    assert.equal(ok.status, 'confirmed');
+  } finally {
+    await f.close();
+  }
+});
+
+test('0086: applying it twice changes nothing, and the down file refuses while a calendar uses notice or an interval', { skip: !enabled }, async () => {
+  const f = await setup();
+  const c = await f.pool.connect();
+  try {
+    const up = readFileSync(new URL('../../migrations/0086_booking_calendar_settings.sql', import.meta.url), 'utf8');
+    await c.query(up);
+    const id = await calendar(f.pool, A);
+    await f.pool.query('UPDATE chatbot_booking_calendars SET min_notice_minutes = 120 WHERE id = $1', [id]);
+    const down = readFileSync(new URL('../../migrations/0086_booking_calendar_settings.down.sql', import.meta.url), 'utf8');
+    await rejects(c.query(down), '55000');
+    await c.query('ROLLBACK');
+    const { rows } = await f.pool.query('SELECT min_notice_minutes FROM chatbot_booking_calendars WHERE id = $1', [id]);
+    assert.equal(rows[0].min_notice_minutes, 120);
+    await f.pool.query('UPDATE chatbot_booking_calendars SET min_notice_minutes = 0, slot_interval_minutes = 30 WHERE id = $1', [id]);
+    await rejects(c.query(down), '55000');
+    await c.query('ROLLBACK');
+    const { rows: interval } = await f.pool.query('SELECT slot_interval_minutes FROM chatbot_booking_calendars WHERE id = $1', [id]);
+    assert.equal(interval[0].slot_interval_minutes, 30);
   } finally {
     c.release();
     await f.close();

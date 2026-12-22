@@ -10,6 +10,7 @@ import { createSecretBox } from '../../modules/chatbot/secrets/secret-box.ts';
 import { resolveFieldTokenPolicy, validTokenCeiling, type TokenCeiling, type TokenScope, type TokenPolicyResolver } from './domain-token-policy.ts';
 import { siteModelRunId, SITE_DRAFT_ROLE } from './site-model-identity.ts';
 import type { CommercialProviderConfig } from './commercial-provider-policy.ts';
+import { ASSISTANT_FIELD_SCOPES, ASSISTANT_BUSINESS_REVIEW_SCOPE, isAssistantDraftField } from './assistant-fields.ts';
 import type { CommercialGrant, CommercialTier } from './commercial-entitlement.ts';
 
 export const COMMERCIAL_OPENAI_CONNECTOR = 'workforce-openai';
@@ -21,9 +22,14 @@ const TEAM_LEADS:Readonly<Record<string,string>>=Object.freeze({
 });
 type FieldScope=Readonly<Pick<TokenScope,'domain'|'action'|'field'>>;
 const fieldKey=(scope:FieldScope)=>JSON.stringify([scope.domain,scope.action,scope.field]);
+// Bounded native setup previews use a server-generated request identity and the
+// same registry; they are not persisted workforce runs or tool authority.
+export const SMART_TASK_OVERDUE_SETUP_SCOPE:FieldScope=Object.freeze({domain:'smart_task',action:'setup',field:'overdue_minimum'});
 const SCOPES:readonly FieldScope[]=Object.freeze([
+  SMART_TASK_OVERDUE_SETUP_SCOPE,
   {domain:'assistant',action:'draft',field:'response'},
-  {domain:'assistant',action:'business_draft',field:'response'},
+  ...Object.values(ASSISTANT_FIELD_SCOPES),
+  ASSISTANT_BUSINESS_REVIEW_SCOPE,
   {domain:'front_desk',action:'draft',field:'response'},
   ...Object.keys(TEAM_LEADS).map(domain=>({domain,action:'draft',field:'response'})),
 ]);
@@ -82,10 +88,15 @@ export function persistedCommercialField(companyId:string,runId:string,row:unkno
     return {domain:'front_desk',action:'draft',field:'response'};
   }
   if(connection!==undefined||request!==undefined)return null;
+  if(t.id!=='reactive-assistant'&&a.modelAssistantField!==undefined)return null;
   if(t.id==='reactive-assistant'){
+    const kind=a.modelAssistantField;
     if(t.coordinator!=='assistant-draft'||!actorId(actor)||agent!==undefined||
-      (a.modelBusinessContext!==undefined&&a.modelBusinessContext!==true))return null;
-    return {domain:'assistant',action:a.modelBusinessContext===true?'business_draft':'draft',field:'response'};
+      (a.modelBusinessContext!==undefined&&a.modelBusinessContext!==true)||
+      (kind!==undefined&&(!isAssistantDraftField(kind)||a.modelBusinessContext===true)))return null;
+    // Each Assistant request kind has its own limits (#474); a run without a kind keeps the generic draft scope.
+    if(a.modelBusinessContext===true)return ASSISTANT_BUSINESS_REVIEW_SCOPE;
+    return isAssistantDraftField(kind)?ASSISTANT_FIELD_SCOPES[kind]:{domain:'assistant',action:'draft',field:'response'};
   }
   if(!Object.hasOwn(TEAM_LEADS,t.id)||TEAM_LEADS[t.id]!==t.coordinator||
      a.modelBusinessContext!==undefined||

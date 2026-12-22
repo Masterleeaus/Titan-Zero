@@ -1,0 +1,8 @@
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+export function Text({label,value,change,max=200}:{label:string;value:string;change:(s:string)=>void;max?:number}){return <Label className="grid gap-1">{label}<Input value={value} maxLength={max} onChange={e=>change(e.target.value)}/></Label>;}
+export function NumberField({label,value,change,max,min=0}:{label:string;value:number;change:(n:number)=>void;max:number;min?:number}){return <Label className="grid gap-1">{label}<Input type="number" min={min} max={max} step={1} value={Number.isFinite(value)?value:""} onChange={e=>change(e.target.value===""?NaN:Number(e.target.value))}/></Label>;}
+export function Choice<T extends string>({label,value,choices,change}:{label:string;value:T;choices:readonly T[];change:(s:T)=>void}){return <Label className="grid gap-1">{label}<select value={value} onChange={e=>change(e.target.value as T)} className="h-10 rounded border bg-background px-2">{choices.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></Label>;}
+export function PageBar({offset,setOffset,more,busy}:{offset:number;setOffset:(n:number)=>void;more:boolean;busy:boolean}){return <div className="flex gap-2"><Button variant="outline" disabled={busy||offset===0} onClick={()=>setOffset(Math.max(0,offset-30))}>Previous</Button><Button variant="outline" disabled={busy||!more||offset>=100000} onClick={()=>setOffset(Math.min(100000,offset+30))}>Next</Button></div>;}
+export function Money({cents,currency}:{cents:number;currency:string}){return <span>{currency} {(cents/100).toFixed(2)}</span>;}

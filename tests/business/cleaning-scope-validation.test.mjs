@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {integer,text,ids,keys} from '../../server/modules/business/cleaning-scope/validation.mjs';
+test('strict scalar and record validation',()=>{assert.throws(()=>integer(1.2,0,10));assert.throws(()=>integer(-1,0,10));assert.throws(()=>text(' ',10));assert.throws(()=>ids('not-id'));assert.throws(()=>keys({a:1,b:2},['a']));assert.equal(text(' Clean ',20),'Clean');});

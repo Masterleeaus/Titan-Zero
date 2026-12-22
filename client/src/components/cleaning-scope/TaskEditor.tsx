@@ -1,0 +1,6 @@
+import {Button} from "@/components/ui/button";
+import {tiers,units,type Task} from "@/lib/cleaning-scope-contract";
+import {Text,Choice,NumberField} from "./Controls";
+export function TaskEditor({task,change,remove}:{task:Task;change:(t:Task)=>void;remove:()=>void}){
+ return <div className="grid gap-2 rounded border p-3"><Text label="Task scope" value={task.label} change={label=>change({...task,label})}/><div className="grid gap-2 sm:grid-cols-2"><Choice label="First included tier" value={task.tier} choices={tiers} change={tier=>change({...task,tier})}/><Choice label="Unit" value={task.unit} choices={units} change={unit=>change({...task,unit})}/><NumberField label="Quantity" value={task.quantity} min={1} max={1000} change={quantity=>change({...task,quantity})}/><NumberField label="Extra minutes per unit" value={task.extraMinutes} max={480} change={extraMinutes=>change({...task,extraMinutes})}/><NumberField label="Extra charge per unit (cents, ex tax)" value={task.extraCents} max={100000000} change={extraCents=>change({...task,extraCents})}/></div><label><input type="checkbox" checked={task.optional} onChange={e=>change({...task,optional:e.target.checked})}/> Optional add-on</label><Button type="button" variant="outline" onClick={remove}>Remove task</Button></div>;
+}

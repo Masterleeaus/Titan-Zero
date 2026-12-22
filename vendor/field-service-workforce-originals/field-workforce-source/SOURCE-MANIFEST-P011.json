@@ -1,0 +1,407 @@
+{
+  "repository": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "phase": "reference_only_canonical_archive",
+  "nativeCaller": "server/workforce/runtime/agent-memory.ts",
+  "nativeRegression": "tests/workforce/agent-memory.test.mjs",
+  "rights": "owner-directed source reuse; independent rights verification outstanding",
+  "files": [
+    {
+      "source": "apps/web/lib/titan/interface-runtime/__tests__/business-context.unit.test.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/__tests__/business-context.unit.test.ts",
+      "blob": "2f6383ab19944ff0fcc056089406a3457b39df08",
+      "bytes": 1589,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/__tests__/business-context.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/__tests__/host.unit.test.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/__tests__/host.unit.test.ts",
+      "blob": "12593670815862589b8dcb90b39f31b1188772bb",
+      "bytes": 1041,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/__tests__/host.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/__tests__/live-context.contract.test.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/__tests__/live-context.contract.test.ts",
+      "blob": "1def373b3fc7979a5c32b62ff6820976b41a4a14",
+      "bytes": 766,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/__tests__/live-context.contract.test.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/__tests__/shell-projection.unit.test.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/__tests__/shell-projection.unit.test.ts",
+      "blob": "6ebcf3de06cf38008827cf69587aafbf61343be3",
+      "bytes": 550,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/__tests__/shell-projection.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/business-context.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/business-context.ts",
+      "blob": "322f53fabe6dd4960e6277201513d896c059f3b1",
+      "bytes": 2619,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/business-context.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/host.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/host.ts",
+      "blob": "bfbec3b7cf7afe9823db02732c876febb4584866",
+      "bytes": 1270,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/host.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/live-context.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/live-context.ts",
+      "blob": "4ae105808fd7fb5d8afadf07cb6a04e2f47c49db",
+      "bytes": 2260,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/live-context.ts"
+    },
+    {
+      "source": "apps/web/lib/titan/interface-runtime/shell-projection.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/titan/interface-runtime/shell-projection.ts",
+      "blob": "f8576c0240474309230e180ac324fb483125febb",
+      "bytes": 1422,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/apps/web/lib/titan/interface-runtime/shell-projection.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/memory-knowledge.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/memory-knowledge.ts",
+      "blob": "35ba39f26fc7ca1d0c592c82c1c845f381665202",
+      "bytes": 8145,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/memory-knowledge.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/mission-authority-policy.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/mission-authority-policy.ts",
+      "blob": "4242e4e0bf93b0d0ee482885acdd2554189b5fbe",
+      "bytes": 9460,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/mission-authority-policy.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/mission-planning.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/mission-planning.ts",
+      "blob": "2243bf27678983be5fee3407a1b5d5d85bef9225",
+      "bytes": 1936,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/mission-planning.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/context-relationship.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/context-relationship.ts",
+      "blob": "3a2c8c9f478e8d53e16cf267d869d85488d43932",
+      "bytes": 2179,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/context-relationship.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/contracts.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/contracts.ts",
+      "blob": "7262c7449df411056f91fd2d5154826ad22846b5",
+      "bytes": 16955,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/contracts.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/index.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/index.ts",
+      "blob": "509bc865f530b4459f53302d3ad57fb27c7c5224",
+      "bytes": 456,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/index.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/learning-consumption.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/learning-consumption.ts",
+      "blob": "ed691615ec70bcc9da7df01d59b85386946b6e26",
+      "bytes": 1546,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/learning-consumption.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/learning-governor-bridge.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/learning-governor-bridge.ts",
+      "blob": "23c2a52b19c499b0bf22c7c2e2cc4a1e954a2ddf",
+      "bytes": 3261,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/learning-governor-bridge.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/learning-review.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/learning-review.ts",
+      "blob": "4c8fa477ccc655a4f626ebd71efe34828f543f9b",
+      "bytes": 2311,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/learning-review.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/personnel-boundary-service.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/personnel-boundary-service.ts",
+      "blob": "d6f6d154d920b05efe1f626ba5d57fab0ea7de41",
+      "bytes": 1897,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/personnel-boundary-service.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/share-acceptance.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/share-acceptance.ts",
+      "blob": "97c9ebeb3efd7b8343ddbfe747db8fe288f4890f",
+      "bytes": 2687,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/share-acceptance.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/personal-zero/state-service.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/personal-zero/state-service.ts",
+      "blob": "26ea51c67883bfeb95b61abd8a12a7315380a0af",
+      "bytes": 23525,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/personal-zero/state-service.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/UNIVERSAL-WORKSPACE-DONOR-ABSORPTION-PASS01.json",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/UNIVERSAL-WORKSPACE-DONOR-ABSORPTION-PASS01.json",
+      "blob": "5a9f4215308545b77768e9495dec05e826c4e78a",
+      "bytes": 1761,
+      "disposition": "historical_reference",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/UNIVERSAL-WORKSPACE-DONOR-ABSORPTION-PASS01.json"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/UNIVERSAL-WORKSPACE-DONOR-ABSORPTION-PASS02.json",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/UNIVERSAL-WORKSPACE-DONOR-ABSORPTION-PASS02.json",
+      "blob": "f71ff134585456d3eeb1ea82b758f423d68e573a",
+      "bytes": 1119,
+      "disposition": "historical_reference",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/UNIVERSAL-WORKSPACE-DONOR-ABSORPTION-PASS02.json"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/chat-presentation.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/chat-presentation.ts",
+      "blob": "ab214c56d2a2c81c9b62dd61d6a7fabe7d2af1af",
+      "bytes": 4342,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/chat-presentation.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/context.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/context.ts",
+      "blob": "5a54140805adf8516cb9332d8f6767c55e95f49b",
+      "bytes": 4814,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/context.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/envelope.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/envelope.ts",
+      "blob": "db29799410b61b2fbbf11d9a4081655ec8904c63",
+      "bytes": 440,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/envelope.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/index.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/index.ts",
+      "blob": "7d708acd4a89cea67d7336615378b2ef87660958",
+      "bytes": 1934,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/index.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/offline-sync.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/offline-sync.ts",
+      "blob": "77074841d84a79ba39698a049d9c5a6f604d4714",
+      "bytes": 3664,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/offline-sync.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/presentation-audit.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/presentation-audit.ts",
+      "blob": "5153693cabf1efd36ba5602b7b71d94b9d7654b9",
+      "bytes": 3221,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/presentation-audit.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/working-set.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/working-set.ts",
+      "blob": "0767a2099f69d93ae52a2676549ffdb6e18ddaa1",
+      "bytes": 4876,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/working-set.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/workspace.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/workspace.ts",
+      "blob": "ec7559469bec718d69f4b7df94fbc94567970ee5",
+      "bytes": 1408,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/workspace.ts"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/interface-runtime/zero-generated-ui.ts",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/zero-generated-ui.ts",
+      "blob": "efc80cdac586bafb42e381f002c887490fc293bf",
+      "bytes": 3048,
+      "disposition": "original_source_isolated_pending_native_adaptation",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/src/ported/titan-runtime/interface-runtime/zero-generated-ui.ts"
+    },
+    {
+      "source": "packages/titan-platform/tests/interface-runtime-native.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/interface-runtime-native.test.mjs",
+      "blob": "cec233b86207f1dd61c508878926bf12a40741ff",
+      "bytes": 2170,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/interface-runtime-native.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/mission-authority-policy.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/mission-authority-policy.test.mjs",
+      "blob": "c83b5576ce8faf4f8ca8fda6f18ff38cd9f15bb2",
+      "bytes": 3483,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/mission-authority-policy.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/mission-planning.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/mission-planning.test.mjs",
+      "blob": "ec147a8fe1e65f58e256a8896e9f12ef4072bfce",
+      "bytes": 964,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/mission-planning.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-context.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-context.test.mjs",
+      "blob": "d56fadfd4478e8c8269850235fa8efde8621f66c",
+      "bytes": 1058,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-context.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-contracts.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-contracts.test.mjs",
+      "blob": "a7f875248b95759e6b56ff3f08b9b95a70c40bfc",
+      "bytes": 3013,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-contracts.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-durable-learning.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-durable-learning.test.mjs",
+      "blob": "ef323f2574479071ccb4a7fa6cfc8b012edbb954",
+      "bytes": 3892,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-durable-learning.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-experience-projection.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-experience-projection.test.mjs",
+      "blob": "419830a2e5d038cbdf127606e3b4c08717e365be",
+      "bytes": 4185,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-experience-projection.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-hardening.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-hardening.test.mjs",
+      "blob": "4c771be86bfb93324c003aa59c22774ea4fb5115",
+      "bytes": 2411,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-hardening.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-learning-consumption.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-learning-consumption.test.mjs",
+      "blob": "9561a6b60621093abd7e08bd2cba1e2953afcfe4",
+      "bytes": 2716,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-learning-consumption.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-learning-governor.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-learning-governor.test.mjs",
+      "blob": "4f5b804555f3a349a241909bec188e7965a6dcd3",
+      "bytes": 2861,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-learning-governor.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-learning-review.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-learning-review.test.mjs",
+      "blob": "715e16e884d4449b465594f77610a225f0806664",
+      "bytes": 3270,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-learning-review.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-learning-sharing.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-learning-sharing.test.mjs",
+      "blob": "91913ce1f455bfc096d71def068b2a27bd60672d",
+      "bytes": 4701,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-learning-sharing.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-personnel-boundaries.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-personnel-boundaries.test.mjs",
+      "blob": "4367a899238526ba3bb4aabf9a9e582f77206528",
+      "bytes": 7307,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-personnel-boundaries.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-share-acceptance.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-share-acceptance.test.mjs",
+      "blob": "9bc34a9cb71a4b0d9dee4e8702fe6756734a8a58",
+      "bytes": 1925,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-share-acceptance.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-sharing-hardening.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-sharing-hardening.test.mjs",
+      "blob": "1f1fc14e0b6fe46e1bbbec617232fb48cf26a3e7",
+      "bytes": 3428,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-sharing-hardening.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-state-service.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-state-service.test.mjs",
+      "blob": "671f66d111b09c70038c6a4d53ffe90dbf2e0ca5",
+      "bytes": 4469,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-state-service.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-two-sided-sharing.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-two-sided-sharing.test.mjs",
+      "blob": "5c4b4fb5b59c3eb47e20b86504f71b0f7f7ae7e6",
+      "bytes": 3013,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-two-sided-sharing.test.mjs"
+    },
+    {
+      "source": "packages/titan-platform/tests/personal-zero-versioning.test.mjs",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/titan-platform/tests/personal-zero-versioning.test.mjs",
+      "blob": "0639777dfbe153705ff68cb776c4b1721ab325aa",
+      "bytes": 1802,
+      "disposition": "historical_test_fixture_not_host_test",
+      "priorDestination": "packages/field-personal-interface/source/packages/titan-platform/tests/personal-zero-versioning.test.mjs"
+    }
+  ],
+  "nativeSplit": 1273,
+  "originalPullRequest": 1234,
+  "originalHead": "986d10a81b393b9f0182e49651b6f3a1f291f57b",
+  "referenceRoot": "vendor/field-service-workforce-originals/field-workforce-source/",
+  "originalPackageReadme": "# Personal Zero, interface and mission planning source recovery\n\nIssues #474, #736, #489 and #481. Pinned source Masterleeaus/Titan-Zero-Field-Service-Workforce@e74cfa4523de1fc33fa7c7b867cc90accecc2923. All 49 originals verified by Git blob identity. The package preserves original modules, tests and two historical interface absorption manifests. The historical tests require their original dependencies and are not host test passes.\n\nThe original Personal Zero state, relationship, cross-context sharing, knowledge, learning and mission modules are isolated. Do not activate alternate persistence, wildcard capability grants, inferred relationships, cross-company or personal/business sharing, arbitrary generated UI, mission execution or role changes. Current authenticated tenant/member authorization, data minimization, owner approval, earned autonomy, revocation and model budgets remain authoritative.\n\nThe native adaptation applies the donor's expiry/revocation principle to the existing in-process agent memory: require finite safe integer clock values and positive integer retention, reject approval of expired or future-dated entries, hide them from recall, and keep deletion independent. It does not implement durable Personal Zero, sharing or human identity verification; the existing caller still owns genuine human approval. Regression tests cover boundary expiry and malformed clock/retention. No provider calls or new persistence.\n\nNative CI, mounted consumer acceptance, original test compatibility, independent review, rights/Fabric and the existing release gates remain outstanding.\n"
+}

@@ -76,3 +76,25 @@ test('plugin scope requires exact server-derived site run and team scope require
  assert.equal(persistedCommercialField(A,RUN,{...sales,creation:{...sales.creation,modelRequestedAgent:undefined}}),null);
  assert.equal(persistedCommercialField(A,RUN,{...sales,team:{id:'sales',coordinator:'unknown'}}),null);
 });
+test('each Assistant request kind has its own scope from the persisted audit; the business review has its own; bad combinations fail closed',()=>{
+ const row=creation=>({...nativeRow,creation:{...nativeRow.creation,...creation}});
+ assert.deepEqual(persistedCommercialField(A,RUN,nativeRow),{domain:'assistant',action:'draft',field:'response'});
+ assert.deepEqual(persistedCommercialField(A,RUN,row({modelAssistantField:'general_reply'})),{domain:'assistant',action:'general_reply',field:'question'});
+ assert.deepEqual(persistedCommercialField(A,RUN,row({modelAssistantField:'follow_up'})),{domain:'assistant',action:'general_reply',field:'follow_up'});
+ assert.deepEqual(persistedCommercialField(A,RUN,row({modelAssistantField:'draft'})),{domain:'assistant',action:'draft',field:'text'});
+ assert.deepEqual(persistedCommercialField(A,RUN,row({modelAssistantField:'revise_draft'})),{domain:'assistant',action:'revise_draft',field:'previous_draft'});
+ assert.deepEqual(persistedCommercialField(A,RUN,row({modelBusinessContext:true})),{domain:'assistant',action:'business_review',field:'counts'});
+ for(const bad of [{modelAssistantField:'quote_total'},{modelAssistantField:'draft',modelBusinessContext:true},{modelAssistantField:1}])assert.equal(persistedCommercialField(A,RUN,row(bad)),null);
+ const sales={company_id:A,run_id:RUN,team:{id:'sales',coordinator:'sales-team-lead'},creation:{teamId:'sales',coordinator:'sales-team-lead',modelRequestedBy:'owner',modelRequestedAgent:'agent',modelAssistantField:'draft'}};
+ assert.equal(persistedCommercialField(A,RUN,sales),null,'team runs never carry an Assistant kind');
+ const agreed=[
+  {domain:'assistant',action:'general_reply',field:'question',maxInputTokens:2000,maxOutputTokens:300,maxTotalTokens:2300},
+  {domain:'assistant',action:'general_reply',field:'follow_up',maxInputTokens:6000,maxOutputTokens:300,maxTotalTokens:6300},
+  {domain:'assistant',action:'draft',field:'text',maxInputTokens:1500,maxOutputTokens:400,maxTotalTokens:1900},
+  {domain:'assistant',action:'revise_draft',field:'previous_draft',maxInputTokens:3000,maxOutputTokens:400,maxTotalTokens:3400},
+  {domain:'assistant',action:'business_review',field:'counts',maxInputTokens:1000,maxOutputTokens:300,maxTotalTokens:1300},
+ ];
+ const registry=readCommercialDomainRegistry({...env,WORKFORCE_MODEL_DOMAIN_POLICY_JSON:JSON.stringify(agreed)});
+ assert.ok(registry,'the owner-agreed Assistant limits are a valid registry');
+ assert.equal(registry.registry[JSON.stringify(['assistant','general_reply','follow_up'])].maxInputTokens,6000);
+});

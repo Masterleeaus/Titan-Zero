@@ -32,3 +32,15 @@ test("UTC leave input and result scope are exact, malformed dates and duplicates
  assert.deepEqual(checkedLeaveResult({timeOff:row,created:true,overlappingBookings:[conflict]},A,U).overlappingBookings,[conflict]);
  assert.throws(()=>checkedLeaveResult({timeOff:row,created:true,overlappingBookings:[{...conflict,status:"cancelled"}]},A,U));
 });
+test("breaks inside a day are kept on load and save, and malformed breaks fail (#630)",()=>{
+ const lunch=[{start:"12:00",end:"12:30"}];
+ const h=normalizedHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:lunch}});
+ assert.deepEqual(h.tuesday.breaks,lunch);
+ assert.equal("breaks" in h.monday,false);
+ assert.deepEqual(hoursPayload("Australia/Melbourne",h,null,null).availability.tuesday.breaks,lunch);
+ assert.equal("breaks" in normalizedHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[]}}).tuesday,false);
+ assert.throws(()=>normalizedHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[{start:"13:00",end:"12:00"}]}}));
+ assert.throws(()=>normalizedHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:[{start:"12:00",end:"12:30",note:"x"}]}}));
+ assert.throws(()=>normalizedHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:"12:00"}}));
+ assert.throws(()=>normalizedHours({tuesday:{enabled:true,start:"09:00",end:"17:00",breaks:Array.from({length:5},()=>lunch[0])}}));
+});

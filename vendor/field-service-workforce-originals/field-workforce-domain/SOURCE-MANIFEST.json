@@ -1,0 +1,372 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "source transferred; not mounted or certified",
+  "files": [
+    {
+      "source": "packages/domain/src/__tests__/completion-criteria.unit.test.ts",
+      "sha": "077dc4677fbefbc7046294a17f94424be3e05452",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/completion-criteria.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/geo.unit.test.ts",
+      "sha": "49fa5082c8e4a85da2ad5b6fc8ce37258aada8e4",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/geo.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/mileage-month.unit.test.ts",
+      "sha": "4de0d31446d27359689efd3f7623eb8123ba3bd2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/mileage-month.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/mileage-tag.unit.test.ts",
+      "sha": "e5e5806c2044d0fad05373dd46f85b5367fe2f7f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/mileage-tag.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/scheduling-guard.unit.test.ts",
+      "sha": "80a0c7d392ca0fa27393e1df592b70396d365b26",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/scheduling-guard.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/visit-closeout.unit.test.ts",
+      "sha": "9800a5d881267791512b7ce4c1a13750e887bb0b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/visit-closeout.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/work-order-lifecycle.unit.test.ts",
+      "sha": "a3c494bdad89e064ddfe641c0c7ae5951ee2858f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/work-order-lifecycle.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/__tests__/work-order.unit.test.ts",
+      "sha": "86baf6371ee118ed6fa486b6f925294f628404e1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/work-order.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/activities.test.ts",
+      "sha": "5e32085a822afa2c2a551fb3701b840144b5b751",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/activities.test.ts"
+    },
+    {
+      "source": "packages/domain/src/activities.ts",
+      "sha": "a7e4b1a6be883a136911f4667c4ef8217343a40f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/activities.ts"
+    },
+    {
+      "source": "packages/domain/src/business-day.test.ts",
+      "sha": "fdaa063501b441a7508668a20b90b3ec6e79a8ae",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-day.test.ts"
+    },
+    {
+      "source": "packages/domain/src/business-day.ts",
+      "sha": "686c646e5381f17982c7160fd0e76d63e58d52b3",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-day.ts"
+    },
+    {
+      "source": "packages/domain/src/completion-criteria.ts",
+      "sha": "8a7c765e0d588245c4783b85fda7347f96269f2c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/completion-criteria.ts"
+    },
+    {
+      "source": "packages/domain/src/compliance.test.ts",
+      "sha": "3056d711c23362975ca317a28644dd00f6b40fd6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/compliance.test.ts"
+    },
+    {
+      "source": "packages/domain/src/compliance.ts",
+      "sha": "95aff6c3b66c3585b348f71fd24a57e7267ab20e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/compliance.ts"
+    },
+    {
+      "source": "packages/domain/src/day-draft.test.ts",
+      "sha": "22550eb48cc1c49b39c42b2ba778ff6043b8183a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/day-draft.test.ts"
+    },
+    {
+      "source": "packages/domain/src/day-draft.ts",
+      "sha": "e77788771f29dc0d3401cc9d965ac34c77789555",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/day-draft.ts"
+    },
+    {
+      "source": "packages/domain/src/day-review.test.ts",
+      "sha": "2c065b8f2c2d0546d223afdc3b1e55f494df61ed",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/day-review.test.ts"
+    },
+    {
+      "source": "packages/domain/src/day-review.ts",
+      "sha": "ee40a8da66b07018105407dfcbfb9409c9ea6eb2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/day-review.ts"
+    },
+    {
+      "source": "packages/domain/src/environmental.test.ts",
+      "sha": "56d754d283eefed674f95ade176ff9dc583c5169",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/environmental.test.ts"
+    },
+    {
+      "source": "packages/domain/src/environmental.ts",
+      "sha": "5a47cf414be5315e8a92b2bfad04e88da2fa1bf1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/environmental.ts"
+    },
+    {
+      "source": "packages/domain/src/finance-readiness.test.ts",
+      "sha": "ab00236b1b5532e7e10e91fe09ebd2b7f8481807",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/finance-readiness.test.ts"
+    },
+    {
+      "source": "packages/domain/src/finance-readiness.ts",
+      "sha": "3360ecf99156141cb74c96e3f11e0075f49491e8",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/finance-readiness.ts"
+    },
+    {
+      "source": "packages/domain/src/geo.ts",
+      "sha": "80a853458baa554c8eceb48ed370bffa8f0b5cd2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/geo.ts"
+    },
+    {
+      "source": "packages/domain/src/hybrid-mileage.test.ts",
+      "sha": "f231fa819ba792d25767432f9c9f0c10c8b6d7d2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/hybrid-mileage.test.ts"
+    },
+    {
+      "source": "packages/domain/src/hybrid-mileage.ts",
+      "sha": "ffde25fa529db9aa9807c737fa7bef071d52500f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/hybrid-mileage.ts"
+    },
+    {
+      "source": "packages/domain/src/job-fit.ts",
+      "sha": "c6ad165b67c53fc2102f5eadcabff9db51e23684",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/job-fit.ts"
+    },
+    {
+      "source": "packages/domain/src/job-ledger.test.ts",
+      "sha": "5b0df13d6d726718c1d86a869d24eba488c7b70d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/job-ledger.test.ts"
+    },
+    {
+      "source": "packages/domain/src/job-ledger.ts",
+      "sha": "58f4e712515369364e8295065dc843f7e2051fe6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/job-ledger.ts"
+    },
+    {
+      "source": "packages/domain/src/job-po.test.ts",
+      "sha": "84ce2e040d043173c2fff8520ed1198a058e9679",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/job-po.test.ts"
+    },
+    {
+      "source": "packages/domain/src/job-po.ts",
+      "sha": "9d53af0d525220cd7f7cf9e188a2accb6c89645d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/job-po.ts"
+    },
+    {
+      "source": "packages/domain/src/location.test.ts",
+      "sha": "72a6786ad6cbc10fd8c0290b51754ec6eaebecb9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/location.test.ts"
+    },
+    {
+      "source": "packages/domain/src/location.ts",
+      "sha": "21d5ca0b9c7685d365fc0a23827df43489a2364e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/location.ts"
+    },
+    {
+      "source": "packages/domain/src/mileage-month.ts",
+      "sha": "0e28553ee2e02351e41f4b2f9304dc38380d121d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/mileage-month.ts"
+    },
+    {
+      "source": "packages/domain/src/mileage-tag.ts",
+      "sha": "b77d3e809b3a9c81e39298473031c26b9f6254aa",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/mileage-tag.ts"
+    },
+    {
+      "source": "packages/domain/src/mileage.test.ts",
+      "sha": "392a30f8b806e9c5eb566545311815bfcd006b8b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/mileage.test.ts"
+    },
+    {
+      "source": "packages/domain/src/mileage.ts",
+      "sha": "0351e5cd5cd4d39d92897ad9529c2768e0b610d6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/mileage.ts"
+    },
+    {
+      "source": "packages/domain/src/payroll.test.ts",
+      "sha": "120b94f9b903c08845a7655eb80fc691d0cc51f6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/payroll.test.ts"
+    },
+    {
+      "source": "packages/domain/src/payroll.ts",
+      "sha": "14fdcd3777fff430ee7180c53855eb829a7e832e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/payroll.ts"
+    },
+    {
+      "source": "packages/domain/src/pricing-settings.test.ts",
+      "sha": "9b88ddb88ecc31694d2cce97f12c2b500cc35e69",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/pricing-settings.test.ts"
+    },
+    {
+      "source": "packages/domain/src/pricing-settings.ts",
+      "sha": "3068ae897c0251480e7fa94e7473f586dff3b879",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/pricing-settings.ts"
+    },
+    {
+      "source": "packages/domain/src/promise-capture.test.ts",
+      "sha": "ee6e2664a7a7d0235173e1a58ea2f4eb56a2a7c5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/promise-capture.test.ts"
+    },
+    {
+      "source": "packages/domain/src/promise-capture.ts",
+      "sha": "be47b6ad2949090964b54b4b78f4f10d4051e6a2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/promise-capture.ts"
+    },
+    {
+      "source": "packages/domain/src/reception.test.ts",
+      "sha": "4170fbdea45bfa869ecf85bd1f047525c7cb31d1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/reception.test.ts"
+    },
+    {
+      "source": "packages/domain/src/reception.ts",
+      "sha": "21d81bb49f25e52a258314950e438e39ab8f8c06",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/reception.ts"
+    },
+    {
+      "source": "packages/domain/src/referral-roi.test.ts",
+      "sha": "bfb26ecf6bc6aab655229c23144290e39b1f4644",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/referral-roi.test.ts"
+    },
+    {
+      "source": "packages/domain/src/referral-roi.ts",
+      "sha": "f8c59391d2eff8aede838aadb9f41cda3471da86",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/referral-roi.ts"
+    },
+    {
+      "source": "packages/domain/src/scheduling-guard.ts",
+      "sha": "7d89abbd0a1ed0737f8b714e6292368eeea22f09",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/scheduling-guard.ts"
+    },
+    {
+      "source": "packages/domain/src/scheduling.test.ts",
+      "sha": "ddf18d5df62123abcac2ee0142f52cb4623e6ad7",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/scheduling.test.ts"
+    },
+    {
+      "source": "packages/domain/src/scheduling.ts",
+      "sha": "e172d0923e7382601981a3d0ab8403e5dd68f216",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/scheduling.ts"
+    },
+    {
+      "source": "packages/domain/src/statuses.ts",
+      "sha": "2ef376f90df5dd4fbf6a0ec5031a3f7e0ae71fdb",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/statuses.ts"
+    },
+    {
+      "source": "packages/domain/src/statuses.unit.test.ts",
+      "sha": "e1fd54f428af8077a76f359efc7e4a2c019d3190",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/statuses.unit.test.ts"
+    },
+    {
+      "source": "packages/domain/src/stop-interview.test.ts",
+      "sha": "e2ce84b58196c1888a560c7bb4cbdd2dd4e91833",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/stop-interview.test.ts"
+    },
+    {
+      "source": "packages/domain/src/stop-interview.ts",
+      "sha": "c656b669ae89c4e5302362a8838c7f59446cefa9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/stop-interview.ts"
+    },
+    {
+      "source": "packages/domain/src/sub-statuses.ts",
+      "sha": "cefe6923e0a2fc4118157383327d3c563a20fd4d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/sub-statuses.ts"
+    },
+    {
+      "source": "packages/domain/src/supply.test.ts",
+      "sha": "a6c8a17ad243b5a2d7250e0b64f4a68f86e7ee3e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/supply.test.ts"
+    },
+    {
+      "source": "packages/domain/src/supply.ts",
+      "sha": "eca9843d870ad1a7a41210367f5c2ce3458e0fa5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/supply.ts"
+    },
+    {
+      "source": "packages/domain/src/travel.test.ts",
+      "sha": "32dedeaf850212e9bf2900b43c9205aea7d4be00",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/travel.test.ts"
+    },
+    {
+      "source": "packages/domain/src/travel.ts",
+      "sha": "7439fc0002f4db82c08c62749ef43a88965b06c0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/travel.ts"
+    },
+    {
+      "source": "packages/domain/src/value-attribution.test.ts",
+      "sha": "923cd0a42ec92193db5112fcc62913e1f8e20142",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/value-attribution.test.ts"
+    },
+    {
+      "source": "packages/domain/src/value-attribution.ts",
+      "sha": "b9573613d9c170a94b95b5de742390ff898a8240",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/value-attribution.ts"
+    },
+    {
+      "source": "packages/domain/src/vehicle-mpg.test.ts",
+      "sha": "19278ea8e68e99115e088734ffc2ba289833502d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/vehicle-mpg.test.ts"
+    },
+    {
+      "source": "packages/domain/src/vehicle-mpg.ts",
+      "sha": "f44ac738640ff6989eb2e77c53fe072ce6779202",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/vehicle-mpg.ts"
+    },
+    {
+      "source": "packages/domain/src/vehicle-next-due.test.ts",
+      "sha": "858f25af98d4e9f4524582f783ebda6cc8b353b9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/vehicle-next-due.test.ts"
+    },
+    {
+      "source": "packages/domain/src/vehicle-next-due.ts",
+      "sha": "5ba014180faf6e0302d00bcd6c98dde5315342b0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/vehicle-next-due.ts"
+    },
+    {
+      "source": "packages/domain/src/visit-closeout.ts",
+      "sha": "847d3596311286fdc94914d0002e7917bae2c1a3",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/visit-closeout.ts"
+    },
+    {
+      "source": "packages/domain/src/visit-matching.test.ts",
+      "sha": "c526e8dbfd05fc54c390e7dee9c3331c6df04944",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/visit-matching.test.ts"
+    },
+    {
+      "source": "packages/domain/src/visit-matching.ts",
+      "sha": "30f7deb646dd04d26030a964f998d515cfa6f84d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/visit-matching.ts"
+    },
+    {
+      "source": "packages/domain/src/visit-timeline.test.ts",
+      "sha": "baeb9248be1c68b31b9c657c660fca2fbbdefe8d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/visit-timeline.test.ts"
+    },
+    {
+      "source": "packages/domain/src/visit-timeline.ts",
+      "sha": "f9a13f4a509592d7a785d5efe0f0d3f851a37044",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/visit-timeline.ts"
+    },
+    {
+      "source": "packages/domain/src/visits.ts",
+      "sha": "bf5e59830ba00d8e82ff7a26db6ecd3b3160dcb9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/visits.ts"
+    },
+    {
+      "source": "packages/domain/src/work-order-lifecycle.ts",
+      "sha": "cc47cd5db7179fb1baa15f2454473a7f1a795eb9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/work-order-lifecycle.ts"
+    },
+    {
+      "source": "packages/domain/src/work-order.ts",
+      "sha": "551090e39fe62afe96b868b8127d61f10bb0b1c1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-domain/src/work-order.ts"
+    }
+  ]
+}

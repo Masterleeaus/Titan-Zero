@@ -1,0 +1,67 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "Original SMS consent, keyword, provider and routing sources and tests; isolated; no live calls or direct sender",
+  "files": [
+    {
+      "source": "apps/web/lib/sms/classify.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/classify.ts",
+      "blob": "a2e605f5017a83f5e5cb06b3136f9a0f6163d465"
+    },
+    {
+      "source": "apps/web/lib/sms/consent.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/consent.ts",
+      "blob": "29e2667e42243e47c85a2c1501932c9fe642ba70"
+    },
+    {
+      "source": "apps/web/lib/sms/context.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/context.ts",
+      "blob": "cb2bb95e11ac481855cefbd81850ff91ba6e0174"
+    },
+    {
+      "source": "apps/web/lib/sms/gateway.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/gateway.ts",
+      "blob": "704ebc3e7c4a642f8cf6aa2ce465b59890fdba47"
+    },
+    {
+      "source": "apps/web/lib/sms/keywords.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/keywords.ts",
+      "blob": "78f8c2617b010f43d6b8b1953be8278e7ba74002"
+    },
+    {
+      "source": "apps/web/lib/sms/outbound.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/outbound.ts",
+      "blob": "35d91aa536abd0716ffb6e66bfe3cc894bfa7620"
+    },
+    {
+      "source": "apps/web/lib/sms/settings.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/settings.ts",
+      "blob": "f5c81d4dc0b71bf966c2a5b92f1fa3aa2d0f9d81"
+    },
+    {
+      "source": "apps/web/lib/sms/__tests__/consent.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/__tests__/consent.unit.test.ts",
+      "blob": "cc30f666caa1b6581a14ecb6bdadfa8fb0560f17"
+    },
+    {
+      "source": "apps/web/lib/sms/__tests__/gateway.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/__tests__/gateway.unit.test.ts",
+      "blob": "5fe731be541b5a43d935f746039414570422b44f"
+    },
+    {
+      "source": "apps/web/lib/sms/__tests__/keywords.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/__tests__/keywords.unit.test.ts",
+      "blob": "b15f5977273872550413f0b5f1437fb0d2c593f2"
+    },
+    {
+      "source": "apps/web/lib/sms/__tests__/outbound.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/__tests__/outbound.unit.test.ts",
+      "blob": "dcc33b6ec871ae3cc09e3e197cdf225c7b22d5d3"
+    },
+    {
+      "source": "apps/web/lib/sms/__tests__/settings.unit.test.ts",
+      "destination": "vendor/field-communications/apps/web/lib/sms/__tests__/settings.unit.test.ts",
+      "blob": "8ebd6280555ad221db7570761074947c4362c547"
+    }
+  ]
+}

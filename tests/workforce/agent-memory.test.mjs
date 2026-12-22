@@ -205,3 +205,80 @@ test('returned entries are copies, so callers cannot change stored memory', () =
   memory.recall(COMPANY_A, AGENT).entries[0].text = 'changed';
   assert.equal(memory.recall(COMPANY_A, AGENT).entries[0].text, 'Client prefers morning visits on Tuesdays.');
 });
+
+
+test('approval cannot revive an expired proposal at the exact retention boundary', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  clock.t += 100;
+  assert.deepEqual(memory.approve(COMPANY_A, p.entryId, HUMAN), {ok:false,error:'expired'});
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT), {ok:true,entries:[]});
+  assert.deepEqual(memory.forget(COMPANY_A, p.entryId), {ok:true});
+});
+
+test('invalid time fails closed and cannot approve or expose memory', () => {
+  const { memory, clock } = setup(100);
+  const pending = memory.propose(COMPANY_A, summary());
+  const approved = memory.propose(COMPANY_A, summary('A separate note.'));
+  assert.equal(memory.approve(COMPANY_A, approved.entryId, HUMAN).ok,true);
+  for (const value of [NaN,Infinity,-1,1.5,Number.MAX_SAFE_INTEGER+1]) {
+    clock.t = value;
+    assert.equal(memory.propose(COMPANY_A, summary()).error,'invalid_clock');
+    assert.equal(memory.approve(COMPANY_A,pending.entryId,HUMAN).error,'invalid_clock');
+    assert.equal(memory.recall(COMPANY_A,AGENT).error,'invalid_clock');
+  }
+  clock.t=999999;
+  assert.equal(memory.approve(COMPANY_A,pending.entryId,HUMAN).error,'expired');
+  assert.deepEqual(memory.recall(COMPANY_A,AGENT).entries,[]);
+  assert.equal(memory.forget(COMPANY_A,pending.entryId).ok,true);
+});
+
+test('invalid retention configuration is rejected', () => {
+  for (const retentionMs of [0,-1,NaN,Infinity,1.5,Number.MAX_SAFE_INTEGER+1]) {
+    assert.throws(()=>createAgentMemory({now:()=>100,retentionMs}),/Invalid memory retention/);
+  }
+});
+
+test('observed approved expiry cannot revive after the clock rolls back', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).ok, true);
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 1;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  assert.equal(memory.forget(COMPANY_A, p.entryId).ok, true);
+});
+
+test('observed pending expiry stays closed after the clock rolls back', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  clock.t += 100;
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).error, 'expired');
+  clock.t -= 1;
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).error, 'expired');
+  assert.equal(memory.forget(COMPANY_A, p.entryId).ok, true);
+});
+
+test('recall observes expiry only within the requested company and agent', () => {
+  const { memory, clock } = setup(100);
+  const one = memory.propose(COMPANY_A, summary());
+  const anotherAgent = memory.propose(COMPANY_A, { ...summary(), agentId: OTHER_AGENT });
+  const anotherCompany = memory.propose(COMPANY_B, summary());
+  clock.t += 100;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t -= 1;
+  assert.equal(memory.approve(COMPANY_A, one.entryId, HUMAN).error, 'expired');
+  assert.equal(memory.approve(COMPANY_A, anotherAgent.entryId, HUMAN).ok, true);
+  assert.equal(memory.approve(COMPANY_B, anotherCompany.entryId, HUMAN).ok, true);
+});
+
+test('future-dated entries are hidden temporarily, not observed as retention expiry', () => {
+  const { memory, clock } = setup(100);
+  const p = memory.propose(COMPANY_A, summary());
+  assert.equal(memory.approve(COMPANY_A, p.entryId, HUMAN).ok, true);
+  clock.t -= 1;
+  assert.deepEqual(memory.recall(COMPANY_A, AGENT).entries, []);
+  clock.t += 1;
+  assert.equal(memory.recall(COMPANY_A, AGENT).entries[0]?.id, p.entryId);
+});

@@ -26,8 +26,10 @@ import { createApprovalGate, type ApprovalServiceLike } from '../../modules/appr
 import { evaluatePolicy, type CompanyPolicy } from '../../modules/approvals/policy-evaluator.ts';
 import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { registerReadTools, type ReadStore, type TenantReadBinding } from '../tools/read-handlers.ts';
+import type { CustomerEmailSend } from '../tools/customer-email.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import { createRunEngine, type RunEngine, type RunRecord, type RunResult } from './run.ts';
+import { validOptionalContext } from './question-trim.ts';
 import { createTenantModelProvider, type ModelAllowance } from './tenant-model-provider.ts';
 import type { ModelDraftConfig } from './model-draft-config.ts';
 import { readModelPolicy } from './model-policy-env.ts';
@@ -35,14 +37,16 @@ import { FUNCTIONAL_TEAMS } from '../capabilities/teams/index.ts';
 import { MVP_TEAM_IDS } from '../capabilities/mvp-teams.ts';
 import type { ModelFailure, ModelProvider, ModelResult } from './model-provider.ts';
 import { createTelemetry, withRunTelemetry, type Telemetry } from '../../infrastructure/telemetry/index.ts';
-import { createToolRegistry, type ApprovalGate, type Redactor, type ToolRegistry } from './tool-registry.ts';
+import { createToolRegistry, hashToolParams, type ApprovalGate, type Redactor, type ToolRegistry } from './tool-registry.ts';
 import type { AuditSink, RunStore } from './store.ts';
 import type { BudgetLedger } from './budgets.ts';
 import { canStartWork, createControlState, isRunStopped, seedControls, type ControlState, type RosterSeed } from './controls.ts';
 import { recoverInterruptedRuns } from './recovery.ts';
+import { createMemoryDutyItemClaims, dutyItemId, type DutyItemClaims } from './duty-item-claims.ts';
 import { siteModelRunId, siteReviewRunId, SITE_DRAFT_ROLE, type SiteModelIdentity } from './site-model-identity.ts';
+import type { AssistantDraftField } from './assistant-fields.ts';
 import { SITE_REVIEWS, isSiteReview, reviewSummary, encodeReviewSummary, type SiteReviewId, type SiteReviewAssignment } from '../../infrastructure/front-desk/site-team-review.ts';
-import { DUTY_DRAFT_TOOL, TEAM_DUTY_RUNS, dutyOfRun, dutyOutcome, dutyReads, dutyTools, encodeDutyReceipt, isTeamDuty,
+import { DUTY_DRAFT_TOOL, REPEAT_DRAFT_DAYS, TEAM_DUTY_RUNS, dutyDraftParams, dutyOfRun, dutyOutcome, dutyReads, dutyTools, encodeDutyReceipt, isTeamDuty,
   type DutyAssignment, type DutyDraft, type DutyFinding, type DutyInput, type DutyReceipt, type TeamDutyId } from '../capabilities/mvp-duty-runs.ts';
 
 export type PolicyEvaluator = typeof evaluatePolicy;
@@ -77,6 +81,16 @@ export interface WorkforceRuntimeDeps {
   availabilityReads?: AvailabilityBinding;
   /** Secret redactor for tool output and refusal messages. Required by the tool registry. */
   redact: Redactor;
+  /**
+   * Optional: the repeat rule for team duty drafts (duty-item-claims.ts). Absent: claims are kept in this process
+   * only. Production with more than one process should pass createPostgresDutyItemClaims.
+   */
+  dutyClaims?: DutyItemClaims;
+  /**
+   * Optional: email delivery for approved customer_messages.send calls (tools/customer-email.ts over the durable
+   * outbox in tools/customer-email-outbox.ts). Absent: that tool returns not_implemented and nothing is sent.
+   */
+  customerEmail?: CustomerEmailSend;
   /** The company this process serves. Optional at compose time; health reports identity not ready when absent or invalid. */
   companyScope?: unknown;
   /** Defaults to the store's audit log. */
@@ -116,7 +130,8 @@ export interface RosterRefusal {
   run: null;
 }
 
-export interface ModelDraftInput { system: string; prompt: string; maxOutputTokens: number }
+/** optionalContext: context the draft can do without, most useful first; sent only while it fits the caps (#710). */
+export interface ModelDraftInput { system: string; prompt: string; maxOutputTokens: number; optionalContext?: readonly string[] }
 export type ModelRunResult = RunResult | { ok: false; reason: ModelFailure | 'model_not_configured' | 'model_input_required' | 'model_run_not_supported' | 'model_authorization_denied'; run: RunRecord | null };
 
 /** startRun accepts an explicitly prepared text-only draft; lower-level model settlement stays internal. */
@@ -146,7 +161,7 @@ export interface WorkforceRuntime {
   /** Configuration metadata only. No transport callable is exposed to consumers. */
   model: Readonly<Pick<ModelProvider, 'version' | 'model'>> | null;
   /** Trusted server caller only: creates its own persisted run, never accepts a client run id or team. */
-  draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput): Promise<ModelRunResult>;
+  draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, field?: AssistantDraftField): Promise<ModelRunResult>;
   /** Trusted signed site adapter only. Recheck the live site grant before every protected model effect. */
   draftForSite(companyId: unknown, identity: SiteModelIdentity, authorize: () => Promise<boolean>, input: ModelDraftInput): Promise<ModelRunResult>;
   /** A bounded canonical read performed by an assigned Team specialist, with no model or write tools. */
@@ -264,9 +279,10 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     rosterStore === null ? [] : rosterStore.listAgents(companyId).filter((agent) => agent.roleId === roleId).map((agent) => agent.agentId);
 
   const gate = createApprovalGate(deps.approvalService);
+  const dutyClaims: DutyItemClaims = deps.dutyClaims ?? createMemoryDutyItemClaims();
   const audit = deps.audit ?? { record: (event) => deps.store.appendAudit(event) };
   const registry = createToolRegistry({ gate, redact: deps.redact, audit, now: deps.now, companyPolicy: deps.companyPolicy });
-  registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads);
+  registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads, deps.customerEmail);
 
   const engineCore = withRunTelemetry(createRunEngine({
     registry,
@@ -321,16 +337,19 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       return { ok: false, reason: 'model_authorization_denied', run: null };
     }
     if (!input || typeof input !== 'object' || ![Object.prototype,null].includes(Object.getPrototypeOf(input)) ||
-        Reflect.ownKeys(input).length !== 3) return { ok: false, reason: 'model_input_required', run: null };
+        Reflect.ownKeys(input).length !== (Object.hasOwn(input,'optionalContext') ? 4 : 3)) return { ok: false, reason: 'model_input_required', run: null };
     const system = Object.getOwnPropertyDescriptor(input,'system');
     const prompt = Object.getOwnPropertyDescriptor(input,'prompt');
     const limit = Object.getOwnPropertyDescriptor(input,'maxOutputTokens');
+    const extra = Object.getOwnPropertyDescriptor(input,'optionalContext');
+    if (extra && (!('value' in extra) || !validOptionalContext(extra.value))) return { ok: false, reason: 'invalid_input', run: null };
     if (!system || !('value' in system) || typeof system.value !== 'string' ||
         !prompt || !('value' in prompt) || typeof prompt.value !== 'string' || !prompt.value.trim() ||
         !limit || !('value' in limit) || !Number.isSafeInteger(limit.value) || limit.value < 1 || limit.value > 2048) {
       return { ok: false, reason: 'invalid_input', run: null };
     }
-    const request = { companyId:company, runId, callId:runId, system:system.value as string, prompt:prompt.value as string, maxOutputTokens:limit.value as number };
+    const request = { companyId:company, runId, callId:runId, system:system.value as string, prompt:prompt.value as string, maxOutputTokens:limit.value as number,
+      ...(extra ? { optionalContext:Object.freeze([...(extra.value as readonly string[])]) } : {}) };
     // The persisted run UUID is the one logical call id. No client turn id,
     // random replay id or additional call record can grant another dispatch.
     const allowed = async (run: RunRecord): Promise<boolean> => {
@@ -417,7 +436,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     }
   }
 
-  async function draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, teamId?: string, businessContext = false): Promise<ModelRunResult> {
+  async function draftForActor(companyId: unknown, actorId: string, input: ModelDraftInput, teamId?: string, businessContext = false, field?: AssistantDraftField): Promise<ModelRunResult> {
     if (!actorDraftConfigured || !modelConfig) return { ok:false, reason:'model_not_configured', run:null };
     const company = tryCompanyId(companyId);
     if (!company || (scoped !== null && company !== scoped) || typeof actorId !== 'string' || !actorId.trim() || actorId.length > 128)
@@ -442,6 +461,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
         modelRequestedBy:actorId,
         ...(agentId ? {modelRequestedAgent:agentId} : {}),
         ...(businessContext ? {modelBusinessContext:true} : {}),
+        ...(field !== undefined ? {modelAssistantField:field} : {}),
       });
       if (!created.ok) return created;
       const result = await startDraft(company,created.run.id,input,actorId,agentId ?? undefined,businessContext);
@@ -581,12 +601,24 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
   }
 
   /** Stages drafts in order until one waits for approval. Returns the drafts staged, the one waiting, or null on failure. */
-  async function stageDutyDrafts(company:CompanyId,runId:string,drafts:readonly DutyDraft[],actor:{kind:'agent';agentId:string;roleId:string},
+  /**
+   * Stages drafts one at a time. Each draft's repeat claim is taken just before its own call, so a run that stops
+   * part way holds no claim for drafts it never reached. A claim is given back only when the call was refused before
+   * anything was staged or sent for approval; a staged draft, a pending approval or any other outcome keeps it.
+   */
+  async function stageDutyDrafts(company:CompanyId,runId:string,dutyId:TeamDutyId,drafts:readonly DutyDraft[],now:Date,
+    actor:{kind:'agent';agentId:string;roleId:string},
     allowed:()=>Promise<boolean>,withdrawn:(run:RunRecord|null)=>Promise<null>):Promise<{staged:DutyDraft[];pending:{approvalId:string;draft:DutyDraft}|null}|null> {
     const staged:DutyDraft[]=[];
     for(const draft of drafts) {
-      const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,
-        params:{clientId:draft.clientId,channel:draft.channel,subject:draft.subject,body:draft.body},actor});
+      const params=dutyDraftParams(draft);
+      const key={duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(params)};
+      // Another run asked about this item in the window, or is asking now: leave it out.
+      if(!(await dutyClaims.claim(company,key,runId,REPEAT_DRAFT_DAYS,now))) continue;
+      const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,params,actor});
+      const effect=result.ok && (result.tool?.outcome==='staged' || result.tool?.outcome==='awaiting_approval');
+      const nothingHappened=!effect && (result.tool===null || result.tool===undefined || result.tool.outcome==='refused');
+      if(nothingHappened) await dutyClaims.release(company,key,runId);
       if(!(await allowed())) return withdrawn(result.run);
       // The team rule asks before a Finance Administration change: the run waits, nothing is staged yet.
       if(result.ok && result.tool?.outcome==='awaiting_approval' && result.run.status==='awaiting_approval')
@@ -651,11 +683,15 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
         }
         outputs.push(result.tool.output);
       }
-      const outcome=dutyOutcome(dutyId,outputs,(deps.now??(()=>new Date()))());
-      if(!outcome || outcome.drafts.length>def.maxDrafts) {
+      const now=(deps.now??(()=>new Date()))();
+      const recent=def.drafts?await dutyClaims.recent(company,dutyId,REPEAT_DRAFT_DAYS,now):new Set<string>();
+      const itemId=(draft:DutyDraft)=>dutyItemId(draft.sourceId,hashToolParams(dutyDraftParams(draft)));
+      const found=dutyOutcome(dutyId,outputs,now,draft=>recent.has(itemId(draft)));
+      if(!found || found.drafts.length>def.maxDrafts) {
         await engineCore.fail(company,id,'team_duty_read_invalid');return null;
       }
-      const staging=await stageDutyDrafts(company,id,outcome.drafts,actor,allowed,withdrawn);
+      const outcome=found;
+      const staging=await stageDutyDrafts(company,id,dutyId,outcome.drafts,now,actor,allowed,withdrawn);
       if(!staging) return null;
       if(staging.pending) {
         const waiting=await engineCore.getRun(company,id);
@@ -694,7 +730,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       const actor={kind:'agent' as const,agentId:assignment.agentId,roleId:def.role};
       // The engine binds the resume to the waiting call: same agent, same tool, same draft text, approved by a person.
       const result=await engineCore.resumeAfterApproval(company,runId,{toolId:DUTY_DRAFT_TOOL,
-        params:{clientId:draft.clientId,channel:draft.channel,subject:draft.subject,body:draft.body},actor});
+        params:dutyDraftParams(draft),actor});
       if(!(await allowed())) return withdrawn(result.run);
       if(!result.ok || result.tool?.outcome!=='staged' || result.run.status!=='running') {
         if(result.run?.status==='running') await engineCore.fail(company,runId,'team_duty_draft_refused');
@@ -742,7 +778,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     engine,
     controls,
     model: configuredModel ? Object.freeze({model:configuredModel.model,version:configuredModel.version}) : actorDraftConfigured && modelConfig ? Object.freeze({model:modelConfig.policy.model,version:'workforce-model-v1' as const}) : null,
-    draftForActor: (companyId,actorId,input) => draftForActor(companyId,actorId,input),
+    draftForActor: (companyId,actorId,input,field) => draftForActor(companyId,actorId,input,undefined,false,field),
     draftForSite,
     runSiteReview,
     runTeamDuty,

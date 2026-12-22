@@ -1,0 +1,5 @@
+# Field Workforce context and evidence
+
+Whole-package transfer from pinned Field Service Workforce source for #735/#736/#920/#481. 11 context modules, five evidence modules (including original index), ten original context test files. See SOURCE-MANIFEST.json. Relative source imports now use `.ts`; original tests use native source directly, via the root `npm test` discovery. Run focused: `node --test --experimental-transform-types tests/donors/field-workforce-context/*.test.mjs`.
+
+This is a reusable **staged** package, not a second context store, live runtime, learning authority, or entitlement. Native tenant membership, canonical revisions, approvals, verified outcomes and budget policies remain authoritative. Do not connect donor self-reported evidence or permission projections to actions without trusted native adapters and independent verification. No provider calls or production settings are introduced. Evidence module consumers and original evidence-specific parity coverage remain to be integrated. Source rights/Fabric, CI, typecheck and mounted native workflow acceptance remain open.

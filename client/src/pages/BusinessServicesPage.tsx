@@ -8,6 +8,7 @@ import { BusinessSetupReview } from "@/components/business/BusinessSetupReview";
 import { bookingBase, calendarRows, type Calendar } from "@/lib/business-booking-form";
 import { firstSetupStep } from "@/lib/business-onboarding-starter";
 import { StarterServiceSuggestions } from "@/components/business/StarterServiceSuggestions";
+import CleaningScopeWorkspace from "@/components/cleaning-scope/CleaningScopeWorkspace";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -135,6 +136,7 @@ function Catalogue({ companyId, actorId }: { companyId: string; actorId: string 
     {step==="service"&&<Card className="space-y-2 p-4"><h2 className="font-semibold">First business setup · 1 of 3</h2><p className="text-sm">Choose a suggested service or add your own. Review the price and save it before setting up your booking calendar. No AI or external connection is required.</p></Card>}
     {step==="calendar"&&!writeBlocked&&<div className="space-y-3"><Card className="space-y-2 p-4"><h2 className="font-semibold">First business setup · 2 of 3</h2><p className="text-sm">Your service is saved. Confirm your business hours to create your first booking calendar. Existing calendars are preserved.</p></Card><InitialCalendarSetup companyId={companyId} actorId={actorId} suggestedDraft={starterCalendar??undefined} verificationPending={setupVerificationPending} onReady={()=>{void calendars.refetch();}}/></div>}
     {step==="ready"&&!writeBlocked&&(setupVerificationPending?<p role="status">Checking saved business setup…</p>:<BusinessSetupReview companyId={companyId} actorId={actorId}/>)}
+    {import.meta.env.VITE_CLEANING_SCOPE_ENABLED==="true" && <CleaningScopeWorkspace key={companyId+":"+actorId} scope={{companyId,actorId}}/>}
     <StarterServiceSuggestions companyId={companyId} actorId={actorId} disabled={writeBlocked || editing!==null || step==="checking"} onChoose={chooseStarter}/>
     <ErrorNotice error={mutation.error}/>{storageWarning&&<p role="alert">{storageWarning}</p>}
     {uncertainSave&&<div className="space-y-2 rounded border p-3"><p role="alert">The previous save could not be confirmed. {pendingNew.current?.pending?"Check the exact saved service or retry the identical request. A retry cannot create another row with the same identity.":"Reload the catalogue before making further changes."}</p>{recoveryError&&<p role="alert">{recoveryError}</p>}<Button variant="outline" disabled={busy} onClick={()=>void recover()}>{recoveryBusy?"Checking saved services…":pendingNew.current?.pending?"Check exact saved service":"Reload catalogue and discard unsaved changes"}</Button>{pendingNew.current?.pending&&<Button disabled={busy} onClick={retryNew}>Retry identical service save</Button>}</div>}

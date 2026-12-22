@@ -1,0 +1,57 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "All ten original vertical tests; pass 01 and 04 need historical bundle/storage evidence, preserved pending dependency resolution; passes 02,03,05–10 runnable independently",
+  "files": [
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass01.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass01.test.mjs",
+      "blob": "bb5db73802a20db1ff2daa8f1e29eadaee543212"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass02.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass02.test.mjs",
+      "blob": "933a2db3a9cb40d72f1adbf9f74004522188ff62"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass03.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass03.test.mjs",
+      "blob": "eca625d98fb64f62daf4555e677738f6da3ba91e"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass04.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass04.test.mjs",
+      "blob": "a9a4583fee972435ed039550b326b7fb521ec1ae"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass05.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass05.test.mjs",
+      "blob": "8a7d22aab64e660f514cea99000790c4ef35ecce"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass06.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass06.test.mjs",
+      "blob": "db50e212df7bd8c4df9e0ac4fb22a1aafc33a23a"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass07.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass07.test.mjs",
+      "blob": "f9b6c4a21b7dbde9746056bae8e5817a62e8d865"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass08.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass08.test.mjs",
+      "blob": "c24e35a6de657f764057eee1738133bbe4919bce"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass09.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass09.test.mjs",
+      "blob": "9cb6cde94449fb70f900fec7ecf0494cace0a376"
+    },
+    {
+      "source": "packages/titan-platform/tests/cleaning-vertical-pass10.test.mjs",
+      "destination": "vendor/field-cleaning-onboarding/packages/titan-platform/tests/cleaning-vertical-pass10.test.mjs",
+      "blob": "dc09d5a1d4890a312e9a59d62a827e21c51fb514"
+    }
+  ]
+}

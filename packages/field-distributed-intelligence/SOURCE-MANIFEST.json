@@ -1,0 +1,375 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "isolated candidate; no production provider or authority",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/distributed/authority.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/authority.ts",
+      "sourceBlob": "52972f28b6f14a95741afd9803b7bf5e8f358f58",
+      "targetBlob": "02af11e2e127610138a87b694191c043e16eb9af",
+      "bytes": 4614,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/context.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/context.ts",
+      "sourceBlob": "a4832890ddaf6d11932a0c70076893fca05b8682",
+      "targetBlob": "256972db8781bb9945259fdd9d68438d49f9452d",
+      "bytes": 3721,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/contracts.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/contracts.ts",
+      "sourceBlob": "f52fe970677534ef30207735e60e3367039cb1f0",
+      "targetBlob": "2b20b0455eb246dbab74d32d807ab87efe3b2706",
+      "bytes": 1915,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/convergence.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/convergence.ts",
+      "sourceBlob": "6bdf6c2e9c41003eed8c4c82bb95b5f4cf3c94bb",
+      "targetBlob": "d199ac64976c36c3ea15ffa90f8a8f6297dc2e24",
+      "bytes": 7915,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/execution.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/execution.ts",
+      "sourceBlob": "19d6a1a1d60c048bad4dc9dd04040f533ef2c286",
+      "targetBlob": "74a7f833eca64a797285d5934356d8a1708f6bc0",
+      "bytes": 4999,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/failover.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/failover.ts",
+      "sourceBlob": "d73cc21713dc072e9bfcba4e8e7413d75539e7a9",
+      "targetBlob": "f1aa4d5f8ea62e8ab3ebbfd1a011f9454409366f",
+      "bytes": 2101,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/host-projection.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/host-projection.ts",
+      "sourceBlob": "adcd327fa9253dd79290e91caec9a96e1e2587c9",
+      "targetBlob": "f0e3f1a7c30ed16e7baf859988718a644836b1a4",
+      "bytes": 1686,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/index.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/index.ts",
+      "sourceBlob": "ed86ac3609a26e5fe7e46ee9359898d9ed0502c0",
+      "targetBlob": "1e19673fbf7f06c1eea51401e07d1ae98434b2f5",
+      "bytes": 602,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/normalize.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/normalize.ts",
+      "sourceBlob": "88a6e216e95ddfdde4134a3b4cee27de1ccf2ad4",
+      "targetBlob": "c235c4cf18b163662c9c67237a6d05b8fa6b62c8",
+      "bytes": 1712,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/placement.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/placement.ts",
+      "sourceBlob": "0c09418b0f31338e6808d50e321faad2c8b2f439",
+      "targetBlob": "af2108c94faa84e2b2523e9512f07e24ffa3a0ac",
+      "bytes": 2626,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/policy.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/policy.ts",
+      "sourceBlob": "2c05140dc3d639301d84cc6fbba284e2248cba73",
+      "targetBlob": "1bec3c3fd82ebc4bc48fb8ebbfee97c8909e18eb",
+      "bytes": 1240,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/receipts.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/receipts.ts",
+      "sourceBlob": "de13520feddabefd4eabff9fdebe278af282e1de",
+      "targetBlob": "484aef9af8d7ca5c3b0000e751b3c5bca14377b0",
+      "bytes": 1514,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/router.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/router.ts",
+      "sourceBlob": "986b20795186f297264694e9ca8f80f6b5f60292",
+      "targetBlob": "0a03b8370816165ae9a48e03ee2bee02ea494eec",
+      "bytes": 2813,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/safety.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/safety.ts",
+      "sourceBlob": "56fad00c98ef7075120c8a80b7b3a67f1106c6c5",
+      "targetBlob": "f451e5e176e227f15866e5a17266ceb184802b24",
+      "bytes": 5249,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/distributed/verified-path.ts",
+      "target": "packages/field-distributed-intelligence/src/distributed/verified-path.ts",
+      "sourceBlob": "c177354d95d4e4d94891260c5be7bc9e005378c5",
+      "targetBlob": "081f95260c5cf62af6b8e24fd83c91d39f0a1d57",
+      "bytes": 2440,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/edge-fabric.ts",
+      "target": "packages/field-distributed-intelligence/src/edge-fabric.ts",
+      "sourceBlob": "bd4c6d35d78b582a08f64131690cbd4bb172b5be",
+      "targetBlob": "359c8b1c86ab8b7026726ae1e6d7b82800cea7b1",
+      "bytes": 4344,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-core.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-core.ts",
+      "sourceBlob": "430922f6e38a4dded55f132104aabf599a1f8889",
+      "targetBlob": "d68120daeeada264306c563abbb7ae74d8aaedb2",
+      "bytes": 5429,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-runtime/context-budget.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-runtime/context-budget.ts",
+      "sourceBlob": "01c746c72c5781b8aa943a789c36893e147d482f",
+      "targetBlob": "ac174db7b31b002b96c6a006916917074a310ecf",
+      "bytes": 1364,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-runtime/device-runtime.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-runtime/device-runtime.ts",
+      "sourceBlob": "a136bc94d4406d263e21edb36ef9b4f88bc2cbf3",
+      "targetBlob": "7dde1fc9ba8357ac7327f11ab2e6e6cf6c806fd5",
+      "bytes": 9309,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-runtime/edge-advertisement.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-runtime/edge-advertisement.ts",
+      "sourceBlob": "54c394e35b2f5af501e2da2ee586d7eba89f5eeb",
+      "targetBlob": "47250119a2cd03b23f6883ee8670e364eb7edb49",
+      "bytes": 5987,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-runtime/execution.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-runtime/execution.ts",
+      "sourceBlob": "d6d50af7cf5500f81248d7846e798c17469e1fe3",
+      "targetBlob": "f675fbeb0aab3ab0e523ec56a64dfeea8c11ff15",
+      "bytes": 10861,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-runtime/index.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-runtime/index.ts",
+      "sourceBlob": "f8d8a2420a83a6839d243a630b1528b928b08867",
+      "targetBlob": "050e932b9040de61ebb228aadd655c8c78c743cb",
+      "bytes": 7928,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/intelligence-runtime/resource-reporting.ts",
+      "target": "packages/field-distributed-intelligence/src/intelligence-runtime/resource-reporting.ts",
+      "sourceBlob": "6a3d8e8d43813e14bfa26cdd8df7b6d98ce52d39",
+      "targetBlob": "ea3554f65859efaba84811208a772fac2dc2b152",
+      "bytes": 5855,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/adapters/execution-adapter-protocol.ts",
+      "target": "packages/field-distributed-intelligence/src/ported/titan-runtime/adapters/execution-adapter-protocol.ts",
+      "sourceBlob": "c412c361c8d6dae5ed3b68b274f923a6df64e589",
+      "targetBlob": "844b4b410087ebd2c20a91836e4ac87fab528e80",
+      "bytes": 6829,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/adapters/work-runtime-adapter.ts",
+      "target": "packages/field-distributed-intelligence/src/ported/titan-runtime/adapters/work-runtime-adapter.ts",
+      "sourceBlob": "98138c152629fe6f33cb5aa0724fc4ae40b12c21",
+      "targetBlob": "019f678fb551a6ffe39d47fa34ec93eebbeca6d6",
+      "bytes": 3565,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/boundary.ts",
+      "target": "packages/field-distributed-intelligence/src/ported/titan-runtime/boundary.ts",
+      "sourceBlob": "c23f18a23a943da4bd820abfdc319f9eca969529",
+      "targetBlob": "bb3979edce4df1a5c0000cfe872b29c8d4b78065",
+      "bytes": 1933,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-runtime/company-context.ts",
+      "target": "packages/field-distributed-intelligence/src/ported/titan-runtime/company-context.ts",
+      "sourceBlob": "d072cfe3c3242761535126f5774065f76f4d3a69",
+      "targetBlob": "7a1c76f0106659716511dd7c6189a1a4032465a5",
+      "bytes": 2934,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/contracts.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/contracts.ts",
+      "sourceBlob": "db67ea95c904b54139743ff8dd563914749211ce",
+      "targetBlob": "1a3f2ed29933d51e319458f0d9de9ccc83c6e83e",
+      "bytes": 2529,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/donor-policy.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/donor-policy.ts",
+      "sourceBlob": "c688d044ee0c062bf431726c28d7221cec8b0e47",
+      "targetBlob": "109a83db3b6f0e13126492828a1fd0e2d0b8e4ea",
+      "bytes": 1142,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/executor.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/executor.ts",
+      "sourceBlob": "ce7e8337b17bbcd8ecd7b495e6bc3ade1c01d164",
+      "targetBlob": "b2d2d07f7f82a3ab911be3930b60a0b43df44fcf",
+      "bytes": 7477,
+      "disposition": "adapted to narrow facade"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/index.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/index.ts",
+      "sourceBlob": "8bf68febd8b9d4a4fd875fbba4ba5c6ca3ac6b77",
+      "targetBlob": "9f62a6697738a1515366db11e6da7cffb74cd570",
+      "bytes": 1711,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/lifecycle.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/lifecycle.ts",
+      "sourceBlob": "76c740084a8172fad4e401ab5fa4477828254ad2",
+      "targetBlob": "dade80f4d90f04f9193e7476c4b0107a7f0f8e48",
+      "bytes": 12510,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/recovery.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/recovery.ts",
+      "sourceBlob": "69f6b890561da9044e91b70eb69023162197eb8b",
+      "targetBlob": "305a402978c7656d58cee1ef52b15a074271a44b",
+      "bytes": 7505,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/semantic-retirement.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/semantic-retirement.ts",
+      "sourceBlob": "fc9cacdf47c2b968462966a32859f70139a0d00f",
+      "targetBlob": "2af064694c42f948f64998568745691660d2b9c4",
+      "bytes": 4692,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/retriever/surface-bridge.ts",
+      "target": "packages/field-distributed-intelligence/src/retriever/surface-bridge.ts",
+      "sourceBlob": "9c1be34395cc9ef18743b924a619e152a07c0f4c",
+      "targetBlob": "544f56f1624aebb3b59be1326f05b17a005badaf",
+      "bytes": 5788,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/runtime.ts",
+      "target": "packages/field-distributed-intelligence/src/company-context-facade.ts",
+      "sourceBlob": "d17178627c994645b764e59284eb6c2e1ebdb396",
+      "targetBlob": "36ead1db9659ad2e82c447751b696b00238f203f",
+      "bytes": 2003,
+      "disposition": "narrow context facade extraction"
+    },
+    {
+      "source": "packages/titan-platform/tests/distributed-contracts.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/distributed-contracts.test.mjs",
+      "sourceBlob": "f3aac20e33cd701d30a94f3bad96ea2d145d78f1",
+      "targetBlob": "96f0814e941950b8181177147df262b689e5f81d",
+      "bytes": 31384,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/edge-fabric.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/edge-fabric.test.mjs",
+      "sourceBlob": "2bf53b538fcff8bb6e749dfc3ea1792041d2af38",
+      "targetBlob": "4a11e407d6f91b4badeb5f9d169723409f080cbb",
+      "bytes": 1696,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/intelligence-core.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/intelligence-core.test.mjs",
+      "sourceBlob": "630167109274047b094924d0792e634bc8cb5285",
+      "targetBlob": "7b753d3f1a9ef6f65dd0f5502be7350bc82c691d",
+      "bytes": 2641,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/intelligence-router.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/intelligence-router.test.mjs",
+      "sourceBlob": "ca7421e4ad21e9cf4d7cbc4b56b422008be1d8e7",
+      "targetBlob": "2d04a23f30f490bb352f914f39fe885b727449bf",
+      "bytes": 7604,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/retriever-native-pass02.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/retriever-native-pass02.test.mjs",
+      "sourceBlob": "882c3d7dd0a41728b9f2e23d975081fba3cf0365",
+      "targetBlob": "c8f0bcc2f154e53c86112cdfbdcb9255e2d3417e",
+      "bytes": 4097,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/retriever-native-pass03-lifecycle.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/retriever-native-pass03-lifecycle.test.mjs",
+      "sourceBlob": "fa732392d845f03a02e116d575eb2c85cf6b788a",
+      "targetBlob": "c2894fadbb226c1fe92965e8ff73482ec22119a3",
+      "bytes": 6084,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/retriever-native-pass04-surface-bridge.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/retriever-native-pass04-surface-bridge.test.mjs",
+      "sourceBlob": "96ceb95727733b44c9d2917f07d89ceaa0443e18",
+      "targetBlob": "8dadbda5234612af1b053e546adde0f373ba7a2f",
+      "bytes": 4626,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/retriever-native-pass06-recovery.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/retriever-native-pass06-recovery.test.mjs",
+      "sourceBlob": "ff22819fd04498ddf638ecc3494a95ee80b41755",
+      "targetBlob": "fa24dc7c33602add0039ea872a3c1ab52b84ba17",
+      "bytes": 5878,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/retriever-native-pass07-retirement-ledger.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/retriever-native-pass07-retirement-ledger.test.mjs",
+      "sourceBlob": "d444b83c6b573a47220b929e99ca23bbb67599bc",
+      "targetBlob": "9e7d16fefffdffd211c7f1fb33050884452f0458",
+      "bytes": 4370,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/retriever-native-pass08-regression-certification.test.mjs",
+      "target": "tests/donors/field-distributed-intelligence/retriever-native-pass08-regression-certification.test.mjs",
+      "sourceBlob": "7e3fd510acb5894fb555bab97976c6dbeef964c2",
+      "targetBlob": "57740520d226622bb30cdfc0de743736d8cf5d07",
+      "bytes": 7432,
+      "disposition": "adapted imports and provenance"
+    }
+  ]
+}

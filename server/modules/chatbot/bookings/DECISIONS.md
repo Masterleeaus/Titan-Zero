@@ -293,3 +293,44 @@ Open for review. Each was the best option I could see; say if any should change.
   version when none is stored) is a 409. Clearing the hours returns the staff member to the calendar's hours.
 - SH9. **Service methods only.** `getStaffHours`, `setStaffHours`, `clearStaffHours`, `listTimeOff`, `addTimeOff` and
   `removeTimeOff` are on the booking service. The HTTP routes for the owner's settings screen come in a separate PR.
+
+## Daily breaks (#630, Scheduled BreakWindow, 20 Dec 2026)
+
+- BR1. **Breaks live in the weekly hours JSON.** Each day may carry `breaks: [{start, end}]` (HH:MM), at most 4. No
+  migration: the staff hours and calendar `availability` columns are already JSON objects. Absent or empty means no
+  breaks, and the stored day has no `breaks` key, so existing rows and clients are unchanged.
+- BR2. **Calendars and staff hours both take breaks.** They share one validator. A calendar break applies to everyone
+  booked on that calendar; a staff break narrows that person's hours further.
+- BR3. **Checked on an enabled day only.** On an enabled day each break must sit inside the day's hours and no two may
+  overlap. On a day that is off, breaks are kept as sent (sorted) and never used, so switching a day off and on again
+  does not lose them.
+- BR4. **A break splits the day's window.** `workingWindows` returns the pieces either side of each break. Slots start
+  again at the end of the break, and a booking or a move that would start in, or run across, a break is refused with
+  the existing "outside working hours" 422. Breaks take no buffer: the calendar buffer is between bookings only.
+- BR5. **Times are local wall times.** Like the day's hours, a break is resolved in the hours' own timezone each day,
+  so it stays at 12:00 across a daylight saving change.
+- BR6. **The staff settings screen keeps breaks.** The client helper keeps breaks on load and save, so editing hours
+  never drops one, and each day has Add break and Remove break.
+
+## Minimum notice and owner calendar settings (#630, Scheduled min_notice, 20 Dec 2026)
+
+- CN1. **Notice lives on the calendar.** Migration 0086 (numbered after 0080 to 0082, which #1265 has claimed) adds `min_notice_minutes` (0 to 43200, that is 30 days, default
+  0) and `version` (default 1) to `chatbot_booking_calendars`. Existing calendars keep today's behaviour. The down
+  file refuses while any calendar asks for notice, so a rollback cannot quietly allow short-notice bookings.
+- CN2. **Notice applies to every new or moved start.** Free times never start sooner than now plus the notice, and
+  book, waitlist and move refuse such a start with a 422 that says the notice in words ("at least 1 day notice").
+  Owners who take same-day jobs set 0. Confirming a waitlisted booking does not recheck notice, matching SH5.
+- CN3. **Owners edit a calendar as a whole set, with the version they read.** `PUT
+  /api/desk/business/booking-calendars/:calendarNumber/settings` takes name, timezone, weekly hours, buffer and
+  notice plus `expected_version`. A stale version gets 409 "Calendar settings changed, reload and try again", and the
+  database update is a compare-and-set on the version, so two saves at once cannot both win. Owners and admins only,
+  like staff settings. The calendar number is the id the booking screens already use.
+- CN4. **An edit never moves or cancels bookings.** Existing bookings stay as they are when hours, buffer or notice
+  change.
+- CN6. **Start times can step by a set interval.** 0086 also adds `slot_interval_minutes` (5 to 240, or null) to the
+  calendar, following Scheduled's `slot_interval_minutes`. Null keeps today's grid, where starts are one booking length
+  apart. With 30, a 3-hour clean can start at 09:00, 09:30, 10:00 and so on, so customers get more choices. Starts are
+  still anchored to the start of each working window (after a break too), and overlap and buffer rules are unchanged.
+  The interval lives on the calendar, not on the service, so the shared service catalogue (#629) is left alone.
+- CN5. **The settings card keeps day keys it does not edit.** It edits on/off, start and end per day, the buffer and
+  the notice, and sends any other keys a day already holds (such as breaks from #1255) back unchanged.

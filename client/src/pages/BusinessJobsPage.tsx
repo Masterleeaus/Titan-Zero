@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { customerPath, scopedRows, canRemoveCustomer, type CustomerDetail } from "@/lib/customer-directory";
 import { quoteMoney } from "@/lib/business-quote-form";
-import { jobsPath, jobDetailPath, verifiedJobDetail, jobMutationRequest, verifyJobMutationReceipt, staffSearchPath, eligibleStaff, selectedStaffAssignment, visitInterval, visitStatusPayload, jobVisitPagePath, validatedJobVisitPage, visitActions, jobClosed, type Job, type Visit, type JobStatus, type VisitStatus, type Staff, type JobMutation, jobCostBuckets, jobCostInputs, jobFinancialPath, validatedJobFinancialSummary, costAssessmentPayload, verifiedCostAssessmentReceipt, jobFinancialMoney, type JobFinancialSummary } from "@/lib/business-job-form";
+import { jobsPath, jobDetailPath, verifiedJobDetail, jobMutationRequest, verifyJobMutationReceipt, staffSearchPath, eligibleStaff, selectedStaffAssignment, visitInterval, visitStatusPayload, jobVisitPagePath, validatedJobVisitPage, visitActions, jobClosed, type Job, type Visit, type JobStatus, type VisitStatus, type Staff, type JobMutation, jobCostBuckets, jobCostInputs, jobFinancialPath, validatedJobFinancialSummary, costAssessmentPayload, verifiedCostAssessmentReceipt, jobFinancialMoney, jobScheduledTime, type JobFinancialSummary, type JobWorkload } from "@/lib/business-job-form";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; name: string | null; role: string | null }> };
 type Operation = JobMutation;
@@ -163,6 +163,11 @@ function JobFinancialPanel({job,actorId,busy}:{job:Job;actorId:string;busy:boole
       <dl className="grid grid-cols-2 gap-3 text-sm">
         {([["Approved quote (ex tax)",s.soldExTax],["Issued invoices (ex tax)",s.billedExTax],["Recorded receipts (gross)",s.collectedGross],["Estimated costs (ex tax)",s.estimatedTotal],["Actual costs (ex tax)",s.actualTotal],["Cost variance (actual − estimate)",s.variance],["Contribution vs approved quote",s.grossContribution]] as const).map(([label,value])=><div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{jobFinancialMoney(value,s.currency)}</dd></div>)}
       </dl>
+      <table className="w-full text-sm" aria-label="Cost variance by category">
+        <thead><tr className="text-left text-muted-foreground"><th scope="col" className="font-normal">Cost category</th><th scope="col" className="font-normal">Estimated</th><th scope="col" className="font-normal">Actual</th><th scope="col" className="font-normal">Variance (actual − estimate)</th></tr></thead>
+        <tbody>{jobCostBuckets.map(bucket=><tr key={bucket}><th scope="row" className="capitalize font-normal">{bucket}</th><td>{jobFinancialMoney(s.estimated[bucket],s.currency)}</td><td>{jobFinancialMoney(s.actual[bucket],s.currency)}</td><td className="font-medium">{jobFinancialMoney(s.varianceByBucket[bucket],s.currency)}</td></tr>)}</tbody>
+      </table>
+      <p className="text-xs text-muted-foreground">A category shows Unknown variance until both its estimate and actual are recorded; unknown is never counted as zero.</p>
       <p className="text-xs text-muted-foreground">Receipts are recorded payments, not independent bank settlement. Contribution uses the approved quote and all six recorded cost categories; unrecorded variations and costs are not included.</p>
       {s.billingReconciliationRequired&&<p role="alert" className="text-sm text-destructive">Invoice and receipt evidence disagree. Reconcile the canonical records before relying on billing totals.</p>}
       {s.costReconciliationRequired&&<p role="alert" className="text-sm text-destructive">Recorded cost currency differs from the job. Reconcile before editing.</p>}
@@ -195,6 +200,18 @@ function BookingToPaymentPanel({job,actorId,busy}:{job:Job;actorId:string;busy:b
       <div><dt className="text-muted-foreground">Assessed</dt><dd>{localTime(result.assessedAt)}. Refresh before relying on this information.</dd></div>
     </dl>}
   </Card>;
+}
+function JobWorkloadSummary({workload:w}:{workload:JobWorkload}){
+  return <section aria-label="Planned work for this job" className="space-y-2 rounded border p-3">
+    <h3 className="font-semibold">Planned work across all visits</h3>
+    <dl className="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
+      {([["Assigned open visits",String(w.assignedVisits)],["Unassigned open visits",String(w.unassignedVisits)],["Staff assigned",String(w.assignedStaffCount)],
+        ["Scheduled time, assigned",jobScheduledTime(w.assignedScheduledMinutes)],["Scheduled time, unassigned",jobScheduledTime(w.unassignedScheduledMinutes)],["Scheduled time, total",jobScheduledTime(w.totalScheduledMinutes)]] as const)
+        .map(([label,value])=><div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>)}
+    </dl>
+    {w.invalidIntervals>0&&<p role="status" className="text-sm">{w.invalidIntervals===1?"1 open visit has":w.invalidIntervals+" open visits have"} missing or invalid times, so scheduled time is unknown until the visit times are fixed.</p>}
+    <p className="text-xs text-muted-foreground">Counts open visits only (completed and cancelled visits are left out). This is scheduled effort, not staff capacity, availability or permission to assign.</p>
+  </section>;
 }
 function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;actorId:string;busy:boolean;perform:(op:Operation)=>void;uncertain:boolean;acknowledge:()=>void}){
   const [start,setStart]=useState("");
@@ -235,6 +252,7 @@ function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;ac
     <Card className="space-y-4 p-4 md:p-6">
       <h2 className="text-lg font-semibold">Scheduled visits and evidence</h2>
       {visits.isLoading&&<p role="status">Loading visits…</p>}<ErrorNotice error={visits.error}/>{visits.isError&&<Button variant="outline" onClick={()=>void visits.refetch()}>Try again</Button>}
+      {page&&!visits.isFetching&&<JobWorkloadSummary workload={page.workload}/>}
       {visits.isSuccess&&rows.length===0&&<p className="text-sm text-muted-foreground">No visits recorded.</p>}
       {rows.map(v=><VisitEditor key={v.id+":"+v.status+":"+v.assignedUserId} job={job} visit={v} actorId={actorId} busy={busy||uncertain||visits.isFetching||page?.jobStatus!==job.status} perform={perform}/>)}
       {page&&<div className="flex flex-wrap items-center gap-2">

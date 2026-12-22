@@ -1,0 +1,9 @@
+{
+  "name": "@titan-zero/field-offline-storage-candidate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/test.mjs"
+  }
+}

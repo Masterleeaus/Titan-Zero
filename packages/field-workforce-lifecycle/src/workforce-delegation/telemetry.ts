@@ -1,6 +1,5 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/workforce-delegation/telemetry.ts; blob f8af47df3b584fafa70487c3484a8d344b83c8f4.
-import type { TitanDelegationLifecycleState, TitanDelegationTaskEnvelope } from './index.ts';
-import { normalizeTitanDelegationTaskEnvelope } from './index.ts';
+import { normalizeTitanDelegationTaskEnvelope, type TitanDelegationLifecycleState, type TitanDelegationTaskEnvelope } from './index.ts';
 
 export const TITAN_DELEGATION_TELEMETRY_EVENT_TYPES = Object.freeze([
   'STATE_TRANSITION',

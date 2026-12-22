@@ -1,0 +1,12 @@
+import {spawnSync} from "node:child_process";
+import {readdirSync,rmSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url),root=fileURLToPath(new URL("../",import.meta.url));
+rmSync(new URL("../.test-dist",import.meta.url),{recursive:true,force:true});
+const tsc=require.resolve("typescript/bin/tsc");
+const compile=spawnSync(process.execPath,[tsc,"-p","tsconfig.json"],{cwd:root,stdio:"inherit"});
+if(compile.status!==0)process.exit(compile.status??1);
+const suites=readdirSync(new URL("../tests/",import.meta.url)).filter(x=>x.endsWith(".test.mjs")).sort().map(x=>"tests/"+x);
+const run=spawnSync(process.execPath,["--test",...suites],{cwd:root,stdio:"inherit"});
+process.exit(run.status??1);

@@ -1,0 +1,295 @@
+{
+  "source": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "disposition": "isolated candidate; no production activation",
+  "files": [
+    {
+      "source": "packages/titan-platform/src/ported/diagnostics/startup/content-script-injection-contract.ts",
+      "target": "packages/field-operational-resilience/reference/ported/diagnostics/startup/content-script-injection-contract.ts",
+      "sourceBlob": "20cfea53d1e181927e0aadd3dae5effc7c669e46",
+      "targetBlob": "505ed96efec992b1d3b9f3a994ce6356f574f7e2",
+      "bytes": 4412,
+      "disposition": "quarantined host-specific reference"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-observability/background.ts",
+      "target": "packages/field-operational-resilience/reference/ported/titan-observability/background.ts",
+      "sourceBlob": "33cbc828707c9398b4f1adf3ed9b67c24e3a2b02",
+      "targetBlob": "b384cf87e7f730da27467ba1a8b9457d7dc605f0",
+      "bytes": 4793,
+      "disposition": "quarantined host-specific reference"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/analyze-startup.ts",
+      "target": "packages/field-operational-resilience/reference/ported/titan-reliability/analyze-startup.ts",
+      "sourceBlob": "f0d61418ac40367980ce708c0f97df151cd83634",
+      "targetBlob": "2af11439aeb0d1d112933bc1c90c1684b2aadb3a",
+      "bytes": 5341,
+      "disposition": "quarantined host-specific reference"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/audit-lazy-loading.ts",
+      "target": "packages/field-operational-resilience/reference/ported/titan-reliability/audit-lazy-loading.ts",
+      "sourceBlob": "f32bac927fec292e3875d6bbcdc4b974fdedda39",
+      "targetBlob": "d482de119705d55c296ec43191259ff90b42582d",
+      "bytes": 4821,
+      "disposition": "quarantined host-specific reference"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/audit-resource-lifecycle.ts",
+      "target": "packages/field-operational-resilience/reference/ported/titan-reliability/audit-resource-lifecycle.ts",
+      "sourceBlob": "e456278a3c0987f2f6ce628132f86e235cefa370",
+      "targetBlob": "054b0f4e655109673a6c8f184a5f351fe7e94532",
+      "bytes": 2551,
+      "disposition": "quarantined host-specific reference"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/diagnostics/startup/bootstrap-performance-profiler.ts",
+      "target": "packages/field-operational-resilience/src/ported/diagnostics/startup/bootstrap-performance-profiler.ts",
+      "sourceBlob": "b01b9be6bb23927c8f5cde45f92beb761d3153ef",
+      "targetBlob": "87805316ef5e7b4b5ec6b245779fbdbc23e4e8a2",
+      "bytes": 2171,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/diagnostics/startup/deterministic-load-cycle-harness.ts",
+      "target": "packages/field-operational-resilience/src/ported/diagnostics/startup/deterministic-load-cycle-harness.ts",
+      "sourceBlob": "e39c7ab5e209b7e8b66d3c4da48e2c7480cd36a8",
+      "targetBlob": "c54634c07bc5f662484435938f8131c918fbe835",
+      "bytes": 5894,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/diagnostics/startup/startup-order-contract.ts",
+      "target": "packages/field-operational-resilience/src/ported/diagnostics/startup/startup-order-contract.ts",
+      "sourceBlob": "769fbb8df5faf59207d1ae516d445e78212f85a6",
+      "targetBlob": "57ddc58ff6254c25817566b0f16f942904a92f8c",
+      "bytes": 2911,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-observability/contracts.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-observability/contracts.ts",
+      "sourceBlob": "6f796c94007437120d9a69375687d6e8a43e23cb",
+      "targetBlob": "19ac02e8dc07355e0786229e624ac3dfe08ad407",
+      "bytes": 3214,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-observability/health-registry.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-observability/health-registry.ts",
+      "sourceBlob": "3ebbea1f65e0ad877cf2ff727f1dea54b63661a7",
+      "targetBlob": "082ab03499f5aba235fc8016f2932a08f8594686",
+      "bytes": 6007,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-observability/runtime.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-observability/runtime.ts",
+      "sourceBlob": "16483abb34b3a94f71d990ef6becc2ae95f3c5b1",
+      "targetBlob": "7bb0394cff7e48095c573197fe060397c2a16ecd",
+      "bytes": 4961,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/adaptive-concurrency.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/adaptive-concurrency.ts",
+      "sourceBlob": "5d1ad3e3d023ce47f30305dbf911f53f4d5ffdeb",
+      "targetBlob": "ec47eafa6a83fa76e48dae013e0c7d522c275543",
+      "bytes": 2149,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/bounded-fanout.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/bounded-fanout.ts",
+      "sourceBlob": "8e140d172a6c6fce9a396d35983697a661c2f5ed",
+      "targetBlob": "cca640b18848efbe9e9e0908444618d38aed8352",
+      "bytes": 1587,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/bounded-work-queue.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/bounded-work-queue.ts",
+      "sourceBlob": "d8c93106fc04d16244fb807488cddb5ba9079916",
+      "targetBlob": "b1c8bd666a741619a8a20aa641a6885777ed79f2",
+      "bytes": 2208,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/bulkhead-plan.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/bulkhead-plan.ts",
+      "sourceBlob": "0226441b6c7e2cf946923714c7def94420c933b5",
+      "targetBlob": "062570e55a1fef7323fb90880e8fd5aeb48eb7e7",
+      "bytes": 1981,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/circuit-breaker.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/circuit-breaker.ts",
+      "sourceBlob": "6aab3cb92a0577dd907cc2df8ea0eec79931a619",
+      "targetBlob": "6a854a1d23950a91d31cc030b2f04f539082145e",
+      "bytes": 4208,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/deadline-budget.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/deadline-budget.ts",
+      "sourceBlob": "e1429e34c4cd9e73aa7459e5ee79dde6db487db2",
+      "targetBlob": "b87d3658a6d6564a3a98974d122a0449adac7495",
+      "bytes": 1893,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/dependency-health-profile.json",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/dependency-health-profile.json",
+      "sourceBlob": "f2ca1b9cb32eb5183a9f22004eff2961a1290594",
+      "targetBlob": "f2ca1b9cb32eb5183a9f22004eff2961a1290594",
+      "bytes": 796,
+      "disposition": "original reference policy"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/dependency-health.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/dependency-health.ts",
+      "sourceBlob": "a8b39af35678f5b9257d83fe499839ba604469bd",
+      "targetBlob": "ca07571525178ff53bf221464128007f4f34e211",
+      "bytes": 6745,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/diagnostic-cardinality-guard.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/diagnostic-cardinality-guard.ts",
+      "sourceBlob": "e0dd0b4e6df0bbee9995b48b874c844bcc3cfb7a",
+      "targetBlob": "c7990eaa77a43170d03bb4645a2cb22f2aaf3eae",
+      "bytes": 1295,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/diagnostic-retention-stress.json",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/diagnostic-retention-stress.json",
+      "sourceBlob": "1b0b2a010829b8d5c24b9803abf6a1106503df65",
+      "targetBlob": "1b0b2a010829b8d5c24b9803abf6a1106503df65",
+      "bytes": 1423,
+      "disposition": "original reference policy"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/diagnostic-retention.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/diagnostic-retention.ts",
+      "sourceBlob": "f7a68066c85041fe0bd7a0dc978a797211ce7257",
+      "targetBlob": "befdd9e5b71d7679160565742c5767781a62bf36",
+      "bytes": 1834,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/endurance-regression.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/endurance-regression.ts",
+      "sourceBlob": "b061c49953db3638a658186687be0c2a2d3372e3",
+      "targetBlob": "f30d998ea9196bd835b068d8e2a3a118d22156e3",
+      "bytes": 3197,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/failure-storm.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/failure-storm.ts",
+      "sourceBlob": "d9ec5f004f706c437f896ed223f8b28b5c4e28b6",
+      "targetBlob": "e7045fbbc6297ff2a628af0b5edfa0a5ae758922",
+      "bytes": 2266,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/fault-injection-harness.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/fault-injection-harness.ts",
+      "sourceBlob": "67fea9aeb7a867a1fec5337079b3270ef5ba5b3b",
+      "targetBlob": "63d34a66430672818752e0ce9a3c2e48ea366faf",
+      "bytes": 3259,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/graceful-degradation-policy.json",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/graceful-degradation-policy.json",
+      "sourceBlob": "89815fd3368f8a23a197f47e5fb1a610b8880f18",
+      "targetBlob": "89815fd3368f8a23a197f47e5fb1a610b8880f18",
+      "bytes": 1040,
+      "disposition": "original reference policy"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/graceful-degradation.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/graceful-degradation.ts",
+      "sourceBlob": "34376cd6df69f42b595ff246b63fbb69023c0250",
+      "targetBlob": "1abcbfd8878f6f637d382d759d61ea1dce32c566",
+      "bytes": 7039,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/load-shedding.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/load-shedding.ts",
+      "sourceBlob": "068b7aa2c08dc4a252d9e82f2a40f1909a155c2d",
+      "targetBlob": "b6c611599e0e8b43efca59d1fd61b1c62c8443f4",
+      "bytes": 2011,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/operational-health-summary.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/operational-health-summary.ts",
+      "sourceBlob": "b4b067954ae8bc40b6b97940c4384137001225da",
+      "targetBlob": "10588b7c127a8df9d2008ac0614dedaaf421cc9d",
+      "bytes": 45494,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/performance-budgets.json",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/performance-budgets.json",
+      "sourceBlob": "d847bb1203b9f79bd0cfd21d985ee5aee1da7d64",
+      "targetBlob": "d847bb1203b9f79bd0cfd21d985ee5aee1da7d64",
+      "bytes": 3824,
+      "disposition": "original reference policy"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/resource-lifecycle-tracker.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/resource-lifecycle-tracker.ts",
+      "sourceBlob": "f62eda803b44607fe0ca54b7d084ea9fb53bcb90",
+      "targetBlob": "e18fd5a50aaf185ad54ca6b9b7f7ae3f873eac31",
+      "bytes": 1971,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/retry-budget.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/retry-budget.ts",
+      "sourceBlob": "b0e30ec56e56ec0436c3c6ed5f8c9c4a11d84762",
+      "targetBlob": "6978ccd665f562c314fd44caee20ccdd874cfc2d",
+      "bytes": 2963,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/stalled-operation-watchdog.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/stalled-operation-watchdog.ts",
+      "sourceBlob": "118e626e5379295fcb97cb2e449dbf3735439445",
+      "targetBlob": "8e3fceec53c8c8bb97f2c6582cd620174a49bd4e",
+      "bytes": 1740,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/ported/titan-reliability/startup-recovery.ts",
+      "target": "packages/field-operational-resilience/src/ported/titan-reliability/startup-recovery.ts",
+      "sourceBlob": "41f54a951cb5e9cd15c6acf3fa034a16adaa549b",
+      "targetBlob": "32eb933c21b760e39758679d54e56c9f4222adcb",
+      "bytes": 2727,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/src/reliability-policy.ts",
+      "target": "packages/field-operational-resilience/src/reliability-policy.ts",
+      "sourceBlob": "b1560ee4563145f0648d241ed4734aebdfc08f69",
+      "targetBlob": "5cac3a6a84b840bc83eec0f8eafe3bed45e6e992",
+      "bytes": 1800,
+      "disposition": "adapted imports and provenance"
+    },
+    {
+      "source": "packages/titan-platform/tests/reliability-policy.test.mjs",
+      "target": "tests/donors/field-operational-resilience/reliability-policy.test.mjs",
+      "sourceBlob": "ab9264141a256d0842073329a24ada1cb33876fa",
+      "targetBlob": "aecd00d4e1d96a44e43159d51998f03c0e4bcf0d",
+      "bytes": 1206,
+      "disposition": "adapted imports and provenance"
+    }
+  ]
+}

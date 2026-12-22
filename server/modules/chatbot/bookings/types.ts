@@ -16,14 +16,25 @@ export type ReminderStatus = (typeof REMINDER_STATUSES)[number];
 export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 
+/** A break inside one day's hours (#630, Scheduled BreakWindow), such as lunch. Times are "HH:MM", 24-hour. */
+export interface DayBreak {
+  start: string;
+  end: string;
+}
+
 /** Working hours for one weekday in the calendar's own timezone. Times are "HH:MM", 24-hour. */
 export interface DayHours {
   enabled: boolean;
   start: string;
   end: string;
+  /** Times inside start..end that are not bookable (#630). Optional; absent means no breaks. */
+  breaks?: DayBreak[];
 }
 
-/** Same shape as the Desk appointment_settings.working_hours column (shared/schema.ts). */
+/**
+ * Same shape as the Desk appointment_settings.working_hours column (shared/schema.ts), plus the optional breaks
+ * list (#630) that only bookings read.
+ */
 export type WeeklyAvailability = Partial<Record<Weekday, DayHours>>;
 
 export interface CalendarRecord {
@@ -34,6 +45,12 @@ export interface CalendarRecord {
   availability: WeeklyAvailability | null;
   /** Minimum gap in minutes between two confirmed appointments on this calendar. */
   bufferMinutes: number;
+  /** Earliest bookable start is now plus this many minutes (#630, migration 0086). 0 means any future time. */
+  minNoticeMinutes: number;
+  /** Start times step by this many minutes (#630, 0086). Null steps by the booking's own length. */
+  slotIntervalMinutes: number | null;
+  /** Bumped on every owner edit, so a stale edit is refused (#630). */
+  version: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,6 +60,8 @@ export interface NewCalendar {
   timezone: string;
   availability: WeeklyAvailability | null;
   bufferMinutes: number;
+  minNoticeMinutes: number;
+  slotIntervalMinutes: number | null;
 }
 
 export interface AppointmentRecord {

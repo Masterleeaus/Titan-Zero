@@ -143,10 +143,47 @@ export function workingWindows(
     const windowStart = zonedWallTimeToInstant(y, m, d, start.hour, start.minute, timezone);
     const windowEnd = zonedWallTimeToInstant(y, m, d, end.hour, end.minute, timezone);
     if (windowStart.getTime() < to.getTime() && windowEnd.getTime() > from.getTime()) {
-      windows.push({ start: windowStart, end: windowEnd });
+      // Breaks (#630, Scheduled BreakWindow) split the day's window; each piece is its own window, so a slot or a
+      // booking that would run across a break does not fit.
+      for (const piece of withoutBreaks({ start: windowStart, end: windowEnd }, hours.breaks, y, m, d, timezone)) {
+        if (piece.start.getTime() < to.getTime() && piece.end.getTime() > from.getTime()) windows.push(piece);
+      }
     }
   }
   return windows;
+}
+
+/** One day's window minus its breaks, in order. A break that does not parse or ends before it starts is ignored. */
+function withoutBreaks(
+  window: Interval,
+  breaks: DayHours["breaks"],
+  y: number,
+  m: number,
+  d: number,
+  timezone: string,
+): Interval[] {
+  if (!breaks || breaks.length === 0) return [window];
+  const cuts: Interval[] = [];
+  for (const brk of breaks) {
+    const a = parseTimeOfDay(brk.start);
+    const b = parseTimeOfDay(brk.end);
+    if (!a || !b) continue;
+    const start = zonedWallTimeToInstant(y, m, d, a.hour, a.minute, timezone);
+    const end = zonedWallTimeToInstant(y, m, d, b.hour, b.minute, timezone);
+    if (end.getTime() > start.getTime()) cuts.push({ start, end });
+  }
+  cuts.sort((p, q) => p.start.getTime() - q.start.getTime());
+  const pieces: Interval[] = [];
+  let cursor = window.start.getTime();
+  for (const cut of cuts) {
+    const cutStart = Math.max(cut.start.getTime(), window.start.getTime());
+    const cutEnd = Math.min(cut.end.getTime(), window.end.getTime());
+    if (cutEnd <= cutStart) continue;
+    if (cutStart > cursor) pieces.push({ start: new Date(cursor), end: new Date(cutStart) });
+    cursor = Math.max(cursor, cutEnd);
+  }
+  if (cursor < window.end.getTime()) pieces.push({ start: new Date(cursor), end: window.end });
+  return pieces;
 }
 
 /**
@@ -171,8 +208,9 @@ export function coveredByWindows(windows: Interval[], start: Date, end: Date): b
 }
 
 /**
- * Splits each window into back-to-back slots of durationMs, skipping slots that start before now and
- * slots that conflict with a busy interval under the calendar buffer.
+ * Splits each window into slots of durationMs, skipping slots that start before now and slots that conflict with a
+ * busy interval under the calendar buffer. Start times step by stepMs from the window start (#630, Scheduled slot
+ * interval); without a step they are back to back, stepping by the duration.
  */
 export function generateSlots(
   windows: Interval[],
@@ -180,10 +218,12 @@ export function generateSlots(
   durationMs: number,
   bufferMs: number,
   now: Date,
+  stepMs: number = durationMs,
 ): Interval[] {
   const slots: Interval[] = [];
+  const step = stepMs > 0 ? stepMs : durationMs;
   for (const window of windows) {
-    for (let t = window.start.getTime(); t + durationMs <= window.end.getTime(); t += durationMs) {
+    for (let t = window.start.getTime(); t + durationMs <= window.end.getTime(); t += step) {
       if (t < now.getTime()) continue;
       const slotStart = new Date(t);
       const slotEnd = new Date(t + durationMs);

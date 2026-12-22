@@ -1,0 +1,301 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "issues": [
+    1166,
+    1167,
+    788,
+    1098
+  ],
+  "disposition": "original source transferred, not mounted",
+  "files": [
+    {
+      "source": "apps/web/app/api/v1/attention/entity-read/route.ts",
+      "sha": "702519a83ca8318fe82c3ffc34ee90b7d18573ad",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/attention/entity-read/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/attention/events/[id]/read/route.ts",
+      "sha": "4c800b5102f8e684b6507497606fd27e24195404",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/attention/events/[id]/read/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/attention/events/read-all/route.ts",
+      "sha": "2c285f06aa7adccc474d69b5ec8e66b880e10c53",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/attention/events/read-all/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/attention/events/route.ts",
+      "sha": "c1ab2f89beeb8f3a40df02d0504e617987a5a7f4",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/attention/events/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/attention/summary/route.ts",
+      "sha": "73c830fb998861d99e73016c4821aa880e10dcbe",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/attention/summary/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/push/public-key/route.ts",
+      "sha": "4a0e9ec146e04008028ad6ffcdda05f1d813e9f1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/push/public-key/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/push/subscribe/route.ts",
+      "sha": "e0f165d1ca4e194c38c0ef74696b7e02e920fb8c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/push/subscribe/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/push/test/route.ts",
+      "sha": "bc346af9ba283a28b8a44928ca3e0478ec0fb966",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/push/test/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/push/unsubscribe/route.ts",
+      "sha": "a4107594ff72d3fd98f7c11d430f6baf37a82134",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/push/unsubscribe/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/search/route.ts",
+      "sha": "8f36eeccff6f2535a3bb82af0a1cbb38b12ac5d5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/search/route.ts"
+    },
+    {
+      "source": "apps/web/app/app/AttentionCard.tsx",
+      "sha": "96403495908fe0c133a9d65028ea49905c8873d0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/AttentionCard.tsx"
+    },
+    {
+      "source": "apps/web/app/app/NeedsAttentionPanel.tsx",
+      "sha": "01691ec3faebadd6e386a1f43892e2c17fae574c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/NeedsAttentionPanel.tsx"
+    },
+    {
+      "source": "apps/web/app/app/TimelineDayNav.tsx",
+      "sha": "f51df7530856eae1a3d3cbf44a087da1926e3c6c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/TimelineDayNav.tsx"
+    },
+    {
+      "source": "apps/web/app/app/TimelineEditor.tsx",
+      "sha": "55b74aef2d25a9b532584e6b3f0811186f7e2d3b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/TimelineEditor.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/[id]/ClientActivityTimeline.tsx",
+      "sha": "4fd2454b53ac515ebec3a4689d25b97744df425b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/[id]/ClientActivityTimeline.tsx"
+    },
+    {
+      "source": "apps/web/app/app/my-work/TodayTimeline.tsx",
+      "sha": "6bf42a8f9d5b3094fd096da67b28265d2563adab",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/my-work/TodayTimeline.tsx"
+    },
+    {
+      "source": "apps/web/app/app/timeline/page.tsx",
+      "sha": "65c913e404e0579db40bf16af0d05f65fba53c7e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/timeline/page.tsx"
+    },
+    {
+      "source": "apps/web/components/GlobalSearch.tsx",
+      "sha": "4bae08639d527386c5ce0e8e048989be7b716456",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/GlobalSearch.tsx"
+    },
+    {
+      "source": "apps/web/components/attention/AttentionBell.tsx",
+      "sha": "202fbb790e97e4f353f0bd8dc3f56cef9c7e06a7",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/attention/AttentionBell.tsx"
+    },
+    {
+      "source": "apps/web/components/attention/MarkEntityAttentionRead.tsx",
+      "sha": "9a6be842db04585ae703b2df056fe09e0edba3c3",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/attention/MarkEntityAttentionRead.tsx"
+    },
+    {
+      "source": "apps/web/components/attention/__tests__/place-panel.unit.test.ts",
+      "sha": "fbf8cb36f4d1c69e68deddc74bba5d695dd81f89",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/attention/__tests__/place-panel.unit.test.ts"
+    },
+    {
+      "source": "apps/web/components/attention/place-panel.ts",
+      "sha": "40697e192a34ca672e63b8e286f56b9a9de44923",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/attention/place-panel.ts"
+    },
+    {
+      "source": "apps/web/components/push/EnableNotifications.tsx",
+      "sha": "899f37c0322f33712da9189e80be1ba5f99ae591",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/push/EnableNotifications.tsx"
+    },
+    {
+      "source": "apps/web/components/push/PushPermissionPrompt.tsx",
+      "sha": "5f32104e0914457fd183332e29fe0fcd1ffa1c71",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/push/PushPermissionPrompt.tsx"
+    },
+    {
+      "source": "apps/web/components/push/__tests__/PushPermissionPrompt.unit.test.ts",
+      "sha": "f2786fe7dd486bb89d281da575085860fffc981d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/push/__tests__/PushPermissionPrompt.unit.test.ts"
+    },
+    {
+      "source": "apps/web/components/ui/Timeline.tsx",
+      "sha": "84d05f5db3180d10ee4d7cff23788760efba1439",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/components/ui/Timeline.tsx"
+    },
+    {
+      "source": "apps/web/lib/attention/__tests__/counts.unit.test.ts",
+      "sha": "b1182c9c09c82fcb02eb554dd8614b61790dda80",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/__tests__/counts.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/__tests__/email.unit.test.ts",
+      "sha": "d6c4d2576889ab8bbfdb8ba8e4e529ad68cc7866",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/__tests__/email.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/__tests__/payment-emit.unit.test.ts",
+      "sha": "388cc030aea19894d23a709f63bbfc8f85183801",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/__tests__/payment-emit.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/__tests__/surfaces.unit.test.ts",
+      "sha": "937ab594f85b9cb77e1f695fbf7fb33b2fff65c8",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/__tests__/surfaces.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/closeout-leftovers.ts",
+      "sha": "c53bdfae3d18940c2c23ae1a773111b0243862e2",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/closeout-leftovers.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/counts.ts",
+      "sha": "6262b6dca52ea9a47c48606e6d15076737677424",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/counts.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/email.ts",
+      "sha": "6a75827cdfda4521a23f1d0a526cc7a4f4b16bf6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/email.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/emit.ts",
+      "sha": "e2489b2060ed3bf474e344189ec7b1c974419ac5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/emit.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/events.ts",
+      "sha": "f64ae52dc6aec66fb33a29df9418954d6f45ba10",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/events.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/index.ts",
+      "sha": "77f80b2fdcaf282581a597624f59b09d05dfbab0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/index.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/load-needs-attention.ts",
+      "sha": "03863b007d7f2b08784da2627775586ea88b039d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/load-needs-attention.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/payment-emit.ts",
+      "sha": "ae0d44567adc183ce05d197162b281034ee68290",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/payment-emit.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/surfaces.ts",
+      "sha": "ad8bbd95a794e1db0ecc958995390b9ba86dd328",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/surfaces.ts"
+    },
+    {
+      "source": "apps/web/lib/attention/types.ts",
+      "sha": "95b5b1e403d99583f81136dcabf812c394ef45a9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/attention/types.ts"
+    },
+    {
+      "source": "apps/web/lib/push/__tests__/payload.unit.test.ts",
+      "sha": "a9544c6a0e2d2a691f02ff89acf1dc3385c4b24f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/__tests__/payload.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/push/__tests__/push-subscribe.integration.test.ts",
+      "sha": "9cb1a6eb56100f883aeb684da6bfd3ffd3b54b50",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/__tests__/push-subscribe.integration.test.ts"
+    },
+    {
+      "source": "apps/web/lib/push/__tests__/send.unit.test.ts",
+      "sha": "098cbbc3d132d9f698500c3609f3505df6321626",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/__tests__/send.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/push/payload.ts",
+      "sha": "daf52447c2a7a6a8e090de973d8257a9222d9d48",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/payload.ts"
+    },
+    {
+      "source": "apps/web/lib/push/recipients.ts",
+      "sha": "1e1cee058db0eb0c132e8895c429026b659aa7e6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/recipients.ts"
+    },
+    {
+      "source": "apps/web/lib/push/send.ts",
+      "sha": "3e257a804b801e841aa4a0701430d88c4387d121",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/send.ts"
+    },
+    {
+      "source": "apps/web/lib/push/subscriptions.ts",
+      "sha": "e0b59e9730dd2f3a87f5976ade7c7082c26fde7a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/subscriptions.ts"
+    },
+    {
+      "source": "apps/web/lib/push/vapid.ts",
+      "sha": "61f9f15a9c11755644a61f3fc8bea5642e18de87",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/push/vapid.ts"
+    },
+    {
+      "source": "packages/email-templates/src/attention.ts",
+      "sha": "b34748c2a77a2f64ed8cbabc30908a5c96f93985",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/packages/email-templates/src/attention.ts"
+    },
+    {
+      "source": "services/worker/src/notification/dispatch.test.ts",
+      "sha": "287669cdeedea88e32560f724fdd7a9b4e0fdf66",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/notification/dispatch.test.ts"
+    },
+    {
+      "source": "services/worker/src/notification/dispatch.ts",
+      "sha": "e3ffdb3b83d5df7f4687cf64bfbf915590c4c89a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/notification/dispatch.ts"
+    },
+    {
+      "source": "services/worker/src/notification/enqueue-dialects.test.ts",
+      "sha": "02713b91c291be08d4e6d7e26237d58466edacf9",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/notification/enqueue-dialects.test.ts"
+    },
+    {
+      "source": "services/worker/src/notification/enqueue.ts",
+      "sha": "e71e7b20b0cdf3f4242044bdb58f8de0608a7880",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/notification/enqueue.ts"
+    },
+    {
+      "source": "services/worker/src/notification/governor.ts",
+      "sha": "d3348e4f8d0bf0d8b7b4b58f117cc9f937b3fa9c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/notification/governor.ts"
+    },
+    {
+      "source": "services/worker/src/notification/priority.ts",
+      "sha": "990a6d1d5eb564a069f65836cf7ec375e9429d7d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/notification/priority.ts"
+    },
+    {
+      "source": "services/worker/src/prune-attention-events.test.ts",
+      "sha": "2f208c14f469a57339406ddf99a57349280c56b0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/prune-attention-events.test.ts"
+    },
+    {
+      "source": "services/worker/src/prune-attention-events.ts",
+      "sha": "677ba1988e2978cdf2623a6499f3b088324076cc",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/services/worker/src/prune-attention-events.ts"
+    }
+  ],
+  "notes": [
+    "Preserve existing tenant-scoped notification and attention authority, canonical scheduler, actor authorization, user consent, delivery budgets and dedupe. Original worker remains unmounted; do not start another scheduler or deliver messages. Search must enforce record visibility. No original tests executed; external service configuration and rights review pending."
+  ]
+}

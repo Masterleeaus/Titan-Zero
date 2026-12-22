@@ -1,0 +1,290 @@
+{
+  "donor": "Masterleeaus/Titan-Zero-Field-Service-Workforce",
+  "revision": "e74cfa4523de1fc33fa7c7b867cc90accecc2923",
+  "issues": [
+    801,
+    1113,
+    481
+  ],
+  "disposition": "original source transferred, not mounted",
+  "files": [
+    {
+      "source": "apps/web/app/api/v1/booking-requests/[id]/convert/route.ts",
+      "sha": "4fb0d56cb9479f8bce52ddf1bf4b521c2e206adf",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/[id]/convert/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/booking-requests/[id]/repair/route.ts",
+      "sha": "2c12cfcd7e0b847379818e455670c356d903ce75",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/[id]/repair/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/booking-requests/[id]/route.ts",
+      "sha": "f89734c1bf34ef82e684c443d3521fc7da863d54",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/booking-requests/[id]/send-intake/route.ts",
+      "sha": "41e5ef2256acbc8a06570cebf13ed932dd47d58e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/[id]/send-intake/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/booking-requests/[id]/summary/route.ts",
+      "sha": "d3ce293c2ce72e61207b85fb5465d9be5c64568f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/[id]/summary/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/booking-requests/__tests__/booking-requests.unit.test.ts",
+      "sha": "af18de54046dcae44aaaa4cffca5ea712243a497",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/__tests__/booking-requests.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/booking-requests/route.ts",
+      "sha": "a9910a5d2704e2d5bb48b34d8a9371472e1a333d",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/booking-requests/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/clients/[id]/route.ts",
+      "sha": "ead741794eba5426a6c4cc40ee180d059a54bfda",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/clients/[id]/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/clients/[id]/sms/route.ts",
+      "sha": "3e6ad50285e3b5055f9f47a204ffe522e79c4ac0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/clients/[id]/sms/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/clients/import/route.ts",
+      "sha": "d05c33ac3192b928d9fda3946b1569056ef089e5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/clients/import/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/clients/route.ts",
+      "sha": "9107c3b597239a1cf5c4c65eb5d73b3ef52702af",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/clients/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/portal/auth/confirm/route.ts",
+      "sha": "dfca24024e4a5d54be70bc8dcb0c95e27a6f6a61",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/portal/auth/confirm/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/portal/auth/verify/route.ts",
+      "sha": "5575a01612024120899d93b9f13e7426617512db",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/portal/auth/verify/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/portal/logout/route.ts",
+      "sha": "843fab55705c225f4130c464226af75eaf2ba5df",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/portal/logout/route.ts"
+    },
+    {
+      "source": "apps/web/app/api/v1/portal/request-access/route.ts",
+      "sha": "100b277f6324aa95068779b90dfb2c2af1a36b4e",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/api/v1/portal/request-access/route.ts"
+    },
+    {
+      "source": "apps/web/app/app/clients/ClientForm.tsx",
+      "sha": "1502c566280db054efdbd32cf135070c45dc09f5",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/ClientForm.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/[id]/SendSmsButton.tsx",
+      "sha": "5e73dbcbc1946841c43b88c7eaff6c3df5d43f10",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/[id]/SendSmsButton.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/[id]/__tests__/client360.unit.test.ts",
+      "sha": "18ced0269eb1166eebf8d009aa92b05ff0b66f7c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/[id]/__tests__/client360.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/app/clients/[id]/client360-helpers.ts",
+      "sha": "396aac460c71978c737752c67f682bba64d9dc07",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/[id]/client360-helpers.ts"
+    },
+    {
+      "source": "apps/web/app/app/clients/[id]/loading.tsx",
+      "sha": "3197f57cc3fb49536dffc41a8e7707945dce3805",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/[id]/loading.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/[id]/page.tsx",
+      "sha": "13ed14c692d54b4761faced891c59e907268f3cc",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/[id]/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/import/ClientImportForm.tsx",
+      "sha": "ce5eb4972a1769685a7b38cd63915a3f92bd6d58",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/import/ClientImportForm.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/import/page.tsx",
+      "sha": "8a50909cc736d649ed37933b46e47a8aebec2acf",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/import/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/loading.tsx",
+      "sha": "0495e608d79351075acb88f947f69a39212206b6",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/loading.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/new/page.tsx",
+      "sha": "84cac8c665f3548cd67872a37c113c76bbdb0915",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/new/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/clients/page.tsx",
+      "sha": "9fa4b9b1e1f403b5abfae49bc67eea787d53a2a3",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/clients/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/requests/[id]/IntakeSummary.tsx",
+      "sha": "c810084b0e4d52559fdc38ca02ae7ce709f9751f",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/requests/[id]/IntakeSummary.tsx"
+    },
+    {
+      "source": "apps/web/app/app/requests/[id]/ReviewActions.tsx",
+      "sha": "2c580d2610412c723e5ca6e0e0da2c421e0e06c1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/requests/[id]/ReviewActions.tsx"
+    },
+    {
+      "source": "apps/web/app/app/requests/[id]/page.tsx",
+      "sha": "2cae97a5fa7039e28e6a1b4c7225141994d418ec",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/requests/[id]/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/requests/__tests__/request-guidance.unit.test.ts",
+      "sha": "2cd4dc2ec92571bd917a7d53f0a3292877238e6b",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/requests/__tests__/request-guidance.unit.test.ts"
+    },
+    {
+      "source": "apps/web/app/app/requests/page.tsx",
+      "sha": "18d27ab37c755ac56f1f4f7702894857798f085c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/requests/page.tsx"
+    },
+    {
+      "source": "apps/web/app/app/requests/request-guidance.ts",
+      "sha": "1f8e06844362d90cac39c4d57a244b8b96b00b08",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/app/app/requests/request-guidance.ts"
+    },
+    {
+      "source": "apps/web/lib/booking-requests/__tests__/advance-stage.unit.test.ts",
+      "sha": "c096c9b9a7cb14d5637cdb39521d647a2cea6721",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/booking-requests/__tests__/advance-stage.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/booking-requests/__tests__/fulfill.unit.test.ts",
+      "sha": "c52fa7622e5156c8696d6e0029d6042d8190f7eb",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/booking-requests/__tests__/fulfill.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/booking-requests/advance-stage.ts",
+      "sha": "ab431085f6b798a452a6b4e71873f6874b8800f7",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/booking-requests/advance-stage.ts"
+    },
+    {
+      "source": "apps/web/lib/booking-requests/fulfill.ts",
+      "sha": "5965be47ad713e60ef6d3d20f9e6ca36e8643f75",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/booking-requests/fulfill.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/compensation-repair.ts",
+      "sha": "f2eaaee14fd76fc09b1d6f7914869d31bd1e12f1",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/compensation-repair.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/execution-state.ts",
+      "sha": "b0498b079afbd0cfb21797e9d06981267fd391d3",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/execution-state.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/operational-repair-diagnostics.ts",
+      "sha": "3ac4037c54745157003c1fdfe8732f26de305171",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/operational-repair-diagnostics.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/ownership.ts",
+      "sha": "0e3175ebc6aa89ab9c59540b3c0f6b8423ed9381",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/ownership.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/progress-read-model.ts",
+      "sha": "524149c8a949ff896d5a50cfa346c9e776fdb0ec",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/progress-read-model.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/runner.ts",
+      "sha": "afbc535a2f00220eb3c672d6fbaf40658eb2fdc0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/runner.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/variation-approval.ts",
+      "sha": "12a384cfe5c2b79bb0660c2d84a42b633a888095",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/variation-approval.ts"
+    },
+    {
+      "source": "apps/web/lib/business-workflows/workforce-participant-handoff.ts",
+      "sha": "b3f8122f62471810dade2ed74e17cc34a567a024",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/business-workflows/workforce-participant-handoff.ts"
+    },
+    {
+      "source": "apps/web/lib/clients/__tests__/csv-parse.unit.test.ts",
+      "sha": "80141359752fce2eff9666b34801e08791f8e20a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/clients/__tests__/csv-parse.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/clients/csv-parse.ts",
+      "sha": "4bca90f408f21c0f223adfca312f45305ae8d9db",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/clients/csv-parse.ts"
+    },
+    {
+      "source": "apps/web/lib/crm/__tests__/normalization.unit.test.ts",
+      "sha": "98693383b4aea6e64aa82a27982d35e54f4cb656",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/crm/__tests__/normalization.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/crm/normalization.ts",
+      "sha": "60c7236486ce6994b302b28cec66f0aefa1fbe38",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/crm/normalization.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/__tests__/evidence-contract.unit.test.ts",
+      "sha": "c8c72a8227295e59fa93765abde83f4aa3a7c228",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/__tests__/evidence-contract.unit.test.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/booking-job-origin-evidence.ts",
+      "sha": "5ce5dc137ff3ac47a5db07060838688b6b927391",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/booking-job-origin-evidence.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/canonical-reconciliation.ts",
+      "sha": "bfc1bbc44f15b2ed6c209601347726c8f6a57696",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/canonical-reconciliation.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/continuation-evidence.ts",
+      "sha": "a684a9394e5c7750345ce3292738c40f88eaf15c",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/continuation-evidence.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/invoice-payment-evidence.ts",
+      "sha": "1683f0cdc4106c200b5cc13fd94bc904a866b5b0",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/invoice-payment-evidence.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/lead-opportunity-evidence.ts",
+      "sha": "b5cf66bd549b5845edbe61ffe6e6e92e568a467a",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/lead-opportunity-evidence.ts"
+    },
+    {
+      "source": "apps/web/lib/revenue-journey/quote-lifecycle-evidence.ts",
+      "sha": "d015e114702d61ea72b48e6b3f19814927752764",
+      "destination": "vendor/field-service-workforce-originals/field-workforce-source/apps/web/lib/revenue-journey/quote-lifecycle-evidence.ts"
+    }
+  ],
+  "notes": [
+    "Canonical native customer identity, portal authentication and booking state machine remain authoritative. Donor booking stage allows linkage writes on terminal/no-advance requests, so do not mount directly; test native tenant ownership and terminal transition policy. Revenue-journey re-export shims depend on ported titan-platform modules; resolve native equivalents rather than create second workflow runner. Exclude existing activity timeline and exact main blobs. Original tests not executed; rights and independent review outstanding."
+  ]
+}
