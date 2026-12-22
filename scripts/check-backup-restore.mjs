@@ -19,6 +19,9 @@
  *   7. Run scripts/run-safe-migration.mjs again on the restored copy (repeat). The schema and every row must be
  *      unchanged, except the 0039 Central sign-in archive log, which gains one empty row per run (see REPEAT_LOG_TABLE).
  *
+ * pg_dump and pg_restore must match the server's major version: a newer client writes settings (for example
+ * transaction_timeout from 17) that an older server refuses on restore. RESTORE_PG_BIN may name the client's bin folder.
+ *
  * Not covered: upgrade from the deployed predecessor (its commit is not recorded in the repository) and a restore on
  * staging (#702). The database URL is never printed.
  *
@@ -26,7 +29,7 @@
  * Exit 0 when every step passes, 1 on any failure, 2 on bad setup.
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -136,6 +139,22 @@ export function restoreArgs(url, file) {
   return ['--no-owner', '--single-transaction', '--exit-on-error', `--dbname=${url}`, file];
 }
 
+/** Major version from `pg_dump (PostgreSQL) 16.15 (...)`, or null. */
+export function majorOf(versionText) {
+  const match = String(versionText).match(/\(PostgreSQL\)\s+(\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * The client binary for the server's major version: RESTORE_PG_BIN if set, else the Debian/Ubuntu versioned folder
+ * when it exists, else whatever is on PATH. The caller still checks the version it gets.
+ */
+export function clientTool(tool, serverMajor, env = process.env, exists = existsSync) {
+  if (env.RESTORE_PG_BIN) return join(env.RESTORE_PG_BIN, tool);
+  const versioned = `/usr/lib/postgresql/${serverMajor}/bin/${tool}`;
+  return exists(versioned) ? versioned : tool;
+}
+
 function mask(text) {
   return String(text).replace(/\/\/([^:@/]+):[^@]*@/g, '//$1:****@');
 }
@@ -238,12 +257,24 @@ async function main() {
     fail('set RESTORE_PG_DISPOSABLE=true and RESTORE_PG_URL to a disposable server', 2);
     return;
   }
-  for (const tool of ['pg_dump', 'pg_restore']) {
-    const version = await run(tool, ['--version']);
-    if (version.code !== 0) return fail(`${tool} is not installed: ${version.out.trim()}`, 2);
-    console.log(`using ${version.out.trim()}`);
-  }
   const { default: pg } = await import('pg');
+  const probe = new pg.Client({ connectionString: baseUrl });
+  await probe.connect();
+  const serverMajor = Math.floor(Number((await probe.query('SHOW server_version_num')).rows[0].server_version_num) / 10000);
+  await probe.end();
+  const tools = {};
+  for (const tool of ['pg_dump', 'pg_restore']) {
+    const path = clientTool(tool, serverMajor);
+    const version = await run(path, ['--version']);
+    if (version.code !== 0) return fail(`${tool} is not installed: ${version.out.trim()}`, 2);
+    const clientMajor = majorOf(version.out);
+    if (clientMajor !== serverMajor) {
+      return fail(`${tool} is version ${clientMajor ?? 'unknown'} but the server is ${serverMajor}. A newer client writes settings an older `
+        + `server refuses on restore. Install the client for ${serverMajor}, or set RESTORE_PG_BIN to its bin folder.`, 2);
+    }
+    tools[tool] = path;
+    console.log(`using ${version.out.trim()} for server ${serverMajor}`);
+  }
   const stamp = `${process.pid}_${Date.now().toString(36)}`;
   const names = { source: `restore_src_${stamp}`, target: `restore_dst_${stamp}` };
   for (const name of Object.values(names)) if (!SAFE_DB.test(name)) return fail(`unsafe scratch name ${name}`, 2);
@@ -287,11 +318,11 @@ async function main() {
     const seeded = Object.values(beforeRows).filter((v) => !v.startsWith('0:')).length;
     console.log(`OK   source: ${beforeSchema.tables.length} tables, ${seeded} with rows`);
 
-    const dump = await run('pg_dump', dumpArgs(urlFor(names.source), backup));
+    const dump = await run(tools.pg_dump, dumpArgs(urlFor(names.source), backup));
     if (dump.code !== 0) return fail(`pg_dump failed:\n${dump.out.slice(-2000)}`);
-    const list = await run('pg_restore', ['--list', backup]);
+    const list = await run(tools.pg_restore, ['--list', backup]);
     if (list.code !== 0) return fail(`pg_restore --list failed:\n${list.out.slice(-2000)}`);
-    const restore = await run('pg_restore', restoreArgs(urlFor(names.target), backup));
+    const restore = await run(tools.pg_restore, restoreArgs(urlFor(names.target), backup));
     if (restore.code !== 0) return fail(`pg_restore failed:\n${restore.out.slice(-2000)}`);
     console.log('OK   backed up and restored with the deploy.sh dump format');
 

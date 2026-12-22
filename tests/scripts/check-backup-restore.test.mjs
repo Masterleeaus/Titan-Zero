@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   REPEAT_LOG_TABLE,
+  clientTool,
   diffChecksums,
   dumpArgs,
+  majorOf,
   normaliseExpression,
   quoteTable,
   restoreArgs,
@@ -62,4 +64,13 @@ test('the backup uses the same pg_dump format as deploy.sh, and the restore stop
   assert.deepEqual(restoreArgs('postgres://u@h/db2', '/tmp/x.dump').slice(0, 3), ['--no-owner', '--single-transaction', '--exit-on-error']);
   // The URL only ever travels inside --dbname, never as a bare argument that could be logged.
   assert.ok(!dump.includes('postgres://u@h/db'));
+});
+
+test('the client tools are picked for the server major version', () => {
+  assert.equal(majorOf('pg_dump (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)'), 16);
+  assert.equal(majorOf('pg_restore (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg26.04+5)'), 18);
+  assert.equal(majorOf('not postgres'), null);
+  assert.equal(clientTool('pg_restore', 16, { RESTORE_PG_BIN: '/opt/pg16/bin' }), '/opt/pg16/bin/pg_restore');
+  assert.equal(clientTool('pg_dump', 16, {}, (p) => p === '/usr/lib/postgresql/16/bin/pg_dump'), '/usr/lib/postgresql/16/bin/pg_dump');
+  assert.equal(clientTool('pg_dump', 16, {}, () => false), 'pg_dump');
 });
