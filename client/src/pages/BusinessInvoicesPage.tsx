@@ -14,6 +14,8 @@ import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
 import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
 
+import { blocksNewInvoiceReceipt } from "@/lib/invoice-receipt-entry-policy";
+
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
 type PaymentRetry = { payment: Payment | null; error: string | null };
 const labels: Record<InvoiceAction,string> = { issue:"Record issue",mark_overdue:"Mark overdue",void:"Void invoice" };
@@ -200,6 +202,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
     try{
       checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);
       if(retry.error)throw new Error(retry.error);
+      if(newReceiptBlocked)throw new Error("Reconcile the recorded receipts before entering another payment.");
       // Never silently turn an explicit retry into a new payment, or a new
       // payment into a retry discovered in a different tab.
       payment.mutate({expected:retry.payment,amount,method,receivedOn,reference:reference.trim(),evidenceNote:evidenceNote.trim(),confirmedReceived});
@@ -216,6 +219,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
   const instructions=useQuery({queryKey:["invoice-payment-instructions",i.companyId,actorId,i.id,i.status,i.issuedAt],queryFn:async()=>
     verifiedInvoicePaymentInstructions((await read<{data:unknown}>(invoicePath(i.id,"payment-instructions"),{companyId:i.companyId,actorId})).data,i),
     retry:false,staleTime:0,refetchOnMount:"always"});
+  const newReceiptBlocked=blocksNewInvoiceReceipt(retry.payment!==null,receipts.data?.evidence);
   const receiptData=receipts.isSuccess&&receipts.isFetchedAfterMount&&!receipts.isFetching?receipts.data:null;
   const instructionData=instructions.isSuccess&&instructions.isFetchedAfterMount&&!instructions.isFetching?instructions.data:null;
   const exportCopy=()=>{
@@ -289,7 +293,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
         <Label className="grid gap-2">Evidence checked<Input value={evidenceNote} maxLength={1000} onChange={e=>setEvidenceNote(e.target.value)} placeholder="Bank statement entry or cash receipt checked" required disabled={locked||!!retry.error}/></Label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmedReceived} onChange={e=>setConfirmedReceived(e.target.checked)} required disabled={locked||!!retry.error}/><span>I confirm the funds were received and the evidence was checked by authorized staff.</span></label>
       </>}
-      {retry.error?<p className="text-sm">Payment entry is disabled until the pending receipt can be reconciled safely.</p>:<Button type="submit" disabled={locked||(!retry.payment&&!confirmedReceived)}>{retry.payment?"Retry pending receipt":"Record receipt"}</Button>}
+      {retry.error?<p className="text-sm">Payment entry is disabled until the pending receipt can be reconciled safely.</p>:<Button type="submit" disabled={locked||newReceiptBlocked||(!retry.payment&&!confirmedReceived)}>{retry.payment?"Retry pending receipt":"Record receipt"}</Button>}
     </form>}
   </Card>;
 }

@@ -89,7 +89,7 @@ test('the address comes from this company\'s clients row, the gate runs first, a
   assert.equal(t.sent.length, 1);
   const { signal: sentSignal, ...message } = t.sent[0];
   assert.equal(sentSignal.aborted, false);
-  assert.deepEqual(message, { companyId: A, idempotencyKey: KEY, to: ADDRESS, subject: 'Following up on your quote', text: 'Hello', headers: { 'X-Titan-Source': 'agent-team' } });
+  assert.deepEqual(message, { companyId: A, idempotencyKey: KEY, to: ADDRESS, subject: 'Following up on your quote', text: 'Hello', headers: { 'X-Titan-Source': 'agent-team' }, approvedBy: 'owner-1' });
   assert.ok(!JSON.stringify(result).includes('example.test'));
 
   const plain = await send(A, { clientId: C1, body: 'Hello' }, db, 'owner-1', KEY2, signal());
@@ -228,6 +228,8 @@ test('the registry asks for an approval first, and sends once only after a perso
   assert.notEqual(third.outcome, 'executed');
   assert.equal(t.sent.length, 1, 'one approval sends once');
   assert.match(t.sent[0].idempotencyKey, /^[a-f0-9]{64}$/);
+  // The send names the person who approved it, from the verified approval record, not the agent.
+  assert.equal(t.sent[0].approvedBy, 'dashboard:owner-1');
 });
 
 test('the registry retries an ambiguous keyed write by reconciling, not resending', async () => {
@@ -268,4 +270,20 @@ test('concurrent same-key deliveries use one synthetic transport claim', async (
   ]);
   assert.deepEqual(results[0], results[1]);
   assert.equal(t.sent.length, 1);
+});
+
+test('with no executor, the address is read in its own short tenant transaction', async () => {
+  const t = fakeTransport();
+  const db = fakeDb(CLIENTS);
+  const opened = [];
+  const readDb = async (companyId, work) => { opened.push(companyId); return work(db); };
+  const send = createCustomerEmailSend({ transport: t.transport, gate: fakeGate(), readDb });
+  const result = await send(A, { clientId: C1, body: 'Hello' }, undefined, 'dashboard:owner-1', KEY, signal());
+  assert.equal(result.status, 'sent');
+  assert.deepEqual(opened, [A]);
+  assert.deepEqual(db.queries[0].params, [A, C1]);
+  assert.equal(t.sent[0].approvedBy, 'dashboard:owner-1');
+
+  const broken = createCustomerEmailSend({ transport: fakeTransport().transport, gate: fakeGate(), readDb: async () => { throw new Error('db down'); } });
+  assert.deepEqual(await failure(broken(A, { clientId: C1, body: 'x' }, undefined, 'a', KEY2, signal())), ['database_unavailable', null]);
 });

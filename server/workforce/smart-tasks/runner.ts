@@ -19,6 +19,7 @@ import { sameApprovalInput } from './approval-binding.ts';
 import { checkAll, readPath } from './conditions.ts';
 import { runKey as makeRunKey } from './triggers.ts';
 import type { AiOutputType, AiStep, Facts, RunState, Scalar, SmartTask, Step, TriggerKind } from './types.ts';
+import { compactText } from '../runtime/question-trim.ts';
 
 export interface ActionRequest {
   companyId: string;
@@ -314,7 +315,13 @@ async function continueRun(task: SmartTask, deps: RunnerDeps, state: PausedRun, 
         continue;
       }
       const input: Record<string, unknown> = {};
-      for (const path of step.inputs) input[path] = readPath(scope(), path);
+      // #710 question trimming: missing or blank inputs are left out and text is compacted before the call.
+      for (const path of step.inputs) {
+        const raw = readPath(scope(), path);
+        const value = typeof raw === 'string' ? compactText(raw) : raw;
+        if (value === undefined || value === null || value === '') continue;
+        input[path] = value;
+      }
       receipt.aiCalls += 1;
       let result: AiResult;
       try {

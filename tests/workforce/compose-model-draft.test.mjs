@@ -15,7 +15,7 @@ const team={id:'draft',name:'Draft',coordinator:'writer',members:['writer'],role
 function fixture(overrides={}){
  resetCompanySweepsForTests();
  const store=createMemoryRunStore(),rows=new Map(),pools=new WeakMap();
- let calls=0, allowed=true, revoke=false, unavailable=false;
+ let calls=0, allowed=true, revoke=false, unavailable=false; const sent=[];
  const pool={async connect(){
   let scope=null, pending=null;
   return {release(){},async query(sql,args=[]){
@@ -64,6 +64,7 @@ function fixture(overrides={}){
   redact:(co,value)=>{assert.equal(co,A);return value.replaceAll('secret','[redacted]');},
   async fetch(url,options){
    calls++;
+   sent.push(JSON.parse(options.body).messages[1].content);
    assert.equal(url,'https://api.openai.com/v1/chat/completions');
    assert.equal(JSON.parse(options.body).messages[0].content,'private [redacted]');
    assert.equal([...rows.values()].filter(r=>r.outcome===null).length,1);
@@ -86,7 +87,7 @@ function fixture(overrides={}){
   const result=await runtime.engine.createRun({companyId:A,team,budget:{maxTokens,maxToolCalls}});
   assert.equal(result.ok,true);return result.run;
  }
- return {runtime,store,rows,pools,queued,calls:()=>calls,deny:()=>{allowed=false;},revoke:()=>{revoke=true;},unavailable:()=>{unavailable=true;}};
+ return {runtime,store,rows,pools,queued,sent,calls:()=>calls,deny:()=>{allowed=false;},revoke:()=>{revoke=true;},unavailable:()=>{unavailable=true;}};
 }
 test('composed text draft uses persisted run identity and completes only after priced settlement',async()=>{
  const f=fixture(),run=await f.queued();
@@ -106,6 +107,17 @@ test('composed text draft uses persisted run identity and completes only after p
  assert.ok(audit.includes('model_draft_completed'));
  assert.ok(!audit.includes('private secret')&&!audit.includes('answer [redacted]'));
 });
+// #710 question trimming: optional context reaches the provider redacted, after the full prompt.
+test('optional draft context passes through compose and invalid context never dispatches',async()=>{
+ const f=fixture();
+ const bad=await f.runtime.engine.startRun(A,(await f.queued()).id,{...draft,optionalContext:['ok','']});
+ assert.equal(bad.ok,false);assert.equal(f.calls(),0);
+ const run=await f.queued();
+ const result=await f.runtime.engine.startRun(A,run.id,{...draft,optionalContext:['earlier secret turn']});
+ assert.equal(result.ok,true);
+ assert.deepEqual(f.sent,[draft.prompt+'\n\nearlier [redacted] turn']);
+});
+
 test('missing config, wrong company, invalid input, tool-capable run and authorization denial never dispatch',async()=>{
  const f=fixture(),run=await f.queued();
  assert.equal((await f.runtime.engine.startRun(B,run.id,draft)).reason,'model_authorization_denied');
@@ -221,4 +233,19 @@ test('business context draft reuses priced runtime, denies missing admin scope, 
  const result=await revoked.runtime.draftForBusiness(A,'member-a',draft);
  assert.equal(result.ok,false);assert.equal(result.detail,undefined);assert.equal(revoked.calls(),1);
  assert.equal([...revoked.rows.values()][0].outcome,'success');
+});
+
+test('Assistant request kind is persisted in run.created only for reactive actor drafts; unknown kinds refuse before dispatch',async()=>{
+ const f=fixture({companyScope:undefined,actorMode:true});
+ for(const field of ['general_reply','follow_up','draft','revise_draft']){
+  const answer=await f.runtime.draftForActor(A,'member-a',draft,field);
+  assert.equal(answer.ok,true,field);
+  const event=(await f.store.listAudit(A,answer.run.id)).find(e=>e.kind==='run.created');
+  assert.equal(event.data.modelAssistantField,field);assert.equal(event.data.modelBusinessContext,undefined);
+ }
+ const plain=await f.runtime.draftForActor(A,'member-a',draft);
+ assert.equal((await f.store.listAudit(A,plain.run.id)).find(e=>e.kind==='run.created').data.modelAssistantField,undefined);
+ const before=f.calls();
+ const bad=await f.runtime.draftForActor(A,'member-a',draft,'quote_total');
+ assert.equal(bad.ok,false);assert.equal(f.calls(),before);
 });

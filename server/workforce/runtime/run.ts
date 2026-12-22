@@ -37,6 +37,7 @@ import { SITE_REVIEWS, isSiteReview, type SiteReviewId } from '../../infrastruct
 import { AiRuntimeError, type CompanyId } from '../../services/ai-runtime/types.ts';
 import { RunVersionConflictError, type AuditKind, type AuditSink, type RunStore } from './store.ts';
 import { canStartWork, isRunStopped, type ControlState, type StartDecision } from './controls.ts';
+import { isAssistantDraftField, type AssistantDraftField } from './assistant-fields.ts';
 import {
   release,
   reserve,
@@ -195,6 +196,8 @@ export interface CreateRunInput {
   modelRequestedAgent?: string;
   /** Server-owned scope for model requests containing authorized business aggregates. */
   modelBusinessContext?: boolean;
+  /** Server-chosen kind of reactive Assistant request; selects its token limits. */
+  modelAssistantField?: AssistantDraftField;
 }
 
 /** The actor as the caller states it. For agents, autonomy and toolRisk come from the team snapshot, never from here. */
@@ -641,6 +644,11 @@ export function createRunEngine(options: RunEngineOptions): RunEngine {
         return {ok:false,reason:'invalid_team',run:null};
       }
       if (!siteIdentity && input.team.coordinator === SITE_DRAFT_ROLE) return {ok:false,reason:'invalid_team',run:null};
+      if (input.modelAssistantField !== undefined && (!isAssistantDraftField(input.modelAssistantField) ||
+          siteIdentity || reviewIdentity || !isNonEmptyString(input.modelRequestedBy) || input.modelRequestedAgent !== undefined ||
+          input.modelBusinessContext === true || input.team.id !== 'reactive-assistant' || input.team.coordinator !== 'assistant-draft')) {
+        return {ok:false,reason:'invalid_team',run:null};
+      }
       const at = now().toISOString();
       const draft: RunRecord = {
         id: siteRunId ?? newId(),
@@ -668,6 +676,7 @@ export function createRunEngine(options: RunEngineOptions): RunEngine {
         ...(reviewIdentity ? {siteReviewConnectionId:reviewIdentity.connectionId,siteReviewRequestId:reviewIdentity.requestId,siteReviewId:reviewIdentity.review,siteReviewAgentId:reviewIdentity.agentId,siteReviewLeadId:reviewIdentity.leadId} : {}),
         ...(isNonEmptyString(input.modelRequestedAgent) ? { modelRequestedAgent: input.modelRequestedAgent } : {}),
         ...(input.modelBusinessContext === true ? { modelBusinessContext: true } : {}),
+        ...(input.modelAssistantField !== undefined ? { modelAssistantField: input.modelAssistantField } : {}),
         budget: { maxTokens: budget.maxTokens, maxToolCalls: budget.maxToolCalls },
         retry,
         limits,

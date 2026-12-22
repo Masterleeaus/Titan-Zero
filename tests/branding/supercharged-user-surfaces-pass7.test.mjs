@@ -26,12 +26,12 @@ test('changed user-visible surfaces carry no AgentLabs product name', () => {
   }
 });
 
-test('admin and SMTP placeholders show the Supercharged product name', () => {
+// #54: the platform is Titan Zero; admin placeholders now use the shared platform name.
+test('admin and SMTP placeholders show the Titan Zero platform name', () => {
   const seo = read('client/src/components/admin/SEOModule.tsx');
-  assert.match(seo, /placeholder="Supercharged Pro"/);
-  assert.match(seo, /placeholder="Supercharged"/);
-  assert.match(seo, /placeholder="SUPERCHARGED-PRO-001"/);
-  assert.match(read('client/src/components/admin/SMTPSettings.tsx'), /placeholder="Supercharged"/);
+  assert.equal((seo.match(/placeholder=\{PLATFORM_UI_NAME\}/g) || []).length, 2);
+  assert.match(seo, /placeholder="TITAN-ZERO-001"/);
+  assert.match(read('client/src/components/admin/SMTPSettings.tsx'), /placeholder=\{PLATFORM_UI_NAME\}/);
 });
 
 test('widget fallback app name is Supercharged, and customer platform name still wins', () => {

@@ -1,4 +1,5 @@
 import { unchangedBusinessRow } from './business-mutation-result.mjs';
+import { isServiceLabel } from './service-label.mjs';
 // Original target implementation. All calls require a pinned withTenant transaction
 // plus upstream current membership/action authorization. No public route or auth bypass.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,7 +17,7 @@ export function validateService(input) {
   if (!input || typeof input !== "object" || Array.isArray(input) ||
       Object.keys(input).some(k => !FIELDS.includes(k))) throw new TypeError("Invalid service");
   const {name, description = null, pricingMode, rateCents, currency, durationMinutes, active = true} = input;
-  if (typeof name !== "string" || !name.trim() || name.trim().length > 200 ||
+  if (!isServiceLabel(name) ||
       (description !== null && (typeof description !== "string" || description.length > 5000)) ||
       !["fixed","hourly"].includes(pricingMode) || typeof currency !== "string" ||
       !/^[A-Z]{3}$/.test(currency) || typeof active !== "boolean") throw new TypeError("Invalid service fields");

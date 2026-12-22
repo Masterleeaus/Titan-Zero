@@ -10,6 +10,8 @@
  *   2. Runs the shared pre-send gate (suppression, consent, quiet hours), as booking reminders do.
  *   3. Uses an explicitly idempotent transport that atomically deduplicates concurrent/retried calls.
  * A plain SMTP/email sender cannot satisfy this contract. No real transport is mounted by this module.
+ * The durable transport is tools/customer-email-outbox.ts (migration 0085); startup mounts it only when
+ * WORKFORCE_CUSTOMER_EMAIL is exactly 'on'.
  *
  * Every refusal throws CustomerEmailError with a fixed code. Unknown delivery is marked transient for the
  * registry's existing uncertain-outcome path; the only permitted repeat is through the same durable call key.
@@ -72,6 +74,8 @@ export interface CustomerEmailTransport {
     subject: string;
     text: string;
     headers: Record<string, string>;
+    /** The person who approved this send (the verified approval's decider), or the human who ran the tool. */
+    approvedBy: string;
     signal: AbortSignal;
   }): Promise<Exclude<CustomerEmailReceipt, { status: 'absent' }>>;
 }
@@ -80,6 +84,11 @@ export interface CustomerEmailOptions {
   transport: CustomerEmailTransport;
   /** The shared pre-send gate. Required: an email to a customer never skips it. */
   gate: PreSendGate;
+  /**
+   * Reads the client's address in its own short tenant transaction when the call has no executor (no action journal).
+   * Only the address lookup runs inside it; the provider is never called inside a tenant transaction.
+   */
+  readDb?: <T>(companyId: CompanyId, work: (db: SqlExecutor) => Promise<T>) => Promise<T>;
 }
 
 export interface CustomerEmailInput {
@@ -138,8 +147,20 @@ export function createCustomerEmailSend(options: CustomerEmailOptions): Customer
     }
     const confirmed = confirmedReceipt(prior);
     if (confirmed) return confirmed;
-    if (!db) throw new CustomerEmailError('database_unavailable');
-    const found = await db.query('SELECT email FROM clients WHERE company_id = $1 AND id = $2', [companyId, input.clientId]);
+    const lookup = (executor: SqlExecutor) =>
+      executor.query('SELECT email FROM clients WHERE company_id = $1 AND id = $2', [companyId, input.clientId]);
+    let found: Awaited<ReturnType<SqlExecutor['query']>>;
+    if (db) {
+      found = await lookup(db);
+    } else if (options.readDb) {
+      try {
+        found = await options.readDb(companyId, lookup);
+      } catch {
+        throw new CustomerEmailError('database_unavailable');
+      }
+    } else {
+      throw new CustomerEmailError('database_unavailable');
+    }
     if (found.rows.length !== 1) throw new CustomerEmailError('client_not_found');
     const raw = found.rows[0]?.email;
     const address = typeof raw === 'string' ? raw.trim() : '';
@@ -157,7 +178,7 @@ export function createCustomerEmailSend(options: CustomerEmailOptions): Customer
     try {
       receipt = await options.transport.sendOnce({
         ...identity, to: address, subject, text: input.body,
-        headers: { 'X-Titan-Source': 'agent-team' }, signal,
+        headers: { 'X-Titan-Source': 'agent-team' }, approvedBy: actorId, signal,
       });
     } catch {
       throw new CustomerEmailError('delivery_unknown');
