@@ -5,6 +5,7 @@
  */
 import {withTenant,type TenantPool,type TenantQueryClient} from '../../infrastructure/database/tenant-context.ts';
 import {actionSpec} from '../../workforce/smart-tasks/actions.ts';
+import {isTeamEmailAutonomyScope} from '../../workforce/runtime/team-autonomy-scope.ts';
 import {hashAction} from './approval-signing.ts';
 import {qualifySupervision,type AutonomyScope,type EffectKind} from './earned-autonomy.ts';
 import {validTrustScope,validTrustId} from './earned-autonomy-intake.ts';
@@ -17,7 +18,10 @@ const MAX_SCOPES=20;
 const view=(companyId:string,state:AutonomyProgressView['state'],rows:AutonomyProgressRow[]=[],truncated=false):AutonomyProgressView=>
  ({companyId,state,rows,truncated,requiredOutputs:20,requiredDays:30,authorityGranted:false});
 function knownEffect(scope:AutonomyScope):EffectKind {
- return scope.domain==='jobs'&&scope.action==='jobs.completion_review'&&actionSpec(scope.action)?.risk==='write'?'non_transfer':'unknown';
+ if(scope.domain==='jobs'&&scope.action==='jobs.completion_review'&&actionSpec(scope.action)?.risk==='write')return 'non_transfer';
+ // #489: an Agent Team customer email moves no money (team-autonomy-scope.ts).
+ if(isTeamEmailAutonomyScope(scope))return 'non_transfer';
+ return 'unknown';
 }
 export function projectAutonomyProgress(scope:AutonomyScope,snapshot:AutonomyReviewSnapshot,now:Date):AutonomyProgressRow{
  const effect=knownEffect(scope);
