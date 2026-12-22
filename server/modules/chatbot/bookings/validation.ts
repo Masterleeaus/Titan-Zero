@@ -55,7 +55,23 @@ export interface AppointmentInput {
   serviceId: string | null;
   /** users.id of the staff member the booking is with (#630). */
   staffUserId: string | null;
+  /** A live hold on exactly this time, which the booking takes over and releases (#630). */
+  holdId?: string | null;
 }
+
+/** A hold request (#630): the same calendar, staff and time fields as a booking, plus how long to hold. */
+export interface HoldInput {
+  calendarId: string;
+  staffUserId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  ttlSeconds: number;
+}
+
+/** A hold lasts 60 to 1800 seconds (the 0052 check), 10 minutes unless the caller asks otherwise. */
+export const MIN_HOLD_SECONDS = 60;
+export const MAX_HOLD_SECONDS = 1800;
+export const DEFAULT_HOLD_SECONDS = 600;
 
 export interface RangeQuery {
   from: Date;
@@ -335,6 +351,7 @@ export function validateAppointmentInput(input: unknown, now: Date | null): Appo
       "metadata",
       "service_id",
       "staff_user_id",
+      "hold_id",
     ],
     issues,
   );
@@ -361,8 +378,11 @@ export function validateAppointmentInput(input: unknown, now: Date | null): Appo
   if (serviceId !== null && !UUID_RE.test(serviceId)) issues.push("service_id must be a UUID");
   const staffUserId = readText(body, "staff_user_id", 128, issues, false);
   if (staffUserId !== null && !STAFF_ID_RE.test(staffUserId)) issues.push("staff_user_id is not a valid id");
+  const holdId = readText(body, "hold_id", 64, issues, false);
+  if (holdId !== null && !UUID_RE.test(holdId)) issues.push("hold_id must be a UUID");
   throwIfIssues(issues);
   return {
+    ...(holdId === null ? {} : { holdId: holdId.toLowerCase() }),
     serviceId: serviceId === null ? null : serviceId.toLowerCase(),
     staffUserId,
     calendarId,
@@ -547,4 +567,34 @@ export function validateTimeOffInput(input: unknown): TimeOffInput {
   }
   throwIfIssues(issues);
   return { startsAt: startsAt as Date, endsAt: endsAt as Date, reason: validateReason(body.reason) };
+}
+
+/** A request to hold a time while a customer finishes booking (#630). */
+export function validateHoldInput(input: unknown): HoldInput {
+  const issues: string[] = [];
+  const obj = asObject(input, issues, "hold");
+  if (!obj) throwIfIssues(issues);
+  const body = obj as Obj;
+  rejectUnknownKeys(body, ["calendar_id", "staff_user_id", "starts_at", "ends_at", "ttl_seconds"], issues);
+  const calendarId = readText(body, "calendar_id", 64, issues, true) ?? "";
+  const staffUserId = readText(body, "staff_user_id", 128, issues, false);
+  if (staffUserId !== null && !STAFF_ID_RE.test(staffUserId)) issues.push("staff_user_id is not a valid id");
+  const startsAt = readInstant(body, "starts_at", issues);
+  const endsAt = readInstant(body, "ends_at", issues);
+  if (startsAt && endsAt) {
+    const minutes = (endsAt.getTime() - startsAt.getTime()) / 60_000;
+    if (minutes <= 0) issues.push("ends_at must be after starts_at");
+    else if (minutes < MIN_DURATION_MINUTES || minutes > MAX_DURATION_MINUTES) {
+      issues.push(`appointment length must be ${MIN_DURATION_MINUTES} to ${MAX_DURATION_MINUTES} minutes`);
+    }
+  }
+  const ttlSeconds = readMinutes(body, "ttl_seconds", MIN_HOLD_SECONDS, MAX_HOLD_SECONDS, DEFAULT_HOLD_SECONDS, issues);
+  throwIfIssues(issues);
+  return { calendarId, staffUserId, startsAt: startsAt as Date, endsAt: endsAt as Date, ttlSeconds };
+}
+
+/** A hold id from a path or a body (#630). */
+export function validateHoldId(value: unknown): string {
+  if (typeof value !== "string" || !UUID_RE.test(value)) throw new BookingValidationError(["hold id must be a UUID"]);
+  return value.toLowerCase();
 }

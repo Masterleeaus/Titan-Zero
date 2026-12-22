@@ -25,6 +25,8 @@ import {
   validateAppointmentInput,
   validateCalendarInput,
   validateCalendarUpdate,
+  validateHoldInput,
+  validateHoldId,
   validateAvailabilityQuery,
   validateRangeQuery,
   validateReason,
@@ -51,6 +53,7 @@ import {
   type AppointmentRecord,
   type AppointmentStatus,
   type CalendarRecord,
+  type HoldRecord,
   type CancelActor,
   type Interval,
   type NewCalendar,
@@ -140,6 +143,13 @@ export interface BookingConsentRecorder {
 
 export interface BookingService {
   createCalendar(companyId: string, input: unknown): Promise<CalendarRecord>;
+  /**
+   * Holds a time for a few minutes while a customer finishes booking (#630, Scheduled hold()). The same checks as a
+   * booking apply. A live hold blocks the time for everyone else; book with its hold_id to take it over.
+   */
+  holdSlot(companyId: string, input: unknown): Promise<HoldRecord>;
+  /** Lets a live hold go early. False when it is missing, already used or already expired. */
+  releaseHold(companyId: string, holdId: string): Promise<boolean>;
   /** Owner edit of a calendar's name, timezone, hours, breaks, buffer and minimum notice (#630). 409 when stale. */
   updateCalendar(companyId: string, calendarId: string, input: unknown): Promise<CalendarRecord>;
   listCalendars(companyId: string): Promise<CalendarRecord[]>;
@@ -415,6 +425,9 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       }
       const calendar = await requireCalendar(scope, value.calendarId);
       requireNotice(calendar, value.startsAt, now0);
+      if (value.holdId && status !== "confirmed") {
+        throw new BookingValidationError(["hold_id can only be used to confirm a booking"]);
+      }
 
       await requireActiveStaff(scope, value.staffUserId);
       await requireWithinHours(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
@@ -429,6 +442,7 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
               endsAt: value.endsAt,
               bufferMs: calendar.bufferMinutes * MINUTE_MS,
               staffUserId: value.staffUserId,
+              holdId: value.holdId ?? null,
             }
           : null;
 
@@ -457,6 +471,9 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       if (result.ok === false) {
         if (result.reason === "duplicate_request") return "duplicate_request";
         if (result.reason === "calendar_not_found") throw new ChatbotError("Calendar not found", 404);
+        if (result.reason === "hold_invalid") {
+          throw new ChatbotError("That hold has ended or is for another time. Pick a time again", 409);
+        }
         throw new ChatbotError("That time is no longer available", 409);
       }
       return result.record;
@@ -527,6 +544,39 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       return storage.insertCalendar(scope, value, now());
     },
 
+    async holdSlot(companyId, input) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      const value = validateHoldInput(input);
+      const now0 = now();
+      if (value.startsAt.getTime() < now0.getTime()) throw new BookingValidationError(["starts_at must not be in the past"]);
+      const calendar = await requireCalendar(scope, value.calendarId);
+      requireNotice(calendar, value.startsAt, now0);
+      await requireActiveStaff(scope, value.staffUserId);
+      await requireWithinHours(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
+      await requireNotAway(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
+      const result = await storage.insertHold(
+        scope,
+        {
+          calendarId: calendar.id,
+          staffUserId: value.staffUserId,
+          startsAt: value.startsAt,
+          endsAt: value.endsAt,
+          expiresAt: new Date(now0.getTime() + value.ttlSeconds * 1000),
+        },
+        now0,
+      );
+      if ("hold" in result) return result.hold;
+      if (result.reason === "calendar_not_found") throw new ChatbotError("Calendar not found", 404);
+      throw new ChatbotError("That time is no longer available", 409);
+    },
+
+    async releaseHold(companyId, holdId) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      return storage.releaseHold(scope, validateHoldId(holdId), now());
+    },
+
     async updateCalendar(companyId, calendarId, input) {
       const scope = requireCompanyId(companyId);
       ensureEnabled();
@@ -593,7 +643,16 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
               from: new Date(range.from.getTime() - bufferMs),
               to: new Date(range.to.getTime() + bufferMs),
             });
+      // Live holds (#630) block slots like a booking. They show as busy with no detail.
+      const held = await storage.listLiveHolds(
+        scope,
+        calendar.id,
+        range.staffUserId,
+        { from: new Date(range.from.getTime() - bufferMs), to: new Date(range.to.getTime() + bufferMs) },
+        current,
+      );
       const busy: Interval[] = [
+        ...held.map((h) => ({ start: h.startsAt, end: h.endsAt })),
         ...[...booked, ...staffBooked].map((a) => ({ start: a.startsAt, end: a.endsAt })),
         ...away.map((off) => ({ start: off.startsAt, end: off.endsAt })),
       ].sort((x, y) => x.start.getTime() - y.start.getTime());

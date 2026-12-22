@@ -171,6 +171,31 @@ export interface NewStaffHours {
   availability: WeeklyAvailability;
 }
 
+/**
+ * A short hold on a time while a customer finishes booking (#630, Scheduled hold(), table chatbot_booking_holds from
+ * 0052). Live while releasedAt is null and expiresAt is in the future. A live hold blocks the time for everyone else
+ * on its calendar and for its staff member; the booking made with it releases it.
+ */
+export interface HoldRecord {
+  id: string;
+  companyId: string;
+  calendarId: string;
+  staffUserId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  expiresAt: Date;
+  releasedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface NewHold {
+  calendarId: string;
+  staffUserId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  expiresAt: Date;
+}
+
 /** Leave, a day off or other blocked time for one staff member (#630, migration 0055). Always blocks. */
 export interface TimeOffRecord {
   id: string;

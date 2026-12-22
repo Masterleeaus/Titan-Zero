@@ -842,3 +842,47 @@ test('0086: applying it twice changes nothing, and the down file refuses while a
     await f.close();
   }
 });
+
+/* ---------- holds (0052 table): hold a time while a customer finishes booking ---------- */
+
+test('holds service: a live hold blocks others, the booking with it takes the time, and it cannot be reused', { skip: !enabled }, async () => {
+  const f = await serviceSetup();
+  try {
+    const cal = await serviceCalendar(f.service);
+    const held = await f.service.holdSlot(A, { calendar_id: cal.id, starts_at: T1, ends_at: T2 });
+    await rejectsStatus(f.service.book(A, body(cal.id, T1, T2)), 409);
+    await rejectsStatus(f.service.holdSlot(A, { calendar_id: cal.id, starts_at: T1, ends_at: T2 }), 409);
+    const free = await f.service.getAvailability(A, cal.id, { from: T1, to: T3, duration_minutes: 60 });
+    assert.ok(!free.slots.some((s) => s.start === T1));
+    const booked = await f.service.book(A, { ...body(cal.id, T1, T2), hold_id: held.id });
+    assert.equal(booked.status, 'confirmed');
+    const { rows } = await f.pool.query('SELECT released_at FROM chatbot_booking_holds WHERE id = $1', [held.id]);
+    assert.ok(rows[0].released_at, 'the booking released the hold');
+    await rejectsStatus(f.service.book(A, { ...body(cal.id, T2, T3), hold_id: held.id }), 409);
+    // Company B cannot see or release company A's hold.
+    const other = await f.service.holdSlot(A, { calendar_id: cal.id, starts_at: T2, ends_at: T3 });
+    assert.equal(await f.service.releaseHold(B, other.id), false);
+    assert.equal(await f.service.releaseHold(A, other.id), true);
+  } finally {
+    await f.close();
+  }
+});
+
+test('holds service: a hold and a booking racing for the same hour never both land', { skip: !enabled }, async () => {
+  const f = await serviceSetup();
+  try {
+    const cal = await serviceCalendar(f.service);
+    for (let round = 0; round < 5; round += 1) {
+      const start = new Date(Date.parse(T1) + round * 3 * 3_600_000).toISOString();
+      const end = new Date(Date.parse(start) + 3_600_000).toISOString();
+      const results = await Promise.allSettled([
+        f.service.holdSlot(A, { calendar_id: cal.id, starts_at: start, ends_at: end }),
+        f.service.book(A, body(cal.id, start, end)),
+        f.service.holdSlot(A, { calendar_id: cal.id, starts_at: start, ends_at: end }),
+      ]);
+      assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1, `round ${round}: exactly one wins`);
+    }
+  } finally {
+    await f.close();
+  }
+});

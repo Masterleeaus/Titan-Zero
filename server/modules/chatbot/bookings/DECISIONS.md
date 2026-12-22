@@ -334,3 +334,25 @@ Open for review. Each was the best option I could see; say if any should change.
   The interval lives on the calendar, not on the service, so the shared service catalogue (#629) is left alone.
 - CN5. **The settings card keeps day keys it does not edit.** It edits on/off, start and end per day, the buffer and
   the notice, and sends any other keys a day already holds (such as breaks from #1255) back unchanged.
+
+## Holding a time while a customer books (#630, Scheduled hold(), 22 Dec 2026)
+
+Replaces SL6 now that the first-release booking list is done and holds are next in the plan.
+
+- HO1. **Uses the 0052 `chatbot_booking_holds` table.** No migration. A hold lasts 60 to 1800 seconds (the table's
+  check), 10 minutes unless the caller asks otherwise. It is live while `released_at` is null and `expires_at` is in
+  the future. An expired hold simply stops counting; nothing has to clean it up.
+- HO2. **Same checks as a booking.** Not in the past, minimum notice, active staff, inside the calendar's and the staff
+  member's hours (breaks included), and not over their time off.
+- HO3. **A live hold blocks like a confirmed booking.** It blocks its calendar and, with a staff member, that person on
+  every calendar, with the calendar buffer. Free times leave it out and list it as busy with no detail. New bookings,
+  confirming a waitlisted booking, moves and other holds are all refused over it.
+- HO4. **No race between holds and bookings.** Placing a hold takes the same calendar lock and per-staff lock as a
+  booking, and every booking write checks live holds under those locks, so a hold and a booking for the same time
+  never both land.
+- HO5. **Booking with `hold_id` takes the hold over.** The hold must be live and cover exactly the same calendar, staff
+  member and times. It does not count against that booking, and the booking releases it in the same transaction, so
+  it cannot be used twice. Anything else is 409 "That hold has ended or is for another time. Pick a time again".
+  `hold_id` is only for confirming; a waitlist entry with one is refused.
+- HO6. **Service methods only in this step.** `holdSlot` and `releaseHold`. HTTP routes and the booking assistant's use
+  of holds come separately, as with SH9.
