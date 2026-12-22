@@ -3,7 +3,8 @@
 // the test also proves that a refused plan never reaches Stripe.
 //
 // Runs only with PAYMENT_PG_DISPOSABLE=true and PAYMENT_PG_INTEGRATION_URL pointing at a migrated, throwaway
-// database (scripts/payment-postgres-prepare.mjs). Never point it at a real database.
+// database (scripts/payment-postgres-prepare.mjs). Never point it at a real database. It changes the shared Stripe
+// settings, so run it one file at a time alongside the other payment tests (--test-concurrency=1, as CI does).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
