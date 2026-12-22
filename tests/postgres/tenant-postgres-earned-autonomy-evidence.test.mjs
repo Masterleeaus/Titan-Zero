@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
-import {readFileSync} from 'node:fs';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './support/tenancy-migration-chain.mjs';
 import {createAutonomyEvidenceReader,createAutonomySupervisionReader,createAutonomyReviewSnapshotReader} from '../../server/modules/approvals/earned-autonomy-evidence-pg.ts';
 import {summarizeAutonomyEvidence,qualifySupervision} from '../../server/modules/approvals/earned-autonomy.ts';
@@ -15,7 +14,7 @@ import {createAutonomyVerificationTransaction} from '../../server/modules/approv
 import {autonomySnapshotDigest} from '../../server/modules/approvals/earned-autonomy-review.ts';
 import {withTenant} from '../../server/infrastructure/database/tenant-context.ts';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
-test('draft autonomy evidence: tenant isolation, immutable identity, revision correction and owner verification', {skip:enabled?false:'requires disposable PostgreSQL'},async()=>{
+test('autonomy evidence (migration 0087): tenant isolation, immutable identity, revision correction and owner verification', {skip:enabled?false:'requires disposable PostgreSQL'},async()=>{
  const scratch=await createScratchDatabase(),db=new pg.Client({connectionString:scratch.url}),pool=new pg.Pool({connectionString:scratch.url,max:4});
  await db.connect();
  try {
@@ -29,7 +28,9 @@ test('draft autonomy evidence: tenant isolation, immutable identity, revision co
   await db.query("INSERT INTO users(id) VALUES('owner-a'),('admin-a'),('member-a'),('owner-b')");
   await db.query("INSERT INTO user_company_memberships VALUES('owner-a',$1,'owner'),('admin-a',$1,'admin'),('member-a',$1,'member'),('owner-b',$2,'owner')",[A,B]);
   await db.query(readMigration('0050_business_api_authority'));
-  await db.query(readFileSync(new URL('../../migrations/archive/DRAFT_autonomy_output_evidence.sql',import.meta.url),'utf8'));
+  await db.query(readMigration('0087_autonomy_output_evidence'));
+  // Every statement is safe to re-run.
+  await db.query(readMigration('0087_autonomy_output_evidence'));
   const scope={companyId:A,domain:'quotes',action:'draft',risk:'low',policyRevision:'v1'};
   const register=(co,id)=>db.query("INSERT INTO autonomy_output_evidence(company_id,domain,action,risk,policy_revision,output_id,output_version,observed_at,final,supervised) VALUES($1,'quotes','draft','low','v1',$2,'v1',now()-interval '31 days',true,true)",[co,id]);
   for(let i=0;i<20;i++)await register(A,'o'+i);
@@ -40,10 +41,7 @@ test('draft autonomy evidence: tenant isolation, immutable identity, revision co
   assert.equal((await reader({...scope,companyId:B})).length,1);
   const verifySql="SELECT public.verify_autonomy_output($1,$2,'quotes','draft','low','v1',$3,$4,$5,$6) AS revision";
   const verify=(co,actor,id,version,expected,verdict)=>withTenant(pool,co,client=>client.query(verifySql,[co,actor,id,version,expected,verdict]),{appRole:'desk_app'});
-  // Draft has no verification permission until a trusted route is implemented.
-  await assert.rejects(verify(A,'owner-a','o0','v1',0,'correct'),{code:'42501'});
-  // Explicit fixture-only grant to exercise the SQL contract.
-  await db.query('GRANT EXECUTE ON FUNCTION public.verify_autonomy_output(uuid,text,text,text,text,text,text,text,integer,text) TO desk_app');
+  // 0087 grants verification to desk_app for the trusted team writer; the function itself still checks the live role.
   await assert.rejects(verify(A,'member-a','o0','v1',0,'correct'),{code:'42501'});
   await assert.rejects(verify(A,'owner-b','o0','v1',0,'correct'),{code:'42501'});
   await assert.rejects(verify(A,'owner-a','o0','v2',0,'correct'),{code:'40001'});
@@ -116,9 +114,7 @@ test('draft autonomy evidence: tenant isolation, immutable identity, revision co
    }
   };
   const lifecycle=createAutonomyLifecycle(createAutonomyLifecycleTransaction(pool,sources));
-  await assert.rejects(lifecycle.record(lifecycleScope,'o0'),{code:'42501'});
-  await db.query('GRANT EXECUTE ON FUNCTION public.record_autonomy_outcome(uuid,text,text,text,text,text,text,text,text,text,timestamptz,boolean) TO desk_app');
-  await db.query('GRANT EXECUTE ON FUNCTION public.advance_autonomy_supervision(uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz) TO desk_app');
+  // 0087 grants record and advance to desk_app; interruption stays ungranted, so this fixture grants it.
   await db.query('GRANT EXECUTE ON FUNCTION public.interrupt_autonomy_supervision(uuid,text,text,text,text,text,text,text) TO desk_app');
   assert.equal(await lifecycle.record(lifecycleScope,'missing'),'unqualified_source');
   for(let i=0;i<20;i++)assert.equal(await lifecycle.record(lifecycleScope,'o'+i),'recorded');

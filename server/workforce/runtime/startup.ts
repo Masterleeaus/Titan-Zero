@@ -27,6 +27,7 @@ import type { ApprovalServiceLike } from '../../modules/approvals/approval-gate-
 import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { getActiveCatalogue } from '../catalogue/startup.ts';
 import type { CustomerEmailSend } from '../tools/customer-email.ts';
+import type { TeamAutonomyEvidence } from './team-autonomy-evidence.ts';
 import type { ReadStore, TenantReadBinding } from '../tools/read-handlers.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import type { TenantPool } from '../../infrastructure/database/tenant-context.ts';
@@ -92,6 +93,8 @@ export interface WorkforceStartupDeps {
    * WORKFORCE_CUSTOMER_EMAIL is exactly 'on' (durable outbox over the app's EmailService). null: always off.
    */
   customerEmail?: CustomerEmailSend | null;
+  /** Earned-autonomy writer for approved team emails. undefined: the production path uses PostgreSQL. null: off. */
+  teamAutonomyEvidence?: TeamAutonomyEvidence | null;
   now?: () => Date;
   /** How often the scheduler is ticked. Defaults to one minute. */
   tickMs?: number;
@@ -207,6 +210,17 @@ async function availabilityReadsDefault(): Promise<AvailabilityBinding | undefin
     return createTenantAvailabilityBinding({ pool: pool as unknown as TenantPool });
   } catch {
     return undefined;
+  }
+}
+
+/** Earned-autonomy evidence for approved team emails (migration 0087). Null when a module cannot load. */
+async function teamAutonomyEvidenceDefault(): Promise<TeamAutonomyEvidence | null> {
+  try {
+    const { pool } = await import('../../db.ts');
+    const { createPostgresTeamAutonomyEvidence } = await import('./team-autonomy-evidence.ts');
+    return createPostgresTeamAutonomyEvidence(pool as unknown as TenantPool);
+  } catch {
+    return null;
   }
 }
 
@@ -383,8 +397,12 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
       emailLine = customerEmail === null
         ? 'Agent Team customer email OFF: approved messages are not sent (set WORKFORCE_CUSTOMER_EMAIL=on to send)'
         : 'Agent Team customer email ON: approved messages are sent once, with a durable send record';
+      let teamAutonomyEvidence: TeamAutonomyEvidence | null = null;
+      if (deps.teamAutonomyEvidence !== undefined) teamAutonomyEvidence = deps.teamAutonomyEvidence;
+      else if (deps.store === undefined && customerEmail !== null) teamAutonomyEvidence = await teamAutonomyEvidenceDefault();
       runtime = composeWorkforceRuntime({
         store,
+        ...(teamAutonomyEvidence !== null ? { teamAutonomyEvidence } : {}),
         ...(customerEmail !== null ? { customerEmail } : {}),
         ...(dutyClaims !== undefined ? { dutyClaims } : {}),
         catalogue,
