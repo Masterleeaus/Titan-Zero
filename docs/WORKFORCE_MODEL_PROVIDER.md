@@ -82,6 +82,15 @@ Server start builds the model draft settings from the settings above plus WORKFO
 
 Fixed HTTPS endpoint, no redirects, no tool definitions, no raw provider error returned. The adapter sets store=false, which does not itself guarantee zero provider retention. Review provider data terms and tenant consent before staging.
 
+### Question trimming (#710)
+
+Owner decision, 18 December 2026 (Jason): questions are made as small as they can be before they reach the model. `server/workforce/runtime/question-trim.ts` removes only what carries no meaning: extra whitespace, and empty or missing fields in structured context. It never shortens words or drops a value that is present.
+
+- A model request may carry `optionalContext`: up to 8 fragments the request can do without, most useful first. The provider redacts each one and adds it whole, in order, only while the input still fits the byte limit, the request's token cap, its total cap and the configured model window (`minimizeContext`). The prompt itself is always sent in full, or the call is refused before any reservation.
+- Assistant: questions and drafts are compacted. In a follow-up, the question is required and the earlier turns are optional context, newest first, so the oldest turns drop first when room runs out.
+- Front Desk: the site's question is compacted before the draft call.
+- Smart Tasks: an AI step gets compacted text, and missing or blank inputs are left out. Smart Task setup already sends only a normalised phrase of at most 256 characters.
+
 ## Integration contract
 
 - Obtain company and run from authenticated, authorized runtime records, never model output or client tenant fields. Load context within that scope. Supply a real company-aware redactor. The adapter checks scope syntax, not membership.

@@ -49,6 +49,7 @@ import BusinessQuotesPage from "@/pages/BusinessQuotesPage";
 import BusinessJobsPage from "@/pages/BusinessJobsPage";
 import AssignedVisitsPage from "@/pages/AssignedVisitsPage";
 import AttendancePage from "@/pages/AttendancePage";
+import AssetsPage from "@/pages/AssetsPage";
 import BusinessInvoicesPage from "@/pages/BusinessInvoicesPage";
 import BusinessBookingsPage from "@/pages/BusinessBookingsPage";
 import Settings from "@/pages/Settings";
@@ -356,6 +357,7 @@ function UserRouter() {
                 <Route path="/app/jobs" component={BusinessJobsPage} />
                 <Route path="/app/my-visits" component={AssignedVisitsPage} />
                 {import.meta.env.VITE_STAFF_ATTENDANCE_ENABLED==="true"&&<Route path="/app/attendance" component={AttendancePage} />}
+                {import.meta.env.VITE_BUSINESS_ASSETS_ENABLED==="true"&&<Route path="/app/assets" component={AssetsPage} />}
                 <Route path="/app/workforce/roster" component={WorkforceRoster} />
                 <Route path="/app/workforce/hierarchy" component={WorkforceHierarchy} />
                 <Route path="/app/workforce/tasks" component={WorkforceTasks} />
