@@ -79,6 +79,16 @@ export async function recordServicePayment(client,companyId,invoiceId,payment,ac
  const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy" FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
  const plan=planPayment(companyId,invoice,{...payment,recordedBy:actorId},existing,invoice.transactionTime);
  if(plan.action==='existing') return {created:false,paymentId:plan.paymentId};
+ // Reuse the canonical receipt-history verifier under the locked invoice.
+ // This keeps read/write evidence rules identical, including JS whitespace
+ // semantics, exact balances and the bounded complete-history contract.
+ const history=await listServiceInvoiceReceipts(client,companyId,invoiceId);
+ if(history?.evidence!=='recorded'||history.paidCents!==invoice.paidCents||
+    history.totalCents!==invoice.totalCents||history.currency!==invoice.currency)
+  throw Error('Receipt ledger requires reconciliation');
+ // Never create a ledger which this application's complete-history reader
+ // would immediately mark unverified. Existing exact retries return above.
+ if(history.receiptCount>=RECEIPT_LIMIT)throw Error('Receipt history verification limit reached');
  // The database trigger is the only balance writer. Receipt and balance commit together.
  const receipt=(await client.query('INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,recorded_at,received_on,payment_reference,evidence_note,recorded_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id',[companyId,invoiceId,plan.payment.amountCents,plan.payment.currency,plan.payment.method,plan.payment.idempotencyKey,plan.payment.recordedAt,plan.payment.receivedOn,plan.payment.reference,plan.payment.evidenceNote,plan.payment.recordedBy])).rows[0];
  if(!receipt) throw Error('Payment receipt failed');
