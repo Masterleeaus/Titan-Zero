@@ -17,7 +17,7 @@ The native runtime mounts the authenticated reactive Assistant and explicit Sale
 
 Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with `WORKFORCE_MODEL_REASONING_EFFORT=low`. Prices read 17 December 2026: input 100000 and output 500000 micros per million tokens; recheck before go-live.
 
-Owner decision, 18 December 2026 (#710, #1089), replacing the earlier $1 per business per day cap: paid AI is capped per business per month at $8 for the Assistant (`WORKFORCE_MODEL_ASSISTANT_MONTH_MICROS=8000000`) and $25 for Agent Teams (`WORKFORCE_MODEL_TEAMS_MONTH_MICROS=25000000`), the same in the app and the Front Desk plugin. Open on #1089: the currency, whether the $25 includes the $8, and whether paid Smart Task AI steps count.
+Owner decisions on AI limits (#710, #1089): the $8 Assistant and $25 Agent Teams monthly caps of 18 December 2026 are superseded. Jason then chose per-request token limits for each kind of request (17:12 UTC that day; the rows below), with each business's monthly cap set by its owner (`company_ai_monthly_budgets`, migration 0077) and no built-in amounts. The legacy `WORKFORCE_MODEL_*_MONTH_*` settings below apply only outside commercial mode.
 
 ### Agent Teams per-request token limits
 
@@ -133,3 +133,20 @@ WORKFORCE_MODEL_DOMAIN_POLICY_JSON=[{"domain":"assistant","action":"general_repl
 ```
 
 Owner exceptions (a reason and an end date for one field) go through the exception receipts in `domain-token-policy.ts`; the live receipt store is not mounted yet.
+
+## Front Desk and Smart Task setup token limits
+
+Owner decision, 22 December 2026 (#710, Jason, 23:15 UTC): a Front Desk draft reply gets 2,000 input and 256 output tokens. Smart Task setup (reading the overdue-invoice minimum from the owner's words) gets 1,000 input and 48 output tokens, sized to the code's own limits: a question of at most 256 characters and a fixed 48-token answer. Jason did not change that proposal.
+
+A Front Desk question can be up to 1,000 characters. In English that fits with room to spare (about 1,650 counted tokens at the longest). A long question in a language with non-Latin letters counts more bytes and can be refused; that was the trade-off Jason chose.
+
+<!-- front-desk-smart-task-token-policy:start -->
+```json
+[
+  {"domain":"front_desk","action":"draft","field":"response","maxInputTokens":2000,"maxOutputTokens":256,"maxTotalTokens":2256},
+  {"domain":"smart_task","action":"setup","field":"overdue_minimum","maxInputTokens":1000,"maxOutputTokens":48,"maxTotalTokens":1048}
+]
+```
+<!-- front-desk-smart-task-token-policy:end -->
+
+Add these two rows to `WORKFORCE_MODEL_DOMAIN_POLICY_JSON` with the Assistant and team rows. Every request kind the app can send now has an approved limit.
