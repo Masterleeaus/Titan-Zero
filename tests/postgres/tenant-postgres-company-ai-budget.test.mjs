@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import express from "express";
+import { registerCompanyAiBudgetRoutes, COMPANY_AI_BUDGET_PATH } from "../../server/routes/core/company-ai-budget-routes.ts";
 import { withTenant } from '../../server/infrastructure/database/tenant-context.ts';
 import { createCompanyAiBudgetStore, readCompanyAiBudget } from '../../server/workforce/runtime/company-ai-budget.ts';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './support/tenancy-migration-chain.mjs';
@@ -62,8 +64,39 @@ test('monthly company budgets: owner-only revisions, isolation, audit and shared
   assert.deepEqual(await pending,{companyMonthlyTokens:40,revision:3});
   const audit=(await db.query("SELECT metadata FROM audit_logs WHERE action='ai.monthly_budget.set' ORDER BY (metadata->>'revision')::int")).rows;
   assert.equal(audit.length,3);assert.equal(audit[0].metadata.fromTokens,null);assert.equal(audit[2].metadata.toTokens,40);
-  await db.query("UPDATE user_company_memberships SET role='member' WHERE user_id='owner-a'");
-  await assert.rejects(store.set(A,'owner-a',change(100,null,3)),{code:'42501'});
+  // Mount the same HTTP registration as production, with only the signed-session
+  // boundary replaced by a local synthetic identity. The store/SQL/roles are real.
+  const app=express();app.use(express.json());
+  registerCompanyAiBudgetRoutes(app,{pool,authenticate:(req,res,next)=>{
+   const actor=req.get("x-test-actor"),companyId=req.get("x-test-company");
+   if(!actor)return res.sendStatus(401);
+   req.userId=actor;req.user={id:actor,companyId,role:"admin"};next();
+  }});
+  const server=await new Promise(resolve=>{const s=app.listen(0,"127.0.0.1",()=>resolve(s));});
+  const call=async(method,actor,company,payload)=> {
+   const response=await fetch(`http://127.0.0.1:${server.address().port}${COMPANY_AI_BUDGET_PATH}`,{
+    method,headers:{"content-type":"application/json","x-test-actor":actor,"x-test-company":company},
+    body:payload===undefined?undefined:JSON.stringify(payload),
+   });
+   return {status:response.status,data:await response.json()};
+  };
+  try{
+   assert.deepEqual(await call("GET","owner-a",A),{status:200,data:{companyId:A,budget:{companyMonthlyTokens:40,revision:3}}});
+   assert.deepEqual(await call("GET","owner-b",B),{status:200,data:{companyId:B,budget:null}});
+   assert.equal((await call("GET","owner-b",A)).status,403);
+   assert.equal((await call("PUT","admin-a",A,change(10,null,3))).status,403);
+   assert.equal((await call("PUT","owner-a",A,{...change(10,null,3),companyId:B})).status,400);
+   assert.equal((await call("PUT","owner-a",A,change(10,null,2))).status,409);
+   assert.deepEqual(await call("PUT","owner-a",A,change(25,100,3)),{status:200,data:{companyId:A,budget:{companyMonthlyTokens:25,companyMonthlyAudMicros:100,revision:4}}});
+   assert.deepEqual(await scope(A,c=>readCompanyAiBudget(c,A)),{companyMonthlyTokens:25,companyMonthlyAudMicros:100,revision:4});
+   const lastAudit=(await db.query("SELECT metadata FROM audit_logs WHERE action='ai.monthly_budget.set' ORDER BY (metadata->>'revision')::int DESC LIMIT 1")).rows;
+   assert.equal(lastAudit[0].metadata.revision,4);
+   assert.equal(lastAudit[0].metadata.toTokens,25);
+   await db.query("UPDATE user_company_memberships SET role='member' WHERE user_id='owner-a'");
+   assert.equal((await call("GET","owner-a",A)).status,403);
+   assert.equal((await call("PUT","owner-a",A,change(10,null,4))).status,403);
+  }finally{await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}
+  await assert.rejects(store.set(A,"owner-a",change(100,null,4)),{code:"42501"});
   await assert.rejects(db.query(readMigration('0077_company_ai_monthly_budget','down')),{code:'55000'});
   await db.query('ROLLBACK');
  }finally{await pool.end();await db.end();await scratch.drop();}

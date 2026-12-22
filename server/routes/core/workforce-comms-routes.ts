@@ -20,6 +20,7 @@ import { registerAttendanceRoutes } from "./attendance-routes.ts";
 import {COMPLETION_SWEEP_JOB_ID,completionRollout} from "../../workforce/smart-tasks/completion-sweep.ts";
 import { registerOverdueSettingsRoutes } from "./overdue-settings-routes.ts";
 import { registerSmartTaskObservabilityRoutes } from "./smart-task-observability-routes.ts";
+import { registerCompanyAiBudgetRoutes } from "./company-ai-budget-routes.ts";
 import { createOverdueRollout, createOverdueTimezoneResolver } from "../../workforce/smart-tasks/overdue-rollout.ts";
 import { OVERDUE_SWEEP_JOB_ID } from "../../workforce/smart-tasks/overdue-sweep.ts";
 import { QUOTE_REVIEW_SPEC } from "../../workforce/smart-tasks/review-task-spec.ts";
@@ -38,6 +39,7 @@ import { registerVerifiedCommsRoutes } from "./verified-marketing-routes.ts";
 export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAudit: CommsAuditSink }): Promise<void> {
   const { commsAudit } = deps;
   registerAttendanceRoutes(app, { pool, authenticate: authenticateToken as RequestHandler });
+  registerCompanyAiBudgetRoutes(app, { pool, authenticate: authenticateToken as RequestHandler });
 
   await loadCatalogueAtStartup();
   const overdueRollout = createOverdueRollout();
