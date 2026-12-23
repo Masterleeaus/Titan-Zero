@@ -173,9 +173,11 @@ test('commercial Assistant, Team and Smart Task compete for one owner cap across
   try {
    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[A]);
    pendingUsage=budgets.readUsage(A.toUpperCase(),owner(A));
+   // Attach a rejection observer immediately; retain the original promise for assertions.
+   void pendingUsage.catch(()=>{});
    let waited=false;
    for(let n=0;n<200;n++){
-    const waiters=await db.query("SELECT count(*)::int AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid WHERE l.locktype='advisory' AND NOT l.granted AND a.datname=current_database() AND a.query LIKE '%hashtextextended%'");
+    const waiters=await db.query("SELECT count(*)::int AS n FROM pg_locks waiter JOIN pg_locks holder ON waiter.locktype=holder.locktype AND waiter.database=holder.database AND waiter.classid=holder.classid AND waiter.objid=holder.objid AND waiter.objsubid=holder.objsubid WHERE holder.pid=pg_backend_pid() AND holder.locktype='advisory' AND holder.granted AND NOT waiter.granted AND waiter.pid<>holder.pid");
     if(waiters.rows[0].n>0){waited=true;break;}
     await new Promise(resolve=>setTimeout(resolve,25));
    }
