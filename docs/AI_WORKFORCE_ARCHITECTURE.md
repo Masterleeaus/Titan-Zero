@@ -1,6 +1,6 @@
 # Titan Zero — shared AI workforce architecture
 
-> **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
+> **Current scope (23 December 2026):** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern Learn → Launch → Operate → Expand → Automate → Scale. One native cleaning-business platform; independent Free and technical MVP gates remain separate from the Academy/launch/expansion commercial pilot. Historical evidence is not release certification.
 
 ## Four workforce levels
 
@@ -8,6 +8,17 @@ L1 reactive specialists/Assistant; L2 suggestive managers; L3 automated supervis
 
 
 **Current target architecture — 19 December 2026.** This document is governed by the root [README](../README.md) and master roadmap [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). It defines intended architecture, not a claim that every route, handler, provider or workflow is deployed and live.
+
+## Lifecycle responsibilities
+
+| Role | Launch | Operate | Expand |
+| --- | --- | --- | --- |
+| Assistant L1 | Explain approved learning, setup and cost assumptions | Answer and draft from canonical records | Compare service fit and identify learning gaps |
+| Sales | First-customer plan | Enquiries, quotes and retention | Approved service positioning and campaign drafts |
+| Operations | Equipment, SOP and readiness checklist | Scheduling, quality and field exceptions | Competency, capacity and equipment gap proposals |
+| Finance Administration | Startup costs and break-even | Receipts, overdue accounts and contribution | Investment scenarios and actual service margins |
+
+Use approved #631/#1321/#1118 knowledge and #1119 readiness; no course-completion authority, automatic market activation, invented demand or spend. Keep the three launch departments and existing scoped autonomy; no new model per role. Mentor guidance cites approved revisions and excludes assessor-only content.
 
 ## Product contract
 See [final product architecture](FINAL_PRODUCT_ARCHITECTURE.md). Zero constructs, Infinity challenges and offers an alternative, Unity synthesises both; Variation creates validated choices. These are shared reasoning orientations within operational teams, not separate products. Free is local deterministic; paid managed or BYOK with mandatory owner-set company monthly budgets and per-request limits, consent/approval and receipts. Technical MVP and flagship have separate gates.
