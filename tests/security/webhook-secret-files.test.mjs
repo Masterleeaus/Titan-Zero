@@ -14,7 +14,7 @@ const SECRET_FILES = ['.appointment-webhook-secret', '.rag-webhook-secret'];
 
 function trackedFiles() {
   try {
-    return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] })
+    return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 })
       .split('\n')
       .filter(Boolean);
   } catch {
