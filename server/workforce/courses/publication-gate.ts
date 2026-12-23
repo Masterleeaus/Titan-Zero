@@ -60,6 +60,12 @@ const nonEmpty = (value: unknown): value is string =>
 const isIsoTimestamp = (value: unknown): value is string =>
   nonEmpty(value) && Number.isFinite(Date.parse(value)) && /^\d{4}-\d{2}-\d{2}T/.test(value);
 
+const isSha256 = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+
+const isSourceCommit = (value: unknown): value is string =>
+  typeof value === "string" && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(value);
+
 /**
  * Returns whether an imported revision may be learner-visible.
  *
@@ -89,8 +95,8 @@ export function canPublishImportedCourseRevision(
 
   if (
     !nonEmpty(input.sourceStatus)
-    || !nonEmpty(input.contentHash)
-    || !nonEmpty(input.sourceCommit)
+    || !isSha256(input.contentHash)
+    || !isSourceCommit(input.sourceCommit)
     || input.validation.contentHash !== input.contentHash
     || input.validation.sourceCommit !== input.sourceCommit
   ) {
