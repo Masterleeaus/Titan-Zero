@@ -71,20 +71,20 @@ export default function LandingPage() {
             <div className="max-w-2xl">
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#38424F] bg-[#12161B] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#B9C2CD]">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Built for cleaning businesses
+                For every stage of a cleaning business
               </p>
               <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                From the first enquiry to the final payment.
+                Start, grow and operate a cleaning business — all within one system.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-8 text-[#AAB4C0]">
-                Keep customers, quotes, bookings, jobs and money connected in one operating workspace for your cleaning business.
+                Learn professional cleaning, launch your business, win customers, expand into new services and operate with intelligent assistance.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="h-12 rounded-lg bg-[#F0F3F6] px-5 font-semibold text-[#0B0D10] hover:bg-white">
-                  <Link href="/login">Get started <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  <Link href="/start-cleaning-business">Start a cleaning business <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-[#38424F] bg-transparent px-5 text-[#F0F3F6] hover:bg-[#171C22]">
-                  <Link href="/features">Explore platform features</Link>
+                  <Link href="/cleaning-opportunities">Grow an existing business</Link>
                 </Button>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#AAB4C0]">
@@ -117,7 +117,7 @@ export default function LandingPage() {
                   })}
                 </div>
                 <div className="mt-4 rounded-xl border border-[#232A33] bg-[#0B0D10] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8B95A5]">Designed around cleaning work</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8B95A5]">Learn · Launch · Operate · Expand · Automate · Scale</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {["Regular domestic", "Deep cleans", "Bond / end-of-lease", "Commercial"].map((service) => (
                       <span key={service} className="rounded-md border border-[#232A33] bg-[#12161B] px-2.5 py-1.5 text-xs text-[#C1CAD4]">{service}</span>
@@ -149,6 +149,24 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+        <section className="border-y border-[#232A33] bg-[#101317] px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Learn · Launch · Operate · Expand · Automate · Scale</p>
+            <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Titan Zero grows with the cleaning business you are building.</h2>
+            <p className="mt-4 max-w-3xl leading-7 text-[#AAB4C0]">Start with a skill or a business idea. Keep using the same system as you win customers, build a team, add specialist services and automate routine work.</p>
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ["Learn", "Develop professional cleaning and business skills.", "/cleaning-academy"],
+                ["Launch", "Plan your offer, startup costs, pricing and first customers.", "/start-cleaning-business"],
+                ["Operate", "Connect customers, quotes, bookings, jobs, quality and finance.", "/cleaning-business-software"],
+                ["Expand", "Assess new services and prepare your team to deliver them.", "/expand-cleaning-business"],
+                ["Automate", "Use intelligent assistance and governed workforce roles.", "/ai-for-cleaning-businesses"],
+                ["Scale", "Explore specialist services, new teams and customer markets.", "/cleaning-opportunities"],
+              ].map(([stage, detail, href]) => <Link key={stage} href={href} className="group rounded-xl border border-[#232A33] bg-[#12161B] p-5 hover:border-[#687382]"><h3 className="font-semibold">{stage}<ArrowRight className="ml-2 inline h-4 w-4 transition-transform group-hover:translate-x-1" /></h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">{detail}</p></Link>)}
+            </div>
+          </div>
+        </section>
+
         <section className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-2xl">
@@ -202,7 +220,7 @@ export default function LandingPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Local by default</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Bookings and customer records stay in WordPress unless an administrator enables a disclosed external service.</p></article>
-              <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Optional connected plans</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Assistant and Team are Titan Zero capabilities, not separate paid plugin downloads. Availability follows verified release and account status.</p></article>
+              <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Optional connected plans</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Assistant and Team are Titan Zero capabilities, not separate paid plugin downloads. One Titan Zero subscription connects managed AI across the native platform and your connected WordPress workflow.</p></article>
             </div>
           </div>
         </section>
@@ -231,7 +249,7 @@ export default function LandingPage() {
         <section className="border-y border-[#232A33] bg-[#101317] px-5 py-16 sm:px-8 lg:py-20">
           <div className="mx-auto max-w-7xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">For cleaning businesses</p>
-            <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight">Practical guides for pricing, quoting and delivering cleaning work.</h2>
+            <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight">Training, business launch and operations for cleaning services.</h2>
             <p className="mt-4 max-w-2xl leading-7 text-[#AAB4C0]">Explore cleaning-focused guidance on service scope, job costing, checklists, recurring work, route planning and customer follow-up.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/cleaning" className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">Browse cleaning guides <ArrowRight className="ml-2 h-4 w-4" /></Link>
@@ -247,11 +265,11 @@ export default function LandingPage() {
           <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-2xl border border-[#38424F] bg-[#12161B] p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">A practical start</p>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Bring the next customer, quote and job into view.</h2>
-              <p className="mt-3 leading-7 text-[#AAB4C0]">Use Titan Zero as the operating layer for your cleaning business, from reception through field work and finance.</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Build your next stage with Titan Zero.</h2>
+              <p className="mt-3 leading-7 text-[#AAB4C0]">Build your cleaning business from the first service choice through to a trained team and connected daily operations.</p>
             </div>
             <Button asChild size="lg" className="h-12 shrink-0 rounded-lg bg-[#F0F3F6] px-5 font-semibold text-[#0B0D10] hover:bg-white">
-              <Link href="/login">Open Titan Zero <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link href="/start-cleaning-business">Choose your pathway <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </div>
         </section>
