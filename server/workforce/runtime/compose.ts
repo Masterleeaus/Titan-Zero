@@ -27,6 +27,7 @@ import { evaluatePolicy, type CompanyPolicy } from '../../modules/approvals/poli
 import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { registerReadTools, type ReadStore, type TenantReadBinding } from '../tools/read-handlers.ts';
 import type { CustomerEmailSend } from '../tools/customer-email.ts';
+import { createKnowledgeSearchTool, type KnowledgeSearchPort } from './knowledge-retrieval.ts';
 import type { TeamAutonomyEvidence } from './team-autonomy-evidence.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import { createRunEngine, type RunEngine, type RunRecord, type RunResult } from './run.ts';
@@ -76,6 +77,8 @@ export interface WorkforceRuntimeDeps {
   approvalService: ApprovalServiceLike;
   /** Data access for the bound read tools. Required. */
   readStore: ReadStore;
+  /** Tenant- and learner-scoped Academy retrieval. When present, registers course_knowledge.search for AI and workflow runs. */
+  courseKnowledgeSearch?: KnowledgeSearchPort;
   /** Optional: pins each handler-group read (groups 00 to 04) to its company in its own tenant transaction. Absent: those reads have no executor and refuse. */
   tenantReads?: TenantReadBinding;
   /** Optional: answers availability.read from canonical booking availability, one tenant transaction per call. Absent: the group 00 business_hours read stays. */
@@ -293,6 +296,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     ...(teamEvidence !== undefined ? { onApprovedTeamSend: (event) => teamEvidence.recordApprovedSend(event) } : {}),
   });
   registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads, deps.customerEmail);
+  if (deps.courseKnowledgeSearch) registry.register(createKnowledgeSearchTool(deps.courseKnowledgeSearch, 'course_knowledge.search'));
 
   const engineCore = withRunTelemetry(createRunEngine({
     registry,
