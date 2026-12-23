@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pool } from "../../db";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
 import { withTenant, type TenantPool } from "../../infrastructure/database/tenant-context";
+import { createPaidPlanEntitlement } from "../../workforce/runtime/paid-plan-entitlement.ts";
 import { getTenantJobCompletionReview, changeTenantJobCompletionReview, JobCompletionReviewError } from "../../workforce/smart-tasks/job-completion-runner.ts";
 import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
@@ -23,6 +24,7 @@ import { guardedJobTransition } from "../../modules/business/job-intake/transiti
 import { registerJobIntakeRoutes } from "./job-intake-routes";
 import { registerFieldCaptureRoutes } from "./field-capture-routes";
 import { registerOperationsReviewRoutes } from "./operations-review-routes";
+import { createServiceInvoiceShareLink, revokeServiceInvoiceShareLink, readServiceInvoiceShareLink } from "../../modules/business/service-invoice-share-store.mjs";
 
 const uuid = z.string().uuid();
 const money = z.number().int().min(0).max(2147483647);
@@ -82,8 +84,14 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   registerOperationsReviewRoutes(app);
   const prefix = "/api/desk/business";
   const transact = (companyId, work) => withTenant(pool,companyId,work);
+  // Creating quotes and invoices needs a current paid plan (Assistant or Agent Teams; owner decision 20 Dec 2026).
+  // Reading, issuing, recording payments and the free quote request form are not gated. Owner pool, fails closed.
+  const paidPlan = createPaidPlanEntitlement({
+    db: { query: async (sql, values) => ({ rows: (await pool.query(sql, [...values])).rows }) },
+  }).hasPaidPlan;
+  const paidActions = new Set(["business.quote.create","business.invoice.create"]);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {
-    const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,log:error=>logger.error("[Business workflow] request failed",error)});
+    const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,paidPlan:action&&paidActions.has(action)?paidPlan:null,log:error=>logger.error("[Business workflow] request failed",error)});
     app[method](prefix+path,authenticateToken as RequestHandler,handler as RequestHandler);
   };
   // Only the authenticated actor and company can select current eligible staff.
@@ -239,6 +247,13 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
   register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
+  // Customer view link (#1115): the secret is returned once on creation; reads show status only.
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+    (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
+  register("post","/invoices/:invoiceId/share-link",input(invoiceId),
+    (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");
+  register("post","/invoices/:invoiceId/share-link/revoke",input(invoiceId),
+    (c,co,i,actor)=>revokeServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share_revoke");
   register("get","/payment-methods",req=>checked(empty,req.query),(c,co)=>listServicePaymentMethods(c,co),null,undefined,undefined,"owner");
   register("put","/payment-methods/:method",input(paymentMethodParams,paymentMethodSettings),
     (c,co,{method,...settings},actor)=>replaceServicePaymentMethod(c,co,actor,method,settings),null,undefined,undefined,"owner");
