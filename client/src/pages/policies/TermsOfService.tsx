@@ -10,7 +10,7 @@
  * ============================================================
  */
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Mic2 } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { useBranding } from "@/components/BrandingProvider";
 
@@ -20,156 +20,103 @@ export default function TermsOfService() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <nav className="border-b bg-background sticky top-0 z-50 backdrop-blur-md bg-background/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setLocation('/')}>
+            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setLocation("/")}>
               {currentLogo ? (
-                <img
-                  src={currentLogo}
-                  alt={branding.app_name}
-                  className="h-10 w-auto max-w-[180px] object-contain"
-                  data-testid="img-policy-logo"
-                />
+                <img src={currentLogo} alt={branding.app_name} className="h-10 w-auto max-w-[180px] object-contain" data-testid="img-policy-logo" />
               ) : (
                 <>
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                    <Mic2 className="h-6 w-6 text-white" />
+                  <div className="h-10 w-10 rounded-xl bg-slate-900 flex items-center justify-center">
+                    <Sparkles className="h-6 w-6 text-white" />
                   </div>
-                  <span className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                    {branding.app_name}
-                  </span>
+                  <span className="text-2xl font-bold">{branding.app_name}</span>
                 </>
               )}
             </div>
-            <Button variant="ghost" onClick={() => setLocation('/')} data-testid="button-back-home">
+            <Button variant="ghost" onClick={() => setLocation("/")} data-testid="button-back-home">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Home
             </Button>
           </div>
         </div>
       </nav>
-
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="prose prose-slate dark:prose-invert max-w-none">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <article className="prose prose-slate dark:prose-invert max-w-none">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
-          <p className="text-muted-foreground text-lg mb-12">Last updated: December 3, 2025</p>
+          <p className="text-muted-foreground text-lg mb-12">Last updated: 23 December 2026</p>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">1. Acceptance of Terms</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              By accessing or using {branding.app_name} ("the Service"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our Service.
-            </p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">1. Using Titan Zero</h2>
+            <p className="text-lg leading-relaxed">These terms apply when you visit or use Titan Zero’s website, training resources and cleaning-business software (the “Service”). By using the Service, you agree to these terms. If you use it for a business or organisation, you confirm that you are authorised to accept these terms for that organisation.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">2. Description of Service</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              {branding.app_name} provides an AI-powered bulk calling platform that enables users to:
-            </p>
-            <ul className="list-disc pl-6 mb-4 space-y-2 text-lg">
-              <li>Create and deploy AI voice agents</li>
-              <li>Run outbound calling campaigns</li>
-              <li>Manage contacts and analyze call data</li>
-              <li>Integrate with third-party services</li>
-            </ul>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">2. Accounts and security</h2>
+            <ul className="list-disc pl-6 space-y-2 text-lg">
+                          <li>Provide accurate account and business information and keep it current.</li>
+                          <li>Keep credentials and access links secure. You are responsible for activity performed through your account and for promptly telling us about suspected unauthorised access.</li>
+                          <li>Use the Service only if you are legally able to enter into these terms.</li>
+                        </ul>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">3. Account Registration</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              To use our Service, you must:
-            </p>
-            <ul className="list-disc pl-6 mb-4 space-y-2 text-lg">
-              <li>Provide accurate and complete registration information</li>
-              <li>Maintain the security of your account credentials</li>
-              <li>Be at least 18 years old</li>
-              <li>Accept responsibility for all activities under your account</li>
-              <li>Notify us immediately of any unauthorized access</li>
-            </ul>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">3. The Service and training</h2>
+            <p className="text-lg leading-relaxed">Titan Zero provides learning material, business setup and expansion resources, cleaning-business workflows, customer and job management tools, and AI-assisted features. Features and course material may change as the platform develops. Course completion records describe activity within the platform; they do not by themselves create a licence, accredited qualification, regulatory approval or proof of workplace competency.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">4. Acceptable Use</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              You agree NOT to use the Service to:
-            </p>
-            <ul className="list-disc pl-6 mb-4 space-y-2 text-lg">
-              <li>Make calls to numbers on do-not-call lists</li>
-              <li>Engage in harassment, threats, or abuse</li>
-              <li>Conduct fraudulent or deceptive activities</li>
-              <li>Violate telemarketing laws (TCPA, GDPR, etc.)</li>
-              <li>Send spam or unsolicited communications</li>
-              <li>Impersonate individuals or organizations</li>
-              <li>Transmit malicious code or content</li>
-            </ul>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">4. AI-assisted information</h2>
+            <p className="text-lg leading-relaxed">AI outputs and generated material are assistance for planning and administration. They can be incomplete or incorrect and must be checked by a suitably qualified person before use. You remain responsible for service scope, quotations, customer communications, staff instructions, safety decisions, compliance and work performed. Do not use an AI output as a substitute for manufacturer instructions, site rules, professional advice or emergency services.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">5. Payment Terms</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              By subscribing to our Service:
-            </p>
-            <ul className="list-disc pl-6 mb-4 space-y-2 text-lg">
-              <li>You authorize us to charge your payment method for subscription fees</li>
-              <li>Credits are non-refundable except as required by law</li>
-              <li>Unused credits expire according to your plan terms</li>
-              <li>We may change pricing with 30 days notice</li>
-              <li>Phone number costs are billed separately</li>
-            </ul>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">5. Your responsibilities and acceptable use</h2>
+            <ul className="list-disc pl-6 space-y-2 text-lg">
+                          <li>Use the Service lawfully and respect the rights and privacy of customers, workers and other people.</li>
+                          <li>Obtain any permissions and notices required before adding personal, site, image, training or customer information.</li>
+                          <li>Do not misuse the Service, interfere with its security or operation, upload malicious material, or attempt unauthorised access.</li>
+                          <li>Check that staff are trained, competent and appropriately supervised for the work assigned, including specialist and higher-risk services.</li>
+                        </ul>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">6. Intellectual Property</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              {branding.app_name} and its original content, features, and functionality are owned by us and are protected by international copyright, trademark, and other intellectual property laws.
-            </p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">6. Your content</h2>
+            <p className="text-lg leading-relaxed">You retain rights in the information and content you submit. You give Titan Zero permission to host, process and display that content as reasonably needed to provide and maintain the Service, support your instructions, protect the platform and meet legal obligations. You are responsible for having the rights and permissions needed to submit it.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">7. Data and Privacy</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              Your use of the Service is also governed by our Privacy Policy. By using the Service, you consent to our collection and use of data as described in the Privacy Policy.
-            </p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">7. Plans, fees and cancellation</h2>
+            <p className="text-lg leading-relaxed">Any applicable plan, price, billing interval, usage budget, included feature and cancellation terms are shown in the relevant product or checkout flow and form part of your purchase. Taxes and third-party charges will be identified where applicable. You may cancel through the available account controls or support channel; cancellation takes effect as stated at the time of cancellation. Nothing in these terms removes rights or remedies that cannot be excluded under Australian law.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">8. Limitation of Liability</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS, DATA, OR BUSINESS OPPORTUNITIES.
-            </p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">8. Availability and changes</h2>
+            <p className="text-lg leading-relaxed">We may maintain, update or change the Service, and some features may depend on third-party services or your configuration. We will take reasonable steps to communicate material changes that affect paid services. We do not promise uninterrupted availability.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">9. Termination</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              We may terminate or suspend your account immediately, without prior notice, for:
-            </p>
-            <ul className="list-disc pl-6 mb-4 space-y-2 text-lg">
-              <li>Violation of these Terms</li>
-              <li>Fraudulent or illegal activity</li>
-              <li>Non-payment of fees</li>
-              <li>Actions that harm other users or the Service</li>
-            </ul>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">9. Intellectual property</h2>
+            <p className="text-lg leading-relaxed">Titan Zero and its licensors retain rights in the Service, platform software, branding and materials we provide, except for your content and third-party material. We give you a limited, non-exclusive, non-transferable right to use the Service for its intended business and learning purposes while your access is active.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">10. Changes to Terms</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              We reserve the right to modify these Terms at any time. We will provide notice of material changes through the Service or by email. Continued use after changes constitutes acceptance of the new Terms.
-            </p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">10. Suspension and termination</h2>
+            <p className="text-lg leading-relaxed">We may restrict or suspend access where reasonably necessary to protect people, the Service or other users, address a serious breach, or comply with law. Where practical, we will give notice and an opportunity to resolve the issue. You can stop using the Service and cancel a paid plan under its stated cancellation terms.</p>
           </section>
 
-          <section className="mb-12">
-            <h2 className="text-3xl font-bold mb-4">11. Contact</h2>
-            <p className="text-lg leading-relaxed mb-4">
-              If you have questions about these Terms, please contact our support team through the application.
-            </p>
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">11. Liability and Australian Consumer Law</h2>
+            <p className="text-lg leading-relaxed">Nothing in these terms excludes, restricts or modifies a consumer guarantee, right or remedy that cannot lawfully be excluded. To the extent permitted by law, each party’s liability is limited to loss that is reasonably foreseeable and directly caused by its breach or negligence. This clause does not limit liability that cannot be limited by law.</p>
           </section>
-        </div>
-      </div>
+
+          <section className="mb-10">
+            <h2 className="text-2xl font-bold mb-3">12. Governing law and contact</h2>
+            <p className="text-lg leading-relaxed">These terms are governed by the laws applicable in Victoria, Australia, subject to any mandatory consumer protections that apply where you live. For questions or complaints, use the Contact page on titanzero.io.</p>
+          </section>
+        </article>
+      </main>
     </div>
   );
 }
