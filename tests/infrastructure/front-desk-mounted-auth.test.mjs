@@ -21,6 +21,7 @@ const FEATURE = 'https://titanzero.pro/api/tzfd/v1/ai';
 const PAIR_PATH = '/api/tzfd/pair';
 const AI_PATH = '/api/tzfd/v1/ai';
 const PLAN_PATH = '/api/tzfd/entitlements';
+const fakeGrant=(companyId,tier='assistant',origin='plugin')=>tier==='free'?null:{companyId,tier,origin,funding:'byok',currency:'AUD',catalogueVersion:'2026-12-19',subscriptionId:'sub',planId:'plan'};
 const hex = (n) => randomBytes(n).toString('hex');
 const nowS = () => Math.floor(Date.now() / 1000);
 
@@ -33,19 +34,20 @@ function memoryStore() {
   async listConnections(c) { return [...rows.values()].filter((r) => r.companyId === c); },
   async setPairingCode(c, id, h) { const r = rows.get(id); if (!r || r.companyId !== c || r.status === 'revoked') return false; r.pairingCodeHash = h; return true; },
   async revokeConnection(c, id) { const r = rows.get(id); if (!r || r.companyId !== c) return false; r.status = 'revoked'; return true; },
-  async claimPairing(h, site) {
+  async claimPairing(h, site, prepare) {
    const r = [...rows.values()].find((x) => x.pairingCodeHash === h && x.status !== 'revoked');
    if (!r) return {ok: false, reason: 'unknown_code'};
    const holder = [...rows.values()].find((x) => x.status === 'active' && x.siteId === site && x.id !== r.id);
    if (holder && holder.companyId !== r.companyId) return {ok: false, reason: 'site_in_use'};
+   if (!prepare({id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext})) return {ok: false, reason: 'unavailable'};
    if (holder) holder.status = 'revoked';
-   r.status = 'active'; r.siteId = site; r.pairingCodeHash = null;
-   return {ok: true, connection: {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext}};
+   r.status = 'active'; r.siteId = site; r.pairingCodeHash = null; r.pairingRevision=String(Number(r.pairingRevision??1767225600)+1);
+   return {ok: true, connection: {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext,pairingRevision:r.pairingRevision}};
   },
   async findActiveBySite(site) {
    if (this.failLookups) throw new Error('database unavailable');
    const r = [...rows.values()].find((x) => x.status === 'active' && x.siteId === site);
-   return r ? {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext} : null;
+   return r ? {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext,pairingRevision:r.pairingRevision} : null;
   },
   async useNonce(site, nonce) { const k = `${site}:${nonce}`; if (nonces.has(k)) return false; nonces.add(k); return true; },
   async touch() {},
@@ -62,7 +64,7 @@ async function mount({decrypt = (x) => x.slice(4), plans = true} = {}) {
  const service = createFrontDeskService({
   store,
   plans: plans ? {planLevel: async (c) => levels.get(c) ?? null, setPlanLevel: async (c, l) => { levels.set(c, l); }} : null,
-  paidAccess: async (c) => (levels.get(c) ?? 'free') !== 'free',
+  paidAccess: plans?async c=>fakeGrant(c,levels.get(c)??'free'):undefined,
   crypto: {encrypt: (x) => `enc:${x}`, decrypt},
   model: {
    answer: async ({question}) => { modelCalls.push(question); return {text: `Answer: ${question}`, tokensIn: 5, tokensOut: 3}; },

@@ -3,7 +3,7 @@
  *
  * The legacy handler (group 00) reads configured business_hours only and does not subtract booked time. This one
  * asks the booking service for the free slots of one calendar on one calendar-local day: the calendar's working
- * hours, minus confirmed bookings and the calendar's buffer, with a service's length when one is given. That is the
+ * hours, minus confirmed bookings, live temporary holds and the calendar's buffer, with a service's length when one is given. That is the
  * same answer the booking API gives (#630), so an agent and the booking page never disagree.
  *
  * Each call runs inside the binding, which in production is one withTenant transaction on the restricted desk_app
@@ -156,7 +156,7 @@ export async function readCanonicalAvailability(service: AvailabilityService, co
     count: kept.length,
     truncated: result.slots.length > kept.length,
     busyCount: result.busy.length,
-    note: 'free slots: working hours minus confirmed bookings and the calendar buffer',
+    note: 'free slots: working hours minus confirmed bookings, live temporary holds and the calendar buffer',
   };
 }
 

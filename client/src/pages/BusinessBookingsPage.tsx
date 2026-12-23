@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AuthStorage } from "@/lib/auth-storage";
 import { workspaceActorId, checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
+import { BookingHandoff } from "@/components/business/BookingHandoff";
+import { BookingReferenceHandoff } from "@/components/business/BookingReferenceHandoff";
 import { StaffBookingSettings } from "@/components/business/StaffBookingSettings";
 import { CalendarBookingSettings } from "@/components/business/CalendarBookingSettings";
 import { InitialCalendarSetup } from "@/components/business/InitialCalendarSetup";
@@ -17,7 +19,9 @@ import { servicesPath, type Service } from "@/lib/business-service-form";
 import { staffSearchPath, eligibleStaff, type Staff } from "@/lib/business-job-form";
 import { quoteMoney } from "@/lib/business-quote-form";
 import { bookingQuotesHref } from "@/lib/business-record-links";
-import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPath, checkedAvailability, createOperation, moveOperation, cancelOperation, slotLabel, canDiscardBookingRetry, verifyBookingReceipt, type Calendar, type Booking, type Availability, type Selection, type Operation } from "@/lib/business-booking-form";
+import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPath, checkedAvailability, createOperation, moveOperation, cancelOperation, slotLabel, canDiscardBookingRetry, verifyBookingReceipt, bookingHoldsPath, holdRequest, verifyHoldReceipt, releaseHoldPath, createHeldOperation, type BookingHold, type Calendar, type Booking, type Availability, type Selection, type Operation } from "@/lib/business-booking-form";
+
+import { checkedSeries, createSeriesOperation, repeatCountLimit, seriesPath, seriesReadPath, verifySeriesReceipt, type BookingSeries, type RepeatEvery } from "@/lib/business-booking-series";
 
 type Companies = {activeCompanyId: string|null; companies: Array<{id:string;role:string|null}>};
 const selectClass = "h-11 rounded border bg-background px-3";
@@ -50,11 +54,27 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const setupChoicesUsed=useRef(false);
   const [suggestionsApplied,setSuggestionsApplied]=useState(false);
   const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState("");
+  const [repeatEvery,setRepeatEvery]=useState<"once"|RepeatEvery>("once"),[repeatCount,setRepeatCount]=useState(4);
+  const [activeSeries,setActiveSeries]=useState<string|null>(null),[seriesFrom,setSeriesFrom]=useState(1),[seriesReason,setSeriesReason]=useState("");
+  const [seriesBusy,setSeriesBusy]=useState(false),seriesSending=useRef(false);
   const [move,setMove]=useState<Booking|null>(null),[cancel,setCancel]=useState<Booking|null>(null),[reason,setReason]=useState("");
   const [selection,setSelection]=useState<Selection|null>(null),[start,setStart]=useState("");
   const [error,setError]=useState<unknown>(null),[notice,setNotice]=useState("");
   const [pending,setPending]=useState<Operation|null>(null);
   const pendingRef=useRef<Operation|null>(null);
+  const [held,setHeld]=useState<{receipt:BookingHold;selection:Selection}|null>(null);
+  const [holdBusy,setHoldBusy]=useState(false);
+  const holdSending=useRef(false);
+  // A known reservation is not itself a booking. Abandoning the tab lets the server expire it.
+  useEffect(()=>{
+    if(!held)return;
+    const timeout=window.setTimeout(()=>{
+      setHeld(current=>current===held?null:current);
+      setNotice("Temporary reservation expired. Search again before making a new booking.");
+      setSelection(null);setStart("");
+    },Math.max(0,Date.parse(held.receipt.expiresAt)-Date.now()));
+    return ()=>window.clearTimeout(timeout);
+  },[held]);
   const sending=useRef(false);
   const reconciling=useRef(false);
   const [reconcileBusy,setReconcileBusy]=useState(false),[reviewed,setReviewed]=useState<Operation|null>(null);
@@ -68,15 +88,25 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   try { if(calendar)listUrl=listPath(calendar.id,from,to,offset); } catch { /* invalid range: no request */ }
   const list=useQuery({queryKey:["booking-list",companyId,actorId,listUrl],enabled:scopeValid&&!!listUrl,queryFn:async()=>bookingRows((await read<{data:Booking[]}>(listUrl!,companyId,actorId)).data,calendarId),staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
   const availability=useQuery({queryKey:["booking-availability",companyId,actorId,selection],enabled:scopeValid&&!!selection&&!!calendar,queryFn:async()=>checkedAvailability(await read<Availability>(availabilityPath(selection!),companyId,actorId),selection!,calendar!.timezone),staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
+  const seriesQuery=useQuery({queryKey:["booking-series",companyId,actorId,activeSeries,calendarId],enabled:scopeValid&&!!activeSeries&&!!calendar,queryFn:async()=>checkedSeries(await read<BookingSeries>(seriesReadPath(activeSeries!),companyId,actorId),calendarId,activeSeries!),staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
   const clearSlots=()=>{setSelection(null);setStart("");};
   const refresh=async()=>{clearSlots();await Promise.all([client.invalidateQueries({queryKey:["booking-list",companyId]}),client.invalidateQueries({queryKey:["business-quotes",companyId]}),client.invalidateQueries({queryKey:["business-jobs",companyId]}),client.invalidateQueries({queryKey:["business-visits",companyId]})]);};
   const mutation=useMutation({mutationFn:async(op:Operation)=>{
     const response=await apiRequest(op.method,op.path,op.body,{expectedCompanyId:companyId,expectedActorId:actorId,idempotencyKey:op.key});
-    const row=await response.json() as Booking;
+    const data=await response.json();
     checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),companyId,actorId);
-    return verifyBookingReceipt(row,op,calendarId);
-  },onSuccess:async(row)=>{pendingRef.current=null;setPending(null);setReviewed(null);setMove(null);setCancel(null);setReason("");setNotice("Booking "+row.id+" — "+row.status+".");setName("");setEmail("");setPhone("");await refresh();},onError:async()=>{clearSlots();await client.invalidateQueries({queryKey:["booking-list",companyId]});},onSettled:()=>{sending.current=false;},retry:false});
-  const locked=!scopeValid||!!pending||mutation.isPending;
+    if(op.path===seriesPath){
+      if(!calendar)throw new Error("Calendar changed. Reconcile the repeating booking.");
+      return {kind:"series" as const,series:verifySeriesReceipt(data as BookingSeries,op,calendarId,calendar.timezone)};
+    }
+    return {kind:"single" as const,row:verifyBookingReceipt(data as Booking,op,calendarId)};
+  },onSuccess:async(receipt)=>{
+    pendingRef.current=null;setHeld(null);setPending(null);setReviewed(null);setMove(null);setCancel(null);setReason("");
+    if(receipt.kind==="series"){setNotice(receipt.series.appointments.length+" repeat bookings confirmed.");setActiveSeries(receipt.series.seriesId);setSeriesFrom(1);setSeriesReason("");setRepeatEvery("once");}
+    else setNotice("Booking "+receipt.row.id+" — "+receipt.row.status+".");
+    setName("");setEmail("");setPhone("");await refresh();
+  },onError:async()=>{clearSlots();await client.invalidateQueries({queryKey:["booking-list",companyId]});},onSettled:()=>{sending.current=false;},retry:false});
+  const locked=!scopeValid||!!pending||mutation.isPending||seriesBusy||!!held||holdBusy;
   useEffect(()=>{
     if(!fromSetup||setupChoicesUsed.current||locked)return;
     if(calendarId||serviceId||staffId||staffSearch||staffOffset||move||cancel){setupChoicesUsed.current=true;return;}
@@ -92,7 +122,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
     }catch(e){setError(e);}
   },[fromSetup,locked,calendarId,serviceId,staffId,staffSearch,staffOffset,move,cancel,calendars.isSuccess,calendars.isFetching,calendars.isFetchedAfterMount,calendars.data,services.isSuccess,services.isFetching,services.isFetchedAfterMount,services.data,staff.isSuccess,staff.isFetching,staff.isFetchedAfterMount,staff.data,companyId,actorId]);
   const execute=(op:Operation)=>{
-    if(!scopeValid||!currentBookingScope(companyId,actorId)||sending.current||reconciling.current)return;
+    if(!scopeValid||!currentBookingScope(companyId,actorId)||sending.current||reconciling.current||seriesSending.current||holdSending.current)return;
     if(pendingRef.current&&pendingRef.current!==op)return;
     pendingRef.current=op;setPending(op);setReviewed(null);sending.current=true;setError(null);setNotice("");mutation.mutate(op);
   };
@@ -118,13 +148,70 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
       if(selection&&availabilityPath(selection)===availabilityPath(next))void availability.refetch();
     }catch(e){clearSlots();setError(e);}
   };
-  const chooseMove=(row:Booking)=>{setMove(row);setCancel(null);setServiceId(row.serviceId??"");setStaffId(row.staffUserId??"");setStaffSearch("");setStaffOffset(0);clearSlots();setNotice("");};
+  const chooseMove=(row:Booking)=>{setRepeatEvery("once");setMove(row);setCancel(null);setServiceId(row.serviceId??"");setStaffId(row.staffUserId??"");setStaffSearch("");setStaffOffset(0);clearSlots();setNotice("");};
   const ready=!!selection&&!!calendar&&!!service&&!!selectedStaff&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&selection.serviceId===service.id&&selection.staffUserId===selectedStaff.id;
   const availableSlots=ready?(availability.data?.slots??[]):[];
   const submitSlot=(event:FormEvent)=>{
     event.preventDefault();
     if(!ready||!selection||!calendar||!availability.data)return;
-    attempt(()=>move?moveOperation(move,availability.data!,selection,calendar.timezone,start,crypto.randomUUID()):createOperation(availability.data!,selection,calendar.timezone,start,{name,email,phone},crypto.randomUUID()));
+    attempt(()=>move?moveOperation(move,availability.data!,selection,calendar.timezone,start,crypto.randomUUID()):
+      repeatEvery==="once"?createOperation(availability.data!,selection,calendar.timezone,start,{name,email,phone},crypto.randomUUID()):
+      createSeriesOperation(availability.data!,selection,calendar.timezone,start,{name,email,phone},repeatEvery,repeatCount,crypto.randomUUID()));
+  };
+  const seriesReady=seriesQuery.isSuccess&&!seriesQuery.isFetching&&seriesQuery.data.seriesId===activeSeries;
+  const cancelTargets=seriesReady?seriesQuery.data.appointments.filter(row=>row.seriesIndex>=seriesFrom&&Date.parse(row.startsAt)>Date.now()&&(row.status==="confirmed"||row.status==="waitlisted")):[];
+  const submitSeriesCancel=async(event:FormEvent)=>{
+    event.preventDefault();
+    if(locked||seriesSending.current||holdSending.current||sending.current||!seriesReady||!activeSeries||!cancelTargets.length||!currentBookingScope(companyId,actorId))return;
+    const seriesId=activeSeries, expectedVisits=cancelTargets.map(row=>({id:row.id,version:row.version}));
+    seriesSending.current=true;setSeriesBusy(true);setNotice("");setError(null);
+    try{
+      const response=await apiRequest("POST",seriesReadPath(seriesId)+"/cancel",{fromVisit:seriesFrom,expectedVisits,...(seriesReason.trim()?{reason:seriesReason.trim()}: {})},{expectedCompanyId:companyId,expectedActorId:actorId});
+      const current=checkedSeries(await response.json() as BookingSeries,calendarId,seriesId);
+      checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),companyId,actorId);
+      if(expectedVisits.some(target=>!current.appointments.some(row=>row.id===target.id&&row.status==="cancelled"&&row.version===target.version+1)))throw new Error("Cancellation response is uncertain. Reload and review the current series.");
+      setNotice(expectedVisits.length+" future visits cancelled.");setSeriesReason("");
+    }catch(e){setError(new Error((e instanceof Error?e.message:"Cancellation uncertain.")+" Review the refreshed series before trying again."));}
+    finally{try{await seriesQuery.refetch();await refresh();}finally{seriesSending.current=false;setSeriesBusy(false);}}
+  };
+  const reserveSlot=async()=>{
+    if(locked||repeatEvery!=="once"||seriesSending.current||!ready||move||!selection||!calendar||!availability.data||!start||
+      holdSending.current||pendingRef.current||!currentBookingScope(companyId,actorId))return;
+    try{
+      const requested=holdRequest(availability.data,selection,calendar.timezone,start);
+      const snapshot=Object.freeze({...selection});
+      holdSending.current=true;setHoldBusy(true);setError(null);setNotice("");
+      const response=await apiRequest("POST",bookingHoldsPath,requested,{expectedCompanyId:companyId,expectedActorId:actorId});
+      const receipt=verifyHoldReceipt(await response.json() as BookingHold,requested);
+      checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),companyId,actorId);
+      setHeld({receipt,selection:snapshot});
+      clearSlots();
+      setNotice("Time temporarily reserved. No booking has been created.");
+    }catch(e){
+      clearSlots();setError(e);
+      setNotice("No reservation was confirmed in this tab. If the request reached the server, any unclaimed reservation expires automatically. Search again; do not assume a booking was made.");
+    }finally{holdSending.current=false;setHoldBusy(false);}
+  };
+  const releaseReservation=async()=>{
+    if(!held||holdSending.current||pendingRef.current||!currentBookingScope(companyId,actorId))return;
+    holdSending.current=true;setHoldBusy(true);setError(null);
+    try{
+      const response=await apiRequest("POST",releaseHoldPath(held.receipt.id),{},{expectedCompanyId:companyId,expectedActorId:actorId});
+      const result=await response.json() as {released?:boolean};
+      checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),companyId,actorId);
+      if(result?.released!==true)throw new Error("Reservation release receipt unavailable.");
+      setHeld(null);clearSlots();setNotice("Temporary reservation released. Search for availability again.");
+    }catch(e){setError(e);setNotice("Release not confirmed. You can retry release or wait for the reservation to expire.");}
+    finally{holdSending.current=false;setHoldBusy(false);}
+  };
+  const confirmReservation=(event:FormEvent)=>{
+    event.preventDefault();
+    if(!held||holdBusy||pendingRef.current||mutation.isPending)return;
+    try{
+      if(!calendar||calendar.id!==held.selection.calendarId||!service||service.id!==held.selection.serviceId||
+        !selectedStaff||selectedStaff.id!==held.selection.staffUserId)throw new Error("Reserved slot no longer matches the current service, calendar or staff.");
+      execute(createHeldOperation(held.receipt,held.selection,{name,email,phone},crypto.randomUUID()));
+    }catch(e){setError(e);}
   };
   const showTime=(value:string)=>slotLabel(value,calendar?.timezone??"UTC");
   if(!scopeValid)return <p role="alert">Your company or user session changed. Reload the bookings workspace.</p>;
@@ -134,6 +221,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
     <ErrorNotice error={error}/><ErrorNotice error={mutation.error}/>{notice&&<p role="status">{notice}</p>}
     {pending&&<Card className="space-y-3 p-4">
       <p role="status">{mutation.isPending?"Submitting booking…":"The request outcome is uncertain or was rejected. Retry the identical request, or reconcile the booking list before starting a new operation."}</p>
+      {pending.path===seriesPath&&<p className="text-sm text-muted-foreground">A repeating booking can extend beyond the current list range. Keep the same retry unless you have checked the first visit and linked series for duplicates.</p>}
       <div className="flex flex-wrap gap-2">
         <Button disabled={mutation.isPending||reconcileBusy} onClick={()=>execute(pending)}>Retry same request</Button>
         <Button variant="outline" disabled={mutation.isPending||reconcileBusy||list.isFetching||!listUrl} onClick={()=>void refreshForReconciliation(pending)}>Refresh bookings for reconciliation</Button>
@@ -148,11 +236,12 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
       {reviewed===pending&&<p role="status" className="text-sm">Bookings refreshed. Review the current list before discarding. If this list is insufficient to establish the outcome, keep and retry the same request.</p>}
       <p className="text-xs text-muted-foreground">Keep this tab open until resolved. Refreshing or leaving the workspace loses the in-memory retry key.</p>
     </Card>}
+    <BookingReferenceHandoff companyId={companyId} actorId={actorId} disabled={locked}/>
     <Card className="space-y-4 p-4 md:p-6">
       <h2 className="text-lg font-semibold">Calendar and date range</h2>
       <ErrorNotice error={calendars.error}/><ErrorNotice error={services.error}/><ErrorNotice error={staff.error}/>
       {calendars.isError&&<Button variant="outline" disabled={locked} onClick={()=>void calendars.refetch()}>Reload calendars</Button>}
-      <Label className="grid gap-2">Calendar<select className={selectClass} value={calendarId||""} disabled={locked||calendars.isFetching} onChange={e=>{setupChoicesUsed.current=true;setCalendarId(Number(e.target.value));setOffset(0);setMove(null);setCancel(null);clearSlots();}}><option value="">Select calendar</option>{(calendars.isSuccess?calendars.data:[]).map(c=><option key={c.id} value={c.id}>{c.name} · {c.timezone}</option>)}</select></Label>
+      <Label className="grid gap-2">Calendar<select className={selectClass} value={calendarId||""} disabled={locked||calendars.isFetching} onChange={e=>{setupChoicesUsed.current=true;setCalendarId(Number(e.target.value));setActiveSeries(null);setOffset(0);setMove(null);setCancel(null);clearSlots();}}><option value="">Select calendar</option>{(calendars.isSuccess?calendars.data:[]).map(c=><option key={c.id} value={c.id}>{c.name} · {c.timezone}</option>)}</select></Label>
       {calendars.isSuccess&&!calendars.isFetching&&!calendars.data.length&&!locked&&<InitialCalendarSetup companyId={companyId} actorId={actorId} onReady={id=>{if(id!==null)setCalendarId(id);clearSlots();void client.invalidateQueries({queryKey:["booking-calendars",companyId]});}}/>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Label className="grid gap-2">From date (UTC)<Input type="date" value={from} disabled={locked} onChange={e=>{setFrom(e.target.value);setOffset(0);clearSlots();}}/></Label>
@@ -177,11 +266,34 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <Button type="submit" disabled={locked||!calendar||!service||!selectedStaff||availability.isFetching||calendars.isFetching||services.isFetching||staff.isFetching}>Find available slots</Button>
         </form>
         {availability.isFetching&&<p role="status">Checking real availability…</p>}<ErrorNotice error={availability.error}/>
-        {ready&&availableSlots.length===0&&<p>No available slots in this range.</p>}
-        {ready&&availableSlots.length>0&&<form className="space-y-3" onSubmit={submitSlot}>
+        {ready&&availableSlots.length===0&&!held&&<p>No available slots in this range.</p>}
+        {held&&<form className="space-y-3 rounded border p-3" onSubmit={confirmReservation}>
+          <h3 className="font-medium">Time reserved temporarily</h3>
+          <p>{showTime(held.receipt.startsAt)} – {showTime(held.receipt.endsAt)}</p>
+          <p className="text-sm" role="status">Expires {showTime(held.receipt.expiresAt)}. No booking or customer message has been created.</p>
+          <Label className="grid gap-2">Customer name<Input value={name} onChange={e=>setName(e.target.value)} required maxLength={200} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
+          <Label className="grid gap-2">Email<Input type="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
+          <Label className="grid gap-2">Phone<Input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} maxLength={100} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
+          <p className="text-xs text-muted-foreground">Email or phone is required. The reservation is only availability, not a confirmed booking.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={holdBusy||!!pending||mutation.isPending}>Confirm reserved booking</Button>
+            <Button type="button" variant="outline" disabled={holdBusy||!!pending||mutation.isPending} onClick={()=>void releaseReservation()}>Release reservation</Button>
+          </div>
+        </form>}
+        {!held&&ready&&availableSlots.length>0&&<form className="space-y-3" onSubmit={submitSlot}>
           <Label className="grid gap-2">Available slot<select className={selectClass} required value={start} disabled={locked} onChange={e=>setStart(e.target.value)}><option value="">Select a slot</option>{availableSlots.map(s=><option key={s.start} value={s.start}>{showTime(s.start)} – {showTime(s.end)}</option>)}</select></Label>
           {!move&&<><Label className="grid gap-2">Customer name<Input value={name} onChange={e=>setName(e.target.value)} required maxLength={200} disabled={locked}/></Label><Label className="grid gap-2">Email<Input type="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} disabled={locked}/></Label><Label className="grid gap-2">Phone<Input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} maxLength={100} disabled={locked}/></Label><p className="text-xs text-muted-foreground">Email or phone is required. Booking contact details do not automatically bind a CRM customer.</p></>}
-          <Button type="submit" disabled={locked||!start}>{move?"Confirm move":"Confirm booking"}</Button>
+          {!move&&<div className="space-y-2 rounded border p-3">
+            <Label className="grid gap-2">Repeat<select className={selectClass} value={repeatEvery} disabled={locked} onChange={e=>{
+              const every=e.target.value as "once"|RepeatEvery;setRepeatEvery(every);
+              if(every!=="once")setRepeatCount(n=>Math.min(n,repeatCountLimit(every)));
+            }}><option value="once">One booking</option><option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="four_weeks">Every four weeks</option></select></Label>
+            {repeatEvery!=="once"&&<><Label className="grid gap-2">Number of visits, including first<Input type="number" min={2} max={repeatCountLimit(repeatEvery)} step={1} value={repeatCount} required disabled={locked} onChange={e=>setRepeatCount(Number(e.target.value))}/></Label><p className="text-xs text-muted-foreground">Every visit keeps the selected local time. The server checks all visits before booking any of them; one conflict prevents the entire series.</p></>}
+          </div>}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={locked||!start}>{move?"Confirm move":repeatEvery==="once"?"Confirm booking":"Confirm "+repeatCount+" repeat bookings"}</Button>
+            {!move&&repeatEvery==="once"&&<Button type="button" variant="outline" disabled={locked||!start} onClick={()=>void reserveSlot()}>Reserve slot for 10 minutes</Button>}
+          </div>
           <p className="text-xs text-muted-foreground">Availability is advisory until the server confirms the write. Existing linked visits are protected after work starts.</p>
         </form>}
       </Card>
@@ -194,10 +306,22 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <p className="font-medium">{showTime(row.startsAt)} – {showTime(row.endsAt)}</p>
           <p className="break-all text-xs text-muted-foreground">{row.id} · v{row.version}</p>
           <p>{row.status} · {row.priceCents===null?"Price unavailable":quoteMoney(row.priceCents,row.currency)}</p>
+          {row.seriesId&&<Button type="button" variant="outline" disabled={locked||list.isFetching} onClick={()=>{try{seriesReadPath(row.seriesId!);setActiveSeries(row.seriesId!);setSeriesFrom(1);setSeriesReason("");}catch(e){setError(e);}}}>View repeating booking · visit {row.seriesIndex}</Button>}
           {!locked&&!list.isFetching&&bookingQuotesHref(row.id,companyId)&&<Button asChild variant="outline"><a href={bookingQuotesHref(row.id,companyId)!}>View linked quotes</a></Button>}
+          {row.status==="confirmed"&&<BookingHandoff scope={{companyId,actorId}} booking={row} disabled={locked||list.isFetching}/>}
           {row.status==="confirmed"&&<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={locked||list.isFetching||!row.serviceId||!row.staffUserId} onClick={()=>chooseMove(row)}>Move</Button><Button variant="outline" disabled={locked||list.isFetching} onClick={()=>{setCancel(row);setMove(null);clearSlots();setReason("");}}>Cancel booking</Button></div>}
         </article>)}
         <div className="flex gap-2">{offset>0&&<Button variant="outline" disabled={locked} onClick={()=>setOffset(offset-100)}>Previous</Button>}{list.isSuccess&&list.data.length===100&&offset<1000000&&<Button variant="outline" disabled={locked} onClick={()=>setOffset(offset+100)}>More bookings</Button>}</div>
+        {activeSeries&&<section className="space-y-3 rounded border p-3" aria-label="Repeating booking details">
+          <div className="flex flex-wrap items-center gap-3"><h3 className="font-medium">Repeating booking details</h3><Button type="button" variant="outline" disabled={locked} onClick={()=>setActiveSeries(null)}>Close series</Button><Button type="button" variant="outline" disabled={locked||seriesQuery.isFetching} onClick={()=>void seriesQuery.refetch()}>Refresh series</Button></div>
+          {seriesQuery.isFetching&&<p role="status">Loading repeat visits…</p>}<ErrorNotice error={seriesQuery.error}/>
+          {seriesReady&&<><ol className="space-y-1 text-sm">{seriesQuery.data.appointments.map(row=><li key={row.id}>Visit {row.seriesIndex}: {showTime(row.startsAt)} · {row.status}</li>)}</ol>
+            <form className="space-y-2" onSubmit={submitSeriesCancel}><Label className="grid gap-2">Cancel future visits from<select className={selectClass} disabled={locked} value={seriesFrom} onChange={e=>setSeriesFrom(Number(e.target.value))}>{seriesQuery.data.appointments.map(row=><option key={row.id} value={row.seriesIndex}>Visit {row.seriesIndex}</option>)}</select></Label>
+              <Label className="grid gap-2">Cancellation reason (optional)<Input maxLength={500} value={seriesReason} disabled={locked} onChange={e=>setSeriesReason(e.target.value)}/></Label>
+              <p className="text-sm">{cancelTargets.length} future visit{cancelTargets.length===1?"":"s"} will be cancelled. Started and already cancelled visits are excluded.</p>
+              <Button type="submit" variant="outline" disabled={locked||!cancelTargets.length}>Confirm cancellation of {cancelTargets.length} future visits</Button>
+            </form></>}
+        </section>}
         {cancel&&<form className="space-y-3 rounded border p-3" onSubmit={e=>{e.preventDefault();attempt(()=>cancelOperation(cancel,reason,crypto.randomUUID()));}}><p className="break-all">Confirm cancellation of {cancel.id}?</p><Label className="grid gap-2">Reason (optional)<Input maxLength={500} value={reason} disabled={locked} onChange={e=>setReason(e.target.value)}/></Label><div className="flex gap-2"><Button type="submit" disabled={locked}>Confirm cancellation</Button><Button type="button" variant="outline" disabled={locked} onClick={()=>setCancel(null)}>Back</Button></div></form>}
       </Card>
     </div>

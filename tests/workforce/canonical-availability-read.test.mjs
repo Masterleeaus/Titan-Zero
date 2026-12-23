@@ -84,7 +84,7 @@ test('one calendar: free slots for that local day, with local times, inside one 
     count: 2,
     truncated: false,
     busyCount: 1,
-    note: 'free slots: working hours minus confirmed bookings and the calendar buffer',
+    note: 'free slots: working hours minus confirmed bookings, live temporary holds and the calendar buffer',
   });
 });
 

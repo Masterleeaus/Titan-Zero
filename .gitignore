@@ -17,6 +17,8 @@ dist/
 
 # Compiled plugin dependencies: written next to the .ts sources by scripts/build-server-deps.js during the build. Generated, never commit.
 server/db.js
+server/runtime-environment.js
+server/auth/auth-pool-mode.js
 server/services/appointment-elevenlabs-tool.js
 server/services/contact-upload-service.js
 server/services/form-elevenlabs-tool.js

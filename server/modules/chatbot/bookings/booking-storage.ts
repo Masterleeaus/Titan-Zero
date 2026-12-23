@@ -27,6 +27,8 @@ import type {
   ReminderRecord,
   StaffHoursRecord,
   TimeOffRecord,
+  HoldRecord,
+  NewHold,
 } from "./types.ts";
 
 /**
@@ -41,6 +43,11 @@ export interface OverlapGuard {
   endsAt: Date;
   bufferMs: number;
   staffUserId?: string | null;
+  /**
+   * The hold this write turns into a booking (#630). It must be live and cover exactly this calendar, staff member
+   * and time; it does not count as a conflict, and the write releases it. Other live holds always conflict.
+   */
+  holdId?: string | null;
 }
 
 /**
@@ -63,7 +70,23 @@ export interface StoredBookingRequest {
 
 export type InsertAppointmentResult =
   | { ok: true; record: AppointmentRecord }
-  | { ok: false; reason: "calendar_not_found" | "overlap" | "duplicate_request" };
+  | { ok: false; reason: "calendar_not_found" | "overlap" | "duplicate_request" | "hold_invalid" };
+
+/** Cross-process protection against exhausting a company's calendar with temporary holds. */
+export const MAX_COMPANY_LIVE_HOLDS = 100;
+/** A hold placed (#630), or why not. */
+export type InsertHoldResult =
+  | { ok: true; hold: HoldRecord }
+  | { ok: false; reason: "calendar_not_found" | "overlap" | "hold_capacity" };
+
+/**
+ * A repeating booking (#706, booking side): every visit is written, or none is. overlap lists the 0-based positions of
+ * the visits that clash with a confirmed booking or time off, so the caller can name them.
+ */
+export type InsertSeriesResult =
+  | { ok: true; records: AppointmentRecord[] }
+  | { ok: false; reason: "calendar_not_found" | "duplicate_request" }
+  | { ok: false; reason: "overlap"; positions: number[] };
 
 export type TransitionResult =
   | { ok: true; record: AppointmentRecord }
@@ -132,6 +155,19 @@ export interface BookingStorage {
     now: Date,
     request?: BookingRequestEntry | null,
   ): Promise<InsertAppointmentResult>;
+  /**
+   * Inserts every visit of a repeating booking in one step (#706): all share the calendar and staff member, and each is
+   * checked against its own guard. Nothing is written when any visit clashes. The ledger entry points at the first visit.
+   */
+  insertSeries(
+    companyId: string,
+    inputs: NewAppointment[],
+    guards: OverlapGuard[],
+    now: Date,
+    request?: BookingRequestEntry | null,
+  ): Promise<InsertSeriesResult>;
+  /** The visits of one repeating booking, in visit order (#706). Empty when the series is not this company's. */
+  listSeries(companyId: string, seriesId: string): Promise<AppointmentRecord[]>;
   /** The ledger entry for one company, operation, actor and key, or null (#630). */
   findBookingRequest(
     companyId: string,
@@ -197,6 +233,23 @@ export interface BookingStorage {
   /** False when no such time off belongs to this staff member in the company. */
   deleteTimeOff(companyId: string, staffUserId: string, id: string): Promise<boolean>;
 
+  /**
+   * Places a hold (#630). Under the same calendar and staff locks as a booking: refused when it overlaps a confirmed
+   * booking, time off or another live hold, with the calendar buffer.
+   */
+  insertHold(companyId: string, input: NewHold, now: Date): Promise<InsertHoldResult>;
+  findHold(companyId: string, id: string): Promise<HoldRecord | null>;
+  /** Lets a live hold go. False when it is missing, already released or already expired. */
+  releaseHold(companyId: string, id: string, now: Date): Promise<boolean>;
+  /** Live holds overlapping [from, to) on this calendar or, with a staff member, held for them anywhere. */
+  listLiveHolds(
+    companyId: string,
+    calendarId: string,
+    staffUserId: string | null,
+    range: { from: Date; to: Date },
+    now: Date,
+  ): Promise<HoldRecord[]>;
+
   /** Returns null when the appointment does not belong to companyId. */
   insertReminder(companyId: string, input: NewReminder, now: Date): Promise<ReminderRecord | null>;
   listReminders(companyId: string, appointmentId: string): Promise<ReminderRecord[]>;
@@ -226,6 +279,8 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
   // Staff hours are keyed by staff user id, time off by its own id, both inside the company bucket.
   const staffHours = new Map<string, Map<string, StaffHoursRecord>>();
   const timeOff = new Map<string, Map<string, TimeOffRecord>>();
+  const holds = new Map<string, Map<string, HoldRecord>>();
+  const holdIsLive = (h: HoldRecord, now: Date) => h.releasedAt === null && h.expiresAt.getTime() > now.getTime();
   const requests = new Map<string, Map<string, StoredBookingRequest>>();
   const requestKey = (operation: string, actor: string, key: string) => `${operation}\u0000${actor}\u0000${key}`;
   /** True when the entry is new. Check before any change, so a duplicate leaves nothing half done. */
@@ -250,6 +305,36 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
   const readBucket = <T>(store: Map<string, Map<string, T>>, companyId: string): Map<string, T> =>
     store.get(companyId) ?? new Map<string, T>();
 
+  /** A new appointment row from its input, version 1 and not cancelled. */
+  const newRecord = (scope: string, input: NewAppointment, now: Date): AppointmentRecord => {
+    return {
+      id: randomUUID(),
+      companyId: scope,
+      calendarId: input.calendarId,
+      conversationId: input.conversationId,
+      customerName: input.customerName,
+      customerEmail: input.customerEmail,
+      customerPhone: input.customerPhone,
+      startsAt: input.startsAt,
+      endsAt: input.endsAt,
+      status: input.status,
+      statusReason: null,
+      metadata: input.metadata,
+      version: 1,
+      cancelledBy: null,
+      cancelledAt: null,
+      staffUserId: input.staffUserId ?? null,
+      priceCents: input.priceCents ?? null,
+      currency: input.currency ?? null,
+      serviceId: input.serviceId ?? null,
+      serviceVersion: input.serviceVersion ?? null,
+      seriesId: input.seriesId ?? null,
+      seriesIndex: input.seriesIndex ?? null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  };
+
   /**
    * Calendar conflict, or (with a staff member) a conflict for that person on any calendar of the company, or with
    * their time off.
@@ -258,8 +343,17 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
     companyId: string,
     guard: OverlapGuard,
     excludeId: string | null,
+    now: Date,
     staffUserId: string | null = guard.staffUserId ?? null,
   ): boolean =>
+    // Live holds (#630) block like a booking, except the hold this write is turning into one.
+    [...readBucket(holds, companyId).values()].some(
+      (h) =>
+        h.id !== guard.holdId &&
+        holdIsLive(h, now) &&
+        (h.calendarId === guard.calendarId || (staffUserId !== null && h.staffUserId === staffUserId)) &&
+        intervalsConflict(h.startsAt, h.endsAt, guard.startsAt, guard.endsAt, guard.bufferMs),
+    ) ||
     [...readBucket(appointments, companyId).values()].some(
       (a) =>
         a.id !== excludeId &&
@@ -318,39 +412,55 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
       return [...readBucket(calendars, requireCompanyId(companyId)).values()].map(copy);
     },
 
+    async insertSeries(companyId, inputs, guards, now, request) {
+      const scope = requireCompanyId(companyId);
+      if (inputs.length === 0 || inputs.length !== guards.length || guards.some((guard, i) => guard.holdId || guard.calendarId !== inputs[i]?.calendarId ||
+        (guard.staffUserId ?? null) !== (inputs[i]?.staffUserId ?? null) || guard.startsAt.getTime() !== inputs[i]?.startsAt.getTime() ||
+        guard.endsAt.getTime() !== inputs[i]?.endsAt.getTime()) || inputs.some((input) => input.calendarId !== inputs[0].calendarId || input.staffUserId !== inputs[0].staffUserId)) {
+        throw new Error("insertSeries requires one calendar/staff and one guard per visit without hold override");
+      }
+      if (inputs.some((input) => !readBucket(calendars, scope).has(input.calendarId))) {
+        return { ok: false, reason: "calendar_not_found" };
+      }
+      if (!requestIsNew(scope, request)) return { ok: false, reason: "duplicate_request" };
+      const positions = guards.flatMap((guard, i) => (conflictsWithConfirmed(scope, guard, null, now) ? [i] : []));
+      if (positions.length > 0) return { ok: false, reason: "overlap", positions };
+      const records = inputs.map((input) => newRecord(scope, input, now));
+      for (const record of records) bucket(appointments, scope).set(record.id, record);
+      recordRequest(scope, request, records[0].id);
+      return { ok: true, records: records.map(copy) };
+    },
+
+    async listSeries(companyId, seriesId) {
+      return [...readBucket(appointments, requireCompanyId(companyId)).values()]
+        .filter((a) => a.seriesId === seriesId)
+        .sort((a, b) => (a.seriesIndex ?? 0) - (b.seriesIndex ?? 0))
+        .map(copy);
+    },
+
     async insertAppointment(companyId, input, guard, now, request) {
       const scope = requireCompanyId(companyId);
       if (!readBucket(calendars, scope).has(input.calendarId)) {
         return { ok: false, reason: "calendar_not_found" };
       }
       if (!requestIsNew(scope, request)) return { ok: false, reason: "duplicate_request" };
-      if (guard && conflictsWithConfirmed(scope, guard, null)) {
+      const held = guard?.holdId ? readBucket(holds, scope).get(guard.holdId) : undefined;
+      if (
+        guard?.holdId &&
+        (!held ||
+          !holdIsLive(held, now) ||
+          held.calendarId !== input.calendarId ||
+          held.staffUserId !== (input.staffUserId ?? null) ||
+          held.startsAt.getTime() !== input.startsAt.getTime() ||
+          held.endsAt.getTime() !== input.endsAt.getTime())
+      ) {
+        return { ok: false, reason: "hold_invalid" };
+      }
+      if (guard && conflictsWithConfirmed(scope, guard, null, now)) {
         return { ok: false, reason: "overlap" };
       }
-      const record: AppointmentRecord = {
-        id: randomUUID(),
-        companyId: scope,
-        calendarId: input.calendarId,
-        conversationId: input.conversationId,
-        customerName: input.customerName,
-        customerEmail: input.customerEmail,
-        customerPhone: input.customerPhone,
-        startsAt: input.startsAt,
-        endsAt: input.endsAt,
-        status: input.status,
-        statusReason: null,
-        metadata: input.metadata,
-        version: 1,
-        cancelledBy: null,
-        cancelledAt: null,
-        staffUserId: input.staffUserId ?? null,
-        priceCents: input.priceCents ?? null,
-        currency: input.currency ?? null,
-        serviceId: input.serviceId ?? null,
-        serviceVersion: input.serviceVersion ?? null,
-        createdAt: now,
-        updatedAt: now,
-      };
+      if (held) held.releasedAt = now;
+      const record = newRecord(scope, input, now);
       bucket(appointments, scope).set(record.id, record);
       recordRequest(scope, request, record.id);
       return { ok: true, record: copy(record) };
@@ -386,7 +496,7 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
       if (change.expectedVersion != null && row.version !== change.expectedVersion) {
         return { ok: false, reason: "stale_status" };
       }
-      if (change.to === "confirmed" && change.guard && conflictsWithConfirmed(scope, change.guard, id, row.staffUserId)) {
+      if (change.to === "confirmed" && change.guard && conflictsWithConfirmed(scope, change.guard, id, now, row.staffUserId)) {
         return { ok: false, reason: "overlap" };
       }
       row.status = change.to;
@@ -408,7 +518,7 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
         return { ok: false, reason: "stale" };
       }
       if (change.expectedVersion != null && row.version !== change.expectedVersion) return { ok: false, reason: "stale" };
-      if (conflictsWithConfirmed(scope, change.guard, id, row.staffUserId)) return { ok: false, reason: "overlap" };
+      if (conflictsWithConfirmed(scope, change.guard, id, now, row.staffUserId)) return { ok: false, reason: "overlap" };
       row.startsAt = new Date(change.startsAt.getTime());
       row.endsAt = new Date(change.endsAt.getTime());
       row.version += 1;
@@ -500,6 +610,51 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
       const rows = readBucket(timeOff, requireCompanyId(companyId));
       if (rows.get(id)?.staffUserId !== staffUserId) return false;
       return rows.delete(id);
+    },
+
+    async insertHold(companyId, input, now) {
+      const scope = requireCompanyId(companyId);
+      const calendar = readBucket(calendars, scope).get(input.calendarId);
+      if (!calendar) return { ok: false, reason: "calendar_not_found" };
+      const guard: OverlapGuard = {
+        calendarId: input.calendarId,
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+        bufferMs: calendar.bufferMinutes * 60_000,
+        staffUserId: input.staffUserId,
+      };
+      if ([...readBucket(holds, scope).values()].filter(h => holdIsLive(h, now)).length >= MAX_COMPANY_LIVE_HOLDS) {
+        return { ok: false, reason: "hold_capacity" };
+      }
+      if (conflictsWithConfirmed(scope, guard, null, now)) return { ok: false, reason: "overlap" };
+      const hold: HoldRecord = { id: randomUUID(), companyId: scope, ...input, releasedAt: null, createdAt: now };
+      bucket(holds, scope).set(hold.id, hold);
+      return { ok: true, hold: copy(hold) };
+    },
+
+    async findHold(companyId, id) {
+      const row = readBucket(holds, requireCompanyId(companyId)).get(id);
+      return row ? copy(row) : null;
+    },
+
+    async releaseHold(companyId, id, now) {
+      const row = readBucket(holds, requireCompanyId(companyId)).get(id);
+      if (!row || !holdIsLive(row, now)) return false;
+      row.releasedAt = now;
+      return true;
+    },
+
+    async listLiveHolds(companyId, calendarId, staffUserId, range, now) {
+      return [...readBucket(holds, requireCompanyId(companyId)).values()]
+        .filter(
+          (h) =>
+            holdIsLive(h, now) &&
+            (h.calendarId === calendarId || (staffUserId !== null && h.staffUserId === staffUserId)) &&
+            h.startsAt.getTime() < range.to.getTime() &&
+            h.endsAt.getTime() > range.from.getTime(),
+        )
+        .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+        .map(copy);
     },
 
     async insertReminder(companyId, input, now) {

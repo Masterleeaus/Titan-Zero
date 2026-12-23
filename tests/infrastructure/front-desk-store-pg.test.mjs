@@ -44,7 +44,7 @@ test('company admin queries run inside that company tenant', async () => {
 
 test('pairing and AI lookups stay on the owner pool', async () => {
   const { calls, tenants, store } = harness();
-  await store.claimPairing('a'.repeat(64), 'site1');
+  await store.claimPairing('a'.repeat(64), 'site1', () => true);
   await store.findActiveBySite('site1');
   await store.useNonce('site1', 'f'.repeat(32), new Date());
   await store.touch(A);

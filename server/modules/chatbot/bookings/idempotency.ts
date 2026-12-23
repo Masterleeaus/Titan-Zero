@@ -17,7 +17,7 @@ import { BookingValidationError } from "./validation.ts";
 export const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9._:-]{8,100}$/;
 
 /** Each operation has its own key space, so one key cannot replay a create as a cancel. */
-export const IDEMPOTENT_OPERATIONS = ["create", "reschedule", "cancel"] as const;
+export const IDEMPOTENT_OPERATIONS = ["create", "reschedule", "cancel", "series"] as const;
 export type IdempotentOperation = (typeof IDEMPOTENT_OPERATIONS)[number];
 
 export function assertIdempotencyKey(key: unknown): string {

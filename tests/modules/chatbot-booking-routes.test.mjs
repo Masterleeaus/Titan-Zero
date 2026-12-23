@@ -240,9 +240,11 @@ test("flag off by default: every booking route answers 404 without running auth"
     const create = await request("POST", "/bookings", { user: ADMIN_A, body: SLOT });
     assert.equal(list.status, 404);
     assert.equal(create.status, 404);
+    assert.equal((await request("POST", "/series", { user: ADMIN_A, body: SLOT })).status, 404);
+    assert.equal((await request("GET", "/series/series-id", { user: ADMIN_A })).status, 404);
     assert.equal(service.calls.length, 0);
   });
-  assert.equal(BOOKING_ROUTES.length, 9);
+  assert.equal(BOOKING_ROUTES.length, 14);
 });
 
 test("unauthenticated GET is rejected with 401 and the service is never called", async () => {

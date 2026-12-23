@@ -369,6 +369,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
           if (creation.length!==1 || creation[0].companyId!==company || creation[0].runId!==runId ||
               creation[0].data.modelSiteConnectionId!==site.identity.connectionId ||
               creation[0].data.modelSiteRequestId!==site.identity.requestId ||
+              creation[0].data.modelSitePairingRevision!==site.identity.pairingRevision ||
               creation[0].data.modelRequestedBy!==undefined || run.team.coordinator!==SITE_DRAFT_ROLE ||
               siteModelRunId(company,site.identity)!==runId || (await site.authorize())!==true) return false;
         } else if (run.team.coordinator===SITE_DRAFT_ROLE) return false;
@@ -494,7 +495,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     try {
       if((await authorize())!==true || (modelConfig.authorizeBeforeRun && (await modelConfig.authorizeBeforeRun(company))!==true))
         return {ok:false,reason:'model_authorization_denied',run:null};
-      const bound=Object.freeze({connectionId:identity.connectionId,requestId:identity.requestId});
+      const bound=Object.freeze({connectionId:identity.connectionId,requestId:identity.requestId,pairingRevision:identity.pairingRevision});
       await ready(company);
       const runId=siteModelRunId(company,bound)!;
       // The existing run store's unique insert is the durable idempotency claim. Never redispatch
@@ -547,7 +548,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
           roles:{[review.role]:{id:review.role,autonomy:'suggest',handoffTo:[],tools:[review.tool],
             toolAccess:{[review.tool]:'read'},toolRisk:{[review.tool]:'low'}}}},
         budget:{maxTokens:0,maxToolCalls:1},retry:{maxAttempts:1},
-        siteReviewRequest:{connectionId:identity.connectionId,requestId:identity.requestId,review:reviewId,agentId:assignment.agentId,leadId:assignment.leadId},
+        siteReviewRequest:{connectionId:identity.connectionId,requestId:identity.requestId,pairingRevision:identity.pairingRevision,review:reviewId,agentId:assignment.agentId,leadId:assignment.leadId},
       });
       if(!created.ok) return null;
       if(!(await allowed())) {
