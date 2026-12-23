@@ -43,6 +43,10 @@ The flagship paid workflow is **Enquiry → Estimate/Quote → Booking → Job �
 
 Assistant is reactive and uses separately confirmed authorised actions; Team adds governed proactive workforce and earned autonomy. Communications are customer-funded and directly billed; plugin-origin telephony/voice/missed-call automation excluded. Canonical pricing and budget policy remain [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) and [#1089](https://github.com/Masterleeaus/Titan-Zero/issues/1089). No new single-workflow pricing or paid plan is authorised by this document. Both funding modes require an owner-configured monthly company budget and per-request domain/field limits; managed additionally requires an approved internal cost ceiling. No fixed included provider-cost allowance is approved. Logical quotas remain separate; deterministic/manual continuity survives cap exhaustion.
 
+## Customer acquisition journeys
+
+Standalone Free Scheduling & Enquiries Manager remains useful without Titan Zero. Approved public learning and calculator content may introduce startup and specialist expansion opportunities via explicit links; no forced registration, remote licence or hosted inference in Free. Paid connection remains explicit and governed by #707/#1014. Other staged plugins can lead to relevant approved Academy or service packages without duplicating native records. Measure consented conversion from discovery to actual service operation; no automatic billing or marketing.
+
 ## Shared connector and record authority
 
 Use a versioned, GPL-compatible, collision-safe SDK bundled in each package, not a compulsory sixth plugin. Scheduling owns the existing WordPress baseline ([pairing](https://github.com/Masterleeaus/Scheduling-Enquiries-Manager/blob/main/docs/CENTRAL-COMPANY-PAIRING.md), [entitlements](https://github.com/Masterleeaus/Scheduling-Enquiries-Manager/blob/main/docs/AI-SERVICES-ENTITLEMENT-AND-DOWNGRADE.md), [connector work #597](https://github.com/Masterleeaus/Scheduling-Enquiries-Manager/issues/597)). Native Titan Zero owns server grants, billing, admission, record authority and API contracts.
