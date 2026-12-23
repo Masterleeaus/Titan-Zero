@@ -3154,12 +3154,7 @@ You are a script reader, not a conversational AI. Execute the workflow mechanica
       };
     }
 
-    logger.info(`🎤 Generating voice preview for voice ${voiceId}...`);
-    logger.info(`   Text: "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`);
-    logger.info(`   Model: ${requestBody.model_id}`);
-    if (voiceSettings) {
-      logger.info(`   Settings: stability=${voiceSettings.stability}, similarity=${voiceSettings.similarity_boost}, speed=${voiceSettings.speed}`);
-    }
+    logger.info("ElevenLabs voice preview requested");
 
     // Create AbortController for timeout (60 seconds for TTS which can be slow)
     const controller = new AbortController();
@@ -3179,11 +3174,11 @@ You are a script reader, not a conversational AI. Execute the workflow mechanica
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        logger.error(`❌ Voice preview generation failed: ${response.status} - ${errorText}`);
+        logger.warn("ElevenLabs voice preview rejected: HTTP " + response.status);
+        await response.body?.cancel().catch(() => {});
         throw new ExternalServiceError(
           'ElevenLabs',
-          `Failed to generate voice preview: ${response.status} - ${errorText}`,
+          "Voice preview provider rejected the request",
           undefined,
           { operation: 'voice_preview', statusCode: response.status }
         );
@@ -3193,11 +3188,12 @@ You are a script reader, not a conversational AI. Execute the workflow mechanica
       const arrayBuffer = await response.arrayBuffer();
       const audioBuffer = Buffer.from(arrayBuffer);
 
-      logger.info(`✅ Voice preview generated: ${audioBuffer.length} bytes`);
+      logger.info("ElevenLabs voice preview completed");
 
       return audioBuffer;
     } catch (error: unknown) {
-      if ((error as Error).name === 'AbortError') {
+      if (error instanceof ExternalServiceError) throw error;
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new ExternalServiceError(
           'ElevenLabs',
           `Voice preview generation timeout after 60s`,
@@ -3205,7 +3201,8 @@ You are a script reader, not a conversational AI. Execute the workflow mechanica
           { operation: 'voice_preview', timeout: 60000 }
         );
       }
-      throw error;
+      // Never expose provider transport errors, URLs, bodies or caller text.
+      throw new ExternalServiceError("ElevenLabs", "Voice preview provider unavailable", undefined, { operation: "voice_preview" });
     } finally {
       clearTimeout(timeoutId);
     }
