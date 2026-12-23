@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { WORKSPACE_FEATURES, workspaceRole, workspaceFeatures, workspaceFeatureActive } from "../../client/src/lib/workspace-navigation.ts";
+import { WORKSPACE_FEATURES, WORKSPACES, groupWorkspaceFeatures, workspaceRole, workspaceFeatures, workspaceFeatureActive } from "../../client/src/lib/workspace-navigation.ts";
 
 const ids = (role, offline = false) => workspaceFeatures(role, offline).map(feature => feature.id);
 test("registry: owner and administrator share the complete core navigation", () => {
@@ -69,7 +69,29 @@ test("mounted source: registry destinations resolve in native router and setting
   }
   const sidebar = readFileSync(new URL("../../client/src/components/app-sidebar.tsx", import.meta.url), "utf8");
   const dashboard = readFileSync(new URL("../../client/src/pages/Dashboard.tsx", import.meta.url), "utf8");
-  assert.match(sidebar, /workspace\.features\.map/);
+  assert.match(sidebar, /groupWorkspaceFeatures\(workspace\.features\)/);
   assert.match(dashboard, /workspace\.features\.filter/);
   assert.match(settings, /useEffect\(\(\) => setRequestedTab\(settingsTabFromSearch\(search\)\), \[search\]\)/);
+});
+
+test("six workspaces: every feature belongs to one, in the Command design's order (#1098)", () => {
+  assert.deepEqual(WORKSPACES.map(w => w.label), ["Command", "Customers", "Sales", "Operations", "Finance", "Intelligence"]);
+  const known = new Set(WORKSPACES.map(w => w.id));
+  for (const feature of [...WORKSPACE_FEATURES, ...workspaceFeatures("owner", true, true)]) assert.ok(known.has(feature.workspace), feature.id);
+  assert.equal(WORKSPACE_FEATURES.find(f => f.id === "home").label, "Command");
+});
+test("six workspaces: grouping keeps each role's features and access unchanged", () => {
+  for (const [role, offline] of [["owner", false], ["admin", true], ["member", true], [null, false]]) {
+    const features = workspaceFeatures(role, offline);
+    const grouped = groupWorkspaceFeatures(features);
+    assert.deepEqual(grouped.flatMap(g => g.features.map(f => f.id)).sort(), features.map(f => f.id).sort(), String(role));
+    assert.ok(grouped.every(g => g.features.length > 0), "no empty workspace heading");
+  }
+  assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures("owner", false)).map(g => [g.id, g.features.map(f => f.id)]), [
+    ["command", ["home"]], ["customers", ["customers"]], ["sales", ["quotes", "services"]],
+    ["operations", ["bookings", "jobs", "my-visits", "team"]], ["finance", ["invoices"]],
+    ["intelligence", ["intelligence", "smart-tasks", "workforce"]],
+  ]);
+  assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures("member", false)).map(g => g.id), ["command", "customers", "operations", "intelligence"]);
+  assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures(null, false)).map(g => g.id), ["command"]);
 });

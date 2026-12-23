@@ -217,7 +217,7 @@ test('native workforce roster and hierarchy are reachable through the authentica
   const userRouter = read('App.tsx').split('function UserRouter()')[1].split('function TeamMemberRouter()')[0];
   assert.match(userRouter, /<Route path="\/app\/workforce\/roster" component=\{WorkforceRoster\}/);
   assert.match(userRouter, /<Route path="\/app\/workforce\/hierarchy" component=\{WorkforceHierarchy\}/);
-  assert.match(read('components/app-sidebar.tsx'), /workspace\.features\.map/);
+  assert.match(read('components/app-sidebar.tsx'), /groupWorkspaceFeatures\(workspace\.features\)/);
   assert.match(read('hooks/useWorkspaceNavigation.ts'), /workspaceActorId\(AuthStorage\.getAuthHeader\(\), active\.id\)/);
   for (const role of ["owner", "admin"]) assert.ok(workspaceFeatures(role, false).some(feature => feature.href === "/app/workforce/roster"));
   for (const role of ["member", null]) assert.ok(!workspaceFeatures(role, false).some(feature => feature.href === "/app/workforce/roster"));
