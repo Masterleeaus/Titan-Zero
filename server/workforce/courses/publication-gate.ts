@@ -58,7 +58,7 @@ const nonEmpty = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
 const isIsoTimestamp = (value: unknown): value is string =>
-  nonEmpty(value) && Number.isFinite(Date.parse(value)) && /^\\d{4}-\\d{2}-\\d{2}T/.test(value);
+  nonEmpty(value) && Number.isFinite(Date.parse(value)) && /^\d{4}-\d{2}-\d{2}T/.test(value);
 
 /**
  * Returns whether an imported revision may be learner-visible.
