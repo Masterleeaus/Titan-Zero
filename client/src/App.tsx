@@ -11,8 +11,13 @@
  * ============================================================
  */
 import { Switch, Route, useLocation, Redirect } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { queryClient, retryAuthRecovery } from "./lib/queryClient";
+import { AuthSessionEndedError, isAuthSessionEnded } from "./lib/auth-transport";
+import { AuthLoading, AuthRecovery } from "@/components/AuthRecovery";
+import { loginForLocation, frontDeskIntentDestination, FRONT_DESK_UPGRADE_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_CONNECT_PATH, PLUGIN_CONNECT } from "@/lib/plugin-billing-intent";
+import { afterSignInPath } from "@/lib/two-step";
+import { frontDeskUpgradeTarget } from "@/lib/front-desk-links";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -25,10 +30,9 @@ import { BrandingProvider, useBranding } from "@/components/BrandingProvider";
 import { DirectionProvider } from "@/components/DirectionProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, type ComponentType } from "react";
 import { AuthStorage } from "./lib/auth-storage";
 import { TeamAuth } from "./lib/team-auth";
-import { useQuery } from "@tanstack/react-query";
 import Dashboard from "@/pages/Dashboard";
 import { IntelligenceWorkspace } from "@/components/business/AssistantReadPanel";
 import Campaigns from "@/pages/Campaigns";
@@ -93,10 +97,11 @@ import FeaturesPage from "@/pages/FeaturesPage";
 import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
-import { StartCleaningBusinessPage, CleaningAcademyPage, ExpandCleaningBusinessPage, CleaningOpportunitiesPage, CleaningBusinessSoftwarePage, AIForCleaningBusinessesPage } from "@/pages/CleaningJourneyPages";
-import { CleaningToolsHubPage, CleaningInteractiveToolPage, CleaningServiceToolPage } from "@/pages/CleaningTools";
-import { CleaningHubPage, CleaningTrainingPage, CleaningPricingPage, CleaningQuotingPage, CleaningJobCostingPage, CleaningChecklistsPage, CleaningRecurringPage, CleaningRoutePlanningPage, CleaningFollowUpPage } from "@/pages/CleaningPages";
-import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
+import { StartCleaningBusinessPage, CleaningAcademyPage, ExpandCleaningBusinessPage, CleaningOpportunitiesPage, CleaningBusinessSoftwarePage, AiForCleaningBusinessesPage } from "@/pages/CleaningJourneyPages";
+import CleaningPages from "@/pages/CleaningPages";
+import CleaningTools from "@/pages/CleaningTools";
+import PluginPages from "@/pages/PluginPages";
+
 import Approvals from "@/pages/Approvals";
 import ConnectorsPage from "@/pages/ConnectorsPage";
 import FollowUpSchedulesPage from "@/pages/FollowUpSchedulesPage";
@@ -122,7 +127,6 @@ import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { SessionTimeoutDialog } from "@/components/SessionTimeoutDialog";
 import { useActivityTimeout } from "@/hooks/useActivityTimeout";
-import { useCallback } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { PluginRegistryProvider, usePluginRegistry } from "@/contexts/plugin-registry";
 import { PluginBootstrapper } from "@/components/plugin-bootstrapper";
@@ -185,19 +189,24 @@ function PluginConversationsPage() {
   );
 }
 
-function SessionTimeoutWrapper({ children }: { children: React.ReactNode }) {
-  const [, setLocation] = useLocation();
-  
+export function SessionTimeoutWrapper({ children }: { children: React.ReactNode }) {
+  const logoutStarted = useRef(false);
+
   const handleTimeout = useCallback(() => {
-    // Logout request sends HttpOnly cookie automatically via credentials: 'include'
+    if (logoutStarted.current) return;
+    logoutStarted.current = true;
+    const destination = loginForLocation(window.location.pathname, window.location.search);
+    // Keep the existing server-side cookie revocation request alive during navigation.
     fetch('/api/auth/logout', {
       method: 'POST',
       credentials: 'include',
+      keepalive: true,
     }).catch(() => {});
     AuthStorage.clearAuth();
     queryClient.clear();
-    setLocation('/login');
-  }, [setLocation]);
+    // A document navigation also resets the Router's stored authentication snapshot.
+    window.location.assign(destination);
+  }, []);
 
   const { isWarningVisible, remainingTime, dismissWarning } = useActivityTimeout({
     enabled: AuthStorage.isAuthenticated(),
@@ -240,30 +249,13 @@ function PublicRouter() {
         <Route path="/expand-cleaning-business" component={ExpandCleaningBusinessPage} />
         <Route path="/cleaning-opportunities" component={CleaningOpportunitiesPage} />
         <Route path="/cleaning-business-software" component={CleaningBusinessSoftwarePage} />
-        <Route path="/ai-for-cleaning-businesses" component={AIForCleaningBusinessesPage} />
-        <Route path="/cleaning" component={CleaningHubPage} />
-        <Route path="/cleaning/tools" component={CleaningToolsHubPage} />
-        <Route path="/cleaning/tools/:slug" component={CleaningInteractiveToolPage} />
-        <Route path="/cleaning/services/:slug" component={CleaningServiceToolPage} />
-        <Route path="/cleaning/training" component={CleaningTrainingPage} />
-        <Route path="/cleaning/pricing" component={CleaningPricingPage} />
-        <Route path="/cleaning/quoting" component={CleaningQuotingPage} />
-        <Route path="/cleaning/job-costing" component={CleaningJobCostingPage} />
-        <Route path="/cleaning/checklists" component={CleaningChecklistsPage} />
-        <Route path="/cleaning/recurring-services" component={CleaningRecurringPage} />
-        <Route path="/cleaning/route-planning" component={CleaningRoutePlanningPage} />
-        <Route path="/cleaning/follow-up" component={CleaningFollowUpPage} />
-        <Route path="/plugins" component={PluginSuitePage} />
-        <Route path="/plugins/scheduling-enquiries-manager" component={SchedulingPluginPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/free" component={SchedulingPluginFreePage} />
-        <Route path="/plugins/scheduling-enquiries-manager/assistant" component={SchedulingPluginAssistantPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/team" component={SchedulingPluginTeamPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/compatibility" component={SchedulingPluginCompatibilityPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/installation" component={SchedulingPluginInstallationPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/billing" component={SchedulingPluginBillingPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/faq" component={SchedulingPluginFaqPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/privacy" component={SchedulingPluginPrivacyPage} />
-        <Route path="/plugins/scheduling-enquiries-manager/terms" component={SchedulingPluginTermsPage} />
+        <Route path="/ai-for-cleaning-businesses" component={AiForCleaningBusinessesPage} />
+        <Route path="/cleaning/*" component={CleaningPages} />
+        <Route path="/cleaning/tools/:slug" component={CleaningTools} />
+        <Route path="/cleaning/services/:slug" component={CleaningTools} />
+        <Route path="/cleaning/tools" component={CleaningTools} />
+        <Route path="/plugins/:slug/*" component={PluginPages} />
+        <Route path="/plugins/:slug" component={PluginPages} />
         <Route path="/contact" component={Contact} />
         <Route path="/blog/:slug" component={BlogPost} />
         <Route path="/blog" component={Blog} />
@@ -337,6 +329,10 @@ function AdminRouter() {
 const OfflineVisitsPage=import.meta.env.VITE_OFFLINE_FIELD_OPERATIONS_ENABLED==="true"?lazy(()=>import("@/pages/BusinessOfflineVisitsPage")):null;
 function OfflineVisitsRoute(){return OfflineVisitsPage?<Suspense fallback={<p role="status">Loading field operations…</p>}><OfflineVisitsPage/></Suspense>:null;}
 
+export function FrontDeskUpgradeLink() { return <Redirect to={frontDeskUpgradeTarget(window.location.search)} />; }
+export function FrontDeskTrialLink() { return <Redirect to={frontDeskUpgradeTarget(window.location.search, true)} />; }
+export function FrontDeskConnectLink() { return <Redirect to={PLUGIN_CONNECT} />; }
+
 function UserRouter() {
   const style = {
     "--sidebar-width": "16rem",
@@ -408,6 +404,9 @@ function UserRouter() {
                 <Route path="/app/transaction-history">
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
+                <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
+                <Route path={FRONT_DESK_CONNECT_PATH} component={FrontDeskConnectLink} />
                 <Route path="/app/upgrade">
                   <Redirect to="/app/billing?tab=plans" />
                 </Route>
@@ -530,6 +529,9 @@ function TeamMemberRouter() {
                 <Route path="/app/transaction-history">
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
+                <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
+                <Route path={FRONT_DESK_CONNECT_PATH} component={FrontDeskConnectLink} />
                 <Route path="/app/upgrade">
                   <Redirect to="/app/billing?tab=plans" />
                 </Route>
@@ -625,170 +627,70 @@ interface User {
   credits?: number;
 }
 
-function AdminGuard({ children }: { children: React.ReactNode }) {
-  // Fetch user from server to validate admin access
-  const { data: user, isLoading: userLoading, isError } = useQuery<User>({
-    queryKey: ["/api/auth/me"],
-    retry: false,
-  });
-
-  // Handle auth errors
-  useEffect(() => {
-    if (isError) {
-      AuthStorage.clearAuth();
-      window.location.href = "/login";
-    }
-  }, [isError]);
-
-  // Show loading while fetching user data
-  if (userLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
-  // If no user data at all (shouldn't happen after loading), redirect to login
-  if (!user) {
-    console.log("AdminGuard - No user data, redirecting to /login");
-    return <Redirect to="/login" />;
-  }
-
-  const hasAdminAccess = user.role === 'admin';
-  
-  // If user doesn't have admin access, redirect to user panel
-  if (!hasAdminAccess) {
-    console.log("AdminGuard - User is not authorized for admin panel, redirecting to /app");
-    return <Redirect to="/app" />;
-  }
-
-  console.log("AdminGuard - User has admin access, rendering admin panel");
-  return <>{children}</>;
+function signInAgain(team: boolean, loginPath: string) {
+  if (team) TeamAuth.clearAuth(); else AuthStorage.clearAuth();
+  queryClient.clear();
+  // Full navigation resets the Router's stored-session snapshot.
+  window.location.assign(!team && loginPath === "/login" ? loginForLocation(window.location.pathname, window.location.search) : loginPath);
 }
 
-interface AdminTeamMemberInfo {
-  id: string;
-  email: string;
-  status: string;
-  role?: {
-    id: string;
-    name: string;
-  };
+function RecoveryView({ retry, team = false, loginPath = "/login" }: { retry: () => void; team?: boolean; loginPath?: string }) {
+  return <AuthRecovery offline={typeof navigator !== 'undefined' && !navigator.onLine} retry={() => { retryAuthRecovery(); retry(); }} signIn={() => signInAgain(team, loginPath)} />;
+}
+
+function AdminGuard({ children }: { children: React.ReactNode }) {
+  const { data: user, isPending, isError, error, fetchStatus, refetch } = useQuery<User>({
+    queryKey: ["/api/auth/me"], retry: false, networkMode: "always", refetchOnMount: "always",
+  });
+  const ended = isError && isAuthSessionEnded(error);
+  useEffect(() => { if (ended) signInAgain(false, "/login"); }, [ended]);
+  if (ended) return <AuthLoading />;
+  if (isError || fetchStatus === "paused") return <RecoveryView retry={() => { void refetch(); }} />;
+  if (isPending) return <AuthLoading />;
+  if (!user?.id) return <RecoveryView retry={() => { void refetch(); }} />;
+  if (user.role !== 'admin') return <Redirect to="/app" />;
+  return <>{children}</>;
 }
 
 function AdminTeamGuard({ children }: { children: React.ReactNode }) {
-  // Validate admin team member JWT token via server
-  const { data: authData, isLoading, isError } = useQuery<{ 
-    member: AdminTeamMemberInfo; 
-    team: { id: string; name: string }; 
-    permissions: Record<string, Record<string, any>> 
-  }>({
+  const { data: authData, isPending, isError, error, fetchStatus, refetch } = useQuery({
     queryKey: ["/api/admin/team/auth/me"],
-    queryFn: async () => {
-      const token = TeamAuth.getToken();
-      if (!token) throw new Error("No token");
-      const response = await fetch("/api/admin/team/auth/me", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error("Invalid session");
-      return response.json();
+    queryFn: async ({ signal }) => {
+      const data = await TeamAuth.validateSession(signal);
+      if (!data.valid) throw new AuthSessionEndedError();
+      return data;
     },
-    retry: false,
+    retry: false, networkMode: "always", refetchOnMount: "always",
   });
-
-  // Handle auth errors
-  useEffect(() => {
-    if (isError) {
-      TeamAuth.clearAuth();
-      window.location.href = "/admin/team/login";
-    }
-  }, [isError]);
-
-  // Show loading while validating token
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
-  // If no auth data, redirect to admin team login
-  if (!authData || !authData.member) {
-    console.log("AdminTeamGuard - No valid session, redirecting to /admin/team/login");
-    TeamAuth.clearAuth();
-    return <Redirect to="/admin/team/login" />;
-  }
-
-  // Check member status
-  if (authData.member.status !== 'active') {
-    console.log("AdminTeamGuard - Member not active, redirecting to /admin/team/login");
-    TeamAuth.clearAuth();
-    return <Redirect to="/admin/team/login" />;
-  }
-
-  console.log("AdminTeamGuard - Admin team member validated, rendering admin panel");
+  const ended = (isError && isAuthSessionEnded(error)) || Boolean(authData?.member && authData.member.status !== 'active');
+  useEffect(() => { if (ended) signInAgain(true, "/admin/team/login"); }, [ended]);
+  if (ended) return <AuthLoading />;
+  if (isError || fetchStatus === "paused") return <RecoveryView retry={() => { void refetch(); }} team loginPath="/admin/team/login" />;
+  if (isPending) return <AuthLoading />;
+  if (!authData?.member) return <RecoveryView retry={() => { void refetch(); }} team loginPath="/admin/team/login" />;
   return <>{children}</>;
 }
 
-function UserGuard({ children }: { children: React.ReactNode }) {
-  const [isTeamMember, setIsTeamMember] = useState(() => TeamAuth.isAuthenticated());
-  const [teamAuthValid, setTeamAuthValid] = useState<boolean | null>(null);
-  const [teamAuthLoading, setTeamAuthLoading] = useState(isTeamMember);
-
-  // Fetch user from server (for regular users)
-  const { data: user, isLoading, isError } = useQuery<User>({
-    queryKey: ["/api/auth/me"],
-    retry: false,
-    enabled: !isTeamMember, // Only fetch for non-team-members
+export function UserGuard({ children }: { children: React.ReactNode }) {
+  const [isTeamMember] = useState(() => TeamAuth.isAuthenticated());
+  const regular = useQuery<User>({ queryKey: ["/api/auth/me"], retry: false, networkMode: "always", refetchOnMount: "always", enabled: !isTeamMember });
+  const team = useQuery({
+    queryKey: ["/api/team/auth/me"], enabled: isTeamMember, retry: false, networkMode: "always", refetchOnMount: "always",
+    queryFn: async ({ signal }) => {
+      const result = await TeamAuth.validateSession(signal);
+      if (!result.valid) throw new AuthSessionEndedError();
+      return result;
+    },
   });
-
-  // Validate team member session
-  useEffect(() => {
-    if (isTeamMember) {
-      setTeamAuthLoading(true);
-      TeamAuth.validateSession().then(result => {
-        setTeamAuthValid(result.valid);
-        setTeamAuthLoading(false);
-        if (!result.valid) {
-          TeamAuth.clearAuth();
-        }
-      });
-    }
-  }, [isTeamMember]);
-
-  // Handle auth errors for regular users
-  useEffect(() => {
-    if (!isTeamMember && isError) {
-      AuthStorage.clearAuth();
-      window.location.href = "/login";
-    }
-  }, [isError, isTeamMember]);
-
-  // Show loading state
-  if (isTeamMember ? teamAuthLoading : isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
-  // Team member authentication check
-  if (isTeamMember) {
-    if (teamAuthValid === false) {
-      return <Redirect to="/team/login" />;
-    }
-    // Team member is valid, render children
-    return <>{children}</>;
-  }
-
-  // Regular user authentication check
-  if (!user) {
-    return <Redirect to="/login" />;
-  }
-
+  const selected = isTeamMember ? team : regular;
+  const loginPath = isTeamMember ? "/team/login" : "/login";
+  const ended = selected.isError && isAuthSessionEnded(selected.error);
+  useEffect(() => { if (ended) signInAgain(isTeamMember, loginPath); }, [ended, isTeamMember, loginPath]);
+  if (ended) return <AuthLoading />;
+  const recovery = <RecoveryView retry={() => { void selected.refetch(); }} team={isTeamMember} loginPath={loginPath} />;
+  if (selected.isError || selected.fetchStatus === "paused") return recovery;
+  if (selected.isPending) return <AuthLoading />;
+  if (isTeamMember ? !team.data?.member : !regular.data?.id) return recovery;
   return <>{children}</>;
 }
 
@@ -829,13 +731,7 @@ function Router() {
     console.log("Router - location.startsWith('/app'):", location.startsWith('/app'));
   }, [location, isAuthenticated]);
 
-  if (isChecking) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
+  if (isChecking) return <AuthLoading />;
 
   // Installation check - if not installed, redirect to installer unless already on /install
   if (installStatus && !installStatus.installed && location !== '/install') {
@@ -870,7 +766,7 @@ function Router() {
     }
     const user = AuthStorage.getUser();
     const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
-    const redirectTo = isAdmin ? '/admin' : '/app';
+    const redirectTo = frontDeskIntentDestination(window.location.search) ? afterSignInPath(user?.role ?? '') : (isAdmin ? '/admin' : '/app');
     console.log("Router - Authenticated user on auth page, redirecting to", redirectTo);
     return <Redirect to={redirectTo} />;
   }
