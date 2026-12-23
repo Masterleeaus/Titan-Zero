@@ -181,7 +181,7 @@ export default function Contact() {
   const { data: seoSettings } = useSeoSettings();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="dark min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
       <SEOHead
         title={`Contact Us | ${branding.app_name}`}
         description={`Get in touch with ${branding.app_name}. We're here to help you transform your call operations with AI voice agents. Reach out for demos, support, or partnership inquiries.`}
