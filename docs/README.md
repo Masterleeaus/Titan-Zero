@@ -1,8 +1,10 @@
 # Titan Zero — documentation index
 
+Managed AI is the default paid funding option; discounted customer-funded BYOK is optional. Both require an explicit owner-set monthly company budget and request limits. The owner-approved internal managed ceilings recorded in #710 are A$20 Assistant and A$50 Team per business per month (Team includes Assistant); these are internal ceilings, not included customer allowances or default budgets. Production activation remains subject to #473/#707/#1089.
+
 > **Current scope (23 December 2026):** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern Learn → Launch → Operate → Expand → Automate → Scale. One native cleaning-business platform; independent Free and technical MVP gates remain separate from the Academy/launch/expansion commercial pilot. Historical evidence is not release certification.
 
-Start with [final architecture](FINAL_PRODUCT_ARCHITECTURE.md), [interface specification](../Titan-Zero.md), [technical MVP](MVP_SCOPE.md) and #615. Documents describe target scope, not production certification. Current authority: one native platform, three role profiles, local Free plugin, paid BYOK hosted AI/communications and complete commercial lifecycle.
+Start with [final architecture](FINAL_PRODUCT_ARCHITECTURE.md), [interface specification](../Titan-Zero.md), [technical MVP](MVP_SCOPE.md) and #615. Documents describe target scope, not production certification. Current authority: one native platform, three role profiles, local Free plugin, paid managed or BYOK hosted AI and customer-funded communications and complete commercial lifecycle.
 
 ## Commercial implementation references
 
