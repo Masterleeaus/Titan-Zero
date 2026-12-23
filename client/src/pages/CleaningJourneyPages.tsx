@@ -33,7 +33,7 @@ const opportunities: Page = { path: "/cleaning-opportunities", eyebrow: "Discove
 { title: "Explore the service catalogue", description: "Each service opens a tailored planning workspace with scope prompts, an estimate and a printable checklist.", cards: cleaningServices.map(s => ({ title: s.name, description: s.summary, href: "/cleaning/services/" + s.slug })) },
 { title: "Pilot pathways", description: "Start with a familiar service, build a recurring commercial offer, or add a complementary specialist capability.", cards: [
 { title: "Residential cleaning", description: "Build an offer around repeat visits, property scope and customer priorities.", image: "/images/cleaning/cleaning-residential-sofa.webp", imageAlt: "Residential cleaning professional deep-cleaning upholstery", href: "/cleaning/services/residential" },
-{ title: "Commercial cleaning", description: "Plan site access, recurring service, staff coverage and quality checks.", image: "/images/cleaning/cleaning-commercial-office.webp", imageAlt: "Cleaning professional maintaining a commercial office lobby", href: "/cleaning/services/commercial-office" },
+{ title: "Commercial cleaning", description: "Plan site access, recurring service, staff coverage and quality checks.", image: "/images/cleaning/cleaning-commercial-window.webp", imageAlt: "Cleaning professional washing commercial windows in a modern lobby", href: "/cleaning/services/commercial-office" },
 { title: "Carpet and upholstery", description: "Assess training, equipment, service area, quoting and follow-on opportunities.", image: "/images/cleaning/cleaning-residential-sofa.webp", imageAlt: "Upholstery cleaning in a modern home", href: "/cleaning/services/carpet-upholstery" }]}
 ]};
 
