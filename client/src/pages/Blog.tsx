@@ -24,141 +24,9 @@ import { Input } from "@/components/ui/input";
 import { useBranding } from "@/components/BrandingProvider";
 import { useSeoSettings } from "@/hooks/useSeoSettings";
 
-const blogImg1 = "/images/stock_images/ai_voice_technology__2f3b67da.jpg";
-const blogImg2 = "/images/stock_images/business_cost_reduct_4cb90234.jpg";
-const blogImg3 = "/images/stock_images/visual_workflow_flow_0015a75a.jpg";
-const blogImg4 = "/images/stock_images/ai_machine_learning__d444b91e.jpg";
-const blogImg5 = "/images/stock_images/business_roi_calcula_56d75db8.jpg";
-const blogImg6 = "/images/stock_images/global_multilingual__ad881e71.jpg";
-const blogImg7 = "/images/stock_images/enterprise_security__35497ac5.jpg";
-const blogImg8 = "/images/stock_images/healthcare_appointme_3e181b08.jpg";
-const blogImg9 = "/images/stock_images/analytics_dashboard__3fb5a841.jpg";
+import { cleaningArticles as allArticles } from "@/lib/cleaningArticles";
 
-interface Article {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  categoryColor: string;
-  readTime: string;
-  date: string;
-  gradient: string;
-  image: string;
-}
-
-const allArticles: Article[] = [
-  {
-    id: "1",
-    slug: "ai-voice-agents-customer-service",
-    title: "How AI Voice Agents Are Transforming Customer Service",
-    excerpt: "Discover how businesses are leveraging AI-powered voice agents to deliver 24/7 customer support with human-like conversations and reduce wait times by up to 90%.",
-    category: "AI Technology",
-    categoryColor: "bg-blue-500/90 text-white",
-    readTime: "5 min read",
-    date: "Nov 25, 2025",
-    gradient: "from-blue-600 via-blue-500 to-indigo-600",
-    image: blogImg1,
-  },
-  {
-    id: "2",
-    slug: "case-study-cost-reduction",
-    title: "Case Study: 65% Cost Reduction with Automated Calling",
-    excerpt: "Learn how GlobalCom Enterprise reduced operational costs by 65% while improving customer satisfaction scores through intelligent voice automation.",
-    category: "Case Studies",
-    categoryColor: "bg-emerald-500/90 text-white",
-    readTime: "8 min read",
-    date: "Nov 20, 2025",
-    gradient: "from-emerald-600 via-brand to-cyan-600",
-    image: blogImg2,
-  },
-  {
-    id: "3",
-    slug: "introducing-flow-agents",
-    title: "Introducing Flow Agents: Visual Call Scripting",
-    excerpt: "Build complex call flows with our new visual editor. No coding required—just drag, drop, and deploy sophisticated conversation logic.",
-    category: "Product Updates",
-    categoryColor: "bg-purple-500/90 text-white",
-    readTime: "4 min read",
-    date: "Nov 18, 2025",
-    gradient: "from-purple-600 via-violet-500 to-fuchsia-600",
-    image: blogImg3,
-  },
-  {
-    id: "4",
-    slug: "best-practices-training-ai-agent",
-    title: "Best Practices for Training Your AI Voice Agent",
-    excerpt: "A comprehensive guide to optimizing your AI agent's performance through effective training data, prompt engineering, and continuous improvement strategies.",
-    category: "AI Technology",
-    categoryColor: "bg-blue-500/90 text-white",
-    readTime: "6 min read",
-    date: "Nov 15, 2025",
-    gradient: "from-indigo-600 via-blue-500 to-cyan-600",
-    image: blogImg4,
-  },
-  {
-    id: "5",
-    slug: "roi-calculator-ai-calling",
-    title: "ROI Calculator: Measuring AI Calling Impact",
-    excerpt: "Understand the true business value of AI voice agents with our detailed ROI framework. Calculate savings, efficiency gains, and customer satisfaction improvements.",
-    category: "Case Studies",
-    categoryColor: "bg-emerald-500/90 text-white",
-    readTime: "7 min read",
-    date: "Nov 12, 2025",
-    gradient: "from-brand via-emerald-500 to-green-600",
-    image: blogImg5,
-  },
-  {
-    id: "6",
-    slug: "multi-language-support",
-    title: "New: Multi-Language Support for Voice Agents",
-    excerpt: "Expand your global reach with our latest update. Now supporting 25+ languages with native-level pronunciation and cultural context awareness.",
-    category: "Product Updates",
-    categoryColor: "bg-purple-500/90 text-white",
-    readTime: "3 min read",
-    date: "Nov 10, 2025",
-    gradient: "from-violet-600 via-purple-500 to-pink-600",
-    image: blogImg6,
-  },
-  {
-    id: "7",
-    slug: "enterprise-security-compliance",
-    title: "Enterprise Security and Compliance in AI Calling",
-    excerpt: "How Supercharged maintains SOC 2 Type II compliance and enterprise-grade security while delivering powerful AI voice capabilities.",
-    category: "AI Technology",
-    categoryColor: "bg-blue-500/90 text-white",
-    readTime: "5 min read",
-    date: "Nov 8, 2025",
-    gradient: "from-slate-600 via-blue-500 to-indigo-600",
-    image: blogImg7,
-  },
-  {
-    id: "8",
-    slug: "healthcare-appointment-scheduling",
-    title: "Case Study: Healthcare Appointment Scheduling Automation",
-    excerpt: "How MedCare Health System automated 80% of appointment scheduling calls, reducing no-shows by 40% and improving patient satisfaction.",
-    category: "Case Studies",
-    categoryColor: "bg-emerald-500/90 text-white",
-    readTime: "6 min read",
-    date: "Nov 5, 2025",
-    gradient: "from-cyan-600 via-brand to-emerald-600",
-    image: blogImg8,
-  },
-  {
-    id: "9",
-    slug: "analytics-dashboard-update",
-    title: "Enhanced Analytics Dashboard: Real-Time Insights",
-    excerpt: "Introducing our redesigned analytics dashboard with real-time metrics, custom reports, and AI-powered conversation insights.",
-    category: "Product Updates",
-    categoryColor: "bg-purple-500/90 text-white",
-    readTime: "4 min read",
-    date: "Nov 3, 2025",
-    gradient: "from-pink-600 via-purple-500 to-violet-600",
-    image: blogImg9,
-  },
-];
-
-const categories = ["All", "AI Technology", "Case Studies", "Product Updates"];
+const categories = ["All", ...new Set(allArticles.map((article) => article.category))];
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -276,8 +144,8 @@ export default function Blog() {
         canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/blog` : undefined}
         ogImage={seoSettings?.defaultOgImage || undefined}
         keywords={[
-          "AI voice agents",
-          "automated calling",
+          "cleaning businesses",
+          "cleaning service delivery",
           "voice automation blog",
           "AI customer service",
           "case studies",
