@@ -615,7 +615,7 @@
       "method": "GET",
       "path": "<publicInvoiceViewPath>",
       "reason": "Customer view of one issued service invoice (#1115). The 256-bit link secret is the credential: only its SHA-256 is stored, links expire and can be revoked, and the read runs in the named company's own tenant transaction under RLS. Returns business name, reference, totals, dates and issue-time payment instructions only; every refused link gets the same 404. Read only.",
-      "approvedBy": "pending owner sign-off (customer invoice link PR, #1115)"
+      "approvedBy": "owner approved 2026-12-23 (Jason: customer invoice links, 30 days, with QR code; #1115)"
     }
   ]
 }

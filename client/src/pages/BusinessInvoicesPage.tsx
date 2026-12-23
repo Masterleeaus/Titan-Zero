@@ -16,6 +16,7 @@ import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, i
 
 import { blocksNewInvoiceReceipt } from "@/lib/invoice-receipt-entry-policy";
 import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
+import { qrSvg } from "@/lib/qr-code";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
 type PaymentRetry = { payment: Payment | null; error: string | null };
@@ -127,7 +128,7 @@ function CustomerCareEvidence({ invoice:i, actorId, busy }: { invoice:Invoice; a
 }
 function CustomerShareLink({invoice:i,actorId,busy}:{invoice:Invoice;actorId:string;busy:boolean}){
   const scope={companyId:i.companyId,actorId};
-  const [created,setCreated]=useState<{url:string;expiresAt:string}|null>(null);
+  const [created,setCreated]=useState<{url:string;expiresAt:string;qr:string|null}|null>(null);
   const [copied,setCopied]=useState(false);
   const [confirmReplace,setConfirmReplace]=useState(false);
   const status=useQuery({queryKey:["business-invoice-share",i.companyId,actorId,i.id],queryFn:async()=>
@@ -141,7 +142,10 @@ function CustomerShareLink({invoice:i,actorId,busy}:{invoice:Invoice;actorId:str
       verifyScope(scope);
       if(action==="revoke")return null;
       const link=verifiedShareLinkCreation(response.data,i.id,i.companyId);
-      return {url:window.location.origin+link.path,expiresAt:link.expiresAt};
+      const url=window.location.origin+link.path;
+      // Made in this browser: the link is never sent to an outside QR service.
+      let qr:string|null=null;try{qr="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qrSvg(url));}catch{qr=null;}
+      return {url,expiresAt:link.expiresAt,qr};
     },
     onMutate:()=>{setCreated(null);setCopied(false);setConfirmReplace(false);},
     onSuccess:result=>setCreated(result),
@@ -157,9 +161,13 @@ function CustomerShareLink({invoice:i,actorId,busy}:{invoice:Invoice;actorId:str
       <ErrorNotice error={status.error}/><ErrorNotice error={change.error}/>
       {link===null&&!created&&<p className="text-sm">No customer link yet.</p>}
       {link&&!created&&<p className="text-sm">{link.expired?"The last link has expired.":"A link is active until "+localTime(link.expiresAt)+"."} The full link isn't kept for safety, so make a new link if you need to send it again.</p>}
-      {created&&<div className="space-y-2 rounded bg-muted p-2"><p className="text-sm font-medium">New link, active until {localTime(created.expiresAt)}. Copy it now: it won't be shown again.</p>
+      {created&&<div className="space-y-2 rounded bg-muted p-2"><p className="text-sm font-medium">New link, active for 30 days until {localTime(created.expiresAt)}. Copy it or save the QR code now: neither will be shown again.</p>
         <Input readOnly value={created.url} onFocus={e=>e.currentTarget.select()} aria-label="Customer invoice link"/>
-        <Button type="button" variant="outline" onClick={()=>void copy()}>{copied?"Copied":"Copy link"}</Button></div>}
+        <Button type="button" variant="outline" onClick={()=>void copy()}>{copied?"Copied":"Copy link"}</Button>
+        {created.qr&&<div className="space-y-2"><img src={created.qr} alt="QR code for the customer invoice link" className="h-40 w-40 rounded bg-white p-1"/>
+          <p className="text-xs text-muted-foreground">The customer can scan this to open the same link. It stops working when the link expires, is replaced or is turned off.</p>
+          <Button type="button" variant="outline" asChild><a href={created.qr} download={"invoice-"+i.id.slice(0,8)+"-qr.svg"}>Download QR code</a></Button></div>}
+        </div>}
       {confirmReplace?<div className="space-y-2"><p className="text-sm">The current link will stop working. Make a new one?</p><div className="flex gap-2"><Button type="button" disabled={locked} onClick={()=>change.mutate("create")}>Make new link</Button><Button type="button" variant="outline" disabled={locked} onClick={()=>setConfirmReplace(false)}>Back</Button></div></div>
       :<div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={locked||!status.isSuccess} onClick={()=>link&&!link.expired?setConfirmReplace(true):change.mutate("create")}>{link&&!link.expired?"Make a new link":"Make customer link"}</Button>

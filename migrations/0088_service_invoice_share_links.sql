@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.service_invoice_share_links (
  revoked_at timestamptz,
  revoked_by text CHECK (revoked_by IS NULL OR length(revoked_by) BETWEEN 1 AND 255),
  FOREIGN KEY (company_id, invoice_id) REFERENCES public.service_invoices(company_id, id) ON DELETE RESTRICT,
- CHECK (expires_at > created_at AND expires_at <= created_at + interval '366 days'),
+ CHECK (expires_at > created_at AND expires_at <= created_at + interval '30 days'),
  CHECK ((revoked_at IS NULL) = (revoked_by IS NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS service_invoice_share_links_one_open

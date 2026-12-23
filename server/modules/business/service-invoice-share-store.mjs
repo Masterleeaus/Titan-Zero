@@ -11,7 +11,8 @@ import { unchangedBusinessRow } from './business-mutation-result.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-export const SHARE_LINK_DAYS = 90;
+// Owner decision (Jason, 23 December 2026): customer links last 30 days.
+export const SHARE_LINK_DAYS = 30;
 function ids(...values) { if (values.some(v => typeof v !== 'string' || !UUID.test(v))) throw TypeError('Invalid record identity'); }
 function actor(value) { if (typeof value !== 'string' || !value || value.length > 255) throw TypeError('Invalid actor'); }
 const validDate = d => d instanceof Date && Number.isFinite(d.getTime());

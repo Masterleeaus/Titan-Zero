@@ -94,6 +94,7 @@ try{
  assert.equal(status.link.id,first.id);assert.equal(status.link.expired,false);
  assert.equal(JSON.stringify(status).includes(first.token),false);
  const stored=(await db.query('SELECT token_hash,created_by FROM service_invoice_share_links WHERE id=$1',[first.id])).rows[0];
+ assert.equal(Math.round((Date.parse(first.expiresAt)-Date.parse(first.createdAt))/86400000),30,'links last 30 days');
  assert.match(stored.token_hash,/^[0-9a-f]{64}$/);assert.notEqual(stored.token_hash,first.token);assert.equal(stored.created_by,'a-owner');
 
  // The customer sees amounts and issue-time instructions, nothing private.
@@ -140,6 +141,8 @@ try{
  const voided=await view(A,voidLink.token);
  assert.equal(voided.status,'void');assert.equal(voided.balanceCents,0);assert.deepEqual(voided.payment.methods,[]);
 
+ // The database refuses a link longer than 30 days.
+ await assert.rejects(db.query("INSERT INTO service_invoice_share_links(company_id,invoice_id,token_hash,created_by,expires_at) VALUES($1,$2,repeat('a',64),'a-owner',now()+interval '31 days')",[A,voidInvoice.id]),/check constraint/);
  // Links are append-only apart from one revocation, and tenant RLS hides other companies' links.
  await assert.rejects(db.query('DELETE FROM service_invoice_share_links WHERE id=$1',[first.id]),/append-only/);
  await assert.rejects(db.query("UPDATE service_invoice_share_links SET token_hash=repeat('0',64) WHERE id=$1",[voidLink.id]),/only be revoked once/);
