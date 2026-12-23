@@ -96,5 +96,6 @@ export function managedMonthlyAllowanceAudMicros(grant: CommercialGrant | null, 
   if (!grant || grant.currency !== 'AUD' || grant.catalogueVersion !== COMMERCIAL_CATALOGUE_VERSION || grant.funding !== 'managed') return 0;
   if (grant.tier !== 'assistant' && grant.tier !== 'agent_team') return 0;
   const cap = approved?.[grant.tier];
-  return typeof cap === 'number' && Number.isSafeInteger(cap) && cap > 0 ? cap : 0;
+  const approvedMaximum = grant.tier === 'assistant' ? 20_000_000 : 50_000_000;
+  return typeof cap === 'number' && Number.isSafeInteger(cap) && cap > 0 && cap <= approvedMaximum ? cap : 0;
 }

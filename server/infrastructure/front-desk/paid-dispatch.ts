@@ -71,7 +71,12 @@ export function createPaidFrontDeskDispatch(listAgents?:ListAgents):PaidDispatch
    system:'You are the reactive Front Desk business assistant. Be professional, friendly, practical and concise. Prepare the requested text for human review using only the information supplied. Ask for missing details instead of guessing. Do not claim to have read business records, invent facts, send communications, make commitments, confirm bookings or change anything. Return plain text only.',
    prompt:compactText(command.text),maxOutputTokens:256,
   });
-  if(result.ok===false || result.run.status!=='completed' || !(await authorize()))return null;
+  if(result.ok===false){
+   if(result.reason==='budget_exhausted' && result.run?.status==='budget_exhausted' && (await authorize())===true)
+    return {kind:'allowance_exhausted',runId:result.run.id,usage:NO_USAGE};
+   return null;
+  }
+  if(result.run.status!=='completed' || !(await authorize()))return null;
   const text=result.detail?.draft;
   const usage=result.detail?.usage;
   if(typeof text!=='string'||!text.trim()||!usage||typeof usage!=='object'||!('inputTokens' in usage)||!('outputTokens' in usage)||

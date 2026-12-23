@@ -16,6 +16,8 @@ test('managed allowances are single business totals; BYOK receives no managed al
   const approved = { assistant: 20_000_000, agent_team: 50_000_000 }; // fixtures only
   assert.equal(managedMonthlyAllowanceAudMicros(assistant, approved), 20_000_000);
   assert.equal(managedMonthlyAllowanceAudMicros(assistant, { assistant: -1 }), 0);
+  assert.equal(managedMonthlyAllowanceAudMicros(assistant, { assistant: 20_000_001 }), 0);
+  assert.equal(managedMonthlyAllowanceAudMicros(decodeCommercialGrant(A, [row({ tier: 'agent_team' })]), { agent_team: 50_000_001 }), 0);
   assert.equal(managedMonthlyAllowanceAudMicros(decodeCommercialGrant(A, [row({ tier: 'agent_team' })]), approved), 50_000_000);
   assert.equal(managedMonthlyAllowanceAudMicros(decodeCommercialGrant(A, [row({ tier: 'agent_team', funding: 'byok' })]), approved), 0);
   assert.equal(managedMonthlyAllowanceAudMicros(null), 0);
