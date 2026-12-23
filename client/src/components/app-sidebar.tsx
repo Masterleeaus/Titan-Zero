@@ -9,7 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
-import { BookOpen, Mic, Link as LinkIcon, Phone, Settings, ChevronsUpDown, Plus, BarChart3, Target, LogOut, Coins, Shield, CreditCard, TrendingUp, UserCheck, Workflow, Webhook, ClipboardList, ClipboardCheck, Layout, Wrench, Globe, Bot, ContactRound, MessageSquare, Plug, Clock, Inbox } from "lucide-react";
+import { GraduationCap, BookOpen, Mic, Link as LinkIcon, Phone, Settings, ChevronsUpDown, Plus, BarChart3, Target, LogOut, Coins, Shield, CreditCard, TrendingUp, UserCheck, Workflow, Webhook, ClipboardList, ClipboardCheck, Layout, Wrench, Globe, Bot, ContactRound, MessageSquare, Plug, Clock, Inbox } from "lucide-react";
 import { usePluginStatus } from "@/hooks/use-plugin-status";
 import {
   Sidebar,
@@ -82,6 +82,7 @@ export function AppSidebar() {
   const buildItems = [
     { title: t('nav.campaigns'), url: "/app/campaigns", icon: Target, hasPlus: true, iconColor: "text-orange-500" },
     { title: t('nav.agents'), url: "/app/agents", icon: Bot, hasPlus: true, iconColor: "text-blue-500" },
+    { title: t('nav.academy', "Academy"), url: "/app/academy", icon: GraduationCap, iconColor: "text-sky-500" },
     { title: t('nav.knowledgeBase'), url: "/app/knowledge-base", icon: BookOpen, iconColor: "text-violet-500" },
     { title: t('nav.flowBuilder'), url: "/app/flows", icon: Workflow, iconColor: "text-indigo-500" },
     { title: t('nav.tools', 'Tools'), url: "/app/tools", icon: Wrench, iconColor: "text-slate-500" },
