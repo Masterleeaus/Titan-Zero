@@ -46,8 +46,7 @@ import KnowledgeBase from "@/pages/KnowledgeBase";
 import Agents from "@/pages/Agents";
 import Voices from "@/pages/Voices";
 import PhoneNumbers from "@/pages/PhoneNumbers";
-import AllContacts from "@/pages/AllContacts";
-import CustomersPage from "@/pages/CustomersPage";
+import ContactsPage from "@/pages/ContactsPage";
 import BusinessServicesPage from "@/pages/BusinessServicesPage";
 import BusinessProcurementPage from "@/pages/BusinessProcurementPage";
 import BusinessQuotesPage from "@/pages/BusinessQuotesPage";
@@ -400,8 +399,8 @@ function UserRouter() {
                 <Route path="/app/campaigns" component={Campaigns} />
                 <Route path="/app/calls/:id" component={CallDetail} />
                 <Route path="/app/calls" component={Calls} />
-                <Route path="/app/contacts" component={AllContacts} />
-                <Route path="/app/customers" component={CustomersPage} />
+                <Route path="/app/contacts" component={ContactsPage} />
+                <Route path="/app/customers"><Redirect to="/app/contacts?category=customers" /></Route>
                 <Route path="/app/services" component={BusinessServicesPage} />
                 {import.meta.env.VITE_PROCUREMENT_ENABLED === "true" && <Route path="/app/procurement" component={BusinessProcurementPage} />}
                 <Route path="/app/quotes" component={BusinessQuotesPage} />
@@ -539,7 +538,7 @@ function TeamMemberRouter() {
                 <Route path="/app/campaigns" component={Campaigns} />
                 <Route path="/app/calls/:id" component={CallDetail} />
                 <Route path="/app/calls" component={Calls} />
-                <Route path="/app/contacts" component={AllContacts} />
+                <Route path="/app/contacts" component={ContactsPage} />
                 <Route path="/app/analytics" component={Analytics} />
                 <Route path="/app/crm" component={CRMPage} />
                 <Route path="/app/tools/widgets" component={WidgetsPage} />

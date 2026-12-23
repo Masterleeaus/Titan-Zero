@@ -44,7 +44,7 @@ test("registry: home alias and workforce subpages have correct active states", (
 test("registry: owner and administrator home shortcuts link the mounted core business pages", () => {
   for (const role of ["owner", "admin"]) {
     const hrefs = workspaceFeatures(role, false).filter(feature => feature.shortcut).map(feature => feature.href);
-    for (const href of ["/app/customers", "/app/services", "/app/quotes", "/app/jobs", "/app/bookings", "/app/invoices"]) {
+    for (const href of ["/app/contacts", "/app/services", "/app/quotes", "/app/jobs", "/app/bookings", "/app/invoices"]) {
       assert.ok(hrefs.includes(href), role + " home shortcut missing " + href);
     }
   }
@@ -94,4 +94,18 @@ test("six workspaces: grouping keeps each role's features and access unchanged",
   ]);
   assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures("member", false)).map(g => g.id), ["command", "customers", "operations", "intelligence"]);
   assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures(null, false)).map(g => g.id), ["command"]);
+});
+
+test("one contacts system: owners reach every category from Contacts, and old addresses lead there (#1358)", async () => {
+  const { CONTACT_CATEGORIES, contactCategory } = await import("../../client/src/lib/contact-categories.ts");
+  assert.deepEqual(CONTACT_CATEGORIES.map(c => c.id), ["customers", "staff", "leads", "campaigns"]);
+  assert.equal(contactCategory("leads"), "leads");
+  assert.equal(contactCategory("nope"), "customers");
+  assert.equal(contactCategory(null), "customers");
+  assert.equal(workspaceFeatures("owner", false).find(f => f.id === "customers").href, "/app/contacts");
+  const app = readFileSync(new URL("../../client/src/App.tsx", import.meta.url), "utf8");
+  assert.equal((app.match(/<Route path="\/app\/contacts" component=\{ContactsPage\} \/>/g) || []).length, 2);
+  assert.match(app, /<Route path="\/app\/customers"><Redirect to="\/app\/contacts\?category=customers" \/><\/Route>/);
+  const page = readFileSync(new URL("../../client/src/pages/ContactsPage.tsx", import.meta.url), "utf8");
+  for (const part of ["<CustomersPage />", "<TeamInvitations />", "<LeadInboxPage />", "<AllContacts />"]) assert.ok(page.includes(part), part);
 });
