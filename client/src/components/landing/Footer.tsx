@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useBranding } from "@/components/BrandingProvider";
 
 const productLinks = [
   { href: "/start-cleaning-business", label: "Start a cleaning business" },
@@ -45,12 +46,15 @@ function LinkList({ title, links }: { title: string; links: Array<{ href: string
 }
 
 export function Footer() {
+  const { branding } = useBranding();
+  const logo = branding.logo_url_dark || branding.logo_url || "/uploads/logo-1769082641733-518344877.png";
+
   return (
     <footer className="border-t border-[#232A33] bg-[#0B0D10] px-5 py-10 text-[#F0F3F6] sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <a href="https://titanzero.io" aria-label="Titan Zero marketing site" className="inline-flex items-center gap-3">
-            <img src="/uploads/logo-1769082641733-518344877.png" alt="" className="h-9 w-auto max-w-[150px] object-contain" />
+            <img src={logo} alt={branding.app_name || "Titan Zero"} className="h-9 w-auto max-w-[150px] object-contain" />
             <span className="text-sm font-semibold tracking-wide">Titan Zero</span>
           </a>
           <p className="max-w-md text-sm leading-6 text-[#8B95A5]">A connected operating workspace for cleaning businesses, from enquiry through field work and finance.</p>
