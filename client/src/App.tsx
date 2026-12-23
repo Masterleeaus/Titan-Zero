@@ -93,6 +93,7 @@ import FeaturesPage from "@/pages/FeaturesPage";
 import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
+import { StartCleaningBusinessPage, CleaningAcademyPage, ExpandCleaningBusinessPage, CleaningOpportunitiesPage, CleaningBusinessSoftwarePage, AIForCleaningBusinessesPage } from "@/pages/CleaningJourneyPages";
 import { CleaningToolsHubPage, CleaningInteractiveToolPage, CleaningServiceToolPage } from "@/pages/CleaningTools";
 import { CleaningHubPage, CleaningTrainingPage, CleaningPricingPage, CleaningQuotingPage, CleaningJobCostingPage, CleaningChecklistsPage, CleaningRecurringPage, CleaningRoutePlanningPage, CleaningFollowUpPage } from "@/pages/CleaningPages";
 import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
@@ -234,6 +235,12 @@ function PublicRouter() {
         <Route path="/pricing" component={PricingPage} />
         <Route path="/use-cases" component={UseCasesPage} />
         <Route path="/integrations" component={IntegrationsPage} />
+        <Route path="/start-cleaning-business" component={StartCleaningBusinessPage} />
+        <Route path="/cleaning-academy" component={CleaningAcademyPage} />
+        <Route path="/expand-cleaning-business" component={ExpandCleaningBusinessPage} />
+        <Route path="/cleaning-opportunities" component={CleaningOpportunitiesPage} />
+        <Route path="/cleaning-business-software" component={CleaningBusinessSoftwarePage} />
+        <Route path="/ai-for-cleaning-businesses" component={AIForCleaningBusinessesPage} />
         <Route path="/cleaning" component={CleaningHubPage} />
         <Route path="/cleaning/tools" component={CleaningToolsHubPage} />
         <Route path="/cleaning/tools/:slug" component={CleaningInteractiveToolPage} />
