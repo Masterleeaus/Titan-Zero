@@ -1,0 +1,196 @@
+{
+  "id": "NEW-REP-02",
+  "title": "Contractor selection, quotes and approvals",
+  "courseSlugs": [
+    "portfolio"
+  ],
+  "moduleTitle": "Revenue and growth",
+  "layer": "business",
+  "lessonType": "RV",
+  "estimatedMinutes": 35,
+  "audience": "Home-based property managers who select contractors and obtain quotes for owners",
+  "prerequisites": [
+    "property-maintenance-L11",
+    "C19-L01"
+  ],
+  "learningOutcomes": [
+    "Select contractors by licence position, scope fit and evidence of competence, without assuming a licence.",
+    "Obtain comparable written quotes against the same scope.",
+    "Route quotes through the owner's approval before any work is booked."
+  ],
+  "instruction": [
+    {
+      "heading": "Check the licence position before selection",
+      "body": "A contractor is selected for the work, not for their name. For each trade, check the licence position for the state, and ask the contractor to show their licence or registration number and the class it covers. Do not record a licence as held because the contractor says so. In New South Wales, a contractor licence is needed for residential building or trade work, fencing included, where the value of the work exceeds $5,000 with GST included (page last updated 23 June 2026). Record what was checked, when, and by whom."
+    },
+    {
+      "heading": "Compare quotes on the same scope",
+      "body": "Give each contractor the same written scope, the same access details and the same exclusions, and ask for a written quote against it. Quotes that cover different scopes cannot be compared, and a low quote that leaves out a task is not a saving. Compare the exclusions as carefully as the price. Route each quote to the owner for approval, and book work only after written approval is received. Variations are approved in writing before they are performed."
+    }
+  ],
+  "procedure": [
+    "Confirm the licence position for each trade in the state, and check the contractor's licence or registration details.",
+    "Record what was checked, when, and by whom.",
+    "Give each contractor the same scope, access details and exclusions in writing.",
+    "Compare quotes line by line, including exclusions.",
+    "Send the chosen quote to the owner for written approval.",
+    "Book the work only after approval, and record each variation's approval."
+  ],
+  "workedExamples": [
+    {
+      "situation": "Three quotes arrive for a fence repair. The lowest excludes removal of the old posts, which the others include.",
+      "decisionPrompt": "Is the lowest quote the best choice?",
+      "reasoning": "Not on price alone. The lowest quote excludes a task the others include, so the quotes are not for the same scope. Ask the lowest contractor to quote the removal or state the exclusion clearly, and send the comparison to the owner for approval. Check the licence position for the fence work in the state before booking."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Standard scope and exclusion template",
+    "Quote comparison sheet",
+    "Contractor licence and registration records"
+  ],
+  "commonErrors": [
+    {
+      "error": "Recording a licence as held without checking.",
+      "prevention": "Check the licence or registration and the class it covers, and record the check."
+    },
+    {
+      "error": "Choosing the lowest quote without comparing exclusions.",
+      "prevention": "Compare each quote against the same scope and exclusions."
+    },
+    {
+      "error": "Booking work before written approval.",
+      "prevention": "Route the quote to the owner and book only after written approval."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Fence work: New South Wales requires a contractor licence for fencing when the work value exceeds $5,000 with GST included (page last updated 23 June 2026). The QBCC's general threshold for building work is $3,300 (no page date shown). Confirm the position before booking.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Gas fitting, plumbing and drainage work in Queensland needs a licence whatever its value, according to the QBCC page (no page date shown). Check the state's licence list before booking.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Completing this lesson does not give a contractor licence or authority to select contractors on the owner's behalf without approval.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "The licence position is checked and recorded for each trade before booking.",
+    "Quotes are compared on the same written scope and exclusions.",
+    "No work is booked without written owner approval."
+  ],
+  "documentationEvidence": [
+    "Contractor licence check record with date and checker",
+    "Quote comparison sheet with scope and exclusions",
+    "Written owner approval for the chosen quote"
+  ],
+  "summary": [
+    "Check the licence position and the contractor's class before booking.",
+    "Compare quotes on the same scope, including the exclusions.",
+    "Book only after the owner's written approval."
+  ],
+  "businessFields": [
+    "{{business:pricing.quoting_approval}}",
+    "{{business:compliance.licence_requirements}}",
+    "{{business:staff.authorised_tasks}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "NEW-REP-02-K01",
+      "question": "The lowest quote for a repair excludes a task the others include. What should happen?",
+      "options": [
+        "Book the lowest quote, since the saving is good for the owner and the whole portfolio today",
+        "Ignore the exclusion, since the owner only wants the lowest price on the sheet for the whole job",
+        "Split the difference between the quotes, so the price sits in the middle of the two of them",
+        "Compare on the same scope, ask for the excluded task to be quoted, and send the comparison for approval"
+      ]
+    },
+    {
+      "id": "NEW-REP-02-K02",
+      "question": "A contractor says they hold the licence. What should the manager do?",
+      "options": [
+        "Check the licence or registration and the class it covers, and record the check",
+        "Record the licence as held without checking the class of it at all",
+        "Book the contractor without checking, since they seem to be fine for the job",
+        "Ask the owner to check the licence before the job is booked in at all today"
+      ]
+    },
+    {
+      "id": "NEW-REP-02-K03",
+      "question": "When does the lesson say work is booked?",
+      "options": [
+        "As soon as the lowest quote arrives",
+        "Before the owner sees the quotes",
+        "Only after written approval from the owner is received",
+        "Once the contractor starts"
+      ]
+    }
+  ],
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Minor trade work",
+      "url": "https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trade-licences-and-registrations/minor-trade-work",
+      "pageDate": "Last updated 23 June 2026",
+      "checked": "2026-11-03",
+      "covers": "Key information box: the $5,000 threshold with GST included. Publisher: NSW Government (NSW Fair Trading)."
+    },
+    {
+      "id": "R2",
+      "title": "Fencing work",
+      "url": "https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trade-licences-and-registrations/fencing-work",
+      "pageDate": "Last updated 23 June 2026; first published 30 September 2024",
+      "checked": "2026-11-03",
+      "covers": "Licence threshold section for fencing, timber and metal. Publisher: NSW Government (NSW Fair Trading). The page was last updated on 23 June 2026."
+    },
+    {
+      "id": "R3",
+      "title": "Building work",
+      "url": "https://www.qbcc.qld.gov.au/resources/building-work",
+      "pageDate": "No date shown (footer copyright 2023)",
+      "checked": "2026-11-03",
+      "covers": "General threshold and the list of work that needs a licence regardless of value; fencing is not on the page. Publisher: Queensland Building and Construction Commission (QBCC)."
+    },
+    {
+      "id": "R4",
+      "title": "When you need a QBCC licence",
+      "url": "https://qbcc.qld.gov.au/licences/start-your-career/when-you-need-licence",
+      "pageDate": "Last reviewed 11 August 2021",
+      "checked": "2026-11-03",
+      "covers": "Check current thresholds. The page is dated 2021, does not say how labour, materials or GST are counted, and does not mention painting or plastering. Publisher: Queensland Building and Construction Commission."
+    }
+  ],
+  "referencesAtStart": "Official sources: NSW Fair Trading, Minor trade work (last updated 23 June 2026); NSW Fair Trading, Fencing work (last updated 23 June 2026; first published 30 September 2024); Queensland Building and Construction Commission, Building work (no date shown; footer copyright 2023).",
+  "referencesAtEnd": "Check the current rule on each official page listed at the start of this lesson: NSW Fair Trading, Minor trade work (last updated 23 June 2026); NSW Fair Trading, Fencing work (last updated 23 June 2026; first published 30 September 2024); Queensland Building and Construction Commission, Building work (no date shown; footer copyright 2023).",
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "CATALOGUE-V2 row NEW-REP-02 (new lesson; cites property-maintenance-L11 for contractor coordination; checked 2026-11-02)",
+    "research/trades/LICENCE-MATRIX-NSW-QLD.csv NSW-04, NSW-06, NSW-07, QLD-06, QLD-10, QLD-13 (checked 2026-11-02)",
+    "research/trades/LICENCE-MATRIX.csv VIC-27 (checked 2026-11-02)",
+    "localised to Australian practice; Australian equivalents UNCONFIRMED where marked. currency stated in AUD; thresholds and sources unchanged"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "images": [
+    {
+      "src": "/academy/library/photos/property/portfolio-photo-0c292bc1-13.jpg",
+      "alt": "Real estate portfolio management illustration",
+      "kind": "photo",
+      "origin": "portfolio"
+    },
+    {
+      "src": "/academy/library/photos/property/portfolio-photo-0c292bc1-14.jpg",
+      "alt": "Real estate portfolio management illustration",
+      "kind": "photo",
+      "origin": "portfolio"
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}
