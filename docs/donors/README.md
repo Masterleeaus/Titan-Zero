@@ -1,11 +1,11 @@
 > **Current architecture:** #615/#489/#707 and [final product architecture](../FINAL_PRODUCT_ARCHITECTURE.md) govern. Donor source inventory is not a second product, release, workforce or authority; retain provenance.
 
-# Supercharged donor discovery — living README
+# Titan Zero donor discovery — living README
 
 Last updated: 2026-12-16. Purpose: preserve every relevant donor discovered during Library and Google Drive scans, avoid repeated discovery, and support post-MVP integration. This is an inventory, not approval to merge code.
 
 ## Rules
-- Read START_HERE.md and current MVP scope first. Supercharged remains one TypeScript/Node/PostgreSQL application; adapt donor logic into canonical services rather than introducing duplicate authority.
+- Read START_HERE.md and current MVP scope first. Titan Zero remains one TypeScript/Node/PostgreSQL application; adapt donor logic into canonical services rather than introducing duplicate authority.
 - D = discovered by filename/folder/registry; R = retrieved archive (prior scan reported structural inspection, not independently reproduced here); V = implementation verified with tests (none yet).
 - Preserve exact filenames and source locations; verify latest canonical version, ownership/licensing, hashes, dependencies, tests, overlap and security before reuse. Do not commit archive binaries or credentials.
 - Add new discoveries here on every pass; never silently remove older lineage. Mark superseded versions and record evidence, target issue and disposition.
@@ -197,7 +197,7 @@ Other Drive root candidates: WorkCore extension ZIP and patch tar.gz, Titan Acad
 - [ ] Locate native TypeScript/React/Flutter donors and original Titan BOS.
 - [ ] Inspect remaining platform, workforce, desktop, mobile and operations masters.
 - [ ] Reproduce prior structural inspection with archive hashes, source manifests, representative code and test evidence; prior reported counts are not certification.
-- [ ] Compare every candidate with current Supercharged main, existing issues and post-MVP roadmap; record integration disposition.
+- [ ] Compare every candidate with current Titan Zero main, existing issues and post-MVP roadmap; record integration disposition.
 - [ ] Check licensing, secrets, tenant isolation and dependencies before any code import.
 
 No donor code merged. Discovery is partial; some folders were bounded or empty. This register deliberately separates retrieval from verified implementation and does not treat historical version names as proof of production readiness.

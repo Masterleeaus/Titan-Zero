@@ -69,12 +69,12 @@ The booking authority is not the legacy generic appointments table or the old Sc
 
 | Table | Class | Ordered source and key / access notes |
 | --- | --- | --- |
-| tzfd_site_connections | T | 0030; UUID id, company_id NOT NULL, company/status index, one active site and unique pairing code hash; restricted tenant policy for admin routes, owning role used to resolve pre-tenant pairing/signature identity. 0073 adds default-deny paid Assistant/Team grants tied to paired_at and last grant actor/time; same row and tenant boundary. Historical migration has no company FK. |
+| tzfd_site_connections | T | 0030; UUID id, company_id NOT NULL, company/status index, one active site and unique pairing code hash; restricted tenant policy for admin routes, owning role used to resolve pre-tenant pairing/signature identity. 0073 adds default-deny reactive/team capability grants (legacy field names; current plan/pack policy #707/#1014) tied to paired_at and last grant actor/time; same row and tenant boundary. Historical migration has no company FK. |
 | tzfd_request_nonces | G / signed site replay ledger | 0030; PK (site_id,nonce), expiration index, PUBLIC access revoked; no company_id because pre-tenant site lookup precedes verified tenant resolution. |
 | tzfd_company_plans | T / Front Desk entitlement | 0038; company_id PK, RLS enabled, PUBLIC access revoked. Historical migration has no company FK. |
 | central_signin_archive; central_signin_archive_runs | R / authorized archive and reconciliation only | 0039; archive source/time index, RLS enabled; retention and retrieval controls are separate operator obligations. No runtime identity authority. |
 
-Standalone WordPress booking remains locally owned when disconnected. Connected booking must use the canonical Supercharged appointment authority; site pairing/hosted AI support does not prove the connected booking handoff works. The 0030/0038 missing company FK, owner-role exceptions, and verified current-company binding need explicit disposition before release; never assume every historical row belongs to a valid company.
+Standalone WordPress booking remains locally owned when disconnected. Connected booking must use the canonical Titan Zero appointment authority; site pairing/hosted AI support does not prove the connected booking handoff works. The 0030/0038 missing company FK, owner-role exceptions, and verified current-company binding need explicit disposition before release; never assume every historical row belongs to a valid company.
 
 ## Migration order and verification gaps
 
