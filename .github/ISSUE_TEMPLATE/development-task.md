@@ -25,3 +25,4 @@ PR/commit links, commands, actual test results, staging verification and any def
 Link upstream and downstream issues where useful.
 
 **Closure:** Close when the issue's actual acceptance criteria are met and the evidence is sufficient. A checklist is optional; unchecked or unrelated checklist items do not automatically reopen an issue.
+Architecture check: align with #615 (six lifecycle stages), #489 (43-role workforce), #707 (five commercial segments) and `docs/FINAL_PRODUCT_ARCHITECTURE.md`. Preserve native tenant and record authority, independent Free/technical/commercial release gates; do not revive superseded product or identity models.
