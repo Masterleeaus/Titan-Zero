@@ -1,0 +1,54 @@
+{
+  "lessonId": "F19-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "F19-L01-K01",
+      "correctIndex": 2,
+      "rationale": "The job scope, exclusions, booking window and access instructions, checked in the authorised system, are the essential checks. The procedure says to verify the correct customer and booking, and to review scope, exclusions, access instructions and completion evidence. Relying on last visit's notes or a verbal promise of extra tasks is not a check."
+    },
+    {
+      "id": "F19-L01-K02",
+      "correctIndex": 2,
+      "rationale": "Unclear or extra work is clarified before arrival. The procedure says not to infer consent to perform extra tasks."
+    },
+    {
+      "id": "F19-L01-K03",
+      "correctIndex": 1,
+      "rationale": "Contacting the coordinator to confirm whether bedrooms and linen are included before allocating time is correct. The worked example has the cleaner confirm scope with the coordinator first. Assuming a full clean means every room, cleaning only what the inventory lists, or asking the last cleaner does not establish the scope."
+    },
+    {
+      "id": "F19-L01-K04",
+      "correctIndex": 2,
+      "rationale": "Assuming consent to extra tasks because the client asked is the unsafe alternative. The procedure says not to infer consent to perform extra tasks or handle client possessions. Asking for clarification, noting dependencies such as water, power and keys, and checking access instructions in the authorised system are safe practices."
+    },
+    {
+      "id": "F19-L01-K05",
+      "correctIndex": 1,
+      "rationale": "A clarification request and a task sequence, recorded with the scope question, are the correct record. The supervised practical asks for a clarification request and a task sequence, so that the answer and the agreed sequence are recorded. Starting work and fixing scope on the day, making verbal promises or keeping no record are not acceptable."
+    }
+  ],
+  "practicalCriteria": [
+    "Identifies scope and exclusions, asks timely questions and creates a workable task order without assuming authorisation.",
+    "Uses the authorised work order and site instructions",
+    "Recognises and escalates hazards or scope limitations",
+    "Records objective evidence and correction where needed"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of procedure step 1: Verify the site address, access instructions, customer and booking window in the authorised job system before arrival.",
+    "Record of procedure step 2: Review the scope, exclusions, priority rooms, site contacts and completion evidence.",
+    "Record of procedure step 8: Record facts rather than assumptions, and stop to seek direction if the work is unsafe, outside your training or conflicts with a site instruction."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 5 is not done: Confirm the work scope, the hazards and who can authorise changes before proceeding.",
+    "Stop work if procedure step 7 is not done: Do not infer consent for extra tasks or for handling client possessions.",
+    "Stop work if procedure step 8 is not done: Record facts rather than assumptions, and stop to seek direction if the work is unsafe, outside your training or conflicts with a site instruction."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
