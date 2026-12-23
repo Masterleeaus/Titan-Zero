@@ -38,15 +38,12 @@ During staged migration, donor APIs may exist as temporary adapters only. They a
 
 All modes share one runtime, context/knowledge layer, policy engine, permissioned tool registry, connectors, usage budgets, approvals, audit and execution pipeline.
 
-### Three launch teams and deferred cleaning teams
+### Canonical workforce delivery slices
 
-1. Sales — enquiry qualification, lead follow-up, quote preparation and pipeline support.
-2. Customer Service (post-MVP) — customer questions, booking assistance, status updates and escalation.
-3. Growth (post-MVP) — consent-safe campaigns, reviews, reputation and retention workflows.
-4. Operations — scheduling, dispatch, job coordination, staff workflows and exceptions.
-5. Finance Administration — invoice preparation, payment-status monitoring, reconciliation support and approval-routed finance administration.
+Customer workforce: 43 roles (6 L4 lifecycle orchestrators, 9 L3 cross-stage managers, 15 L2 specialists and 13 L1 deterministic workers); 15 internal platform and 11 infrastructure identities outside the customer roster. Sales, Operations and Finance are functional delivery slices. Rank, commercial entitlement, competence and autonomy are independent. #489/#1372–#1377/#1387.
 
-Legacy internal capability domains are implementation inventory; map through #1377 to the 43 roles and #1385 commercial Workflow Packs.
+Technical MVP acceptance proves Sales quote-follow-up, Operations job/assignment exception and Finance overdue review within the canonical hierarchy. Other approved customer, growth, supply and assurance workflows activate only through verified capabilities, gates and pack entitlements, never additional teams or schedulers.
+
 
 ## Agent execution contract
 

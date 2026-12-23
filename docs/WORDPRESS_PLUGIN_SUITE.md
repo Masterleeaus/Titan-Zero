@@ -2,7 +2,7 @@
 
 > Commercial packaging: Five commercial segments: Free — Smart Tasks, Solo Operator, Small Team, Large Team, Multi-Location / Multi-Site. Assistant (reactive/assistive) and Team (governed proactive capabilities) are internal capability levels, not public plan names. See the [five-tier pricing strategy](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/pricing/titan-zero-five-tier-strategy.md) and #707. Pricing placeholders, limits and funding mappings require owner approval before public billing. Free remains zero hosted inference; both paid AI funding modes require explicit monthly company budgets, per-request limits and managed internal ceilings where applicable. One atomic ledger, no automatic overage or hidden funding fallback. Communications customer-funded/direct billed; plugin-origin voice/missed-call excluded. Rank, permissions, entitlement, autonomy and evidence remain independent.
 
-**Portfolio architecture | 19 December 2026 | Planning and development; not a release certification.**
+**Portfolio architecture | 23 December 2026 | Planning and development; not a release certification.**
 
 Five independently useful WordPress products acquire customers for one Titan Zero business operating system. The existing Scheduling & Enquiries Manager release and the technical Titan Zero MVP remain independent priorities. The four additional packages are cleaning-specific acquisition tools, not new SaaS applications. Customers can adopt any plugin alone or several together. Direct Titan Zero customers need no WordPress plugin.
 
@@ -20,17 +20,11 @@ Titan Safety remains subject to explicit owner implementation/publication approv
 
 ## Acquisition and monetisation
 
-Local tools are complete, permanently free and useful without account, license, internet, other plugin or AI provider. Owner-configured optional external integrations are disclosed and off by default. Use meaningful independent directory search intent (booking, calculator, inspections, invoicing, cleaning methods); measure unique businesses, not aggregate plugin installs. No near-duplicate plugins, forced installation or artificial local feature caps.
+Local tools are complete, permanently free and useful without account, license, internet, other plugin or AI provider. Owner-configured optional external integrations are disclosed and off by default. Use meaningful independent directory search intent (booking, calculator, inspections, invoicing, cleaning methods); measure unique businesses, not aggregate plugin installs. No near-duplicate plugins or forced installation. Proposed Free one-owner/site and job-volume cap are subject to explicit #707 definition and directory-policy review before implementation; preserve existing local records and manual/export access.
 
 The flagship paid workflow is **Enquiry → Estimate/Quote → Booking → Job → Completion/QA → Invoice → Payment → Retention**. Each plugin is an independent entry point, not an installation prerequisite for this chain. A Scheduling customer can upgrade to native quotes, invoices and payments directly without Quotes, Money or any sibling. A paid customer has all the native features authorised by their plan regardless of entry plugin. Do not rebuild an advanced quoting or payment engine in Scheduling.
 
-| Plan (AUD/month) | BYOK | Managed | AI budget policy |
-| --- | --- | --- | --- |
-| Standalone local | 0 | 0 | None; zero Titan-hosted processing |
-| Assistant | 79 | 99 | Mandatory owner company budget; managed internal ceiling |
-| Team | 199 | 249 | Mandatory owner company budget; managed internal ceiling |
-
-Assistant is reactive and uses separately confirmed authorised actions; Team adds governed proactive workforce and earned autonomy. Communications are customer-funded and directly billed; plugin-origin telephony/voice/missed-call automation excluded. Canonical pricing and budget policy remain [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) and [#1089](https://github.com/Masterleeaus/Titan-Zero/issues/1089). No new single-workflow pricing or paid plan is authorised by this document. Both funding modes require an owner-configured monthly company budget and per-request domain/field limits; managed additionally requires an approved internal cost ceiling. No fixed included provider-cost allowance is approved. Logical quotas remain separate; deterministic/manual continuity survives cap exhaustion.
+Use the [canonical five-segment catalogue](pricing/titan-zero-five-tier-strategy.md) (#707): Free, Solo Operator, Small Team, Large Team, Multi-Location / Multi-Site. All four paid plans include native quotes and invoices. Solo reactive Ask Titan; Small one selected eligible core pack; Large all three; Multi branch-aware governance. Managed/BYOK funding separate; mandatory owner budget and request caps, approved managed ceiling, no implied included credits or automatic overage. Communications customer-funded/direct billed; plugin-origin telephony/voice/missed-call excluded. Indicative prices not live billing authorization.
 
 ## Shared connector and record authority
 

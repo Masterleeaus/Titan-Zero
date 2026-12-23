@@ -1,10 +1,14 @@
 # Titan Zero — technical MVP scope
 
-> **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [pricing #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native cleaning-business app; six lifecycle stages, three portals/five delivery surfaces, 43 customer roles and five commercial segments. Independent Free local plugin, technical MVP and commercial release are separate gates. Historical source and compatibility names are not current architecture.
 
-## Current architecture and release priorities — 19 December 2026
+## Current architecture and release priorities — 23 December 2026
 
-Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope is regular domestic, deep, bond/end-of-lease and commercial cleaning. Non-cleaning verticals remain donor material only. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
+Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. General trades/handyman remain donor-only. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
+
+Learn → Launch → Operate → Expand → Automate → Scale; existing businesses may fast-track into Operate, and Expand/Automate can progress in parallel under gates #1378–#1384. Three scoped portals (Business, Field, Customer); five delivery surfaces (Cockpit, role PWA, decision-typed Swipe/Activity Feed, Omnichannel Inbox, verified Messaging Bots). Academy is approved learning and compiled Service DNA operational knowledge, not a second runtime; #631/#1321/#1118.
+
+Customer workforce: 43 roles (6 L4 lifecycle orchestrators, 9 L3 cross-stage managers, 15 L2 specialists and 13 L1 deterministic workers); 15 internal platform and 11 infrastructure identities outside the customer roster. Sales, Operations and Finance are functional delivery slices. Rank, commercial entitlement, competence and autonomy are independent. #489/#1372–#1377/#1387.
 
 1. **Immediate:** independent local Free Scheduling & Enquiries Manager directory release and technical MVP/security/CI/staging; keep native deterministic and manual lifecycle usable. Complete shared AI admission/runtime, reactive Assistant, four Smart Tasks and Sales/Operations/Finance workforce.
 2. **Flagship acquisition (P1):** thin approved cleaning Service DNA (#1118) and three opt-in hosted draft-only trials (#1120): enquiry/photo to three-tier quote, unanswered enquiry to follow-up draft, completion evidence to QA/invoice draft. Proposed 10 successful runs per workflow (10–15 only after cost review); approved funding and hard cost cap, explicit consent and one ledger required. No send, binding quote/booking, invoice issue, transfer, autonomy grant, automatic billing or conversion. Free local functionality is permanent and makes zero Titan-hosted AI calls. Report measured or explicitly estimated time savings; drafts are not collected revenue.
@@ -18,7 +22,7 @@ Twenty independently verified distinct correct outcomes and 30 supervised days p
 
 [Unified roadmap and delivery register #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) · [Release #473](https://github.com/Masterleeaus/Titan-Zero/issues/473). Technical MVP, standalone Free and paid flagship are separate acceptance gates. Scope is not production certification.
 
-**Decision date:** 19 December 2026
+**Decision date:** 23 December 2026
 **Authority:** Master roadmap [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615)
 **Deferred work register:** [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615)
 
@@ -67,7 +71,7 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
    - One shared paid managed or BYOK model behind the shared workforce runtime, with paid entitlement, per-company budgets, redaction and graceful unavailability (#710).
    - A reactive, user-directed Assistant that helps, drafts and summarises within the user's existing permissions (#474).
    - Smart Tasks with shared storage, approvals, simple outcome settings and AI-assisted free-text additions (#613): booking reminder, quote follow-up, overdue invoice reminder and safe Job Completion; optional missing dependencies remain disabled. No visual workflow editor.
-   - Three Agent Teams working on core workflow records: Sales, Operations and Finance Administration (#489); scoped L2 suggestive/L3 automated/L4 predictive roles, separate authorization and earned autonomy. Assistant is L1 reactive; no promotion by rank.
+   - Three functional delivery slices (Sales, Operations, Finance) within #489's canonical 43-role hierarchy; Assistant reactive capability is not a rank. Separate authorization, earned autonomy and plan entitlements.
    - External communications stay drafts unless an approval or consent policy allows sending; sensitive or irreversible actions need human approval.
    - If the model is unavailable, the core business workflow keeps working.
 
