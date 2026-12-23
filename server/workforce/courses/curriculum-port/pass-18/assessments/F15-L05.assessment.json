@@ -1,0 +1,53 @@
+{
+  "lessonId": "F15-L05",
+  "knowledgeAnswers": [
+    {
+      "id": "F15-L05-K01",
+      "correctIndex": 3,
+      "rationale": "Work outside authorisation or training stops. The worker stays outside restricted areas and contacts the supervisor. The customer is not pressured, and keys and codes are never used to force entry."
+    },
+    {
+      "id": "F15-L05-K02",
+      "correctIndex": 2,
+      "rationale": "Handovers use approved channels and never disclose another client's identity or access details."
+    },
+    {
+      "id": "F15-L05-K03",
+      "correctIndex": 0,
+      "rationale": "Confirming the correct address, booking and authorised contact, and showing approved identification before entry, is correct. The procedure says to confirm the correct address, booking and authorised contact before requesting entry. Entering as soon as you arrive, relying on a neighbour to vouch for you, or accepting any ID that looks official are not acceptable."
+    },
+    {
+      "id": "F15-L05-K04",
+      "correctIndex": 3,
+      "rationale": "Allowing an unapproved person to accompany you onto a site is the unsafe alternative. The lesson says never to allow an unapproved person to accompany the worker onto a site. Using approved identification, keeping work communications in approved channels and confirming the booking are the safe practices."
+    },
+    {
+      "id": "F15-L05-K05",
+      "correctIndex": 0,
+      "rationale": "A challenge is recorded with the verification given and escalated to the supervisor. Other clients and customer addresses are not shared."
+    }
+  ],
+  "practicalCriteria": [
+    "Checks the site/task requirements before acting",
+    "Identifies and applies relevant safety and privacy controls",
+    "Communicates professionally and respects authorisation boundaries",
+    "Records the outcome and escalates unresolved issues correctly"
+  ],
+  "passRule": "All safety-critical criteria must be demonstrated; remediate and reassess any missed criterion.",
+  "evidenceRequired": [
+    "Record of procedure step 3: Keep work communications within the approved channels.",
+    "Record of procedure step 6: If a customer challenges your identity, remain outside restricted areas, provide the approved verification and contact your supervisor."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 4 is not done: Do not allow an unapproved person to accompany you onto a site.",
+    "Stop work if procedure step 5 is not done: Never disclose another client's identity, and never share keys or access codes.",
+    "Stop work if procedure step 7 is not done: Do not pressure the customer to grant access."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
