@@ -396,64 +396,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Job identity is complete",
-      "levels": {
-        "meets": "Location, reference, date and time, the work description and every person at height are all present and specific.",
-        "does_not_meet": "Any of these is missing or generic, such as a job title with no location or no named people."
-      }
-    },
-    {
-      "criterion": "Management checks are answered with evidence",
-      "levels": {
-        "meets": "Every management check (f5 to f13) has an answer, the evidence seen at the site, plus the control named where the answer is a concern.",
-        "does_not_meet": "A check is blank, answered without evidence, or answered with a yes that the site does not support."
-      }
-    },
-    {
-      "criterion": "Collective controls are considered before individual ones",
-      "levels": {
-        "meets": "Each fall exposure shows the higher-level controls considered, and individual protection is recorded only where the higher levels were not feasible.",
-        "does_not_meet": "Individual protection is listed as the only control for a fall exposure that a physical control could address, with no reason."
-      }
-    },
-    {
-      "criterion": "Equipment checks are complete and defects are acted on",
-      "levels": {
-        "meets": "Each equipment check (f15 to f21) is answered with an identifier or location, and any defect has been withdrawn and recorded.",
-        "does_not_meet": "An equipment item with a recorded defect is still listed as usable, or an equipment check is missing."
-      }
-    },
-    {
-      "criterion": "Fall clearance is calculated and shown",
-      "levels": {
-        "meets": "f12 shows each factor, the total and whether the clearance is acceptable, using the business's approved method.",
-        "does_not_meet": "The clearance equals the lanyard length with no other factor, or the factors are not shown."
-      }
-    },
-    {
-      "criterion": "Each negative response is justified and controlled",
-      "levels": {
-        "meets": "Every No or not-applicable answer appears in f23 with a reason, a control and an approver, and f24 states the decision.",
-        "does_not_meet": "A negative answer is missing from f23, has no control, or the work proceeds with an unresolved No."
-      }
-    },
-    {
-      "criterion": "Rescue plan is specific and ready",
-      "levels": {
-        "meets": "f25 and f26 name the rescue method, the named trained rescuer, and the equipment at the work location, and the plan is referenced in f14.",
-        "does_not_meet": "The plan relies on emergency services alone, names no rescuer, or the equipment is not at the work location."
-      }
-    },
-    {
-      "criterion": "Confirmation is complete and the record is ready to use",
-      "levels": {
-        "meets": "Worker and supervisor have signed with dates, every open item in f29 has an owner and a date, and the record is attached to the job's risk assessment or safe work method.",
-        "does_not_meet": "A signature or date is missing, an open item has no owner, or the record is not filed with a risk assessment or safe work method."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.name}} height-work authorisation record",

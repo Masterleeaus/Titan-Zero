@@ -323,43 +323,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Due period and invoice method are stated",
-      "levels": {
-        "meets": "A whole-number due period, its one-sentence basis, the invoice trigger, the send method and the invoice contents are stated.",
-        "does_not_meet": "The due period, its basis, or the invoice method is missing."
-      }
-    },
-    {
-      "criterion": "Open checks are resolved before issue",
-      "levels": {
-        "meets": "Each open check has been checked against a source with its date, and resolved or removed before issue.",
-        "does_not_meet": "An open check remains in the schedule issued to the client, or a check has no recorded source."
-      }
-    },
-    {
-      "criterion": "No imported non-Australian terms",
-      "levels": {
-        "meets": "No lien, judgment, collection cost, attorney fee, annual interest rate, returned-cheque fee or non-Australian state law appears in the schedule.",
-        "does_not_meet": "Any such term appears in the schedule."
-      }
-    },
-    {
-      "criterion": "Overdue steps are dated and actionable",
-      "levels": {
-        "meets": "Each step has a day number, a written action and a route for the client to resolve the matter.",
-        "does_not_meet": "A step has no day number, no action, or no route to resolve."
-      }
-    },
-    {
-      "criterion": "Charges are disclosed in advance",
-      "levels": {
-        "meets": "Every surcharge, fee or interest charge is stated before the client pays, or the schedule states that none applies.",
-        "does_not_meet": "A charge is applied or described without being disclosed in advance."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.name}} payment and overdue account schedule",

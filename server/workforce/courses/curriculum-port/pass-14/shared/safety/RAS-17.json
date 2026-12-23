@@ -239,50 +239,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Document control and scope are complete and specific",
-      "levels": {
-        "meets": "All document control fields are complete. The scope names each area and task, and states the exclusions.",
-        "does_not_meet": "Any document control field is blank, or the scope says only general cleaning without named areas or exclusions."
-      }
-    },
-    {
-      "criterion": "Scoring scale is confirmed before scoring",
-      "levels": {
-        "meets": "All four scale items are ticked before the first row is scored, and the scales match the business scheme.",
-        "does_not_meet": "Rows are scored before the scale is confirmed, or the scale in use does not match the business scheme."
-      }
-    },
-    {
-      "criterion": "Every register row is scored and banded correctly",
-      "levels": {
-        "meets": "Each row has one hazard named by mechanism, and each risk value equals likelihood multiplied by severity, with the matching band.",
-        "does_not_meet": "A row names two hazards, has an unreproducible risk value, or has a band that does not match the scale."
-      }
-    },
-    {
-      "criterion": "Controls are ranked and residual risk is supported",
-      "levels": {
-        "meets": "Existing controls are listed highest to lowest with their type, and each residual score counts only controls verified as in place.",
-        "does_not_meet": "Controls are listed without rank, or a residual score is lowered for a control that has not been verified."
-      }
-    },
-    {
-      "criterion": "Medium and High rows have actions or holds",
-      "levels": {
-        "meets": "Every Medium or High row has an action or hold, with an owner and a due date, and each hold states how it is lifted.",
-        "does_not_meet": "A Medium or High row has no action or hold, or a hold has no owner or lifting condition."
-      }
-    },
-    {
-      "criterion": "Briefing and review records are accurate",
-      "levels": {
-        "meets": "The briefing record lists only people who were briefed on the current revision, and the review triggers and next review date are recorded.",
-        "does_not_meet": "A signature is entered for a person who was not briefed, or the review fields are missing."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} site risk assessment",
     "format": "form",
