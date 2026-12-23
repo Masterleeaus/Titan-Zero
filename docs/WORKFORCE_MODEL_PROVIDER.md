@@ -15,9 +15,9 @@ The native runtime mounts the authenticated reactive Assistant and explicit Sale
 - WORKFORCE_MODEL_TIMEOUT_MS: 100–30000, default 10000.
 - WORKFORCE_MODEL_REASONING_EFFORT: optional; one of none, minimal, low, medium, high or xhigh (case-insensitive). Sent as `reasoning_effort` only when set. Reasoning models spend hidden reasoning tokens inside `max_completion_tokens`, so at their default effort a short draft can stop with `finish_reason: "length"` and the adapter reports `incomplete`. Leave it unset, or blank (spaces count as blank), for models without reasoning; an unknown value keeps the model off and startup logs say why. Accepted values depend on the model and are not checked at startup: a value the configured model does not take makes every call fail as unavailable (the provider answers HTTP 400). When it is set, the startup line names it so an operator can check it against the provider's model page.
 
-Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with `WORKFORCE_MODEL_REASONING_EFFORT=low`. Prices read 17 December 2026: input 100000 and output 500000 micros per million tokens; recheck before go-live.
+Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with `WORKFORCE_MODEL_REASONING_EFFORT=low`. Prices read 17 December 2026: input 100000 and output 500000 US-dollar micros per million tokens; recheck before go-live. The A$ settings are under "AI prices in A$" below.
 
-Owner decision, 18 December 2026 (#710, #1089), replacing the earlier $1 per business per day cap: paid AI is capped per business per month at $8 for the Assistant (`WORKFORCE_MODEL_ASSISTANT_MONTH_MICROS=8000000`) and $25 for Agent Teams (`WORKFORCE_MODEL_TEAMS_MONTH_MICROS=25000000`), the same in the app and the Front Desk plugin. Open on #1089: the currency, whether the $25 includes the $8, and whether paid Smart Task AI steps count.
+Owner decisions on AI limits (#710, #1089): the $8 Assistant and $25 Agent Teams monthly caps of 18 December 2026 are superseded. Jason then chose per-request token limits for each kind of request (17:12 UTC that day; the rows below), with each business's monthly cap set by its owner (`company_ai_monthly_budgets`, migration 0077) and no built-in amounts. The legacy `WORKFORCE_MODEL_*_MONTH_*` settings below apply only outside commercial mode.
 
 ### Agent Teams per-request token limits
 
@@ -133,3 +133,42 @@ WORKFORCE_MODEL_DOMAIN_POLICY_JSON=[{"domain":"assistant","action":"general_repl
 ```
 
 Owner exceptions (a reason and an end date for one field) go through the exception receipts in `domain-token-policy.ts`; the live receipt store is not mounted yet.
+
+## Front Desk and Smart Task setup token limits
+
+Owner decision, 22 December 2026 (#710, Jason, 23:15 UTC): a Front Desk draft reply gets 2,000 input and 256 output tokens. Smart Task setup (reading the overdue-invoice minimum from the owner's words) gets 1,000 input and 48 output tokens, sized to the code's own limits: a question of at most 256 characters and a fixed 48-token answer. Jason did not change that proposal.
+
+A Front Desk question can be up to 1,000 characters. In English that fits with room to spare (about 1,650 counted tokens at the longest). A long question in a language with non-Latin letters counts more bytes and can be refused; that was the trade-off Jason chose.
+
+<!-- front-desk-smart-task-token-policy:start -->
+```json
+[
+  {"domain":"front_desk","action":"draft","field":"response","maxInputTokens":2000,"maxOutputTokens":256,"maxTotalTokens":2256},
+  {"domain":"smart_task","action":"setup","field":"overdue_minimum","maxInputTokens":1000,"maxOutputTokens":48,"maxTotalTokens":1048}
+]
+```
+<!-- front-desk-smart-task-token-policy:end -->
+
+Add these two rows to `WORKFORCE_MODEL_DOMAIN_POLICY_JSON` with the Assistant and team rows. Every request kind the app can send now has an approved limit.
+
+## Titan's managed AI ceiling
+
+Owner decision, 22 December 2026 (#710, #1089, Jason, 23:19 UTC): when Titan pays the AI provider (managed funding), each business's monthly managed AI spend is capped at A$20 on the Assistant plan and A$50 on the Agent Teams plan. Agent Teams includes the Assistant, so its A$50 is the total, not A$50 on top of A$20. Each owner's own monthly cap (`company_ai_monthly_budgets`) still applies underneath, and a business using its own key (BYOK) is not limited by this ceiling. Without these settings the code refuses managed AI.
+
+```
+WORKFORCE_MANAGED_ASSISTANT_MONTH_AUD_MICROS=20000000
+WORKFORCE_MANAGED_TEAM_MONTH_AUD_MICROS=50000000
+```
+
+## AI prices in A$
+
+Owner decision, 22 December 2026 (#710, Jason, 23:59 UTC): the provider charges in US dollars, but every cap is in A$, so prices are converted at a fixed rate of **A$1 = US$0.65**. That is close to the rate in mid-December 2026; if the Australian dollar falls further, real spend can run slightly above a cap, which Jason accepted over a more cautious rate. Recheck the rate and the provider's price each month, and change `WORKFORCE_MODEL_PRICE_REVISION` whenever either changes.
+
+For `gpt-6-luna` at the 17 December 2026 list prices (US$0.10 input and US$0.50 output per million tokens), each A$ price is the US price divided by 0.65, rounded up to the next whole micro:
+
+```
+WORKFORCE_MODEL_PRICE_CURRENCY=AUD
+WORKFORCE_MODEL_PRICE_REVISION=gpt-6-luna-2026-12-17-usd0.65
+WORKFORCE_MODEL_INPUT_MICROS_PER_MILLION=153847
+WORKFORCE_MODEL_OUTPUT_MICROS_PER_MILLION=769231
+```

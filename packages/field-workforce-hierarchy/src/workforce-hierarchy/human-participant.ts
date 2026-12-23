@@ -1,5 +1,5 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/workforce-hierarchy/human-participant.ts; blob 03e5ee8fb5b0a01582b882c5a4f3bab0c98526e2.
-const req=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x};
+const req=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x;};
 export type HumanParticipant={company_id:string;human_actor_ref:string;role_ref:string;participation:"observe"|"review"|"approve"|"perform";canonical_agent_id?:never};
 export function bindHumanParticipant(input:HumanParticipant){
  const anyInput=input as any;

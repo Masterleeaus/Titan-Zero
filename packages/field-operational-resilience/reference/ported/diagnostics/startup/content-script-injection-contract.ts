@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/diagnostics/startup/content-script-injection-contract.ts; blob 20cfea53d1e181927e0aadd3dae5effc7c669e46.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): diagnostics/startup/content-script-injection-contract.mjs
 export const CONTENT_SCRIPT_INJECTION_CONTRACT = Object.freeze({
   isolatedRetriever: Object.freeze({ file: 'content/all.iife.js', world: 'ISOLATED', runAt: 'document_start', allFrames: true }),
@@ -61,7 +60,7 @@ export function assertContentScriptInjectionContract({ manifest, mainSource, lau
   check(launcherSource.includes(CONTENT_SCRIPT_INJECTION_CONTRACT.guards.launcherOwnerAttribute), 'launcher_owner_guard_missing');
 
   for (const target of CONTENT_SCRIPT_INJECTION_CONTRACT.prohibitedBulkReinjectionTargets) {
-    check(!installHandlerSource.includes(`files:["${target}"]`) && !installHandlerSource.includes(`files: ['${target}']`) && !installHandlerSource.includes(`files: [\"${target}\"]`), `bulk_reinjection_${target}`);
+    check(!installHandlerSource.includes(`files:["${target}"]`) && !installHandlerSource.includes(`files: ['${target}']`) && !installHandlerSource.includes(`files: ["${target}"]`), `bulk_reinjection_${target}`);
   }
 
   return Object.freeze({ ok: failures.length === 0, failures: Object.freeze(failures) });

@@ -5,14 +5,16 @@
 import { randomUUID } from "node:crypto";
 import { requireCompanyId } from "../chatbot-scope.ts";
 import type { CalendarProviderKey } from "../contracts/index.ts";
-import type {
-  ExternalWindow,
-  NewProviderLink,
-  ProviderLinkRecord,
-  ProviderLinkStore,
-  ReminderLedgerStore,
-  ReminderOutcome,
-  ReminderSendRecord,
+import {
+  REMINDER_CLAIM_LEASE_MS,
+  REMINDER_TRANSPORT_STARTED,
+  type ExternalWindow,
+  type NewProviderLink,
+  type ProviderLinkRecord,
+  type ProviderLinkStore,
+  type ReminderLedgerStore,
+  type ReminderOutcome,
+  type ReminderSendRecord,
 } from "./types.ts";
 
 export interface MemoryProviderStore {
@@ -81,7 +83,15 @@ export function createMemoryProviderStore(): MemoryProviderStore {
     async claim(companyId, appointmentId, channel, idempotencyKey, now) {
       const scope = requireCompanyId(companyId);
       const key = sendKey(scope, appointmentId, channel);
-      if (sends.has(key)) return false;
+      const existing = sends.get(key);
+      if (existing) {
+        const stale = existing.status === "sending" && existing.reason === null &&
+          existing.updatedAt.getTime() <= now.getTime() - REMINDER_CLAIM_LEASE_MS;
+        if (!stale) return false;
+        existing.idempotencyKey = idempotencyKey;
+        existing.updatedAt = now;
+        return true;
+      }
       sends.set(key, {
         companyId: scope,
         appointmentId,
@@ -106,10 +116,30 @@ export function createMemoryProviderStore(): MemoryProviderStore {
       if (outcome.status === "cancelled") record.reason = "appointment_cancelled";
     },
 
-    async release(companyId, appointmentId, channel) {
+    async markTransportStarted(companyId, appointmentId, channel, claimedAt, now) {
+      const scope = requireCompanyId(companyId);
+      const record = sends.get(sendKey(scope, appointmentId, channel));
+      if (!record || record.status !== "sending" || record.reason !== null || record.updatedAt.getTime() !== claimedAt.getTime()) return false;
+      record.reason = REMINDER_TRANSPORT_STARTED;
+      record.updatedAt = now;
+      return true;
+    },
+
+    async release(companyId, appointmentId, channel, token) {
       const scope = requireCompanyId(companyId);
       const key = sendKey(scope, appointmentId, channel);
-      if (sends.get(key)?.status === "sending") sends.delete(key);
+      const record = sends.get(key);
+      if (record?.status === "sending" && (token === undefined || record.updatedAt.getTime() === token.getTime())) sends.delete(key);
+    },
+
+    async countUncertain(companyId, since, before) {
+      const scope = requireCompanyId(companyId);
+      let n = 0;
+      for (const r of sends.values()) {
+        if (r.companyId === scope && r.status === "sending" && r.reason === REMINDER_TRANSPORT_STARTED &&
+            r.updatedAt.getTime() >= since.getTime() && r.updatedAt.getTime() <= before.getTime()) n++;
+      }
+      return n;
     },
 
     async cancel(companyId, appointmentId, channel, now) {

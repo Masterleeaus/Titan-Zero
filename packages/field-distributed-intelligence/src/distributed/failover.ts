@@ -1,6 +1,5 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/distributed/failover.ts; blob d73cc21713dc072e9bfcba4e8e7413d75539e7a9.
-import type { CanonicalDistributedContext } from './context.ts';
-import { assertCanonicalDistributedContext } from './context.ts';
+import { type CanonicalDistributedContext, assertCanonicalDistributedContext } from './context.ts';
 
 /** Reconnect/failover must rebind current company, authority and placement state. */
 export interface DistributedReplayEnvelope extends CanonicalDistributedContext {

@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/bulkhead-plan.ts; blob 0226441b6c7e2cf946923714c7def94420c933b5.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/bulkhead-plan.mjs
 const clean=v=>String(v??'').trim(); const arr=v=>Array.isArray(v)?v:[];
 export function planBulkheadAdmission({company_id,partitions={default:1},requests=[]}={}){

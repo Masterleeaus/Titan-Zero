@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/circuit-breaker.ts; blob 6aab3cb92a0577dd907cc2df8ea0eec79931a619.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/circuit-breaker.mjs
 const clean = value => String(value ?? '').trim();
 const finite = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;

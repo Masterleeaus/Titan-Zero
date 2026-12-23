@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-workforce/handover/investigation-installation-handover.ts; blob 415ee5647bed8a54b60d4e18ee628c67316d97ee.
-// @ts-nocheck
 // Ported from Titan Zero extension (ui-or-browser-adaptation): titan-workforce/handover/investigation-installation-handover.mjs
 // QUARANTINE: not exported to standalone runtime until browser/DOM dependencies are adapted.
 import { normalizeInvestigationParticipationPacket } from '../investigation-participation-manager.ts';

@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/graceful-degradation.ts; blob 34376cd6df69f42b595ff246b63fbb69023c0250.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/graceful-degradation.mjs
 import { classifyDependencyHealth } from './dependency-health.ts';
 

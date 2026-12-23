@@ -11,7 +11,7 @@ export type TrustCycleEvidence = TrustCycleInput & {
   successful: boolean; verified_outcome: boolean; evidence_refs: string[];
   authority_effect: false; grants_authority: false;
 };
-const required=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x};
+const required=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x;};
 export function evaluateTrustCycle(input:TrustCycleInput):TrustCycleEvidence{
   const company_id=required(input.company_id,"company_id");
   const agent_id=required(input.agent_id,"agent_id");

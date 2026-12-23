@@ -34,5 +34,9 @@ export function checkedBudget(payload: unknown, expectedCompanyId: string): Mont
       (companyMonthlyTokens === undefined && companyMonthlyAudMicros === undefined) ||
       (companyMonthlyTokens !== undefined && !positive(companyMonthlyTokens)) ||
       (companyMonthlyAudMicros !== undefined && !positive(companyMonthlyAudMicros))) throw new Error("Invalid budget response.");
-  return { companyMonthlyTokens, companyMonthlyAudMicros, revision };
+  return {
+    companyMonthlyTokens: positive(companyMonthlyTokens) ? companyMonthlyTokens : undefined,
+    companyMonthlyAudMicros: positive(companyMonthlyAudMicros) ? companyMonthlyAudMicros : undefined,
+    revision,
+  };
 }

@@ -68,7 +68,7 @@ test('factory failure propagates fail-closed and never falls back to another bac
   await assert.rejects(()=>selectStorageAdapter({
     backend:'postgres',
     factories:{
-      postgres:async()=>{throw new Error('postgres unavailable')},
+      postgres:async()=>{throw new Error('postgres unavailable');},
       mysql:async()=>createMemoryStorageAdapter(),
     },
   }),/postgres unavailable/);

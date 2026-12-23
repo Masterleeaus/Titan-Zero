@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/deadline-budget.ts; blob e1429e34c4cd9e73aa7459e5ee79dde6db487db2.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/deadline-budget.mjs
 const clean=v=>String(v??'').trim();
 const freeze=v=>Object.freeze(v);

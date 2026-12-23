@@ -16,6 +16,7 @@ import {
 } from '../../services/razorpay-service';
 import {
   resetStripeClient,
+  getStripeClient as getSharedStripeClient,
   getStripeCurrency,
   isStripeEnabled,
 } from '../../services/stripe-service';
@@ -42,17 +43,12 @@ import {
 } from '../../services/mercadopago-service';
 import { logger } from '../../utils/logger';
 import { registerPlanSyncRoutes } from './plans-sync-routes';
+import { resolveCommercialChange, type CommercialPlanShape } from '../../engines/payment/commercial-catalogue';
 
+// The shared Stripe client from the Stripe settings (same key lookup as before, one client for the app).
 async function getStripeClient(): Promise<Stripe | null> {
   try {
-    const dbSetting = await storage.getGlobalSetting('stripe_secret_key');
-    const secretKey = (dbSetting?.value as string) || process.env.STRIPE_SECRET_KEY;
-    
-    if (!secretKey) {
-      return null;
-    }
-    
-    return new Stripe(secretKey, { apiVersion: '2025-10-29.clover' });
+    return await getSharedStripeClient();
   } catch (error) {
     logger.error('Error initializing Stripe client:', error);
     return null;
@@ -67,6 +63,30 @@ async function getDefaultCurrency(): Promise<string> {
     logger.error('Error getting default currency:', error);
     return 'USD';
   }
+}
+
+/** The configured Stripe currency, or null when it can't be read (no USD fallback: #707 plans must be AUD). */
+async function strictStripeCurrency(): Promise<string | null> {
+  try {
+    return (await getStripeCurrency()).currency;
+  } catch {
+    return null;
+  }
+}
+
+/** The fields the Titan Zero catalogue checks (#707), from a plan as it will be saved. */
+function commercialShape(plan: Record<string, unknown>): CommercialPlanShape {
+  return {
+    name: plan.name,
+    monthlyPrice: plan.monthlyPrice,
+    yearlyPrice: plan.yearlyPrice,
+    // The column defaults to active when a new plan doesn't say.
+    isActive: plan.isActive ?? true,
+    otherGatewayPrices: [
+      plan.razorpayMonthlyPrice, plan.razorpayYearlyPrice, plan.paypalMonthlyPrice, plan.paypalYearlyPrice,
+      plan.paystackMonthlyPrice, plan.paystackYearlyPrice, plan.mercadopagoMonthlyPrice, plan.mercadopagoYearlyPrice,
+    ],
+  };
 }
 
 function convertPriceFields(bodyData: any): any {
@@ -114,6 +134,19 @@ export function registerPlansRoutes(router: Router) {
         throw validationError;
       }
       
+      // A Titan Zero paid plan must match the approved catalogue before anything is saved or sent to a gateway (#707).
+      const commercialChange = resolveCommercialChange({
+        body: req.body,
+        saved: commercialShape(planData),
+        stripeCurrency: await strictStripeCurrency(),
+      });
+      if (commercialChange.ok === false) {
+        return res.status(400).json({ error: commercialChange.error });
+      }
+      if (commercialChange.features !== undefined) {
+        planData.features = commercialChange.features;
+      }
+
       let newPlan = await storage.createPlan(planData);
       
       const gatewaySync: Record<string, { status: 'success' | 'failed' | 'skipped'; error?: string }> = {};
@@ -416,6 +449,20 @@ export function registerPlansRoutes(router: Router) {
       const existingPlan = await storage.getPlan(planId);
       if (!existingPlan) {
         return res.status(404).json({ error: 'Plan not found' });
+      }
+
+      // An edit keeps a Titan Zero paid plan inside the approved catalogue, checked before any gateway call (#707).
+      const commercialChange = resolveCommercialChange({
+        body: req.body,
+        saved: commercialShape({ ...existingPlan, ...updateData }),
+        existingFeatures: existingPlan.features,
+        stripeCurrency: await strictStripeCurrency(),
+      });
+      if (commercialChange.ok === false) {
+        return res.status(400).json({ error: commercialChange.error });
+      }
+      if (commercialChange.features !== undefined) {
+        updateData.features = commercialChange.features;
       }
       
       // Check which payment gateway is active

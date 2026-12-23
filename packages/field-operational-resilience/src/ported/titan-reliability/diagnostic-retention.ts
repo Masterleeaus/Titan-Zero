@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/diagnostic-retention.ts; blob f7a68066c85041fe0bd7a0dc978a797211ce7257.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/diagnostic-retention.js
 (()=>{
   const DEFAULT_MAX_ENTRIES=1000;

@@ -8,12 +8,13 @@ import {
   type StorageRecord,
 } from "./contracts.js";
 
-const SAFE_ID = /^[^\u0000-\u001f\u007f]{1,256}$/;
+const SAFE_ID = (value: string): boolean => value.length >= 1 && value.length <= 256 &&
+  !Array.from(value).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
 
 function cleanPart(value: unknown, field: string, lower = false): string {
   let out = String(value ?? "").trim();
   if (lower) out = out.toLowerCase();
-  if (!SAFE_ID.test(out)) throw new Error(`${field} is required and must be 1-256 printable characters`);
+  if (!SAFE_ID(out)) throw new Error(`${field} is required and must be 1-256 printable characters`);
   return out;
 }
 

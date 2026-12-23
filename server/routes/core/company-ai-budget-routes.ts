@@ -23,7 +23,11 @@ function parseChange(value: unknown): BudgetChange | null {
       (tokens !== null && !positive(tokens)) ||
       (micros !== null && !positive(micros)) ||
       (revision !== null && (!positive(revision) || revision >= 2147483647))) return null;
-  return { companyMonthlyTokens: tokens, companyMonthlyAudMicros: micros, expectedRevision: revision };
+  return {
+    companyMonthlyTokens: positive(tokens) ? tokens : null,
+    companyMonthlyAudMicros: positive(micros) ? micros : null,
+    expectedRevision: positive(revision) ? revision : null,
+  };
 }
 
 export function registerCompanyAiBudgetRoutes(app: Express, deps: { pool: TenantPool; authenticate: RequestHandler }) {
