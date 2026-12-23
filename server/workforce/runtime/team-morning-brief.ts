@@ -38,15 +38,22 @@ export function morningSlot(timezone:string,now:Date):string|null{
  // Bounded catch-up during the local morning only; never replay yesterday.
  return ['09','10'].includes(part('hour')??'')?`${part('year')}-${part('month')}-${part('day')}`:null;
 }
+/** True only while `now` is still inside the morning window of the claimed local day. A claim taken just before the
+ * window closes must not dispatch after it (#489): every pre-dispatch check calls this with a fresh clock reading. */
+export function claimStillInWindow(timezone:string,day:string,now:Date):boolean{
+ return typeof day==='string'&&morningSlot(timezone,now)===day;
+}
 export function createTeamMorningBriefStore(pool:TenantPool){
  const tenant=<T>(co:string,work:(db:TenantQueryClient)=>Promise<T>)=>withTenant(pool,co,work,{appRole:'desk_app'});
  const select=async(db:TenantQueryClient,co:string,lock=false)=>readSetting((await db.query<Record<string,unknown>>(`SELECT enabled,timezone,revision,actor_id FROM public.workforce_team_morning_brief_settings WHERE company_id=$1::uuid${lock?' FOR UPDATE':''}`,[co])).rows[0]);
  return {
   read:(co:string,actor:string)=>tenant(co,async db=>{if(!await owner(db,co,actor))throw fail('42501');return select(db,co);}),
   set:(co:string,actor:string,input:{enabled:boolean;timezone:string;expectedRevision:number|null})=>tenant(co,async db=>{
-   if(!await owner(db,co,actor))throw fail('42501');
    if(!input||typeof input.enabled!=='boolean'||!isKnownTimeZone(input.timezone)||(input.expectedRevision!==null&&(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<1||input.expectedRevision>=2147483647)))throw fail('22023');
    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[co]);
+   // business_actor_role takes FOR SHARE on membership/users. Never hold it
+   // while waiting for the canonical commercial lock.
+   if(!await owner(db,co,actor))throw fail('42501');
    const previous=await select(db,co,true);
    if((previous?.revision??null)!==input.expectedRevision)throw fail('40001');
    if(input.enabled&&!await entitlement(db,co))throw fail('42501');
@@ -64,8 +71,11 @@ export function createTeamMorningBriefStore(pool:TenantPool){
    return r.rows.length===1?{setting:s,grant,day}:null;
   });},
   async authorized(co:string,expected:BriefSetting,grant:CommercialGrant){return tenant(co,async db=>{
-   const s=await select(db,co);if(!s?.enabled||s.revision!==expected.revision||s.actorId!==expected.actorId||!await owner(db,co,s.actorId))return false;
-   const current=await entitlement(db,co);return !!current&&sameCommercialGrant(current,grant);
+   // Lock before reading current setting/owner, not only inside entitlement:
+   // a pause or revision change while waiting must be visible to this check.
+   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[co]);
+   const s=await select(db,co);if(!s?.enabled||s.revision!==expected.revision||s.actorId!==expected.actorId||s.timezone!==expected.timezone)return false;
+   const current=await entitlement(db,co);return !!current&&sameCommercialGrant(current,grant)&&await owner(db,co,s.actorId);
   });},
   async finish(co:string,day:string,revision:number,runId:string|null){return tenant(co,async db=>{await db.query(`UPDATE public.workforce_team_morning_brief_slots SET state=$4,run_id=$5 WHERE company_id=$1::uuid AND local_day=$2::date AND revision=$3 AND state='claimed'`,[co,day,revision,runId?'completed':'failed',runId]);});},
  };
@@ -78,9 +88,12 @@ export function scheduleTeamMorningBrief(opts:{pool:TenantPool;companyDb:SqlExec
   const c=await store.claim(co,opts.now());if(!c)return;
   let resultId:string|null=null;
   try{
-   const authorize=async()=>active()&&await store.authorized(co,c.setting,c.grant);
+   const permitted=async()=>active()&&await store.authorized(co,c.setting,c.grant)&&active();
+   // Dispatch only inside the claimed day's window, rechecked with a fresh clock on every call (#489).
+   const authorize=async()=>claimStillInWindow(c.setting.timezone,c.day,opts.now())&&await permitted()&&claimStillInWindow(c.setting.timezone,c.day,opts.now());
    const result=await opts.runtime.runTeamDuty(co,DUTY,{date:c.day},authorize,async()=>dutyAgent(co,await opts.listAgents(co),DUTY));
-   if(result?.status==='completed'&&await authorize())resultId=result.run.id;
+   // A brief that finished is still recorded if the window closed while it ran; rollout, owner and plan must still hold.
+   if(result?.status==='completed'&&await permitted())resultId=result.run.id;
   }finally{await store.finish(co,c.day,c.setting.revision,resultId);}
  }
  async function tick(){if(busy||!active())return;busy=true;try{const ids=await page(cursor,64);for(const co of ids){if(!active())break;try{await tickCompany(co);}catch{/* One tenant cannot interrupt others. */}cursor=co;}if(ids.length<64)cursor=null;}finally{busy=false;}}
