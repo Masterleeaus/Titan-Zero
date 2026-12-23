@@ -3,8 +3,6 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { SEOHead } from "@/components/landing/SEOHead";
 import { Navbar } from "@/components/landing/Navbar";
-import { useBranding } from "@/components/BrandingProvider";
-import { useSeoSettings } from "@/hooks/useSeoSettings";
 
 const workflow = [
   { label: "Enquiry", icon: MessageSquareText },
@@ -50,29 +48,15 @@ const plans = [
 ];
 
 export default function LandingPage() {
-  const { branding } = useBranding();
-  const { data: seoSettings } = useSeoSettings();
-  const title = seoSettings?.defaultTitle || "Titan Zero | Cleaning Business Operating System";
-  const description = seoSettings?.defaultDescription || "Run a cleaning business from one connected workspace for enquiries, quotes, bookings, jobs, invoices and payments.";
-  const canonicalUrl = seoSettings?.canonicalBaseUrl || "https://titanzero.pro";
 
   return (
     <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]" data-testid="landing-page">
       <SEOHead
-        title={title}
-        description={description}
-        canonicalUrl={canonicalUrl}
-        ogImage={seoSettings?.defaultOgImage || undefined}
-        ogSiteName={branding.app_name || "Titan Zero"}
-        keywords={seoSettings?.defaultKeywords?.length ? seoSettings.defaultKeywords : ["cleaning business software", "cleaning business management", "cleaning scheduling", "cleaning quotes and jobs"]}
-        twitterSite={seoSettings?.twitterHandle || undefined}
-        twitterCreator={seoSettings?.twitterHandle || undefined}
-        googleVerification={seoSettings?.googleVerification || undefined}
-        bingVerification={seoSettings?.bingVerification || undefined}
-        facebookAppId={seoSettings?.facebookAppId || undefined}
-        structuredDataOrg={seoSettings?.structuredDataOrg}
-        structuredDataFaq={seoSettings?.structuredDataFaq}
-        structuredDataProduct={seoSettings?.structuredDataProduct}
+        title="Titan Zero | Cleaning Business Operating System"
+        description="Run a cleaning business from one connected workspace for enquiries, quotes, bookings, jobs, invoices and payments."
+        canonicalUrl="https://titanzero.pro"
+        ogSiteName="Titan Zero"
+        keywords={["cleaning business software", "cleaning business management", "cleaning scheduling", "cleaning quotes and jobs"]}
       />
 
       <Navbar />
