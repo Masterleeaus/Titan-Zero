@@ -116,9 +116,9 @@ export function createPgLearnerContextProvider(options: NativeLearnerContextOpti
 export async function assignPublishedCourse(pool: TenantPool, input: {
   companyId: string; actorId: string; learnerId: string; courseId: string; manifestSha256: string;
 }): Promise<boolean> {
-  validateDigest(input.manifestSha256);
   if (!isCompanyId(input.companyId) || !validUser(input.actorId) || !validUser(input.learnerId)
-    || !courseRule.test(input.courseId) || input.courseId === "handyman") throw new TypeError("Invalid Academy assignment");
+    || typeof input.courseId !== "string" || !courseRule.test(input.courseId) || input.courseId === "handyman") throw new TypeError("Invalid Academy assignment");
+  validateDigest(input.manifestSha256);
   return withTenant(pool, input.companyId, async client => {
     const result = await client.query<{ assigned: boolean }>(
       "SELECT public.academy_assign_course($1::uuid,$2,$3,$4,$5) AS assigned",

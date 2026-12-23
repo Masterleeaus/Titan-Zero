@@ -261,43 +261,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Each section is complete or justified",
-      "levels": {
-        "meets": "Every section has content, or a written reason it does not apply.",
-        "does_not_meet": "One or more sections are blank, or contain only a heading."
-      }
-    },
-    {
-      "criterion": "Customer and service definitions are specific",
-      "levels": {
-        "meets": "Customer segments name who decides and how often they buy. Services name what is included and excluded.",
-        "does_not_meet": "Customers or services are described in general terms such as everyone or all cleaning."
-      }
-    },
-    {
-      "criterion": "Financial targets have stated assumptions",
-      "levels": {
-        "meets": "Each target shows the volume, average job value and the assumption linking them.",
-        "does_not_meet": "A target is stated without a period, a volume or an assumption."
-      }
-    },
-    {
-      "criterion": "Sections agree with each other",
-      "levels": {
-        "meets": "Pricing, marketing, break-even and targets use the same numbers and service definitions.",
-        "does_not_meet": "A figure in one section contradicts another section and no explanation is given."
-      }
-    },
-    {
-      "criterion": "Market claims are dated and sourced",
-      "levels": {
-        "meets": "Each market or competitor claim has a source and a date. Overseas or historical figures are marked as historical.",
-        "does_not_meet": "Claims have no source or date, or an overseas figure is presented as a current Australian fact."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} business plan",
     "format": "plan",

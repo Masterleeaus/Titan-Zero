@@ -294,43 +294,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Observations are dated and placed",
-      "levels": {
-        "meets": "Every observation has a date, a place and a method.",
-        "does_not_meet": "An observation is missing its date, place or method, or an opinion is recorded as an observation."
-      }
-    },
-    {
-      "criterion": "Figures are labelled by status",
-      "levels": {
-        "meets": "Each published figure states its publisher, year, coverage and status, and no overseas or historical figure is used as a current Australian fact or in a target.",
-        "does_not_meet": "A figure has no source or year, or an overseas or historical figure is used as current."
-      }
-    },
-    {
-      "criterion": "Segments are defined by decision",
-      "levels": {
-        "meets": "Each segment names the decision maker, the service bought and how often it is bought.",
-        "does_not_meet": "A segment is defined only by income or a general label."
-      }
-    },
-    {
-      "criterion": "Competitors are recorded on observable points",
-      "levels": {
-        "meets": "Each competitor entry contains only observable points, and each public price is dated.",
-        "does_not_meet": "A competitor entry contains hearsay, undated prices or unsupported judgements."
-      }
-    },
-    {
-      "criterion": "The gap is linked and tested",
-      "levels": {
-        "meets": "The gap links to one named segment and one service, and its durability is explained.",
-        "does_not_meet": "The gap is a general claim, is not linked to a segment or service, or has no durability test."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.display_name}} market, customer and competitor analysis",

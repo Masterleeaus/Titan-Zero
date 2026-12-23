@@ -268,36 +268,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Complaint recorded in the customer's words",
-      "levels": {
-        "meets": "The complaint is logged with its date, channel and reference, and the wording is the customer's.",
-        "does_not_meet": "The complaint is missing a date, channel or reference, or is written as a summary with conclusions added."
-      }
-    },
-    {
-      "criterion": "Response follows checked facts",
-      "levels": {
-        "meets": "Each fact the response relies on appears in the facts table with a source, and the response matches what the checks showed.",
-        "does_not_meet": "The response is sent before the checks, or relies on facts that are not recorded."
-      }
-    },
-    {
-      "criterion": "Response is factual and free of blame",
-      "levels": {
-        "meets": "The response describes the work and the findings, and does not attribute fault to the customer before the facts are known.",
-        "does_not_meet": "The response blames the customer or promises a remedy before the checks are complete."
-      }
-    },
-    {
-      "criterion": "Outcome, follow-up and closing are recorded",
-      "levels": {
-        "meets": "The agreed outcome, any follow-up with owner and date, the escalation decision and the closing review are all recorded.",
-        "does_not_meet": "The complaint is closed without an outcome, or follow-up has no owner or date."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} customer complaint log and response",
     "format": "form",

@@ -378,50 +378,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Parties and term are complete",
-      "levels": {
-        "meets": "Legal and trading names, ABN, client contact, service address, term and start date are all present and checked.",
-        "does_not_meet": "Any of these is missing, or an ABN or name has not been checked against a record."
-      }
-    },
-    {
-      "criterion": "Fixed-hours terms are precise",
-      "levels": {
-        "meets": "Reserved hours, team size, the extra-time rule and the statement that the block is not a promise of a result are all present.",
-        "does_not_meet": "Hours are given without the team size, the extra-time rule is missing, or the agreement promises a result."
-      }
-    },
-    {
-      "criterion": "Notice periods are workable",
-      "levels": {
-        "meets": "Each notice period is a whole number of days that the roster can meet, and the reason is recorded.",
-        "does_not_meet": "A notice period is missing, is not a number, or cannot be met from the roster."
-      }
-    },
-    {
-      "criterion": "No imported non-Australian terms",
-      "levels": {
-        "meets": "No lien, judgment, collection-cost, annual interest, cheque-return fee or non-Australian state law term appears in the agreement.",
-        "does_not_meet": "Any such term appears in the agreement."
-      }
-    },
-    {
-      "criterion": "Insurance and licences are backed by records",
-      "levels": {
-        "meets": "Each insurance policy and licence listed has a document the business holds, with its number and expiry date.",
-        "does_not_meet": "A policy or licence is listed with no record, or a licence is listed that the business does not hold."
-      }
-    },
-    {
-      "criterion": "Open checks are resolved",
-      "levels": {
-        "meets": "Each item still to be checked has been checked and resolved, or removed, and the check is recorded before issue.",
-        "does_not_meet": "No open check flag remains in the version issued to a client."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.name}} client service agreement",

@@ -268,36 +268,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Safety is handled first and recorded",
-      "levels": {
-        "meets": "The report records the steps taken to make the area safe and get help, in order, before other content.",
-        "does_not_meet": "The report omits safety actions, or the record suggests the report was written before the area was made safe."
-      }
-    },
-    {
-      "criterion": "Facts and opinion are separated",
-      "levels": {
-        "meets": "The sequence is written as observed events, and every opinion is marked.",
-        "does_not_meet": "Opinions or assumed causes are written as facts."
-      }
-    },
-    {
-      "criterion": "Witnesses and notifications are recorded",
-      "levels": {
-        "meets": "Each witness has consent to be contacted recorded, and each notification records who, when and how.",
-        "does_not_meet": "Witness contact consent is missing, or notifications are not recorded."
-      }
-    },
-    {
-      "criterion": "Follow-up actions are owned and checked",
-      "levels": {
-        "meets": "Each follow-up action has an owner, a due date, and a closed date only where a check is recorded.",
-        "does_not_meet": "An action has no owner or date, or is closed without a check."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} incident and damage report",
     "format": "form",
