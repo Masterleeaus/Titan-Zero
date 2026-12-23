@@ -228,6 +228,19 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="border-y border-[#232A33] bg-[#101317] px-5 py-16 sm:px-8 lg:py-20">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">For cleaning businesses</p>
+            <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight">Practical guides for pricing, quoting and delivering cleaning work.</h2>
+            <p className="mt-4 max-w-2xl leading-7 text-[#AAB4C0]">Explore cleaning-focused guidance on service scope, job costing, checklists, recurring work, route planning and customer follow-up.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/cleaning" className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">Browse cleaning guides <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link href="/cleaning/quoting" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">Cleaning quote guide</Link>
+              <Link href="/cleaning/job-costing" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">Job costing guide</Link>
+            </div>
+          </div>
+        </section>
+
         <section className="px-5 pb-20 sm:px-8 lg:pb-24">
           <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-2xl border border-[#38424F] bg-[#12161B] p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
