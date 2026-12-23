@@ -1,64 +1,70 @@
-/**
- * ============================================================
- * LandingPage - awaz.ai Inspired Design
- * Main landing page with all sections
- * ============================================================
- */
-import { PLATFORM_UI_NAME } from "@shared/brand";
+import { ArrowRight, CalendarClock, Check, ClipboardCheck, CreditCard, FileText, MessageSquareText, ShieldCheck, Sparkles, Users, Wrench } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 import { SEOHead } from "@/components/landing/SEOHead";
 import { Navbar } from "@/components/landing/Navbar";
-import { HeroSection } from "@/components/landing/HeroSection";
-import { FeatureSection } from "@/components/landing/FeatureSection";
-import { ActionCardsSection } from "@/components/landing/ActionCardsSection";
-import { TechnologySection } from "@/components/landing/TechnologySection";
-import { UseCasesSection } from "@/components/landing/UseCasesSection";
-import { FeaturesShowcase } from "@/components/landing/FeaturesShowcase";
-import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
-import { IntegrationsGrid } from "@/components/landing/IntegrationsGrid";
-import { PricingSection } from "@/components/landing/PricingSection";
-import { ContactSection } from "@/components/landing/ContactSection";
-import { CTASection } from "@/components/landing/CTASection";
-import { Footer } from "@/components/landing/Footer";
 import { useBranding } from "@/components/BrandingProvider";
 import { useSeoSettings } from "@/hooks/useSeoSettings";
-import { CveTestCallDialog } from "@/components/CveTestCallDialog";
-import { useDemoMode } from "@/components/DemoModeBanner";
+
+const workflow = [
+  { label: "Enquiry", icon: MessageSquareText },
+  { label: "Quote", icon: FileText },
+  { label: "Booking", icon: CalendarClock },
+  { label: "Job", icon: Wrench },
+  { label: "Invoice", icon: ClipboardCheck },
+  { label: "Payment", icon: CreditCard },
+];
+
+const workspaces = [
+  { name: "Command", detail: "See the work and decisions that need attention.", icon: Sparkles },
+  { name: "Customers", detail: "Keep customer details, assets and service history together.", icon: Users },
+  { name: "Sales", detail: "Track enquiries, estimates, quotes and follow-ups.", icon: FileText },
+  { name: "Operations", detail: "Coordinate bookings, jobs, staff and quality checks.", icon: CalendarClock },
+  { name: "Finance", detail: "Prepare invoices and track payments and overdue accounts.", icon: CreditCard },
+  { name: "Intelligence", detail: "Use Smart Tasks, the Assistant and governed Agent Teams.", icon: ShieldCheck },
+];
+
+const smartTasks = [
+  "Booking reminders",
+  "Quote follow-up",
+  "Overdue invoice reminders",
+  "Job completion checks and invoice preparation",
+];
+
+const plans = [
+  {
+    name: "Free",
+    label: "Local-first",
+    detail: "Smart Tasks for dependable routine work, with no Titan-hosted AI processing.",
+  },
+  {
+    name: "Assistant",
+    label: "Reactive support",
+    detail: "An on-demand assistant for questions, drafts and work you choose to confirm.",
+  },
+  {
+    name: "Team",
+    label: "Proactive workforce",
+    detail: "A governed team of Sales, Operations and Finance agents with approvals and oversight.",
+  },
+];
 
 export default function LandingPage() {
   const { branding } = useBranding();
   const { data: seoSettings } = useSeoSettings();
-  const { isDemoMode } = useDemoMode();
-
-  const defaultKeywords = [
-    "AI voice agents",
-    "automated calling",
-    "lead qualification",
-    "AI phone agents",
-    "call automation",
-    "voice AI",
-    "outbound calling",
-    "customer service AI",
-    "ElevenLabs",
-    "Twilio integration"
-  ];
-
-  const seoTitle = seoSettings?.defaultTitle || `${branding.app_name || PLATFORM_UI_NAME} | AI Communications and Business Operations`;
-  const seoDescription = seoSettings?.defaultDescription || branding.app_tagline || "Manage customer communications and business operations with connected AI-powered tools.";
-  const seoKeywords = (seoSettings?.defaultKeywords && seoSettings.defaultKeywords.length > 0) 
-    ? seoSettings.defaultKeywords 
-    : defaultKeywords;
-  const seoOgImage = seoSettings?.defaultOgImage || undefined;
-  const seoCanonicalUrl = seoSettings?.canonicalBaseUrl || undefined;
+  const title = seoSettings?.defaultTitle || "Titan Zero | Cleaning Business Operating System";
+  const description = seoSettings?.defaultDescription || "Run a cleaning business from one connected workspace for enquiries, quotes, bookings, jobs, invoices and payments.";
+  const canonicalUrl = seoSettings?.canonicalBaseUrl || "https://titanzero.pro";
 
   return (
-    <div className="min-h-screen bg-background" data-testid="landing-page">
+    <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]" data-testid="landing-page">
       <SEOHead
-        title={seoTitle}
-        description={seoDescription}
-        canonicalUrl={seoCanonicalUrl}
-        ogImage={seoOgImage}
-        ogSiteName={branding.app_name}
-        keywords={seoKeywords}
+        title={title}
+        description={description}
+        canonicalUrl={canonicalUrl}
+        ogImage={seoSettings?.defaultOgImage || undefined}
+        ogSiteName={branding.app_name || "Titan Zero"}
+        keywords={seoSettings?.defaultKeywords?.length ? seoSettings.defaultKeywords : ["cleaning business software", "cleaning business management", "cleaning scheduling", "cleaning quotes and jobs"]}
         twitterSite={seoSettings?.twitterHandle || undefined}
         twitterCreator={seoSettings?.twitterHandle || undefined}
         googleVerification={seoSettings?.googleVerification || undefined}
@@ -72,82 +78,157 @@ export default function LandingPage() {
       <Navbar />
 
       <main>
-        <HeroSection />
-
-        {isDemoMode && (
-          <section id="demo" className="relative py-20 overflow-hidden bg-slate-950 text-white rounded-3xl max-w-6xl mx-auto my-12 px-6 sm:px-12 border border-white/5">
-            <div className="absolute inset-0 bg-gradient-to-br from-brand/20 via-indigo-950/20 to-purple-950/20 opacity-50 pointer-events-none" />
-            <div className="relative z-10 text-center max-w-2xl mx-auto space-y-6">
-              <span className="text-xs font-semibold text-brand tracking-widest uppercase">Live Interactive Demo</span>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                Experience the Future of Voice AI Today
-              </h2>
-              <p className="text-base text-slate-400">
-                Receive a live outbound call directly to your phone. Talk with our Custom Voice Engine in real-time, experiencing ultra-low latency responses, natural tone, and intelligent flow.
+        <section className="relative overflow-hidden border-b border-[#232A33] px-5 pb-20 pt-32 sm:px-8 sm:pt-40 lg:pb-28">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(76,91,108,0.18),transparent_55%)]" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="max-w-2xl">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#38424F] bg-[#12161B] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#B9C2CD]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Built for cleaning businesses
               </p>
-              <div className="pt-4 flex flex-wrap justify-center items-center gap-3">
-                <CveTestCallDialog
-                  buttonVariant="default"
-                  buttonClassName="bg-brand text-brand-foreground hover:bg-brand/90 font-semibold px-8 py-5 h-12 rounded-full text-sm shadow-xl hover:scale-105 transition-all"
-                  buttonText="Test Live Call Now"
-                  iconClassName="h-4 w-4 mr-2"
-                />
-                <a
-                  href="https://drive.google.com/file/d/1OZRBW7QfboGvH5iSMMIozBKmPEnELUCW/view?usp=sharing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3.5 h-12 rounded-full text-sm backdrop-blur-sm border border-white/10 transition-all hover:scale-105"
-                >
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                  <span>Watch Demo Video</span>
-                </a>
+              <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+                From the first enquiry to the final payment.
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-[#AAB4C0]">
+                Keep customers, quotes, bookings, jobs and money connected in one operating workspace for your cleaning business.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="h-12 rounded-lg bg-[#F0F3F6] px-5 font-semibold text-[#0B0D10] hover:bg-white">
+                  <Link href="/login">Get started <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-[#38424F] bg-transparent px-5 text-[#F0F3F6] hover:bg-[#171C22]">
+                  <a href="#workflow">Explore the workflow</a>
+                </Button>
+              </div>
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#AAB4C0]">
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" />One connected business record</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" />Human approvals for consequential actions</span>
               </div>
             </div>
-          </section>
-        )}
 
-        <section id="features">
-          <FeatureSection />
+            <div className="relative">
+              <div className="rounded-2xl border border-[#38424F] bg-[#12161B] p-4 shadow-2xl shadow-black/40 sm:p-6">
+                <div className="flex items-center justify-between border-b border-[#232A33] pb-4">
+                  <div>
+                    <p className="text-sm font-semibold text-[#F0F3F6]">One customer journey</p>
+                    <p className="mt-1 text-xs text-[#8B95A5]">A connected cleaning service workflow</p>
+                  </div>
+                  <span className="rounded-md border border-[#38424F] px-2.5 py-1 text-[11px] font-medium text-[#B9C2CD]">Titan Zero</span>
+                </div>
+                <div id="workflow" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {workflow.map((step, index) => {
+                    const Icon = step.icon;
+                    return (
+                      <div key={step.label} className="flex min-h-[76px] items-center gap-3 rounded-xl border border-[#232A33] bg-[#0B0D10] px-3 py-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1B222A] text-[#CBD3DC]"><Icon className="h-4 w-4" /></span>
+                        <div>
+                          <p className="text-[10px] uppercase tracking-wider text-[#687382]">0{index + 1}</p>
+                          <p className="mt-0.5 text-sm font-medium">{step.label}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 rounded-xl border border-[#232A33] bg-[#0B0D10] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8B95A5]">Designed around cleaning work</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {["Regular domestic", "Deep cleans", "Bond / end-of-lease", "Commercial"].map((service) => (
+                      <span key={service} className="rounded-md border border-[#232A33] bg-[#12161B] px-2.5 py-1.5 text-xs text-[#C1CAD4]">{service}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="pointer-events-none absolute -bottom-8 -right-8 -z-10 h-40 w-40 rounded-full bg-slate-500/10 blur-3xl" />
+            </div>
+          </div>
         </section>
 
-        <section id="automation">
-          <ActionCardsSection />
+        <section className="px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">One workspace, shared records</p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">The whole business, organised around the work.</h2>
+              <p className="mt-4 leading-7 text-[#AAB4C0]">Move from customer conversations to field work and finance without splitting the business across disconnected tools.</p>
+            </div>
+            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {workspaces.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <article key={item.name} className="rounded-xl border border-[#232A33] bg-[#12161B] p-5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#38424F] bg-[#171C22] text-[#CBD3DC]"><Icon className="h-4 w-4" /></span>
+                    <h3 className="mt-5 text-base font-semibold">{item.name}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#AAB4C0]">{item.detail}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
-        <section id="technology">
-          <TechnologySection />
+        <section className="border-y border-[#232A33] bg-[#101317] px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Smart Tasks</p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Routine follow-through, with clear checkpoints.</h2>
+              <p className="mt-4 leading-7 text-[#AAB4C0]">Deterministic-first routines keep everyday work moving. Review the record and evidence before anything consequential is confirmed.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {smartTasks.map((task) => (
+                <div key={task} className="flex items-start gap-3 rounded-xl border border-[#232A33] bg-[#12161B] p-4">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#1B222A] text-[#CBD3DC]"><Check className="h-4 w-4" /></span>
+                  <span className="text-sm font-medium leading-6">{task}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section id="highlights">
-          <FeaturesShowcase />
+        <section className="px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Choose how much assistance you want</p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">A clear path from helpful tasks to a governed AI team.</h2>
+              <p className="mt-4 leading-7 text-[#AAB4C0]">Free stays useful on its own. Paid tiers add assistance and proactive coordination, with business-level budgets and limits.</p>
+            </div>
+            <div className="mt-10 grid gap-4 lg:grid-cols-3">
+              {plans.map((plan) => (
+                <article key={plan.name} className="rounded-xl border border-[#232A33] bg-[#12161B] p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B95A5]">{plan.label}</p>
+                  <h3 className="mt-3 text-2xl font-semibold">{plan.name}</h3>
+                  <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#AAB4C0]">{plan.detail}</p>
+                  <div className="mt-5 h-px bg-[#232A33]" />
+                  <p className="mt-4 text-xs leading-5 text-[#8B95A5]">AI actions stay scoped to your business permissions and configured usage limits.</p>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section id="use-cases">
-          <UseCasesSection />
+        <section className="px-5 pb-20 sm:px-8 lg:pb-24">
+          <div className="mx-auto flex max-w-7xl flex-col gap-8 rounded-2xl border border-[#38424F] bg-[#12161B] p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">A practical start</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Bring the next customer, quote and job into view.</h2>
+              <p className="mt-3 leading-7 text-[#AAB4C0]">Use Titan Zero as the operating layer for your cleaning business, from reception through field work and finance.</p>
+            </div>
+            <Button asChild size="lg" className="h-12 shrink-0 rounded-lg bg-[#F0F3F6] px-5 font-semibold text-[#0B0D10] hover:bg-white">
+              <Link href="/login">Open Titan Zero <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+          </div>
         </section>
-
-        <section id="testimonials">
-          <TestimonialsSection />
-        </section>
-
-        <section id="integrations">
-          <IntegrationsGrid />
-        </section>
-
-        <section id="pricing">
-          <PricingSection />
-        </section>
-
-        <section id="contact">
-          <ContactSection />
-        </section>
-
-        <CTASection />
       </main>
 
-      <Footer />
+      <footer className="border-t border-[#232A33] px-5 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <a href="https://titanzero.io" className="text-sm font-semibold tracking-wide text-[#F0F3F6]">Titan Zero</a>
+          <p className="text-xs text-[#8B95A5]">Cleaning business operations, from enquiry to payment.</p>
+          <div className="flex gap-5 text-xs text-[#AAB4C0]">
+            <Link href="/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/terms" className="hover:text-white">Terms</Link>
+            <a href="https://titanzero.io" className="hover:text-white">Marketing site</a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
