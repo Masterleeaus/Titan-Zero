@@ -374,7 +374,7 @@ export async function executePaymentAttempt(i:Invoice,actorId:string,expected:Pa
   // The sender classifies only an exact scoped server reply after the locked key lookup.
   // A transport error or ambiguous conflict throws and leaves the journal intact.
   const outcome=await send(p);
-  if (outcome===null||typeof outcome!=="string") {
+  if (typeof outcome!=="string") {
     const warning=paymentRefusalWarning(outcome===null?"balance":outcome.reason);
     try {
       clearPaymentJournal(i,actorId,p,durable,legacy);
