@@ -43,7 +43,7 @@ TZFD_PAIRING_ENDPOINT=https://titanzero.pro/api/tzfd/pair
 
 The sole application host is `titanzero.pro`; `titanzero.io` is the public website, not a pairing or hosted API origin. Since #477 the server default in `server/routes/core/front-desk-routes.ts` advertises `https://titanzero.pro/api/tzfd/v1/ai` (pairing at `/api/tzfd/pair` on the same host). `TZFD_FEATURE_ENDPOINT` and `TZFD_PAIRING_ENDPOINT` still override both.
 
-The signed `feature_endpoint` returned by pairing must pass the plugin's exact-host check. Front Desk main (`TZSEM_AI_Pairing::feature_hosts()`, plugin test K0) allows `titanzero.pro`, `superchargedat.work` and `app.superchargedat.work`, and its pairing URL already defaults to `titanzero.pro`, so current clients accept the canonical default. A plugin build older than that allowlist rejects it: release the current plugin, or set the two endpoint settings to a legacy host for such a site until it is updated.
+The signed `feature_endpoint` returned by pairing must pass the plugin's exact-host check. Historical allowlist entries are compatibility evidence only; new deployment targets only titanzero.pro. Front Desk main (`TZSEM_AI_Pairing::feature_hosts()`, plugin test K0) allows `titanzero.pro`, `superchargedat.work` and `app.superchargedat.work`, and its pairing URL already defaults to `titanzero.pro`, so current clients accept the canonical default. A plugin build older than that allowlist rejects it: release the current plugin, or set the two endpoint settings to a legacy host for such a site until it is updated.
 
 Before release:
 

@@ -4,6 +4,8 @@
 
 Titan Zero is one **cleaning-business operating system**, from the first enquiry to the final payment. The public site is https://titanzero.io; the application is https://titanzero.pro. Core cleaning plus reviewed specialist cleaning expansion candidates; general trades and handyman are excluded. Specialist scope requires verified Service DNA, competency and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, shared intelligence/runtime and Business, Field and Customer experiences.
 
+The integrated public landing/pricing routes in Titan-Zero are the launch target (titanzero.io public marketing, titanzero.pro authenticated app); the separate Titan Zero Website repository supplies content and imagery only. Verify actual hostname routing and public/private boundaries on staging.
+
 
 ## Canonical lifecycle, workforce and delivery surfaces
 

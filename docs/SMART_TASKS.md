@@ -28,7 +28,7 @@ AI model or a queue directly, and nothing is mounted on a route yet.
 
 - Actions come only from a fixed allowlist. Each has a risk: read, write, or **approval**. An approval action
   pauses the run until a person approves it, then the run resumes where it stopped.
-- Every action names the Supercharged module whose records it touches: platform, business management, scheduling
+- Every action names the canonical Titan Zero module whose records it touches: platform, business management, scheduling
   or workforce capability (#615). A Smart Task goes through that module, never another module's tables.
 - The company comes from the task, never from the trigger's data. Conditions cannot read `companyId`, and the
   path reader refuses `__proto__`, `prototype` and `constructor`.

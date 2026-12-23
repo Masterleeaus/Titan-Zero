@@ -6,6 +6,8 @@
 
 Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. General trades/handyman remain donor-only. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
 
+The integrated public landing/pricing routes in Titan-Zero are the launch target (titanzero.io public marketing, titanzero.pro authenticated app); the separate Titan Zero Website repository supplies content and imagery only. Verify actual hostname routing and public/private boundaries on staging.
+
 Learn → Launch → Operate → Expand → Automate → Scale; existing businesses may fast-track into Operate, and Expand/Automate can progress in parallel under gates #1378–#1384. Three scoped portals (Business, Field, Customer); five delivery surfaces (Cockpit, role PWA, decision-typed Swipe/Activity Feed, Omnichannel Inbox, verified Messaging Bots). Academy is approved learning and compiled Service DNA operational knowledge, not a second runtime; #631/#1321/#1118.
 
 Customer workforce: 43 roles (6 L4 lifecycle orchestrators, 9 L3 cross-stage managers, 15 L2 specialists and 13 L1 deterministic workers); 15 internal platform and 11 infrastructure identities outside the customer roster. Sales, Operations and Finance are functional delivery slices. Rank, commercial entitlement, competence and autonomy are independent. #489/#1372–#1377/#1387.
