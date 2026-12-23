@@ -97,3 +97,18 @@ test('ordinary questions and explicit drafts still get exactly one bounded model
     assert.deepEqual(followUp, { status: 200, data: { kind: 'reply', text: 'Draft text for review.' }, modelCalls: 1 });
   } finally { await close(); }
 });
+
+test('malformed request text never reaches the mounted provider and explicit multiline drafting still works', async () => {
+  const {observe,close}=await mounted();
+  try {
+    for (const text of ['What is a dep\u200bosit?', 'What is a deposit?\u0000', 'draft a note\u202e', 'Sales team: draft a note\u0007', 'revise previous draft: shorter\u2066', 'What is \ud800?']) {
+      assert.deepEqual(await observe({text, ...(text.startsWith('revise') ? {previousDraft:'Original'} : {})}), {status:400,data:null,modelCalls:0});
+    }
+    for (const text of ['What is a deposit?\nPlease explain.', 'How should I\tquote?', 'customer\ncount']) {
+      assert.deepEqual(await observe({text}), {status:200,data:{kind:'unsupported'},modelCalls:0});
+    }
+    assert.deepEqual(await observe({text:'Sales team: draft a follow-up.\nMention Friday.'}), {status:200,data:{kind:'draft',text:'Draft text for review.'},modelCalls:1});
+    assert.equal((await observe({text:'What is a deposit?'})).modelCalls,1);
+    assert.equal((await observe({text:'customer count'})).modelCalls,0);
+  } finally {await close();}
+});

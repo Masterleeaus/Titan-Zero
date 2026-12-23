@@ -6,13 +6,21 @@ import type { ToolRegistry } from '../../workforce/runtime/tool-registry.ts';
 import { getActiveWorkforceRuntime } from '../../workforce/runtime/compose.ts';
 import { compactJson, compactText } from '../../workforce/runtime/question-trim.ts';
 
+// Ordinary line breaks and tabs are permitted in explicitly requested drafts.
+// Other control/format characters and unpaired UTF-16 surrogates must not enter
+// either the verified-intent path or a paid model fallback.
+export function validAssistantQuestionText(text: unknown): text is string {
+  return typeof text === 'string' && text.length <= 256 && !!text.trim() &&
+    !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(text.replace(/[\t\r\n]/g, ''));
+}
+
 export function registerAssistantReadRoutes(app: Express, deps: { authenticate: RequestHandler; requireMember: RequestHandler; registry: ToolRegistry | null }): void {
   app.post('/api/desk/assistant/read', deps.authenticate, deps.requireMember, async (req: AuthRequest, res: Response) => {
     if (typeof req.userId !== 'string' || !req.userId || req.user?.id !== req.userId) return res.status(401).json({ error: 'Authentication required' });
     const body: unknown = req.body;
     if (!body || typeof body !== 'object' || Object.getPrototypeOf(body) !== Object.prototype || !Object.hasOwn(body, 'text') || Object.keys(body).some(key=>key!=='text'&&key!=='previousDraft'&&key!=='history')) return res.status(400).json({ error: 'Invalid Assistant request' });
     const text = (body as { text: unknown }).text;
-    if (typeof text !== 'string' || !text.trim() || text.length > 256) return res.status(400).json({ error: 'Invalid Assistant request' });
+    if (!validAssistantQuestionText(text)) return res.status(400).json({ error: 'Invalid Assistant request' });
     const previousDraft = Object.hasOwn(body,'previousDraft') ? (body as {previousDraft:unknown}).previousDraft : undefined;
     const refinement = /^(?:(sales|operations|finance administration) team:\s*)?revise previous draft:\s*(\S.*)$/is.exec(text.trim());
     if (Object.hasOwn(body,'previousDraft') && (!refinement || typeof previousDraft !== 'string' || !previousDraft.trim() || previousDraft.length > 1500)) return res.status(400).json({error:'Invalid Assistant draft context'});
@@ -71,6 +79,10 @@ export function registerAssistantReadRoutes(app: Express, deps: { authenticate: 
       if (typeof draft !== 'string' || !draft.trim()) return res.status(503).json({ error:'Assistant drafting unavailable' });
       return res.json({data:{kind:'draft',text:draft}});
     }
+    // Exact intent recognition refuses line breaks and tabs. Do not convert that
+    // invalid classification into general-model eligibility; explicit drafts above
+    // remain the only intentional multiline processing path.
+    if (answer.kind === 'unsupported' && /[\t\r\n]/.test(text)) return res.json({ data: answer });
     // A question the verified reads and explicit drafting can't handle may get one bounded
     // general reply on a paid plan. Only the user's own question goes to the provider: no
     // records, counts, tool output, company or actor details. Nothing is written or sent.

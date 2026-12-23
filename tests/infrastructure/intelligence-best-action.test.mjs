@@ -30,3 +30,30 @@ test('malformed ranking and thresholds fail closed', () => {
   assert.equal(decide(Array.from({ length: 101 }, (_, i) => candidate(`a${i}`, 0.8))).status, 'abstain');
   assert.equal(chooseBestAction(scope, ranking([candidate('a', 0.8)]), { ...thresholds, margin: 0 }, 120).status, 'abstain');
 });
+
+test('ranked evidence is closed data, not inherited fields, getters or sparse entries', () => {
+  let reads = 0;
+  const valid = candidate('a', 0.8);
+  const bad = {...valid};
+  Object.defineProperty(bad, 'score', {enumerable:true, get(){reads++;return 0.8;}});
+  const array = [];
+  Object.defineProperty(array, '0', {enumerable:true,get(){reads++;return valid;}});
+  const badScope = {...scope};
+  Object.defineProperty(badScope, 'companyId', {enumerable:true,get(){reads++;return 'c1';}});
+  const badRanking = ranking([valid]);
+  Object.defineProperty(badRanking, 'candidates', {enumerable:true,get(){reads++;return [valid];}});
+  const badThresholds = {...thresholds};
+  Object.defineProperty(badThresholds, 'margin', {enumerable:true,get(){reads++;return 0.05;}});
+  const malformed = [
+    [badScope, ranking([valid]), thresholds],
+    [scope, badRanking, thresholds],
+    [scope, ranking([valid]), badThresholds],
+    ...[[bad], array, Array(1), [Object.create(valid)], [{...valid, extra:true}], [{...valid, [Symbol('extra')]:1}]].map(c => [scope,ranking(c),thresholds]),
+    [Object.create(scope),ranking([valid]),thresholds],
+    [scope,{...ranking([valid]),extra:true},thresholds],
+  ];
+  for (const [s,r,t] of malformed) assert.deepEqual(chooseBestAction(s,r,t,120).reasons,['invalid_ranking']);
+  assert.equal(reads,0);
+  assert.equal(decide([Object.assign(Object.create(null),valid)]).optionId,'a');
+  assert.equal(decide(Object.freeze([Object.freeze(valid)])).optionId,'a');
+});

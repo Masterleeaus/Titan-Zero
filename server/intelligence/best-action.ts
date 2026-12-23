@@ -34,8 +34,49 @@ function result(optionId: string | null, reasons: Reason[]): BestAction {
 function validScope(s: DecisionScope): boolean {
   return !!s && id(s.companyId) && id(s.subjectId) && id(s.revision);
 }
+// A closed server projection is data, not an executable object. Never evaluate getters
+// or inherit ranking fields; freeze a private snapshot before evaluating the evidence.
+function snapshotRecord<T>(input: unknown, keys: readonly string[]): T | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const proto = Object.getPrototypeOf(input);
+  if (proto !== Object.prototype && proto !== null) return null;
+  if (Reflect.ownKeys(input).length !== keys.length) return null;
+  const copy: Record<string, unknown> = Object.create(null);
+  for (const key of keys) {
+    const descriptor = Object.getOwnPropertyDescriptor(input, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return null;
+    copy[key] = descriptor.value;
+  }
+  return Object.freeze(copy) as T;
+}
+const scopeKeys = ['companyId', 'subjectId', 'revision'] as const;
+function snapshotRanking(input: unknown): RankingProjection | null {
+  const ranking = snapshotRecord<RankingProjection>(input, [...scopeKeys, 'observedAt', 'expiresAt', 'candidates']);
+  if (!ranking || !Array.isArray(ranking.candidates) || ranking.candidates.length > 100) return null;
+  const candidates: RankedCandidate[] = [];
+  for (let i = 0; i < ranking.candidates.length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(ranking.candidates, String(i));
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return null;
+    const candidate = snapshotRecord<RankedCandidate>(descriptor.value, ['optionId', 'eligibility', 'score', 'confidence', 'coverage']);
+    if (!candidate) return null;
+    candidates.push(candidate);
+  }
+  return Object.freeze({ ...ranking, candidates: Object.freeze(candidates) });
+}
+
 /** Accept only trusted server-projected, bounded rankings; no user-defined thresholds or authority. */
-export function chooseBestAction(scope: DecisionScope, ranking: RankingProjection, thresholds: DecisionThresholds, now: number): BestAction {
+export function chooseBestAction(rawScope: DecisionScope, rawRanking: RankingProjection, rawThresholds: DecisionThresholds, now: number): BestAction {
+  try {
+    const scope = snapshotRecord<DecisionScope>(rawScope, scopeKeys);
+    const ranking = snapshotRanking(rawRanking);
+    const thresholds = snapshotRecord<DecisionThresholds>(rawThresholds, ['confidence', 'coverage', 'margin']);
+    if (!scope || !ranking || !thresholds) return result(null, ['invalid_ranking']);
+    return chooseSnapshot(scope, ranking, thresholds, now);
+  } catch {
+    return result(null, ['invalid_ranking']);
+  }
+}
+function chooseSnapshot(scope: DecisionScope, ranking: RankingProjection, thresholds: DecisionThresholds, now: number): BestAction {
   if (!validScope(scope) || !validScope(ranking) || !thresholds || !unit(thresholds.confidence) || !unit(thresholds.coverage) || !unit(thresholds.margin) || thresholds.margin <= 0 || !instant(now)) return result(null, ['invalid_ranking']);
   if (scope.companyId !== ranking.companyId || scope.subjectId !== ranking.subjectId || scope.revision !== ranking.revision) return result(null, ['scope_mismatch']);
   if (!instant(ranking.observedAt) || !instant(ranking.expiresAt) || ranking.expiresAt <= ranking.observedAt || ranking.observedAt > now || ranking.expiresAt <= now || now - ranking.observedAt > 300_000) return result(null, ['stale_ranking']);
