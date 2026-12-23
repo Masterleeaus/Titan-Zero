@@ -1,0 +1,42 @@
+{
+  "lessonId": "F17-L03",
+  "knowledgeAnswers": [
+    {
+      "id": "F17-L03-K01",
+      "correctIndex": 1,
+      "rationale": "Pooling on timber can cause damage, so the approved low-moisture method is used instead."
+    },
+    {
+      "id": "F17-L03-K02",
+      "correctIndex": 2,
+      "rationale": "Reusing dirty water spreads soil across the floor."
+    },
+    {
+      "id": "F17-L03-K03",
+      "correctIndex": 0,
+      "rationale": "Signs, barriers, routes and drying are the controls for slip risk."
+    }
+  ],
+  "practicalCriteria": [
+    "Selects the wet system suited to the floor and soil in a practical area.",
+    "Sets signs and barriers before starting, and keeps clean and dirty solution separate.",
+    "Stops and switches method when pooling or moisture damage is simulated."
+  ],
+  "passRule": "Correct system chosen, slip controls in place, and method changed when moisture damage was simulated. Observed by an assessor.",
+  "evidenceRequired": [
+    "Assessor observation sheet",
+    "Method change record for the simulated event"
+  ],
+  "stopWorkCriteria": [
+    "Pooling or swelling on timber",
+    "Unguarded wet floor in a pedestrian route",
+    "Water reaching electrical outlets"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "lessonId": "HOT-04",
+  "knowledgeAnswers": [
+    {
+      "id": "HOT-04-K01",
+      "correctIndex": 2,
+      "rationale": "The check is a separate final step after cleaning, so it looks at the finished result."
+    },
+    {
+      "id": "HOT-04-K02",
+      "correctIndex": 1,
+      "rationale": "A sharp is never picked up by hand. The person stops, does not touch it, and follows the sharps and incident procedure."
+    },
+    {
+      "id": "HOT-04-K03",
+      "correctIndex": 0,
+      "rationale": "An uncleared mark is recorded and reported. Hiding it or using an unapproved product is not acceptable."
+    }
+  ],
+  "practicalCriteria": [
+    "Runs the bathroom check in the set order, from the doorway first, with the light on, as observed.",
+    "Checks glass and tiles at an angle, and feels edges for residue with a clean cloth.",
+    "Records each uncleared mark on the checklist and reports it, without covering it."
+  ],
+  "passRule": "Knowledge checks: 80 percent pass mark (all three correct). Practical criteria are observed and signed off separately by an assessor. A knowledge pass is not practical competence.",
+  "evidenceRequired": [
+    "Bathroom checklist with each zone ticked",
+    "Assessor observation record"
+  ],
+  "stopWorkCriteria": [
+    "Sharp or biological material handled by hand",
+    "Electrical appliance opened or repaired by a person without the relevant licence"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

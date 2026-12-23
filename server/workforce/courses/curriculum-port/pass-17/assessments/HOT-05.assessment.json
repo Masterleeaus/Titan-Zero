@@ -1,0 +1,41 @@
+{
+  "lessonId": "HOT-05",
+  "knowledgeAnswers": [
+    {
+      "id": "HOT-05-K01",
+      "correctIndex": 0,
+      "rationale": "A stain under the sheets is still on the bed and can be seen or felt when the bed is turned down."
+    },
+    {
+      "id": "HOT-05-K02",
+      "correctIndex": 1,
+      "rationale": "A stained cover is not used. It is reported and replaced under the spare linen procedure."
+    },
+    {
+      "id": "HOT-05-K03",
+      "correctIndex": 2,
+      "rationale": "Clean hands and keeping linen off the floor protect it from contamination."
+    }
+  ],
+  "practicalCriteria": [
+    "Builds a simulated bed in the set layer order, smoothing each layer before the next is added.",
+    "Checks the mattress, protector and each cover for stains, tears and lint, and reports a seeded fault.",
+    "Carries clean linen to the bed without contact with the floor, bins or bathroom areas, as observed."
+  ],
+  "passRule": "Knowledge checks: 80 percent pass mark (all three correct). Practical criteria are observed and signed off separately by an assessor. A knowledge pass is not practical competence.",
+  "evidenceRequired": [
+    "Linen check recorded on the simulated room checklist",
+    "Assessor observation record and photo of the made bed"
+  ],
+  "stopWorkCriteria": [
+    "Stained or torn linen placed on a bed for a guest",
+    "Clean linen placed on the floor"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
