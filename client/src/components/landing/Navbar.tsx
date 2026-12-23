@@ -18,15 +18,14 @@ import { Button } from "@/components/ui/button";
 import { useBranding } from "@/components/BrandingProvider";
 import { AuthStorage } from "@/lib/auth-storage";
 import { LandingLanguageSelector } from "@/components/LandingLanguageSelector";
-import { CveTestCallDialog } from "@/components/CveTestCallDialog";
 
 // Route theme map: determines if page hero is dark or light background
 const routeThemeMap: Record<string, "dark" | "light"> = {
-  "/": "light",
-  "/features": "light",
-  "/use-cases": "light", 
-  "/pricing": "light",
-  "/integrations": "light",
+  "/": "dark",
+  "/features": "dark",
+  "/use-cases": "dark",
+  "/pricing": "dark",
+  "/integrations": "dark",
   "/blog": "light",
   "/contact": "light",
 };
@@ -52,7 +51,11 @@ export function Navbar() {
   ];
   
   // Determine page theme based on route
-  const pageTheme = routeThemeMap[location] || "light";
+  const isGraphiteRoute =
+    location.startsWith("/cleaning") ||
+    location.startsWith("/plugins") ||
+    ["/start-cleaning-business", "/expand-cleaning-business", "/ai-for-cleaning-businesses"].includes(location);
+  const pageTheme = routeThemeMap[location] || (isGraphiteRoute ? "dark" : "light");
   
   // Resolve logo based on background:
   // logo_url_dark = logo FOR dark backgrounds (white/light colored logo)
@@ -237,11 +240,7 @@ export function Navbar() {
 
           <div className="hidden lg:flex items-center gap-2">
             <LandingLanguageSelector needsLightText={needsLightText} />
-            <CveTestCallDialog
-              buttonClassName="h-9 px-5 text-sm"
-              buttonText="Test Call"
-            />
-            <Button
+<Button
               onClick={handleSignIn}
               data-testid="button-nav-signin"
               className="bg-brand text-brand-foreground font-medium rounded-full px-6"
@@ -332,11 +331,7 @@ export function Navbar() {
                     <span className="text-sm text-gray-400">{t('common.language')}</span>
                     <LandingLanguageSelector needsLightText={true} />
                   </div>
-                  <CveTestCallDialog
-                    buttonClassName="w-full justify-center h-10 text-sm"
-                    buttonText="Test Call"
-                  />
-                  <Button
+<Button
                     className="w-full justify-center h-10 bg-brand text-brand-foreground font-medium rounded-full"
                     onClick={handleSignIn}
                     data-testid="button-mobile-signin"
