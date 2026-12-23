@@ -339,7 +339,7 @@ Open for review. Each was the best option I could see; say if any should change.
 
 - RS1. **A repeating clean is a set of ordinary bookings.** `bookSeries` books every visit as its own confirmed
   appointment, so reminders, moves, cancels, invoices and the quote handoff work on each visit unchanged. Migration
-  0087 adds `series_id` and `series_index` (1 to 52) to `chatbot_appointments`, and two rows of one company can never
+  0088 adds `series_id` and `series_index` (1 to 52) to `chatbot_appointments`, and two rows of one company can never
   share a series and visit number. Service agreements, visit generation and dispatch stay with #706; this is only the booking side.
 - RS2. **Repeats are every week, fortnight or four weeks, for 2 to 26 visits.** The last visit must start within 364
   days of the first, the same horizon as a move. Calendar months are left out: "the 3rd Tuesday" and "the 31st" need

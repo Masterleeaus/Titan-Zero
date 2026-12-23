@@ -113,7 +113,7 @@ export const chatbotAppointments = pgTable(
     // Migration 0053: the catalogue service and its version that priced the booking. Both null or both set; fixed once set.
     serviceId: uuid("service_id"),
     serviceVersion: integer("service_version"),
-    // Migration 0087 (#706/#630): repeat visits of one recurring clean share series_id; series_index 1 is the first.
+    // Migration 0088 (#706/#630): repeat visits of one recurring clean share series_id; series_index 1 is the first.
     seriesId: varchar("series_id"),
     seriesIndex: smallint("series_index"),
     // Goes up on every change, so a stale cancel or reschedule can be refused.

@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-runtime/adapters/work-runtime-adapter.ts; blob 98138c152629fe6f33cb5aa0724fc4ae40b12c21.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-runtime/adapters/work-runtime-adapter.mjs
 import {
   TITAN_ADAPTER_CAPABILITIES,

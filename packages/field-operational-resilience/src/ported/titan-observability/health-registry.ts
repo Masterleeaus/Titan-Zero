@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-observability/health-registry.ts; blob 3ebbea1f65e0ad877cf2ff727f1dea54b63661a7.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-observability/health-registry.mjs
 const clone=value=>value==null?value:JSON.parse(JSON.stringify(value));
 const safeError=error=>String(error?.message||error||'unknown error');

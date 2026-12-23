@@ -119,7 +119,7 @@ export interface NewAppointment {
   currency?: string | null;
   serviceId?: string | null;
   serviceVersion?: number | null;
-  /** Recurring cleans (#706/#630, 0087): the series and the visit's place in it, 1 first. Both or neither. */
+  /** Recurring cleans (#706/#630, 0088): the series and the visit's place in it, 1 first. Both or neither. */
   seriesId?: string | null;
   seriesIndex?: number | null;
 }

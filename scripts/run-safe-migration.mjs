@@ -174,8 +174,10 @@ const MIGRATIONS = [
   { file: '0085_workforce_customer_email_outbox.sql', required: true },
   // Issue #630: versioned booking calendar settings.
   { file: '0086_booking_calendar_settings.sql', required: true },
+  // Issue #931/#489: earned-autonomy evidence, with the Agent Team customer email writer.
+  { file: '0087_autonomy_output_evidence.sql', required: true },
   // Issue #706/#630: recurring cleans group repeat visits into a booking series.
-  { file: '0087_booking_series.sql', required: true },
+  { file: '0088_booking_series.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

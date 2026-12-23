@@ -246,6 +246,14 @@ export interface ToolRegistryOptions {
   /** Shadow service for predictive writes (R8). Absent: a predictive write is refused and nothing is staged. */
   predictiveShadow?: PredictiveShadow;
   /**
+   * Called after an agent's customer_send call for an Agent Team ran on a human approval (#489, #931). The earned-autonomy
+   * writer re-reads its own durable sources; nothing in the event is trusted on its own. Errors are ignored: the call's
+   * outcome never depends on it. Absent: nothing is recorded.
+   */
+  onApprovedTeamSend?: (event: {
+    companyId: CompanyId; teamId: string; producerId: string; toolId: string; risk: RiskTier; approvedBy: string; idempotencyKey: string;
+  }) => unknown | Promise<unknown>;
+  /**
    * Company rules (requireApprovalFor, deniedTools) applied to every call through evaluatePolicy.
    * Optional. Absent means no company rules. A malformed value refuses every call.
    */
@@ -1206,6 +1214,18 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
       }
 
       const outcome = await execute(companyId, base, definition, params, idempotent, approvedBy);
+
+      if (outcome.outcome === 'executed' && outcome.reason === undefined && options.onApprovedTeamSend !== undefined &&
+          definition.category === 'customer_send' && teamId !== null && approvedBy !== null && idempotent !== null &&
+          actor.kind === 'agent' && outcome.output?.sent === true) {
+        try {
+          await options.onApprovedTeamSend({
+            companyId, teamId, producerId: actor.agentId, toolId, risk: definition.risk, approvedBy, idempotencyKey: idempotent.providerKey,
+          });
+        } catch {
+          // Evidence is advisory. A failed record leaves the count unchanged and never affects the send.
+        }
+      }
 
       // Completion is recorded only after a successful run. A failed run leaves the key claimed but not completed,
       // so a repeat is refused as in-flight until the claim expires. If the write fails, the same thing happens.

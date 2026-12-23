@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/load-shedding.ts; blob 068b7aa2c08dc4a252d9e82f2a40f1909a155c2d.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/load-shedding.mjs
 const clean = value => String(value ?? '').trim();
 const arr = value => Array.isArray(value) ? value : [];

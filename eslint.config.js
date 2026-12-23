@@ -103,6 +103,26 @@ export default tseslint.config(
     },
   },
   {
+    // These exact original donor snapshots are blob-tested by donor-starter-planning-source
+    // and donor-evidence-to-cash-source tests. Preserve original bytes, not native style.
+    // No production callers; every other rule and every native adaptation stays linted.
+    files: [
+      "server/workforce/settings/starter-evidence-to-cash-source/source/titan-workforce/starter-agents/invoicing/invoicing-agent.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/quote/quote-agent.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-adapter.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-adversarial-batch.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-approval-escalation.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-certification.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-cleaning-requirements.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-conflict-detector.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-matcher.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-observability.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-offline-replay.mjs",
+      "server/workforce/settings/starter-planning-source/source/titan-workforce/starter-agents/scheduling/scheduling-state-machine.mjs",
+    ],
+    rules: { "semi": "off" },
+  },
+  {
     ignores: [
       ...gitignored,
       "node_modules/",

@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/bounded-fanout.ts; blob 8e140d172a6c6fce9a396d35983697a661c2f5ed.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/bounded-fanout.mjs
 const clean = value => String(value ?? '').trim();
 const arr = value => Array.isArray(value) ? value : [];

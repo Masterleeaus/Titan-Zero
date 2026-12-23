@@ -11,7 +11,7 @@
   "files": [
     {
       "source": "packages/domain/src/__tests__/assessment-summary.unit.test.ts",
-      "target": "packages/field-workforce-domain/src/__tests__/assessment-summary.unit.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/assessment-summary.unit.test.ts",
       "sourceBlob": "232e4c2f66a3807742d2e29320d453aa992e6efb",
       "bytes": 8857,
       "classification": "original_test",
@@ -22,7 +22,7 @@
     },
     {
       "source": "packages/domain/src/__tests__/construction-profiles.unit.test.ts",
-      "target": "packages/field-workforce-domain/src/__tests__/construction-profiles.unit.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/construction-profiles.unit.test.ts",
       "sourceBlob": "8a77c26443a1ce72c960f5c5011d7b1e1ba45bc5",
       "bytes": 1676,
       "classification": "original_test",
@@ -33,7 +33,7 @@
     },
     {
       "source": "packages/domain/src/__tests__/scope-modifier.unit.test.ts",
-      "target": "packages/field-workforce-domain/src/__tests__/scope-modifier.unit.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/__tests__/scope-modifier.unit.test.ts",
       "sourceBlob": "37492a77e2e06d2ddb459117e25bdb764222b63b",
       "bytes": 3429,
       "classification": "original_test",
@@ -44,7 +44,7 @@
     },
     {
       "source": "packages/domain/src/assessment-summary.ts",
-      "target": "packages/field-workforce-domain/src/assessment-summary.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/assessment-summary.ts",
       "sourceBlob": "312649ad5ddadf698bc850f759fc9dc1fc33c633",
       "bytes": 10735,
       "classification": "original_source",
@@ -55,7 +55,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-authority.test.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-authority.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-authority.test.ts",
       "sourceBlob": "25a96258beb5f07c570046353e9931460de3e530",
       "bytes": 1234,
       "classification": "original_test",
@@ -66,7 +66,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-authority.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-authority.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-authority.ts",
       "sourceBlob": "e8e6ea04f31a8df34e0de9e5dc929b6f42907b01",
       "bytes": 3267,
       "classification": "original_source",
@@ -77,7 +77,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-bootstrap.test.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-bootstrap.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-bootstrap.test.ts",
       "sourceBlob": "9b1d3535c9d8ec6d400c7bf844cb59c1b47a25ed",
       "bytes": 982,
       "classification": "original_test",
@@ -88,7 +88,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-bootstrap.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-bootstrap.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-bootstrap.ts",
       "sourceBlob": "c319772cf680943ad1c72f622c4e6f162c7c3185",
       "bytes": 1840,
       "classification": "original_source",
@@ -99,7 +99,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-commands.test.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-commands.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-commands.test.ts",
       "sourceBlob": "26627d64c06f7e5e2dc5cf22930f8474e53fadc6",
       "bytes": 1196,
       "classification": "original_test",
@@ -110,7 +110,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-commands.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-commands.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-commands.ts",
       "sourceBlob": "ef727e8ba26ec590fc07264fed3dba3673535200",
       "bytes": 5819,
       "classification": "original_source",
@@ -121,7 +121,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-navigation.test.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-navigation.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-navigation.test.ts",
       "sourceBlob": "43324115bb689a6bc7b3e8a3a08ba5af7741d690",
       "bytes": 1367,
       "classification": "original_test",
@@ -132,7 +132,7 @@
     },
     {
       "source": "packages/domain/src/business-ops-navigation.ts",
-      "target": "packages/field-workforce-domain/src/business-ops-navigation.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/business-ops-navigation.ts",
       "sourceBlob": "2cf86b1e1a0c21b9a967199dcd9aa1c7854b7ff0",
       "bytes": 3557,
       "classification": "original_source",
@@ -143,7 +143,7 @@
     },
     {
       "source": "packages/domain/src/commerce.test.ts",
-      "target": "packages/field-workforce-domain/src/commerce.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/commerce.test.ts",
       "sourceBlob": "02922afe8d315c13184cb3c0779baf5e8cc7685d",
       "bytes": 1906,
       "classification": "original_test",
@@ -153,7 +153,7 @@
     },
     {
       "source": "packages/domain/src/commerce.ts",
-      "target": "packages/field-workforce-domain/src/commerce.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/commerce.ts",
       "sourceBlob": "4e49a4d59324c40faf14f8bd44685f0c48a5ef9f",
       "bytes": 3380,
       "classification": "original_source",
@@ -163,7 +163,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/carpentry.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/carpentry.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/carpentry.ts",
       "sourceBlob": "cdea297c61f2231e3e0eab69fde9cf2fd8ab4d39",
       "bytes": 3809,
       "classification": "original_source",
@@ -174,7 +174,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/drywall.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/drywall.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/drywall.ts",
       "sourceBlob": "39767312a70556fb08e5d0bbf321fefd6c9bc0bd",
       "bytes": 2792,
       "classification": "original_source",
@@ -185,7 +185,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/electrical.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/electrical.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/electrical.ts",
       "sourceBlob": "414c66822b0f52fb25235bba63d03773623ec5db",
       "bytes": 3424,
       "classification": "original_source",
@@ -196,7 +196,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/index.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/index.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/index.ts",
       "sourceBlob": "900a0c07b6953159ecd40976063b215bd04d0788",
       "bytes": 3514,
       "classification": "original_source",
@@ -207,7 +207,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/painting.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/painting.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/painting.ts",
       "sourceBlob": "7ee34bf974d6e5dcc24d8aa38b0208236ff7a031",
       "bytes": 2730,
       "classification": "original_source",
@@ -218,7 +218,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/plumbing.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/plumbing.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/plumbing.ts",
       "sourceBlob": "af6e0042fa9a05e1852714154df35f00be620404",
       "bytes": 2270,
       "classification": "original_source",
@@ -229,7 +229,7 @@
     },
     {
       "source": "packages/domain/src/construction-profiles/types.ts",
-      "target": "packages/field-workforce-domain/src/construction-profiles/types.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/construction-profiles/types.ts",
       "sourceBlob": "df3e58017fef8e5ccf7b099f88e412bca92f967d",
       "bytes": 1123,
       "classification": "original_source",
@@ -240,7 +240,7 @@
     },
     {
       "source": "packages/domain/src/deposit-policy.test.ts",
-      "target": "packages/field-workforce-domain/src/deposit-policy.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/deposit-policy.test.ts",
       "sourceBlob": "6dd099f418338fb433b1f73d8aa1c26f31931b35",
       "bytes": 2995,
       "classification": "original_test",
@@ -250,7 +250,7 @@
     },
     {
       "source": "packages/domain/src/dovetails.test.ts",
-      "target": "packages/field-workforce-domain/src/dovetails.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/dovetails.test.ts",
       "sourceBlob": "c5d8f5890988e5a28e876f6d3240e80e47e4c39c",
       "bytes": 5009,
       "classification": "original_test",
@@ -260,7 +260,7 @@
     },
     {
       "source": "packages/domain/src/dovetails.ts",
-      "target": "packages/field-workforce-domain/src/dovetails.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/dovetails.ts",
       "sourceBlob": "d577b73c480fbf1b8e32973c6f539258c014aaf5",
       "bytes": 35799,
       "classification": "original_source",
@@ -270,7 +270,7 @@
     },
     {
       "source": "packages/domain/src/entity-types.ts",
-      "target": "packages/field-workforce-domain/src/entity-types.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/entity-types.ts",
       "sourceBlob": "9b35aaa25d9d5c3f32f82831b856cf4e490c9161",
       "bytes": 7268,
       "classification": "original_source",
@@ -280,7 +280,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/__tests__/engine.test.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/__tests__/engine.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/__tests__/engine.test.ts",
       "sourceBlob": "10b393b076b8be10158d83404f8c93f1d9a24863",
       "bytes": 13032,
       "classification": "original_test",
@@ -291,7 +291,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/adapters.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/adapters.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/adapters.ts",
       "sourceBlob": "6ca08fe23afc05ffb7cbb3724869b435c2e2231a",
       "bytes": 10024,
       "classification": "original_source",
@@ -302,7 +302,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/engine.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/engine.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/engine.ts",
       "sourceBlob": "e5d9483d60b1a05fd46537014380c246236b88ab",
       "bytes": 5461,
       "classification": "original_source",
@@ -313,7 +313,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/general.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/general.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/general.ts",
       "sourceBlob": "bd065fbf544e48362db5f6fbd11c0bbbb2eb85dd",
       "bytes": 3120,
       "classification": "original_source",
@@ -324,7 +324,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/guardrails.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/guardrails.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/guardrails.ts",
       "sourceBlob": "c4f513293d05a8e6c58ea1ea304a9926cdf93d35",
       "bytes": 3846,
       "classification": "original_source",
@@ -335,7 +335,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/index.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/index.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/index.ts",
       "sourceBlob": "41b85cb69889539a778784466e76b1f50374c947",
       "bytes": 406,
       "classification": "original_source",
@@ -346,7 +346,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/painting.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/painting.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/painting.ts",
       "sourceBlob": "187aa723bc60d3e70a8de401e89cd00136a91925",
       "bytes": 5562,
       "classification": "original_source",
@@ -357,7 +357,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/parity.test.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/parity.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/parity.test.ts",
       "sourceBlob": "9b047060c9d53cf42552c4e7bc287168fddf1742",
       "bytes": 7271,
       "classification": "original_test",
@@ -368,7 +368,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/rules.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/rules.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/rules.ts",
       "sourceBlob": "2511bf90828782dd186a7e4f1fdcb4a6434de66a",
       "bytes": 1734,
       "classification": "original_source",
@@ -379,7 +379,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/types.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/types.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/types.ts",
       "sourceBlob": "e536e0a3efa3fdec87bd7cc8ee200cd420168fd6",
       "bytes": 5491,
       "classification": "original_source",
@@ -390,7 +390,7 @@
     },
     {
       "source": "packages/domain/src/estimate-engine/views.ts",
-      "target": "packages/field-workforce-domain/src/estimate-engine/views.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-engine/views.ts",
       "sourceBlob": "9cb656bcd1e29a0700e879b58c1a5b2b24fba200",
       "bytes": 1191,
       "classification": "original_source",
@@ -401,7 +401,7 @@
     },
     {
       "source": "packages/domain/src/estimate-schemas.ts",
-      "target": "packages/field-workforce-domain/src/estimate-schemas.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/estimate-schemas.ts",
       "sourceBlob": "4dbc9da574223d401a5edd567e1e1e4f3a8ac43f",
       "bytes": 1030,
       "classification": "original_source",
@@ -412,7 +412,7 @@
     },
     {
       "source": "packages/domain/src/extension.test.ts",
-      "target": "packages/field-workforce-domain/src/extension.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/extension.test.ts",
       "sourceBlob": "0db9aad590d1c51afaa7131af3cce5fd7e336b3c",
       "bytes": 1350,
       "classification": "original_test",
@@ -422,7 +422,7 @@
     },
     {
       "source": "packages/domain/src/extension.ts",
-      "target": "packages/field-workforce-domain/src/extension.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/extension.ts",
       "sourceBlob": "15d741b8a2e1dd53442dee94a783136cdbd1a2c3",
       "bytes": 2925,
       "classification": "original_source",
@@ -432,7 +432,7 @@
     },
     {
       "source": "packages/domain/src/field-service-lifecycle.d.mts",
-      "target": "packages/field-workforce-domain/src/field-service-lifecycle.d.mts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/field-service-lifecycle.d.mts",
       "sourceBlob": "08ca866e7b650c7524b89d0f064e9a1764e81dc7",
       "bytes": 2774,
       "classification": "declaration",
@@ -443,7 +443,7 @@
     },
     {
       "source": "packages/domain/src/field-service-lifecycle.mjs",
-      "target": "packages/field-workforce-domain/src/field-service-lifecycle.mjs",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/field-service-lifecycle.mjs",
       "sourceBlob": "b4d98e951d48e93f3f532d95995fe31a696fd0d3",
       "bytes": 12659,
       "classification": "original_source",
@@ -454,7 +454,7 @@
     },
     {
       "source": "packages/domain/src/field-service-lifecycle.test.mjs",
-      "target": "packages/field-workforce-domain/src/field-service-lifecycle.test.mjs",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/field-service-lifecycle.test.mjs",
       "sourceBlob": "986fdfcd1b2f9089e12a007ac851c0f613238662",
       "bytes": 5748,
       "classification": "original_test",
@@ -465,7 +465,7 @@
     },
     {
       "source": "packages/domain/src/index.test.ts",
-      "target": "packages/field-workforce-domain/src/index.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/index.test.ts",
       "sourceBlob": "532c9e39e6f163b587ed7dc5c2169ad6e44948f7",
       "bytes": 14140,
       "classification": "original_test",
@@ -475,7 +475,7 @@
     },
     {
       "source": "packages/domain/src/index.ts",
-      "target": "packages/field-workforce-domain/src/index.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/index.ts",
       "sourceBlob": "2d43f5221fbd161fb21c2fd93738b9d1d78602d5",
       "bytes": 3293,
       "classification": "original_source",
@@ -485,7 +485,7 @@
     },
     {
       "source": "packages/domain/src/integration-schemas.ts",
-      "target": "packages/field-workforce-domain/src/integration-schemas.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/integration-schemas.ts",
       "sourceBlob": "b5c2c986549d1d470063ca588145eb361c35207d",
       "bytes": 1511,
       "classification": "original_source",
@@ -495,7 +495,7 @@
     },
     {
       "source": "packages/domain/src/interview.ts",
-      "target": "packages/field-workforce-domain/src/interview.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/interview.ts",
       "sourceBlob": "e9ab027c6fc40d919de72059e3f9b3e43cdd11eb",
       "bytes": 1698,
       "classification": "original_source",
@@ -505,7 +505,7 @@
     },
     {
       "source": "packages/domain/src/job-materials.ts",
-      "target": "packages/field-workforce-domain/src/job-materials.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/job-materials.ts",
       "sourceBlob": "ead3bacbd8043ddf07dcbf2d24f596ecce45feb5",
       "bytes": 19383,
       "classification": "original_source",
@@ -516,7 +516,7 @@
     },
     {
       "source": "packages/domain/src/location-privacy.test.ts",
-      "target": "packages/field-workforce-domain/src/location-privacy.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/location-privacy.test.ts",
       "sourceBlob": "51fe6a82d0d2685d8451bb50344c93f863fa0eec",
       "bytes": 1145,
       "classification": "original_test",
@@ -526,7 +526,7 @@
     },
     {
       "source": "packages/domain/src/painting.ts",
-      "target": "packages/field-workforce-domain/src/painting.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/painting.ts",
       "sourceBlob": "bd16fd4de98bd545aae6e9f98b43c46c41226429",
       "bytes": 9538,
       "classification": "original_source",
@@ -537,7 +537,7 @@
     },
     {
       "source": "packages/domain/src/pricing.ts",
-      "target": "packages/field-workforce-domain/src/pricing.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/pricing.ts",
       "sourceBlob": "6ea062ad3714645b014fb1235a3c06b2052bd245",
       "bytes": 3792,
       "classification": "original_source",
@@ -548,7 +548,7 @@
     },
     {
       "source": "packages/domain/src/production-takeoff/door-hardware-1007.test.ts",
-      "target": "packages/field-workforce-domain/src/production-takeoff/door-hardware-1007.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/production-takeoff/door-hardware-1007.test.ts",
       "sourceBlob": "e59d18b257e696738b16f63c94a4107eeb1863f9",
       "bytes": 5699,
       "classification": "original_test",
@@ -559,7 +559,7 @@
     },
     {
       "source": "packages/domain/src/production-takeoff/door-hardware-1007.ts",
-      "target": "packages/field-workforce-domain/src/production-takeoff/door-hardware-1007.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/production-takeoff/door-hardware-1007.ts",
       "sourceBlob": "8edf3fa2cb89cfccabd003a89401cc9a37dc72e0",
       "bytes": 10330,
       "classification": "original_source",
@@ -570,7 +570,7 @@
     },
     {
       "source": "packages/domain/src/production-takeoff/index.ts",
-      "target": "packages/field-workforce-domain/src/production-takeoff/index.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/production-takeoff/index.ts",
       "sourceBlob": "77297c2b7395f92443293602177f670341450f48",
       "bytes": 340,
       "classification": "original_source",
@@ -581,7 +581,7 @@
     },
     {
       "source": "packages/domain/src/production.ts",
-      "target": "packages/field-workforce-domain/src/production.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/production.ts",
       "sourceBlob": "3ad1a528d1734d7e55c5f0245c1322ab9c1b057c",
       "bytes": 3501,
       "classification": "original_source",
@@ -592,7 +592,7 @@
     },
     {
       "source": "packages/domain/src/provider.test.ts",
-      "target": "packages/field-workforce-domain/src/provider.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/provider.test.ts",
       "sourceBlob": "9d012dc1be55b7972f8ac98f06ff416c47c787a4",
       "bytes": 1904,
       "classification": "original_test",
@@ -602,7 +602,7 @@
     },
     {
       "source": "packages/domain/src/provider.ts",
-      "target": "packages/field-workforce-domain/src/provider.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/provider.ts",
       "sourceBlob": "13fde11a8d962357e58a47ac3938d63c73e2a354",
       "bytes": 3486,
       "classification": "original_source",
@@ -612,7 +612,7 @@
     },
     {
       "source": "packages/domain/src/scope.ts",
-      "target": "packages/field-workforce-domain/src/scope.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/scope.ts",
       "sourceBlob": "ea10c429c19f175a9b7c1d5b1c9d5b6cd027bfe3",
       "bytes": 12475,
       "classification": "original_source",
@@ -623,7 +623,7 @@
     },
     {
       "source": "packages/domain/src/shared-hardware-prices.ts",
-      "target": "packages/field-workforce-domain/src/shared-hardware-prices.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/shared-hardware-prices.ts",
       "sourceBlob": "c856343ee12c49827c19ef76eddcc79d2634a38d",
       "bytes": 222,
       "classification": "original_source",
@@ -634,7 +634,7 @@
     },
     {
       "source": "packages/domain/src/stages.test.ts",
-      "target": "packages/field-workforce-domain/src/stages.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/stages.test.ts",
       "sourceBlob": "6d943e9760897699871cd01950696c9984f8db75",
       "bytes": 4814,
       "classification": "original_test",
@@ -645,7 +645,7 @@
     },
     {
       "source": "packages/domain/src/stages.ts",
-      "target": "packages/field-workforce-domain/src/stages.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/stages.ts",
       "sourceBlob": "5658c089e0cac0cb62dbc39bc0f13554e867fed0",
       "bytes": 8384,
       "classification": "original_source",
@@ -656,7 +656,7 @@
     },
     {
       "source": "packages/domain/src/vertical-profile.test.ts",
-      "target": "packages/field-workforce-domain/src/vertical-profile.test.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/vertical-profile.test.ts",
       "sourceBlob": "98ece455c48b7092ffb8bc9bba75c6098b548ba3",
       "bytes": 920,
       "classification": "original_test",
@@ -666,7 +666,7 @@
     },
     {
       "source": "packages/domain/src/vertical-profile.ts",
-      "target": "packages/field-workforce-domain/src/vertical-profile.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/vertical-profile.ts",
       "sourceBlob": "f136c4439414906e762ce5ccdaba268d4e1bd12c",
       "bytes": 1484,
       "classification": "original_source",
@@ -676,7 +676,7 @@
     },
     {
       "source": "packages/domain/src/walkthrough-decision.ts",
-      "target": "packages/field-workforce-domain/src/walkthrough-decision.ts",
+      "target": "vendor/field-service-workforce-originals/field-workforce-domain/src/walkthrough-decision.ts",
       "sourceBlob": "c31ca855ceadbc30736929064245209e72150ea4",
       "bytes": 9298,
       "classification": "original_source",

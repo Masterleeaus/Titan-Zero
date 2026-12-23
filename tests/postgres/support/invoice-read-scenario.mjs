@@ -42,7 +42,7 @@ try{
   const row=(await db.query("INSERT INTO service_invoices(company_id,quote_id,work_order_id,client_id,currency,subtotal_cents,tax_cents,total_cents,updated_at) VALUES($1,$2,$3,$4,'AUD',10000,1000,11000,$5) RETURNING id",[A,q,j,customer,new Date(Date.UTC(2026,0,1,0,n))])).rows[0];
   ids.push(row.id);
  }
- for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0086_booking_calendar_settings','0087_booking_series'])await db.query(readMigration(m));
+ for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0086_booking_calendar_settings','0088_booking_series'])await db.query(readMigration(m));
  process.env.DATABASE_URL=scratch.url;
  delete process.env.AUTH_DATABASE_URL;
  delete process.env.AUTH_SECRETS_ISOLATED;

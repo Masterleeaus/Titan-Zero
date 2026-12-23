@@ -1,4 +1,4 @@
-// Migrations 0052, 0053, 0056, 0086 and 0087 (issues #630, #706): the booking tables, the Scheduled booking fields, staff hours and
+// Migrations 0052, 0053, 0056, 0086 and 0088 (issues #630, #706): the booking tables, the Scheduled booking fields, staff hours and
 // time off, calendar notice and versions, and repeating cleans, on real PostgreSQL.
 // Runs only against the disposable database built by scripts/tenant-postgres-prepare.mjs (CI job tenant-postgres).
 // Covers: chatbot_booking_calendars, chatbot_appointments, chatbot_booking_reminders, chatbot_booking_settings,
@@ -843,13 +843,13 @@ test('0086: applying it twice changes nothing, and the down file refuses while a
   }
 });
 
-// 0087 (#706 booking side): repeating cleans. Tuesday 2027-03-23 09:00 Melbourne is 2027-03-22T22:00Z.
+// 0088 (#706 booking side): repeating cleans. Tuesday 2027-03-23 09:00 Melbourne is 2027-03-22T22:00Z.
 const SERIES_FIRST = '2027-03-22T22:00:00.000Z';
 const seriesBody = (calendarId, extra = {}) => ({
   ...body(calendarId, SERIES_FIRST, '2027-03-23T00:00:00.000Z'), repeat_every: 'week', repeat_count: 4, ...extra,
 });
 
-test('0087: series columns keep their rules for desk_app, and the ledger accepts series keys', { skip: !enabled }, async () => {
+test('0088: series columns keep their rules for desk_app, and the ledger accepts series keys', { skip: !enabled }, async () => {
   const f = await setup();
   try {
     const cal = await calendar(f.pool, A);
@@ -872,7 +872,7 @@ test('0087: series columns keep their rules for desk_app, and the ledger accepts
   }
 });
 
-test('0087 service: a series books every visit at the same local time, or nothing when one clashes', { skip: !enabled }, async () => {
+test('0088 service: a series books every visit at the same local time, or nothing when one clashes', { skip: !enabled }, async () => {
   const f = await serviceSetup();
   try {
     const cal = await serviceCalendar(f.service);
@@ -899,7 +899,7 @@ test('0087 service: a series books every visit at the same local time, or nothin
   }
 });
 
-test('0087 service: two series racing for the same times: one lands whole, the other books nothing', { skip: !enabled }, async () => {
+test('0088 service: two series racing for the same times: one lands whole, the other books nothing', { skip: !enabled }, async () => {
   for (let round = 0; round < 3; round += 1) {
     const f = await serviceSetup();
     try {
@@ -918,15 +918,15 @@ test('0087 service: two series racing for the same times: one lands whole, the o
   }
 });
 
-test('0087: applying it twice changes nothing, and the down file refuses while series rows or receipts exist', { skip: !enabled }, async () => {
+test('0088: applying it twice changes nothing, and the down file refuses while series rows or receipts exist', { skip: !enabled }, async () => {
   const f = await setup();
   const c = await f.pool.connect();
   try {
-    const up = readFileSync(new URL('../../migrations/0087_booking_series.sql', import.meta.url), 'utf8');
+    const up = readFileSync(new URL('../../migrations/0088_booking_series.sql', import.meta.url), 'utf8');
     await c.query(up);
     const cal = await calendar(f.pool, A);
     const one = await appointment(f.pool, A, cal, T1, T2, { series_id: 's-2', series_index: 1 });
-    const down = readFileSync(new URL('../../migrations/0087_booking_series.down.sql', import.meta.url), 'utf8');
+    const down = readFileSync(new URL('../../migrations/0088_booking_series.down.sql', import.meta.url), 'utf8');
     await rejects(c.query(down), '55000');
     await c.query('ROLLBACK');
     await f.pool.query('UPDATE chatbot_appointments SET series_id = NULL, series_index = NULL WHERE id = $1', [one.id]);
@@ -943,12 +943,12 @@ test('0087: applying it twice changes nothing, and the down file refuses while s
   }
 });
 
-test('0087: rollback waits for an in-flight series and refuses after its commit', { skip: !enabled }, async () => {
+test('0088: rollback waits for an in-flight series and refuses after its commit', { skip: !enabled }, async () => {
   const f = await setup();
   const writer = await f.pool.connect();
   const rollback = await f.pool.connect();
-  const up = readFileSync(new URL('../../migrations/0087_booking_series.sql', import.meta.url), 'utf8');
-  const down = readFileSync(new URL('../../migrations/0087_booking_series.down.sql', import.meta.url), 'utf8');
+  const up = readFileSync(new URL('../../migrations/0088_booking_series.sql', import.meta.url), 'utf8');
+  const down = readFileSync(new URL('../../migrations/0088_booking_series.down.sql', import.meta.url), 'utf8');
   let pending;
   try {
     const cal = await calendar(f.pool, A);
@@ -984,11 +984,11 @@ test('0087: rollback waits for an in-flight series and refuses after its commit'
   }
 });
 
-test('0087: clean down and reapply preserve ordinary booking and receipt', { skip: !enabled }, async () => {
+test('0088: clean down and reapply preserve ordinary booking and receipt', { skip: !enabled }, async () => {
   const f = await setup();
   const c = await f.pool.connect();
-  const up = readFileSync(new URL('../../migrations/0087_booking_series.sql', import.meta.url), 'utf8');
-  const down = readFileSync(new URL('../../migrations/0087_booking_series.down.sql', import.meta.url), 'utf8');
+  const up = readFileSync(new URL('../../migrations/0088_booking_series.sql', import.meta.url), 'utf8');
+  const down = readFileSync(new URL('../../migrations/0088_booking_series.down.sql', import.meta.url), 'utf8');
   try {
     const cal = await calendar(f.pool, A);
     const one = await appointment(f.pool, A, cal, T1, T2);

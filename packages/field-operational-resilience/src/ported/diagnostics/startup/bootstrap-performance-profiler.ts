@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/diagnostics/startup/bootstrap-performance-profiler.ts; blob b01b9be6bb23927c8f5cde45f92beb761d3153ef.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): diagnostics/startup/bootstrap-performance-profiler.mjs
 const finite = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const percentile = (values, q) => {

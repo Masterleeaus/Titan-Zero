@@ -7,8 +7,8 @@
       "source": "packages/titan-platform/src/business-evidence.ts",
       "target": "packages/field-trust-assurance/src/business-evidence.ts",
       "sourceBlob": "15eee47afa72f371c2b8ba9443b76bf49656f0fe",
-      "targetBlob": "894a437173bf22348388d167520789e6c27d87ab",
-      "bytes": 5330,
+      "targetBlob": "4d79dd1fe305e3053a31086d4ee8d9d13a302663",
+      "bytes": 5727,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -55,16 +55,16 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/certification/browser-live-smoke-certification.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/certification/browser-live-smoke-certification.ts",
       "sourceBlob": "3e2299e49a0b24471c79600dfde649b2c80a1649",
-      "targetBlob": "df70cf7040fb34d3e033f6aebabbaae481d02779",
-      "bytes": 498,
+      "targetBlob": "0705268abeb6ee2c4edf5af44e44d6d8717347a0",
+      "bytes": 483,
       "disposition": "adapted imports and provenance"
     },
     {
       "source": "packages/titan-platform/src/ported/titan-workforce/certification/cross-system-e2e-certification.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/certification/cross-system-e2e-certification.ts",
       "sourceBlob": "be298bae8a370e90d52c6100016d5c69c5b48377",
-      "targetBlob": "0b8dba02955bcc011934eed8371613c938bdd889",
-      "bytes": 478,
+      "targetBlob": "c620db18b2b569603f8a44548f31b448ffac8647",
+      "bytes": 463,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -79,8 +79,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/commissioning/commissioning-gates-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/commissioning/commissioning-gates-runtime.ts",
       "sourceBlob": "8389f81b1f78241c9603e0dbe748e3df19676b17",
-      "targetBlob": "280118a1a42f7232970c564c8bbebf5e1af3d7df",
-      "bytes": 448,
+      "targetBlob": "7acd51ba6cf2fed4bcb35353f373fc5aa51222cc",
+      "bytes": 433,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -95,8 +95,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/external/external-actor-boundary-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/external/external-actor-boundary-runtime.ts",
       "sourceBlob": "62be559700d0590cecb9d8d05f994836007dbf14",
-      "targetBlob": "5ada85695663f1e54efafe1b2663f61639976a18",
-      "bytes": 528,
+      "targetBlob": "4d17352866498471f7ee6bae7bd9e45f0245a748",
+      "bytes": 513,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -111,8 +111,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/finance/financial-resource-guardrail-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/finance/financial-resource-guardrail-runtime.ts",
       "sourceBlob": "b9ede2a86ee357fcf58f867d676190dd41df304b",
-      "targetBlob": "7553acbafdfe2be34ecb2de20ecdee2fec352ac0",
-      "bytes": 590,
+      "targetBlob": "ee029c94611a08adc2f3ae3b54d08173f3c780f4",
+      "bytes": 575,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -127,16 +127,16 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/handover/investigation-installation-handover.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/handover/investigation-installation-handover.ts",
       "sourceBlob": "415ee5647bed8a54b60d4e18ee628c67316d97ee",
-      "targetBlob": "e05d5744313ad23f9310f0d2ecae552b01b81ca0",
-      "bytes": 182855,
+      "targetBlob": "fcaab73953df36414386fac816d3fc2c5514e318",
+      "bytes": 182840,
       "disposition": "adapted imports and provenance"
     },
     {
       "source": "packages/titan-platform/src/ported/titan-workforce/investigation-participation-manager.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/investigation-participation-manager.ts",
       "sourceBlob": "86b06ae3670d1a3bb68432a2dff6f2f0363bebc3",
-      "targetBlob": "e7a0612017d3b95ae53652655f96afe0ff528205",
-      "bytes": 6571,
+      "targetBlob": "03e13c9f9f4c4947852a5fc25da023c7cb23656c",
+      "bytes": 6556,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -151,8 +151,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/knowledge/workforce-knowledge-authority-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/knowledge/workforce-knowledge-authority-runtime.ts",
       "sourceBlob": "7998e595becaf28938fce237df31a51cd2b1f073",
-      "targetBlob": "5ec8903cb05751d46f3041a62037fdbb5410597b",
-      "bytes": 550,
+      "targetBlob": "698712e0f39d1f11ca878e47b9bc54c4ae34305f",
+      "bytes": 535,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -175,16 +175,16 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/learning/improvement-proposal-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/learning/improvement-proposal-runtime.ts",
       "sourceBlob": "126dd5f1118e0a2253f88510a6ffefafbc6ae02d",
-      "targetBlob": "6a41b2af5483b1ffbb04f83407f9dc53e6f71c17",
-      "bytes": 7013,
+      "targetBlob": "6b2aaddff55e6ccdce41fdde552fd1929f9c627a",
+      "bytes": 6998,
       "disposition": "adapted imports and provenance"
     },
     {
       "source": "packages/titan-platform/src/ported/titan-workforce/learning/learning-governor-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/learning/learning-governor-runtime.ts",
       "sourceBlob": "745ee6b6a255b74639b63bbbb8a3cfeccc2d963f",
-      "targetBlob": "c9c5749ccd71f1e4a21ece04d2426f4098df2bb4",
-      "bytes": 7737,
+      "targetBlob": "e5252c67599693507cb3ac21781551494c9e922f",
+      "bytes": 7722,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -199,8 +199,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/memory/workforce-worker-memory-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/memory/workforce-worker-memory-runtime.ts",
       "sourceBlob": "051729c1fc18ad17443d3a846502345f7127b561",
-      "targetBlob": "e1280ab85ff70467de0429fc4ef7e1a16fade314",
-      "bytes": 526,
+      "targetBlob": "0c848dcc99d9af25098116ea6e06b7c8b3e70de3",
+      "bytes": 511,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -215,8 +215,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/performance/performance-outcome-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/performance/performance-outcome-runtime.ts",
       "sourceBlob": "a24a2328460828871c3bc2cd166abe2c0db7f10b",
-      "targetBlob": "68a3486eac94dabf35cdbd3f4edeea43fc3e6082",
-      "bytes": 7254,
+      "targetBlob": "5f98eab06610350171850de044ecfda446859c3b",
+      "bytes": 7239,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -231,8 +231,8 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/privacy/workforce-privacy-evidence-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/privacy/workforce-privacy-evidence-runtime.ts",
       "sourceBlob": "83fa97b3cf0f0e7a7353ff77e2c98ad325322d6a",
-      "targetBlob": "997577f1495742fbfdcd38ead240009627c1caa2",
-      "bytes": 577,
+      "targetBlob": "c76033f28868fe3966b27a39e10754a485e9258e",
+      "bytes": 562,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -247,16 +247,16 @@
       "source": "packages/titan-platform/src/ported/titan-workforce/security/workforce-security-runtime.ts",
       "target": "packages/field-trust-assurance/src/ported/titan-workforce/security/workforce-security-runtime.ts",
       "sourceBlob": "6f414a2eeced5ec25e740e67bb9d7c6ff1011148",
-      "targetBlob": "c9ec0b7eb20c9755e7c4a6098c7006bd1ae4d046",
-      "bytes": 592,
+      "targetBlob": "7b406bfa370cd6713ebfbf58d59cb696d147b249",
+      "bytes": 577,
       "disposition": "adapted imports and provenance"
     },
     {
       "source": "packages/titan-platform/src/visual-evidence/runtime.ts",
       "target": "packages/field-trust-assurance/src/visual-evidence/runtime.ts",
       "sourceBlob": "8d575a5d4d0ded0ca324ab2b783a1e712a956f16",
-      "targetBlob": "b80f0041317dbf38d9cec3784f4c8f9994ab4ad2",
-      "bytes": 18148,
+      "targetBlob": "b0577b538a48918baac7cc5c179a7efb19b3bc72",
+      "bytes": 18155,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -279,8 +279,8 @@
       "source": "packages/titan-platform/src/workforce-trust/trust-cycle.ts",
       "target": "packages/field-trust-assurance/src/workforce-trust/trust-cycle.ts",
       "sourceBlob": "c5a83e0f4e1707b2c4174e6a031414bdb6153283",
-      "targetBlob": "eb8ad7a92e6dd0f8640f5101d476eaae37eba789",
-      "bytes": 2055,
+      "targetBlob": "0ab95a514e39d9192b70cb26fecba223a61dcde0",
+      "bytes": 2056,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -303,8 +303,8 @@
       "source": "packages/titan-platform/tests/business-evidence.test.mjs",
       "target": "tests/donors/field-trust-assurance/business-evidence.test.mjs",
       "sourceBlob": "02dc3512a5e266e3e00de2be068f36174b3db359",
-      "targetBlob": "eddec856976d4b0a4ef3cc4d4b837f958c6ea2c0",
-      "bytes": 3744,
+      "targetBlob": "9b0419f36d86d5c002fdf34b7898d1a4df5bf049",
+      "bytes": 4392,
       "disposition": "adapted imports and provenance"
     },
     {
@@ -319,8 +319,8 @@
       "source": "packages/titan-platform/tests/visual-evidence-runtime.test.mjs",
       "target": "tests/donors/field-trust-assurance/visual-evidence-runtime.test.mjs",
       "sourceBlob": "018c8595d676ea063e3c882ca7e00a8f08aede23",
-      "targetBlob": "898cc86e68ebc3b3d66b60dec764d1393a56e9d5",
-      "bytes": 9685,
+      "targetBlob": "3aed0ff9228dacd6d379185f6f0ac68addde31f1",
+      "bytes": 9696,
       "disposition": "adapted imports and provenance"
     },
     {

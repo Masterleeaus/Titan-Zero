@@ -216,6 +216,44 @@ test('PostgreSQL chatbot: reminder ledger claims, completes and releases per com
   }
 });
 
+test('PostgreSQL chatbot: a stale pre-send reminder claim is taken over once; a started send never is (#196)', { skip: !enabled }, async () => {
+  const f = setup();
+  try {
+    await f.reset();
+    const { ledger } = createDrizzleProviderStore(f.db);
+    const t0 = new Date('2026-11-15T09:00:00Z');
+    const t1 = new Date(t0.getTime() + 11 * 60_000);
+    assert.equal(await ledger.claim(A, 'appt-1', 'email', 'idem', t0), true);
+    assert.equal(await ledger.claim(A, 'appt-1', 'email', 'idem', new Date(t0.getTime() + 9 * 60_000)), false, 'inside the lease');
+    // Two runs race for the stale claim; exactly one wins and holds it with its own token.
+    const [first, second] = await Promise.all([ledger.claim(A, 'appt-1', 'email', 'idem', t1), ledger.claim(A, 'appt-1', 'email', 'idem', new Date(t1.getTime() + 1))]);
+    assert.equal(Number(first) + Number(second), 1);
+    const winner = first ? t1 : new Date(t1.getTime() + 1);
+    assert.equal((await ledger.find(A, 'appt-1', 'email')).updatedAt.getTime(), winner.getTime());
+    // The run that lost the claim can neither start the send nor release the new owner's claim.
+    assert.equal(await ledger.markTransportStarted(A, 'appt-1', 'email', t0, t1), false);
+    await ledger.release(A, 'appt-1', 'email', t0);
+    assert.equal((await ledger.find(A, 'appt-1', 'email')).status, 'sending');
+    const started = new Date(winner.getTime() + 1000);
+    assert.equal(await ledger.markTransportStarted(A, 'appt-1', 'email', winner, started), true);
+    assert.equal((await ledger.find(A, 'appt-1', 'email')).reason, 'transport_started');
+    // A started send is uncertain: never taken over, counted only after the lease, and only for its company.
+    const later = new Date(started.getTime() + 60 * 60_000);
+    assert.equal(await ledger.claim(A, 'appt-1', 'email', 'idem', later), false);
+    assert.equal(await ledger.countUncertain(A, new Date(started.getTime() - 1), new Date(started.getTime() - 1)), 0);
+    assert.equal(await ledger.countUncertain(A, t0, later), 1);
+    assert.equal(await ledger.countUncertain(B, t0, later), 0);
+    // A stale claim in company B cannot be taken over through company A, and a sent row never is.
+    assert.equal(await ledger.claim(B, 'appt-1', 'email', 'idem-b', t0), true);
+    await ledger.complete(A, 'appt-1', 'email', { status: 'sent', externalMessageId: 'msg' }, later);
+    assert.equal(await ledger.claim(A, 'appt-1', 'email', 'idem', new Date(later.getTime() + 60 * 60_000)), false);
+    assert.equal((await ledger.find(B, 'appt-1', 'email')).updatedAt.getTime(), t0.getTime());
+    assert.equal(await ledger.claim(B, 'appt-1', 'email', 'idem-b', t1), true);
+  } finally {
+    await f.close();
+  }
+});
+
 test('PostgreSQL chatbot: reminder attempt log counts per company', { skip: !enabled }, async () => {
   const f = setup();
   try {

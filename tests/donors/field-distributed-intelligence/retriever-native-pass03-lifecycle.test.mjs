@@ -78,7 +78,7 @@ test('timeout uses native cancellation only after deadline and is terminal/idemp
   const calls=[];
   const executor=createRetrieverNativeExecutor({handlers:{
     work_submission:async()=>({accepted:true}),
-    cancellation:async input=>{calls.push(input);return {cancelled:true}},
+    cancellation:async input=>{calls.push(input);return {cancelled:true};},
   }});
   const lifecycle=createRetrieverNativeLifecycle({executor,now:()=>now,defaultTimeoutMs:100});
   await lifecycle.submit({company_id:'company-a',work_id:'work-1',execution_gate:gate(),payload:{outcome:'x'}});

@@ -1,7 +1,6 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/distributed/safety.ts; blob 56fad00c98ef7075120c8a80b7b3a67f1106c6c5.
 import type { CompanyBound, DistributedFailure } from './contracts.ts';
-import type { CanonicalDistributedContext } from './context.ts';
-import { assertCanonicalDistributedContext } from './context.ts';
+import { type CanonicalDistributedContext, assertCanonicalDistributedContext } from './context.ts';
 import type { ExecutionLease } from './execution.ts';
 import type { FabricKind } from './router.ts';
 export type RevocationReason = 'trust_revoked'|'node_revoked'|'lease_revoked'|'authority_changed'|'company_disabled'|'security_event';

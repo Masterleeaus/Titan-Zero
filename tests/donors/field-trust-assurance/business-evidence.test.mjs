@@ -55,3 +55,12 @@ test("verified event requires verification reference and provider ACK cannot mas
   assert.throws(() => acceptBusinessEvidence({ ...base, evidence_id: "bad-v", event_type: "job.status.verified", payload: { status: "completed" } }), /verification-required/);
   assert.throws(() => acceptBusinessEvidence({ ...base, evidence_id: "bad-ack", event_type: "execution.provider_acknowledged", verification_id: "verify-impossible", payload: {} }), /provider-ack-cannot-carry-verification/);
 });
+
+test("verification references must be nonblank strings and acknowledgements cannot carry them", () => {
+  for (const verification_id of [null, "", "   ", 42]) {
+    assert.throws(() => acceptBusinessEvidence({ ...base, evidence_id: "invalid-verification", event_type: "job.status.verified", verification_id, payload: { status: "completed" } }), /verification-required/);
+  }
+  for (const verification_id of ["", "   ", "fake"]) {
+    assert.throws(() => acceptBusinessEvidence({ ...base, evidence_id: "invalid-ack", event_type: "execution.provider_acknowledged", verification_id, payload: {} }), /provider-ack-cannot-carry-verification/);
+  }
+});
