@@ -98,6 +98,7 @@ for (const pluginName of plugins) {
     
     console.log(`   Found ${tsFiles.length} TypeScript file(s)`);
     
+    const errorsBeforePlugin = errorCount;
     // Use esbuild to compile each TypeScript file to JavaScript
     // Keep the same directory structure
     for (const tsFile of tsFiles) {
@@ -146,8 +147,10 @@ for (const pluginName of plugins) {
       }
     }
     
-    successCount++;
-    console.log(`   ✅ ${manifest.displayName || pluginName} compiled`);
+    if (errorCount === errorsBeforePlugin) {
+      successCount++;
+      console.log(`   ✅ ${manifest.displayName || pluginName} compiled`);
+    }
     console.log('');
     
   } catch (error) {
@@ -160,5 +163,6 @@ console.log('══════════════════════�
 console.log(`✅ Built ${successCount} plugin(s)`);
 if (errorCount > 0) {
   console.log(`❌ ${errorCount} error(s)`);
+  process.exitCode = 1;
 }
 console.log('');
