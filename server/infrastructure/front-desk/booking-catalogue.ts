@@ -2,7 +2,7 @@
 import type { Express, RequestHandler } from 'express';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { assertCompanyId, DEFAULT_APP_ROLE } from '../database/tenant-context.ts';
+import { assertCompanyId, DEFAULT_APP_ROLE, isCompanyId } from '../database/tenant-context.ts';
 import { isBookingsEnabled } from '../../modules/chatbot/bookings/flags.ts';
 import { bookingConnectionAllowed } from './booking-transaction.ts';
 import { lowerHeaders, signedHeaders, SITE_PATTERN, SITE_SECRET_PATTERN, SIGNATURE_WINDOW_S, verifyRequestSignature } from './contract.ts';
@@ -10,7 +10,6 @@ import type { HttpAnswer } from './service.ts';
 import { createBookingService } from '../../modules/chatbot/bookings/booking-service.ts';
 import { createDrizzleBookingStorage } from '../../modules/chatbot/bookings/drizzle-booking-storage.ts';
 import { ChatbotError } from '../../modules/chatbot/chatbot-scope.ts';
-import { isCompanyId } from '../database/tenant-context.ts';
 
 export const TZFD_BOOKING_CATALOGUE_PATH='/api/tzfd/v1/booking-catalogue';
 export const BOOKING_CATALOGUE_CONTRACT='tzfd-booking-catalogue/1';

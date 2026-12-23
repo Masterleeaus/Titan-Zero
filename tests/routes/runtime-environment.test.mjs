@@ -106,6 +106,43 @@ test("staging refuses absent explicit database or auth override and the producti
   }
 });
 
+test("file-only staging refuses before applying database or port defaults to process.env", () => {
+  const code = `
+    const before = { db: process.env.DATABASE_URL, auth: process.env.AUTH_DATABASE_URL,
+      port: process.env.PORT, deploy: process.env.DEPLOY_ENV };
+    try { await import("./server/pre-boot.ts"); throw Error("Unexpected boot success"); }
+    catch (error) {
+      const unchanged = before.db === process.env.DATABASE_URL && before.auth === process.env.AUTH_DATABASE_URL &&
+        before.port === process.env.PORT && before.deploy === process.env.DEPLOY_ENV;
+      console.log("STAGING_REFUSED_WITH_UNCHANGED_ENV:" + unchanged);
+      throw error;
+    }
+  `;
+  const stageFile = `DEPLOY_ENV=staging\n${file}`;
+  for (const env of [
+    {},
+    { NODE_ENV: "production" },
+    { NODE_ENV: "development", DOTENV_CONFIG_OVERRIDE: "true", DATABASE_URL: main, AUTH_DATABASE_URL: auth, PORT: "5050" },
+    { NODE_ENV: "production", DATABASE_URL: main, AUTH_DATABASE_URL: "", PORT: "5050" },
+  ]) {
+    const r = run({ file: stageFile, env, code });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /Staging requires explicit DEPLOY_ENV=staging/);
+    assert.match(r.stdout, /STAGING_REFUSED_WITH_UNCHANGED_ENV:true/);
+    assert.doesNotMatch(r.stderr, /fixture_(stage|file)/);
+  }
+});
+
+test("explicit production marker remains production when a staging marker exists only in a non-override file", () => {
+  const r = run({ file: `DEPLOY_ENV=staging\n${file}`, env: {
+    DEPLOY_ENV: "production", DATABASE_URL: main, AUTH_DATABASE_URL: auth, PORT: "5050"
+  }, code: poolProbe });
+  assert.deepEqual(resultOf(r), {
+    main: "fixture_stage", auth: "fixture_stage_auth", shared: false, port: "5050",
+    isolated: "false", connections: 0,
+  });
+});
+
 test("pre-boot sees hosted-console key from dotenv before any model runtime loads", () => {
   const r = run({ file: "VOLTAGENT_SECRET_KEY=fixture-disabled-key\n", env: { NODE_ENV: "production" },
     code: 'await import("./server/pre-boot.ts")' });

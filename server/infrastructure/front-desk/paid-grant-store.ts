@@ -3,8 +3,7 @@
  * from the WordPress request. Re-pairing changes paired_at, invalidating the grant.
  */
 import type { SitePrincipal, PaidCommand } from './paid-command.ts';
-import type { InTenant } from './store-pg.ts';
-import type { PgQuery } from './store-pg.ts';
+import type { InTenant, PgQuery } from './store-pg.ts';
 import { validSitePairingRevision } from '../../workforce/runtime/site-model-identity.ts';
 
 export type PaidSiteGrant = {assistant: boolean; team: boolean};

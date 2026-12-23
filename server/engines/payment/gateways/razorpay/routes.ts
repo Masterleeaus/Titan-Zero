@@ -9,7 +9,8 @@ import { authenticateToken, AuthRequest } from '../../../../middleware/auth';
 import { hasActiveMembership, applyPlanCredits } from '../../../../services/membership-service';
 import { queueFailedWebhook } from '../../../../services/webhook-retry-service';
 import { storage } from '../../../../storage';
-import { recordWebhookReceived } from '../../webhook-helper';
+import { isPluginOriginPlan, isPluginOriginReference, LEGACY_PLUGIN_BILLING_ERROR } from '../../legacy-plugin-boundary';
+import { recordWebhookReceived, FRONTEND_URL } from '../../webhook-helper';
 import { PaymentAuditService } from '../../audit';
 import { generateInvoiceForTransaction } from '../../invoice-service';
 import { emailService } from '../../../../services/email-service';
@@ -44,7 +45,6 @@ import {
   handleRefundCreated,
   handleDispute,
 } from './handlers';
-import { FRONTEND_URL } from '../../webhook-helper';
 import { logger } from '../../../../utils/logger';
 
 const router: Router = express.Router();
@@ -88,6 +88,7 @@ router.post('/create-subscription', authenticateToken, async (req: AuthRequest, 
     }
 
     const plan = await storage.getPlan(planId);
+    if (isPluginOriginPlan(plan) || await isPluginOriginReference(storage, await storage.getUserSubscription(userId))) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (!plan) {
       return res.status(404).json({ error: 'Plan not found' });
     }
@@ -167,6 +168,7 @@ router.post('/verify-subscription', authenticateToken, async (req: AuthRequest, 
     }
 
     const plan = await storage.getPlan(notes.planId);
+    if (isPluginOriginPlan(plan)) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (!plan) {
       return res.status(404).json({ error: 'Plan not found' });
     }
@@ -180,6 +182,7 @@ router.post('/verify-subscription', authenticateToken, async (req: AuthRequest, 
     }
 
     const existingSub = await storage.getUserSubscription(userId);
+    if (await isPluginOriginReference(storage, existingSub)) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (existingSub) {
       await storage.updateUserSubscription(existingSub.id, {
         planId: notes.planId,
@@ -510,6 +513,7 @@ router.post('/cancel-subscription', authenticateToken, async (req: AuthRequest, 
     const userId = req.userId!;
 
     const subscription = await storage.getUserSubscription(userId);
+    if (await isPluginOriginReference(storage, subscription)) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (!subscription || !subscription.razorpaySubscriptionId) {
       return res.status(404).json({ error: 'No active Razorpay subscription found' });
     }

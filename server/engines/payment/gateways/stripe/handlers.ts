@@ -35,7 +35,7 @@ async function syncPluginLevel(companyId: string | null | undefined, planId: str
   }
 }
 
-import { PLUGIN_CHECKOUT_TYPE } from '../../plugin-checkout';
+import { PLUGIN_CHECKOUT_TYPE,dispatchPluginPaidInvoice } from '../../plugin-checkout';
 import { productionPluginCheckoutService } from './plugin-routes';
 
 export interface HandlerResult {
@@ -300,6 +300,12 @@ async function handleCreditsCheckout(
 export async function handleInvoicePaymentSucceeded(
   invoice: Stripe.Invoice
 ): Promise<HandlerResult> {
+  if (invoice.billing_reason === 'subscription_create' && stripeInvoiceSubscriptionId(invoice)) {
+    const stripe = await getStripeClient();
+    if (!stripe) throw new Error('Stripe not configured for initial invoice');
+    const pluginReceipt = await dispatchPluginPaidInvoice(invoice,stripe,productionPluginCheckoutService());
+    if (pluginReceipt) return pluginReceipt;
+  }
   if ((invoice as any).billing_reason !== 'subscription_cycle') {
     return { success: true, action: 'not_renewal_invoice' };
   }
@@ -326,7 +332,7 @@ async function applyRenewal(invoice: Stripe.Invoice): Promise<HandlerResult> {
     return { success: true, action: 'not_subscription_invoice' };
   }
   const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId);
-  if (stripeSubscription.metadata?.type === PLUGIN_CHECKOUT_TYPE) return (await productionPluginCheckoutService().lifecycle(stripeSubscription,'payment_succeeded',invoice))!;
+  if (stripeSubscription.metadata?.type === PLUGIN_CHECKOUT_TYPE) return (await dispatchPluginPaidInvoice(invoice,stripe,productionPluginCheckoutService(),stripeSubscription))!;
   const userId = stripeSubscription.metadata.userId;
   
   if (!userId) {
@@ -525,6 +531,9 @@ export async function handleSubscriptionUpdated(
 export async function handleChargeDispute(
   dispute: Stripe.Dispute
 ): Promise<HandlerResult> {
+  const pluginDispute = await productionPluginCheckoutService().dispute(dispute);
+  if (pluginDispute) return pluginDispute;
+
   const chargeId = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id;
   
   if (!chargeId) {

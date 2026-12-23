@@ -8,6 +8,7 @@
 
 import axios, { AxiosInstance } from 'axios';
 import { storage } from '../../../../storage';
+import { isPluginOriginReference, LEGACY_PLUGIN_BILLING_ERROR } from '../../legacy-plugin-boundary';
 import { PaymentError } from '../../../../utils/errors';
 import { GLOBAL_SETTINGS_KEYS, getCurrencySymbol } from '../../types';
 
@@ -348,6 +349,7 @@ export async function initiateRefund(
     }
 
     const transaction = await storage.getPaymentTransaction(transactionId);
+    if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
     if (!transaction) {
       return { success: false, error: 'Transaction not found' };
     }

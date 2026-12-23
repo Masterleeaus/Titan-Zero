@@ -24,4 +24,13 @@ const load = createRequire(import.meta.url);
 const fromEnv = load("dotenv/lib/env-options") as DotenvConfigOptions;
 const fromCli = load("dotenv/lib/cli-options") as (args: string[]) => DotenvConfigOptions;
 const options = { ...fromEnv, ...fromCli(process.argv) };
-dotenv.config(deployment ? { ...options, override: false } : options);
+// Parse/populate an isolated copy first. A file-only staging marker must not
+// publish copied database credentials or ports to process.env before the guard.
+const preview: Record<string, string> = Object.fromEntries(
+  Object.entries(env).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+);
+dotenv.config({ ...options, ...(deployment ? { override: false } : {}), processEnv: preview });
+if (preview.DEPLOY_ENV === "staging" && !staging) {
+  throw new Error("Staging requires explicit DEPLOY_ENV=staging before loading dotenv");
+}
+Object.assign(env, preview);
