@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
-import { businessCountDefinition, readBusinessCount, BUSINESS_COUNT_TOOLS, JOB_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL } from '../../server/intelligence/assistant-business-read.ts';
+import { businessCountDefinition, readBusinessCount, BUSINESS_COUNT_TOOLS, JOB_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL, OPEN_JOB_NO_VISIT_COUNT_TOOL, EXPIRED_QUOTE_COUNT_TOOL, EXPIRING_QUOTE_COUNT_TOOL, DRAFT_INVOICE_COUNT_TOOL } from '../../server/intelligence/assistant-business-read.ts';
 import { answerCustomerRead } from '../../server/intelligence/assistant-customer-read.ts';
 import { createToolRegistry } from '../../server/workforce/runtime/tool-registry.ts';
 import { registerAssistantReadRoutes } from '../../server/routes/core/assistant-read-routes.ts';
@@ -13,12 +13,16 @@ const cases=[
  [UNASSIGNED_VISIT_COUNT_TOOL,'unassigned visit count','unassigned_visits',2],
  [PAST_VISIT_COUNT_TOOL,'past scheduled visit count','past_scheduled_visits',1],
  [UNBILLED_JOB_COUNT_TOOL,'completed unbilled job count','completed_unbilled_jobs',3],
+ [OPEN_JOB_NO_VISIT_COUNT_TOOL,'open job without visit count','open_jobs_no_visit',4],
+ [EXPIRED_QUOTE_COUNT_TOOL,'sent quote past expiry count','sent_quotes_past_expiry',5],
+ [EXPIRING_QUOTE_COUNT_TOOL,'expiring quote count','expiring_sent_quotes',6],
+ [DRAFT_INVOICE_COUNT_TOOL,'draft invoice count','draft_service_invoices',7],
 ];
 function fixture(role='owner', tenant=A, summaryTenant=A){
  const seen=[];
  const db={async query(sql,args){seen.push({sql,args});if(seen.length===1)return {rows:[{tenant,role}]};
  assert.match(sql,/WITH authority/);assert.match(sql,/visit_unassigned/);assert.match(sql,/completed_unbilled/);assert.doesNotMatch(sql,/\b(?:INSERT|UPDATE|DELETE)\b/i);
- assert.deepEqual(args,[A]);return {rows:[{companyId:summaryTenant,observedAt:new Date('2026-12-23T00:00:00Z'),items:[{key:'visit_unassigned',count:'2'},{key:'visit_past_scheduled',count:'1'},{key:'completed_unbilled',count:'3'}]}]};}};
+ assert.deepEqual(args,[A]);return {rows:[{companyId:summaryTenant,observedAt:new Date('2026-12-23T00:00:00Z'),items:[{key:'visit_unassigned',count:'2'},{key:'visit_past_scheduled',count:'1'},{key:'completed_unbilled',count:'3'},{key:'open_job_no_visit',count:'4'},{key:'quote_past_expiry',count:'5'},{key:'quote_expiring',count:'6'},{key:'invoice_draft',count:'7'}]}]};}};
  return {db,seen};
 }
 test('each operational read reuses the canonical exception summary and denies foreign or non-admin access',async()=>{

@@ -10,17 +10,29 @@ export const QUOTE_FOLLOW_UP_COUNT_TOOL = 'workspace.quotes.follow_up_count';
 export const UNASSIGNED_VISIT_COUNT_TOOL = 'workspace.visits.unassigned_count';
 export const PAST_VISIT_COUNT_TOOL = 'workspace.visits.past_scheduled_count';
 export const UNBILLED_JOB_COUNT_TOOL = 'workspace.jobs.completed_unbilled_count';
-export const BUSINESS_COUNT_TOOLS = Object.freeze([JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL] as const);
+export const OPEN_JOB_NO_VISIT_COUNT_TOOL = 'workspace.jobs.no_active_visit_count';
+export const EXPIRED_QUOTE_COUNT_TOOL = 'workspace.quotes.past_expiry_count';
+export const EXPIRING_QUOTE_COUNT_TOOL = 'workspace.quotes.expiring_count';
+export const DRAFT_INVOICE_COUNT_TOOL = 'workspace.invoices.draft_count';
+export const BUSINESS_COUNT_TOOLS = Object.freeze([JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL, OPEN_JOB_NO_VISIT_COUNT_TOOL, EXPIRED_QUOTE_COUNT_TOOL, EXPIRING_QUOTE_COUNT_TOOL, DRAFT_INVOICE_COUNT_TOOL] as const);
 export type BusinessCountTool = typeof BUSINESS_COUNT_TOOLS[number];
 const exceptionBucket = (tool: BusinessCountTool) => {
   switch (tool) {
     case UNASSIGNED_VISIT_COUNT_TOOL: return 'visit_unassigned';
     case PAST_VISIT_COUNT_TOOL: return 'visit_past_scheduled';
     case UNBILLED_JOB_COUNT_TOOL: return 'completed_unbilled';
+    case OPEN_JOB_NO_VISIT_COUNT_TOOL: return 'open_job_no_visit';
+    case EXPIRED_QUOTE_COUNT_TOOL: return 'quote_past_expiry';
+    case EXPIRING_QUOTE_COUNT_TOOL: return 'quote_expiring';
+    case DRAFT_INVOICE_COUNT_TOOL: return 'invoice_draft';
     default: return null;
   }
 };
 export const businessCountBindings = Object.freeze([
+  Object.freeze({ name: OPEN_JOB_NO_VISIT_COUNT_TOOL, aliases: Object.freeze(['open job without visit count', 'open jobs without active visits', 'how many open jobs without active visits', 'how many open jobs without active visits?']) }),
+  Object.freeze({ name: EXPIRED_QUOTE_COUNT_TOOL, aliases: Object.freeze(['sent quote past expiry count', 'sent quotes past expiry', 'how many sent quotes past expiry', 'how many sent quotes past expiry?']) }),
+  Object.freeze({ name: EXPIRING_QUOTE_COUNT_TOOL, aliases: Object.freeze(['expiring quote count', 'sent quotes expiring within seven days', 'how many sent quotes expiring within seven days', 'how many sent quotes expiring within seven days?']) }),
+  Object.freeze({ name: DRAFT_INVOICE_COUNT_TOOL, aliases: Object.freeze(['draft invoice count', 'draft service invoices', 'how many draft service invoices', 'how many draft service invoices?']) }),
   Object.freeze({ name: UNASSIGNED_VISIT_COUNT_TOOL, aliases: Object.freeze(['unassigned visit count', 'count unassigned visits', 'how many unassigned visits', 'how many unassigned visits?', 'unassigned scheduled visits']) }),
   Object.freeze({ name: PAST_VISIT_COUNT_TOOL, aliases: Object.freeze(['past scheduled visit count', 'count past scheduled visits', 'how many past scheduled visits', 'how many past scheduled visits?', 'past scheduled visits']) }),
   Object.freeze({ name: UNBILLED_JOB_COUNT_TOOL, aliases: Object.freeze(['completed unbilled job count', 'count completed unbilled jobs', 'how many completed unbilled jobs', 'how many completed unbilled jobs?', 'completed jobs without invoices']) }),

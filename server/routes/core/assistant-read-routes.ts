@@ -6,16 +6,27 @@ import type { ToolRegistry } from '../../workforce/runtime/tool-registry.ts';
 import { getActiveWorkforceRuntime } from '../../workforce/runtime/compose.ts';
 import { compactJson, compactText } from '../../workforce/runtime/question-trim.ts';
 
+// Ordinary line breaks and tabs are permitted in explicitly requested drafts.
+// Other control/format characters and unpaired UTF-16 surrogates must not enter
+// either the verified-intent path or a paid model fallback.
+function validAssistantText(text: unknown, limit: number): text is string {
+  return typeof text === 'string' && text.length <= limit && !!text.trim() &&
+    !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(text.replace(/[\t\r\n]/g, ''));
+}
+export function validAssistantQuestionText(text: unknown): text is string {
+  return validAssistantText(text, 256);
+}
+
 export function registerAssistantReadRoutes(app: Express, deps: { authenticate: RequestHandler; requireMember: RequestHandler; registry: ToolRegistry | null }): void {
   app.post('/api/desk/assistant/read', deps.authenticate, deps.requireMember, async (req: AuthRequest, res: Response) => {
     if (typeof req.userId !== 'string' || !req.userId || req.user?.id !== req.userId) return res.status(401).json({ error: 'Authentication required' });
     const body: unknown = req.body;
     if (!body || typeof body !== 'object' || Object.getPrototypeOf(body) !== Object.prototype || !Object.hasOwn(body, 'text') || Object.keys(body).some(key=>key!=='text'&&key!=='previousDraft'&&key!=='history')) return res.status(400).json({ error: 'Invalid Assistant request' });
     const text = (body as { text: unknown }).text;
-    if (typeof text !== 'string' || !text.trim() || text.length > 256) return res.status(400).json({ error: 'Invalid Assistant request' });
+    if (!validAssistantQuestionText(text)) return res.status(400).json({ error: 'Invalid Assistant request' });
     const previousDraft = Object.hasOwn(body,'previousDraft') ? (body as {previousDraft:unknown}).previousDraft : undefined;
     const refinement = /^(?:(sales|operations|finance administration) team:\s*)?revise previous draft:\s*(\S.*)$/is.exec(text.trim());
-    if (Object.hasOwn(body,'previousDraft') && (!refinement || typeof previousDraft !== 'string' || !previousDraft.trim() || previousDraft.length > 1500)) return res.status(400).json({error:'Invalid Assistant draft context'});
+    if (Object.hasOwn(body,'previousDraft') && (!refinement || !validAssistantText(previousDraft, 1500))) return res.status(400).json({error:'Invalid Assistant draft context'});
     if (refinement && previousDraft === undefined) return res.status(400).json({error:'Previous draft required'});
     const history = Object.hasOwn(body,'history') ? parseHistory((body as {history:unknown}).history) : [];
     if (history === null || (history.length > 0 && refinement)) return res.status(400).json({error:'Invalid Assistant conversation'});
@@ -71,6 +82,10 @@ export function registerAssistantReadRoutes(app: Express, deps: { authenticate: 
       if (typeof draft !== 'string' || !draft.trim()) return res.status(503).json({ error:'Assistant drafting unavailable' });
       return res.json({data:{kind:'draft',text:draft}});
     }
+    // Exact intent recognition refuses line breaks and tabs. Do not convert that
+    // invalid classification into general-model eligibility; explicit drafts above
+    // remain the only intentional multiline processing path.
+    if (answer.kind === 'unsupported' && /[\t\r\n]/.test(text)) return res.json({ data: answer });
     // A question the verified reads and explicit drafting can't handle may get one bounded
     // general reply on a paid plan. Only the user's own question goes to the provider: no
     // records, counts, tool output, company or actor details. Nothing is written or sent.
@@ -125,8 +140,7 @@ function parseHistory(value: unknown): HistoryTurn[] | null {
     const keys = Object.keys(item);
     if (keys.length !== 2 || !Object.hasOwn(item, 'question') || !Object.hasOwn(item, 'answer')) return null;
     const { question, answer } = item as { question: unknown; answer: unknown };
-    if (typeof question !== 'string' || !question.trim() || question.length > HISTORY_QUESTION ||
-        typeof answer !== 'string' || !answer.trim() || answer.length > HISTORY_ANSWER) return null;
+    if (!validAssistantText(question, HISTORY_QUESTION) || !validAssistantText(answer, HISTORY_ANSWER)) return null;
     turns.push({ question, answer });
   }
   return turns;

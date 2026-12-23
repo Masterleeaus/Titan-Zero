@@ -28,6 +28,8 @@ try{
  ('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-member',$1,'member'),('suspended',$1,'owner'),('revoked',$1,'admin'),($3,$1,'member'),($4,$2,'member')`,[A,B,U,X]);
  // Quotes and invoices are paid features; both test companies hold a current paid plan.
  const quoteSubscription=await seedPaidPlan(db,A,'a-owner');await seedPaidPlan(db,B,'b-owner',{tier:'agent_team',origin:'plugin'});
+ const quotePlan=(await db.query('SELECT plan_id FROM user_subscriptions WHERE id=$1',[quoteSubscription])).rows[0].plan_id;
+ const setQuoteFunding=(origin,funding)=>db.query("UPDATE plans SET monthly_price=$2,features=jsonb_set(jsonb_set(features,'{titan_zero_commercial,origin}',to_jsonb($3::text)),'{titan_zero_commercial,funding}',to_jsonb($4::text)) WHERE id=$1",[quotePlan,funding==='managed'?99:79,origin,funding]);
  const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer A') RETURNING id",[A])).rows[0].id;
  const foreignCustomer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer B') RETURNING id",[B])).rows[0].id;
  const property=(await db.query("INSERT INTO properties(company_id,client_id,address) VALUES($1,$2,'1 Test Street') RETURNING id",[A,customer])).rows[0].id;
@@ -153,6 +155,14 @@ try{
  assert.equal((await db.query('SELECT count(*)::int AS n FROM estimates')).rows[0].n,0);
  assert.equal((await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n,priorAudit);
  await db.query("UPDATE user_subscriptions SET current_period_end=now()+interval '30 days' WHERE id=$1",[quoteSubscription]);
+ // A syntactically valid but unsellable plugin-origin managed SKU is not a
+ // usable commercial grant. It must not create native paid business records.
+ await setQuoteFunding('plugin','managed');
+ await call('POST','/quotes',owner,quoteInput,402);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM estimates')).rows[0].n,0);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n,priorAudit);
+ await setQuoteFunding('native','managed');
+
  await call('POST','/quotes',owner,{...quoteInput,companyId:B},400);
  await call('POST','/quotes',owner,{...quoteInput,clientId:foreignCustomer},404);
  await call('POST','/quotes',other,quoteInput,404);
@@ -219,10 +229,21 @@ try{
  await call('PATCH',vp+'/status',owner,{status:'completed',completionNote:'Service completed'}); // exact replay must not append a receipt
  await call('PATCH',j+'/status',owner,{status:'completed'});
  await call('PATCH',j+'/status',owner,{status:'completed'}); // exact replay must not append a receipt
+ await setQuoteFunding('plugin','managed');
+ const beforeInvalidInvoice=(await db.query('SELECT count(*)::int n FROM audit_logs')).rows[0].n;
+ await call('POST',qp+'/invoice',owner,{},402);
+ assert.equal((await db.query('SELECT count(*)::int n FROM service_invoices')).rows[0].n,0);
+ assert.equal((await db.query('SELECT count(*)::int n FROM audit_logs')).rows[0].n,beforeInvalidInvoice);
+ assert.equal((await call('GET',qp,owner)).id,q.id);
+ // A verified plugin BYOK subscription still unlocks native paid business features.
+ await setQuoteFunding('plugin','byok');
  const [i1,i2]=await Promise.all([call('POST',qp+'/invoice',owner,{}),call('POST',qp+'/invoice',owner,{})]);
  const invoice=i1.invoice;
  assert.equal(invoice.id,i2.invoice.id);assert.equal(Number(i1.created)+Number(i2.created),1);assert.equal(invoice.totalCents,16500);
  const ip='/invoices/'+invoice.id;
+ await setQuoteFunding('plugin','managed');
+ assert.equal((await call('GET',ip,owner)).id,invoice.id,'historical invoice remains readable');
+ await setQuoteFunding('native','byok');
  await call('PATCH',ip+'/status',owner,{action:'issue'});
  const payment={amountCents:6000,currency:'AUD',method:'payid',idempotencyKey:'receipt-1',receivedOn:'2026-12-18',reference:'bank-entry-1',evidenceNote:'Matched cleared funds',confirmedReceived:true};
  await call('POST',ip+'/payments',other,payment,404);

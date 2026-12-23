@@ -119,6 +119,7 @@ function ReadComposer({ companyId, actorId, administrator }: { companyId: string
     <div className="flex flex-wrap gap-2">
       {examples.map(question => <Button key={question} type="button" size="sm" variant="outline" disabled={busy || !valid} onClick={() => { setText(question); setError(""); }}>{question}</Button>)}
     </div>
+    {administrator && <details className="space-y-2"><summary className="cursor-pointer text-sm font-medium">More verified operational counts</summary><div className="flex flex-wrap gap-2 pt-2">{["Open job without visit count", "Sent quote past expiry count", "Expiring quote count", "Draft invoice count"].map(question => <Button key={question} type="button" size="sm" variant="outline" disabled={busy || !valid} onClick={() => { setText(question); setError(""); }}>{question}</Button>)}</div></details>}
     {valid && turns.length > 0 && <ol className="space-y-3" aria-label="Conversation" data-testid="assistant-conversation">
       {turns.map((turn, index) => <li key={index} role={index === turns.length - 1 ? "status" : undefined} className="rounded-md border p-3 space-y-2"><p className="text-sm font-medium">{turn.question}</p><TurnResult result={turn.result} administrator={administrator} busy={busy} onPrepareReview={() => { setText("AI business review"); setError(""); }} /></li>)}
     </ol>}

@@ -43,9 +43,9 @@ try{
  await get('/search?q=x',owner,400);await get('/search?q=Cleaning&companyId='+B,owner,400);
  const summary=await get('/exceptions',owner);assert.equal(summary.buckets.find(b=>b.key==='visit_unassigned').count,1);assert.equal(summary.buckets.find(b=>b.key==='quote_expiring').count,1);assert.equal(summary.buckets.find(b=>b.key==='completed_unbilled').count,0);assert.equal(summary.automaticActionAuthorized,false);
  const {withTenant}=await import('../../../server/infrastructure/database/tenant-context.ts');
- const {readBusinessCount,UNASSIGNED_VISIT_COUNT_TOOL,PAST_VISIT_COUNT_TOOL,UNBILLED_JOB_COUNT_TOOL}=await import('../../../server/intelligence/assistant-business-read.ts');
+ const {readBusinessCount,UNASSIGNED_VISIT_COUNT_TOOL,PAST_VISIT_COUNT_TOOL,UNBILLED_JOB_COUNT_TOOL,OPEN_JOB_NO_VISIT_COUNT_TOOL, EXPIRED_QUOTE_COUNT_TOOL, EXPIRING_QUOTE_COUNT_TOOL, DRAFT_INVOICE_COUNT_TOOL}=await import('../../../server/intelligence/assistant-business-read.ts');
  // Compare the actual restricted PostgreSQL Assistant reader with the mounted exception summary.
- for(const [tool,key] of [[UNASSIGNED_VISIT_COUNT_TOOL,'visit_unassigned'],[PAST_VISIT_COUNT_TOOL,'visit_past_scheduled'],[UNBILLED_JOB_COUNT_TOOL,'completed_unbilled']]){
+ for(const [tool,key] of [[UNASSIGNED_VISIT_COUNT_TOOL,'visit_unassigned'],[PAST_VISIT_COUNT_TOOL,'visit_past_scheduled'],[UNBILLED_JOB_COUNT_TOOL,'completed_unbilled'],[OPEN_JOB_NO_VISIT_COUNT_TOOL,'open_job_no_visit'],[EXPIRED_QUOTE_COUNT_TOOL,'quote_past_expiry'],[EXPIRING_QUOTE_COUNT_TOOL,'quote_expiring'],[DRAFT_INVOICE_COUNT_TOOL,'invoice_draft']]){
   assert.equal(await withTenant(pool,A,c=>readBusinessCount(c,A,'a-owner',tool)),summary.buckets.find(b=>b.key===key).count);
   await assert.rejects(withTenant(pool,A,c=>readBusinessCount(c,A,'a-member',tool)),/denied/);
   await assert.rejects(withTenant(pool,B,c=>readBusinessCount(c,A,'a-owner',tool)),/denied/);
