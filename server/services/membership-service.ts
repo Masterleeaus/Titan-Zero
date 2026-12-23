@@ -14,6 +14,7 @@ import { logger } from '../utils/logger';
 import { storage } from '../storage';
 import { PaymentAuditService } from '../engines/payment/audit';
 import { db, pool } from '../db';
+import { createPluginCheckoutService } from '../engines/payment/plugin-checkout';
 import {
   bindSubscriptionCompany,
   ownsCompany,
@@ -415,4 +416,13 @@ export function syncFrontDeskPlanFromSubscription(companyId: string | null | und
 /** One Stripe payment event at a time per key (see withPaymentEventLock). */
 export function withPaymentEvent<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return withPaymentEventLock(pool, key, fn);
+}
+
+/** Construct only the scoped plugin billing service through the existing platform billing boundary.
+ * The intent table is deliberately inaccessible to desk_app; signed webhooks need to reconcile
+ * provider receipts before a tenant scope exists. All browser operations re-check active owner
+ * membership and bind SQL to the company; webhooks bind the original durable intent/receipt.
+ * Never expose the owner pool or an arbitrary query callback to a route. */
+export function pluginBillingService(deps: Omit<Parameters<typeof createPluginCheckoutService>[0], 'pool'>) {
+  return createPluginCheckoutService({ ...deps, pool });
 }

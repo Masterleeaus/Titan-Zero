@@ -8,6 +8,6 @@ export default function IntegrationsPage() {
       { title: "Connect when needed", description: "Pair a verified WordPress site with its Titan Zero company to use supported native services." },
       { title: "Protect the connection", description: "Connection setup uses explicit consent, scoped access and a clear authority model." },
     ] },
-    { title: "Communications and AI providers", description: "Bring eligible provider accounts under the business's configuration and cost controls.", points: ["Communications services are customer-owned and billed directly by the provider.", "Paid AI can use Titan-managed funding or optional BYOK where supported by the plan.", "Business budgets, request limits and permissions apply before AI processing.", "Specific providers and features appear as available only when configured and verified."] },
+    { title: "Communications and AI providers", description: "Connect provider accounts owned and funded by your business, with usage bounded by your configured controls.", points: ["Communications services are customer-owned and billed directly by the provider.", "Paid AI requires your business's own API key for an eligible configured provider; Titan Zero does not bundle AI calls.", "Set monthly business budgets and request or domain limits before AI processing.", "Specific providers and features appear as available only when configured and verified."] },
   ]} />;
 }

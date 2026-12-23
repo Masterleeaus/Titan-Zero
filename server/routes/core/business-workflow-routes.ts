@@ -14,7 +14,7 @@ import { suggestStarter } from "../../modules/business/onboarding-starter.mjs";
 import { planQuoteTransition } from "../../modules/business/quote-lifecycle.mjs";
 import { createCatalogueQuote, quoteProjection } from "../../modules/business/quote-create-store.mjs";
 import { createMultilineQuote } from "../../modules/business/multiline-quote-store.mjs";
-import { bindBookingCustomer, createQuoteForBooking, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
+import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
@@ -141,11 +141,18 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     }).strict()),(c,co,i)=>createMultilineQuote(c,co,i),"business.quote.create",data=>data.quote.id,data=>data.created !== false);
   }
   const bookingId = z.object({bookingId:z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/)}).strict();
-  const binding = input(bookingId,z.object({clientId:uuid,propertyId:uuid.nullable().optional(),verified:z.literal(true)}).strict());
+  // Exact booking handoff includes contact PII; do not cache this read.
+  const handoff = businessHandler({transact,parse:req=>({...checked(bookingId,req.params),...checked(empty,req.query)}),run:(c,co,i)=>readBookingHandoff(c,co,i.bookingId),log:error=>logger.error("[Booking handoff] request failed",error)});
+  app.get(prefix+"/bookings/:bookingId/handoff",(_req,res,next)=>{res.setHeader("Cache-Control","no-store");next();},authenticateToken as RequestHandler,handoff as RequestHandler);
+  const bookingVersion=z.number().int().min(1).max(2147483647);
+  const binding = input(bookingId,z.object({clientId:uuid,propertyId:uuid.nullable().optional(),verified:z.literal(true),expectedVersion:bookingVersion}).strict());
   register("post","/bookings/:bookingId/customer-binding",req=>({...binding(req),actor:req.user.id}),
-    (c,co,{bookingId,actor,...i})=>bindBookingCustomer(c,co,bookingId,i,actor));
+    async(c,co,{bookingId,actor,...i})=>{
+      const result=await bindBookingCustomer(c,co,bookingId,i,actor);
+      return result?{...result,companyId:co,bookingId,bookingVersion:i.expectedVersion}:null;
+    });
   register("post","/bookings/:bookingId/quote",input(bookingId,z.object({
-    clientId:uuid,propertyId:uuid.nullable().optional(),serviceId:uuid,
+    clientId:uuid,propertyId:uuid.nullable().optional(),serviceId:uuid,expectedVersion:bookingVersion,
     taxRateBps:z.number().int().min(0).max(10000),
     notes:z.string().max(4000).nullable().optional(),expiresAt:date.nullable().optional(),
   }).strict()),(c,co,{bookingId,...i})=>createQuoteForBooking(c,co,bookingId,i),"business.quote.create",data=>data.quote.id,data=>data.created !== false);

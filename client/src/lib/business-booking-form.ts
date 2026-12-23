@@ -5,10 +5,28 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID = /^[A-Za-z0-9-]{1,64}$/;
 export type Calendar = { id: number; name: string; timezone: string };
 export type Slot = { start: string; end: string };
-export type Booking = { id: string; calendarId: number; startsAt: string; endsAt: string; status: "confirmed" | "waitlisted" | "cancelled"; version: number; staffUserId: string | null; serviceId: string | null; serviceVersion: number | null; priceCents: number | null; currency: string | null };
+export type Booking = { id: string; calendarId: number; startsAt: string; endsAt: string; status: "confirmed" | "waitlisted" | "cancelled"; version: number; staffUserId: string | null; serviceId: string | null; serviceVersion: number | null; seriesId?: string | null; seriesIndex?: number | null; priceCents: number | null; currency: string | null };
 export type Selection = { calendarId: number; serviceId: string; staffUserId: string; from: string; to: string; durationMinutes: number };
 export type Availability = { calendarId: number; timezone: string; durationMinutes: number; from: string; to: string; slots: Slot[] };
 export type Operation = { method: "POST" | "PATCH"; path: string; body: Record<string, unknown>; key: string };
+export type HoldRequest = { calendarId:number;staffUserId:string;startsAt:string;endsAt:string };
+export type BookingHold = HoldRequest & { id:string;expiresAt:string };
+export const bookingHoldsPath = bookingBase + "/holds";
+export function holdRequest(a:Availability,s:Selection,timezone:string,start:string):HoldRequest {
+  availabilityPath(s);
+  return {calendarId:s.calendarId,staffUserId:s.staffUserId,...selectedSlot(a,s,timezone,start)};
+}
+export function verifyHoldReceipt(raw:BookingHold,requested:HoldRequest,now=Date.now()):BookingHold {
+  if(!raw||!validId(raw.id)||raw.calendarId!==requested.calendarId||raw.staffUserId!==requested.staffUserId||
+    epoch(raw.startsAt)!==epoch(requested.startsAt)||epoch(raw.endsAt)!==epoch(requested.endsAt)||
+    epoch(raw.expiresAt)<=now||epoch(raw.expiresAt)>now+11*60_000)throw new Error("Reservation response did not match the requested slot.");
+  return Object.freeze({id:raw.id,calendarId:raw.calendarId,staffUserId:raw.staffUserId,startsAt:raw.startsAt,endsAt:raw.endsAt,expiresAt:raw.expiresAt});
+}
+export function releaseHoldPath(id:string) {
+  if(!validId(id))throw new Error("Invalid reservation identifier.");
+  return bookingHoldsPath+"/"+id+"/release";
+}
+
 // Discard only the exact pending operation reviewed after a successful list refresh.
 export function canDiscardBookingRetry(pending:Operation|null,reviewed:Operation|null,busy:boolean,fresh:boolean) {
   return pending!==null && pending===reviewed && !busy && fresh;
@@ -78,11 +96,20 @@ function stableOperation(method: Operation["method"], path: string, body: Operat
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(key)) throw new Error("Invalid retry key.");
   return Object.freeze({method,path,body:Object.freeze(body),key});
 }
-export function createOperation(a: Availability,s: Selection,timezone: string,start: string,contact: {name:string;email:string;phone:string},key:string) {
+function bookingContact(contact:{name:string;email:string;phone:string}) {
   const name=contact.name.trim(),email=contact.email.trim(),phone=contact.phone.trim();
   if (!name || name.length>200 || (!email&&!phone) || email.length>254 || phone.length>100 || (email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error("Enter a customer name and valid email or phone.");
-  const metadata=Object.freeze({customer_name:name,...(email?{customer_email:email}:{}),...(phone?{customer_phone:phone}:{})});
-  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId:s.staffUserId,...selectedSlot(a,s,timezone,start),status:"confirmed",metadata},key);
+  return Object.freeze({customer_name:name,...(email?{customer_email:email}:{}),...(phone?{customer_phone:phone}:{})});
+}
+export function createOperation(a: Availability,s: Selection,timezone: string,start: string,contact: {name:string;email:string;phone:string},key:string) {
+  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId:s.staffUserId,...selectedSlot(a,s,timezone,start),status:"confirmed",metadata:bookingContact(contact)},key);
+}
+export function createHeldOperation(held:BookingHold,s:Selection,contact:{name:string;email:string;phone:string},key:string,now=Date.now()) {
+  availabilityPath(s);
+  const checked=verifyHoldReceipt(held,{calendarId:s.calendarId,staffUserId:s.staffUserId,startsAt:held.startsAt,endsAt:held.endsAt},now);
+  if(epoch(checked.startsAt)<epoch(s.from)||epoch(checked.endsAt)>epoch(s.to)||
+    epoch(checked.endsAt)-epoch(checked.startsAt)!==s.durationMinutes*60_000)throw new Error("Reserved slot no longer matches the booking selection.");
+  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId:s.staffUserId,startsAt:checked.startsAt,endsAt:checked.endsAt,holdId:checked.id,status:"confirmed",metadata:bookingContact(contact)},key);
 }
 export function moveOperation(b:Booking,a:Availability,s:Selection,timezone:string,start:string,key:string) {
   bookingRows([b],s.calendarId);

@@ -234,7 +234,7 @@ test('signed Front Desk Assistant uses shared persisted run and priced ledger; d
    redact:value=>value,modelDraft:built.draft};
   resetCompanySweepsForTests();setActiveWorkforceRuntime(composeWorkforceRuntime(deps));
   const service=createFrontDeskService({store:connections,plans,crypto:{encrypt:v=>v,decrypt:v=>v},model:null,meter:null,
-   featureEndpoint:'https://titanzero.pro/api/tzfd/v1/ai',paidAccess:entitlement.hasPaidPlan,
+   featureEndpoint:'https://titanzero.pro/api/tzfd/v1/ai',paidAccess:async c=>await entitlement.hasPaidPlan(c)?{companyId:c,tier:'agent_team',origin:'plugin',funding:'byok',currency:'AUD',catalogueVersion:'2026-12-19',subscriptionId:'sub',planId:'plan'}:null,
    paidGrant:async p=>p.companyId===A&&grant,paidDispatch:dispatchPaidFrontDesk});
   const connection=await service.createConnection(A,'owner-a','Test site');
   const site='site-runtime-a';
@@ -252,7 +252,7 @@ test('signed Front Desk Assistant uses shared persisted run and priced ledger; d
   grant=true;paid=false;assert.equal((await send()).status,'service_error');assert.equal(calls,0);
   paid=true;const results=await Promise.all([send(),send()]);
   const success=results.filter(x=>x.status==='ok');assert.equal(success.length,1);assert.equal(calls,1);
-  const runId=siteModelRunId(A,{connectionId:connection.id,requestId});
+  const runId=siteModelRunId(A,{connectionId:connection.id,requestId,pairingRevision:(await connections.findActiveBySite(site)).pairingRevision});
   assert.deepEqual(success[0].data,{kind:'draft',text:'Prepared note',run_id:runId});
   const created=(await store.listAudit(A,runId)).find(e=>e.kind==='run.created');
   assert.equal(created.data.modelSiteConnectionId,connection.id);assert.equal(created.data.modelSiteRequestId,requestId);

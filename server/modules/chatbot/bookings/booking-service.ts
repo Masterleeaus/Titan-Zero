@@ -8,6 +8,7 @@
  * Every method takes companyId first and calls requireCompanyId() before anything else. The service is
  * disabled unless the feature flag is on: every method then throws a 503 ChatbotError.
  */
+import { randomUUID } from "node:crypto";
 import { ChatbotError, requireCompanyId } from "../chatbot-scope.ts";
 import { emitBridgeEvent } from "../../../connectors/bridge/event-bus.ts";
 import { coveredByWindows, generateSlots, intersectWindows, intervalsConflict, workingWindows } from "./availability.ts";
@@ -23,8 +24,14 @@ import { assertTransition } from "./state-machine.ts";
 import {
   BookingValidationError,
   validateAppointmentInput,
+  validateSeriesId,
+  validateSeriesInput,
+  MAX_SERIES_VISITS,
+  SERIES_STEP_DAYS,
   validateCalendarInput,
   validateCalendarUpdate,
+  validateHoldInput,
+  validateHoldId,
   validateAvailabilityQuery,
   validateRangeQuery,
   validateReason,
@@ -38,6 +45,7 @@ import {
   type AppointmentInput,
 } from "./validation.ts";
 import { resolveLocalStart } from "./local-time.ts";
+import { seriesVisitTimes } from "./series.ts";
 import { priceForBooking, type BookingPrice } from "./pricing.ts";
 import { assertReschedulable } from "./reschedule-policy.ts";
 import {
@@ -51,8 +59,10 @@ import {
   type AppointmentRecord,
   type AppointmentStatus,
   type CalendarRecord,
+  type HoldRecord,
   type CancelActor,
   type Interval,
+  type NewAppointment,
   type NewCalendar,
   type ReminderRecord,
   type StaffHoursRecord,
@@ -80,6 +90,22 @@ export interface CancelOptions extends BookingWriteOptions {
 
 export interface RescheduleOptions extends BookingWriteOptions {
   expectedVersion?: number;
+}
+
+/** A repeating booking (#706): its id and every visit, in visit order. */
+export interface SeriesResult {
+  seriesId: string;
+  appointments: AppointmentRecord[];
+}
+
+/** Which visits of a series to cancel (#706). */
+export interface CancelSeriesOptions {
+  /** Who cancelled. Defaults to owner. */
+  by?: CancelActor;
+  /** Cancel this visit number and the ones after it (1 is the first visit). Defaults to 1. */
+  fromVisit?: number;
+  /** Exact future visits last reviewed by the operator; stale/changed set is rejected. */
+  expectedVisits?: Array<{ id: string; version: number }>;
 }
 
 const ACTOR_PATTERN = /^[A-Za-z0-9._:@-]{1,128}$/;
@@ -140,6 +166,13 @@ export interface BookingConsentRecorder {
 
 export interface BookingService {
   createCalendar(companyId: string, input: unknown): Promise<CalendarRecord>;
+  /**
+   * Holds a time for a few minutes while a customer finishes booking (#630, Scheduled hold()). The same checks as a
+   * booking apply. A live hold blocks the time for everyone else; book with its hold_id to take it over.
+   */
+  holdSlot(companyId: string, input: unknown): Promise<HoldRecord>;
+  /** Lets a live hold go early. False when it is missing, already used or already expired. */
+  releaseHold(companyId: string, holdId: string): Promise<boolean>;
   /** Owner edit of a calendar's name, timezone, hours, breaks, buffer and minimum notice (#630). 409 when stale. */
   updateCalendar(companyId: string, calendarId: string, input: unknown): Promise<CalendarRecord>;
   listCalendars(companyId: string): Promise<CalendarRecord[]>;
@@ -147,6 +180,19 @@ export interface BookingService {
   listAppointments(companyId: string, calendarId: string, query: unknown): Promise<AppointmentRecord[]>;
   book(companyId: string, input: unknown, options?: BookingWriteOptions): Promise<AppointmentRecord>;
   waitlist(companyId: string, input: unknown, options?: BookingWriteOptions): Promise<AppointmentRecord>;
+  /**
+   * Books a repeating clean (#706, booking side): every week, fortnight or four weeks, for 2 to 26 visits. Each visit is
+   * an ordinary confirmed booking at the first visit's local time. Every visit is checked; if any fails, nothing is
+   * booked and the error names the visits. With an idempotency key, a repeat returns the same series.
+   */
+  bookSeries(companyId: string, input: unknown, options?: BookingWriteOptions): Promise<SeriesResult>;
+  /** The visits of a repeating booking, in visit order. 404 when the series is not this company's. */
+  listSeries(companyId: string, seriesId: unknown): Promise<AppointmentRecord[]>;
+  /**
+   * Cancels the visits of a series that have not started yet and are still confirmed or waitlisted, from fromVisit on.
+   * Visits already over, or already cancelled, stay as they are. Returns the visits it cancelled.
+   */
+  cancelSeries(companyId: string, seriesId: unknown, reason?: unknown, options?: CancelSeriesOptions): Promise<AppointmentRecord[]>;
   /** Moves an appointment to a new status, following the state machine. */
   transition(
     companyId: string,
@@ -415,6 +461,9 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       }
       const calendar = await requireCalendar(scope, value.calendarId);
       requireNotice(calendar, value.startsAt, now0);
+      if (value.holdId && status !== "confirmed") {
+        throw new BookingValidationError(["hold_id can only be used to confirm a booking"]);
+      }
 
       await requireActiveStaff(scope, value.staffUserId);
       await requireWithinHours(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
@@ -429,6 +478,7 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
               endsAt: value.endsAt,
               bufferMs: calendar.bufferMinutes * MINUTE_MS,
               staffUserId: value.staffUserId,
+              holdId: value.holdId ?? null,
             }
           : null;
 
@@ -457,6 +507,9 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       if (result.ok === false) {
         if (result.reason === "duplicate_request") return "duplicate_request";
         if (result.reason === "calendar_not_found") throw new ChatbotError("Calendar not found", 404);
+        if (result.reason === "hold_invalid") {
+          throw new ChatbotError("That hold has ended or is for another time. Pick a time again", 409);
+        }
         throw new ChatbotError("That time is no longer available", 409);
       }
       return result.record;
@@ -527,6 +580,40 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       return storage.insertCalendar(scope, value, now());
     },
 
+    async holdSlot(companyId, input) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      const value = validateHoldInput(input);
+      const now0 = now();
+      if (value.startsAt.getTime() < now0.getTime()) throw new BookingValidationError(["starts_at must not be in the past"]);
+      const calendar = await requireCalendar(scope, value.calendarId);
+      requireNotice(calendar, value.startsAt, now0);
+      await requireActiveStaff(scope, value.staffUserId);
+      await requireWithinHours(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
+      await requireNotAway(scope, calendar, value.staffUserId, value.startsAt, value.endsAt);
+      const result = await storage.insertHold(
+        scope,
+        {
+          calendarId: calendar.id,
+          staffUserId: value.staffUserId,
+          startsAt: value.startsAt,
+          endsAt: value.endsAt,
+          expiresAt: new Date(now0.getTime() + value.ttlSeconds * 1000),
+        },
+        now0,
+      );
+      if ("hold" in result) return result.hold;
+      if (result.reason === "hold_capacity") throw new ChatbotError("Too many live temporary reservations", 429);
+      if (result.reason === "calendar_not_found") throw new ChatbotError("Calendar not found", 404);
+      throw new ChatbotError("That time is no longer available", 409);
+    },
+
+    async releaseHold(companyId, holdId) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      return storage.releaseHold(scope, validateHoldId(holdId), now());
+    },
+
     async updateCalendar(companyId, calendarId, input) {
       const scope = requireCompanyId(companyId);
       ensureEnabled();
@@ -593,7 +680,16 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
               from: new Date(range.from.getTime() - bufferMs),
               to: new Date(range.to.getTime() + bufferMs),
             });
+      // Live holds (#630) block slots like a booking. They show as busy with no detail.
+      const held = await storage.listLiveHolds(
+        scope,
+        calendar.id,
+        range.staffUserId,
+        { from: new Date(range.from.getTime() - bufferMs), to: new Date(range.to.getTime() + bufferMs) },
+        current,
+      );
       const busy: Interval[] = [
+        ...held.map((h) => ({ start: h.startsAt, end: h.endsAt })),
         ...[...booked, ...staffBooked].map((a) => ({ start: a.startsAt, end: a.endsAt })),
         ...away.map((off) => ({ start: off.startsAt, end: off.endsAt })),
       ].sort((x, y) => x.start.getTime() - y.start.getTime());
@@ -641,6 +737,140 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
       if (replayed) return record;
       await emit(scope, "appointment.waitlisted", summarise(record));
       return record;
+    },
+
+    async bookSeries(companyId, input, options) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      const now0 = now();
+      const series = validateSeriesInput(input);
+      const value = series.appointment;
+      const done = await withRepeatKey(scope, "series", options, series, async (entry) => {
+        if (value.startsAt.getTime() < now0.getTime()) {
+          throw new BookingValidationError(["starts_at must not be in the past"]);
+        }
+        const calendar = await requireCalendar(scope, value.calendarId);
+        await requireActiveStaff(scope, value.staffUserId);
+        const times = seriesVisitTimes(value.startsAt, value.endsAt, calendar.timezone, SERIES_STEP_DAYS[series.every], series.count);
+        // Check every visit and name each one that fails, so the owner can fix them all at once.
+        const problems: string[] = [];
+        const visits: Array<{ startsAt: Date; endsAt: Date }> = [];
+        for (const [i, time] of times.entries()) {
+          const label = `visit ${i + 1}`;
+          if (time.ok === false) {
+            problems.push(`${label} (${time.local.replace("T", " ")}): that local time ${time.reason === "nonexistent" ? "does not exist" : "happens twice"} because of a clock change`);
+            continue;
+          }
+          try {
+            requireNotice(calendar, time.startsAt, now0);
+            await requireWithinHours(scope, calendar, value.staffUserId, time.startsAt, time.endsAt);
+            await requireNotAway(scope, calendar, value.staffUserId, time.startsAt, time.endsAt);
+            visits.push(time);
+          } catch (err) {
+            if (!(err instanceof ChatbotError)) throw err;
+            problems.push(`${label} (${toIso(time.startsAt)}): ${err.message}`);
+          }
+        }
+        if (problems.length > 0) throw new BookingValidationError(problems);
+
+        const seriesId = randomUUID();
+        const inputs: NewAppointment[] = [];
+        for (const [i, visit] of visits.entries()) {
+          const price = await priceFromCatalogue(scope, value.serviceId, visit.startsAt, visit.endsAt);
+          inputs.push({
+            calendarId: calendar.id,
+            conversationId: value.conversationId,
+            customerName: value.customerName,
+            customerEmail: value.customerEmail,
+            customerPhone: value.customerPhone,
+            startsAt: visit.startsAt,
+            endsAt: visit.endsAt,
+            status: "confirmed",
+            metadata: value.metadata,
+            staffUserId: value.staffUserId,
+            priceCents: price?.priceCents ?? null,
+            currency: price?.currency ?? null,
+            serviceId: price?.serviceId ?? null,
+            serviceVersion: price?.serviceVersion ?? null,
+            seriesId,
+            seriesIndex: i + 1,
+          });
+        }
+        const guards: OverlapGuard[] = visits.map((visit) => ({
+          calendarId: calendar.id,
+          startsAt: visit.startsAt,
+          endsAt: visit.endsAt,
+          bufferMs: calendar.bufferMinutes * MINUTE_MS,
+          staffUserId: value.staffUserId,
+        }));
+        const result = await storage.insertSeries(scope, inputs, guards, now0, entry);
+        if (result.ok === false) {
+          if (result.reason === "duplicate_request") return "duplicate_request";
+          if (result.reason === "calendar_not_found") throw new ChatbotError("Calendar not found", 404);
+          const named = ("positions" in result ? result.positions : []).map((p) => `visit ${p + 1}`);
+          throw new ChatbotError(
+            named.length > 0
+              ? `These visits clash with another booking or time off: ${named.join(", ")}. Nothing was booked`
+              : "One of the visits is no longer available. Nothing was booked",
+            409,
+          );
+        }
+        return result.records[0]!;
+      });
+      const seriesId = done.record.seriesId;
+      if (seriesId === null) throw new ChatbotError("Duplicate request", 409);
+      const appointments = await storage.listSeries(scope, seriesId);
+      if (!done.replayed) {
+        await recordBookingConsent(scope, done.record);
+        for (const record of appointments) {
+          (deps.bridgeEvent ?? emitBridgeEvent)(scope, "booking.created", bookingEventData(record));
+          await emit(scope, "appointment.booked", summarise(record));
+        }
+      }
+      return { seriesId, appointments };
+    },
+
+    async listSeries(companyId, seriesId) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      const rows = await storage.listSeries(scope, validateSeriesId(seriesId));
+      if (rows.length === 0) throw new ChatbotError("Repeating booking not found", 404);
+      return rows;
+    },
+
+    async cancelSeries(companyId, seriesId, reason, options) {
+      const scope = requireCompanyId(companyId);
+      ensureEnabled();
+      const id = validateSeriesId(seriesId);
+      const by = assertCancelActor(options?.by);
+      const fromVisit = options?.fromVisit ?? 1;
+      if (!Number.isInteger(fromVisit) || fromVisit < 1 || fromVisit > MAX_SERIES_VISITS) {
+        throw new BookingValidationError([`from visit must be a whole number from 1 to ${MAX_SERIES_VISITS}`]);
+      }
+      validateReason(reason);
+      const rows = await storage.listSeries(scope, id);
+      if (rows.length === 0) throw new ChatbotError("Repeating booking not found", 404);
+      const at = now().getTime();
+      const eligible = rows.filter(row => (row.seriesIndex ?? 0) >= fromVisit && row.startsAt.getTime() > at &&
+        (row.status === "confirmed" || row.status === "waitlisted"));
+      const expected = options?.expectedVisits;
+      if (expected !== undefined && (!Array.isArray(expected) || expected.length !== eligible.length ||
+          expected.some((visit, i) => !visit || visit.id !== eligible[i]?.id || visit.version !== eligible[i]?.version))) {
+        throw new ChatbotError("Repeating booking changed. Reload and review the remaining visits.", 409);
+      }
+      const cancelled: AppointmentRecord[] = [];
+      for (const row of eligible) {
+        try {
+          if (row.startsAt.getTime() <= now().getTime()) throw new ChatbotError("A visit has started.", 409);
+          cancelled.push(await changeStatus(scope, row.id, "cancelled", reason, { by, options: { expectedVersion: row.version } }));
+        } catch (err) {
+          if (err instanceof ChatbotError && err.status === 409) {
+            throw new ChatbotError("Repeating booking changed. Some earlier visits may already be cancelled; reload the series before continuing.", 409);
+          }
+          throw err;
+        }
+      }
+      return cancelled;
     },
 
     async transition(companyId, appointmentId, to, reason) {

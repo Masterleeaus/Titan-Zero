@@ -3,7 +3,7 @@
 -- transaction (the link carries the company id), so row-level security bounds every public read and
 -- no definer function is needed. One open link per invoice; making a new one revokes the old one.
 -- Rows are never deleted: revocation is the only permitted change. Reapplying changes nothing.
--- Rollback: 0088_service_invoice_share_links.down.sql refuses while any link exists.
+-- Rollback: 0092_service_invoice_share_links.down.sql refuses while any link exists.
 BEGIN;
 DO $guard$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='desk_app' AND NOT rolsuper AND NOT rolbypassrls)

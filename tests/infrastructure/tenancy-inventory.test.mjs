@@ -103,11 +103,11 @@ test('direct payment instructions are versioned, tenant scoped and pinned to inv
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Direct customer payment instructions \(#1115\)/);
 });
 test('customer invoice links are tenant scoped, hashed and revocable only (#1115)', () => {
-  const sql = read('migrations/0088_service_invoice_share_links.sql');
-  const down = read('migrations/0088_service_invoice_share_links.down.sql');
+  const sql = read('migrations/0092_service_invoice_share_links.sql');
+  const down = read('migrations/0092_service_invoice_share_links.down.sql');
   const journal = read('migrations/meta/_journal.json');
-  assert.match(runner, /file: '0088_service_invoice_share_links\.sql', required: true/);
-  assert.match(journal, /"tag":"0088_service_invoice_share_links"/);
+  assert.match(runner, /file: '0092_service_invoice_share_links\.sql', required: true/);
+  assert.match(journal, /"tag":"0092_service_invoice_share_links"/);
   assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.service_invoice_share_links \(/);
   assert.match(sql, /token_hash text NOT NULL UNIQUE CHECK \(token_hash ~ '\^\[0-9a-f\]\{64\}\$'\)/);
   assert.match(sql, /FOREIGN KEY \(company_id, invoice_id\) REFERENCES public\.service_invoices\(company_id, id\)/);
@@ -118,7 +118,7 @@ test('customer invoice links are tenant scoped, hashed and revocable only (#1115
   assert.equal((sql.match(/SECURITY DEFINER/g) ?? []).length, 1);
   assert.match(sql, /guard_service_invoice_share_link\(\) RETURNS trigger LANGUAGE plpgsql AS/);
   assert.match(sql, /WHEN 'business\.invoice\.share' THEN 'service_invoice_share_link'/);
-  assert.match(down, /0088 down refused, nothing was dropped/);
+  assert.match(down, /0092 down refused, nothing was dropped/);
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Customer invoice links \(#1115\)/);
 });
 test('staff recorded receipt evidence is tenant pinned and irreversible once written', () => {

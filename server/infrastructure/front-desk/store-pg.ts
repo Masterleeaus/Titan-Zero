@@ -3,7 +3,7 @@
  * row-level security) and also filter by company_id. The pairing and AI paths find a row by code
  * hash or site id before the company is known, so they run on the owner pool (`pool`).
  */
-import type {ActiveConnection, ClaimResult, ConnectionSummary, FrontDeskPlanStore, FrontDeskStore} from './service.ts';
+import type {ActiveConnection, PendingConnection, ClaimResult, ConnectionSummary, FrontDeskPlanStore, FrontDeskStore} from './service.ts';
 
 export interface PgClient {
  query(text: string, values?: unknown[]): Promise<{rows: any[]; rowCount?: number | null}>;
@@ -63,7 +63,7 @@ export function createPostgresFrontDeskStore({pool, inTenant}: {pool: PgPool; in
    return (res.rowCount ?? 0) === 1;
   },
 
-  async claimPairing(codeHash, siteId): Promise<ClaimResult> {
+  async claimPairing(codeHash, siteId, prepare): Promise<ClaimResult> {
    const client = await pool.connect();
    try {
     await client.query('BEGIN');
@@ -86,22 +86,30 @@ export function createPostgresFrontDeskStore({pool, inTenant}: {pool: PgPool; in
       WHERE site_id = $1 AND status = 'active' AND id <> $2::uuid FOR UPDATE`,
      [siteId, row.id],
     );
+    if (holder.rows.some(other => other.company_id !== row.company_id)) {
+     await client.query('ROLLBACK');
+     return {ok: false, reason: 'site_in_use'};
+    }
+    const connection: PendingConnection = {id: row.id, companyId: row.company_id, secretCiphertext: row.secret_ciphertext};
+    // Both the claimant and current holder are locked. The caller must be able
+    // to form a valid signed reply before any active site or code changes.
+    if (prepare(connection) !== true) {
+     await client.query('ROLLBACK');
+     return {ok: false, reason: 'unavailable'};
+    }
     for (const other of holder.rows) {
-     if (other.company_id !== row.company_id) {
-      await client.query('ROLLBACK');
-      return {ok: false, reason: 'site_in_use'};
-     }
      // Same company re-connecting the same site: the newer connection replaces the older one.
      await client.query(`UPDATE tzfd_site_connections SET status = 'revoked', revoked_at = now() WHERE id = $1::uuid`, [other.id]);
     }
-    await client.query(
+    const paired = await client.query(
      `UPDATE tzfd_site_connections
-      SET site_id = $2, status = 'active', paired_at = now(), pairing_code_hash = NULL, pairing_expires_at = NULL
-      WHERE id = $1::uuid`,
+      SET site_id = $2, status = 'active', paired_at = GREATEST(clock_timestamp(),paired_at+interval '1 microsecond'), pairing_code_hash = NULL, pairing_expires_at = NULL
+      WHERE id = $1::uuid RETURNING extract(epoch from paired_at)::text AS pairing_revision`,
      [row.id, siteId],
     );
+    if(paired.rows.length!==1 || typeof paired.rows[0].pairing_revision!=='string')throw Error('Pairing revision unavailable');
     await client.query('COMMIT');
-    return {ok: true, connection: {id: row.id, companyId: row.company_id, secretCiphertext: row.secret_ciphertext}};
+    return {ok: true, connection: {...connection,pairingRevision:paired.rows[0].pairing_revision}};
    } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw error;
@@ -112,12 +120,12 @@ export function createPostgresFrontDeskStore({pool, inTenant}: {pool: PgPool; in
 
   async findActiveBySite(siteId): Promise<ActiveConnection | null> {
    const res = await pool.query(
-    `SELECT id::text, company_id::text AS company_id, secret_ciphertext FROM tzfd_site_connections
-     WHERE site_id = $1 AND status = 'active' LIMIT 1`,
+    `SELECT id::text, company_id::text AS company_id, secret_ciphertext,extract(epoch from paired_at)::text AS pairing_revision FROM tzfd_site_connections
+     WHERE site_id = $1 AND status = 'active' AND paired_at IS NOT NULL LIMIT 2`,
     [siteId],
    );
    const r = res.rows[0];
-   return r ? {id: r.id, companyId: r.company_id, secretCiphertext: r.secret_ciphertext} : null;
+   return res.rows.length===1 && typeof r.pairing_revision==='string' ? {id: r.id, companyId: r.company_id, secretCiphertext: r.secret_ciphertext,pairingRevision:r.pairing_revision} : null;
   },
 
   async useNonce(siteId, nonce, expiresAt) {

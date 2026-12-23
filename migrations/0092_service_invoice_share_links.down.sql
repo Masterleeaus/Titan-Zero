@@ -1,4 +1,4 @@
--- Rollback for 0088. A link that has existed is evidence of what a customer was shown, so rollback
+-- Rollback for 0092. A link that has existed is evidence of what a customer was shown, so rollback
 -- refuses while any link row exists and drops nothing.
 BEGIN;
 SET LOCAL row_security=off;
@@ -6,7 +6,7 @@ DO $floor$ BEGIN
  IF to_regclass('public.service_invoice_share_links') IS NOT NULL THEN
   LOCK TABLE public.service_invoice_share_links IN ACCESS EXCLUSIVE MODE;
   IF EXISTS (SELECT 1 FROM public.service_invoice_share_links) THEN
-   RAISE EXCEPTION '0088 down refused, nothing was dropped: invoice share links exist' USING ERRCODE='55000';
+   RAISE EXCEPTION '0092 down refused, nothing was dropped: invoice share links exist' USING ERRCODE='55000';
   END IF;
  END IF;
 END $floor$;

@@ -37,9 +37,9 @@ try{
   await db.query("UPDATE work_orders SET status='completed',completed_at=now() WHERE id=$1",[j]);
   quotes.push(q);
  }
- for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0078_service_payment_methods','0088_service_invoice_share_links'])await db.query(readMigration(m));
- // Reapplying 0088 changes nothing.
- await db.query(readMigration('0088_service_invoice_share_links'));
+ for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0078_service_payment_methods','0092_service_invoice_share_links'])await db.query(readMigration(m));
+ // Reapplying 0092 changes nothing.
+ await db.query(readMigration('0092_service_invoice_share_links'));
  process.env.DATABASE_URL=scratch.url;
  delete process.env.AUTH_DATABASE_URL;
  delete process.env.AUTH_SECRETS_ISOLATED;
@@ -159,7 +159,7 @@ try{
  assert.deepEqual(audit,{'business.invoice.share':4,'business.invoice.share_revoke':1});
 
  // Rollback refuses while links exist.
- await assert.rejects(db.query(readMigration('0088_service_invoice_share_links','down')),/0088 down refused/);
+ await assert.rejects(db.query(readMigration('0092_service_invoice_share_links','down')),/0092 down refused/);
  console.log('INVOICE_SHARE_LINKS_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});

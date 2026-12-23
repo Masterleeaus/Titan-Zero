@@ -13,6 +13,9 @@ import {createScratchDatabase, enabled, readMigration} from '../support/tenancy-
 import {registerSignedFrontDeskBookingRoute} from '../../../server/infrastructure/front-desk/booking-transaction.ts';
 import {createBookingService} from '../../../server/modules/chatbot/bookings/booking-service.ts';
 import {createDrizzleBookingStorage} from '../../../server/modules/chatbot/bookings/drizzle-booking-storage.ts';
+import {withTenant} from '../../../server/infrastructure/database/tenant-context.ts';
+import {createBookingSiteGrantStore} from '../../../server/infrastructure/front-desk/booking-grant-store.ts';
+import {insertUsers} from '../tenant-postgres-support.mjs';
 import {bookingPath,createBookingReplyRelay} from '../support/front-desk-booking-reply-relay.mjs';
 
 assert.equal(enabled,true,'Disposable native PostgreSQL is required');
@@ -31,8 +34,19 @@ let writer, proxy;
 try {
   await prepareTenantPostgres(scratch.url);
   await pool.query(readMigration('0030_tzfd_site_connections'));
+  await pool.query(readMigration('0073_tzfd_paid_site_grants'));
+  await pool.query(readMigration('0041_company_invitations'));
+  await pool.query("CREATE TABLE IF NOT EXISTS audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,company_id uuid NOT NULL,user_id varchar REFERENCES users(id),action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text)");
+  await pool.query(readMigration('0050_business_api_authority'));
+  await pool.query(readMigration('0089_tzfd_booking_site_grants'));
   await pool.query("INSERT INTO companies(id,name) VALUES($1,'Synthetic A'),($2,'Synthetic B')",[tenant,other]);
-  await pool.query("INSERT INTO tzfd_site_connections(id,company_id,site_id,secret_ciphertext,status) VALUES($1,$2,$3,$4,'active')",[connection,tenant,scope,secret]);
+  await insertUsers(pool,[{id:'pilot-owner'}]);
+  await pool.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('pilot-owner',$1,'owner')",[tenant]);
+  await pool.query("INSERT INTO tzfd_site_connections(id,company_id,site_id,secret_ciphertext,status,paired_at) VALUES($1,$2,$3,$4,'active',clock_timestamp())",[connection,tenant,scope,secret]);
+  const grantStore=createBookingSiteGrantStore((co,work)=>withTenant(pool,co,work));
+  const grant=await grantStore.get(tenant,connection,'pilot-owner');
+  assert.equal(grant.allowed,false);
+  assert.equal((await grantStore.set(tenant,connection,'pilot-owner',{allowed:true,revision:grant.revision})).allowed,true);
   const db=drizzle(pool);
   const bookingService=createBookingService({storage:createDrizzleBookingStorage({db}),enabled:true,now:()=>new Date()});
   const hours=Object.fromEntries(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map(d=>[d,{enabled:true,start:'00:00',end:'23:59'}]));

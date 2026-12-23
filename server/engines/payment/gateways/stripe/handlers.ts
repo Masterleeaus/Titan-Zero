@@ -35,6 +35,9 @@ async function syncPluginLevel(companyId: string | null | undefined, planId: str
   }
 }
 
+import { PLUGIN_CHECKOUT_TYPE,dispatchPluginPaidInvoice } from '../../plugin-checkout';
+import { productionPluginCheckoutService } from './plugin-routes';
+
 export interface HandlerResult {
   success: boolean;
   action?: string;
@@ -47,6 +50,7 @@ export async function handleCheckoutSessionCompleted(
   session: Stripe.Checkout.Session
 ): Promise<HandlerResult> {
   const metadata = session.metadata;
+  if (metadata?.type === PLUGIN_CHECKOUT_TYPE) return productionPluginCheckoutService().complete(session);
   
   if (!metadata || !metadata.userId) {
     return { success: false, error: 'No userId in session metadata' };
@@ -296,6 +300,12 @@ async function handleCreditsCheckout(
 export async function handleInvoicePaymentSucceeded(
   invoice: Stripe.Invoice
 ): Promise<HandlerResult> {
+  if (invoice.billing_reason === 'subscription_create' && stripeInvoiceSubscriptionId(invoice)) {
+    const stripe = await getStripeClient();
+    if (!stripe) throw new Error('Stripe not configured for initial invoice');
+    const pluginReceipt = await dispatchPluginPaidInvoice(invoice,stripe,productionPluginCheckoutService());
+    if (pluginReceipt) return pluginReceipt;
+  }
   if ((invoice as any).billing_reason !== 'subscription_cycle') {
     return { success: true, action: 'not_renewal_invoice' };
   }
@@ -322,6 +332,7 @@ async function applyRenewal(invoice: Stripe.Invoice): Promise<HandlerResult> {
     return { success: true, action: 'not_subscription_invoice' };
   }
   const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId);
+  if (stripeSubscription.metadata?.type === PLUGIN_CHECKOUT_TYPE) return (await dispatchPluginPaidInvoice(invoice,stripe,productionPluginCheckoutService(),stripeSubscription))!;
   const userId = stripeSubscription.metadata.userId;
   
   if (!userId) {
@@ -413,6 +424,7 @@ export async function handleInvoicePaymentFailed(
   }
 
   const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId);
+  if (stripeSubscription.metadata?.type === PLUGIN_CHECKOUT_TYPE) return (await productionPluginCheckoutService().lifecycle(stripeSubscription,'payment_failed',invoice))!;
   const userId = stripeSubscription.metadata.userId;
   
   if (!userId) {
@@ -452,6 +464,7 @@ export async function handleInvoicePaymentFailed(
 export async function handleSubscriptionDeleted(
   subscription: Stripe.Subscription
 ): Promise<HandlerResult> {
+  if (subscription.metadata?.type === PLUGIN_CHECKOUT_TYPE) return (await productionPluginCheckoutService().lifecycle(subscription,'deleted'))!;
   const userId = subscription.metadata.userId;
   
   if (!userId) {
@@ -489,6 +502,11 @@ export async function handleSubscriptionDeleted(
 export async function handleSubscriptionUpdated(
   subscription: Stripe.Subscription
 ): Promise<HandlerResult> {
+  if (subscription.metadata?.type === PLUGIN_CHECKOUT_TYPE) {
+    const stripe = await getStripeClient();
+    if (!stripe) throw Error('Plugin subscription verification unavailable');
+    return (await productionPluginCheckoutService().lifecycle(await stripe.subscriptions.retrieve(subscription.id),'updated'))!;
+  }
   const userId = subscription.metadata.userId;
   
   if (!userId) {
@@ -513,6 +531,9 @@ export async function handleSubscriptionUpdated(
 export async function handleChargeDispute(
   dispute: Stripe.Dispute
 ): Promise<HandlerResult> {
+  const pluginDispute = await productionPluginCheckoutService().dispute(dispute);
+  if (pluginDispute) return pluginDispute;
+
   const chargeId = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id;
   
   if (!chargeId) {
@@ -584,6 +605,9 @@ export async function handleChargeDispute(
 export async function handleChargeRefunded(
   charge: Stripe.Charge
 ): Promise<HandlerResult> {
+  const pluginRefund = await productionPluginCheckoutService().refund(charge);
+  if (pluginRefund) return pluginRefund;
+
   if (!charge.refunded) {
     return { success: true, action: 'not_fully_refunded' };
   }

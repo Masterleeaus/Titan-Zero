@@ -36,6 +36,9 @@ export interface BookingView {
   /** The catalogue service that priced the booking and its version at that time, or null (#630, migration 0053). */
   serviceId: string | null;
   serviceVersion: number | null;
+  /** Optional on old adapter implementations; present on canonical series and ordinary booking views. */
+  seriesId?: string | null;
+  seriesIndex?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -67,6 +70,43 @@ export interface NewBookingInput {
   serviceId?: string;
   /** users.id of the staff member (#630). Optional. */
   staffUserId?: string;
+  /** Opaque server-issued hold, consumed atomically when confirming the same slot. */
+  holdId?: string;
+}
+
+/** Staff-only temporary reservation. A hold never creates a booking or sends a customer message. */
+export interface NewHoldInput {
+  calendarId: number;
+  startsAt: string;
+  endsAt: string;
+  staffUserId?: string;
+  ttlSeconds?: number;
+}
+
+export interface HoldView {
+  id: string;
+  calendarId: number;
+  startsAt: string;
+  endsAt: string;
+  staffUserId: string | null;
+  expiresAt: string;
+}
+
+export interface SeriesBookingInput extends NewBookingInput {
+  status: "confirmed";
+  repeatEvery: "week" | "fortnight" | "four_weeks";
+  repeatCount: number;
+}
+
+export interface BookingSeriesView {
+  seriesId: string;
+  appointments: BookingView[];
+}
+
+export interface CancelSeriesInput {
+  fromVisit: number;
+  reason?: string;
+  expectedVisits: Array<{ id: string; version: number }>;
 }
 
 export interface BookingUpdateInput {
@@ -95,6 +135,9 @@ export interface BookingStorage {
     companyId: string,
     row: NewBookingInput & { id: string; createdAt: string; updatedAt: string },
   ): Promise<BookingRecord>;
+  createSeries?(companyId: string, input: SeriesBookingInput, write: BookingWriteContext): Promise<BookingSeriesView>;
+  getSeries?(companyId: string, id: string): Promise<BookingSeriesView | null>;
+  cancelSeries?(companyId: string, id: string, input: CancelSeriesInput): Promise<BookingSeriesView | null>;
   updateBooking(
     companyId: string,
     id: string,
@@ -156,9 +199,14 @@ export interface AvailabilityView {
 export interface BookingService {
   listCalendars?(companyId: string): Promise<CalendarView[]>;
   getAvailability?(companyId: string, query: AvailabilityQuery): Promise<AvailabilityView>;
+  holdSlot?(companyId: string, input: NewHoldInput): Promise<HoldView>;
+  releaseHold?(companyId: string, id: string): Promise<boolean>;
   listBookings(companyId: string, query: BookingListQuery): Promise<BookingView[]>;
   getBooking(companyId: string, id: string): Promise<BookingView | null>;
   createBooking(companyId: string, input: NewBookingInput, write?: BookingWriteContext): Promise<BookingView>;
+  createSeries?(companyId: string, input: SeriesBookingInput, write: BookingWriteContext): Promise<BookingSeriesView>;
+  getSeries?(companyId: string, id: string): Promise<BookingSeriesView | null>;
+  cancelSeries?(companyId: string, id: string, input: CancelSeriesInput): Promise<BookingSeriesView | null>;
   updateBooking(
     companyId: string,
     id: string,
@@ -186,9 +234,14 @@ export const BOOKING_ROUTES: readonly BookingRouteDef[] = [
   { method: "GET", path: "/availability" },
   { method: "GET", path: "/bookings" },
   { method: "POST", path: "/bookings" },
+  { method: "POST", path: "/holds" },
+  { method: "POST", path: "/holds/:id/release" },
   { method: "GET", path: "/bookings/:id" },
   { method: "PATCH", path: "/bookings/:id" },
   { method: "POST", path: "/bookings/:id/cancel" },
+  { method: "POST", path: "/series" },
+  { method: "GET", path: "/series/:id" },
+  { method: "POST", path: "/series/:id/cancel" },
   { method: "GET", path: "/booking-settings" },
   { method: "PATCH", path: "/booking-settings" },
 ];

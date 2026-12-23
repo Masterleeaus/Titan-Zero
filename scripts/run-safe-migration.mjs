@@ -176,8 +176,13 @@ const MIGRATIONS = [
   { file: '0086_booking_calendar_settings.sql', required: true },
   // Issue #931/#489: earned-autonomy evidence, with the Agent Team customer email writer.
   { file: '0087_autonomy_output_evidence.sql', required: true },
+  // Issues #706/#630: recurring booking series.
+  { file: '0088_booking_series.sql', required: true },
+  { file: '0089_tzfd_booking_site_grants.sql', required: true },
+  { file: '0090_workforce_team_morning_brief.sql', required: true },
+  { file: '0091_tzfd_plugin_checkout_intents.sql', required: true },
   // Issue #1115/#684: revocable customer view links for issued service invoices.
-  { file: '0088_service_invoice_share_links.sql', required: true },
+  { file: '0092_service_invoice_share_links.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

@@ -1,6 +1,7 @@
 // Actual mounted business route acceptance; runs only against disposable PostgreSQL.
 // Customers are seeded here; #652 independently exercises the mounted customer API.
 import assert from 'node:assert/strict';
+import {randomBytes,randomUUID} from 'node:crypto';
 import express from 'express';
 import pg from 'pg';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './tenancy-migration-chain.mjs';
@@ -17,7 +18,7 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0086_booking_calendar_settings'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0030_tzfd_site_connections','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0073_tzfd_paid_site_grants','0086_booking_calendar_settings','0088_booking_series','0089_tzfd_booking_site_grants'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member'),('suspended'),('revoked'),($1),($2)",[U,X]);
  await db.query("UPDATE users SET is_active=false WHERE id='suspended'");
@@ -49,7 +50,18 @@ try{
  const clock=()=>new Date('2027-01-01T00:00:00Z');
  const storage=createDrizzleBookingStorage({db:database.db,now:clock});
  const bookingService=createBookingService({storage,now:clock,enabled:true});
- const app=express();app.use(express.json());registerBusinessWorkflowRoutes(app);
+ const app=express();app.use(express.json({verify:(req,res,buf)=>{req.rawBody=buf;}}));registerBusinessWorkflowRoutes(app);
+ // Real signed plugin booking transport and native owner APIs share the same
+ // canonical disposable tenant database; no remote service or bridge effect.
+ const {registerSignedFrontDeskBookingRoute,TZFD_BOOKING_PATH}=await import('../../../server/infrastructure/front-desk/booking-transaction.ts');
+ const {BOOKING_CONTRACT,BOOKING_AUDIENCE}=await import('../../../server/infrastructure/front-desk/booking-contract.ts');
+ const {sign}=await import('../../../server/infrastructure/front-desk/contract.ts');
+ const signedSite='native-handoff-synthetic',signedConnection=randomUUID(),signedSecret=randomBytes(32).toString('hex');
+ await db.query("INSERT INTO tzfd_site_connections(id,company_id,site_id,secret_ciphertext,status,paired_at) VALUES($1,$2,$3,$4,'active',clock_timestamp())",[signedConnection,A,signedSite,signedSecret]);
+ const {withTenant}=await import('../../../server/infrastructure/database/tenant-context.ts');
+ const {createBookingSiteGrantStore}=await import('../../../server/infrastructure/front-desk/booking-grant-store.ts');
+ const grants=createBookingSiteGrantStore((co,work)=>withTenant(pool,co,work));
+ registerSignedFrontDeskBookingRoute(app,{db:database.db,decrypt:v=>v,env:{CHATBOT_BOOKINGS_ENABLED:'true',TZFD_BOOKING_ENABLED:'true',TZFD_BOOKING_CONNECTION_IDS:signedConnection},clock:()=>clock().getTime(),bridgeEvent:()=>{},rateLimiter:(req,res,next)=>next()});
  // Reuse the actual Assistant HTTP route and native membership guard. The
  // registry uses a test audit sink, not production audit persistence.
  const {registerAssistantReadRoutes}=await import('../../../server/routes/core/assistant-read-routes.ts');
@@ -57,7 +69,6 @@ try{
  const {createToolRegistry}=await import('../../../server/workforce/runtime/tool-registry.ts');
  const {customerCountDefinition,readCustomerCount}=await import('../../../server/intelligence/assistant-customer-read.ts');
  const {businessCountDefinition,readBusinessCount,JOB_COUNT_TOOL,OVERDUE_COUNT_TOOL}=await import('../../../server/intelligence/assistant-business-read.ts');
- const {withTenant}=await import('../../../server/infrastructure/database/tenant-context.ts');
  const assistantAudit=[],assistantReads=[];
  let approvalAttempts=0;
  const unexpectedApproval=async()=>{approvalAttempts++;throw Error('Assistant read must not request approval');};
@@ -264,24 +275,33 @@ try{
  const bookingStart='2027-01-08T00:00:00Z',bookingEnd='2027-01-08T01:30:00Z';
  const booking=(await db.query("INSERT INTO chatbot_appointments(company_id,calendar_id,customer_name,starts_at,ends_at,staff_user_id,price_cents,currency,service_id,service_version) VALUES($1,$2,'Booking contact',$3,$4,$5,30000,'AUD',$6,2) RETURNING id",[A,calendar,bookingStart,bookingEnd,U,s.id])).rows[0].id;
  const sw='/bookings/'+booking;
- const binding={clientId:customer,propertyId:property,verified:true};
- const bookingQuote={clientId:customer,propertyId:property,serviceId:s.id,taxRateBps:1000};
+ const binding={clientId:customer,propertyId:property,verified:true,expectedVersion:1};
+ const bookingQuote={clientId:customer,propertyId:property,serviceId:s.id,taxRateBps:1000,expectedVersion:1};
+ const handoff=await call('GET',sw+'/handoff',owner);
+ assert.equal(handoff.bookingId,booking);assert.deepEqual(handoff.contact,{name:'Booking contact',email:null,phone:null});assert.equal(handoff.binding,null);assert.equal(handoff.latestQuote,null);
+ await call('GET',sw+'/handoff',member,undefined,403);await call('GET',sw+'/handoff',other,undefined,404);
  await call('POST',sw+'/quote',owner,bookingQuote,409);
  await call('POST',sw+'/customer-binding',null,binding,401);
  await call('POST',sw+'/customer-binding',member,binding,403);
  await call('POST',sw+'/customer-binding',other,binding,404);
  await call('POST',sw+'/customer-binding',owner,{...binding,verifiedBy:'someone-else'},400);
- assert.equal((await call('POST',sw+'/customer-binding',owner,binding)).verifiedBy,'a-owner');
+ await call('POST',sw+'/customer-binding',owner,{...binding,expectedVersion:2},409);
+ const bound=await call('POST',sw+'/customer-binding',owner,binding);
+ assert.equal(bound.verifiedBy,'a-owner');assert.equal(bound.companyId,A);assert.equal(bound.bookingId,booking);assert.equal(bound.bookingVersion,1);
+ assert.equal((await call('GET',sw+'/handoff',owner)).binding.clientId,customer);
  assert.equal((await call('POST',sw+'/customer-binding',owner,binding)).created,false);
  const secondCustomer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Other same company contact') RETURNING id",[A])).rows[0].id;
  await call('POST',sw+'/quote',owner,{...bookingQuote,clientId:secondCustomer,propertyId:null},409);
+ await call('POST',sw+'/quote',owner,{...bookingQuote,expectedVersion:2},409);
  const [bq,bqr]=await Promise.all([call('POST',sw+'/quote',owner,bookingQuote),call('POST',sw+'/quote',owner,bookingQuote)]);
  assert.equal(bq.quote.id,bqr.quote.id);assert.equal(Number(bq.created)+Number(bqr.created),1);
+ assert.equal((await call('GET',sw+'/handoff',owner)).latestQuote.id,bq.quote.id);
  const bqp='/quotes/'+bq.quote.id;
  await call('PATCH',bqp+'/status',owner,{status:'sent'});
  await call('PATCH',bqp+'/status',owner,{status:'approved'});
  const [bj,bjr]=await Promise.all([call('POST',bqp+'/job',owner,{title:'Booked visit'}),call('POST',bqp+'/job',owner,{title:'Booked visit'})]);
  assert.equal(bj.id,bjr.id);assert.equal(bj.visitId,bjr.visitId);assert.equal(Number(bj.created)+Number(bjr.created),1);
+ assert.equal((await call('GET',sw+'/handoff',owner)).latestQuote.workOrderId,bj.id);
  const receipts=(await db.query("SELECT action,count(*)::int AS n FROM audit_logs WHERE company_id=$1 AND ((action='business.quote.create' AND resource_id=$2) OR (action='business.job.create' AND resource_id=$3)) GROUP BY action",[A,bq.quote.id,bj.id])).rows;
  assert.deepEqual(Object.fromEntries(receipts.map(r=>[r.action,r.n])),{'business.quote.create':1,'business.job.create':1});
  const bookingUrl='http://127.0.0.1:'+server.address().port+'/booking-test/bookings/'+booking;
@@ -532,6 +552,60 @@ try{
  assert.equal(successorCount,1);
  const auditCount=(await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE company_id=$1 AND action='business.quote.create' AND resource_id=$2",[A,retry.quote.id])).rows[0].n;
  assert.equal(auditCount,1);
+ // Plugin-origin signed booking → explicitly verified CRM customer/property →
+ // exact versioned draft quote → owner recorded approval → existing job/visit →
+ // assigned, completed service → a single draft invoice. No sending or paying.
+ const previousGrant=await grants.get(A,signedConnection,'a-owner');
+ assert.equal(previousGrant.allowed,false);
+ assert.equal((await grants.set(A,signedConnection,'a-owner',{allowed:true,revision:previousGrant.revision})).allowed,true);
+ const signedBody=JSON.stringify({contract:BOOKING_CONTRACT,audience:BOOKING_AUDIENCE,site:signedSite,idempotency_key:randomUUID(),
+  booking:{calendar_id:calendar,service_id:s.id,customer_name:'Synthetic WP visitor',customer_email:'visitor@example.test',starts_at:'2027-02-11T00:00:00Z',ends_at:'2027-02-11T01:30:00Z'}});
+ async function signedBooking(){
+  const n=randomBytes(16).toString('hex'),timestamp=String(Math.floor(clock().getTime()/1000));
+  const response=await fetch('http://127.0.0.1:'+server.address().port+TZFD_BOOKING_PATH,{method:'POST',headers:{'content-type':'application/json','x-tzfd-site':signedSite,'x-tzfd-contract':BOOKING_CONTRACT,'x-tzfd-timestamp':timestamp,'x-tzfd-nonce':n,'x-tzfd-signature':sign(signedSecret,timestamp,n,signedBody)},body:signedBody});
+  const text=await response.text();assert.equal(response.status,200,text);
+  assert.equal(response.headers.get('x-tzfd-signature'),sign(signedSecret,response.headers.get('x-tzfd-timestamp'),n,text));
+  assert.doesNotMatch(text,/visitor@example/);return JSON.parse(text).booking;
+ }
+ const incoming=await signedBooking();assert.deepEqual(await signedBooking(),incoming);
+ const hPath='/bookings/'+incoming.id;
+ const initialView=await call('GET',hPath+'/handoff',owner);
+ assert.deepEqual(initialView.contact,{name:'Synthetic WP visitor',email:'visitor@example.test',phone:null});
+ assert.equal(initialView.binding,null);assert.equal(initialView.latestQuote,null);
+ await call('GET',hPath+'/handoff',other,undefined,404);
+ await call('GET',hPath+'/handoff',member,undefined,403);
+ const incomingBinding={clientId:customer,propertyId:property,verified:true,expectedVersion:initialView.version};
+ const incomingQuote={clientId:customer,propertyId:property,serviceId:initialView.serviceId,taxRateBps:1000,notes:null,expiresAt:null,expectedVersion:initialView.version};
+ await call('POST',hPath+'/quote',owner,incomingQuote,409);
+ await call('POST',hPath+'/customer-binding',owner,{...incomingBinding,expectedVersion:initialView.version+1},409);
+ const bindingReceipt=await call('POST',hPath+'/customer-binding',owner,incomingBinding);
+ assert.equal(bindingReceipt.verifiedBy,'a-owner');assert.equal(bindingReceipt.companyId,A);assert.equal(bindingReceipt.bookingId,incoming.id);
+ assert.equal((await call('POST',hPath+'/customer-binding',owner,incomingBinding)).created,false);
+ const draftQuote=(await call('POST',hPath+'/quote',owner,incomingQuote)).quote;
+ assert.equal((await call('POST',hPath+'/quote',owner,incomingQuote)).quote.id,draftQuote.id);
+ const reviewView=await call('GET',hPath+'/handoff',owner);assert.equal(reviewView.latestQuote.id,draftQuote.id);
+ const quotePathSigned='/quotes/'+draftQuote.id;
+ await call('POST',quotePathSigned+'/job',owner,{title:'WP handoff clean'},409);
+ await call('PATCH',quotePathSigned+'/status',owner,{status:'sent'});
+ await call('PATCH',quotePathSigned+'/status',owner,{status:'approved'});
+ const incomingJob=await call('POST',quotePathSigned+'/job',owner,{title:'WP handoff clean'});
+ assert.equal((await call('POST',quotePathSigned+'/job',owner,{title:'WP handoff clean'})).visitId,incomingJob.visitId);
+ assert.equal((await call('GET',hPath+'/handoff',owner)).latestQuote.workOrderId,incomingJob.id);
+ const signedJobPath='/jobs/'+incomingJob.id;
+ const signedVisitPath=signedJobPath+'/visits/'+incomingJob.visitId;
+ await call('POST',quotePathSigned+'/invoice',owner,{},409);
+ await call('PATCH',signedVisitPath+'/assignment',owner,{userId:U});
+ await call('PATCH',signedVisitPath+'/status',owner,{status:'arrived'});
+ await call('PATCH',signedVisitPath+'/status',owner,{status:'in_progress'});
+ await call('PATCH',signedJobPath+'/status',owner,{status:'in_progress'});
+ await call('PATCH',signedVisitPath+'/status',owner,{status:'completed',completionNote:'Synthetic service completion'});
+ await call('PATCH',signedJobPath+'/status',owner,{status:'completed'});
+ const [signedInvoiceA,signedInvoiceB]=await Promise.all([call('POST',quotePathSigned+'/invoice',owner,{}),call('POST',quotePathSigned+'/invoice',owner,{})]);
+ assert.equal(signedInvoiceA.invoice.id,signedInvoiceB.invoice.id);assert.equal(Number(signedInvoiceA.created)+Number(signedInvoiceB.created),1);
+ assert.equal(signedInvoiceA.invoice.status,'draft');assert.equal(signedInvoiceA.invoice.quoteId,draftQuote.id);
+ assert.equal(signedInvoiceA.invoice.totalCents,draftQuote.totalCents);
+ await call('GET','/invoices/'+signedInvoiceA.invoice.id,other,undefined,404);
+ console.log('SIGNED_PLUGIN_BUSINESS_HANDOFF_OK');
  console.log('BUSINESS_HTTP_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});

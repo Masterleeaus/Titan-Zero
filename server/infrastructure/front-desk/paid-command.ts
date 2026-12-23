@@ -2,7 +2,7 @@
  * No arbitrary tools, tenant identifiers, customer records or client-chosen authority.
  * The shared workforce adapter must persist the site/run binding and recheck authorize()
  * before provider dispatch, approval or any protected effect. Start must be idempotent
- * by (companyId, connectionId, requestId); status must resolve that same site binding.
+ * by (companyId, connectionId, pairingRevision, requestId); status must resolve that same site binding.
  */
 import type {Usage} from './contract.ts';
 import { isSiteReview, type SiteReviewSummary } from './site-team-review.ts';
@@ -13,7 +13,7 @@ export type PaidCommand =
  | {kind:'team.start'; requestId:string; role:Role; text:string}
  | {kind:'team.status'; runId:string}
  | {kind:'team.lookup'; requestId:string};
-export type SitePrincipal = Readonly<{kind:'front_desk_site'; companyId:string; connectionId:string; siteId:string}>;
+export type SitePrincipal = Readonly<{kind:'front_desk_site'; companyId:string; connectionId:string; siteId:string; pairingRevision:string}>;
 export type PaidResult =
  | {kind:'draft'; text:string; runId:string; usage:Usage}
  | {kind:'run'; runId:string; state:'queued'|'running'|'awaiting_approval'|'completed'|'failed'|'cancelled'; usage:Usage; summary?:SiteReviewSummary};
