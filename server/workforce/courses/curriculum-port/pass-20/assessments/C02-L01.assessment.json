@@ -1,0 +1,40 @@
+{
+  "lessonId": "C02-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "C02-L01-K01",
+      "correctIndex": 1,
+      "rationale": "The procedure says to identify the material and any protective finish before selecting a method, and to check manufacturer or site guidance when uncertain."
+    },
+    {
+      "id": "C02-L01-K02",
+      "correctIndex": 2,
+      "rationale": "The worked decision on an unlabelled polished stone counter says not to apply an acidic descaler and to seek the approved care specification."
+    },
+    {
+      "id": "C02-L01-K03",
+      "correctIndex": 3,
+      "rationale": "Competent completion requires a documented decision that matches the identified surface. A clean result alone does not show the method was safe."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner identifies the material and finish of a supplied surface from a normal viewing position and at a low angle.",
+    "Learner tests a hidden area of an unfamiliar supplied surface and records the result before full cleaning.",
+    "Learner records the surface, finish and care guidance on the job record, and refers any surface whose material is unclear."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Job record showing surface, finish, care guidance and test result"
+  ],
+  "stopWorkCriteria": [
+    "Learner uses a method on a surface whose care guidance does not allow it",
+    "Learner uses steam or water on a surface not approved for it"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

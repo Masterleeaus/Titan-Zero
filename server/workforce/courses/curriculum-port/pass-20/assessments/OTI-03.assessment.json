@@ -1,0 +1,40 @@
+{
+  "lessonId": "OTI-03",
+  "knowledgeAnswers": [
+    {
+      "id": "OTI-03-K01",
+      "correctIndex": 0,
+      "rationale": "Scrubbed staff stand close to the field, and laminar flow makes that closeness more important. The other options are not reasons in the source."
+    },
+    {
+      "id": "OTI-03-K02",
+      "correctIndex": 1,
+      "rationale": "Snug shoes with waterproof soles, or galoshes, are the better option. The other options are open or unsuitable for splash protection."
+    },
+    {
+      "id": "OTI-03-K03",
+      "correctIndex": 1,
+      "rationale": "The mask comes off before the person exits, and it is never left hanging at the neck. The other options are not safe practice."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a case plan that requires double gloving, the learner double gloves and checks the fit and damage of each glove before the case.",
+    "After a simulated case, the learner takes off the mask and cap before walking out and fits a fresh white jacket for the public corridor."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation of gloving and dress-out",
+    "Checklist entry for the protective items checked"
+  ],
+  "stopWorkCriteria": [
+    "A glove splits or a mask gets wet mid-case: stop the task and swap the item straight away.",
+    "A visitor enters without changing into theatre clothing: stop the entry and direct them to change."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "lessonId": "HCG-10",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-10-K01",
+      "correctIndex": 1,
+      "rationale": "Large spills are first contained and confined, with visible matter removed using disposable absorbent material. The other options skip containment or use a product the guideline rules out."
+    },
+    {
+      "id": "HCG-10-K02",
+      "correctIndex": 1,
+      "rationale": "The kit's parts are disposable so that it does not spread contamination. Option B lists disposable items; the others include reusable or prohibited items."
+    },
+    {
+      "id": "HCG-10-K03",
+      "correctIndex": 2,
+      "rationale": "The guideline makes the disinfectant step depend on the risk assessment, and it requires a TGA-listed product where a disinfectant is needed. Option C states that condition."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner handles a simulated small spill in the right sequence, with the required protective gear on.",
+    "Learner identifies each item of a spill kit and states why each one is disposable."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record with the time taken",
+    "Completed spill record for the simulated event"
+  ],
+  "stopWorkCriteria": [
+    "The spill is large, unidentified, or includes sharp or broken material and the learner lacks the protective equipment",
+    "The learner is asked to treat upholstery with hypochlorite or to put alcohol on a spill",
+    "The spill is in an isolation room and the learner has not been briefed on its precautions"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

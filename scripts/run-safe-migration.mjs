@@ -184,6 +184,8 @@ const MIGRATIONS = [
   { file: '0091_tzfd_plugin_checkout_intents.sql', required: true },
   // Issue #1115/#684: revocable customer view links for issued service invoices.
   { file: '0092_service_invoice_share_links.sql', required: true },
+  // Issue #631: private versioned native Academy publication snapshots.
+  { file: '0094_academy_published_curriculum.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

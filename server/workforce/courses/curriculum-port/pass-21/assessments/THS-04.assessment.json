@@ -1,0 +1,40 @@
+{
+  "lessonId": "THS-04",
+  "knowledgeAnswers": [
+    {
+      "id": "THS-04-K01",
+      "correctIndex": 2,
+      "rationale": "Checking a licence is a record that it was checked. It does not grant any authority to carry out work."
+    },
+    {
+      "id": "THS-04-K02",
+      "correctIndex": 3,
+      "rationale": "A shortfall is recorded at receipt and the person who placed the order is told, so the difference is handled."
+    },
+    {
+      "id": "THS-04-K03",
+      "correctIndex": 0,
+      "rationale": "A receiving record links each product to its delivery, which supports recall and stock rotation."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner completes a receiving record for a supplied delivery note and purchase order, showing each difference and the action taken.",
+    "The learner traces a supplied product from the receiving record back to its supplier, with the date and quantity."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed receiving record",
+    "Approved supplier list entry"
+  ],
+  "stopWorkCriteria": [
+    "Stop using a delivered product that is damaged, leaking or unlabelled until the supervisor has assessed it.",
+    "Stop and refer any delivery where the product's safety information is not available."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

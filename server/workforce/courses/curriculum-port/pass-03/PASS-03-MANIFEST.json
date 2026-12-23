@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "pass": 3,
+  "status": "staged-not-mounted",
+  "source": {
+    "repository": "Masterleeaus/Skilled",
+    "ref": "Main",
+    "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
+  },
+  "lessonFiles": [
+    {
+      "lessonId": "NEW-APP-02",
+      "title": "Identifying the appliance and reading the manufacturer's care instructions",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-02.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-02.json"
+    },
+    {
+      "lessonId": "NEW-APP-03",
+      "title": "Making a machine safe before cleaning: isolation, stored energy and moving parts",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-03.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-03.json"
+    },
+    {
+      "lessonId": "NEW-APP-04",
+      "title": "Electrical hazards on appliance jobs and the stop-and-refer rule",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-04.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-04.json"
+    },
+    {
+      "lessonId": "NEW-APP-05",
+      "title": "Gas appliances: recognising gas components and stopping work safely",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-05.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-05.json"
+    },
+    {
+      "lessonId": "NEW-APP-06",
+      "title": "Hot surfaces, hot oil and burn prevention on specialty appliances",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-06.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-06.json"
+    },
+    {
+      "lessonId": "NEW-APP-07",
+      "title": "Manual handling of heavy appliances and equipment",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-07.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-07.json"
+    },
+    {
+      "lessonId": "NEW-APP-08",
+      "title": "Cleaning chemicals for appliances: selection, compatibility and safe use",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-08.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-08.json"
+    },
+    {
+      "lessonId": "NEW-APP-09",
+      "title": "Exterior cleaning methods that keep water and product out of the machine",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-09.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-09.json"
+    },
+    {
+      "lessonId": "NEW-APP-10",
+      "title": "Refrigeration, ice and coffee machines: the cleaning boundary",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-10.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-10.json"
+    },
+    {
+      "lessonId": "NEW-APP-11",
+      "title": "Customer communication, warranty, access and privacy on appliance jobs",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-11.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-11.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-11.json"
+    },
+    {
+      "lessonId": "NEW-APP-12",
+      "title": "Quality check, evidence and handover for specialty appliance cleaning",
+      "courseIds": [
+        "appliance"
+      ],
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-APP-12.assessment.json",
+      "targetPath": "courses/appliance/NEW-APP-12.json"
+    },
+    {
+      "lessonId": "NEW-AQU-02",
+      "title": "Water testing, trends and records",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-02.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-02.json"
+    },
+    {
+      "lessonId": "NEW-AQU-03",
+      "title": "Livestock stress, quarantine and animal welfare boundaries",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-03.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-03.json"
+    },
+    {
+      "lessonId": "NEW-AQU-04",
+      "title": "Heaters, filters, lights and electrical safety",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-04.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-04.json"
+    },
+    {
+      "lessonId": "NEW-AQU-05",
+      "title": "Cycling a new tank and client handover",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-05.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-05.json"
+    },
+    {
+      "lessonId": "NEW-AQU-06",
+      "title": "Routine maintenance visit and checklists",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-06.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-06.json"
+    },
+    {
+      "lessonId": "NEW-AQU-07",
+      "title": "Saltwater and reef-specific water basics",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-07.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-07.json"
+    },
+    {
+      "lessonId": "NEW-AQU-08",
+      "title": "Service offers for aquarium maintenance",
+      "courseIds": [
+        "aquarium"
+      ],
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-AQU-08.assessment.json",
+      "targetPath": "courses/aquarium/NEW-AQU-08.json"
+    },
+    {
+      "lessonId": "C06-L02",
+      "title": "Room-by-room deep-clean execution and sequencing",
+      "courseIds": [
+        "bond"
+      ],
+      "sourcePath": "curriculum/courses/bond-and-end-of-lease-cleaning/C06-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C06-L02.assessment.json",
+      "targetPath": "courses/bond-and-end-of-lease-cleaning/C06-L02.json"
+    },
+    {
+      "lessonId": "C06-L03",
+      "title": "Bond-clean verification, defects and photographic handover",
+      "courseIds": [
+        "bond"
+      ],
+      "sourcePath": "curriculum/courses/bond-and-end-of-lease-cleaning/C06-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C06-L03.assessment.json",
+      "targetPath": "courses/bond-and-end-of-lease-cleaning/C06-L03.json"
+    },
+    {
+      "lessonId": "CAR-BUS-05",
+      "title": "Running a mobile detailing round",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-BUS-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-BUS-05.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-BUS-05.json"
+    },
+    {
+      "lessonId": "CAR-NEW-01",
+      "title": "Interior cleaning and treatment",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-01.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-01.json"
+    },
+    {
+      "lessonId": "CAR-NEW-02",
+      "title": "Clay bar and decontamination",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-02.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-02.json"
+    },
+    {
+      "lessonId": "CAR-NEW-03",
+      "title": "Polishing and paint correction: the difference",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-03.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-03.json"
+    },
+    {
+      "lessonId": "CAR-NEW-04",
+      "title": "Paint protection choices: wax, sealant and coating",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-04.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-04.json"
+    },
+    {
+      "lessonId": "CAR-NEW-05",
+      "title": "Exterior and interior handover checklists",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-05.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-05.json"
+    },
+    {
+      "lessonId": "CAR-NEW-06",
+      "title": "Detailing, restoration and the scope of a service",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-06.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-06.json"
+    },
+    {
+      "lessonId": "CAR-NEW-07",
+      "title": "Preventive maintenance and client aftercare",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-07.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-07.json"
+    },
+    {
+      "lessonId": "CAR-NEW-08",
+      "title": "Manual handling, wet floors and site hygiene",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-08.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-08.json"
+    },
+    {
+      "lessonId": "CAR-NEW-09",
+      "title": "Chemical storage, disposal and pressure equipment",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-09.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-09.json"
+    }
+  ],
+  "assessmentFiles": [
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-02.assessment.json",
+      "targetPath": "assessments/NEW-APP-02.assessment.json",
+      "lessonId": "NEW-APP-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-03.assessment.json",
+      "targetPath": "assessments/NEW-APP-03.assessment.json",
+      "lessonId": "NEW-APP-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-04.assessment.json",
+      "targetPath": "assessments/NEW-APP-04.assessment.json",
+      "lessonId": "NEW-APP-04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-05.assessment.json",
+      "targetPath": "assessments/NEW-APP-05.assessment.json",
+      "lessonId": "NEW-APP-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-06.assessment.json",
+      "targetPath": "assessments/NEW-APP-06.assessment.json",
+      "lessonId": "NEW-APP-06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-07.assessment.json",
+      "targetPath": "assessments/NEW-APP-07.assessment.json",
+      "lessonId": "NEW-APP-07.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-08.assessment.json",
+      "targetPath": "assessments/NEW-APP-08.assessment.json",
+      "lessonId": "NEW-APP-08.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-09.assessment.json",
+      "targetPath": "assessments/NEW-APP-09.assessment.json",
+      "lessonId": "NEW-APP-09.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-10.assessment.json",
+      "targetPath": "assessments/NEW-APP-10.assessment.json",
+      "lessonId": "NEW-APP-10.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-11.assessment.json",
+      "targetPath": "assessments/NEW-APP-11.assessment.json",
+      "lessonId": "NEW-APP-11.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-APP-12.assessment.json",
+      "targetPath": "assessments/NEW-APP-12.assessment.json",
+      "lessonId": "NEW-APP-12.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-02.assessment.json",
+      "targetPath": "assessments/NEW-AQU-02.assessment.json",
+      "lessonId": "NEW-AQU-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-03.assessment.json",
+      "targetPath": "assessments/NEW-AQU-03.assessment.json",
+      "lessonId": "NEW-AQU-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-04.assessment.json",
+      "targetPath": "assessments/NEW-AQU-04.assessment.json",
+      "lessonId": "NEW-AQU-04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-05.assessment.json",
+      "targetPath": "assessments/NEW-AQU-05.assessment.json",
+      "lessonId": "NEW-AQU-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-06.assessment.json",
+      "targetPath": "assessments/NEW-AQU-06.assessment.json",
+      "lessonId": "NEW-AQU-06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-07.assessment.json",
+      "targetPath": "assessments/NEW-AQU-07.assessment.json",
+      "lessonId": "NEW-AQU-07.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-AQU-08.assessment.json",
+      "targetPath": "assessments/NEW-AQU-08.assessment.json",
+      "lessonId": "NEW-AQU-08.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C06-L02.assessment.json",
+      "targetPath": "assessments/C06-L02.assessment.json",
+      "lessonId": "C06-L02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C06-L03.assessment.json",
+      "targetPath": "assessments/C06-L03.assessment.json",
+      "lessonId": "C06-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-BUS-05.assessment.json",
+      "targetPath": "assessments/CAR-BUS-05.assessment.json",
+      "lessonId": "CAR-BUS-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-01.assessment.json",
+      "targetPath": "assessments/CAR-NEW-01.assessment.json",
+      "lessonId": "CAR-NEW-01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-02.assessment.json",
+      "targetPath": "assessments/CAR-NEW-02.assessment.json",
+      "lessonId": "CAR-NEW-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-03.assessment.json",
+      "targetPath": "assessments/CAR-NEW-03.assessment.json",
+      "lessonId": "CAR-NEW-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-04.assessment.json",
+      "targetPath": "assessments/CAR-NEW-04.assessment.json",
+      "lessonId": "CAR-NEW-04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-05.assessment.json",
+      "targetPath": "assessments/CAR-NEW-05.assessment.json",
+      "lessonId": "CAR-NEW-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-06.assessment.json",
+      "targetPath": "assessments/CAR-NEW-06.assessment.json",
+      "lessonId": "CAR-NEW-06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-07.assessment.json",
+      "targetPath": "assessments/CAR-NEW-07.assessment.json",
+      "lessonId": "CAR-NEW-07.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-08.assessment.json",
+      "targetPath": "assessments/CAR-NEW-08.assessment.json",
+      "lessonId": "CAR-NEW-08.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-09.assessment.json",
+      "targetPath": "assessments/CAR-NEW-09.assessment.json",
+      "lessonId": "CAR-NEW-09.assessment.json"
+    }
+  ],
+  "note": "Source lesson and assessment bodies are copied verbatim. Current source status remains DRAFT. This batch is not mounted in runtime."
+}

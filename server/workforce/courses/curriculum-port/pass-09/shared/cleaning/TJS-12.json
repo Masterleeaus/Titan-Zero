@@ -1,0 +1,141 @@
+{
+  "id": "TJS-12",
+  "title": "Closing a waste route and resetting the kit",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "strata"
+  ],
+  "moduleTitle": "Group (Cleaning & Hygiene): Quality, evidence and handover",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 20,
+  "audience": "Cleaners who finish a waste route and prepare the kit for the next visit.",
+  "prerequisites": [
+    "TJS-04",
+    "TJS-07"
+  ],
+  "learningOutcomes": [
+    "Confirm that every full bag has reached its collection point before closing a route.",
+    "Return and reset the kit so it is ready for the next visit.",
+    "Record shortages and missed areas on the job sheet."
+  ],
+  "instruction": [
+    {
+      "heading": "Finishing is part of the job",
+      "body": "A route is not complete until the kit is back in the storage room and set up for next time. Leftover waste, dirty cloths and empty bottles left in corridors create hazards and slow the next shift. Close the route in the same order each time, so nothing is missed."
+    },
+    {
+      "heading": "Bringing the kit back",
+      "body": "Empty the collection bin at the designated point, check that no waste is left inside, and wipe its outside. Return the tote and the tools to storage. Put used cloths into the laundry basket or hang them to dry, as the site rules say."
+    },
+    {
+      "heading": "Resetting for next time",
+      "body": "Refill spray bottles, fit spare liners in each bin on the list, and check that the drop sheet and scoop are present. Note any shortages on the job sheet. A kit that is ready at the start of the route is what makes the next route quick."
+    }
+  ],
+  "procedure": [
+    "Confirm that every full bag has been placed at the collection point.",
+    "Empty and wipe the collection bin.",
+    "Return the tote and tools to the storage room.",
+    "Place cloths for laundering or hang them to dry, per the site rules.",
+    "Refill bottles, restock liners, and check the drop sheet and scoop.",
+    "Record shortages and missed areas on the job sheet."
+  ],
+  "workedExamples": [
+    {
+      "situation": "At the end of a route the collection bin still holds a few pieces of waste, and the cloth basket is full.",
+      "decisionPrompt": "What should be done before the route is marked done?",
+      "reasoning": "Empty the bin at the collection point before closing the route, then take the used cloths to the laundry basket. If bags were missed on the way, note it on the job sheet so the collection schedule can be checked."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Spare liners",
+    "Cloths and laundry basket",
+    "Labels and job sheet",
+    "Eye protection and gloves"
+  ],
+  "commonErrors": [
+    {
+      "error": "Marking the route complete with bags still waiting at the collection point.",
+      "prevention": "Check every collection point before closing the route."
+    },
+    {
+      "error": "Leaving used cloths lying on the ground or in the collection bin.",
+      "prevention": "Place used cloths in the laundry basket as soon as the route ends."
+    },
+    {
+      "error": "Forgetting to refill bottles for the next visit.",
+      "prevention": "Use a reset checklist and tick off each item before leaving the storage room."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Do not leave bags or wet floors unmarked in walkways at the end of a route.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Store products in their own labelled places, away from food and drink.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The kit is back in storage and set up for the next visit.",
+    "No waste is left at a collection point.",
+    "The job sheet is completed."
+  ],
+  "documentationEvidence": [
+    "Completed route sheet.",
+    "Shortage or missed-collection notes."
+  ],
+  "summary": [
+    "Close a route only when every bag has reached its collection point.",
+    "Reset the kit: empty and wipe the bin, launder cloths, refill bottles, restock liners.",
+    "Record shortages and missed areas so the next route starts ready."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "TJS-12-K01",
+      "question": "What should happen before a route is marked complete?",
+      "options": [
+        "Every full bag is collected from its collection point",
+        "The client signs a receipt for each bin at the door",
+        "All spare liners are taken out of storage for the next route"
+      ]
+    },
+    {
+      "id": "TJS-12-K02",
+      "question": "Why reset the kit at the end of a route?",
+      "options": [
+        "So the next route can start quickly with supplies ready",
+        "So the kit can be sold to another team at once",
+        "So the bins can be emptied again the next day"
+      ]
+    },
+    {
+      "id": "TJS-12-K03",
+      "question": "What should you do with used cloths at the end of a route?",
+      "options": [
+        "Leave them on the drop sheet until the next route starts",
+        "Put them in the laundry basket, or hang them, per site rules",
+        "Put them into the waste bag with the rubbish at the end"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "TJS source (The Janitorial Store), pp. 21-24 (review and expected results for the waste route); rights: reworded (no copying)",
+    "reworded from a copyrighted programme; no copying; facts only"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

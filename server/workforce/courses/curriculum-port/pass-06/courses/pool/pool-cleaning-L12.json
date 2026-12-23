@@ -1,0 +1,206 @@
+{
+  "id": "pool-cleaning-L12",
+  "title": "Handover, periodic care and records",
+  "courseSlugs": [
+    "pool"
+  ],
+  "moduleTitle": "Workload and cost",
+  "layer": "business",
+  "lessonType": "W",
+  "estimatedMinutes": 40,
+  "audience": "Pool cleaners and technicians who finish jobs, hand over sites and schedule periodic care, in any state or territory",
+  "prerequisites": [
+    "pool-cleaning-L03",
+    "pool-cleaning-L08"
+  ],
+  "learningOutcomes": [
+    "Plan periodic care visits from the operator's schedule rather than from memory",
+    "Complete a handover that states what was done, what was not done and what remains",
+    "Record evidence that supports each completed task without implying water approval",
+    "Communicate defects and referrals in writing to the responsible person"
+  ],
+  "instruction": [
+    {
+      "heading": "Periodic care follows the operator's schedule",
+      "body": "Periodic pool care covers cleaning, equipment checks, filter inspection, surface care and scheduled visits. The frequency and content come from the operator plan and the work order, not from a habit. A schedule that is kept in one place, shared with the operator and updated when the work changes saves unplanned visits and prevents tasks from being forgotten. Where the operator plan sets testing and treatment, those visits are recorded separately from cleaning and inspection visits. Where the work order includes a barrier look, a periodic visit may include the visual barrier check in “Safety barrier visual check and escalation”. That check is visual and non-certifying, and a periodic visit does not certify a barrier."
+    },
+    {
+      "heading": "Handover says what is true",
+      "body": "A handover tells the next person, and the operator, what has been done and what has not. Use three headings: completed, not completed or not in scope, and remaining or referred. A completed cleaning checklist shows that cleaning tasks were done. It does not show that the water is suitable for use, that chemistry is in range, or that the pool is ready to reopen. Never write that a pool is safe, compliant or approved on the basis of cleaning work. Write what you observed and what you did."
+    },
+    {
+      "heading": "Evidence that supports the record",
+      "body": "Good evidence is specific and dated. Photographs of a cleaned surface, a completed strainer check, a pressure reading or a defect are stronger than a tick box. Record who did the work, the time, the equipment and products used where relevant, and any defect with its location. Keep the record in the form the operator uses, and do not alter a record after it has been sent without marking the change (see “Water sampling and record integrity”)."
+    },
+    {
+      "heading": "Defects and referrals",
+      "body": "A defect is recorded and reported, not fixed silently, when it is outside scope. Write the location, the symptom, the readings if taken, the risk, and the action requested. Give the record to the responsible person in writing. A verbal handover is not enough for a defect that affects safety or water treatment. Keep a copy for the business's own records, as the business's policy requires."
+    },
+    {
+      "heading": "Customer and operator communication",
+      "body": "Explain to the customer or operator, in plain words, what was done and what was not done. Do not offer opinions about water quality that the work did not measure. Where a customer asks whether the pool is ready for use, the correct answer is the operator's decision under the operator plan. Water treatment compliance depends on the local operator plan."
+    }
+  ],
+  "procedure": [
+    "Check the schedule from the operator plan and confirm the visit's scope.",
+    "Complete the tasks in the scope and record what was done with time and person.",
+    "Photograph any surface or equipment condition where the business policy requires it.",
+    "Write the handover under three headings: completed, not completed or not in scope, and remaining or referred.",
+    "Report defects in writing to the responsible person with location, symptom and risk.",
+    "Confirm the handover with the operator or the customer and record their name and the time.",
+    "File the record in the operator's form or system and keep the business copy under {{business:compliance.policy_reference}}."
+  ],
+  "workedExamples": [
+    {
+      "situation": "You finish a surface clean on a commercial pool. The completion checklist is fully ticked, but no chemistry test was run during the visit. The duty manager asks you to confirm in the handover that the pool is ready to reopen.",
+      "decisionPrompt": "What do you write in the handover?",
+      "reasoning": "The handover says the cleaning tasks were completed and that no water test was run and that the chemistry and reopening decision are outside the visit scope. The duty manager is told that reopening is the operator's decision under the operator plan. The handover does not say the pool is ready or safe."
+    },
+    {
+      "situation": "During a periodic visit you find a cracked skimmer lid that is outside your scope.",
+      "decisionPrompt": "How is the defect handled?",
+      "reasoning": "The defect is recorded with location, condition and risk, and reported in writing to the operator. It is not repaired silently or reported as fine. The handover lists it under remaining or referred."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Operator's periodic care schedule",
+    "Handover form or system",
+    "Camera or recording device where photo evidence is required",
+    "Defect report form",
+    "PPE as set by {{business:safety.required_ppe}}"
+  ],
+  "commonErrors": [
+    {
+      "error": "Writing that the pool is safe or ready after a cleaning visit.",
+      "prevention": "Record only the tasks completed and state that water approval is the operator's decision."
+    },
+    {
+      "error": "Ticking a checklist for a task that was not done.",
+      "prevention": "Tick only completed work; record the rest as not completed."
+    },
+    {
+      "error": "Reporting a defect verbally only.",
+      "prevention": "Report defects in writing with location, symptom and risk."
+    },
+    {
+      "error": "Altering a sent record without marking the change.",
+      "prevention": "Mark the change, with date and reason."
+    },
+    {
+      "error": "Recording a visual barrier check as a barrier approval.",
+      "prevention": "Record the check as visual and non-certifying. Escalate any defect as “Safety barrier visual check and escalation” sets out."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "A completed cleaning checklist is not evidence that the water is suitable for use. Water treatment compliance depends on the local operator plan.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Defects that affect safety or water treatment are reported in writing to the responsible person, not only verbally.",
+      "licenceNotice": false
+    },
+    {
+      "point": "A periodic visit does not certify a pool barrier. Barrier certification is for the authority or inspector named for the job's state or territory (“Pool-barrier rules by state and territory: where to check”). For example, in Victoria a registered building surveyor, building inspector or pool inspector issues the Form 23 barrier certificate, not a cleaning contractor.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "Handover states completed, not completed or not in scope, and remaining or referred",
+    "No record implies water approval or reopening approval",
+    "Defects are reported in writing with location and risk"
+  ],
+  "documentationEvidence": [
+    "Visit record with tasks, time and person",
+    "Handover with the three headings",
+    "Defect and referral report with location, symptom and risk",
+    "Confirmation by the operator or customer with name and time"
+  ],
+  "summary": [
+    "Plan periodic care from the operator's schedule.",
+    "Write the handover in three parts: done, not done or out of scope, and remaining or referred.",
+    "A cleaning record never approves the water or the reopening of the pool.",
+    "Report defects in writing with location, symptom and risk."
+  ],
+  "businessFields": [
+    "{{business:procedures.completion_checklist}}",
+    "{{business:jobs.signoff_procedure}}",
+    "{{business:jobs.photo_requirements}}",
+    "{{business:quality.defect_reporting}}",
+    "{{business:customers.communication_policy}}",
+    "{{business:quality.evidence_requirements}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "pool-cleaning-L12-K01",
+      "question": "A cleaning checklist is complete and the duty manager asks you to confirm in writing that the pool is ready to reopen. What should you write?",
+      "options": [
+        "That the pool is ready to reopen to swimmers today, as the cleaning and the water are both complete and confirmed",
+        "That cleaning tasks were completed, that no water test was run, and that reopening is the operator's decision",
+        "That the water is safe for swimmers to use now, since the checklist shows the water was clean and tested",
+        "Nothing, because the checklist covers everything that the pool needs for reopening and use at the site today"
+      ]
+    },
+    {
+      "id": "pool-cleaning-L12-K02",
+      "question": "Where should a defect outside your scope be recorded?",
+      "options": [
+        "Only in conversation with the site staff during the visit today",
+        "In writing to the responsible person, with location, symptom and risk",
+        "Fixed quietly without a record, since the defect is minor and small",
+        "Left out of the handover, since it is not your job to report"
+      ]
+    },
+    {
+      "id": "pool-cleaning-L12-K03",
+      "question": "Which is the best basis for a handover?",
+      "options": [
+        "Memory of the day's work, the tasks done, the people spoken to and the time spent",
+        "A three-part record of completed, not completed or out of scope, and remaining or referred",
+        "A single tick on the whole checklist at the end of the visit and the working day",
+        "A verbal summary to the next worker at the gate of the pool, given quickly and informally"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "VIC-BPC: Building and Plumbing Commission, Pool and spa safety barrier inspections, checked 2026-11-03 (updated 30 June 2026). Used for the inspector role only.",
+    "Barrier visual check and escalation: pool-cleaning-L13. Barrier authorities by state and territory: pool-cleaning-L14.",
+    "REMOVED in this pass: a reference to Safe Work Australia's chemical storage page, which does not address handover or records and is not relied on here.",
+    "UNCONFIRMED: numeric pool-water quality targets. No target value is given in this lesson; use the operator plan."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Pool and spa safety barrier inspections",
+      "url": "https://www.bpc.vic.gov.au/surveyors/audits-and-inspections/pool-and-spa-safety-barrier-inspections",
+      "pageDate": "last updated 30 June 2026",
+      "checked": "2026-11-03",
+      "covers": "bpc.vic.gov.au: Surveyors, Audits and inspections, Pool and spa safety barrier inspections. Publisher: Victoria, Building and Plumbing Commission."
+    }
+  ],
+  "referencesAtStart": "Official sources for this lesson: Building Practitioners Board (Victoria), Pool and spa safety barrier inspections (last updated 30 June 2026).",
+  "referencesAtEnd": "Official sources to check at the end of this lesson: Building Practitioners Board (Victoria), Pool and spa safety barrier inspections (last updated 30 June 2026): https://www.bpc.vic.gov.au/surveyors/audits-and-inspections/pool-and-spa-safety-barrier-inspections.",
+  "images": [
+    {
+      "src": "/academy/library/photos/aquatic/pond-photo-82213c7c-06.jpg",
+      "alt": "Pool and spa servicing illustration",
+      "kind": "photo",
+      "origin": "pool"
+    },
+    {
+      "src": "/academy/library/photos/aquatic/pond-photo-82213c7c-07.jpg",
+      "alt": "Pool and spa servicing illustration",
+      "kind": "photo",
+      "origin": "pool"
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

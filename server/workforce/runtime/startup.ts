@@ -30,6 +30,8 @@ import type { CustomerEmailSend } from '../tools/customer-email.ts';
 import type { TeamAutonomyEvidence } from './team-autonomy-evidence.ts';
 import type { ReadStore, TenantReadBinding } from '../tools/read-handlers.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
+import type { KnowledgeSearchPort } from './knowledge-retrieval.ts';
+import { mountPublishedAcademy, type PublishedAcademyMountOptions } from '../courses/store/mount-published-package.ts';
 import type { TenantPool } from '../../infrastructure/database/tenant-context.ts';
 import { composeWorkforceRuntime, setActiveWorkforceRuntime, type ControlSource, type WorkforceRuntime } from './compose.ts';
 import { NIGHTLY_JOB_ID, scheduleReconciliation, type ReconcileFn } from './reconcile-schedule.ts';
@@ -61,6 +63,10 @@ export interface WorkforceStartupDeps {
   /** Explicit test/host binding for injected run stores. Default production storage uses PostgreSQL claims. */
   dutyClaims?: DutyItemClaims;
   readStore?: ReadStore;
+  /** Tenant- and learner-scoped Academy retrieval. Omit until a verified learner context provider is available. */
+  courseKnowledgeSearch?: KnowledgeSearchPort;
+  /** Trusted native Academy mount configuration, including live learner context. Never populated from request data. */
+  publishedAcademy?: PublishedAcademyMountOptions;
   approvalService?: ApprovalServiceLike;
   controls?: ControlSource;
   retentionStore?: RetentionStore & { listCompanyIds(): Promise<string[]> };
@@ -402,6 +408,18 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
       let teamAutonomyEvidence: TeamAutonomyEvidence | null = null;
       if (deps.teamAutonomyEvidence !== undefined) teamAutonomyEvidence = deps.teamAutonomyEvidence;
       else if (deps.store === undefined && customerEmail !== null) teamAutonomyEvidence = await teamAutonomyEvidenceDefault();
+      let courseKnowledgeSearch = deps.courseKnowledgeSearch;
+      if (deps.publishedAcademy !== undefined) {
+        // A failed curriculum mount must not prevent unrelated business operations.
+        // Do not fall back to a stale/injected port when a mount was explicitly requested.
+        courseKnowledgeSearch = undefined;
+        try {
+          const academy = await mountPublishedAcademy(deps.publishedAcademy);
+          courseKnowledgeSearch = academy.knowledgeSearch;
+        } catch {
+          logger.error('Published Academy mount unavailable; course knowledge disabled');
+        }
+      }
       runtime = composeWorkforceRuntime({
         store,
         ...(teamAutonomyEvidence !== null ? { teamAutonomyEvidence } : {}),
@@ -411,6 +429,7 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
         approvalService,
         // Only the production path (no injected run store) gets database reads; injected stores keep reads unavailable.
         readStore: deps.readStore ?? (deps.store === undefined ? await readStoreDefault() : createUnavailableReadStore()),
+        ...(courseKnowledgeSearch ? { courseKnowledgeSearch } : {}),
         // Handler-group reads get a tenant-pinned executor on the production path only, as above.
         tenantReads: deps.store === undefined ? await tenantReadsDefault() : undefined,
         // Canonical availability owns its own tenant transaction.

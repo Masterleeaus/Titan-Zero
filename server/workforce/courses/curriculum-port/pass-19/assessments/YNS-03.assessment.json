@@ -1,0 +1,42 @@
+{
+  "lessonId": "YNS-03",
+  "knowledgeAnswers": [
+    {
+      "id": "YNS-03-K01",
+      "correctIndex": 0,
+      "rationale": "A buying trigger is the client's reason for acting. It is not a price, a legal form or a feature."
+    },
+    {
+      "id": "YNS-03-K02",
+      "correctIndex": 1,
+      "rationale": "A health message must not promise treatment. Describing the session and referring health concerns to the client's own provider is the honest approach."
+    },
+    {
+      "id": "YNS-03-K03",
+      "correctIndex": 2,
+      "rationale": "Triggers are chosen from evidence, and a small number are led with. Using all of them, or the most urgent-sounding one, ignores the evidence."
+    }
+  ],
+  "practicalCriteria": [
+    "Trigger ranking: the learner records at least ten real enquiries or messages, marks the trigger in each, and ranks the results. The assessor checks five marks against the source messages.",
+    "Message set: the learner writes one message for each lead trigger, each with one proof item and one next step. The assessor checks each claim for evidence and for health-claim risk.",
+    "Consent: the learner records consent for any client words used. The assessor confirms that no client name or contact detail appears in the drafts."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed practical record saved and dated",
+    "Assessor sign-off on the practical criteria",
+    "Knowledge check score recorded"
+  ],
+  "stopWorkCriteria": [
+    "A message is about to be published that promises a treatment, cure or preventive outcome for a health condition",
+    "Client words or contact details are about to be used publicly or for follow-up without recorded consent"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "lessonId": "F10-L04",
+  "knowledgeAnswers": [
+    {
+      "id": "F10-L04-K01",
+      "correctIndex": 3,
+      "rationale": "The procedure requires checking equipment before moving it, storing products upright and labelled in approved locations, and never blocking fire equipment or exits."
+    },
+    {
+      "id": "F10-L04-K02",
+      "correctIndex": 0,
+      "rationale": "When authority, access or a storage location is unclear, the lesson says to pause and escalate. The worked example rejects an unapproved storage place and reports the capacity issue."
+    },
+    {
+      "id": "F10-L04-K03",
+      "correctIndex": 3,
+      "rationale": "The workplace procedure says to store products upright in labelled containers within approved locked or restricted locations, with the SDS accessible."
+    }
+  ],
+  "practicalCriteria": [
+    "Demonstrates safe movement, contamination segregation, compliant site storage and fault isolation.",
+    "Follows site instructions and authorisation",
+    "Recognises and escalates unsafe or out-of-scope work",
+    "Records factual evidence and handover"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of procedure step 3: Keep clean and contaminated tools separate, and segregate bathroom and food-area supplies.",
+    "Record of procedure step 7: Log and isolate any equipment fault.",
+    "Record of procedure step 8: If a task exceeds training, consent, safe access or the agreed scope, pause it, report promptly and document the reason."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 5 is not done: Never block fire equipment, exits or electrical panels.",
+    "Stop work if procedure step 7 is not done: Log and isolate any equipment fault."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

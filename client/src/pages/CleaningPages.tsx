@@ -119,7 +119,7 @@ const pages: Page[] = [
       { title: "Enquiry response", description: "Give each new request an owner and a useful next action.", points: ["Acknowledge the request and confirm the service area.", "Ask only for missing information needed to scope the clean.", "Set an expected response time and record the outcome.", "Escalate urgent or unusual requests for staff review."]},
       { title: "Quote follow-up", description: "Keep follow-up short, helpful and finite.", points: ["Confirm the customer received the quote.", "Offer to clarify the scope or available appointment windows.", "Use a small number of planned reminders.", "Close the follow-up when the customer declines or does not wish to be contacted."]},
     ],
-  },,
+  },
 
   {
     path: "/cleaning/training",

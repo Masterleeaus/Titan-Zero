@@ -1,0 +1,49 @@
+{
+  "lessonId": "FPS-03",
+  "knowledgeAnswers": [
+    {
+      "id": "FPS-03-K01",
+      "correctIndex": 1,
+      "rationale": "The source lists soil type, surface, water quality, method and cost as the basis for choice. Price alone is not enough."
+    },
+    {
+      "id": "FPS-03-K02",
+      "correctIndex": 2,
+      "rationale": "The source warns that trace detergent on food can make people unwell, with symptoms resembling food poisoning, so the rinse has to be complete."
+    },
+    {
+      "id": "FPS-03-K03",
+      "correctIndex": 3,
+      "rationale": "Parts such as saw bands, pipes and stuffers are taken apart so the cleaning action reaches soil that would otherwise be hidden."
+    },
+    {
+      "id": "FPS-03-K04",
+      "correctIndex": 3,
+      "rationale": "The apply, allow dwell time and agitate section says foam is applied and left for several minutes before rinsing."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner selects a detergent for a named soil and surface and states the reason (pass: soil, surface, water and method all named).",
+    "Observer confirms the dwell time is timed and the surface is agitated where needed (pass: timer used and agitation recorded).",
+    "Observer checks the final rinse for foam or detergent (pass: none visible, or rinse repeated)."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Product selection note with label and SDS references",
+    "Observer checklist for dwell time and rinse",
+    "Record of dilution and dwell time"
+  ],
+  "stopWorkCriteria": [
+    "Two products are about to be mixed, or a product has been poured into an unlabelled container.",
+    "The label or SDS is missing or unreadable.",
+    "Foam or residue remains after the rinse and the rinse cannot be repeated.",
+    "Wastewater would enter a drain that the site has not approved for it."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

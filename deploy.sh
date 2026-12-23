@@ -11,6 +11,46 @@
 # Name-only staging is refused; unset DEPLOY_ENV keeps the production default.
 set -euo pipefail
 
+# An explicit URI is not the only source of native libpq connection behavior.
+# PGHOSTADDR can redirect pg_dump even when the URI host used by Node pg is
+# explicit; service and startup defaults can make backup and migration differ.
+# Refuse before any external command, without printing configuration values.
+pg_override_keys=(PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGSERVICE PGSERVICEFILE PGSYSCONFDIR PGOPTIONS PGSSLMODE PGREQUIRESSL)
+for pg_override in "${pg_override_keys[@]}"; do
+  if [[ -v "$pg_override" ]]; then
+    printf '%s\n' 'Stopped: Unset inherited PostgreSQL target, service and session overrides before deployment.' >&2
+    exit 1
+  fi
+done
+
+# The migration child also loads checkout .env when a variable is absent from
+# the inherited environment. Inspect only keys before the first '=' with the
+# same whitespace trimming as its JS parser; never print/copy/source values.
+# Resolve the same directory as dirname "$0", without launching it yet.
+if [[ "$0" == */* ]]; then pg_dotenv="${0%/*}/.env"; else pg_dotenv=.env; fi
+if [[ -f "$pg_dotenv" ]]; then
+  if [[ ! -r "$pg_dotenv" ]]; then
+    printf '%s\n' 'Stopped: Cannot inspect deployment dotenv keys safely.' >&2
+    exit 1
+  fi
+  # UTF-8 bytes avoid locale-dependent Bash \u expansion on minimal hosts.
+  pg_trim=$' \t\r\n\v\f\xc2\xa0\xe1\x9a\x80\xe2\x80\x80\xe2\x80\x81\xe2\x80\x82\xe2\x80\x83\xe2\x80\x84\xe2\x80\x85\xe2\x80\x86\xe2\x80\x87\xe2\x80\x88\xe2\x80\x89\xe2\x80\x8a\xe2\x80\xa8\xe2\x80\xa9\xe2\x80\xaf\xe2\x81\x9f\xe3\x80\x80\xef\xbb\xbf'
+  while IFS= read -r pg_line || [[ -n "$pg_line" ]]; do
+    [[ "$pg_line" == *=* ]] || continue
+    pg_key="${pg_line%%=*}"
+    unset pg_line
+    while [[ "$pg_key" == ["$pg_trim"]* ]]; do pg_key="${pg_key:1}"; done
+    while [[ "$pg_key" == *["$pg_trim"] ]]; do pg_key="${pg_key:0:${#pg_key}-1}"; done
+    for pg_override in "${pg_override_keys[@]}"; do
+      if [[ "$pg_key" == "$pg_override" ]]; then
+        printf '%s\n' 'Stopped: Remove PostgreSQL target, service and session overrides from the deployment dotenv file before deployment.' >&2
+        exit 1
+      fi
+    done
+  done < "$pg_dotenv"
+fi
+unset pg_override pg_override_keys pg_dotenv pg_trim pg_line pg_key
+
 cd "$(dirname "$0")"
 
 # Reads one setting from .env the same way the migration runner does. Prints nothing when absent.

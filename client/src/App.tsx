@@ -106,6 +106,7 @@ import Approvals from "@/pages/Approvals";
 import ConnectorsPage from "@/pages/ConnectorsPage";
 import FollowUpSchedulesPage from "@/pages/FollowUpSchedulesPage";
 import LeadInboxPage from "@/pages/LeadInboxPage";
+import AcademyPage from "@/pages/AcademyPage";
 import ConnectorCallbackPage from "@/pages/ConnectorCallbackPage";
 import ChatbotBuilder from "@/pages/ChatbotBuilder";
 import ChatbotWizard from "@/pages/chatbot-builder/wizard-shell";
@@ -249,7 +250,7 @@ function PublicRouter() {
         <Route path="/expand-cleaning-business" component={ExpandCleaningBusinessPage} />
         <Route path="/cleaning-opportunities" component={CleaningOpportunitiesPage} />
         <Route path="/cleaning-business-software" component={CleaningBusinessSoftwarePage} />
-        <Route path="/ai-for-cleaning-businesses" component={AiForCleaningBusinessesPage} />
+        <Route path="/ai-for-cleaning-businesses" component={AIForCleaningBusinessesPage} />
         <Route path="/cleaning/tools/:slug" component={CleaningInteractiveToolPage} />
         <Route path="/cleaning/services/:slug" component={CleaningServiceToolPage} />
         <Route path="/cleaning/tools" component={CleaningToolsHubPage} />
@@ -392,6 +393,7 @@ function UserRouter() {
                   <Redirect to="/app" />
                 </Route>
                 <Route path="/app" component={Dashboard} />
+                <Route path="/app/academy" component={AcademyPage} />
                 <Route path="/app/dashboard" component={Dashboard} />
                 <Route path="/app/intelligence" component={IntelligenceWorkspace} />
                 <Route path="/app/campaigns/:id" component={CampaignDetail} />

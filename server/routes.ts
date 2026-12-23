@@ -67,6 +67,8 @@ import { registerWorkforceCommsRoutes } from "./routes/core/workforce-comms-rout
 import { registerConnectorRoutes } from "./routes/core/connector-routes";
 import { registerFollowUpScheduleRoutes } from "./routes/core/follow-up-schedule-routes";
 import { registerAdminCampaignRoutes } from "./routes/core/admin-campaign-routes";
+import { registerAcademyContentRoutes } from "./routes/core/academy-content-routes";
+import { mountAcademyContent } from "./workforce/courses/store/academy-content-service";
 import { logger } from "./utils/logger";
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -114,6 +116,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create shared route context for dependency injection
   const routeContext = createRouteContext();
 
+  // Load the exact owner-approved publication before serving native learner requests.
+  // A failure leaves Academy content unavailable without blocking unrelated app routes.
+  try {
+    const academy = await mountAcademyContent();
+    logger.info("[Academy] Published course content mounted", { courses: academy.courses.length, publication: academy.manifestSha256 });
+  } catch {
+    logger.error("[Academy] Published course content mount failed; learner routes will return unavailable");
+  }
+
   // Block non-admin user traffic with a 503 while a system update is in
   // progress. Admin / auth / static asset requests still pass through so the
   // admin can monitor and finish the flow.
@@ -121,6 +132,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Routes: public and auth, see server/routes/core/public-auth-routes.ts
   registerPublicAuthRoutes(app, { routeContext });
+
+  registerAcademyContentRoutes(app, {
+    authenticate: routeContext.authenticateToken,
+    // checkUserActive is a factory; passing it unbound made every academy request hang.
+    activeUser: routeContext.checkUserActive(routeContext.storage),
+  });
 
   // Titan Zero Front Desk (WordPress plugin): pairing, hosted AI and the admin connection routes.
   registerFrontDeskRoutes(app);

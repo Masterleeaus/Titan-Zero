@@ -1,0 +1,42 @@
+{
+  "lessonId": "F13-L04",
+  "knowledgeAnswers": [
+    {
+      "id": "F13-L04-K01",
+      "correctIndex": 1,
+      "rationale": "The lesson says water-use restrictions apply and that water must not be used where a restriction applies. Using the hose anyway (option 0) and ignoring the restriction (option 2) breach it, so the correct action is to use a method the restriction allows and inform the customer."
+    },
+    {
+      "id": "F13-L04-K02",
+      "correctIndex": 2,
+      "rationale": "The lesson says to switch equipment off when not in use and not to leave a machine running between rooms. A running floor machine (option 0) and the highest setting (option 2) both waste energy."
+    },
+    {
+      "id": "F13-L04-K03",
+      "correctIndex": 1,
+      "rationale": "The water use section says to use a bucket method for most cleaning and to change the water when it becomes soiled."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner checks a supplied site for water-use restrictions and the approved discharge route before using water.",
+    "Learner uses a bucket method and trigger spray with the minimum water that does the job, and changes soiled water rather than reusing it across zones.",
+    "Learner switches a machine off when moving between rooms and sets it to the lowest effective setting."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of any water-use restriction on site and the method used",
+    "Equipment fault record for any item using unusual energy or water"
+  ],
+  "stopWorkCriteria": [
+    "Learner uses water where a restriction applies",
+    "Learner bypasses a safety device to save energy",
+    "Learner reduces a rinse step that the label requires"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
