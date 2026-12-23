@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, resolve, sep } from "node:path";
 import { SERVICE_GROUP_SLUGS, lessonContentHash } from "../ingest/loader.ts";
 import type { CourseRef, LessonRevision } from "../knowledge/types.ts";
+import type { CourseRevisionStore } from "./revision-store.ts";
 
 export const OWNER_APPROVED_CURRICULUM_MANIFEST =
   "server/workforce/courses/curriculum-port/pass-01/CURRICULUM-PORT-MANIFEST.json";
@@ -191,4 +192,21 @@ export function loadOwnerApprovedCoursePackage(repositoryRoot: string): Publishe
       assessorFilesRead: 0,
     },
   };
+}
+
+export interface PublishedPackageImportResult extends PublishedPackageLoadResult {
+  write: { inserted: number; updated: number; unchanged: number };
+}
+
+/**
+ * Imports the validated learner-safe revisions into the existing native revision store.
+ * This operation does not touch assessor files and is idempotent for an unchanged package.
+ */
+export function importOwnerApprovedCoursePackage(
+  store: Pick<CourseRevisionStore, "upsert">,
+  repositoryRoot: string,
+): PublishedPackageImportResult {
+  const loaded = loadOwnerApprovedCoursePackage(repositoryRoot);
+  const write = store.upsert(loaded.revisions);
+  return { ...loaded, write };
 }
