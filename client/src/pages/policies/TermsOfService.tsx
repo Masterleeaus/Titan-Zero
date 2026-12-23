@@ -1,9 +1,9 @@
 /**
  * ============================================================
- * © 2025 Titan Zero Private Limited
+ * © 2026 Titan Zero Private Limited
  * Original Author: BTPL Engineering Team
- * Website: https://diploy.in
- * Contact: cs@diploy.in
+ * Website: https://titanzero.io
+ * Contact: Titan Zero contact form
  *
  * Licensed under the MIT License. See the LICENSE file at the repository root.
  * Copyright (c) Titan Zero.
