@@ -54,6 +54,12 @@ test('owner-only morning brief: synthetic paid Team, live downgrade and durable 
    const first=scheduleTeamMorningBrief({...opts,runtime}),second=scheduleTeamMorningBrief({...opts,runtime});
    await Promise.all([first.tickCompany(A),second.tickCompany(A),first.tickCompany(B)]);assert.equal(runs,1);
    const claims=(await pool.query('SELECT state,run_id FROM public.workforce_team_morning_brief_slots')).rows;assert.deepEqual(claims,[{state:'completed',run_id:'synthetic-run'}]);
+   // #489: a claim taken at 10:59 local must not dispatch once the clock passes 11:00; the slot is closed as failed, never replayed.
+   let clock=new Date('2026-12-26T23:59:00Z'),late=0;
+   const lateRuntime={async runTeamDuty(c,d,input,authorize){assert.equal(input.date,'2026-12-27');clock=new Date('2026-12-27T00:00:00Z');assert.equal(await authorize(),false);late++;return {status:'failed',run:{id:'late-run'}};}};
+   await scheduleTeamMorningBrief({...opts,now:()=>clock,runtime:lateRuntime}).tickCompany(A);assert.equal(late,1);
+   assert.deepEqual((await pool.query("SELECT state,run_id FROM public.workforce_team_morning_brief_slots WHERE local_day='2026-12-27'")).rows,[{state:'failed',run_id:null}]);
+   await scheduleTeamMorningBrief({...opts,now:()=>new Date('2026-12-26T23:30:00Z'),runtime:lateRuntime}).tickCompany(A);assert.equal(late,1,'no replay of a failed morning');
    const nextDay=new Date('2026-12-23T22:00:00Z');
    const claimed=await store.claim(A,nextDay);assert.ok(claimed);
    await pool.query("UPDATE user_subscriptions SET status='canceled' WHERE id='s'");assert.equal(await store.authorized(A,claimed.setting,claimed.grant),false);
