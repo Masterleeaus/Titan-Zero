@@ -3,9 +3,8 @@ import { Router, Request, Response, NextFunction } from "express";
 import { widgetService } from "./widget-service";
 import { widgetStorage } from "./widget-storage";
 import { nanoid } from "nanoid";
-import { randomBytes } from "crypto";
 import { db } from "../../db";
-import { creditTransactions, users, calls, agents, appointments, appointmentSettings, elevenLabsCredentials, openaiCredentials } from "@shared/schema";
+import { creditTransactions, users, calls, agents, elevenLabsCredentials, openaiCredentials } from "@shared/schema";
 import { eq, sql, and } from "drizzle-orm";
 import { OpenAIPoolService } from "../../engines/plivo/services/openai-pool.service";
 import { OpenAIAgentFactory } from "../../engines/plivo/services/openai-agent-factory";
@@ -20,8 +19,7 @@ import * as chrono from "chrono-node";
 import { apiRateLimiter } from "../../middleware/rateLimiter";
 import { isWidgetDomainAllowed, widgetRequestDomain } from "./domain-gate";
 import type { AgentSelectRow, GetAgentEngineType } from "./public-widget-routes";
-import { captureLead } from '../../connectors/leads/lead-capture.ts';
-import { emitBridgeEvent } from '../../connectors/bridge/event-bus.ts';
+import { bookWidgetAppointment } from './widget-canonical-booking.ts';
 
 export function registerWidgetSessionToolRoutes(router: Router, deps: { getAgentEngineType: GetAgentEngineType }): void {
   const { getAgentEngineType } = deps;
@@ -408,134 +406,37 @@ router.post('/widget/session/:sessionId/book-appointment', async (req: Request, 
       normalizedTime = `${hours.toString().padStart(2, '0')}:${minutes}`;
     }
     
-    // Create scheduledAt from normalized date and time
-    const dateTimeString = `${normalizedDate}T${normalizedTime}:00`;
-    const scheduledAt = new Date(dateTimeString);
-    
-    if (isNaN(scheduledAt.getTime())) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Invalid date or time format' 
-      });
-    }
-    
-    if (scheduledAt < new Date()) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Cannot book appointments in the past' 
-      });
-    }
-    
-    const [settings] = await db
-      .select()
-      .from(appointmentSettings)
-      .where(eq(appointmentSettings.userId, widget.userId));
-    
-    const dayOfWeek = scheduledAt.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase() as keyof typeof settings.workingHours;
-    
-    if (settings?.workingHours) {
-      const daySettings = settings.workingHours[dayOfWeek];
-      if (daySettings && !daySettings.enabled) {
-        return res.status(400).json({ 
-          success: false, 
-          message: `Appointments are not available on ${dayOfWeek}s` 
-        });
-      }
-      
-      if (daySettings && daySettings.enabled) {
-        if (normalizedTime < daySettings.start || normalizedTime >= daySettings.end) {
-          return res.status(400).json({ 
-            success: false, 
-            message: `Appointments are only available between ${daySettings.start} and ${daySettings.end}` 
-          });
-        }
-      }
-    }
-    
-    const slotDuration = 30;
-    const slotEnd = new Date(scheduledAt.getTime() + slotDuration * 60000);
-    
-    const existingAppointments = await db
-      .select()
-      .from(appointments)
-      .where(
-        and(
-          eq(appointments.userId, widget.userId),
-          eq(appointments.status, 'scheduled')
-        )
-      );
-    
-    const hasConflict = existingAppointments.some(apt => {
-      const aptDateTime = new Date(`${apt.appointmentDate}T${apt.appointmentTime}`);
-      const aptEnd = new Date(aptDateTime.getTime() + (apt.duration || 30) * 60000);
-      return (scheduledAt < aptEnd && slotEnd > aptDateTime);
-    });
-    
-    const allowOverlapping = settings?.allowOverlapping || false;
-    if (hasConflict && !allowOverlapping) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'This time slot is not available. Please choose a different time.' 
-      });
-    }
-    
     // Company comes from the owning widget row. Fail closed.
     const companyId: string | null = widget.companyId ?? null;
     if (!companyId) {
-      logger.warn(`[Widget] Refusing appointment insert: owning widget ${widget.id} has no company_id`);
+      logger.warn(`[Widget] Refusing appointment: owning widget ${widget.id} has no company_id`);
       return res.status(403).json({ success: false, message: 'Forbidden' });
     }
 
-    const appointmentId = `appt_${Date.now()}_${randomBytes(6).toString('hex')}`;
-
-    const [appointment] = await db.insert(appointments).values({
-      id: appointmentId,
-      userId: widget.userId,
+    // Canonical booking authority (#196): the calendar, its rules and booking.created all come from the booking
+    // service, so the appointment shows in the business's calendar. The legacy appointments table is not written.
+    const result = await bookWidgetAppointment({ db }, {
       companyId,
-      contactName: customerName,
-      contactPhone: customerPhone,
-      contactEmail: customerEmail || null,
-      appointmentDate: normalizedDate,
-      appointmentTime: normalizedTime,
-      duration: slotDuration,
-      notes: notes || null,
-      status: 'scheduled',
-      metadata: {
-        source: 'widget',
-        widgetId: widget.id,
-        widgetName: widget.name,
-        sessionId: session.id,
-      },
-    }).returning();
-    
-    logger.info(`[Widget] Appointment booked: ${appointment.id} for ${customerName} at ${scheduledAt.toISOString()}`);
-
-    // The booking is also an enquiry: it goes to the company lead inbox as a widget lead (#358), and bridges
-    // that asked for booking.created get it signed (#359). Neither can fail or slow the booking.
-    void captureLead(companyId, 'widget', {
-      name: customerName,
-      email: customerEmail || undefined,
-      phone: customerPhone,
-      message: `Booked through the website widget for ${normalizedDate} at ${normalizedTime}${notes ? `: ${notes}` : ''}`,
-      sourceRef: appointment.id,
-      origin: 'website',
+      widgetId: widget.id,
+      widgetName: widget.name ?? null,
+      sessionId: session.id,
+      customerName: String(customerName),
+      customerPhone: String(customerPhone),
+      customerEmail: customerEmail ? String(customerEmail) : null,
+      date: normalizedDate,
+      time: normalizedTime,
+      notes: notes ? String(notes) : null,
     });
-    emitBridgeEvent(companyId, 'booking.created', {
-      bookingId: appointment.id,
-      date: appointment.appointmentDate,
-      time: appointment.appointmentTime,
-      durationMinutes: appointment.duration,
-      status: appointment.status,
-      customerName: appointment.contactName,
-      customerEmail: appointment.contactEmail,
-      customerPhone: appointment.contactPhone,
-    });
-    
+    if (result.ok === false) {
+      return res.status(result.status).json({ success: false, message: result.message });
+    }
+    logger.info(`[Widget] Appointment booked on the canonical calendar: ${result.appointmentId}`);
+    const when = new Intl.DateTimeFormat('en-AU', { timeZone: result.timezone, dateStyle: 'full', timeStyle: 'short' }).format(result.startsAt);
     res.json({
       success: true,
-      message: `Appointment confirmed for ${customerName} on ${appointmentDate} at ${appointmentTime}`,
-      appointmentId: appointment.id,
-      scheduledAt: scheduledAt.toISOString(),
+      message: `Appointment confirmed for ${customerName} on ${when}`,
+      appointmentId: result.appointmentId,
+      scheduledAt: result.startsAt.toISOString(),
     });
   } catch (error) {
     logger.error('Error booking appointment:', error);
