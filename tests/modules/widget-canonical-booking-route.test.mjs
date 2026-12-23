@@ -1,30 +1,27 @@
-// #196: the voice widget booking route books through the canonical booking service (voice booking stays on) and no
-// longer writes the legacy appointments table or raises booking.created with a legacy id itself.
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-
-const ROUTES = readFileSync(new URL('../../server/modules/widget/widget-session-tool-routes.ts', import.meta.url), 'utf8');
-const BOOKING = readFileSync(new URL('../../server/modules/widget/widget-canonical-booking.ts', import.meta.url), 'utf8');
-
-test('widget booking route uses the canonical booking module and keeps the voice tool on', () => {
-  const start = ROUTES.indexOf("router.post('/widget/session/:sessionId/book-appointment'");
-  assert.ok(start >= 0);
-  const body = ROUTES.slice(start, ROUTES.indexOf('\nrouter.', start + 1));
-  assert.match(body, /await bookWidgetAppointment\(\{ db \}, \{/);
-  assert.match(body, /companyId,\n/, 'company comes from the widget row');
-  assert.doesNotMatch(body, /req\.body\.companyId|companyId\s*=\s*req\./);
-  assert.doesNotMatch(ROUTES, /\.insert\(appointments\)|emitBridgeEvent|captureLead/);
-  assert.match(ROUTES, /name: 'book_appointment'/, 'voice sessions are still offered booking');
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { exactWidgetWallTime } from "../../server/modules/widget/widget-canonical-booking.ts";
+const read=name=>readFileSync(new URL("../../server/modules/widget/"+name,import.meta.url),"utf8");
+const tools=read("widget-session-tool-routes.ts"),route=read("widget-booking-route.ts"),booking=read("widget-canonical-booking.ts"),start=read("widget-session-routes.ts");
+test("actual widget route is mounted, validates exact session and uses no legacy booking writer",()=>{
+ assert.match(tools,/registerWidgetBookingRoute\(router, \{ db \}\)/);
+ assert.match(route,/router\.post\("\/widget\/session\/:sessionId\/book-appointment"/);
+ assert.match(route,/await bookWidgetAppointment\(deps,/);
+ assert.doesNotMatch(tools+route,/\.insert\(appointments\)|emitBridgeEvent|captureLead/);
+ assert.match(tools,/name: 'book_appointment'/);
+ assert.match(start,/widgetStorage\.createSession\(\{[\s\S]*?companyId: widget\.companyId \?\? null/);
+ assert.match(booking,/FOR UPDATE OF s,w/);
+ assert.match(booking,/b\.session_company===b\.widget_company&&b\.session_user===b\.widget_user/);
+ assert.match(booking,/b\.booking_enabled===true/);
+ assert.match(booking,/SET LOCAL ROLE desk_app/);
+ assert.match(booking,/set_config\('app\.company_id'/);
+ assert.match(booking,/createBookingService\(/);
+ assert.match(booking,/bridgeEvent:\(\.\.\.args\)=>afterCommit\.push\(args\)/);
+ assert.ok(booking.indexOf("for(const args of afterCommit)")>booking.indexOf("outcome=await deps.db.transaction"));
 });
-
-test('canonical widget booking runs on the restricted role and raises events only after commit', () => {
-  assert.match(BOOKING, /SET LOCAL ROLE desk_app/);
-  assert.match(BOOKING, /set_config\('app\.company_id'/);
-  assert.match(BOOKING, /createBookingService\(/);
-  assert.match(BOOKING, /bridgeEvent: \(\.\.\.args\) => \{ afterCommit\.push\(args\); \}/);
-  const commitAt = BOOKING.indexOf('for (const args of afterCommit)');
-  const txEnd = BOOKING.indexOf('outcome = await deps.db.transaction');
-  assert.ok(commitAt > txEnd, 'bridge events are sent after the transaction');
-  assert.match(BOOKING, /if \(calendars\.length !== 1\) return refuse\(503/);
+test("exact civil date and time rejects calendar overflow and DST gaps/folds",()=>{
+ assert.equal(exactWidgetWallTime("2027-02-02","10:00","Australia/Melbourne").toISOString(),"2027-02-01T23:00:00.000Z");
+ for(const [d,t] of [["2027-02-31","10:00"],["2027-13-01","10:00"],["2027-10-03","02:30"],["2027-04-04","02:30"]])assert.equal(exactWidgetWallTime(d,t,"Australia/Melbourne"),null);
+ assert.equal(exactWidgetWallTime("2027-04-04","03:00","Australia/Melbourne").toISOString(),"2027-04-03T17:00:00.000Z");
 });

@@ -14,12 +14,10 @@ import { logger } from "../../utils/logger";
 import { storage } from "../../storage";
 import { CallInsightsService } from "../../services/call-insights.service";
 import { RAGKnowledgeService } from "../../services/rag-knowledge";
-import { formatDate } from "date-fns";
-import * as chrono from "chrono-node";
 import { apiRateLimiter } from "../../middleware/rateLimiter";
 import { isWidgetDomainAllowed, widgetRequestDomain } from "./domain-gate";
 import type { AgentSelectRow, GetAgentEngineType } from "./public-widget-routes";
-import { bookWidgetAppointment } from './widget-canonical-booking.ts';
+import { registerWidgetBookingRoute } from './widget-booking-route.ts';
 
 export function registerWidgetSessionToolRoutes(router: Router, deps: { getAgentEngineType: GetAgentEngineType }): void {
   const { getAgentEngineType } = deps;
@@ -314,138 +312,7 @@ router.post('/widget/session/:sessionId/ephemeral-token', async (req: Request, r
   }
 });
 
-router.post('/widget/session/:sessionId/book-appointment', async (req: Request, res: Response) => {
-  try {
-    const { sessionToken, customerName, customerPhone, customerEmail, appointmentDate, appointmentTime, notes } = req.body;
-    const session = await widgetStorage.getSessionById(req.params.sessionId);
-    
-    if (!session || session.sessionToken !== sessionToken) {
-      return res.status(404).json({ error: 'Session not found' });
-    }
-    
-    const widget = await widgetStorage.getWidgetById(session.widgetId);
-    if (!widget) {
-      return res.status(404).json({ error: 'Widget not found' });
-    }
-    
-    if (!customerName || !customerPhone || !appointmentDate || !appointmentTime) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Missing required fields: customerName, customerPhone, appointmentDate, appointmentTime' 
-      });
-    }
-    
-    // Normalize appointmentDate to YYYY-MM-DD format
-    let normalizedDate: string | null = null;
-    let parsedDate: Date | null = null;
-    
-    // Check if already in ISO format
-    const isoDateMatch = appointmentDate.match(/^\d{4}-\d{2}-\d{2}$/);
-    if (isoDateMatch) {
-      normalizedDate = appointmentDate;
-      parsedDate = new Date(appointmentDate + 'T12:00:00');
-      logger.warn(`[Widget] Date already in ISO format: ${appointmentDate}`);
-    } else {
-      // Parse natural language date using chrono-node
-      const chronoResult = chrono.parseDate(appointmentDate, new Date(), { forwardDate: true });
-      if (chronoResult) {
-        parsedDate = chronoResult;
-        normalizedDate = formatDate(chronoResult, 'yyyy-MM-dd');
-        logger.info(`[Widget] Parsed natural language date: "${appointmentDate}" -> ${normalizedDate}`);
-      }
-    }
-    
-    // If still couldn't parse, try common patterns
-    if (!normalizedDate || !parsedDate) {
-      const lowerDate = appointmentDate.toLowerCase().trim();
-      const now = new Date();
-      
-      if (lowerDate === 'tomorrow') {
-        parsedDate = new Date(now);
-        parsedDate.setDate(parsedDate.getDate() + 1);
-        normalizedDate = formatDate(parsedDate, 'yyyy-MM-dd');
-      } else if (lowerDate === 'today') {
-        parsedDate = now;
-        normalizedDate = formatDate(parsedDate, 'yyyy-MM-dd');
-      } else if (lowerDate === 'day after tomorrow') {
-        parsedDate = new Date(now);
-        parsedDate.setDate(parsedDate.getDate() + 2);
-        normalizedDate = formatDate(parsedDate, 'yyyy-MM-dd');
-      }
-      
-      if (normalizedDate) {
-        logger.info(`[Widget] Parsed relative date: "${appointmentDate}" -> ${normalizedDate}`);
-      }
-    }
-    
-    if (!normalizedDate || !parsedDate) {
-      return res.status(400).json({ 
-        success: false, 
-        message: `Invalid date format: "${appointmentDate}". Please provide a date like "tomorrow", "December 5th", or "2024-01-15".` 
-      });
-    }
-    
-    // Normalize appointmentTime to HH:MM format (24-hour)
-    let normalizedTime = appointmentTime.trim();
-    // Remove any seconds or AM/PM variations and ensure 24-hour format
-    const timeMatch = normalizedTime.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
-    if (timeMatch) {
-      let hours = parseInt(timeMatch[1], 10);
-      const minutes = timeMatch[2];
-      const period = timeMatch[3];
-      
-      if (period) {
-        // Convert 12-hour to 24-hour
-        if (period.toUpperCase() === 'PM' && hours < 12) {
-          hours += 12;
-        } else if (period.toUpperCase() === 'AM' && hours === 12) {
-          hours = 0;
-        }
-      }
-      
-      normalizedTime = `${hours.toString().padStart(2, '0')}:${minutes}`;
-    }
-    
-    // Company comes from the owning widget row. Fail closed.
-    const companyId: string | null = widget.companyId ?? null;
-    if (!companyId) {
-      logger.warn(`[Widget] Refusing appointment: owning widget ${widget.id} has no company_id`);
-      return res.status(403).json({ success: false, message: 'Forbidden' });
-    }
-
-    // Canonical booking authority (#196): the calendar, its rules and booking.created all come from the booking
-    // service, so the appointment shows in the business's calendar. The legacy appointments table is not written.
-    const result = await bookWidgetAppointment({ db }, {
-      companyId,
-      widgetId: widget.id,
-      widgetName: widget.name ?? null,
-      sessionId: session.id,
-      customerName: String(customerName),
-      customerPhone: String(customerPhone),
-      customerEmail: customerEmail ? String(customerEmail) : null,
-      date: normalizedDate,
-      time: normalizedTime,
-      notes: notes ? String(notes) : null,
-    });
-    if (result.ok === false) {
-      return res.status(result.status).json({ success: false, message: result.message });
-    }
-    logger.info(`[Widget] Appointment booked on the canonical calendar: ${result.appointmentId}`);
-    const when = new Intl.DateTimeFormat('en-AU', { timeZone: result.timezone, dateStyle: 'full', timeStyle: 'short' }).format(result.startsAt);
-    res.json({
-      success: true,
-      message: `Appointment confirmed for ${customerName} on ${when}`,
-      appointmentId: result.appointmentId,
-      scheduledAt: result.startsAt.toISOString(),
-    });
-  } catch (error) {
-    logger.error('Error booking appointment:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to book appointment. Please try again.' 
-    });
-  }
-});
+registerWidgetBookingRoute(router, { db });
 
 // Knowledge Base lookup endpoint for widget sessions
 router.post('/widget/session/:sessionId/knowledge-lookup', async (req: Request, res: Response) => {

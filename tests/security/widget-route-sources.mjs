@@ -11,6 +11,7 @@ export const WIDGET_ROUTE_FILES = [
   WIDGET_ROUTES,
   'server/modules/widget/widget-session-routes.ts',
   'server/modules/widget/widget-session-tool-routes.ts',
+  'server/modules/widget/widget-booking-route.ts',
 ];
 
 export function readWidgetRouteSources() {
