@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "pass": 1,
+  "status": "staged-not-mounted",
+  "source": {
+    "repository": "Masterleeaus/Skilled",
+    "ref": "Main",
+    "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
+  },
+  "scope": {
+    "courseTracks": 23,
+    "sharedPropertyMaintenanceModule": true,
+    "excluded": [
+      "handyman standalone course",
+      "general handyman and trade work"
+    ]
+  },
+  "courseTracks": [
+    {
+      "courseId": "residential",
+      "title": "Residential cleaning",
+      "folder": "residential-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C11-L01",
+      "lessonTitle": "Customer scope and access",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/residential-cleaning/C11-L01.json",
+      "targetPath": "courses/residential/C11-L01.json"
+    },
+    {
+      "courseId": "commercial",
+      "title": "Commercial and office cleaning",
+      "folder": "commercial-and-office-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C08-L01",
+      "lessonTitle": "Workstations, shared electronics and office fixtures",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C08-L01.json",
+      "targetPath": "courses/commercial/C08-L01.json"
+    },
+    {
+      "courseId": "bond",
+      "title": "Bond and end-of-lease cleaning",
+      "folder": "bond-and-end-of-lease-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C06-L01",
+      "lessonTitle": "Bond-clean scope, inclusions and exclusions",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/bond-and-end-of-lease-cleaning/C06-L01.json",
+      "targetPath": "courses/bond/C06-L01.json"
+    },
+    {
+      "courseId": "postcon",
+      "title": "Post-construction cleaning",
+      "folder": "post-construction-clean",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-PCC-01",
+      "lessonTitle": "Post-construction final clean sequence (dust-to-finish)",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/post-construction-clean/NEW-PCC-01.json",
+      "targetPath": "courses/postcon/NEW-PCC-01.json"
+    },
+    {
+      "courseId": "construction",
+      "title": "Construction-site clean-up",
+      "folder": "construction",
+      "missing": true,
+      "portStatus": "source-folder-unresolved",
+      "lessonId": null,
+      "lessonTitle": null,
+      "sourceStatus": null,
+      "sourcePath": null,
+      "targetPath": null
+    },
+    {
+      "courseId": "strata",
+      "title": "Strata and common-area cleaning",
+      "folder": "strata-and-common-area-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-STR-01",
+      "lessonTitle": "Strata by-laws, common property and access rules",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/strata-and-common-area-cleaning/NEW-STR-01.json",
+      "targetPath": "courses/strata/NEW-STR-01.json"
+    },
+    {
+      "courseId": "hardfloor",
+      "title": "Hard-floor care",
+      "folder": "hard-floor-care",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-HFC-01",
+      "lessonTitle": "Hard floor identification: timber, stone, tile, vinyl, concrete",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/hard-floor-care/NEW-HFC-01.json",
+      "targetPath": "courses/hardfloor/NEW-HFC-01.json"
+    },
+    {
+      "courseId": "carpet",
+      "title": "Carpet and upholstery cleaning",
+      "folder": "carpet-and-upholstery-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C13-L01",
+      "lessonTitle": "Fibre and construction identification",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L01.json",
+      "targetPath": "courses/carpet/C13-L01.json"
+    },
+    {
+      "courseId": "window",
+      "title": "Window cleaning",
+      "folder": "window-cleaning-all-heights",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C15-L01",
+      "lessonTitle": "Glass and frame survey",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/window-cleaning-all-heights/C15-L01.json",
+      "targetPath": "courses/window/C15-L01.json"
+    },
+    {
+      "courseId": "pressure",
+      "title": "Pressure cleaning",
+      "folder": "pressure-cleaning-all-heights",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "pressure-cleaning-L01",
+      "lessonTitle": "Scope and surface survey",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/pressure-cleaning-all-heights/pressure-cleaning-L01.json",
+      "targetPath": "courses/pressure/pressure-cleaning-L01.json"
+    },
+    {
+      "courseId": "roof",
+      "title": "Roof soft washing",
+      "folder": "roof-soft-washing",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "roof-cleaning-soft-washing-L01",
+      "lessonTitle": "Job scope, ownership and safe authorisation",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/roof-soft-washing/roof-cleaning-soft-washing-L01.json",
+      "targetPath": "courses/roof/roof-cleaning-soft-washing-L01.json"
+    },
+    {
+      "courseId": "solar",
+      "title": "Solar-panel cleaning",
+      "folder": "solar-panel-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "solar-panel-cleaning-L01",
+      "lessonTitle": "Client permissions and system ownership",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/solar-panel-cleaning/solar-panel-cleaning-L01.json",
+      "targetPath": "courses/solar/solar-panel-cleaning-L01.json"
+    },
+    {
+      "courseId": "healthcare",
+      "title": "Healthcare cleaning",
+      "folder": "healthcare-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-HLC-01",
+      "lessonTitle": "NDIS participant homes and support-worker boundaries",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/NEW-HLC-01.json",
+      "targetPath": "courses/healthcare/NEW-HLC-01.json"
+    },
+    {
+      "courseId": "medequip",
+      "title": "Medical-equipment cleaning",
+      "folder": "medical-equipment-cleaning",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "medical-equipment-cleaning-L01",
+      "lessonTitle": "Scope, authority and prohibited tasks",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/medical-equipment-cleaning/medical-equipment-cleaning-L01.json",
+      "targetPath": "courses/medequip/medical-equipment-cleaning-L01.json"
+    },
+    {
+      "courseId": "shortstay",
+      "title": "Short-stay turnover cleaning",
+      "folder": "short-stay-turnover",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C07-L01",
+      "lessonTitle": "Short-stay departure-to-arrival turnover planning",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/short-stay-turnover/C07-L01.json",
+      "targetPath": "courses/shortstay/C07-L01.json"
+    },
+    {
+      "courseId": "cardetail",
+      "title": "Car detailing",
+      "folder": "car-detailing",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "CAR-BUS-04",
+      "lessonTitle": "Pricing and quoting for detailing packages",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/car-detailing/CAR-BUS-04.json",
+      "targetPath": "courses/cardetail/CAR-BUS-04.json"
+    },
+    {
+      "courseId": "appliance",
+      "title": "Appliance cleaning",
+      "folder": "appliance",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-APP-01",
+      "lessonTitle": "Scope, authority and exclusions for appliance cleaning",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/appliance/NEW-APP-01.json",
+      "targetPath": "courses/appliance/NEW-APP-01.json"
+    },
+    {
+      "courseId": "stone",
+      "title": "Stone and terrazzo care/restoration",
+      "folder": "stone",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-STN-01",
+      "lessonTitle": "Confirm the surface before work: natural stone, terrazzo or engineered stone",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/stone/NEW-STN-01.json",
+      "targetPath": "courses/stone/NEW-STN-01.json"
+    },
+    {
+      "courseId": "garden",
+      "title": "Garden maintenance and clean-ups",
+      "folder": "garden-maintenance-and-clean-ups",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-GAR-01",
+      "lessonTitle": "Hedge trimming and shaping",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/NEW-GAR-01.json",
+      "targetPath": "courses/garden/NEW-GAR-01.json"
+    },
+    {
+      "courseId": "portfolio",
+      "title": "Real-estate portfolio management",
+      "folder": "real-estate-portfolio-management",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "C19-L01",
+      "lessonTitle": "Portfolio intake",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/real-estate-portfolio-management/C19-L01.json",
+      "targetPath": "courses/portfolio/C19-L01.json"
+    },
+    {
+      "courseId": "pool",
+      "title": "Pool and spa servicing",
+      "folder": "pool",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "pool-cleaning-L01",
+      "lessonTitle": "Scope, site classification and authority",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L01.json",
+      "targetPath": "courses/pool/pool-cleaning-L01.json"
+    },
+    {
+      "courseId": "pond",
+      "title": "Pond and water-feature maintenance",
+      "folder": "pond",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-POND-01",
+      "lessonTitle": "Pond ecology, fish and plant balance",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/pond/NEW-POND-01.json",
+      "targetPath": "courses/pond/NEW-POND-01.json"
+    },
+    {
+      "courseId": "aquarium",
+      "title": "Aquarium maintenance",
+      "folder": "aquarium",
+      "portStatus": "first-source-lesson-staged",
+      "lessonId": "NEW-AQU-01",
+      "lessonTitle": "Freshwater, brackish, marine and planted systems",
+      "sourceStatus": "DRAFT",
+      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-01.json",
+      "targetPath": "courses/aquarium/NEW-AQU-01.json"
+    }
+  ],
+  "sharedModules": [
+    {
+      "id": "property-maintenance",
+      "title": "Property-maintenance partner module",
+      "portStatus": "lessons-staged",
+      "lessonCount": 10,
+      "sourcePaths": [
+        "curriculum/courses/handyman/property-maintenance-L02.json",
+        "curriculum/courses/handyman/property-maintenance-L03.json",
+        "curriculum/courses/handyman/property-maintenance-L04.json",
+        "curriculum/courses/handyman/property-maintenance-L05.json",
+        "curriculum/courses/handyman/property-maintenance-L06.json",
+        "curriculum/courses/handyman/property-maintenance-L08.json",
+        "curriculum/courses/handyman/property-maintenance-L09.json",
+        "curriculum/courses/handyman/property-maintenance-L10.json",
+        "curriculum/courses/handyman/property-maintenance-L11.json",
+        "curriculum/courses/handyman/property-maintenance-L12.json"
+      ],
+      "targetPaths": [
+        "modules/property-maintenance/property-maintenance-L02.json",
+        "modules/property-maintenance/property-maintenance-L03.json",
+        "modules/property-maintenance/property-maintenance-L04.json",
+        "modules/property-maintenance/property-maintenance-L05.json",
+        "modules/property-maintenance/property-maintenance-L06.json",
+        "modules/property-maintenance/property-maintenance-L08.json",
+        "modules/property-maintenance/property-maintenance-L09.json",
+        "modules/property-maintenance/property-maintenance-L10.json",
+        "modules/property-maintenance/property-maintenance-L11.json",
+        "modules/property-maintenance/property-maintenance-L12.json"
+      ]
+    }
+  ],
+  "fileInventory": {
+    "courseLessons": 22,
+    "sharedModuleLessons": 10
+  },
+  "handling": {
+    "preserveSourceBodies": true,
+    "preserveSourceStatuses": true,
+    "publication": "not published",
+    "runtimeMounted": false
+  }
+}
