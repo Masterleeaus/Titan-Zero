@@ -93,6 +93,7 @@ import FeaturesPage from "@/pages/FeaturesPage";
 import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
+import { CleaningHubPage, CleaningPricingPage, CleaningQuotingPage, CleaningJobCostingPage, CleaningChecklistsPage, CleaningRecurringPage, CleaningRoutePlanningPage, CleaningFollowUpPage } from "@/pages/CleaningPages";
 import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
 import Approvals from "@/pages/Approvals";
 import ConnectorsPage from "@/pages/ConnectorsPage";
@@ -232,6 +233,14 @@ function PublicRouter() {
         <Route path="/pricing" component={PricingPage} />
         <Route path="/use-cases" component={UseCasesPage} />
         <Route path="/integrations" component={IntegrationsPage} />
+        <Route path="/cleaning" component={CleaningHubPage} />
+        <Route path="/cleaning/pricing" component={CleaningPricingPage} />
+        <Route path="/cleaning/quoting" component={CleaningQuotingPage} />
+        <Route path="/cleaning/job-costing" component={CleaningJobCostingPage} />
+        <Route path="/cleaning/checklists" component={CleaningChecklistsPage} />
+        <Route path="/cleaning/recurring-services" component={CleaningRecurringPage} />
+        <Route path="/cleaning/route-planning" component={CleaningRoutePlanningPage} />
+        <Route path="/cleaning/follow-up" component={CleaningFollowUpPage} />
         <Route path="/plugins" component={PluginSuitePage} />
         <Route path="/plugins/scheduling-enquiries-manager" component={SchedulingPluginPage} />
         <Route path="/plugins/scheduling-enquiries-manager/free" component={SchedulingPluginFreePage} />
