@@ -1,4 +1,4 @@
-# Scheduled → Supercharged MVP migration map
+# Scheduled → Titan Zero MVP migration map
 
 > **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
 
@@ -9,12 +9,12 @@
 **Author:** Claude account 2 (donor-source analyst). Target implementation, schema and migrations stay with ChatGPT.
 **Source repository:** [Masterleeaus/Scheduled](https://github.com/Masterleeaus/Scheduled)
 **Source commit inspected:** `d0e153997737fe205b05c8d72e420ab98cf59fe3` (14 Dec 2026)
-**Target issue:** [Supercharged #630](https://github.com/Masterleeaus/Titan-Zero/issues/630)
+**Target issue:** [Titan Zero #630](https://github.com/Masterleeaus/Titan-Zero/issues/630)
 **Related:** Sorted map (#629, PR #639) owns enquiry, quote and job semantics. This map owns scheduling authority.
 
 ## Architecture rule
 
-Selective capability migration into the single Supercharged app. Take booking **behaviour** and its tests as specifications. Do not take Scheduled's Laravel app, PlusAgency site builder, Central/OIDC identity, signed sidecar transport or MySQL locks. Supercharged's own auth, `withTenant` transaction, RLS policies and migration chain stay canonical.
+Selective capability migration into the single Titan Zero app. Take booking **behaviour** and its tests as specifications. Do not take Scheduled's Laravel app, PlusAgency site builder, Central/OIDC identity, signed sidecar transport or MySQL locks. Titan Zero's own auth, `withTenant` transaction, RLS policies and migration chain stay canonical.
 
 ## Provenance and licence
 

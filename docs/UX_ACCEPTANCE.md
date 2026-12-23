@@ -1,5 +1,7 @@
 # Supercharged UX acceptance
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native cleaning-business operating system; six stages, three portals/five surfaces, 43 customer roles, five commercial segments. Historical source and compatibility names are not current architecture.
+
 Scope: native Supercharged MVP, one app. Front Desk connected mode remains a separate plugin acceptance surface. This is a test checklist, not a release certificate. Record exact merged main SHA, staging build, date, role, device, result and evidence for each item in #473 before launch.
 
 ## Integration sequence

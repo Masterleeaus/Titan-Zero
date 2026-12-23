@@ -1,4 +1,4 @@
-# Sorted → Supercharged MVP migration map
+# Sorted → Titan Zero MVP migration map
 
 > **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
 
@@ -8,19 +8,19 @@
 **Source repository:** [Masterleeaus/Sorted](https://github.com/Masterleeaus/Sorted)  
 **Source commit inspected:** `dc9bade08c799813e3e2079323b07e7cdc7a01b8`  
 **Source licence:** MIT, Copyright © 2026 Dovetails Services LLC. Preserve the copyright and licence notice in any copied/adapted substantial source.  
-**Target issue:** [Supercharged #629](https://github.com/Masterleeaus/Titan-Zero/issues/629)
+**Target issue:** [Titan Zero #629](https://github.com/Masterleeaus/Titan-Zero/issues/629)
 
 ## Architecture rule
 
-This is selective capability migration into the single Supercharged app. Do not merge Sorted's Next.js app shell, auth/session model, account database, worker deployment, payment stack or Central/Logto sign-in. Supercharged owns the canonical database, identity, company scope, permissions and migration chain. No dual writers or direct donor database access from production.
+This is selective capability migration into the single Titan Zero app. Do not merge Sorted's Next.js app shell, auth/session model, account database, worker deployment, payment stack or Central/Logto sign-in. Titan Zero owns the canonical database, identity, company scope, permissions and migration chain. No dual writers or direct donor database access from production.
 
 ## First-pass source → target map
 
-| Sorted source | Capability | Supercharged target observed | MVP disposition |
+| Sorted source | Capability | Titan Zero target observed | MVP disposition |
 |---|---|---|---|
 | `apps/web/app/api/v1/clients/route.ts` (source blob `c2daede7c8e2e26eb74d13415fe627da4d88d7b2`) | Company-scoped customer list/create; validation, normalisation and audit | `shared/schema.ts` already defines `clients` with `companyId`; no dedicated business-client API/storage route was found in the active Express route tree | **Adapt**: implement canonical company-scoped CRUD using Supercharged auth/tenant transaction, not Sorted's Next.js handlers or account session |
 | `apps/web/app/api/v1/clients/[id]/route.ts` | Customer detail/update/delete | Same `clients` table; no dedicated route found | **Adapt** with company-scoped predicates, audit and negative tenant tests |
-| Sorted migrations `001_core_schema.sql`, `006_client_address.sql`, `101_normalize_client_phones.sql`, `102_client_360_indexes.sql`, `142_client_square_customer_fields.sql` | Client/property/job/estimate/invoice source schema evolution | Supercharged already defines `clients`, `properties`, `work_orders`, `estimates` and related entities in `shared/schema.ts` | **Do not copy migrations**. Compare field semantics and add only missing MVP fields after #250–#254 ownership and migration review |
+| Sorted migrations `001_core_schema.sql`, `006_client_address.sql`, `101_normalize_client_phones.sql`, `102_client_360_indexes.sql`, `142_client_square_customer_fields.sql` | Client/property/job/estimate/invoice source schema evolution | Titan Zero already defines `clients`, `properties`, `work_orders`, `estimates` and related entities in `shared/schema.ts` | **Do not copy migrations**. Compare field semantics and add only missing MVP fields after #250–#254 ownership and migration review |
 | Sorted property and client detail routes/components under `apps/web/app/api/v1/clients` and `apps/web/app/app/clients` | Customer/property records and customer view | `clients`, `properties`, `property_contacts` are already declared in Supercharged schema | **Adapt** minimum customer/property workflows; defer portal, SMS, import and advanced timeline features |
 | `apps/web/app/api/v1/booking-requests/**` | Enquiry/intake, media, review and conversion | Supercharged has `quote_requests`, `appointments`, `visits`, `work_orders`; Scheduled migration is tracked separately in #630 | **Split**: enquiry/booking semantics only where required by MVP; scheduling authority and provider adapters belong to #630 |
 | `apps/web/app/api/v1/estimates/**` | Quote/estimate lifecycle and line items | Supercharged defines `estimates` with company/client/property/work-order links; no dedicated business estimate routes were found in the active route tree | **Adapt** lifecycle and pricing rules in a Supercharged module after tenant/schema handoff |

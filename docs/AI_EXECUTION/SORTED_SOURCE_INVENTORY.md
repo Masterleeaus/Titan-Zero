@@ -1,27 +1,27 @@
-# Sorted source inventory for the Supercharged MVP
+# Sorted source inventory for the Titan Zero MVP
 
 > **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
 
 **Status:** Source-side inventory for review. Not a completion claim and not an implementation.
 
-> This document records the donor inspection and target gaps at that snapshot. For current implementation and release status, see [#629](https://github.com/Masterleeaus/Titan-Zero/issues/629). Supercharged now has its own service invoices and payment-status ledger.
+> This document records the donor inspection and target gaps at that snapshot. For current implementation and release status, see [#629](https://github.com/Masterleeaus/Titan-Zero/issues/629). Titan Zero now has its own service invoices and payment-status ledger.
 
 **Author:** Claude account 2 (donor-source analyst). Target implementation, schema and migrations stay with ChatGPT.
 **Companion to:** `docs/AI_EXECUTION/SORTED_MIGRATION_MAP.md` (ChatGPT, PR #639). This file adds the exact source paths, provenance and rules that the map's "Verification still required" section asks Claude 2 for. It does not change the map.
 **Source repository:** [Masterleeaus/Sorted](https://github.com/Masterleeaus/Sorted)
 **Source commit inspected:** `dc9bade08c799813e3e2079323b07e7cdc7a01b8` (same as PR #639)
-**Target issue:** [Supercharged #629](https://github.com/Masterleeaus/Titan-Zero/issues/629)
+**Target issue:** [Titan Zero #629](https://github.com/Masterleeaus/Titan-Zero/issues/629)
 
 ## Provenance and licence
 
 | Source area | Origin | Licence position | Rule |
 |---|---|---|---|
 | Whole repo (`apps/web`, `packages/*`, `services/worker`, `db/*`) | Imported from the upstream `ai-fsm` app (first commit `685401b`, "Initial import of ai-fsm app", 8 Nov 2026; README names upstream `byesaw13/ai-fsm`, product "Dovetails FSM"). Later commits by Titan and Claude. | MIT, "Copyright (c) 2026 Dovetails Services LLC" | **Adapt semantics.** Any substantial copied text must keep the Dovetails MIT notice. Prefer rewriting from the rules below. |
-| `titan-donor/**` (workforce, incompatible-zero-runtime, postgres-zero-patch-backup) | Titan files dropped into the ai-fsm tree | Mixed; not Sorted's own code | **Reject.** Supercharged already has its own workforce runtime. |
+| `titan-donor/**` (workforce, incompatible-zero-runtime, postgres-zero-patch-backup) | Titan files dropped into the ai-fsm tree | Mixed; not Sorted's own code | **Reject.** Titan Zero already has its own workforce runtime. |
 | `packages/central-client`, `packages/titan-platform` | Titan Central integration | — | **Reject.** Central sign-in is removed (#471). |
 | `db/migrations/**` (224 files) | Upstream plus Titan | MIT | **Do not copy** (agrees with PR #639). Use as a rules reference only. |
 
-US-centric defaults to replace: `packages/money` formats USD; payment methods include Venmo, Zelle and Square; tax is a single per-invoice percentage. Supercharged's first users are in Australia, so currency, GST and payment methods need a target decision.
+US-centric defaults to replace: `packages/money` formats USD; payment methods include Venmo, Zelle and Square; tax is a single per-invoice percentage. Titan Zero's first users are in Australia, so currency, GST and payment methods need a target decision.
 
 ## MVP inventory
 
