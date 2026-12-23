@@ -100,14 +100,17 @@ test('a paired site with no stored level is free, and a set level is answered', 
  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'agent_team');
 });
 
-test('managed plugin plans and native-origin plans do not advertise included AI, and revoked grants downgrade live', async () => {
+test('managed plugin plans give nothing, app-bought plans reach the plugin, and revoked grants downgrade live', async () => {
  const s = await setup();
  const c = await s.pairSite(COMPANY, SITE);
  for (const tier of ['assistant','agent_team']) {
   s.native.set(COMPANY,{...fakeGrant(COMPANY,tier),funding:'managed'});
   assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'free');
+  // One plan covers the app and Front Desk (owner decision, 23 December 2026), managed or BYOK.
   s.native.set(COMPANY,fakeGrant(COMPANY,tier,'native'));
-  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'free');
+  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),tier);
+  s.native.set(COMPANY,{...fakeGrant(COMPANY,tier,'native'),funding:'managed'});
+  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),tier);
   s.native.set(COMPANY,fakeGrant(COMPANY,tier));
   assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),tier);
  }

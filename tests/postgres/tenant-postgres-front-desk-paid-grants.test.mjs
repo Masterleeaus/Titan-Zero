@@ -52,8 +52,15 @@ test('persisted grant defaults deny, survives store restart, isolates tenants an
   const meta={catalogue_version:'2026-12-19',tier:'assistant',funding:'byok',origin:'native',currency:'AUD'};
   await pool.query("INSERT INTO plans VALUES('plan-a','Paid',$1,true,10,0)",[JSON.stringify({titan_zero_commercial:meta})]);
   await pool.query("INSERT INTO user_subscriptions VALUES('sub-a','owner-a',$1,'plan-a','active',now()-interval '1 day',now()+interval '1 day')",[A]);
-  assert.equal(await resolve(A),null);
+  // One plan covers the app and Front Desk (owner decision, 23 December 2026).
+  assert.equal((await resolve(A)).tier,'assistant','app-bought BYOK plan reaches the plugin');
+  meta.funding='managed';
+  await pool.query("UPDATE plans SET features=$1 WHERE id='plan-a'",[JSON.stringify({titan_zero_commercial:meta})]);
+  assert.equal((await resolve(A)).tier,'assistant','app-bought managed plan reaches the plugin');
   meta.origin='plugin';
+  await pool.query("UPDATE plans SET features=$1 WHERE id='plan-a'",[JSON.stringify({titan_zero_commercial:meta})]);
+  assert.equal(await resolve(A),null,'plugin-origin managed plan is never sold');
+  meta.funding='byok';
   await pool.query("UPDATE plans SET features=$1 WHERE id='plan-a'",[JSON.stringify({titan_zero_commercial:meta})]);
   assert.equal((await resolve(A)).tier,'assistant');assert.equal(await resolve(B),null);
   meta.tier='agent_team';

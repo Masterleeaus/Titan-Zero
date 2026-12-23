@@ -41,11 +41,10 @@ test('owner-only morning brief: synthetic paid Team, live downgrade and durable 
    await pool.query("INSERT INTO user_subscriptions VALUES('s','owner-a',$1,'p','active',now()-interval '1 day',now()+interval '1 day')",[A]);
    await createCompanyAiBudgetStore(pool).set(A,'owner-a',{companyMonthlyTokens:10000,companyMonthlyAudMicros:null,expectedRevision:null});
    assert.equal((await call('PUT','owner-a',A,on)).status,403,'Assistant not Team');
-   meta.tier='agent_team';meta.origin='native';await pool.query("UPDATE plans SET features=$1",[feature()]);
-   assert.equal((await call('PUT','owner-a',A,on)).status,403,'native plans not plugin crossover');
-   meta.origin='plugin';meta.funding='managed';await pool.query("UPDATE plans SET features=$1",[feature()]);
-   assert.equal((await call('PUT','owner-a',A,on)).status,403,'no managed plugin calls');
-   meta.funding='byok';await pool.query("UPDATE plans SET features=$1",[feature()]);
+   meta.tier='agent_team';meta.funding='managed';await pool.query("UPDATE plans SET features=$1",[feature()]);
+   assert.equal((await call('PUT','owner-a',A,on)).status,403,'no managed plugin plans');
+   // One plan covers the app and Front Desk (owner decision, 23 December 2026): an app-bought Agent Teams plan works.
+   meta.origin='native';await pool.query("UPDATE plans SET features=$1",[feature()]);
    assert.equal((await call('PUT','owner-a',A,{...on,timezone:'bogus/zone'})).status,400);
    const saved=await call('PUT','owner-a',A,on);assert.equal(saved.status,200);assert.equal(saved.json.setting.enabled,true);assert.equal(saved.json.setting.revision,1);
    assert.equal((await call('PUT','owner-a',A,on)).status,409);
