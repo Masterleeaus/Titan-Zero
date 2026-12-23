@@ -93,6 +93,7 @@ import FeaturesPage from "@/pages/FeaturesPage";
 import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
+import { CleaningToolsHubPage, CleaningInteractiveToolPage, CleaningServiceToolPage } from "@/pages/CleaningTools";
 import { CleaningHubPage, CleaningTrainingPage, CleaningPricingPage, CleaningQuotingPage, CleaningJobCostingPage, CleaningChecklistsPage, CleaningRecurringPage, CleaningRoutePlanningPage, CleaningFollowUpPage } from "@/pages/CleaningPages";
 import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
 import Approvals from "@/pages/Approvals";
@@ -234,6 +235,9 @@ function PublicRouter() {
         <Route path="/use-cases" component={UseCasesPage} />
         <Route path="/integrations" component={IntegrationsPage} />
         <Route path="/cleaning" component={CleaningHubPage} />
+        <Route path="/cleaning/tools" component={CleaningToolsHubPage} />
+        <Route path="/cleaning/tools/:slug" component={CleaningInteractiveToolPage} />
+        <Route path="/cleaning/services/:slug" component={CleaningServiceToolPage} />
         <Route path="/cleaning/training" component={CleaningTrainingPage} />
         <Route path="/cleaning/pricing" component={CleaningPricingPage} />
         <Route path="/cleaning/quoting" component={CleaningQuotingPage} />
