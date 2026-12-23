@@ -45,12 +45,18 @@ export async function readFleetOverview(client,companyId,assetId,today){
  // Latest 500 fuel records: explicitly bounded window, not a lifetime total.
  const fuel=(await client.query('SELECT '+FUEL+' FROM public.business_vehicle_fuel WHERE company_id=$1 AND asset_id=$2 AND filled_at < ($3::date + 1)::timestamp AT TIME ZONE \'UTC\' ORDER BY filled_at DESC,id LIMIT 500',args)).rows;
  const schedules=(await client.query('SELECT service_type AS "serviceType",interval_km AS "intervalKm",interval_months AS "intervalMonths",active AS "isActive" FROM public.business_vehicle_schedules WHERE company_id=$1 AND asset_id=$2 ORDER BY service_type LIMIT 100',[co,asset])).rows;
- // Latest known, non-suspect observation per schedule, not a truncated global service history.
- const records=(await client.query('SELECT DISTINCT ON (service_type) '+SERVICE+' FROM public.business_vehicle_service WHERE company_id=$1 AND asset_id=$2 AND serviced_on <= $3::date AND NOT odometer_suspect ORDER BY service_type,serviced_on DESC,odometer_km DESC NULLS LAST,id LIMIT 500',args)).rows;
+ // Latest non-suspect service day per type: preserve disagreement rather than
+ // choosing the largest odometer reading. Calendar evidence remains usable.
+ const records=(await client.query(`SELECT DISTINCT ON (service_type)
+ service_type AS "serviceType",serviced_on::text AS "servicedOn",
+ CASE WHEN count(DISTINCT odometer_km)>1 THEN NULL ELSE max(odometer_km) END AS "odometerKm",
+ false AS "odometerSuspect",count(DISTINCT odometer_km)>1 AS "odometerConflict"
+ FROM public.business_vehicle_service WHERE company_id=$1 AND asset_id=$2 AND serviced_on <= $3::date AND NOT odometer_suspect
+ GROUP BY service_type,serviced_on ORDER BY service_type,serviced_on DESC LIMIT 500`,args)).rows;
  const renewals=(await client.query('SELECT renewal_type AS "renewalType",due_on::text AS "dueOn",active AS "isActive" FROM public.business_vehicle_renewals WHERE company_id=$1 AND asset_id=$2 ORDER BY renewal_type LIMIT 100',[co,asset])).rows;
  // Fuel and service observations are not a dispatch authorization. Choose
  // the latest verified observation; a same-day disagreement is unknown.
- const observations=[...fuel.filter(r=>!r.odometerSuspect&&r.odometerKm!==null).map(r=>({day:r.filledAt.slice(0,10),km:r.odometerKm})),...records.filter(r=>r.odometerKm!==null).map(r=>({day:r.servicedOn,km:r.odometerKm}))].sort((a,b)=>b.day.localeCompare(a.day));
- const latest=observations[0],currentOdometerKm=latest&&observations.filter(x=>x.day===latest.day).every(x=>x.km===latest.km)?latest.km:null;
+ const observations=[...fuel.filter(r=>!r.odometerSuspect&&r.odometerKm!==null).map(r=>({day:r.filledAt.slice(0,10),km:r.odometerKm})),...records.filter(r=>r.odometerKm!==null||r.odometerConflict===true).map(r=>({day:r.servicedOn,km:r.odometerKm,conflict:r.odometerConflict===true}))].sort((a,b)=>b.day.localeCompare(a.day));
+ const latest=observations[0],currentOdometerKm=latest&&observations.filter(x=>x.day===latest.day).every(x=>!x.conflict&&x.km===latest.km)?latest.km:null;
  return {asset:car,asOf:today,currentOdometerKm,fuel:summariseFuel(fuel),fuelHistoryLimit:500,serviceDues:schedules.map(schedule=>serviceDue({schedule,records,currentOdometerKm,today})),renewalDues:renewals.map(renewal=>({...renewal,...renewalDue({renewal,today})})),dispatchAuthority:false};
 }
