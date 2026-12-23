@@ -98,9 +98,9 @@ import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
 import { StartCleaningBusinessPage, CleaningAcademyPage, ExpandCleaningBusinessPage, CleaningOpportunitiesPage, CleaningBusinessSoftwarePage, AiForCleaningBusinessesPage } from "@/pages/CleaningJourneyPages";
-import CleaningPages from "@/pages/CleaningPages";
-import CleaningTools from "@/pages/CleaningTools";
-import PluginPages from "@/pages/PluginPages";
+import { CleaningHubPage, CleaningPricingPage, CleaningQuotingPage, CleaningJobCostingPage, CleaningChecklistsPage, CleaningRecurringPage, CleaningRoutePlanningPage, CleaningFollowUpPage, CleaningTrainingPage } from "@/pages/CleaningPages";
+import { CleaningToolsHubPage, CleaningInteractiveToolPage, CleaningServiceToolPage } from "@/pages/CleaningTools";
+import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
 
 import Approvals from "@/pages/Approvals";
 import ConnectorsPage from "@/pages/ConnectorsPage";
@@ -250,12 +250,29 @@ function PublicRouter() {
         <Route path="/cleaning-opportunities" component={CleaningOpportunitiesPage} />
         <Route path="/cleaning-business-software" component={CleaningBusinessSoftwarePage} />
         <Route path="/ai-for-cleaning-businesses" component={AiForCleaningBusinessesPage} />
-        <Route path="/cleaning/*" component={CleaningPages} />
-        <Route path="/cleaning/tools/:slug" component={CleaningTools} />
-        <Route path="/cleaning/services/:slug" component={CleaningTools} />
-        <Route path="/cleaning/tools" component={CleaningTools} />
-        <Route path="/plugins/:slug/*" component={PluginPages} />
-        <Route path="/plugins/:slug" component={PluginPages} />
+        <Route path="/cleaning/tools/:slug" component={CleaningInteractiveToolPage} />
+        <Route path="/cleaning/services/:slug" component={CleaningServiceToolPage} />
+        <Route path="/cleaning/tools" component={CleaningToolsHubPage} />
+        <Route path="/cleaning/training" component={CleaningTrainingPage} />
+        <Route path="/cleaning/pricing" component={CleaningPricingPage} />
+        <Route path="/cleaning/quoting" component={CleaningQuotingPage} />
+        <Route path="/cleaning/job-costing" component={CleaningJobCostingPage} />
+        <Route path="/cleaning/checklists" component={CleaningChecklistsPage} />
+        <Route path="/cleaning/recurring-services" component={CleaningRecurringPage} />
+        <Route path="/cleaning/route-planning" component={CleaningRoutePlanningPage} />
+        <Route path="/cleaning/follow-up" component={CleaningFollowUpPage} />
+        <Route path="/cleaning" component={CleaningHubPage} />
+        <Route path="/plugins" component={PluginSuitePage} />
+        <Route path="/plugins/scheduling-enquiries-manager/free" component={SchedulingPluginFreePage} />
+        <Route path="/plugins/scheduling-enquiries-manager/assistant" component={SchedulingPluginAssistantPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/team" component={SchedulingPluginTeamPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/compatibility" component={SchedulingPluginCompatibilityPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/installation" component={SchedulingPluginInstallationPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/billing" component={SchedulingPluginBillingPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/faq" component={SchedulingPluginFaqPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/privacy" component={SchedulingPluginPrivacyPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/terms" component={SchedulingPluginTermsPage} />
+        <Route path="/plugins/scheduling-enquiries-manager" component={SchedulingPluginPage} />
         <Route path="/contact" component={Contact} />
         <Route path="/blog/:slug" component={BlogPost} />
         <Route path="/blog" component={Blog} />
