@@ -6,6 +6,8 @@ import { userAddresses } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { TwilioService } from "../services/twilio";
 import { z } from "zod";
+import { commercialVoiceGate,requireCommercialVoiceRequest,VoiceAccessError,type CommercialVoiceAccess } from "../workforce/runtime/commercial-voice-access";
+import { getCompanyScope } from "../middleware/company-scope";
 import { logger } from '../utils/logger.ts';
 
 const createAddressSchema = z.object({
@@ -17,8 +19,9 @@ const createAddressSchema = z.object({
   isoCountry: z.string().length(2, "Country code must be 2 characters"),
 });
 
-export function createUserAddressRoutes(ctx: RouteContext): Router {
+export function createUserAddressRoutes(ctx: RouteContext,voiceAccess:CommercialVoiceAccess): Router {
   const router = Router();
+  const voiceGate=commercialVoiceGate(voiceAccess);
   const { authenticateHybrid, twilioService } = ctx;
 
   router.get("/api/user/addresses", authenticateHybrid, async (req: AuthRequest, res: Response) => {
@@ -37,7 +40,7 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
     }
   });
 
-  router.post("/api/user/addresses", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/user/addresses", authenticateHybrid, voiceGate, async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.userId!;
       const parsed = createAddressSchema.safeParse(req.body);
@@ -61,6 +64,10 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
         friendlyName: `${customerName} - ${city}, ${isoCountry}`,
       });
       
+      try{await requireCommercialVoiceRequest(req,voiceAccess);}catch(error){
+        try{await twilioService.deleteAddress(twilioAddress.sid);}catch(releaseError){logger.error("Address authority changed; compensation requires review",releaseError);}
+        throw error;
+      }
       // Determine address status based on Twilio's validation response
       // validated=true means address is valid, validated=false means validation failed
       // Note: On initial creation, Twilio may return validated=false while still processing
@@ -69,6 +76,7 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
       
       const [address] = await db.insert(userAddresses).values({
         userId,
+        companyId:getCompanyScope(req),
         customerName,
         street,
         city,
@@ -83,12 +91,13 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
       
       res.status(201).json(address);
     } catch (error: any) {
+      if(error instanceof VoiceAccessError)return res.status(403).json({error:error.message});
       logger.error("[User Addresses] Error creating address:", error);
       res.status(500).json({ error: "Failed to create address" });
     }
   });
 
-  router.get("/api/user/addresses/:id/refresh", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.get("/api/user/addresses/:id/refresh", authenticateHybrid, voiceGate, async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.userId!;
       const { id } = req.params;
@@ -97,7 +106,8 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
         .from(userAddresses)
         .where(and(
           eq(userAddresses.id, id),
-          eq(userAddresses.userId, userId)
+          eq(userAddresses.userId, userId),
+          eq(userAddresses.companyId,getCompanyScope(req))
         ));
       
       if (!address) {
@@ -108,7 +118,12 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
         return res.status(400).json({ error: "Address not linked to Twilio" });
       }
       
+      const exactBinding=and(eq(userAddresses.id,id),eq(userAddresses.userId,userId),eq(userAddresses.companyId,getCompanyScope(req)),eq(userAddresses.twilioAddressSid,address.twilioAddressSid));
+      await requireCommercialVoiceRequest(req,voiceAccess);
       const twilioAddress = await twilioService.getAddress(address.twilioAddressSid);
+      await requireCommercialVoiceRequest(req,voiceAccess);
+      const current=await db.select({id:userAddresses.id}).from(userAddresses).where(exactBinding).limit(1);
+      if(!current.length)return res.status(404).json({error:"Address not found"});
       
       if (!twilioAddress) {
         await db.update(userAddresses)
@@ -117,7 +132,7 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
             rejectionReason: 'Address no longer exists in Twilio',
             updatedAt: new Date(),
           })
-          .where(eq(userAddresses.id, id));
+          .where(exactBinding);
         
         return res.status(404).json({ error: "Address no longer exists in Twilio" });
       }
@@ -165,11 +180,12 @@ export function createUserAddressRoutes(ctx: RouteContext): Router {
           rejectionReason,
           updatedAt: new Date(),
         })
-        .where(eq(userAddresses.id, id))
+        .where(exactBinding)
         .returning();
       
       res.json(updated);
     } catch (error: any) {
+      if(error instanceof VoiceAccessError)return res.status(403).json({error:error.message});
       logger.error("[User Addresses] Error refreshing address:", error);
       res.status(500).json({ error: "Failed to refresh address status" });
     }
