@@ -64,8 +64,8 @@
     },
     "publicationApprovedCount": 0,
     "exactIdAssessmentFiles": 582,
-    "lessonRecordsStaged": 62,
-    "assessmentFilesStaged": 20,
+    "lessonRecordsStaged": 92,
+    "assessmentFilesStaged": 50,
     "assessmentRecordsQueued": 562,
     "noExactAssessmentSource": 177
   },
@@ -250,6 +250,12 @@
       "lessonFiles": 30,
       "assessmentFiles": 20,
       "status": "staged"
+    },
+    {
+      "pass": 3,
+      "lessonFiles": 30,
+      "assessmentFiles": 30,
+      "status": "staged"
     }
   ],
   "lessonInventory": [
@@ -283,9 +289,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-03",
@@ -300,9 +306,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-04",
@@ -317,9 +323,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-05",
@@ -334,9 +340,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-06",
@@ -351,9 +357,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-06.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-07",
@@ -368,9 +374,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-07.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-08",
@@ -385,9 +391,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-08.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-09",
@@ -402,9 +408,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-09.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-09.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-10",
@@ -419,9 +425,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-10.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-10.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-11",
@@ -436,9 +442,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-11.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-11.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-APP-12",
@@ -453,9 +459,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-12.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/appliance/NEW-APP-12.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "aquarium-cleaning-L03",
@@ -572,9 +578,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-AQU-03",
@@ -589,9 +595,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-AQU-04",
@@ -606,9 +612,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-AQU-05",
@@ -623,9 +629,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-AQU-06",
@@ -640,9 +646,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-06.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-AQU-07",
@@ -657,9 +663,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-07.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-AQU-08",
@@ -674,9 +680,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/aquarium/NEW-AQU-08.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C06-L01",
@@ -708,9 +714,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C06-L02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/bond-and-end-of-lease-cleaning/C06-L02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C06-L03",
@@ -725,9 +731,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C06-L03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/bond-and-end-of-lease-cleaning/C06-L03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-BUS-04",
@@ -759,9 +765,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-BUS-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-BUS-05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "car-detailing-L01",
@@ -948,9 +954,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-01.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-02",
@@ -965,9 +971,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-03",
@@ -982,9 +988,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-04",
@@ -999,9 +1005,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-05",
@@ -1016,9 +1022,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-06",
@@ -1033,9 +1039,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-06.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-07",
@@ -1050,9 +1056,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-07.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-08",
@@ -1067,9 +1073,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-08.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-09",
@@ -1084,9 +1090,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-09.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-03/courses/car-detailing/CAR-NEW-09.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "CAR-NEW-10",
