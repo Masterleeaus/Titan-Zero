@@ -7,7 +7,7 @@
 import express, { Request, Response, Router } from 'express';
 import Stripe from 'stripe';
 import { authenticateToken, AuthRequest } from '../../../../middleware/auth';
-import { hasActiveMembership, ownsBusiness, syncFrontDeskPlanFromSubscription } from '../../../../services/membership-service';
+import { businessHasOtherPlan, hasActiveMembership, ownsBusiness, syncFrontDeskPlanFromSubscription } from '../../../../services/membership-service';
 import { queueFailedWebhook } from '../../../../services/webhook-retry-service';
 import { storage } from '../../../../storage';
 import { recordWebhookReceived } from '../../webhook-helper';
@@ -320,6 +320,11 @@ router.post('/create-checkout-session', authenticateToken, async (req: AuthReque
       }
       if (!(await ownsBusiness(userId, companyId))) {
         return res.status(403).json({ error: 'Only the business owner can buy a plan' });
+      }
+      // One active plan per business (#707): two live plans make the paid-AI check refuse both, so a business that
+      // already has another owner's plan, a plugin-bought plan or an unfinished plugin checkout can't start another.
+      if (await businessHasOtherPlan(companyId, userId)) {
+        return res.status(409).json({ error: 'This business already has a plan. Change or cancel it in Billing before buying another.' });
       }
       sessionParams.metadata!.companyId = companyId;
 

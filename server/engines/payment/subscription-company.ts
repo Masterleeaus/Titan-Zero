@@ -66,6 +66,34 @@ export async function resolveSubscriptionCompany(db: CompanyQuery, userId: strin
   return owned.length === 1 ? owned[0].toLowerCase() : null;
 }
 
+/**
+ * One active plan per business (#707). The paid-AI check refuses a business with two live plans, so checkout must not
+ * create a second one. True when the business has a live subscription that isn't the buyer's own app plan (another
+ * owner's, or a plugin-bought plan, which only its own billing may change), or an unfinished plugin checkout. The
+ * buyer's own app plan is replaced by a new checkout, as before. Fails closed: an error reads as "has a plan".
+ */
+export async function hasOtherActivePlan(db: CompanyQuery, companyId: string, userId: string): Promise<boolean> {
+  if (!isCompanyUuid(companyId) || typeof userId !== 'string' || !userId) return true;
+  try {
+    const result = await db.query(OTHER_ACTIVE_PLAN_SQL, [companyId, userId]);
+    return result.rows.length > 0;
+  } catch {
+    return true;
+  }
+}
+
+export const OTHER_ACTIVE_PLAN_SQL = `SELECT 1
+  FROM public.user_subscriptions s
+  LEFT JOIN public.plans p ON p.id = s.plan_id
+ WHERE s.company_id = $1::uuid
+   AND s.status IN ('active','past_due','trialing','incomplete','unpaid')
+   AND s.current_period_end > now()
+   AND (s.user_id <> $2 OR (p.features -> 'titan_zero_commercial' ->> 'origin') = 'plugin')
+UNION ALL
+SELECT 1 FROM public.tzfd_plugin_checkout_intents i
+ WHERE i.company_id = $1::uuid AND i.state IN ('pending','ready')
+ LIMIT 1`;
+
 /** Sets or clears the business on one subscription row. */
 export async function bindSubscriptionCompany(db: CompanyQuery, subscriptionId: string, companyId: string | null): Promise<void> {
   await db.query(

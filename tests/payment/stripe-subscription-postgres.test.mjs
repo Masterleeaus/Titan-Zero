@@ -393,6 +393,30 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
     }
   });
 
+  await t.test('one active plan per business: a plugin-bought plan or another owner\'s plan blocks a second checkout', async () => {
+    const companyD = randomUUID(), buyer = randomUUID(), coOwner = randomUUID();
+    await db.query(`INSERT INTO companies (id, name) VALUES ($1, 'Synthetic D')`, [companyD]);
+    for (const [id, email] of [[buyer, `d-buyer-${run}@example.test`], [coOwner, `d-co-${run}@example.test`]]) {
+      await db.query(`INSERT INTO users (id, email, password, name) VALUES ($1, $2, 'x', 'Synthetic')`, [id, email]);
+      await db.query(`INSERT INTO user_company_memberships (user_id, company_id, role) VALUES ($1, $2, 'owner')`, [id, companyD]);
+    }
+    const pluginFeatures = { titan_zero_commercial: { catalogue_version: '2026-12-19', tier: 'assistant', funding: 'byok', origin: 'plugin', currency: 'AUD' } };
+    const pluginPlan = (await db.query(`INSERT INTO plans (name, display_name, description, monthly_price, stripe_monthly_price_id, is_active, features)
+      VALUES ($1, $1, 'Synthetic plan', '79.00', 'price_plugin_monthly', true, $2::jsonb) RETURNING id`, [`plugin_${run}`, JSON.stringify(pluginFeatures)])).rows[0].id;
+    const sub = (await db.query(`INSERT INTO user_subscriptions (user_id, plan_id, status, current_period_end, company_id)
+      VALUES ($1, $2, 'active', now() + interval '30 days', $3::uuid) RETURNING id`, [buyer, pluginPlan, companyD])).rows[0].id;
+    const sessions = state.sessions.length;
+    for (const who of [buyer, coOwner]) {
+      const res = await post('/create-checkout-session', { type: 'subscription', planId: plans.assistant, billingPeriod: 'monthly' }, token(who, companyD));
+      assert.equal(res.status, 409, await res.clone().text());
+    }
+    assert.equal(state.sessions.length, sessions, 'no Stripe checkout was started');
+    // The same buyer's own app plan is still replaced by a new checkout, as before.
+    await db.query(`UPDATE user_subscriptions SET plan_id = $2 WHERE id = $1`, [sub, plans.assistant]);
+    assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(buyer, companyD))).status, 200);
+    assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(coOwner, companyD))).status, 409, 'another owner still cannot add a second plan');
+  });
+
   await t.test('an unsigned or wrongly signed webhook is rejected', async () => {
     const payload = JSON.stringify({ id: 'evt_forged', object: 'event', type: 'checkout.session.completed', data: { object: {} } });
     const forged = stripe.webhooks.generateTestHeaderString({ payload, secret: 'whsec_wrong' });

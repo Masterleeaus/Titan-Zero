@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FRONT_DESK_LEVEL_SETTER, ownsCompany, resolveSubscriptionCompany, stripeInvoicePaymentIntentId, stripeInvoiceSubscriptionId, stripeSubscriptionPeriod,
+  FRONT_DESK_LEVEL_SETTER, OTHER_ACTIVE_PLAN_SQL, hasOtherActivePlan, ownsCompany, resolveSubscriptionCompany, stripeInvoicePaymentIntentId, stripeInvoiceSubscriptionId, stripeSubscriptionPeriod,
   syncFrontDeskPlanLevel,
 } from '../../server/engines/payment/subscription-company.ts';
 
@@ -118,4 +118,16 @@ test('a lapse returns only a payment-set level to free; no business or plan chan
   const noPlan = levelDb('assistant');
   await syncFrontDeskPlanLevel(noPlan, A, null, true);
   assert.equal(noPlan.calls.length, 0);
+});
+
+test('one active plan per business: another owner, a plugin plan or a pending plugin checkout blocks checkout', async () => {
+  const calls = [];
+  const db = (rows, fail = false) => ({ async query(text, values) { calls.push({ text, values }); if (fail) throw new Error('down'); return { rows }; } });
+  assert.equal(await hasOtherActivePlan(db([]), A, 'u1'), false);
+  assert.deepEqual(calls.at(-1).values, [A, 'u1']);
+  assert.equal(await hasOtherActivePlan(db([{ '?column?': 1 }]), A, 'u1'), true);
+  assert.equal(await hasOtherActivePlan(db([], true), A, 'u1'), true, 'an error reads as a plan, so no second checkout');
+  assert.equal(await hasOtherActivePlan(db([]), 'not-a-uuid', 'u1'), true);
+  assert.match(OTHER_ACTIVE_PLAN_SQL, /s\.user_id <> \$2 OR \(p\.features -> 'titan_zero_commercial' ->> 'origin'\) = 'plugin'/);
+  assert.match(OTHER_ACTIVE_PLAN_SQL, /tzfd_plugin_checkout_intents i\s+WHERE i\.company_id = \$1::uuid AND i\.state IN \('pending','ready'\)/);
 });

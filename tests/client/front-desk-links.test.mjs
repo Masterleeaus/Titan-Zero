@@ -117,3 +117,9 @@ test("a business owner or admin sees Settings > Front Desk, not only a platform 
   assert.equal(settings.match(/\{canManageFrontDesk && \(/g)?.length, 2, "the tab and its content");
   assert.doesNotMatch(settings, /\{user\?\.role === "admin" && \(\s*<Tabs(Trigger|Content) value="front-desk"/);
 });
+
+test("the retired plugin-only buy screen sends plugin buyers to the normal plans (Jason, 23 December 2026)", () => {
+  const billing = readFileSync(new URL("../../client/src/pages/Billing.tsx", import.meta.url), "utf8");
+  assert.match(billing, /get\("origin"\) === "plugin" \? <Redirect to=\{frontDeskUpgradeTarget\(""\)\} \/> : <NativeBilling \/>/);
+  assert.doesNotMatch(billing, /<PluginBilling/);
+});
