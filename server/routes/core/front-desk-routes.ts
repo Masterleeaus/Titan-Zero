@@ -40,6 +40,8 @@ import { siteLimitFor } from "../../infrastructure/front-desk/site-limit.ts";
 import { createCommercialEntitlementReader } from "../../workforce/runtime/commercial-entitlement.ts";
 import { createPaidSiteGrantStore, readGrantInput } from "../../infrastructure/front-desk/paid-grant-store.ts";
 import { registerBookingSiteGrantRoutes } from "./front-desk-booking-grant-routes.ts";
+import { createSiteActivationSnapshotReader, createSiteActivationStatusService } from "../../infrastructure/front-desk/site-activation-status.ts";
+import { registerSiteActivationStatusRoute } from "./front-desk-site-activation-routes.ts";
 import { createPaidFrontDeskDispatch } from "../../infrastructure/front-desk/paid-dispatch.ts";
 import { createPgRoster } from "../../workforce/pg-roster.ts";
 
@@ -141,6 +143,14 @@ export function registerFrontDeskRoutes(app: Express): void {
   app.post(TZFD_PAIR_PATH, pairLimiter, plugin.pair);
   app.post(TZFD_AI_PATH, aiLimiter, plugin.ai);
   app.get(TZFD_ENTITLEMENTS_PATH, plansLimiter, plugin.entitlements);
+  registerSiteActivationStatusRoute(app,{
+    enabled:process.env.TZFD_SITE_ACTIVATION_STATUS_ENABLED === "true",
+    rateLimiter:plansLimiter,
+    service:createSiteActivationStatusService({
+      store:createPostgresFrontDeskStore({pool:pool as unknown as PgPool,inTenant:(companyId,fn)=>withTenant(pool as unknown as TenantPool,companyId,fn)}),
+      crypto:{decrypt:decryptCredentialValue},readSnapshot:createSiteActivationSnapshotReader(pool as unknown as TenantPool),
+    }),
+  });
 
   app.get(`${FRONT_DESK_PLANS_PATH}/:companyId`, checkAdminOrTeamMember, requireAdminPermission("billing", "plans", "read"), apiRateLimiter, async (req: Request, res: Response) => {
     try {
