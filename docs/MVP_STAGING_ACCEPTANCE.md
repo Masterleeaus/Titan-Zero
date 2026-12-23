@@ -1,5 +1,7 @@
 # MVP staging acceptance — operator runbook (#473)
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
+
 Status: **NOT EXECUTED**. Source baseline b0c3e0136ac1b998e829b9b0ee8615ac395e2674. This runbook is a repeatable test procedure, not a release approval. Recheck the actual deployed commit and current route contracts before running. Do not mark a blocked or skipped case passed.
 
 ## Preconditions and evidence
@@ -65,7 +67,7 @@ Record redacted run/call IDs, actual provider input/output usage, accounted micr
 
 On staging aliases with equivalent host routing, then the authorized target-host cutover preflight: verify titanzero.io is the public site and its login links target titanzero.pro; inspect redirect targets, HTTPS, cookie scope/secure attributes, recovery and logout. No legacy host or Central/Logto configuration is needed for login. Do not run destructive tests against public production domains.
 
-Use a disposable WordPress site and follow [Front Desk connection](FRONT_DESK_CONNECTION.md) including exact-host compatibility. Record plugin/server versions. Test standalone Free booking with Supercharged unreachable; pair a separate connected site, verify signed tenant-bound requests, replay/wrong-site rejection and revoke. Verify connected booking uses the canonical authority; existing hosted FAQ/AI success does not establish connected booking. A missing booking contract is BLOCKED, not passed. Record both modes in #477.
+Use a disposable WordPress site and follow [Scheduling & Enquiries Manager connection](FRONT_DESK_CONNECTION.md) including exact-host compatibility. Record plugin/server versions. Test standalone Free booking with Titan Zero unreachable; pair a separate connected site, verify signed tenant-bound requests, replay/wrong-site rejection and revoke. Verify connected booking uses the canonical authority; existing hosted FAQ/AI success does not establish connected booking. A missing booking contract is BLOCKED, not passed. Record both modes in #477.
 
 For paid quote/invoice follow-through (#589/#597 in Scheduling & Enquiries Manager), the owner opens the authenticated native Bookings workspace, enters the opaque confirmed connected booking reference and explicitly confirms authority to review the record in the active company. No customer data or booking reference is carried in a cross-site URL. Verify a foreign company reference is denied and that changing the reference resets review consent. Only an exact current confirmed booking may mount the customer/property binding and draft quote handoff. The browser fixture is `node scripts/test-booking-handoff-browser.mjs`; separately verify the actual signed plugin/native PostgreSQL journey. No automatically sent quote, issued invoice, payment, or unapproved transfer is implied. The separate paid site entitlement and draft trial admission remain required.
 
@@ -92,3 +94,6 @@ Operator / independent reviewer or recorded owner exception:
 Decision HOLD or GO / reason:
 
 HOLD if any mandatory case is not PASS, required CI is missing or fails, staging differs from the reviewed candidate, credentials or tenant data leak, recovery is unverified, or either Front Desk mode is not accepted. GO only after the responsible release owner verifies the complete evidence and records approval in #473. Reactive Assistant, MVP Agent Teams and required Smart Tasks are mandatory; only explicitly deferred features are not blockers. See [MVP scope](MVP_SCOPE.md).
+
+## Commercial architecture acceptance (23 December 2026)
+Verify #707 five-segment plan catalogue, pack grants, staff/site limits, explicit owner budget and independent Free; public landing/pricing on integrated routes with correct canonical links and no private data. Verify 43-role scope and lifecycle gates #489/#1378–#1384 across five surfaces. Indicative prices/limits require approval; do not treat this runbook as live readiness.
