@@ -123,7 +123,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "UNCONFIRMED: no source draft or research note exists for this lesson. Content is general cleaning practice and needs subject-matter and regulator review before use.",
     "UNCONFIRMED: state and territory exposure limits and controls for construction dust were not sourced for this lesson. The site's risk assessment and the construction-site lessons govern.",
@@ -179,5 +179,12 @@
       "kind": "photo",
       "origin": "postcon"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -198,7 +198,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: ACCC, False or misleading claims (no date in the body; page metadata shows 28 June 2026); Safe Work Australia, Model Code of Practice: Hazardous manual tasks (no date or edition shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "CATALOGUE-V2 row C13-L02 (Rewrite; expand from one-line source)",
     "lessons/converted/C13-L02.json (title and existing outline only)",
@@ -222,5 +222,12 @@
       "kind": "photo",
       "origin": "carpet"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

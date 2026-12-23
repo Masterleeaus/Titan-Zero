@@ -164,7 +164,7 @@
   ],
   "referencesAtStart": "Official source: ACCC, False or misleading claims (published and last modified 28 June 2026, as shown on the page). Cure times and dilution come from each label.",
   "referencesAtEnd": "Recheck before use: ACCC, False or misleading claims (published and last modified 28 June 2026, as shown on the page). Durability figures are the maker's claims and are not verified here.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Show car sample (protection overview and maintenance): The Complete Guide to a Show Car Shine (uploaded sample; car paint overview and test-spot sections); rights: user-held; reworded (no copying). Measurements converted to metric.",
     "Auto-Detailing Guide (wax, sealant and frequency sections): Auto-Detailing Guide (uploaded guide; wash, clay, polish, sealant, wax, microfibre, wheel, trim, glass, interior and engine bay sections); rights: user-held; reworded (no copying)",
@@ -188,5 +188,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

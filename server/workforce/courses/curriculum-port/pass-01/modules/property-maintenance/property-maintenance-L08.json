@@ -154,7 +154,7 @@
       "covers": "Check the Class 2C requirement for individual locksmiths. Company or master licences are not covered on this page. Publisher: NSW Police Force (SLED)."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/property-maintenance-L08.json (source draft, pm31-au02 as cited; reference not in this workspace, UNCONFIRMED)",
     "research/trades/LICENCE-MATRIX.csv VIC-07 (checked 2026-11-02, UNCONFIRMED)",
@@ -175,5 +175,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

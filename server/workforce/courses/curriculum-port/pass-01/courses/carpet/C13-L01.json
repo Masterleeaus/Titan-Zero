@@ -180,7 +180,7 @@
   ],
   "officialReferences": [],
   "referencesAtEnd": "No official references were fetched for this lesson.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "CATALOGUE-V2 row C13-L01 (Rewrite; expand from one-line source)",
     "lessons/TITLES-ONLY.csv and lessons/MANIFEST.csv (title only; no body source for this lesson)",
@@ -205,5 +205,12 @@
       "kind": "photo",
       "origin": "carpet"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

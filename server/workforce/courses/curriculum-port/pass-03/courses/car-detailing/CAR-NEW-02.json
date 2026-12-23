@@ -163,7 +163,7 @@
   ],
   "referencesAtStart": "Official source: EPA Victoria, What really goes down the drain when you wash your car (reviewed 5 October 2023).",
   "referencesAtEnd": "Recheck before use: EPA Victoria, car wash wastewater.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Auto-Detailing Guide (uploaded guide; wash, clay, polish, sealant, wax, microfibre, wheel, trim, glass, interior and engine bay sections); rights: user-held; reworded (no copying)",
     "Car-Detailing-Guide (clay, iron remover and decontamination pad sections): Car-Detailing-Guide (uploaded longer edition; iron removers, decontamination pads, coatings, pad types, glossary); rights: user-held; reworded (no copying)",
@@ -188,5 +188,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

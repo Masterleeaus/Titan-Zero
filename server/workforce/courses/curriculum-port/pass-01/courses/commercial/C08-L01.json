@@ -155,7 +155,7 @@
   ],
   "referencesAtStart": "Official sources for this lesson: Safe Work Australia, Hazardous chemical records and signs in workplaces: hazardous chemicals register (no date shown); ACCC, False or misleading claims (28 June 2026, page metadata; no visible date); OAIC, Small business (privacy guidance for organisations) (10 March 2023).",
   "referencesAtEnd": "Check the current rule on these official pages: Safe Work Australia, Hazardous chemical records and signs in workplaces: hazardous chemicals register (no date shown); ACCC, False or misleading claims (28 June 2026, page metadata; no visible date); OAIC, Small business (privacy guidance for organisations) (10 March 2023).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/C08-L01.json (editorial or draft pass, not technically reviewed)",
     "https://www.safeworkaustralia.gov.au/safety-topic/hazards/chemicals/hazardous-chemical-records-and-signs-workplaces/hazardous-chemicals-register (model SDS and register duties; checked 2026-11-02 via NAT-CHEM-01)",
@@ -175,5 +175,12 @@
       "kind": "photo",
       "origin": "commercial"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

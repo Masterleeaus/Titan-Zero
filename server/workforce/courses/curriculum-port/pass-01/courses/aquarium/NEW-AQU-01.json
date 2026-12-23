@@ -230,7 +230,7 @@
       "covers": "Not confirmed by an official source: no official page on state and territory rules outside WA, NSW and QLD was found or fetched in this pass. Check with the relevant state or territory aquatic biosecurity authority."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SRC-E: Department of Primary Industries and Regional Development (WA), Importing and keeping live fish: translocation, https://www.dpird.wa.gov.au/businesses/biosecurity/aquatic-biosecurity/importing-and-keeping-live-fish-translocation, page dated 2 October 2024, checked 2026-11-02 (as recorded in the existing draft). States that authority is needed to move fish within WA. Does not cover aquarium fish or penalties.",
     "SRC-A1: Safe Work Australia, Storing hazardous chemicals, https://safeworkaustralia.gov.au/safety-topic/hazards/chemicals/storing-hazardous-chemicals, checked 2026-11-02 (as recorded in the existing draft). Used for the general separation principle only.",
@@ -261,5 +261,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

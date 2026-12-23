@@ -133,7 +133,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/construction-site-cleaning-L03.json (draft pending SME and jurisdiction review, not technically reviewed)",
     "https://www.worksafe.vic.gov.au/hazardous-substances (exposure list change; checked 2026-11-02 via research/personal/REGULATION-MATRIX-NATIONAL.csv row ALL-VIC-02)",
@@ -160,5 +160,12 @@
       "covers": "Victorian asbestos page: an employer or self-employed person can conduct a limited amount of asbestos removal work without a licence. The removal of non-friable asbestos-containing material is covered if the area of asbestos-containing material to be removed does not exceed 10 square metres in total, and the total time asbestos removal work is performed in any period of seven days does not exceed one hour (this period is the cumulative total time the asbestos removal work is carried out by all employees over a period of seven days). Shows an 'Updated' label with no date. Publisher: Asbestos Victoria (Victorian Government)."
     }
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

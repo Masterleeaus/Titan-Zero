@@ -151,7 +151,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Manual Car Detailing 2020 (Spanish): Manual Car Detailing 2020 (uploaded Spanish-language manual; lavado, descontaminacion, encintado, pulido, sellado, interior, optica and motor sections); rights: user-held; reworded in English from the meaning, not translated sentence by sentence (no copying)",
     "Auto-Detailing Guide (uploaded guide; wash, clay, polish, sealant, wax, microfibre, wheel, trim, glass, interior and engine bay sections); rights: user-held; reworded (no copying)",
@@ -173,5 +173,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

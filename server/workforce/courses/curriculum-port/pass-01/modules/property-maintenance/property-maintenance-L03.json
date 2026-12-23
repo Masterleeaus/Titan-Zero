@@ -160,7 +160,7 @@
       "covers": "Check the 11 metre length rule for the WP licence. Publisher: WorkSafe Queensland."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/property-maintenance-L03.json (source draft, pm31-au02 as cited; reference not in this workspace, UNCONFIRMED)",
     "research/trades/LICENCE-MATRIX-NSW-QLD.csv NSW-07, NSW-16, QLD-11 (checked 2026-11-02)",
@@ -181,5 +181,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

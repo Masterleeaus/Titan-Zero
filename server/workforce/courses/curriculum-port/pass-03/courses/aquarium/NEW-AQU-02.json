@@ -211,7 +211,7 @@
       "covers": "Set the targets from the owner's plan or a qualified aquatic specialist. Publisher: No official page read in this pass. Not confirmed by an official source: no official page was found or fetched in this pass, so the url stays null."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SRC-A1: Safe Work Australia, Storing hazardous chemicals, https://safeworkaustralia.gov.au/safety-topic/hazards/chemicals/storing-hazardous-chemicals, checked 2026-11-02 (as recorded in the existing draft). Separation principle only.",
     "Aquarium keeping student presentation (uploaded file c5a0d0ad-367752036, ESS-121), testing and test-kit points; rights: reworded (no copying); undated.",
@@ -239,5 +239,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

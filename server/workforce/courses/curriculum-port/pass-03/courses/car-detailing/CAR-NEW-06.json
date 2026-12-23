@@ -151,7 +151,7 @@
   ],
   "referencesAtStart": "Official source: ACCC, False or misleading claims (published and last modified 28 June 2026).",
   "referencesAtEnd": "Recheck before use: ACCC, False or misleading claims.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Detailing Hand Book (definition, restoration, commercial, show and preventive sections): Introduction to Automotive Detailing (uploaded training handbook excerpt); rights: user-held; reworded (no copying). US dollar figures not used.",
     "Car Detailing overview article (service types; restoration description noted as conflicting): Car Detailing overview article (uploaded, short); rights: user-held; reworded (no copying).",
@@ -173,5 +173,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

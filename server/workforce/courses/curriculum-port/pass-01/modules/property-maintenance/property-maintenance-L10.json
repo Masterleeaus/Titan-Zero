@@ -150,7 +150,7 @@
       "covers": "Check the licence categories and the penalty amounts for unlicensed work. Publisher: NSW Government."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/property-maintenance-L10.json (source draft, pm31-au02 as cited; reference not in this workspace, UNCONFIRMED)",
     "research/trades/NOTES.md (pool barrier positions NSW-12, NSW-13, QLD-08, QLD-14 as recorded in the matrices, checked 2026-11-02)",
@@ -170,5 +170,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

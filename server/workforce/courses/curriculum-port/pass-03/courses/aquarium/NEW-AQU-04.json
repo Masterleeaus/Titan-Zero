@@ -224,7 +224,7 @@
       "covers": "Check the manufacturer's stand and load guidance, and the Standards Australia text for AS/NZS 3000. Publisher: No official page read in this pass. Not confirmed by an official source: no official page was found or fetched for this entry in this pass."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "NSW-07 CONFIRMED row, research/trades/LICENCE-MATRIX-NSW-QLD.csv, checked 2026-11-02. Source: https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical. The matrix notes that the page does not name cleaning or maintenance.",
     "Electrical Safety Office Queensland, Electricity around water, https://www.electricalsafety.qld.gov.au/electrical-safety-home/electricity-around-water, checked 2026-11-02 (as recorded in research/topics/aquarium.md section 5); not re-read in this pass.",
@@ -254,5 +254,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

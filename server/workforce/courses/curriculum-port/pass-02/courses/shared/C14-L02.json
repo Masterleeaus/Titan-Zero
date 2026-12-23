@@ -125,11 +125,18 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "UNCONFIRMED: no source draft or research note exists for this lesson. Content is general cleaning practice and needs subject-matter and manufacturer review.",
     "https://www.bpc.vic.gov.au/plumbers/plumber-classes-and-categories/gasfitting-work (checked 2026-11-02 via research/trades/LICENCE-MATRIX.csv row VIC-27)",
     "UNCONFIRMED: state and territory electrical and gas licence classes for appliance connection and disconnection."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

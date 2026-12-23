@@ -154,12 +154,19 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/F06-L01.json (editorial pass, not technically reviewed)",
     "https://www.safeworkaustralia.gov.au/safety-topic/hazards/chemicals/hazardous-chemical-records-and-signs-workplaces/hazardous-chemicals-register (model position for SDS and register; checked 2026-11-02 via research/personal/REGULATION-MATRIX-NATIONAL.csv, row NAT-CHEM-01)",
     "UNCONFIRMED: state and territory adoption of the model WHS chemical register duties for cleaning businesses.",
     "UNCONFIRMED: product-specific dilution, dwell time and PPE come from the product label and SDS, which were not sourced here."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

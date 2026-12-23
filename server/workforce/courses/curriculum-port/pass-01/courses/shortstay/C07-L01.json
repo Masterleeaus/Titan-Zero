@@ -166,7 +166,7 @@
   ],
   "referencesAtStart": "Official sources: Safe Work Australia, Using safety data sheets (no date shown); Safe Work Australia, Hazardous chemicals register (no date shown).",
   "referencesAtEnd": "Check the current rule on each official page listed at the start of this lesson.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/C07-L01.json (draft pass, not technically reviewed).",
     "R1 https://www.safeworkaustralia.gov.au/safety-topic/hazards/chemicals/safety-data-sheets/using-safety-data-sheets (no date shown; checked 2026-11-03)",
@@ -189,5 +189,12 @@
       "kind": "photo",
       "origin": "shortstay"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

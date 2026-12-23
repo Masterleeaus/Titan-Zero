@@ -235,7 +235,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: Condition reports (renting); Releasing or claiming the bond (landlords and owners); Exit condition report; Moving out of a rental home; Getting your bond back at the end of a tenancy; Moving out of a rental; Bond refunds; Moving out advice for tenants; Ending a tenancy; A guide to renting in the Northern Territory.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/C06-L01.json (draft pass, not technically reviewed)",
     "PARTIAL: state tenancy rules in R1 to R10, with page dates; SA cleaning standard and timing, and current Tasmanian and ACT day counts: UNCONFIRMED.",
@@ -265,5 +265,12 @@
       "kind": "photo",
       "origin": "bond"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

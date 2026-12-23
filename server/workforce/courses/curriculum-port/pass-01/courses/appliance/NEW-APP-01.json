@@ -168,7 +168,7 @@
     }
   ],
   "referencesAtEnd": "Official references, repeated for the end of the lesson: Safe Work Australia, Managing the risks of plant in the workplace (model code of practice) (no date shown); Ozone Protection and Synthetic Greenhouse Gas Management Regulations 1995 (current compilation, in force from 1 July 2026); NSW Government, Electricians (last updated 1 December 2025); Energy Safe Victoria, Electrical workers (reviewed 24 January 2025); Energy Safe Victoria, Gasfitter licences (reviewed 18 August 2025); WorkSafe Queensland, Classes of electrical work licences (no date shown); Queensland Building and Construction Commission, Gasfitting (last published 2 November 2026; last reviewed 31 August 2021); Victorian BPC, Servicing Type A gas appliances (AS 4575) (no date shown); Electrical Licensing Board (WA), Electrical licensing (last updated 22 October 2026); WA Building and Energy, Having gasfitting work done (last updated 23 November 2024); Consumer and Business Services (SA), Plumbing, gas fitting or electrical contractors licence (no date shown); Tasmania CBOS, Electrical contractor licence (last updated 12 February 2025); NT WorkSafe, Electrical licensing contacts (no date shown); ACT Government, Electrician licence (no date shown); ACT Government, Gas appliance workers (no date shown). Only part of six of these sources has been confirmed: the Safe Work Australia plant code, the refrigerant licence offence in regulation 111, the Tasmania electrical contractor page, the NT electrical licensing contacts page, and the two ACT pages.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace (checked 2026-11-02; page undated; defines plant to include appliances)",
     "https://arctick.org/information/faqs/rhl/ (checked 2026-11-02; undated; refrigerant handling licence)",
@@ -311,5 +311,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -211,7 +211,7 @@
       "covers": "States that a customer's acceptance of a quote makes it a legally binding contract; describes a good quote as clear, specific and complete and advises writing it down; lists the work description, itemised and total costs (with GST if applicable), variations, payment terms and conditions, work start and finish dates, and a quote expiry date. Does not mention estimates or service-specific rules. Publisher: business.gov.au."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Marketing study on ornamental fish aquarium shop services, India, published in the International Journal of Engineering and Management Research, January 2012 (uploaded file d9c3af37-93514537). Historical and not Australian. Used only for the qualitative point that customer questions centred on fish care, tank cleaning and water quality. No statistics are used; rights: reworded (no copying).",
     "Retailer freshwater handbook (uploaded file 718107ab-729706926), care and service-offer points only; rights: not held by user; reworded (no copying). The retailer's pricing, staff, fish guarantee and service claims are not used.",
@@ -237,5 +237,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

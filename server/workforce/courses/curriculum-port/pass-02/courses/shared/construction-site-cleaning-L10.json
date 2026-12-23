@@ -128,11 +128,18 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/construction-site-cleaning-L10.json (draft pending SME and jurisdiction review, not technically reviewed)",
     "UNCONFIRMED: state and territory rules for filter disposal and decontamination of collectors.",
     "Chemicals must be managed under the label, the SDS and, where kept, the hazardous chemicals register (see NAT-CHEM-01)."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

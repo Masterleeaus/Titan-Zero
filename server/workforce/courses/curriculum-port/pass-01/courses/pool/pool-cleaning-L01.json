@@ -172,7 +172,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SWA-STORE: Safe Work Australia, Storing hazardous chemicals, checked 2026-11-03 (no date shown). Used for incompatible chemicals and separate storage.",
     "WA-HEALTH: WA Department of Health, Management of aquatic facilities in Western Australia, checked 2026-11-03 (last reviewed 12 December 2023). Used for the public-use scope and the exclusion of domestic pools.",
@@ -250,5 +250,12 @@
       "kind": "photo",
       "origin": "pool"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

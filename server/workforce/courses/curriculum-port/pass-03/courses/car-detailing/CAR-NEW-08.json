@@ -178,7 +178,7 @@
   ],
   "referencesAtStart": "Official sources: Safe Work Australia, Lifting, pushing and pulling (manual tasks) (no date shown); Safe Work Australia, Slips, trips and falls (no publication date shown).",
   "referencesAtEnd": "Recheck before use: Lifting, pushing and pulling (manual tasks), Safe Work Australia (no date shown); Slips, trips and falls, Safe Work Australia (no publication date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "R1 https://www.safeworkaustralia.gov.au/safety-topic/hazards/lifting-pushing-and-pulling-manual-tasks (no date shown; checked 2026-11-03)",
     "R2 https://www.safeworkaustralia.gov.au/safety-topic/hazards/slips-trips-and-falls (no publication date; 2011 referenced; checked 2026-11-03)",
@@ -199,5 +199,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

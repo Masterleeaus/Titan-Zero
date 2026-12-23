@@ -162,7 +162,7 @@
     }
   ],
   "referencesAtEnd": "Official references (repeated for the end of the lesson): ACCC, Consumer rights and guarantees (business page) (no date in body; page metadata shows 17 July 2026).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Manufacturer care and cleaning instructions: model-specific, UNCONFIRMED in this draft (no manufacturer document was checked)",
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace (checked 2026-11-02; page undated; defines plant to include appliances)",
@@ -192,5 +192,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

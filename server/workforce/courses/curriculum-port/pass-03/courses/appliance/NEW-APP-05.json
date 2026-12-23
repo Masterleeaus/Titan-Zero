@@ -161,7 +161,7 @@
     }
   ],
   "referencesAtEnd": "Official references, repeated for the end of the lesson: the seven sources listed at the start. Only part of the ACT gas appliance workers page has been confirmed.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "https://www.bpc.vic.gov.au/plumbers/delivering-safe-and-compliant-plumbing/as-4575-servicing-type-a-gas-appliances (checked 2026-11-02; Victoria example; internal cleaning as covered work; registered plumbers in the specialised class)",
     "https://www.vba.vic.gov.au/plumbing/asnzs5601 (checked 2026-11-02; Victoria; AS/NZS 5601.1:2022 mandatory from 30 March 2023 for Victorian gasfitting work)",
@@ -240,5 +240,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -175,7 +175,7 @@
   ],
   "referencesAtStart": "Official source: Safe Work Australia, Managing WHS risks step by step (no date shown; file path dated January 2023).",
   "referencesAtEnd": "Official source to check the current rule: Safe Work Australia, Managing WHS risks step by step (no date shown; file path dated January 2023).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Catalogue decision NEW-GAR-03 (no source lesson). Written from scratch; the DECISIONS file lists mulching lessons under garden maintenance.",
     "Mulch depth recommendations for garden beds: general horticultural practice, not verified against a named reference in this draft.",
@@ -197,5 +197,12 @@
       "kind": "photo",
       "origin": "garden"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

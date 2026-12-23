@@ -128,11 +128,18 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/construction-site-cleaning-L04.json (draft pending SME and jurisdiction review, not technically reviewed)",
     "https://www.worksafe.vic.gov.au/hazardous-substances (exposure list change; checked 2026-11-02 via ALL-VIC-02)",
     "UNCONFIRMED: specific silica exposure limits and monitoring triggers by state and territory."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -220,7 +220,7 @@
       "covers": "Check the animal welfare authority in your state or territory. Publisher: No official page read in this pass. Not confirmed by an official source: no official page was fetched for this point in this pass, so url is left null."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SRC-E: Department of Primary Industries and Regional Development (WA), Importing and keeping live fish: translocation, https://www.dpird.wa.gov.au/businesses/biosecurity/aquatic-biosecurity/importing-and-keeping-live-fish-translocation, page dated 2 October 2024, checked 2026-11-02 (as recorded in the existing draft). States that authority is needed to move fish within WA. Does not cover aquarium fish or penalties.",
     "NSW Department of Primary Industries, Aquarium owners and trade, https://www.dpi.nsw.gov.au/dpi/biosecurity/aquatic-biosecurity/aquarium-owners-and-trade, checked 2026-11-02 (as recorded in research/topics/aquarium.md section 5). No page date shown. Possession, sale, movement and release rules, and the dumping offence.",
@@ -250,5 +250,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

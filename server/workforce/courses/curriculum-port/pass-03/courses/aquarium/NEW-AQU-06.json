@@ -224,7 +224,7 @@
       "covers": "Page states that a small business is one with annual turnover of $3 million or less, and that most small businesses are not covered by the Privacy Act, but some are. Other criteria can bring a business in, such as being a health service provider or trading in personal information. The page does not set out duties for client records of aquarium businesses. Publisher: OAIC."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Aquarium cleaning guide (uploaded file 7d066607-53905969), water change method, filter floss rule, light cleaning and buckets; rights: reworded (no copying); undated; US measures converted and salt amounts not used.",
     "Reef aquarium maintenance checklist (uploaded file b2159574-37005063), dated 14 August 2009, reef-specific US retailer source; rights: reworded (no copying). Used only for the idea of daily, weekly, monthly and longer tasks. Its intervals are treated as UNCONFIRMED, and its product mentions and cleaning chemical suggestions are not used.",
@@ -249,5 +249,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

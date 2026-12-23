@@ -164,7 +164,7 @@
     }
   ],
   "referencesAtEnd": "Official references, end of lesson: WorkSafe ACT, Electrical equipment (in-service inspection and repair) (no date shown); NSW Government, Electricians (last updated 1 December 2025); WorkSafe Queensland, Classes of electrical work licences (no date shown); Electrical Licensing Board (WA), Electrical licensing (last updated 22 October 2026).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "AS/NZS 3760:2022 In-service safety inspection and testing of electrical equipment and RCDs: https://store.standards.org.au/product/as-nzs-3760-2022 (checked 2026-11-02; title and edition seen in search results, store page not read)",
     "https://www.worksafe.act.gov.au/health-and-safety-portal/managing-safety/electrical-equipment (checked 2026-11-02; found in search, not read; example regulator guidance only)",
@@ -219,5 +219,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

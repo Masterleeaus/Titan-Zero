@@ -180,7 +180,7 @@
   ],
   "referencesAtStart": "Official sources: Safe Work Australia, Managing WHS risks step by step (no date shown; file path dated January 2023); Northern Beaches Council (NSW), Trees on private land (no date shown).",
   "referencesAtEnd": "Official sources to check the current rule: Safe Work Australia, Managing WHS risks step by step (no date shown; file path dated January 2023); Northern Beaches Council (NSW), Trees on private land (no date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Catalogue decision NEW-GAR-02 (no source lesson). Written from scratch; the DECISIONS file lists leaf-clearance lessons under garden maintenance.",
     "Safe Work Australia, Managing WHS risks step by step (January 2023). https://www.safeworkaustralia.gov.au/sites/default/files/2023-01/managing_whs_risks_step_by_step_jan23.pdf. Checked 2026-11-02.",
@@ -201,5 +201,12 @@
       "kind": "photo",
       "origin": "garden"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

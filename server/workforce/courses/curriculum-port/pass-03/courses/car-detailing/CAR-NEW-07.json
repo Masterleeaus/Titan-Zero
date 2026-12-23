@@ -156,7 +156,7 @@
   ],
   "referencesAtStart": "Official source: ACCC, False or misleading claims (published and last modified 28 June 2026). Interval figures are source guidance.",
   "referencesAtEnd": "Recheck before use: ACCC, False or misleading claims (published and last modified 28 June 2026).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Detailing Hand Book (preventive maintenance section): Introduction to Automotive Detailing (uploaded training handbook excerpt); rights: user-held; reworded (no copying). US dollar figures not used.",
     "Auto-Detailing Guide (frequency sections for wash, clay, polish, sealant, wax, wheels, trim and engine bay): Auto-Detailing Guide (uploaded guide; wash, clay, polish, sealant, wax, microfibre, wheel, trim, glass, interior and engine bay sections); rights: user-held; reworded (no copying)",
@@ -179,5 +179,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

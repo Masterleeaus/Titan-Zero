@@ -223,7 +223,7 @@
       "covers": "Not confirmed by an official source: no official page fetched in this pass. Use the manufacturer's instructions and the owner's plan. Publisher: No official page read in this pass."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Aquarium types reference (uploaded file e65220ee-328158963), descriptions of fish-only, reef and marine systems and marine maintenance; rights: reworded (no copying); undated.",
     "Reef aquarium maintenance checklist (uploaded file b2159574-37005063), dated 14 August 2009, reef-specific US retailer source; rights: reworded (no copying). Used for the parameter list, top-off, reservoir, skimmer cup and water source points. Intervals and reef targets are treated as UNCONFIRMED. Product mentions are not used.",
@@ -250,5 +250,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -154,7 +154,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: ATO, GST registration: when circumstances change (published 2 December 2025).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Mobile car wash business plan (upload 5dcbad2a-445141841-Mobile-Car-Wash-Business-Plan.txt): pricing approach and the decision to avoid price wars used as a model for choosing a pricing basis. Its figures (start-up cost, revenue, break-even count, tax rate and currency) are not carried over because they are undated, relate to another country and are not confirmed; rights: reworded (no copying)",
     "[R3] https://www.ato.gov.au/api/public/content/0-bbbe7313-ba3c-44f8-a106-3b4081584b25 (publication date 2 December 2025; checked 2026-11-03)",
@@ -176,5 +176,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

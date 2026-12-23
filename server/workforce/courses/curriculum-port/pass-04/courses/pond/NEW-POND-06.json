@@ -192,7 +192,7 @@
     }
   ],
   "referencesAtStart": "Official sources for this lesson: NSW Government, Electrical licences and certificates (last updated 23 June 2026); Electrical Safety Office Queensland, Electricity around water (no date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SRC-P4 Electrical Safety Office Queensland, Electricity around water, https://electricalsafety.qld.gov.au/electrical-safety-home/electricity-around-water, checked 2026-11-02, page shows no date. Used for the earthed-or-12-volt rule for submersible pumps, the safety switch and cords-out-of-water points. The licensed-electrician sentence on the page is in the pool section and is not applied to ponds.",
     "SRC-P8 NSW Government, Electrical licences and certificates (electrical wiring work), https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical, checked 2026-11-02, last updated 23 June 2026. Used for the licence or certificate rule for wiring work regardless of cost, and the definition of wiring work. The page does not mention ponds.",
@@ -216,5 +216,12 @@
       "kind": "photo",
       "origin": "pond"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

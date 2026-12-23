@@ -170,7 +170,7 @@
   ],
   "referencesAtStart": "Official source: OAIC, Small business (privacy guidance for organisations) (published 10 March 2023; last modified 5 September 2024).",
   "referencesAtEnd": "Recheck before use: OAIC, Small business (privacy guidance for organisations) (published 10 March 2023; last modified 5 September 2024).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/C08-L02.json (draft pass, not technically reviewed); rights: not stated in the source draft; reworded (no copying).",
     "R1 https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/organisations/small-business (published 10 March 2023; last modified 5 September 2024; checked 2026-11-03).",
@@ -191,5 +191,12 @@
       "kind": "photo",
       "origin": "commercial"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

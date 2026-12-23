@@ -210,7 +210,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: Safe Work Australia, Lifting, pushing and pulling (manual tasks) (no date shown); OAIC, Small business and the Privacy Act (published 10 March 2023; last modified 5 September 2024); Safe Work Australia, Hazardous chemicals register (no date shown); Safe Work Australia, National guide for working with silica and silica containing products (February 2022).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/C06-L02.json (draft pass, not technically reviewed); replaced in this pass.",
     "https://www.safeworkaustralia.gov.au/safety-topic/hazards/chemicals/hazardous-chemical-records-and-signs-workplaces/hazardous-chemicals-register (model SDS and register duties; checked 2026-11-03 for this pass)",
@@ -235,5 +235,12 @@
       "kind": "photo",
       "origin": "bond"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

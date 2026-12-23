@@ -185,7 +185,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "research/topics/solar.md sections 1, 2, 5 and 7 (draft brief, checked 2026-11-02): manufacturer and warranty conditions UNCONFIRMED; out-of-scope list",
     "research/trades/LICENCE-MATRIX.csv VIC-20 (UNCONFIRMED), VIC-24 (CONFIRMED), NSW-09 (UNCONFIRMED), QLD-12 (UNCONFIRMED), checked 2026-11-02",
@@ -233,5 +233,12 @@
       "kind": "photo",
       "origin": "solar"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

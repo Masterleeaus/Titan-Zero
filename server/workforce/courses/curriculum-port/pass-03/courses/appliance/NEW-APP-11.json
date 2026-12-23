@@ -163,7 +163,7 @@
     }
   ],
   "referencesAtEnd": "Official references (repeated for the end of the lesson): ACCC, Consumer rights and guarantees (business) (no date in page body; page metadata shows published and modified 2026-07-17); OAIC, Privacy for small business (no date in page body; page metadata shows published 2023-03-10).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Manufacturer warranty conditions for cleaning and third-party work: UNCONFIRMED per model in this draft (research brief sections 4 and 7)",
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace (checked 2026-11-02; page undated; defines plant to include appliances)",
@@ -201,5 +201,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

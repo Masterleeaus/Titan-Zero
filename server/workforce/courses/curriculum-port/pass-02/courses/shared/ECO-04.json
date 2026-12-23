@@ -179,10 +179,17 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Eco-tra-01 Staff Training Manual, Issue 1 (dated 19/3/13), section: Mopping and Dry Sweeping; rights: user-held (reworded, no copying). Company procedure from a 2013 manual, not current law.",
     "UNCONFIRMED: slip-resistance standards and waste classification rules, not checked. Date checked: none."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

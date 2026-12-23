@@ -167,7 +167,7 @@
       "covers": "Read via summary fetch on 2026-11-03. Says a high risk work licence for a boom-type elevated work platform is needed when the work platform is attached directly to the main boom and can be extended 11 metres or more. The page shows no last-updated date."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/property-maintenance-L09.json (source draft, pm31-au02 as cited; reference not in this workspace, UNCONFIRMED)",
     "research/trades/LICENCE-MATRIX.csv VIC-21 (checked 2026-11-02)",
@@ -188,5 +188,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

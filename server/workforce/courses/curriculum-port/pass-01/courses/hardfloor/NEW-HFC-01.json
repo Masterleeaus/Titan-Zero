@@ -161,7 +161,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Safe Work Australia, model WHS laws adoption page (R1); rights: not held by user; checked 2026-11-03.",
     "Safe Work Australia, hazardous chemicals register page (R2); checked 2026-11-03.",
@@ -222,5 +222,12 @@
       "kind": "photo",
       "origin": "hardfloor"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

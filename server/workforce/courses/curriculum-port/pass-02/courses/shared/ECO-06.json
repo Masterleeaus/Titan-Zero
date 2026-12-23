@@ -165,10 +165,17 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Eco-tra-01 Staff Training Manual, Issue 1 (dated 19/3/13), section: The Cleaning of Stairs, Balustrades and Handrails; rights: user-held (reworded, no copying). Company procedure from a 2013 manual, not current law.",
     "UNCONFIRMED: Australian stair safety, handrail access, building WHS duties and height-work licensing or training requirements, not checked. Date checked: none."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

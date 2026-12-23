@@ -162,7 +162,7 @@
     }
   ],
   "referencesAtEnd": "Official references (repeated for the end of the lesson): Safe Work Australia, Managing the risks of plant in the workplace (model code of practice) (no date shown; publication date field blank); Electricians (last updated 1 December 2025); Classes of electrical work licences (WorkSafe Queensland) (no date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace (checked 2026-11-02; page undated; defines plant to include appliances; isolation section not seen on the page)",
     "Lock-out and isolation requirements for Australian plant: UNCONFIRMED in this draft (see research brief section 7)",
@@ -208,5 +208,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

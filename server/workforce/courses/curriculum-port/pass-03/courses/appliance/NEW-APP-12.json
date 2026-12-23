@@ -164,7 +164,7 @@
     }
   ],
   "referencesAtEnd": "Official references, end of lesson: NSW Government, Electricians (last updated 1 December 2025).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-plant-workplace (checked 2026-11-02; page undated; defines plant to include appliances)",
     "Evidence and defect reporting requirements: to be set by the business quality record. UNCONFIRMED in this draft for any regulatory evidence requirement.",
@@ -194,5 +194,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

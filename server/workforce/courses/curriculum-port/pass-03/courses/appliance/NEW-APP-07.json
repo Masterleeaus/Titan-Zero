@@ -163,7 +163,7 @@
     }
   ],
   "referencesAtEnd": "Official references (repeated for the end of the lesson): Safe Work Australia, Hazardous manual tasks (model code of practice) (no date shown; publication date field blank); legislation.gov.au, Work Health and Safety (Hazardous Manual Tasks) Code of Practice 2015 (approval signed 18 March 2016 per the text; no page date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "https://safeworkaustralia.gov.au/doc/model-code-practice-hazardous-manual-tasks (found in search, checked 2026-11-02; page not read; title and scope to be confirmed)",
     "https://legislation.gov.au/F2016L00406/asmade/2016-03-30/text/original/epub/OEBPS/document_1/document_1.html (found in search, checked 2026-11-02; made 30 March 2016 per listing; not read)",
@@ -202,5 +202,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

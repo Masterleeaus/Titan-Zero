@@ -183,7 +183,7 @@
       "covers": "Check the written-contract threshold and the single-trade list. The page does not settle painting or plastering registration. Publisher: Consumer Affairs Victoria."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/ not present; source title and CATALOGUE-V2 row property-maintenance-L06 (rewrite; licence notice required)",
     "research/trades/LICENCE-MATRIX.csv VIC-09, VIC-19, VIC-21, VIC-22 (checked 2026-11-02)",
@@ -205,5 +205,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

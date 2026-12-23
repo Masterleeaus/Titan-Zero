@@ -194,7 +194,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "research/topics/roof.md sections 2, 3, 5 and 7 (draft brief, checked 2026-11-02)",
     "SafeWork NSW, Work safely at heights in construction (roof section): https://www.safework.nsw.gov.au/your-industry/construction/work-safely-at-heights-in-construction (READ, checked 2026-11-02)",
@@ -251,5 +251,12 @@
       "kind": "photo",
       "origin": "roof"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

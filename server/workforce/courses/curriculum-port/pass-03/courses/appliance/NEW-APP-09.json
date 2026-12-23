@@ -164,7 +164,7 @@
     }
   ],
   "referencesAtEnd": "Official references, repeated for the end of the lesson: ACCC, Consumer rights and guarantees (business) (published and modified 17 July 2026, per page metadata).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Manufacturer care instructions for each appliance: model-specific, UNCONFIRMED in this draft",
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-hazardous-chemicals-workplace (checked 2026-11-02; page undated; covers SDS and labelling)",
@@ -194,5 +194,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

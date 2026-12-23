@@ -216,7 +216,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: ACCC, False or misleading claims (published and last modified 28 June 2026; no date in the body); Safe Work Australia, Hazardous chemicals register (no publication or update date shown; the only date is 2011, the year of the model WHS laws); Safe Work Australia, Using safety data sheets (no publication or update date shown; the only date is 2011, the year of the model WHS laws); Safe Work Australia, How to manage work health and safety risks (code of practice) (copy dated December 2011, as shown on the document). Check for a later edition of the code of practice.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "No source draft exists for this lesson (catalogue: NEW, no source lesson). The stain-treatment sequence is general practice and is marked UNCONFIRMED where it is not supported by an official source.",
     "R1 https://www.accc.gov.au/consumers/advertising-and-promotions/false-or-misleading-claims (page metadata 28 June 2026; checked 2026-11-03)",
@@ -238,5 +238,12 @@
       "kind": "photo",
       "origin": "carpet"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

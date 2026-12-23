@@ -239,7 +239,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: Hazardous chemicals register (no date shown); Understanding safety data sheets for hazardous chemicals (fact sheet) (no date shown in the text read; file path 2021-11); The hierarchy of control (reviewed 30/07/2022); Electrical equipment, WorkSafe ACT (no date shown); Model Code of Practice: Hazardous manual tasks (no date or edition shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "CATALOGUE-V2 row C13-L03 (Rewrite; method list: vacuum, low-moisture, extraction)",
     "lessons/converted/C13-L03.json (title and outline only)",
@@ -268,5 +268,12 @@
       "kind": "photo",
       "origin": "carpet"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -160,10 +160,17 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Eco-tra-01 Staff Training Manual, Issue 1 (dated 19/3/13), section: Colour Coding; rights: user-held (reworded, no copying). The manual's three-colour example is company-specific and is used here only as an example.",
     "UNCONFIRMED: food premises cloth and colour requirements, not checked. Date checked: none."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

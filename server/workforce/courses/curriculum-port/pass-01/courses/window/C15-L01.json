@@ -175,7 +175,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "research/topics/window.md sections 1, 3 and 5 (draft brief, checked 2026-11-02): scope boundaries for glazing repair, sealant and structural inspection",
     "SafeWork NSW, Work safely at heights in construction: https://www.safework.nsw.gov.au/your-industry/construction/work-safely-at-heights-in-construction (READ, checked 2026-11-02)",
@@ -216,5 +216,12 @@
       "kind": "photo",
       "origin": "window"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

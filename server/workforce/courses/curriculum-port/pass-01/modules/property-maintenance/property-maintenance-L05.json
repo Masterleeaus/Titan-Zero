@@ -163,7 +163,7 @@
       "covers": "Check the 10 square metre limit for non-friable asbestos. Publisher: WorkSafe Queensland."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/ not present; source title and CATALOGUE-V2 row property-maintenance-L05 (rewrite, warnings required per DECISIONS: mould content kept with full warnings)",
     "research/trades/LICENCE-MATRIX.csv VIC-32 (checked 2026-11-02)",
@@ -184,5 +184,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

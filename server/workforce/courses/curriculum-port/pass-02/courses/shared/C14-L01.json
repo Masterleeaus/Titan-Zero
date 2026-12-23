@@ -122,7 +122,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "UNCONFIRMED: no source draft or research note exists for this lesson. Content is general cleaning practice and needs subject-matter and manufacturer review.",
     "https://www.safeworkaustralia.gov.au/safety-topic/hazards/chemicals/hazardous-chemical-records-and-signs-workplaces/hazardous-chemicals-register (model SDS and register duties; checked 2026-11-02 via NAT-CHEM-01)",
@@ -138,5 +138,12 @@
       "checked": "2026-11-03",
       "covers": "Says the holder of this licence can perform electrical installation work in Victoria, and that the licence allows electrical installation work as an employee. Says the licence does not allow the holder to contract for electrical installation work for profit or reward. The page was reviewed on 30 June 2025. Publisher: Energy Safe Victoria."
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

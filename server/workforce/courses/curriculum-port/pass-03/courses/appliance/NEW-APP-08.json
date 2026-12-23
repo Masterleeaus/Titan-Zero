@@ -165,7 +165,7 @@
     }
   ],
   "referencesAtEnd": "Official references, end of lesson: Safe Work Australia, Preparing safety data sheets (no date shown); Safe Work Australia, Using safety data sheets (no date shown); Safe Work Australia, Managing the risks of hazardous chemicals in the workplace (model code of practice) (no date shown; publication date field blank).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "https://www.safeworkaustralia.gov.au/doc/model-code-practice-managing-risks-hazardous-chemicals-workplace (checked 2026-11-02; page undated; covers SDS and labelling; does not name cleaning chemicals)",
     "Chlorine and acid reaction and product compatibility: general hazard knowledge, to be confirmed against each product's SDS. UNCONFIRMED as a primary-source statement in this draft.",
@@ -211,5 +211,12 @@
       "kind": "photo",
       "origin": "appliance"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

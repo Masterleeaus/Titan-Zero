@@ -177,7 +177,7 @@
     }
   ],
   "referencesAtEnd": "Official sources to check the current rule: Real estate agent licence, NSW Government (NSW Fair Trading) (published 27 June 2025; last modified 20 October 2026); Apply for a resident letting agent licence, Queensland Government (last updated 26 October 2026); Apply for an estate agent's licence (individual), Consumer Affairs Victoria (last updated 1 October 2026).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "CATALOGUE-V2 row C19-L01 and the existing draft (rewrite; source lesson not in this workspace, so the content is written from the catalogue row and the official pages listed in officialReferences)",
     "research/trades/LICENCE-MATRIX.csv and NOTES: real estate licence position not in the trades research; the state positions here come from the official pages in officialReferences, checked 2026-11-03",
@@ -198,5 +198,12 @@
       "kind": "photo",
       "origin": "portfolio"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

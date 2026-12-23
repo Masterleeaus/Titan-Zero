@@ -128,7 +128,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/construction-site-cleaning-L11.json (draft pending SME and jurisdiction review, not technically reviewed)",
     "https://www.safework.nsw.gov.au/licences-and-registrations/licences (checked 2026-11-02 via LICENCE-MATRIX.csv row NSW-15; asbestos thresholds UNCONFIRMED)",
@@ -152,5 +152,12 @@
       "covers": "Check when a Class B licence is needed for non-friable asbestos. Publisher: SafeWork NSW."
     }
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

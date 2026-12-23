@@ -249,7 +249,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "officialReferences": [
     {
       "id": "R1",
@@ -301,5 +301,12 @@
     "Excluded on purpose: the HBC catalogue in the uploads. It is brand and part-number material and was not used.",
     "UNCONFIRMED: factory UV coat on lenses, the mechanism of oxidation and yellowing, how long restored lenses stay clear, slurry disposal routes, state vehicle lighting rules, and privacy obligations for vehicle photographs."
   ],
-  "reviewStatus": "NOT REVIEWED"
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -262,7 +262,7 @@
       "checked": "2026-11-03"
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "NSW-07 CONFIRMED row, research/trades/LICENCE-MATRIX-NSW-QLD.csv, checked 2026-11-02. Source: https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical.",
     "NSW-06 and QLD-06 CONFIRMED rows, research/trades/LICENCE-MATRIX-NSW-QLD.csv, checked 2026-11-02. Sources: https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trade/plumbing-draining-and-gasfitting and https://www.qbcc.qld.gov.au/my/node/7081.",
@@ -294,5 +294,12 @@
       "kind": "photo",
       "origin": "aquarium"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -203,7 +203,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: Condition reports (renting) (last updated 14 October 2026); Releasing or claiming the bond (landlords and owners) (last updated 14 October 2026); Small business and the Privacy Act (published 10 March 2023; last modified 5 September 2024); Moving out of a rental property (last updated 14 October 2026); Carpet cleaning and pest control, Queensland (no date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Source draft: lessons/ready/C06-L03.json (draft pass, not technically reviewed); replaced in this pass.",
     "PARTIAL: federal Privacy Act position from OAIC (R3); state and territory privacy expectations: UNCONFIRMED.",
@@ -229,5 +229,12 @@
       "kind": "photo",
       "origin": "bond"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

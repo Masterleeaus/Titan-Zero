@@ -194,7 +194,7 @@
     }
   ],
   "referencesAtEnd": "Check the current rule on each official page: NHMRC, Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019), CD34 (no page date shown; document dated 2019); ACIPC Position Statement: Single-use Devices, version 4.0 (dated February 2024); Safe Work Australia, Duties of a person conducting a business or undertaking (PCBU) (no date shown). Only part of the first two sources has been confirmed, so check each on the official site before use.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "NHMRC, Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019), CD34. https://www.safetyandquality.gov.au/sites/default/files/2024-08/australian-guidelines-for-the-prevention-and-control-of-infection-in-healthcare.pdf (checked 2026-11-02; hosted copy of the 2019 edition)",
     "ACIPC, Position Statement: Single-use Devices, version 4.0, February 2024. https://www.acipc.org.au/wp-content/uploads/2024/03/Position-Statement-Single-use-Devices-Issued-03-2024.pdf (checked 2026-11-02)",
@@ -215,5 +215,12 @@
       "kind": "photo",
       "origin": "medequip"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

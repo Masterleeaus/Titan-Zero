@@ -149,7 +149,7 @@
       "covers": "Check the licence categories and the penalty amounts for unlicensed work. Publisher: NSW Government."
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "lessons/ready/property-maintenance-L02.json (source draft, pm31-au02 as cited; reference not in this workspace, UNCONFIRMED)",
     "Asset register practice: internal course guidance, UNCONFIRMED against any named standard"
@@ -168,5 +168,12 @@
       "kind": "photo",
       "origin": "handyman"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

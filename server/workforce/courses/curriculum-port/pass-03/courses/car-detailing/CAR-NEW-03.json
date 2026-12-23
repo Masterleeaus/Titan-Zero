@@ -296,7 +296,7 @@
   ],
   "referencesAtStart": "Official sources: ACCC, False or misleading claims (published and last modified 28 June 2026, 3:26 PM AEST); Safe Work Australia, Lifting, pushing and pulling (manual tasks) (no date shown on the page); Safe Work Australia, Safety data sheets (no date shown on the page); Safe Work Australia, Hazardous chemicals: overview (no date shown on the page); Safe Work Australia, Guide to managing risks of exposure to hand-arm vibration (publication date field blank); WorkSafe Victoria, The hierarchy of control (reviewed on 30/07/2022).",
   "referencesAtEnd": "Recheck before use: ACCC, False or misleading claims (published and last modified 28 June 2026, 3:26 PM AEST); Safe Work Australia, Lifting, pushing and pulling (manual tasks) (no date shown on the page); Safe Work Australia, Safety data sheets (no date shown on the page); Safe Work Australia, Hazardous chemicals: overview (no date shown on the page); Safe Work Australia, Guide to managing risks of exposure to hand-arm vibration (publication date field blank); WorkSafe Victoria, The hierarchy of control (reviewed on 30/07/2022).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "Show-car sample: The Complete Guide to a Show Car Shine (uploaded sample; paint thickness, single-stage and clear-coat, clear-coat failure, test spot and dialling-in topics); rights: user-held; reworded (no copying). Mil-to-micrometre conversion is arithmetic (1 mil = 25.4 micrometres).",
     "Auto-Detailing Guide (uploaded; imperfection list, polish levels, water-spot types, rotary and orbital machine notes, section-by-section work, breakdown haze); rights: user-held; reworded (no copying).",
@@ -328,5 +328,12 @@
       "kind": "photo",
       "origin": "cardetail"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -213,7 +213,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: Hazardous chemicals register; Understanding safety data sheets; The hierarchy of control.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "CATALOGUE-V2 row NEW-CPT-01 (new lesson; upholstery content listed as a catalogue title; no source lesson)",
     "lessons/TITLES-ONLY.csv and lessons/MANIFEST.csv (title only)",
@@ -240,5 +240,12 @@
       "kind": "photo",
       "origin": "carpet"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

@@ -172,7 +172,7 @@
     }
   ],
   "referencesAtStart": "Official sources for this lesson: NSW Government, Electrical licences and certificates (last updated 23 June 2026).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SRC-P8 NSW Government, Electrical licences and certificates (electrical wiring work), https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical, checked 2026-11-02, last updated 23 June 2026. Used for the statement that wiring work needs an electrical licence or certificate regardless of cost. The page does not mention ponds, pool work or maintenance.",
     "SRC-U1 Garden pond product guide (uploaded file 8b16ba4a), sections on liner materials, avoiding stretching, tree roots and footwear; general points only, no products or brands named; rights: reworded (no copying).",
@@ -196,5 +196,12 @@
       "kind": "photo",
       "origin": "pond"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

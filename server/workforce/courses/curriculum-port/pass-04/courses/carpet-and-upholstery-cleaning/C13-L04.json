@@ -210,7 +210,7 @@
     }
   ],
   "referencesAtEnd": "Recheck before use: Safe Work Australia, Hazardous chemicals register; Safe Work Australia, Understanding safety data sheets for hazardous chemicals; WorkSafe Victoria, The hierarchy of control.",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "CATALOGUE-V2 row C13-L04 (Rewrite; expand from one-line source)",
     "lessons/converted/C13-L04.json (title and outline only)",
@@ -235,5 +235,12 @@
       "kind": "photo",
       "origin": "carpet"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

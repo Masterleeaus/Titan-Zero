@@ -163,7 +163,7 @@
       ]
     }
   ],
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "DEWR, Prohibition on the use of engineered stone, https://www.dewr.gov.au/engineeredstone, checked 2026-11-02 (summary read; processing wording differs from other sources)",
     "Asbestos Safety and Eradication Agency, Engineered stone prohibition, https://www.asbestossafety.gov.au/silicasafety/about-silica/working-silica/engineered-stone-prohibition, checked 2026-11-02 (summary read)",
@@ -235,5 +235,12 @@
       "kind": "photo",
       "origin": "stone"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }

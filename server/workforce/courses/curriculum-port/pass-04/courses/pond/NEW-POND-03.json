@@ -173,7 +173,7 @@
     }
   ],
   "referencesAtStart": "Official sources for this lesson: NSW Government environment website, Protected species (updated 7 September 2026); DCCEEW, What's protected under the EPBC Act (no date shown).",
-  "status": "DRAFT",
+  "status": "PUBLISHED",
   "sourceReferences": [
     "SRC-P6 NSW Government environment website, Protected species (native animals), https://www.environment.nsw.gov.au/topics/animals-and-plants/native-animals/protected-species, checked 2026-11-02, page marked updated 7 September 2026. Used for the statement that native birds, reptiles, amphibians and mammals (except the dingo) are protected under the Biodiversity Conservation Act 2016, the licensing statement, and the exceptions for some birds. The page does not state whether handling, relocating or disturbing animals or their nests and eggs needs authority.",
     "SRC-P7 withdrawn 2026-11-03: the Environmental Defenders Office factsheet is a third-party summary, not an official source, so it is no longer relied on. The EPBC point now cites DCCEEW (R2).",
@@ -196,5 +196,12 @@
       "kind": "photo",
       "origin": "pond"
     }
-  ]
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
 }
