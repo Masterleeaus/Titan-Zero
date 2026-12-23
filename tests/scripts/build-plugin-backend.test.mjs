@@ -30,14 +30,14 @@ function fixture() {
     }
     return dir;
   }
-  function run() {
-    const result = spawnSync(process.execPath, [join(root, 'scripts', 'build-plugin-backend.js')], {
+  function run(targets = []) {
+    const result = spawnSync(process.execPath, [join(root, 'scripts', 'build-plugin-backend.js'), ...targets], {
       cwd: root, encoding: 'utf8', env: { ...process.env, PATH: bin + ':' + process.env.PATH }, timeout: 10000,
     });
     assert.ifError(result.error);
     return result;
   }
-  return { plugin, run, cleanup: () => rmSync(root, { recursive: true, force: true }) };
+  return { root, plugin, run, cleanup: () => rmSync(root, { recursive: true, force: true }) };
 }
 
 test('compiler returns nonzero and does not claim a partially failed plugin as built', { skip }, () => {
@@ -155,5 +155,48 @@ test('compiler refuses existing output symlink without modifying its target', { 
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /output is a symbolic link/);
     assert.equal(readFileSync(target, 'utf8'), 'preserved');
+  } finally { f.cleanup(); }
+});
+
+
+test('explicit target refuses an absent plugins directory', { skip }, () => {
+  const f = fixture();
+  try {
+    const result = f.run(['missing']);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /requested plugin/i);
+  } finally { f.cleanup(); }
+});
+
+test('explicit target refuses an empty plugins directory', { skip }, () => {
+  const f = fixture();
+  try {
+    mkdirSync(join(f.root, 'plugins'));
+    const result = f.run(['missing']);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /requested plugin/i);
+  } finally { f.cleanup(); }
+});
+
+test('mixed valid and unknown targets fail before compiling any plugin', { skip }, () => {
+  const f = fixture();
+  try {
+    const dir = f.plugin('good', ['entry.ts']);
+    const result = f.run(['good', 'typo']);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /requested plugin/i);
+    assert.equal(existsSync(join(dir, 'entry.js')), false);
+  } finally { f.cleanup(); }
+});
+
+test('explicit valid target builds only the requested plugin', { skip }, () => {
+  const f = fixture();
+  try {
+    const good = f.plugin('good', ['entry.ts']);
+    const other = f.plugin('other', ['entry.ts']);
+    const result = f.run(['good']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(join(good, 'entry.js')), true);
+    assert.equal(existsSync(join(other, 'entry.js')), false);
   } finally { f.cleanup(); }
 });
