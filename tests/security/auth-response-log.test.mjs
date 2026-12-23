@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { omitAuthResponseBody } from '../../server/utils/auth-response-log.ts';
 
 test('all login, session and two-step responses—including team auth—omit bodies', () => {
@@ -36,7 +37,7 @@ test('actual mounted request logger never captures or serializes a Stripe checko
   const end=code.indexOf('(async () => {',start);assert.ok(end>start);
   const app=express(),logs=[],counts=new Map();
   const middleware=transformSync(code.slice(start,end),{loader:'ts',format:'cjs'}).code;
-  new Function('app','redactWebhookTokenPath','isSensitiveInvoicePath','omitAuthResponseBody','log',middleware)(app,redactWebhookTokenPath,isSensitiveInvoicePath,omitAuthResponseBody,x=>logs.push(x));
+  runInNewContext(middleware,{app,redactWebhookTokenPath,isSensitiveInvoicePath,omitAuthResponseBody,log:x=>logs.push(x)},{filename:'mounted-request-logger.test.js',timeout:1000});
   const protectedPaths=['/api/stripe/create-checkout-session','/api/stripe/create-payment-intent','/api/stripe/plugin-checkout','/api/stripe/subscription-checkout-status','/api/stripe/subscription-checkout-release'];
   const ordinary='/api/stripe/config';
   for(const path of [...protectedPaths,ordinary]){

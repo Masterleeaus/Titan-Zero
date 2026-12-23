@@ -1,11 +1,24 @@
 import { ProductPage } from "@/components/landing/ProductPage";
 
 export default function PricingPage() {
-  return <ProductPage path="/pricing" eyebrow="Plans and access" title="Start with Smart Tasks. Add assistance as your business needs it." description="Titan Zero has three product levels: Free for local-first Smart Tasks, Assistant for reactive help, and Team for proactive multi-agent work." intro="Current public prices and account activation depend on the verified subscription catalogue. Contact Titan Zero for current availability and pricing." actionLabel="Ask about plans" actionHref="/contact" sections={[
-    { title: "Free", description: "A useful starting point for everyday cleaning business routines.", points: ["Smart Tasks for booking reminders, quote follow-up, overdue invoice reminders and job completion.", "Local-first operation with no Titan-hosted AI processing.", "Core customer and service records remain usable without a paid AI plan."] },
-    { title: "Assistant", description: "Reactive assistance for an owner or team member who chooses when to ask.", points: ["Ask questions and prepare drafts in the context of permitted business records.", "Use assistance across enquiry, quote, booking, job and finance workflows.", "A user confirms consequential actions through the connected business workflow."] },
-    { title: "Team", description: "A governed proactive workforce for Sales, Operations and Finance routines.", points: ["Proactive roles with scoped responsibilities.", "Human approval, pause, stop, escalation and recovery controls.", "Team activity and decisions remain visible to the business."] },
-    { title: "AI funding and usage controls", description: "Paid AI uses a provider account and API key supplied by your business. AI usage is not bundled into a Titan Zero subscription.", points: ["Connect an eligible provider account with your own API key.", "Set monthly business budgets and per-request or domain limits before AI use.", "Your provider bills your business directly for AI and communications usage.", "AI processing pauses when configured business limits are reached; no automatic overage is assumed."] },
-    { title: "WordPress starting point", description: "Scheduling & Enquiries Manager works independently for local reception and booking, with an optional connection to Titan Zero.", points: ["Local use does not require a Titan Zero account or hosted AI.", "Connected upgrades use native Titan Zero business services."] },
-  ]} />;
+  return <ProductPage
+    path="/pricing"
+    eyebrow="One platform · one subscription"
+    title="Start where you are. Keep one system as your cleaning business grows."
+    description="Begin with free learning and business tools. Add reactive assistance or a governed AI workforce through one Titan Zero subscription across the native platform and connected WordPress workflow."
+    intro="Free, Assistant and Team give you a clear progression. Managed AI works across Titan Zero and Scheduling & Enquiries Manager, with owner-set business budgets and request limits."
+    actionLabel="Choose your pathway"
+    actionHref="/start-cleaning-business"
+    sections={[
+      { title: "Free · Learn and prepare", description: "Build confidence, explore service opportunities and work through the business basics.", points: ["Cleaning learning pathways and practical starter resources.", "Cleaning business calculators for pricing, costs, capacity and revenue planning.", "Standalone WordPress bookings, customers, enquiries and local Smart Tasks.", "A useful way to get started before adding connected assistance."] },
+      { title: "Assistant · Get support as you work", description: "Ask for help with the next customer, job or business decision.", points: ["Reactive guidance and drafts grounded in your authorised business context.", "Support for learning, quoting, customer communication, operations and expansion planning.", "One connected subscription across Titan Zero and the WordPress plugin.", "People confirm consequential customer and financial actions."] },
+      { title: "Team · Delegate routine coordination", description: "Add a governed AI workforce to Sales, Operations and Finance work.", points: ["Role-based teams coordinate bounded business routines.", "Owner controls for budgets, approvals, pause, stop and escalation.", "Shared activity and receipts across native and connected workflows.", "Scale operations across services, staff and locations."] },
+      { title: "One subscription. Managed AI across both.", description: "Keep assistance connected to the same business whether work begins in Titan Zero or on your WordPress site.", points: ["One Titan Zero subscription covers connected native and WordPress experiences.", "Titan Zero manages AI processing; the business sets a monthly budget and request limits.", "Your chosen plan follows the business across connected workflows.", "Local WordPress booking remains independently usable without a Titan Zero subscription."] },
+      { title: "Learning and business growth", description: "Use the academy, launch pathway and specialist expansion modules to build a stronger business.", cards: [
+        { title: "Start a cleaning business", description: "Plan the offer, costs, pricing and first customers.", href: "/start-cleaning-business" },
+        { title: "Train staff", description: "Build service skills and connect learning to operational procedures.", href: "/cleaning-academy" },
+        { title: "Expand services", description: "Assess specialist opportunities and prepare the team and operation.", href: "/expand-cleaning-business" },
+      ]},
+    ]}
+  />;
 }
