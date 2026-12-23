@@ -18,6 +18,7 @@ const pages: Page[] = [
         { title: "Protect job margin", description: "Compare expected labour, travel and supply use with actual job outcomes.", href: "/cleaning/job-costing" },
       ]},
       { title: "Guides for cleaning operators", description: "Practical material focused on residential and commercial cleaning workflows.", cards: [
+        { title: "Cleaning business tools", description: "Use practical calculators and service-specific planning tools built for cleaning work.", href: "/cleaning/tools" },
         { title: "Staff training", description: "Explore the 23-track cleaning course programme and how approved lessons can support staff and AI.", href: "/cleaning/training" },
         { title: "Cleaning pricing", description: "Build a consistent price from time, condition, scope and service frequency.", href: "/cleaning/pricing" },
         { title: "Recurring services", description: "Plan repeat visits and understand how retention affects revenue and capacity.", href: "/cleaning/recurring-services" },
