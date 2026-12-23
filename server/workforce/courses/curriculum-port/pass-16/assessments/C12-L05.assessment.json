@@ -1,0 +1,44 @@
+{
+  "lessonId": "C12-L05",
+  "knowledgeAnswers": [
+    {
+      "id": "C12-L05-K01",
+      "correctIndex": 1,
+      "rationale": "A frayed cord is not used. It is reported at once and marked as not to be used. Taping it or using it carefully does not make it safe."
+    },
+    {
+      "id": "C12-L05-K02",
+      "correctIndex": 2,
+      "rationale": "A gas smell calls for no switches or flames, no search for the source, and the emergency steps. Carrying on with the work is not acceptable."
+    },
+    {
+      "id": "C12-L05-K03",
+      "correctIndex": 0,
+      "rationale": "The cleaner checks the visible state only. An unfamiliar appliance is not switched on to demonstrate that it works."
+    }
+  ],
+  "practicalCriteria": [
+    "Completes a visible check of a sample set of appliances, cords, plugs and safety items, and records each check.",
+    "Reports a simulated frayed cord and scorch mark, marks them as not to be used, and does not use them.",
+    "Demonstrates the gas-smell response in a role-play, with no switches, no flames and no search for the source.",
+    "Records each check with the word checked, and does not record an appliance as safe without an authorised basis."
+  ],
+  "passRule": "Visible checks completed and recorded, faults reported and marked without use, and gas response demonstrated correctly. Observed in a supervised simulation. Not an electrical or gas licence, and not a function test. A knowledge check result is not a practical pass.",
+  "evidenceRequired": [
+    "Appliance check record",
+    "Fault report with do-not-use marking"
+  ],
+  "stopWorkCriteria": [
+    "Faulty appliance used or taped",
+    "Gas source searched by the cleaner",
+    "Switch or flame used during a gas-smell response",
+    "Appliance recorded as safe without an authorised basis"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

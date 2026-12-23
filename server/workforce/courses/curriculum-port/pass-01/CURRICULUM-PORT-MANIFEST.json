@@ -73,7 +73,7 @@
     "publicationApprovedCount": 759,
     "exactIdAssessmentFiles": 582,
     "lessonRecordsStaged": 759,
-    "assessmentFilesStaged": 80,
+    "assessmentFilesStaged": 140,
     "assessmentRecordsQueued": 562,
     "noExactAssessmentSource": 177,
     "publicationApproval": "owner-approved-for-publication"
@@ -366,6 +366,14 @@
       "status": "staged",
       "publicationDisposition": "owner-approved-for-publication",
       "mountState": "awaiting-native-mount"
+    },
+    {
+      "pass": 16,
+      "lessonFiles": 0,
+      "assessmentFiles": 60,
+      "status": "staged-assessor-only",
+      "publicationDisposition": "owner-approved-for-publication",
+      "mountState": "awaiting-native-mount"
     }
   ],
   "lessonInventory": [
@@ -384,7 +392,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-APP-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/appliance/NEW-APP-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-APP-01.assessment.json"
     },
     {
       "lessonId": "NEW-APP-02",
@@ -678,7 +687,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-AQU-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/aquarium/NEW-AQU-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-AQU-01.assessment.json"
     },
     {
       "lessonId": "NEW-AQU-02",
@@ -814,7 +824,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C06-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/bond/C06-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C06-L01.assessment.json"
     },
     {
       "lessonId": "C06-L02",
@@ -865,7 +876,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-BUS-04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/cardetail/CAR-BUS-04.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/CAR-BUS-04.assessment.json"
     },
     {
       "lessonId": "CAR-BUS-05",
@@ -1251,7 +1263,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C13-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/carpet/C13-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C13-L01.assessment.json"
     },
     {
       "lessonId": "C13-L02",
@@ -1387,7 +1400,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C08-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/commercial/C08-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C08-L01.assessment.json"
     },
     {
       "lessonId": "C08-L02",
@@ -2297,7 +2311,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-GAR-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/garden/NEW-GAR-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-GAR-01.assessment.json"
     },
     {
       "lessonId": "NEW-GAR-02",
@@ -2569,7 +2584,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-HFC-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/hardfloor/NEW-HFC-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-HFC-01.assessment.json"
     },
     {
       "lessonId": "NEW-HFC-02",
@@ -2888,7 +2904,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-HLC-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/healthcare/NEW-HLC-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-HLC-01.assessment.json"
     },
     {
       "lessonId": "medical-equipment-cleaning-L01",
@@ -3114,7 +3131,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/pond/NEW-POND-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-POND-01.assessment.json"
     },
     {
       "lessonId": "NEW-POND-02",
@@ -3590,7 +3608,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-PCC-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/postcon/NEW-PCC-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-PCC-01.assessment.json"
     },
     {
       "lessonId": "NEW-PCC-02",
@@ -3624,8 +3643,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-PCC-03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/post-construction-clean/NEW-PCC-03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-PCC-03.assessment.json"
     },
     {
       "lessonId": "pressure-cleaning-L01",
@@ -3826,7 +3846,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C19-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/portfolio/C19-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C19-L01.assessment.json"
     },
     {
       "lessonId": "C19-L02",
@@ -3848,8 +3869,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C19-L02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/C19-L02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C19-L02.assessment.json"
     },
     {
       "lessonId": "C19-L03",
@@ -3871,8 +3893,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C19-L03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/C19-L03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C19-L03.assessment.json"
     },
     {
       "lessonId": "C19-L05",
@@ -3894,8 +3917,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C19-L05.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/C19-L05.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C19-L05.assessment.json"
     },
     {
       "lessonId": "C19-L06",
@@ -3917,8 +3941,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C19-L06.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/C19-L06.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C19-L06.assessment.json"
     },
     {
       "lessonId": "NEW-REP-01",
@@ -3935,8 +3960,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-REP-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/NEW-REP-01.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-REP-01.assessment.json"
     },
     {
       "lessonId": "NEW-REP-02",
@@ -3953,8 +3979,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-REP-02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/NEW-REP-02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-REP-02.assessment.json"
     },
     {
       "lessonId": "NEW-REP-03",
@@ -3971,8 +3998,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-REP-03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/NEW-REP-03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-REP-03.assessment.json"
     },
     {
       "lessonId": "NEW-REP-04",
@@ -3989,8 +4017,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-REP-04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/real-estate-portfolio-management/NEW-REP-04.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-REP-04.assessment.json"
     },
     {
       "lessonId": "C11-L01",
@@ -4007,7 +4036,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C11-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/residential/C11-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C11-L01.assessment.json"
     },
     {
       "lessonId": "C11-L04",
@@ -4024,8 +4054,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C11-L04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/residential-cleaning/C11-L04.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C11-L04.assessment.json"
     },
     {
       "lessonId": "C11-L06",
@@ -4042,8 +4073,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C11-L06.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/residential-cleaning/C11-L06.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C11-L06.assessment.json"
     },
     {
       "lessonId": "NEW-RES-01",
@@ -4060,8 +4092,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-RES-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-06/courses/residential-cleaning/NEW-RES-01.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 6
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 6,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-RES-01.assessment.json"
     },
     {
       "lessonId": "roof-cleaning-soft-washing-L01",
@@ -4203,7 +4236,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C07-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/shortstay/C07-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C07-L01.assessment.json"
     },
     {
       "lessonId": "C07-L02",
@@ -4220,8 +4254,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C07-L02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/short-stay-turnover/C07-L02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C07-L02.assessment.json"
     },
     {
       "lessonId": "C07-L03",
@@ -4238,8 +4273,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C07-L03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/short-stay-turnover/C07-L03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C07-L03.assessment.json"
     },
     {
       "lessonId": "C12-L04",
@@ -4256,8 +4292,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C12-L04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/short-stay-turnover/C12-L04.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C12-L04.assessment.json"
     },
     {
       "lessonId": "C12-L05",
@@ -4274,8 +4311,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C12-L05.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/short-stay-turnover/C12-L05.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C12-L05.assessment.json"
     },
     {
       "lessonId": "solar-panel-cleaning-L01",
@@ -4453,7 +4491,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/stone/NEW-STN-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-01.assessment.json"
     },
     {
       "lessonId": "NEW-STN-02",
@@ -4470,8 +4509,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-02.assessment.json"
     },
     {
       "lessonId": "NEW-STN-03",
@@ -4488,8 +4528,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-03.assessment.json"
     },
     {
       "lessonId": "NEW-STN-04",
@@ -4506,8 +4547,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-04.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-04.assessment.json"
     },
     {
       "lessonId": "NEW-STN-05",
@@ -4524,8 +4566,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-05.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-05.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-05.assessment.json"
     },
     {
       "lessonId": "NEW-STN-06",
@@ -4542,8 +4585,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-06.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-06.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-06.assessment.json"
     },
     {
       "lessonId": "NEW-STN-07",
@@ -4560,8 +4604,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-07.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-07.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-07.assessment.json"
     },
     {
       "lessonId": "NEW-STN-08",
@@ -4578,8 +4623,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-08.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-08.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-08.assessment.json"
     },
     {
       "lessonId": "NEW-STN-09",
@@ -4596,8 +4642,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-09.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-09.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-09.assessment.json"
     },
     {
       "lessonId": "NEW-STN-10",
@@ -4614,8 +4661,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-10.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-10.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-10.assessment.json"
     },
     {
       "lessonId": "NEW-STN-11",
@@ -4632,8 +4680,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-11.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-11.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-11.assessment.json"
     },
     {
       "lessonId": "NEW-STN-12",
@@ -4650,8 +4699,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STN-12.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/stone/NEW-STN-12.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STN-12.assessment.json"
     },
     {
       "lessonId": "NEW-STR-01",
@@ -4668,7 +4718,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STR-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/strata/NEW-STR-01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STR-01.assessment.json"
     },
     {
       "lessonId": "NEW-STR-02",
@@ -4685,8 +4736,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STR-02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/strata-and-common-area-cleaning/NEW-STR-02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STR-02.assessment.json"
     },
     {
       "lessonId": "NEW-STR-03",
@@ -4703,8 +4755,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-STR-03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/strata-and-common-area-cleaning/NEW-STR-03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/NEW-STR-03.assessment.json"
     },
     {
       "lessonId": "C15-L01",
@@ -4721,7 +4774,8 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C15-L01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-01/courses/window/C15-L01.json",
-      "assessmentPortStatus": "queued"
+      "assessmentPortStatus": "staged",
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C15-L01.assessment.json"
     },
     {
       "lessonId": "C15-L05",
@@ -4738,8 +4792,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/C15-L05.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/courses/window-cleaning-all-heights/C15-L05.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/C15-L05.assessment.json"
     },
     {
       "lessonId": "high-access-window-cleaning-L01",
@@ -4928,8 +4983,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/BST-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business-stats/BST-01.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/BST-01.assessment.json"
     },
     {
       "lessonId": "BST-02",
@@ -5010,8 +5066,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/BST-02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business-stats/BST-02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/BST-02.assessment.json"
     },
     {
       "lessonId": "BST-03",
@@ -5092,8 +5149,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/BST-03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business-stats/BST-03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/BST-03.assessment.json"
     },
     {
       "lessonId": "BST-04",
@@ -5174,8 +5232,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/BST-04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business-stats/BST-04.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/BST-04.assessment.json"
     },
     {
       "lessonId": "BST-05",
@@ -5256,8 +5315,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/BST-05.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business-stats/BST-05.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/BST-05.assessment.json"
     },
     {
       "lessonId": "PBP-01",
@@ -5278,8 +5338,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-01.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-01.assessment.json"
     },
     {
       "lessonId": "PBP-02",
@@ -5300,8 +5361,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-02.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-02.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-02.assessment.json"
     },
     {
       "lessonId": "PBP-03",
@@ -5322,8 +5384,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-03.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-03.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-03.assessment.json"
     },
     {
       "lessonId": "PBP-04",
@@ -5344,8 +5407,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-04.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-04.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-04.assessment.json"
     },
     {
       "lessonId": "PBP-05",
@@ -5366,8 +5430,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-05.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-05.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-05.assessment.json"
     },
     {
       "lessonId": "PBP-06",
@@ -5388,8 +5453,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-06.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-06.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-06.assessment.json"
     },
     {
       "lessonId": "PBP-TPL-01",
@@ -5410,8 +5476,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PBP-TPL-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PBP-TPL-01.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PBP-TPL-01.assessment.json"
     },
     {
       "lessonId": "PROC-01",
@@ -5490,8 +5557,9 @@
       "exactIdAssessmentSourcePath": "curriculum/assessments/PROC-01.assessment.json",
       "portStatus": "staged",
       "targetPath": "server/workforce/courses/curriculum-port/pass-07/shared/business/PROC-01.json",
-      "assessmentPortStatus": "queued",
-      "lastPortPass": 7
+      "assessmentPortStatus": "staged",
+      "lastPortPass": 7,
+      "assessmentTargetPath": "server/workforce/courses/curriculum-port/pass-16/assessments/PROC-01.assessment.json"
     },
     {
       "lessonId": "PROC-02",
