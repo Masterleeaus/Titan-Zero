@@ -32,3 +32,15 @@ test('application middleware suppresses private response logging and SEO injecti
   assert.ok(src.includes("if (!isPrivateInvoicePage(req.originalUrl || req.path) && !req.path.startsWith('/api')"));
   assert.ok(src.includes('if (!isPrivateInvoicePage(req.originalUrl || req.path)) html = await injectSeoMetaTags'));
 });
+
+test('private client view bypasses normal analytics and drops data after failed revalidation', () => {
+  const app = fs.readFileSync(new URL('../../client/src/App.tsx', import.meta.url), 'utf8');
+  const entry = app.slice(app.indexOf('export default function App()'));
+  assert.ok(entry.indexOf('if (privateInvoice)') < entry.indexOf('<AnalyticsScripts />'));
+  assert.ok(entry.includes('if (privateInvoice !== initialPrivateInvoice) window.location.reload()'));
+  assert.ok(entry.includes('client={privateInvoiceQueryClient}'));
+  const page = fs.readFileSync(new URL('../../client/src/pages/PublicInvoicePage.tsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('const i = view.isError ? undefined : view.data;'));
+  assert.ok(page.includes('gcTime: 0'));
+  assert.ok(page.includes('cache: "no-store", signal'));
+});

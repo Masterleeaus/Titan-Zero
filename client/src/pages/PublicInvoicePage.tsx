@@ -33,15 +33,15 @@ export default function PublicInvoicePage() {
   const companyId = params?.companyId ?? "", token = params?.token ?? "";
   const view = useQuery({
     queryKey: ["customer-invoice-view", companyId, token],
-    retry: false, staleTime: 0, refetchOnWindowFocus: true,
-    queryFn: async () => {
-      const response = await fetch(customerInvoiceApiPath(companyId, token), { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+    retry: false, staleTime: 0, gcTime: 0, refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(customerInvoiceApiPath(companyId, token), { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal });
       const body = await response.json().catch(() => null) as { data?: unknown; error?: string } | null;
       if (!response.ok) throw new Error(typeof body?.error === "string" ? body.error : "This invoice link is not available.");
       return verifiedCustomerInvoice(body?.data);
     },
   });
-  const i = view.data;
+  const i = view.isError ? undefined : view.data;
   return <main className="mx-auto max-w-xl space-y-4 p-4 md:p-8">
     {view.isPending && <p role="status">Loading invoice…</p>}
     {view.error && <p role="alert" className="rounded border border-destructive p-3 text-sm text-destructive">{view.error instanceof Error ? view.error.message : "This invoice link is not available."}</p>}

@@ -12,7 +12,7 @@
  */
 import { Switch, Route, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -224,7 +224,6 @@ function PublicRouter() {
         <Route path="/login" component={LoginPage} />
         <Route path="/two-step" component={TwoStepSignIn} />
         <Route path="/invite/:token" component={AcceptInvitation} />
-        <Route path="/invoice-view/:companyId/:token" component={PublicInvoicePage} />
         <Route path="/register" component={LoginPage} />
         <Route path="/team/login" component={TeamMemberLogin} />
         <Route path="/admin/team/login" component={AdminTeamLogin} />
@@ -907,7 +906,27 @@ const chatbotBuilderFlagOn = import.meta.env.VITE_ENABLE_CHATBOT_BUILDER_ROUTES 
 const chatbotInboxFlagOn = import.meta.env.VITE_ENABLE_CHATBOT_INBOX === "true";
 const chatbotAdminFlagOn = import.meta.env.VITE_ENABLE_CHATBOT_ADMIN === "true";
 
+// The bearer-link page must never mount the ordinary analytics, plugin or session tree.
+const privateInvoiceQueryClient = new QueryClient({ defaultOptions: { queries: { gcTime: 0, retry: false } } });
+const isPrivateInvoiceLocation = (path: string) => /^\/invoice-view(?:\/|$)/i.test(path.split("?")[0]);
+
 export default function App() {
+  const [location] = useLocation();
+  const privateInvoice = isPrivateInvoiceLocation(location);
+  const [initialPrivateInvoice] = useState(privateInvoice);
+  useEffect(() => {
+    // A fresh document removes scripts/listeners installed in the ordinary app.
+    if (privateInvoice !== initialPrivateInvoice) window.location.reload();
+  }, [privateInvoice, initialPrivateInvoice]);
+  if (privateInvoice !== initialPrivateInvoice) return null;
+  if (privateInvoice) {
+    return <QueryClientProvider client={privateInvoiceQueryClient}>
+      <Switch>
+        <Route path="/invoice-view/:companyId/:token" component={PublicInvoicePage} />
+        <Route><p role="alert">This invoice link is not available.</p></Route>
+      </Switch>
+    </QueryClientProvider>;
+  }
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
