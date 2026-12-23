@@ -16,6 +16,7 @@ import * as TanStackReactQuery from "@tanstack/react-query";
 import * as ReactI18next from "react-i18next";
 import App from "./App";
 import "./index.css";
+import { registerServiceWorker } from "./lib/pwa";
 import './i18n';
 
 // Expose React globally for plugin bundles
@@ -30,3 +31,6 @@ import './i18n';
 (window as any).__AGENTLABS_REACT_I18NEXT__ = ReactI18next;
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// Installable app shell (#788): production over https only; failure leaves the app unchanged.
+window.addEventListener("load", () => { void registerServiceWorker(import.meta.env.PROD); });
