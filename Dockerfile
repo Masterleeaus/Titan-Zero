@@ -32,6 +32,7 @@ COPY packages ./packages
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/VERSION ./VERSION
 # Compiled server deps used by plugins in production (written by scripts/build-server-deps.js)
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
