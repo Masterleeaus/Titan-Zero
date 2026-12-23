@@ -23,7 +23,8 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
     if (!academy) return safeError(res);
     const course = academy.courses.find((item) => item.courseId === courseId);
     if (!course || !COURSE_ID.test(courseId)) return res.status(404).json({ error: "Course not found" });
-    const revisions = await academy.reader.listPinnedToCourse(courseId);
+    let revisions;
+    try { revisions = await academy.reader.listPinnedToCourse(courseId); } catch { return safeError(res); }
     const lessons = revisions.map((revision) => {
       const body = isRecord(revision.body) ? revision.body : {};
       return {
@@ -46,7 +47,8 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
     if (!COURSE_ID.test(courseId) || !LESSON_ID.test(lessonId) || !academy.courses.some((item) => item.courseId === courseId)) {
       return res.status(404).json({ error: "Lesson not found" });
     }
-    const revisions = await academy.reader.listPinnedToCourse(courseId);
+    let revisions;
+    try { revisions = await academy.reader.listPinnedToCourse(courseId); } catch { return safeError(res); }
     const revision = revisions.find((item) => item.lessonId === lessonId);
     if (!revision) return res.status(404).json({ error: "Lesson not found" });
     res.setHeader("Cache-Control", "private, no-store");
