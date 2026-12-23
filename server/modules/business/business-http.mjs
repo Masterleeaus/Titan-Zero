@@ -36,9 +36,13 @@ const lifecycleConflicts=new Map([
  ['Required completion criteria outstanding',['COMPLETION_CRITERIA_OUTSTANDING','Finish the required completion criteria.']],
 ]);
 export class BusinessHttpError extends Error {
- constructor(status,message){super(message);this.status=status;}
+ constructor(status,message,code=null){super(message);this.status=status;this.code=code;}
 }
-export function businessHandler({transact,parse,run,action=null,resource=null,shouldAudit=()=>true,requiredRole=null,log=()=>{}}){
+// Quotes and invoices are part of the paid plans (owner decision, 20 December 2026).
+export const PAID_PLAN_REQUIRED='PAID_PLAN_REQUIRED';
+const paidPlanMessage='Creating quotes and invoices is part of the Assistant and Agent Teams plans. Choose a plan to continue. Existing quotes, invoices and payments stay available.';
+// paidPlan, when given, is checked after the role check and before any work. It must fail closed (false on any error).
+export function businessHandler({transact,parse,run,action=null,resource=null,shouldAudit=()=>true,requiredRole=null,paidPlan=null,log=()=>{}}){
  if(action&&!resource)throw Error('Audit resource required');
  return async(req,res)=>{
   const actor=req.user?.id, companyId=req.user?.companyId;
@@ -50,6 +54,11 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
     const role=(await client.query('SELECT public.business_actor_role($1,$2) AS role',[companyId,actor])).rows[0]?.role;
     if(requiredRole ? role!==requiredRole : role!=='owner'&&role!=='admin')
      throw new BusinessHttpError(403,requiredRole==='owner'?'Business owner required':'Business administrator required');
+    if(paidPlan){
+     let paid=false;
+     try{paid=(await paidPlan(companyId))===true;}catch{paid=false;}
+     if(!paid)throw new BusinessHttpError(402,paidPlanMessage,PAID_PLAN_REQUIRED);
+    }
     const data=await run(client,companyId,input,actor);
     if(data==null)throw new BusinessHttpError(404,'Record not found');
     // Replay-aware routes explicitly distinguish a committed mutation from a successful no-op.
@@ -62,7 +71,7 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
    });
    return res.status(200).json({data:result});
   }catch(error){
-   if(error instanceof BusinessHttpError)return res.status(error.status).json({error:error.message});
+   if(error instanceof BusinessHttpError)return res.status(error.status).json(error.code?{error:error.message,code:error.code}:{error:error.message});
    if(error instanceof TypeError||error instanceof RangeError)return res.status(400).json({error:'Invalid business request'});
    if(error instanceof PaymentOverBalanceError)return res.status(409).json({error:'Payment was not recorded because it exceeds the remaining balance.',code:'PAYMENT_EXCEEDS_BALANCE'});
    const lifecycle=lifecycleConflicts.get(error?.message);

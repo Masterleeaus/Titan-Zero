@@ -5,6 +5,7 @@
  */
 
 import { storage } from '../../../../storage';
+import { isPluginOriginPlan, isPluginOriginReference, LEGACY_PLUGIN_BILLING_ERROR } from '../../legacy-plugin-boundary';
 import { NotificationService } from '../../../../services/notification-service';
 import { syncUserWithSubscription, applyPlanCredits } from '../../../../services/membership-service';
 import { emailService } from '../../../../services/email-service';
@@ -126,6 +127,7 @@ async function handleSubscriptionPayment(
   }
 
   const plan = await storage.getPlan(planId);
+  if (isPluginOriginPlan(plan)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (!plan) {
     return { success: false, error: 'Plan not found' };
   }
@@ -138,6 +140,7 @@ async function handleSubscriptionPayment(
   }
 
   const existingSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, existingSub)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   const subscriptionCode = data.subscription?.subscription_code || data.authorization?.authorization_code;
 
   if (existingSub) {
@@ -252,6 +255,7 @@ export async function handleSubscriptionDisable(
   }
 
   const userSub = await storage.getUserSubscriptionByPaystackCode(subscriptionCode);
+  if (await isPluginOriginReference(storage, userSub)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (!userSub) {
     logger.warn(`⚠️ [Paystack] Subscription ${subscriptionCode} not found in database`);
     return { success: true, action: 'subscription_not_found' };
@@ -285,6 +289,7 @@ export async function handleSubscriptionNotRenew(
   }
 
   const userSub = await storage.getUserSubscriptionByPaystackCode(subscriptionCode);
+  if (await isPluginOriginReference(storage, userSub)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (!userSub) {
     logger.warn(`⚠️ [Paystack] Subscription ${subscriptionCode} not found in database`);
     return { success: true, action: 'subscription_not_found' };
@@ -322,6 +327,7 @@ export async function handleInvoicePaymentFailed(
   }
 
   const userSub = await storage.getUserSubscriptionByPaystackCode(subscriptionCode);
+  if (await isPluginOriginReference(storage, userSub)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (!userSub) {
     return { success: true, action: 'subscription_not_found' };
   }
@@ -371,6 +377,7 @@ export async function handleRefundProcessed(
   }
 
   const transaction = await storage.getPaymentTransactionByGatewayId('paystack', reference);
+  if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!transaction) {
     return { success: false, error: 'Transaction not found for refund' };
@@ -436,6 +443,7 @@ export async function handleChargeback(
   }
 
   const transaction = await storage.getPaymentTransactionByGatewayId('paystack', reference);
+  if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!transaction) {
     return { success: false, error: 'Transaction not found for chargeback' };

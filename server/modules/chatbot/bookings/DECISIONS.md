@@ -334,3 +334,58 @@ Open for review. Each was the best option I could see; say if any should change.
   The interval lives on the calendar, not on the service, so the shared service catalogue (#629) is left alone.
 - CN5. **The settings card keeps day keys it does not edit.** It edits on/off, start and end per day, the buffer and
   the notice, and sends any other keys a day already holds (such as breaks from #1255) back unchanged.
+
+## Holding a time while a customer books (#630, Scheduled hold(), 22 Dec 2026)
+
+Replaces SL6 now that the first-release booking list is done and holds are next in the plan.
+
+- HO1. **Uses the 0052 `chatbot_booking_holds` table.** No migration. A hold lasts 60 to 1800 seconds (the table's
+  check), 10 minutes unless the caller asks otherwise. It is live while `released_at` is null and `expires_at` is in
+  the future. An expired hold simply stops counting; nothing has to clean it up.
+- HO2. **Same checks as a booking.** Not in the past, minimum notice, active staff, inside the calendar's and the staff
+  member's hours (breaks included), and not over their time off.
+- HO3. **A live hold blocks like a confirmed booking.** It blocks its calendar and, with a staff member, that person on
+  every calendar, with the calendar buffer. Free times leave it out and list it as busy with no detail. New bookings,
+  confirming a waitlisted booking, moves and other holds are all refused over it.
+- HO4. **No race between holds and bookings.** Placing a hold takes the same calendar lock and per-staff lock as a
+  booking, and every booking write checks live holds under those locks, so a hold and a booking for the same time
+  never both land.
+- HO5. **Booking with `hold_id` takes the hold over.** The hold must be live and cover exactly the same calendar, staff
+  member and times. It does not count against that booking, and the booking releases it in the same transaction, so
+  it cannot be used twice. Anything else is 409 "That hold has ended or is for another time. Pick a time again".
+  `hold_id` is only for confirming; a waitlist entry with one is refused.
+- HO6. **Authenticated staff route and owner booking page.** `holdSlot` and `releaseHold` are mounted through the
+  existing booking adapter; no public/guest assistant write authority is enabled. See booking-routes/DECISIONS.md.
+- HO7. **Lock-time expiry and company resource ceiling.** Hold acquisition starts its TTL only after the relevant
+  locks; conversion checks expiry after locking the hold row, not at request arrival. New holds also acquire a
+  company hold lock before calendar/staff locks, enforcing at most 100 live holds across processes. This is temporary
+  calendar-resource protection, not a subscription cap.
+
+## Repeating cleans (#706 booking side, #630 after-release, 22 Dec 2026)
+
+- RS1. **A repeating clean is a set of ordinary bookings.** `bookSeries` books every visit as its own confirmed
+  appointment, so reminders, moves, cancels, invoices and the quote handoff work on each visit unchanged. Migration
+  0088 adds `series_id` and `series_index` (1 to 52) to `chatbot_appointments`, and two rows of one company can never
+  share a series and visit number. Service agreements, visit generation and dispatch stay with #706; this is only the booking side.
+- RS2. **Repeats are every week, fortnight or four weeks, for 2 to 26 visits.** The last visit must start within 364
+  days of the first, the same horizon as a move. Calendar months are left out: "the 3rd Tuesday" and "the 31st" need
+  rules of their own and owners mostly ask for the three steps above.
+- RS3. **Each visit keeps the first visit's local time.** A 9:00 weekly clean stays at 9:00 when the clocks change. A
+  visit whose local time does not exist that day, or happens twice, is named as a problem, not shifted, matching how a
+  single local start is refused.
+- RS4. **All or nothing.** Every visit is checked for notice, working hours (calendar and staff) and time off, and the
+  422 names each visit that fails, so the owner can fix them all in one go. Storage then checks every visit for
+  clashes and time off under the calendar and staff locks in one transaction; a clash anywhere books nothing and the
+  409 names the visits. Booking only the free visits would leave the customer with gaps nobody asked for. The
+  PostgreSQL tests confirm this with two series racing for the same times.
+- RS5. **A repeat request returns the same series.** The new `series` ledger operation stores the first visit; a
+  replay finds the rest through its `series_id`. The same key with a different body is a 409.
+- RS6. **Cancelling a series cancels what is still to come.** `cancelSeries` cancels confirmed or waitlisted visits
+  that have not started, from a chosen visit number on, one at a time through the ordinary cancel, so each visit gets
+  its own status event. Visits already over or already cancelled are left alone.
+- RS7. **HTTP routes come next.** This change adds the service and storage only, like holds (HO6). The booking routes
+  and the booking assistant pick it up in a follow-up.
+
+- RS8/HO7. A series may not consume or override an individual slot hold. A live hold on any visit (including the same staff member on a different calendar) prevents the entire series, with no booking or request receipt written. PostgreSQL checks holds after acquiring the shared calendar/staff locks and uses the current storage clock, not request-start time. A single booking may still explicitly consume its exactly matching hold. Real race and release tests cover both outcomes.
+
+- HO8. Explicit reservation release locks the exact tenant-owned hold before sampling the storage clock, so expiry while waiting never reports a false release and cannot set a misleading release timestamp. Real PostgreSQL row-lock regression verifies expired and live release outcomes.

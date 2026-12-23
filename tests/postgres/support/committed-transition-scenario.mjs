@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import pg from 'pg';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './tenancy-migration-chain.mjs';
+import {seedPaidPlan} from './paid-plan-fixture.mjs';
 
 assert.ok(enabled,'Disposable PostgreSQL opt-in required');
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
@@ -17,10 +18,12 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0086_booking_calendar_settings'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0086_booking_calendar_settings','0088_booking_series'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id,name) VALUES('a-owner',''),('b-owner',''),($1,'Alpha Cleaner')",[U]);
  await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES ('a-owner',$1,'owner'),('b-owner',$2,'owner'),($3,$1,'member')",[A,B,U]);
+ // Quotes and invoices are paid features; both test companies hold a current paid plan.
+ await seedPaidPlan(db,A,'a-owner');await seedPaidPlan(db,B,'b-owner');
  const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer A') RETURNING id",[A])).rows[0].id;
  const property=(await db.query("INSERT INTO properties(company_id,client_id,address) VALUES($1,$2,'1 Test Street') RETURNING id",[A,customer])).rows[0].id;
 

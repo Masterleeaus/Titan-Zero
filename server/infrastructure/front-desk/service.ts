@@ -23,21 +23,26 @@ import {
  type AiStatus, type PlanLevel, type Usage,
 } from './contract.ts';
 import type {FreeAiMeter} from './free-ai-budget.ts';
+import type { CommercialGrant } from '../../workforce/runtime/commercial-entitlement.ts';
+import { sameCommercialGrant } from '../../workforce/runtime/commercial-provider-policy.ts';
+import { pluginGrantLevel } from './plugin-commercial-entitlement.ts';
+import { validSitePairingRevision } from '../../workforce/runtime/site-model-identity.ts';
 
-export type ActiveConnection = {id: string; companyId: string; secretCiphertext: string};
+export type PendingConnection = {id: string; companyId: string; secretCiphertext: string};
+export type ActiveConnection = PendingConnection & {pairingRevision: string};
 export type ConnectionSummary = {
  id: string; label: string; status: 'pending' | 'active' | 'revoked'; siteId: string | null;
  createdAt: string; pairedAt: string | null; lastUsedAt: string | null; pairingExpiresAt: string | null;
 };
-export type ClaimResult = {ok: true; connection: ActiveConnection} | {ok: false; reason: 'unknown_code' | 'site_in_use' | 'site_mismatch'};
+export type ClaimResult = {ok: true; connection: ActiveConnection} | {ok: false; reason: 'unknown_code' | 'site_in_use' | 'site_mismatch' | 'unavailable'};
 
 export interface FrontDeskStore {
  createConnection(row: {id: string; companyId: string; label: string; secretCiphertext: string; pairingCodeHash: string; pairingExpiresAt: Date; createdBy: string}): Promise<void>;
  listConnections(companyId: string): Promise<ConnectionSummary[]>;
  setPairingCode(companyId: string, id: string, codeHash: string, expiresAt: Date): Promise<boolean>;
  revokeConnection(companyId: string, id: string): Promise<boolean>;
- /** Atomic: consumes a live code and binds the site to that connection. */
- claimPairing(codeHash: string, siteId: string): Promise<ClaimResult>;
+ /** Atomic: prepare the signed answer against a locked live row before consuming code or replacing a site. */
+ claimPairing(codeHash: string, siteId: string, prepare: (connection: PendingConnection) => boolean): Promise<ClaimResult>;
  findActiveBySite(siteId: string): Promise<ActiveConnection | null>;
  /** Records a nonce for the site. False when it was already used. */
  useNonce(siteId: string, nonce: string, expiresAt: Date): Promise<boolean>;
@@ -69,7 +74,7 @@ const json = (status: number, value: unknown): HttpAnswer => ({
 
 export function createFrontDeskService({store, plans = null, crypto, model, meter, featureEndpoint, clock = Date.now, allowRequest = () => true, paidAccess, paidGrant, paidDispatch}: {
  store: FrontDeskStore;
- /** Plan levels for tzfd-entitlements/1. Null: the plan check answers 503 and the site keeps its cached level. */
+ /** Legacy admin plan projection, not signed paid entitlement authority. */
  plans?: FrontDeskPlanStore | null;
  crypto: Crypto;
  model: FrontDeskModel | null;
@@ -81,7 +86,7 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
  /** Per-site request budget. False answers allowance_exhausted. */
  allowRequest?: (siteId: string) => boolean;
  /** Current native subscription authority, independent of the legacy product-level projection. */
- paidAccess?: (companyId: string) => Promise<boolean>;
+ paidAccess?: (companyId: string) => Promise<CommercialGrant|null>;
  /** Persisted, explicit site grant for this operation; never infer it from a human role or request body. */
  paidGrant?: (principal: SitePrincipal, command: PaidCommand) => Promise<boolean>;
  /** Trusted shared-workforce adapter; absent until real site-scoped execution is mounted. */
@@ -97,7 +102,7 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
   try {
    const current = await store.findActiveBySite(site);
    return current && current.id === original.id && current.companyId === original.companyId &&
-    current.secretCiphertext === original.secretCiphertext ? null : json(401, {error: 'unauthorised'});
+    current.secretCiphertext === original.secretCiphertext && current.pairingRevision === original.pairingRevision ? null : json(401, {error: 'unauthorised'});
   } catch {
    // A temporary lookup failure is not proof that pairing was revoked.
    return json(503, {error: 'unavailable'});
@@ -150,22 +155,34 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    if (typeof site !== 'string' || !SITE_PATTERN.test(site) || typeof nonce !== 'string' || !NONCE_PATTERN.test(nonce) ||
     typeof code !== 'string' || !CODE_PATTERN.test(code)) return json(400, {error: 'bad_request'});
 
-   const claim = await store.claimPairing(pairingCodeHash(code), site);
+   // The store invokes this synchronously under the same row locks, before
+   // changing either the code or an existing site's active connection. A missing
+   // key, corrupt ciphertext or malformed decrypted secret must not burn a
+   // one-time code or disconnect a working pairing.
+   let answer: HttpAnswer | null = null;
+   const claim = await store.claimPairing(pairingCodeHash(code), site, (connection) => {
+    try {
+     const secret = crypto.decrypt(connection.secretCiphertext);
+     if (!SITE_SECRET_PATTERN.test(secret)) return false;
+     const now = nowSeconds();
+     const body = pairingAssertionBody({site, companyId: connection.companyId, nonce, nowSeconds: now, featureEndpoint});
+     const signed = signedHeaders(secret, nonce, body, now);
+     signed['X-TZFD-Contract'] = PAIRING_CONTRACT;
+     answer = {status: 200, headers: signed, body};
+     return true;
+    } catch {
+     // Credential material and raw crypto errors never enter the response/log.
+     return false;
+    }
+   });
    if (claim.ok === false) {
     if (claim.reason === 'unknown_code') return json(404, {error: 'invalid_code'});
+    if (claim.reason === 'unavailable') return json(503, {error: 'unavailable'});
     return json(409, {error: claim.reason});
    }
-   let secret: string;
-   try {
-    secret = crypto.decrypt(claim.connection.secretCiphertext);
-   } catch {
-    return json(503, {error: 'unavailable'});
-   }
-   const now = nowSeconds();
-   const body = pairingAssertionBody({site, companyId: claim.connection.companyId, nonce, nowSeconds: now, featureEndpoint});
-   const signed = signedHeaders(secret, nonce, body, now);
-   signed['X-TZFD-Contract'] = PAIRING_CONTRACT;
-   return {status: 200, headers: signed, body};
+   // The transaction committed the prepared answer, with no second decrypt or
+   // fallible response construction after code consumption.
+   return answer ?? json(503, {error: 'unavailable'});
   },
 
   /** GET plan check (tzfd-entitlements/1). Verify bearer/nonce and sign the unchanged v1 response body. */
@@ -176,7 +193,7 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    const bearer = /^Bearer ([0-9a-f]{64})$/.exec(h['authorization'] ?? '');
    if (!SITE_PATTERN.test(site) || !bearer) return json(401, {error: 'unauthorised'});
    const connection = await store.findActiveBySite(site);
-   if (!connection) return json(401, {error: 'unauthorised'});
+   if (!connection || !validSitePairingRevision(connection.pairingRevision)) return json(401, {error: 'unauthorised'});
    let secret: string;
    try {
     secret = crypto.decrypt(connection.secretCiphertext);
@@ -190,9 +207,10 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    const nonce = h['x-tzfd-nonce'] ?? '';
    if (!NONCE_PATTERN.test(nonce)) return json(400, {error: 'nonce_invalid'});
    if (!(await store.useNonce(site, nonce, new Date((now + 2 * SIGNATURE_WINDOW_S + 60) * 1000)))) return json(409, {error: 'replayed'});
-   if (!plans) return json(503, {error: 'unavailable'});
-   const stored = await plans.planLevel(connection.companyId);
-   const level: PlanLevel = isPlanLevel(stored) ? stored : 'free';
+   if (!paidAccess) return json(503, {error: 'unavailable'});
+   let level: PlanLevel;
+   try { level=pluginGrantLevel(connection.companyId,await paidAccess(connection.companyId)); }
+   catch { return json(503, {error:'unavailable'}); }
    await store.touch(connection.id).catch(() => undefined);
    const invalid = await liveBinding(site, connection);
    if (invalid) return invalid;
@@ -223,7 +241,7 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    const site = h['x-tzfd-site'] ?? '';
    if (!SITE_PATTERN.test(site)) return json(401, {error: 'unauthorised'});
    const connection = await store.findActiveBySite(site);
-   if (!connection) return json(401, {error: 'unauthorised'});
+   if (!connection || !validSitePairingRevision(connection.pairingRevision)) return json(401, {error: 'unauthorised'});
    let secret: string;
    try {
     secret = crypto.decrypt(connection.secretCiphertext);
@@ -268,54 +286,35 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    await store.touch(connection.id).catch(() => undefined);
    const invalid = await liveBinding(site, bound);
    if (invalid) return invalid;
-   // These legacy routes historically reached Titan-funded OpenAI. Require a live paid
-   // admission before any local processing, then keep FAQ/embed unavailable until they
-   // have a customer-funded provider route. The config kill switch cannot bypass this.
-   if (feature === 'faq.answer' || feature === 'faq.embed_query' || feature === 'insight.monthly') {
-    if (!plans) return answer('service_error', {reason: 'plan_unavailable'});
-    let level: string | null;
-    try { level = await plans.planLevel(bound.companyId); }
-    catch { return answer('service_error', {reason: 'plan_unavailable'}); }
-    const invalidPlanBinding = await liveBinding(site, bound);
-    if (invalidPlanBinding) return invalidPlanBinding;
-    if (level !== 'assistant' && level !== 'agent_team') return answer('service_error', {reason: 'plan_required'});
-    if (!paidAccess) return answer('service_error', {reason: 'plan_unavailable'});
-    try { if ((await paidAccess(bound.companyId)) !== true) return answer('service_error', {reason: 'plan_required'}); }
-    catch { return answer('service_error', {reason: 'plan_unavailable'}); }
-    const invalidAfterSubscription = await liveBinding(site, bound);
-    if (invalidAfterSubscription) return invalidAfterSubscription;
-    if (feature === 'faq.answer' || feature === 'faq.embed_query') return answer('service_error', {reason: 'feature_unavailable'});
+   // Signed plan level and feature admission come from the live explicit plugin-origin
+   // subscription, not the old platform projection or cached WordPress plan.
+   // Free local functionality never obtains a hosted credential.
+   const paidFeature=feature==='faq.answer'||feature==='faq.embed_query'||feature==='insight.monthly'||feature==='assistant.turn'||feature==='agent.run';
+   let grant:CommercialGrant|null=null;
+   if(paidFeature){
+    if(!paidAccess)return answer('service_error',{reason:'plan_unavailable'});
+    try{grant=await paidAccess(bound.companyId);}
+    catch{return answer('service_error',{reason:'plan_unavailable'});}
+    const invalidPlanBinding=await liveBinding(site,bound);
+    if(invalidPlanBinding)return invalidPlanBinding;
+    const level=pluginGrantLevel(bound.companyId,grant);
+    if(level==='free'||(feature==='agent.run'&&level!=='agent_team'))return answer('service_error',{reason:'plan_required'});
+    // Legacy FAQ/embed remain local-only/unavailable in the hosted path regardless of flags.
+    if(feature==='faq.answer'||feature==='faq.embed_query')return answer('service_error',{reason:'feature_unavailable'});
    }
    if (!allowRequest(site)) return answer('allowance_exhausted', {reason: 'rate_limited'});
-   // A paid caller's claimed company or cached plan is never authoritative. Check the
-   // live stored plan for the authenticated site, independently of the WordPress UI.
-   // Site admission is distinct from human actor authorization; neither a cached plan nor a signed scope alone grants execution.
    if (feature === 'assistant.turn' || feature === 'agent.run') {
-    let level: string | null;
-    try { level = plans ? await plans.planLevel(bound.companyId) : null; }
-    catch { return answer('service_error', {reason: 'plan_unavailable'}); }
-    if (!plans) return answer('service_error', {reason: 'plan_unavailable'});
-    const invalidPlanBinding = await liveBinding(site, bound);
-    if (invalidPlanBinding) return invalidPlanBinding;
-    if (level !== 'agent_team' && !(feature === 'assistant.turn' && level === 'assistant')) {
-     return answer('service_error', {reason: 'plan_required'});
-    }
-    if (paidAccess) {
-     try { if ((await paidAccess(bound.companyId)) !== true) return answer('service_error', {reason: 'plan_required'}); }
-     catch { return answer('service_error', {reason: 'plan_unavailable'}); }
-     const invalidAfterSubscription = await liveBinding(site, bound);
-     if (invalidAfterSubscription) return invalidAfterSubscription;
-    }
-    if (!paidDispatch || !paidAccess || !paidGrant) return answer('service_error', {reason: 'feature_unavailable'});
+    if (!paidDispatch || !paidAccess || !paidGrant || !grant) return answer('service_error', {reason: 'feature_unavailable'});
+    const originalGrant=grant;
     const command = parsePaidCommand(feature, payload);
     if (!command) return answer('service_error', {reason: 'invalid_payload'});
-    const principal: SitePrincipal = Object.freeze({kind:'front_desk_site', companyId:bound.companyId, connectionId:bound.id, siteId:site});
+    const principal: SitePrincipal = Object.freeze({kind:'front_desk_site', companyId:bound.companyId, connectionId:bound.id, siteId:site,pairingRevision:bound.pairingRevision});
     const authorize = async (): Promise<boolean> => {
      try {
       if (await liveBinding(site, bound)) return false;
-      const current = await plans.planLevel(bound.companyId);
-      if (current !== 'agent_team' && !(feature === 'assistant.turn' && current === 'assistant')) return false;
-      if ((await paidAccess(bound.companyId)) !== true || (await paidGrant(principal, command)) !== true) return false;
+      const current = await paidAccess(bound.companyId);
+      if (!current || !sameCommercialGrant(originalGrant,current) || pluginGrantLevel(bound.companyId,current)==='free')return false;
+      if ((await paidGrant(principal, command)) !== true) return false;
       return !(await liveBinding(site, bound));
      } catch { return false; }
     };

@@ -59,9 +59,10 @@ export interface PublicSeoSettings {
   structuredDataProduct: ProductSchema | null;
 }
 
-export function useSeoSettings() {
+export function useSeoSettings(enabled = true) {
   return useQuery<PublicSeoSettings>({
     queryKey: ["/api/public/seo"],
+    enabled,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     refetchOnWindowFocus: false,
   });

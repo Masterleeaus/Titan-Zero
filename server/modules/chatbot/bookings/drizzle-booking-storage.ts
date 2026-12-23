@@ -13,7 +13,7 @@
  *
  * Not wired to a database. Nothing in this file runs a migration. The tests render SQL only.
  */
-import { and, asc, eq, getTableColumns, gt, lt, ne, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, gt, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { requireCompanyId } from "../chatbot-scope.ts";
 import {
@@ -24,8 +24,11 @@ import {
   chatbotBookingSettings as settings,
   chatbotBookingStaffHours as staffHours,
   chatbotBookingStaffTimeOff as staffTimeOff,
+  chatbotBookingHolds as holds,
 } from "../db/bookings.ts";
 import type {
+  HoldRecord,
+  NewHold,
   AppointmentRecord,
   AppointmentStatus,
   CalendarRecord,
@@ -42,15 +45,18 @@ import type {
   WeeklyAvailability,
 } from "./types.ts";
 import type { IdempotentOperation } from "./idempotency.ts";
-import type {
-  BookingRequestEntry,
-  BookingStorage,
-  InsertAppointmentResult,
-  RescheduleChange,
-  SaveStaffHoursResult,
-  RescheduleResult,
-  TransitionChange,
-  TransitionResult,
+import {
+  MAX_COMPANY_LIVE_HOLDS,
+  type BookingRequestEntry,
+  type BookingStorage,
+  type InsertAppointmentResult,
+  type InsertHoldResult,
+  type InsertSeriesResult,
+  type RescheduleChange,
+  type SaveStaffHoursResult,
+  type RescheduleResult,
+  type TransitionChange,
+  type TransitionResult,
 } from "./booking-storage.ts";
 import {
   createSecretBox,
@@ -98,7 +104,7 @@ export interface DrizzleBookingStorageOptions {
   now?: () => Date;
 }
 
-export interface CalendarInsertInput extends NewCalendar {}
+export type CalendarInsertInput = NewCalendar;
 
 /**
  * Sealed token columns, or null for "clear the token". Undefined means "leave the token unchanged".
@@ -376,6 +382,109 @@ export const bookingQueries = {
       .limit(1);
   },
 
+  /**
+   * Live holds (#630) on this calendar or, with a staff member, held for them anywhere, that conflict with
+   * [startsAt, endsAt) under the buffer. exceptHoldId is the hold being turned into a booking.
+   */
+  holdConflicts(
+    db: Executor,
+    companyId: string,
+    calendarId: string,
+    staffUserId: string | null,
+    startsAt: Date,
+    endsAt: Date,
+    bufferMs: number,
+    now: Date,
+    exceptHoldId: string | null,
+  ) {
+    const owner = staffUserId
+      ? or(eq(holds.calendarId, calendarId), eq(holds.staffUserId, staffUserId))
+      : eq(holds.calendarId, calendarId);
+    return db
+      .select({ id: holds.id })
+      .from(holds)
+      .where(
+        and(
+          eq(holds.companyId, companyId),
+          owner,
+          isNull(holds.releasedAt),
+          gt(holds.expiresAt, now),
+          lt(holds.startsAt, new Date(endsAt.getTime() + bufferMs)),
+          gt(holds.endsAt, new Date(startsAt.getTime() - bufferMs)),
+          exceptHoldId ? ne(holds.id, exceptHoldId) : undefined,
+        ),
+      )
+      .limit(1);
+  },
+
+  /** Only hold creation takes this lock; order is company hold lock, calendar, then staff. */
+  lockCompanyHolds(db: Executor, companyId: string) {
+    return db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`chatbot_booking_hold:${companyId}`}, 0))`);
+  },
+
+  companyLiveHoldIds(db: Executor, companyId: string, now: Date) {
+    return db.select({ id: holds.id }).from(holds)
+      .where(and(eq(holds.companyId, companyId), isNull(holds.releasedAt), gt(holds.expiresAt, now)))
+      .limit(MAX_COMPANY_LIVE_HOLDS);
+  },
+
+  /** Live holds overlapping [from, to) on this calendar or held for this staff member (#630), earliest first. */
+  liveHoldsInRange(
+    db: Executor,
+    companyId: string,
+    calendarId: string,
+    staffUserId: string | null,
+    range: { from: Date; to: Date },
+    now: Date,
+  ) {
+    const owner = staffUserId
+      ? or(eq(holds.calendarId, calendarId), eq(holds.staffUserId, staffUserId))
+      : eq(holds.calendarId, calendarId);
+    return db
+      .select()
+      .from(holds)
+      .where(
+        and(
+          eq(holds.companyId, companyId),
+          owner,
+          isNull(holds.releasedAt),
+          gt(holds.expiresAt, now),
+          lt(holds.startsAt, range.to),
+          gt(holds.endsAt, range.from),
+        ),
+      )
+      .orderBy(asc(holds.startsAt));
+  },
+
+  holdById(db: Executor, companyId: string, id: string, lock = false) {
+    const query = db.select().from(holds).where(and(eq(holds.companyId, companyId), eq(holds.id, id))).limit(1);
+    return lock ? query.for("update") : query;
+  },
+
+  insertHold(db: Executor, companyId: string, input: NewHold, now: Date) {
+    return db
+      .insert(holds)
+      .values({
+        companyId,
+        calendarId: input.calendarId,
+        staffUserId: input.staffUserId,
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+        expiresAt: input.expiresAt,
+        createdAt: now,
+      })
+      .returning();
+  },
+
+  /** Releases a live hold. No row when it is missing, already released or already expired. */
+  releaseHold(db: Executor, companyId: string, id: string, now: Date) {
+    return db
+      .update(holds)
+      .set({ releasedAt: now })
+      .where(and(eq(holds.companyId, companyId), eq(holds.id, id), isNull(holds.releasedAt), gt(holds.expiresAt, now)))
+      .returning({ id: holds.id });
+  },
+
   insertTimeOff(db: Executor, companyId: string, input: NewTimeOff, now: Date) {
     return db
       .insert(staffTimeOff)
@@ -451,6 +560,15 @@ export const bookingQueries = {
       );
   },
 
+  /** The visits of one repeating booking, in visit order (#706). */
+  seriesAppointments(db: Executor, companyId: string, seriesId: string) {
+    return db
+      .select()
+      .from(appointments)
+      .where(and(eq(appointments.companyId, companyId), eq(appointments.seriesId, seriesId)))
+      .orderBy(asc(appointments.seriesIndex));
+  },
+
   appointmentById(db: Executor, companyId: string, id: string) {
     return db
       .select()
@@ -482,6 +600,8 @@ export const bookingQueries = {
         currency: input.currency ?? null,
         serviceId: input.serviceId ?? null,
         serviceVersion: input.serviceVersion ?? null,
+        seriesId: input.seriesId ?? null,
+        seriesIndex: input.seriesIndex ?? null,
         createdAt: now,
         updatedAt: now,
       })
@@ -665,6 +785,20 @@ function toCalendar(row: typeof calendars.$inferSelect): CalendarRecord {
   };
 }
 
+function toHold(row: typeof holds.$inferSelect): HoldRecord {
+  return {
+    id: row.id,
+    companyId: row.companyId,
+    calendarId: row.calendarId,
+    staffUserId: row.staffUserId ?? null,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    expiresAt: row.expiresAt,
+    releasedAt: row.releasedAt ?? null,
+    createdAt: row.createdAt,
+  };
+}
+
 function toAppointment(row: typeof appointments.$inferSelect): AppointmentRecord {
   return {
     id: row.id,
@@ -687,6 +821,8 @@ function toAppointment(row: typeof appointments.$inferSelect): AppointmentRecord
     currency: row.currency ?? null,
     serviceId: row.serviceId ?? null,
     serviceVersion: row.serviceVersion ?? null,
+    seriesId: row.seriesId ?? null,
+    seriesIndex: row.seriesIndex ?? null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -816,6 +952,27 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
     return away.length > 0;
   };
 
+  /**
+   * Live holds block like a booking (#630). Call after the calendar lock and hasStaffConflict, whose locks are the
+   * ones insertHold takes, so a hold and a booking for the same time never both land.
+   */
+  const hasHoldConflict = async (
+    exec: Executor,
+    scope: string,
+    calendarId: string,
+    staffUserId: string | null | undefined,
+    startsAt: Date,
+    endsAt: Date,
+    bufferMs: number,
+    now: Date,
+    exceptHoldId: string | null,
+  ): Promise<boolean> => {
+    const rows = await bookingQueries.holdConflicts(
+      exec, scope, calendarId, staffUserId ?? null, startsAt, endsAt, bufferMs, now, exceptHoldId,
+    );
+    return rows.length > 0;
+  };
+
   return {
     async insertCalendar(companyId, input, at) {
       const scope = requireCompanyId(companyId);
@@ -834,6 +991,56 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
         const exists = await bookingQueries.calendarById(tx, scope, id);
         return { ok: false as const, reason: exists[0] ? ("stale" as const) : ("not_found" as const) };
       });
+    },
+
+    async insertHold(companyId, input, at) {
+      const scope = requireCompanyId(companyId);
+      return db.transaction(async (tx): Promise<InsertHoldResult> => {
+        await bookingQueries.scopeIfUnset(tx, scope);
+        await bookingQueries.lockCompanyHolds(tx, scope);
+        const calendar = (await bookingQueries.lockCalendar(tx, scope, input.calendarId))[0];
+        if (!calendar) return { ok: false, reason: "calendar_not_found" };
+        const bufferMs = calendar.bufferMinutes * MINUTE_MS;
+        if (await hasConflict(tx, scope, input.calendarId, input.startsAt, input.endsAt, bufferMs, null)) {
+          return { ok: false, reason: "overlap" };
+        }
+        if (await hasStaffConflict(tx, scope, input.staffUserId, input.startsAt, input.endsAt, bufferMs, null)) {
+          return { ok: false, reason: "overlap" };
+        }
+        const lockAt = now();
+        if (input.startsAt.getTime() < lockAt.getTime()) return { ok: false, reason: "overlap" };
+        if ((await bookingQueries.companyLiveHoldIds(tx, scope, lockAt)).length >= MAX_COMPANY_LIVE_HOLDS) {
+          return { ok: false, reason: "hold_capacity" };
+        }
+        if (await hasHoldConflict(tx, scope, input.calendarId, input.staffUserId, input.startsAt, input.endsAt, bufferMs, lockAt, null)) {
+          return { ok: false, reason: "overlap" };
+        }
+        // Start the requested TTL only when the reservation can actually be made.
+        const ttlMs = input.expiresAt.getTime() - at.getTime();
+        const rows = await bookingQueries.insertHold(tx, scope, { ...input, expiresAt: new Date(lockAt.getTime() + ttlMs) }, lockAt);
+        return { ok: true, hold: toHold(rows[0]!) };
+      });
+    },
+
+    async findHold(companyId, id) {
+      const rows = await bookingQueries.holdById(db, requireCompanyId(companyId), id);
+      return rows[0] ? toHold(rows[0]) : null;
+    },
+
+    async releaseHold(companyId, id) {
+      const scope = requireCompanyId(companyId);
+      return db.transaction(async (tx) => {
+        await bookingQueries.scopeIfUnset(tx, scope);
+        // Wait for the exact tenant-owned row before sampling the storage clock.
+        // An expiry during the wait is not a successful release.
+        if (!(await bookingQueries.holdById(tx, scope, id, true))[0]) return false;
+        return (await bookingQueries.releaseHold(tx, scope, id, now())).length === 1;
+      });
+    },
+
+    async listLiveHolds(companyId, calendarId, staffUserId, range, at) {
+      const rows = await bookingQueries.liveHoldsInRange(db, requireCompanyId(companyId), calendarId, staffUserId, range, at);
+      return rows.map(toHold);
     },
 
     async findCalendar(companyId, id) {
@@ -862,6 +1069,33 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
           if (guard && (await hasStaffConflict(tx, scope, input.staffUserId, guard.startsAt, guard.endsAt, bufferMs, null))) {
             return { ok: false, reason: "overlap" };
           }
+          const holdId = guard?.holdId ?? null;
+          let holdAt = now();
+          if (holdId) {
+            const held = (await bookingQueries.holdById(tx, scope, holdId, true))[0];
+            // A request queued before expiry cannot consume a hold after it expires under lock.
+            holdAt = now();
+            if (
+              !held ||
+              held.releasedAt !== null ||
+              held.expiresAt.getTime() <= holdAt.getTime() ||
+              held.calendarId !== input.calendarId ||
+              (held.staffUserId ?? null) !== (input.staffUserId ?? null) ||
+              held.startsAt.getTime() !== input.startsAt.getTime() ||
+              held.endsAt.getTime() !== input.endsAt.getTime()
+            ) {
+              return { ok: false, reason: "hold_invalid" };
+            }
+          }
+          if (
+            guard &&
+            (await hasHoldConflict(tx, scope, input.calendarId, input.staffUserId, guard.startsAt, guard.endsAt, bufferMs, holdAt, holdId))
+          ) {
+            return { ok: false, reason: "overlap" };
+          }
+          if (holdId && (await bookingQueries.releaseHold(tx, scope, holdId, holdAt)).length !== 1) {
+            return { ok: false, reason: "hold_invalid" };
+          }
           const rows = await bookingQueries.insertAppointment(tx, scope, input, bufferMs, at);
           const record = toAppointment(rows[0]!);
           await recordRequest(tx, scope, request, record.id, at);
@@ -872,6 +1106,57 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
         if (isOverlapViolation(err)) return { ok: false, reason: "overlap" };
         throw err;
       }
+    },
+
+    async insertSeries(companyId, inputs, guards, at, request): Promise<InsertSeriesResult> {
+      const scope = requireCompanyId(companyId);
+      const first = inputs[0];
+      if (!first || inputs.length !== guards.length || guards.some((guard, i) => guard.holdId || guard.calendarId !== inputs[i]?.calendarId ||
+        (guard.staffUserId ?? null) !== (inputs[i]?.staffUserId ?? null) || guard.startsAt.getTime() !== inputs[i]?.startsAt.getTime() ||
+        guard.endsAt.getTime() !== inputs[i]?.endsAt.getTime()) || inputs.some(input => input.calendarId !== first.calendarId || input.staffUserId !== first.staffUserId)) {
+        throw new Error("insertSeries requires one calendar/staff and one guard per visit without hold override");
+      }
+      try {
+        return await db.transaction(async (tx): Promise<InsertSeriesResult> => {
+          // One calendar and one staff member for the whole series, so one lock of each covers every visit.
+          const calendar = (await bookingQueries.lockCalendar(tx, scope, first.calendarId))[0];
+          if (!calendar || inputs.some((input) => input.calendarId !== first.calendarId)) {
+            return { ok: false, reason: "calendar_not_found" };
+          }
+          if (request && (await bookingQueries.bookingRequest(tx, scope, request.operation, request.actor, request.key))[0]) {
+            return { ok: false, reason: "duplicate_request" };
+          }
+          const bufferMs = calendar.bufferMinutes * MINUTE_MS;
+          const positions: number[] = [];
+          for (const [i, guard] of guards.entries()) {
+            if (
+              (await hasConflict(tx, scope, first.calendarId, guard.startsAt, guard.endsAt, bufferMs, null)) ||
+              (await hasStaffConflict(tx, scope, inputs[i]!.staffUserId, guard.startsAt, guard.endsAt, bufferMs, null)) ||
+              (await hasHoldConflict(tx, scope, first.calendarId, inputs[i]!.staffUserId, guard.startsAt, guard.endsAt, bufferMs, now(), null))
+            ) {
+              positions.push(i);
+            }
+          }
+          if (positions.length > 0) return { ok: false, reason: "overlap", positions };
+          const records: AppointmentRecord[] = [];
+          for (const input of inputs) {
+            const rows = await bookingQueries.insertAppointment(tx, scope, input, bufferMs, at);
+            records.push(toAppointment(rows[0]!));
+          }
+          await recordRequest(tx, scope, request, records[0]!.id, at);
+          return { ok: true, records };
+        });
+      } catch (err) {
+        if (err instanceof DuplicateBookingRequest) return { ok: false, reason: "duplicate_request" };
+        // The exclusion constraint caught a clash the checks above missed; which visit is unknown, so name none.
+        if (isOverlapViolation(err)) return { ok: false, reason: "overlap", positions: [] };
+        throw err;
+      }
+    },
+
+    async listSeries(companyId, seriesId) {
+      const rows = await bookingQueries.seriesAppointments(db, requireCompanyId(companyId), seriesId);
+      return rows.map(toAppointment);
     },
 
     async findBookingRequest(companyId, operation, actor, key) {
@@ -915,6 +1200,11 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
             if (await hasStaffConflict(tx, scope, current.staffUserId, current.startsAt, current.endsAt, bufferMs, id)) {
               return { ok: false, reason: "overlap" };
             }
+            if (
+              await hasHoldConflict(tx, scope, current.calendarId, current.staffUserId, current.startsAt, current.endsAt, bufferMs, now(), null)
+            ) {
+              return { ok: false, reason: "overlap" };
+            }
           }
           const rows = await bookingQueries.updateAppointmentStatus(tx, scope, id, change, at);
           if (rows.length === 0) return { ok: false, reason: "stale_status" };
@@ -955,6 +1245,11 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
             return { ok: false, reason: "overlap" };
           }
           if (await hasStaffConflict(tx, scope, current.staffUserId, change.startsAt, change.endsAt, bufferMs, id)) {
+            return { ok: false, reason: "overlap" };
+          }
+          if (
+            await hasHoldConflict(tx, scope, current.calendarId, current.staffUserId, change.startsAt, change.endsAt, bufferMs, now(), null)
+          ) {
             return { ok: false, reason: "overlap" };
           }
           const rows = await bookingQueries.updateAppointmentTimes(tx, scope, id, change, bufferMs, at);

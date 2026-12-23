@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pool } from "../../db";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
 import { withTenant, type TenantPool } from "../../infrastructure/database/tenant-context";
+import { createPaidPlanEntitlement } from "../../workforce/runtime/paid-plan-entitlement.ts";
 import { getTenantJobCompletionReview, changeTenantJobCompletionReview, JobCompletionReviewError } from "../../workforce/smart-tasks/job-completion-runner.ts";
 import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
@@ -13,7 +14,7 @@ import { suggestStarter } from "../../modules/business/onboarding-starter.mjs";
 import { planQuoteTransition } from "../../modules/business/quote-lifecycle.mjs";
 import { createCatalogueQuote, quoteProjection } from "../../modules/business/quote-create-store.mjs";
 import { createMultilineQuote } from "../../modules/business/multiline-quote-store.mjs";
-import { bindBookingCustomer, createQuoteForBooking, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
+import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
@@ -23,6 +24,7 @@ import { guardedJobTransition } from "../../modules/business/job-intake/transiti
 import { registerJobIntakeRoutes } from "./job-intake-routes";
 import { registerFieldCaptureRoutes } from "./field-capture-routes";
 import { registerOperationsReviewRoutes } from "./operations-review-routes";
+import { createServiceInvoiceShareLink, revokeServiceInvoiceShareLink, readServiceInvoiceShareLink } from "../../modules/business/service-invoice-share-store.mjs";
 
 const uuid = z.string().uuid();
 const money = z.number().int().min(0).max(2147483647);
@@ -82,8 +84,14 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   registerOperationsReviewRoutes(app);
   const prefix = "/api/desk/business";
   const transact = (companyId, work) => withTenant(pool,companyId,work);
+  // Creating quotes and invoices needs a current paid plan (Assistant or Agent Teams; owner decision 20 Dec 2026).
+  // Reading, issuing, recording payments and the free quote request form are not gated. Owner pool, fails closed.
+  const paidPlan = createPaidPlanEntitlement({
+    db: { query: async (sql, values) => ({ rows: (await pool.query(sql, [...values])).rows }) },
+  }).hasPaidPlan;
+  const paidActions = new Set(["business.quote.create","business.invoice.create"]);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {
-    const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,log:error=>logger.error("[Business workflow] request failed",error)});
+    const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,paidPlan:action&&paidActions.has(action)?paidPlan:null,log:error=>logger.error("[Business workflow] request failed",error)});
     app[method](prefix+path,authenticateToken as RequestHandler,handler as RequestHandler);
   };
   // Only the authenticated actor and company can select current eligible staff.
@@ -133,11 +141,18 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     }).strict()),(c,co,i)=>createMultilineQuote(c,co,i),"business.quote.create",data=>data.quote.id,data=>data.created !== false);
   }
   const bookingId = z.object({bookingId:z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/)}).strict();
-  const binding = input(bookingId,z.object({clientId:uuid,propertyId:uuid.nullable().optional(),verified:z.literal(true)}).strict());
+  // Exact booking handoff includes contact PII; do not cache this read.
+  const handoff = businessHandler({transact,parse:req=>({...checked(bookingId,req.params),...checked(empty,req.query)}),run:(c,co,i)=>readBookingHandoff(c,co,i.bookingId),log:error=>logger.error("[Booking handoff] request failed",error)});
+  app.get(prefix+"/bookings/:bookingId/handoff",(_req,res,next)=>{res.setHeader("Cache-Control","no-store");next();},authenticateToken as RequestHandler,handoff as RequestHandler);
+  const bookingVersion=z.number().int().min(1).max(2147483647);
+  const binding = input(bookingId,z.object({clientId:uuid,propertyId:uuid.nullable().optional(),verified:z.literal(true),expectedVersion:bookingVersion}).strict());
   register("post","/bookings/:bookingId/customer-binding",req=>({...binding(req),actor:req.user.id}),
-    (c,co,{bookingId,actor,...i})=>bindBookingCustomer(c,co,bookingId,i,actor));
+    async(c,co,{bookingId,actor,...i})=>{
+      const result=await bindBookingCustomer(c,co,bookingId,i,actor);
+      return result?{...result,companyId:co,bookingId,bookingVersion:i.expectedVersion}:null;
+    });
   register("post","/bookings/:bookingId/quote",input(bookingId,z.object({
-    clientId:uuid,propertyId:uuid.nullable().optional(),serviceId:uuid,
+    clientId:uuid,propertyId:uuid.nullable().optional(),serviceId:uuid,expectedVersion:bookingVersion,
     taxRateBps:z.number().int().min(0).max(10000),
     notes:z.string().max(4000).nullable().optional(),expiresAt:date.nullable().optional(),
   }).strict()),(c,co,{bookingId,...i})=>createQuoteForBooking(c,co,bookingId,i),"business.quote.create",data=>data.quote.id,data=>data.created !== false);
@@ -232,6 +247,13 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
   register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
+  // Customer view link (#1115): the secret is returned once on creation; reads show status only.
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+    (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
+  register("post","/invoices/:invoiceId/share-link",input(invoiceId),
+    (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");
+  register("post","/invoices/:invoiceId/share-link/revoke",input(invoiceId),
+    (c,co,i,actor)=>revokeServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share_revoke");
   register("get","/payment-methods",req=>checked(empty,req.query),(c,co)=>listServicePaymentMethods(c,co),null,undefined,undefined,"owner");
   register("put","/payment-methods/:method",input(paymentMethodParams,paymentMethodSettings),
     (c,co,{method,...settings},actor)=>replaceServicePaymentMethod(c,co,actor,method,settings),null,undefined,undefined,"owner");

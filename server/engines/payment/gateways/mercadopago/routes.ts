@@ -6,11 +6,12 @@
 
 import express, { Request, Response, Router } from 'express';
 import { storage } from '../../../../storage';
+import { isPluginOriginPlan, isPluginOriginReference, LEGACY_PLUGIN_BILLING_ERROR } from '../../legacy-plugin-boundary';
 import { authenticateToken, AuthRequest } from '../../../../middleware/auth';
 import { hasActiveMembership, syncUserWithSubscription, applyPlanCredits } from '../../../../services/membership-service';
 import { queueFailedWebhook } from '../../../../services/webhook-retry-service';
 import { NotificationService } from '../../../../services/notification-service';
-import { recordWebhookReceived } from '../../webhook-helper';
+import { recordWebhookReceived, FRONTEND_URL } from '../../webhook-helper';
 import { generateInvoiceForTransaction } from '../../invoice-service';
 import { PaymentAuditService } from '../../audit';
 import { emailService } from '../../../../services/email-service';
@@ -36,7 +37,6 @@ import {
   handleDisputeCreated,
   handleCreditsPayment,
 } from './handlers';
-import { FRONTEND_URL } from '../../webhook-helper';
 import { logger } from '../../../../utils/logger';
 
 const router: Router = express.Router();
@@ -254,6 +254,7 @@ router.post('/create-subscription', authenticateToken, async (req: AuthRequest, 
     }
 
     const plan = await storage.getPlan(planId);
+    if (isPluginOriginPlan(plan) || await isPluginOriginReference(storage, await storage.getUserSubscription(userId))) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (!plan) {
       return res.status(404).json({ error: 'Plan not found' });
     }
@@ -303,6 +304,7 @@ router.post('/confirm-subscription', authenticateToken, async (req: AuthRequest,
     }
 
     const plan = await storage.getPlan(planId);
+    if (isPluginOriginPlan(plan)) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (!plan) {
       return res.status(404).json({ error: 'Plan not found' });
     }
@@ -316,6 +318,7 @@ router.post('/confirm-subscription', authenticateToken, async (req: AuthRequest,
     }
 
     const existingSubscription = await storage.getUserSubscription(userId);
+    if (await isPluginOriginReference(storage, existingSubscription)) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (existingSubscription?.mercadopagoSubscriptionId && existingSubscription.mercadopagoSubscriptionId !== subscriptionId) {
       try {
         await cancelMercadoPagoSubscription(existingSubscription.mercadopagoSubscriptionId);
@@ -413,6 +416,7 @@ router.post('/cancel-subscription', authenticateToken, async (req: AuthRequest, 
     const { cancelImmediately = false } = req.body;
 
     const subscription = await storage.getUserSubscription(userId);
+    if (await isPluginOriginReference(storage, subscription)) return res.status(409).json({ error: LEGACY_PLUGIN_BILLING_ERROR });
     if (!subscription?.mercadopagoSubscriptionId) {
       return res.status(404).json({ error: 'No active MercadoPago subscription found' });
     }

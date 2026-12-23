@@ -42,7 +42,7 @@ import { BUILDER_ROUTES_FLAG, createBuilderRouter } from "../builder-routes/buil
 import { DrizzleBuilderStorage } from "../builder-routes/builder-storage.ts";
 
 // Bookings
-import { BOOKING_ROUTES_FLAG, createBookingRouter } from "../booking-routes/router.ts";
+import { BOOKING_HOLD_RATE_POLICY, BOOKING_ROUTES_FLAG, createBookingRouter } from "../booking-routes/router.ts";
 import { createBookingRoutesService } from "../booking-routes/bookings-adapter.ts";
 import { createBookingService } from "../bookings/booking-service.ts";
 import { createDrizzleBookingStorage } from "../bookings/drizzle-booking-storage.ts";
@@ -68,6 +68,7 @@ import { createWidgetExpressHandlers } from "../widget/express.ts";
 import { createFixedWindowLimiter, type RateLimitPolicy } from "../widget/rate-limit.ts";
 import {
   createDrizzleRateLimitStore,
+  createMemoryRateLimitStore,
   createSharedRateLimiter,
   type SharedRateLimitPolicy,
 } from "../widget/rate-limit-store.ts";
@@ -140,6 +141,8 @@ export interface ChatbotWiringDeps {
   builderModeGuard?: RequestHandler[];
   /** Role check, shaped like requireRole in server/middleware/auth.ts. Optional: without it the routers refuse every request. */
   requireRole?: (...roles: string[]) => RequestHandler;
+  /** Current native company owner/admin membership for reservation and other owner-only booking commands. */
+  requireBookingOwnerAccess?: RequestHandler;
   /**
    * Resolves the staff caller for the agent surface from req.user (see agent-routes/staff-identity.ts). Runs behind
    * deps.authenticate. Optional: without it every agent call answers 401.
@@ -299,7 +302,9 @@ export function mountChatbotModule(app: Pick<Express, "use">, deps: ChatbotWirin
       service: createBookingRoutesService({ service, storage }),
       authenticate: deps.authenticate,
       requireRole: deps.requireRole,
+      requireBookingOwnerAccess: deps.requireBookingOwnerAccess,
       env: withLegacyFlag(env, BOOKING_ROUTES_FLAG),
+      holdRateLimiter: createSharedRateLimiter(createMemoryRateLimitStore(), BOOKING_HOLD_RATE_POLICY, () => clock().getTime()),
     });
     result.routers.bookings = router;
     mountAt(WIRING_PREFIXES.bookings, [deps.authenticate, deps.requireCompanyScope, router]);
