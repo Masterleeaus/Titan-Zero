@@ -1,17 +1,11 @@
 # Skilled curriculum port — pass 01
 
-This directory contains a first source-preserving batch from `Masterleeaus/Skilled` for the Titan Zero course integration described in issue #631.
+This directory contains the first source-preserving batch for Titan Zero issue #1321.
 
-## What this pass contains
+- One source lesson from each of 22 located course folders for the 23 in-scope tracks.
+- Ten shared property-maintenance partner-module lessons, retained as shared records.
+- Original source paths, lesson IDs, source statuses and source commit are recorded in the curriculum port manifest.
 
-- The first available lesson file from each of the 22 course folders located for the 23 approved tracks.
-- The 10 Skilled property-maintenance partner-module lessons, retained as shared module files.
-- A source-to-target manifest with canonical course IDs, original paths, lesson IDs, source statuses and the exact Skilled commit.
+The construction-site clean-up track has no dedicated course folder. Its source lessons were subsequently located under Skilled's `curriculum/shared/cleaning/` and are recorded in pass 02. Do not infer that a course folder must exist for a canonical course slug.
 
-## Porting boundary
-
-Source lesson JSON is copied without editorial rewrite. Every lesson is retained in its source status; the imported samples are drafts. This pass is **staged and not mounted** in the learner retrieval path, so none of this content is published or available to learners. Existing publication, assessment-answer privacy, tenancy and verified-competency controls remain authoritative.
-
-The construction-site clean-up course is in the approved scope, but its folder-to-source-file location was not resolved from the current Skilled course directory map. The manifest records that gap rather than guessing. Resolve the source mapping before importing its content.
-
-The remaining lessons and assessments for all tracks, the canonical curriculum structure, shared lesson pins, review disposition, native persistence and UI/API integration remain future passes. Do not infer course completion from this sample batch.
+This batch is staged, not mounted in the runtime learner retrieval path. All source content remains draft/review-only until its proper human content approval is recorded. The remaining lessons, assessments, shared placements and native integration remain outstanding.

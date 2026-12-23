@@ -1,316 +1,358 @@
 {
   "schemaVersion": 1,
-  "pass": 1,
-  "status": "staged-not-mounted",
   "source": {
     "repository": "Masterleeaus/Skilled",
     "ref": "Main",
     "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
   },
   "scope": {
-    "courseTracks": 23,
+    "courseTracks": [
+      "residential",
+      "commercial",
+      "bond",
+      "postcon",
+      "construction",
+      "strata",
+      "hardfloor",
+      "carpet",
+      "window",
+      "pressure",
+      "roof",
+      "solar",
+      "healthcare",
+      "medequip",
+      "shortstay",
+      "cardetail",
+      "appliance",
+      "stone",
+      "garden",
+      "portfolio",
+      "pool",
+      "pond",
+      "aquarium"
+    ],
     "sharedPropertyMaintenanceModule": true,
     "excluded": [
       "handyman standalone course",
       "general handyman and trade work"
     ]
   },
+  "inventory": {
+    "uniqueInScopeLessonFiles": 759,
+    "allSourceStatuses": {
+      "DRAFT": 759
+    },
+    "publicationApproved": 0,
+    "assessmentFilesMatchingInScopeIds": 582,
+    "coursePlacementCounts": {
+      "appliance": 148,
+      "aquarium": 125,
+      "bond": 224,
+      "cardetail": 164,
+      "carpet": 170,
+      "commercial": 325,
+      "garden": 141,
+      "residential": 257,
+      "hardfloor": 168,
+      "healthcare": 220,
+      "medequip": 136,
+      "pond": 126,
+      "pool": 178,
+      "postcon": 184,
+      "pressure": 136,
+      "portfolio": 121,
+      "roof": 135,
+      "shortstay": 234,
+      "solar": 178,
+      "stone": 148,
+      "strata": 214,
+      "window": 172,
+      "construction": 151
+    }
+  },
+  "portPasses": [
+    {
+      "pass": 1,
+      "courseLessonFiles": 22,
+      "propertyMaintenanceModuleFiles": 10,
+      "status": "staged-not-mounted"
+    },
+    {
+      "pass": 2,
+      "courseLessonFiles": 30,
+      "assessmentFiles": 20,
+      "status": "staged-not-mounted"
+    }
+  ],
   "courseTracks": [
     {
       "courseId": "residential",
       "title": "Residential cleaning",
-      "folder": "residential-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C11-L01",
-      "lessonTitle": "Customer scope and access",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/residential-cleaning/C11-L01.json",
-      "targetPath": "courses/residential/C11-L01.json"
+      "folder": "residential-cleaning"
     },
     {
       "courseId": "commercial",
       "title": "Commercial and office cleaning",
-      "folder": "commercial-and-office-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C08-L01",
-      "lessonTitle": "Workstations, shared electronics and office fixtures",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C08-L01.json",
-      "targetPath": "courses/commercial/C08-L01.json"
+      "folder": "commercial-and-office-cleaning"
     },
     {
       "courseId": "bond",
       "title": "Bond and end-of-lease cleaning",
-      "folder": "bond-and-end-of-lease-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C06-L01",
-      "lessonTitle": "Bond-clean scope, inclusions and exclusions",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/bond-and-end-of-lease-cleaning/C06-L01.json",
-      "targetPath": "courses/bond/C06-L01.json"
+      "folder": "bond-and-end-of-lease-cleaning"
     },
     {
       "courseId": "postcon",
       "title": "Post-construction cleaning",
-      "folder": "post-construction-clean",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-PCC-01",
-      "lessonTitle": "Post-construction final clean sequence (dust-to-finish)",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/post-construction-clean/NEW-PCC-01.json",
-      "targetPath": "courses/postcon/NEW-PCC-01.json"
+      "folder": "post-construction-clean"
     },
     {
       "courseId": "construction",
       "title": "Construction-site clean-up",
-      "folder": "construction",
-      "missing": true,
-      "portStatus": "source-folder-unresolved",
-      "lessonId": null,
-      "lessonTitle": null,
-      "sourceStatus": null,
-      "sourcePath": null,
-      "targetPath": null
+      "folder": "shared/cleaning",
+      "specificLessonIds": [
+        "construction-site-cleaning-L01",
+        "construction-site-cleaning-L02",
+        "construction-site-cleaning-L03",
+        "construction-site-cleaning-L04",
+        "construction-site-cleaning-L05",
+        "construction-site-cleaning-L06",
+        "construction-site-cleaning-L07",
+        "construction-site-cleaning-L08",
+        "construction-site-cleaning-L10",
+        "construction-site-cleaning-L11"
+      ],
+      "sourceMappingResolved": true
     },
     {
       "courseId": "strata",
       "title": "Strata and common-area cleaning",
-      "folder": "strata-and-common-area-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-STR-01",
-      "lessonTitle": "Strata by-laws, common property and access rules",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/strata-and-common-area-cleaning/NEW-STR-01.json",
-      "targetPath": "courses/strata/NEW-STR-01.json"
+      "folder": "strata-and-common-area-cleaning"
     },
     {
       "courseId": "hardfloor",
       "title": "Hard-floor care",
-      "folder": "hard-floor-care",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-HFC-01",
-      "lessonTitle": "Hard floor identification: timber, stone, tile, vinyl, concrete",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/hard-floor-care/NEW-HFC-01.json",
-      "targetPath": "courses/hardfloor/NEW-HFC-01.json"
+      "folder": "hard-floor-care"
     },
     {
       "courseId": "carpet",
       "title": "Carpet and upholstery cleaning",
-      "folder": "carpet-and-upholstery-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C13-L01",
-      "lessonTitle": "Fibre and construction identification",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L01.json",
-      "targetPath": "courses/carpet/C13-L01.json"
+      "folder": "carpet-and-upholstery-cleaning"
     },
     {
       "courseId": "window",
-      "title": "Window cleaning",
-      "folder": "window-cleaning-all-heights",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C15-L01",
-      "lessonTitle": "Glass and frame survey",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/window-cleaning-all-heights/C15-L01.json",
-      "targetPath": "courses/window/C15-L01.json"
+      "title": "Window cleaning (all heights)",
+      "folder": "window-cleaning-all-heights"
     },
     {
       "courseId": "pressure",
-      "title": "Pressure cleaning",
-      "folder": "pressure-cleaning-all-heights",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "pressure-cleaning-L01",
-      "lessonTitle": "Scope and surface survey",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/pressure-cleaning-all-heights/pressure-cleaning-L01.json",
-      "targetPath": "courses/pressure/pressure-cleaning-L01.json"
+      "title": "Pressure cleaning (all heights)",
+      "folder": "pressure-cleaning-all-heights"
     },
     {
       "courseId": "roof",
       "title": "Roof soft washing",
-      "folder": "roof-soft-washing",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "roof-cleaning-soft-washing-L01",
-      "lessonTitle": "Job scope, ownership and safe authorisation",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/roof-soft-washing/roof-cleaning-soft-washing-L01.json",
-      "targetPath": "courses/roof/roof-cleaning-soft-washing-L01.json"
+      "folder": "roof-soft-washing"
     },
     {
       "courseId": "solar",
       "title": "Solar-panel cleaning",
-      "folder": "solar-panel-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "solar-panel-cleaning-L01",
-      "lessonTitle": "Client permissions and system ownership",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/solar-panel-cleaning/solar-panel-cleaning-L01.json",
-      "targetPath": "courses/solar/solar-panel-cleaning-L01.json"
+      "folder": "solar-panel-cleaning"
     },
     {
       "courseId": "healthcare",
-      "title": "Healthcare cleaning",
-      "folder": "healthcare-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-HLC-01",
-      "lessonTitle": "NDIS participant homes and support-worker boundaries",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/healthcare-cleaning/NEW-HLC-01.json",
-      "targetPath": "courses/healthcare/NEW-HLC-01.json"
+      "title": "Healthcare cleaning (including NDIS homes)",
+      "folder": "healthcare-cleaning"
     },
     {
       "courseId": "medequip",
-      "title": "Medical-equipment cleaning",
-      "folder": "medical-equipment-cleaning",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "medical-equipment-cleaning-L01",
-      "lessonTitle": "Scope, authority and prohibited tasks",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/medical-equipment-cleaning/medical-equipment-cleaning-L01.json",
-      "targetPath": "courses/medequip/medical-equipment-cleaning-L01.json"
+      "title": "Medical-equipment cleaning (external only)",
+      "folder": "medical-equipment-cleaning"
     },
     {
       "courseId": "shortstay",
       "title": "Short-stay turnover cleaning",
-      "folder": "short-stay-turnover",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C07-L01",
-      "lessonTitle": "Short-stay departure-to-arrival turnover planning",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/short-stay-turnover/C07-L01.json",
-      "targetPath": "courses/shortstay/C07-L01.json"
+      "folder": "short-stay-turnover"
     },
     {
       "courseId": "cardetail",
       "title": "Car detailing",
-      "folder": "car-detailing",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "CAR-BUS-04",
-      "lessonTitle": "Pricing and quoting for detailing packages",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/car-detailing/CAR-BUS-04.json",
-      "targetPath": "courses/cardetail/CAR-BUS-04.json"
+      "folder": "car-detailing"
     },
     {
       "courseId": "appliance",
-      "title": "Appliance cleaning",
-      "folder": "appliance",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-APP-01",
-      "lessonTitle": "Scope, authority and exclusions for appliance cleaning",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/appliance/NEW-APP-01.json",
-      "targetPath": "courses/appliance/NEW-APP-01.json"
+      "title": "Appliance and machine cleaning",
+      "folder": "appliance"
     },
     {
       "courseId": "stone",
-      "title": "Stone and terrazzo care/restoration",
-      "folder": "stone",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-STN-01",
-      "lessonTitle": "Confirm the surface before work: natural stone, terrazzo or engineered stone",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/stone/NEW-STN-01.json",
-      "targetPath": "courses/stone/NEW-STN-01.json"
+      "title": "Stone and terrazzo restoration",
+      "folder": "stone"
     },
     {
       "courseId": "garden",
       "title": "Garden maintenance and clean-ups",
-      "folder": "garden-maintenance-and-clean-ups",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-GAR-01",
-      "lessonTitle": "Hedge trimming and shaping",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/NEW-GAR-01.json",
-      "targetPath": "courses/garden/NEW-GAR-01.json"
+      "folder": "garden-maintenance-and-clean-ups"
     },
     {
       "courseId": "portfolio",
       "title": "Real-estate portfolio management",
-      "folder": "real-estate-portfolio-management",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "C19-L01",
-      "lessonTitle": "Portfolio intake",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/real-estate-portfolio-management/C19-L01.json",
-      "targetPath": "courses/portfolio/C19-L01.json"
+      "folder": "real-estate-portfolio-management"
     },
     {
       "courseId": "pool",
       "title": "Pool and spa servicing",
-      "folder": "pool",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "pool-cleaning-L01",
-      "lessonTitle": "Scope, site classification and authority",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/pool/pool-cleaning-L01.json",
-      "targetPath": "courses/pool/pool-cleaning-L01.json"
+      "folder": "pool"
     },
     {
       "courseId": "pond",
       "title": "Pond and water-feature maintenance",
-      "folder": "pond",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-POND-01",
-      "lessonTitle": "Pond ecology, fish and plant balance",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/pond/NEW-POND-01.json",
-      "targetPath": "courses/pond/NEW-POND-01.json"
+      "folder": "pond"
     },
     {
       "courseId": "aquarium",
       "title": "Aquarium maintenance",
-      "folder": "aquarium",
-      "portStatus": "first-source-lesson-staged",
-      "lessonId": "NEW-AQU-01",
-      "lessonTitle": "Freshwater, brackish, marine and planted systems",
-      "sourceStatus": "DRAFT",
-      "sourcePath": "curriculum/courses/aquarium/NEW-AQU-01.json",
-      "targetPath": "courses/aquarium/NEW-AQU-01.json"
+      "folder": "aquarium"
     }
   ],
-  "sharedModules": [
-    {
-      "id": "property-maintenance",
-      "title": "Property-maintenance partner module",
-      "portStatus": "lessons-staged",
-      "lessonCount": 10,
-      "sourcePaths": [
-        "curriculum/courses/handyman/property-maintenance-L02.json",
-        "curriculum/courses/handyman/property-maintenance-L03.json",
-        "curriculum/courses/handyman/property-maintenance-L04.json",
-        "curriculum/courses/handyman/property-maintenance-L05.json",
-        "curriculum/courses/handyman/property-maintenance-L06.json",
-        "curriculum/courses/handyman/property-maintenance-L08.json",
-        "curriculum/courses/handyman/property-maintenance-L09.json",
-        "curriculum/courses/handyman/property-maintenance-L10.json",
-        "curriculum/courses/handyman/property-maintenance-L11.json",
-        "curriculum/courses/handyman/property-maintenance-L12.json"
-      ],
-      "targetPaths": [
-        "modules/property-maintenance/property-maintenance-L02.json",
-        "modules/property-maintenance/property-maintenance-L03.json",
-        "modules/property-maintenance/property-maintenance-L04.json",
-        "modules/property-maintenance/property-maintenance-L05.json",
-        "modules/property-maintenance/property-maintenance-L06.json",
-        "modules/property-maintenance/property-maintenance-L08.json",
-        "modules/property-maintenance/property-maintenance-L09.json",
-        "modules/property-maintenance/property-maintenance-L10.json",
-        "modules/property-maintenance/property-maintenance-L11.json",
-        "modules/property-maintenance/property-maintenance-L12.json"
-      ]
-    }
-  ],
-  "fileInventory": {
-    "courseLessons": 22,
-    "sharedModuleLessons": 10
+  "constructionSource": {
+    "specificLessons": [
+      {
+        "id": "construction-site-cleaning-L01",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L01.json",
+        "title": "Scope, project phases and authority",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L02",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L02.json",
+        "title": "Construction induction and simultaneous operations",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L03",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L03.json",
+        "title": "Hazard recognition and unknown materials",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L04",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L04.json",
+        "title": "Silica dust exposure fundamentals",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L05",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L05.json",
+        "title": "Dust suppression and extraction",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L06",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L06.json",
+        "title": "Respiratory protection and fit",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L07",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L07.json",
+        "title": "Debris segregation and waste containment",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L08",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L08.json",
+        "title": "Materials and surface protection",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L10",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L10.json",
+        "title": "Equipment inspection and decontamination",
+        "status": "DRAFT"
+      },
+      {
+        "id": "construction-site-cleaning-L11",
+        "path": "curriculum/shared/cleaning/construction-site-cleaning-L11.json",
+        "title": "Client handover and quality evidence",
+        "status": "DRAFT"
+      }
+    ],
+    "missingAssessments": [
+      "construction-site-cleaning-L01",
+      "construction-site-cleaning-L02",
+      "construction-site-cleaning-L03",
+      "construction-site-cleaning-L04",
+      "construction-site-cleaning-L05",
+      "construction-site-cleaning-L06",
+      "construction-site-cleaning-L07",
+      "construction-site-cleaning-L08",
+      "construction-site-cleaning-L10",
+      "construction-site-cleaning-L11"
+    ]
   },
-  "handling": {
-    "preserveSourceBodies": true,
-    "preserveSourceStatuses": true,
-    "publication": "not published",
-    "runtimeMounted": false
-  }
+  "stagedLessonIds": [
+    "C11-L01",
+    "C08-L01",
+    "C06-L01",
+    "NEW-PCC-01",
+    "NEW-STR-01",
+    "NEW-HFC-01",
+    "C13-L01",
+    "C15-L01",
+    "pressure-cleaning-L01",
+    "roof-cleaning-soft-washing-L01",
+    "solar-panel-cleaning-L01",
+    "NEW-HLC-01",
+    "medical-equipment-cleaning-L01",
+    "C07-L01",
+    "CAR-BUS-04",
+    "NEW-APP-01",
+    "NEW-STN-01",
+    "NEW-GAR-01",
+    "C19-L01",
+    "pool-cleaning-L01",
+    "NEW-POND-01",
+    "NEW-AQU-01",
+    "property-maintenance-L02",
+    "property-maintenance-L03",
+    "property-maintenance-L04",
+    "property-maintenance-L05",
+    "property-maintenance-L06",
+    "property-maintenance-L08",
+    "property-maintenance-L09",
+    "property-maintenance-L10",
+    "property-maintenance-L11",
+    "property-maintenance-L12",
+    "construction-site-cleaning-L01",
+    "construction-site-cleaning-L02",
+    "construction-site-cleaning-L03",
+    "construction-site-cleaning-L04",
+    "construction-site-cleaning-L05",
+    "construction-site-cleaning-L06",
+    "construction-site-cleaning-L07",
+    "construction-site-cleaning-L08",
+    "construction-site-cleaning-L10",
+    "construction-site-cleaning-L11",
+    "C03-L01",
+    "C03-L03",
+    "C04-L01",
+    "C04-L03",
+    "C14-L01",
+    "C14-L02",
+    "C14-L03",
+    "C14-L04",
+    "C14-L05",
+    "C14-L06",
+    "ECO-01",
+    "ECO-02",
+    "ECO-03",
+    "ECO-04",
+    "ECO-05",
+    "ECO-06",
+    "F06-L01",
+    "F06-L02",
+    "F06-L03",
+    "F06-L04"
+  ],
+  "outstandingLessonCount": 697
 }
