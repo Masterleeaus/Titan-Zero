@@ -7,6 +7,7 @@ import {role as quoteFollowUp} from '../../server/workforce/catalogue/roles/quot
 import {role as scheduleBrief} from '../../server/workforce/catalogue/roles/field-daily-schedule-brief.ts';
 import {role as paymentReminder} from '../../server/workforce/catalogue/roles/payment-reminder.ts';
 import {checkDraftFacts} from '../../server/workforce/runtime/draft-checks.ts';
+import {createMemoryDutyItemClaims} from '../../server/workforce/runtime/duty-item-claims.ts';
 import {dutyAgent,dutyReads,dutyTools,dutyOutcome,decodeDutyReceipt,encodeDutyReceipt,MAX_DUTY_DRAFTS,REPEAT_DRAFT_DAYS,DUTY_FACT_RULES,QUOTE_SITE_VIEWING_NOTE,REMINDER_CONFIRMATION_NOTE,QUOTE_FOLLOW_UP_SUBJECT,INVOICE_REMINDER_SUBJECT} from '../../server/workforce/capabilities/mvp-duty-runs.ts';
 
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
@@ -23,12 +24,12 @@ function roster(){
  ];
 }
 
-function fixture(overrides={}){
+function fixture(overrides={},runtimeOverrides={}){
  const store=createMemoryRunStore();
  const agents=roster();
  const calls={sql:[],invoices:0,approvals:0};
  const approvals=new Map();
- const state={paid:true,owner:true,afterRead:null,controls:createControlState()};
+ const state={paid:true,owner:true,afterRead:null,afterApprovalRead:null,controls:createControlState()};
  const data={
   estimates:[
    {company_id:A,id:'q-quiet',client_id:C1,property_id:null,work_order_id:null,status:'sent',total_cents:123456,notes:null,sent_at:daysAgo(5),expires_at:daysAgo(-10),created_at:daysAgo(6)},
@@ -62,7 +63,7 @@ function fixture(overrides={}){
     approvals.set(id,{id,action:req.action,params:req.params,paramsSha256:req.context.paramsSha256,teamId:req.context.teamId??null,
      status:'pending',decidedBy:null,executedAt:null,teamApproved:false});
     return {status:'pending',approval:{id}};},
-   async getApproval(company,id){assert.equal(company,A);return approvals.get(id)??null;},
+   async getApproval(company,id){assert.equal(company,A);state.afterApprovalRead?.();return approvals.get(id)??null;},
    async markExecuted(){return null;}},
   readStore:{async listBookings(){return [];},async getBooking(){return null;},async getInvoice(){return null;},async listPayments(){return [];},
    async listInvoices(company,query){calls.invoices++;assert.equal(company,A);assert.equal(query.status,'overdue');after();return data.invoices;}},
@@ -73,7 +74,7 @@ function fixture(overrides={}){
    if(/FROM work_orders/.test(sql)){assert.ok(values.includes('cancelled'));return {rows:data.workOrders,rowCount:1};}
    if(/workforce_list_staff/.test(sql))return {rows:data.staff,rowCount:data.staff.length};
    throw Error('unexpected query '+sql);
-  }});}},redact:value=>value});
+  }});}},redact:value=>value,...runtimeOverrides});
  const authorize=async()=>state.paid && state.owner;
  const resolveFor=(duty)=>async()=>dutyAgent(A,agents,duty);
  const run=(duty,input={})=>runtime.runTeamDuty(A,duty,input,authorize,resolveFor(duty));
@@ -415,4 +416,53 @@ test('duplicate quote rows stop the canonical runtime before any draft is staged
  const [run]=await f.store.listRuns(A);
  assert.equal(run.status,'failed');
  assert.ok(!(await f.store.listAudit(A,run.id)).some(e=>e.data?.outcome==='staged'));
+});
+
+
+test('revoked owner authority during repeat history lookup prevents claim and approval',async()=>{
+ const claims=createMemoryDutyItemClaims();
+ let f,claimCalls=0;
+ const adapter={
+  ...claims,
+  async recent(...args){const seen=await claims.recent(...args);f.state.owner=false;return seen;},
+  async claim(...args){claimCalls++;return claims.claim(...args);},
+ };
+ f=fixture({}, {dutyClaims:adapter});
+ assert.equal(await f.run('overdue-reminders'),null);
+ assert.equal(claimCalls,0);
+ assert.equal(f.calls.approvals,0);
+ const [run]=await f.store.listRuns(A);
+ assert.equal(run.status,'cancelled');
+});
+
+test('revocation while acquiring a duty claim releases the unattempted claim and never asks for approval',async()=>{
+ const claims=createMemoryDutyItemClaims();
+ let f,withdraw=true,releases=0;
+ const adapter={
+  ...claims,
+  async claim(...args){const won=await claims.claim(...args);if(won&&withdraw)f.state.paid=false;return won;},
+  async release(...args){releases++;return claims.release(...args);},
+ };
+ f=fixture({}, {dutyClaims:adapter});
+ assert.equal(await f.run('overdue-reminders'),null);
+ assert.equal(f.calls.approvals,0);
+ assert.equal(releases,1);
+ assert.equal((await claims.recent(A,'overdue-reminders',REPEAT_DRAFT_DAYS,NOW)).size,0);
+ const [run]=await f.store.listRuns(A);
+ assert.equal(run.status,'cancelled');
+ withdraw=false;f.state.paid=true;
+ assert.equal((await f.run('overdue-reminders'))?.status,'awaiting_approval');
+ assert.equal(f.calls.approvals,1);
+});
+
+test('authority revoked while reading an approval cannot resume a waiting draft',async()=>{
+ const f=fixture();
+ const first=await f.run('overdue-reminders');
+ assert.equal(first?.status,'awaiting_approval');
+ f.decide(first.pending.approvalId,'approved');
+ f.state.afterApprovalRead=()=>{f.state.owner=false;};
+ assert.equal(await f.resume(first.run.id,first.pending.draft),null);
+ assert.equal((await f.store.getRun(A,first.run.id)).status,'cancelled');
+ const audit=await f.store.listAudit(A,first.run.id);
+ assert.ok(!audit.some(e=>e.data?.toolId==='customer_messages.draft'&&e.data?.outcome==='staged'));
 });
