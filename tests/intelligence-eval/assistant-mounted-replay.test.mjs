@@ -112,3 +112,21 @@ test('malformed request text never reaches the mounted provider and explicit mul
     assert.equal((await observe({text:'customer count'})).modelCalls,0);
   } finally {await close();}
 });
+
+test('independent hidden contextual fields remain model-free',async()=>{
+ const {observe,close}=await mounted();
+ try{
+  const samples=[
+   {text:'revise previous draft: shorter',previousDraft:'Synthetic draft\u202e'},
+   {text:'revise previous draft: shorter',previousDraft:'Synthetic draft\ud800'},
+   {text:'Fix it so it is shorter',history:[{question:'How do I chase a quote?\u0000',answer:'Synthetic answer'}]},
+   {text:'Fix it so it is shorter',history:[{question:'How do I chase a quote?',answer:'Synthetic answer\u2066'}]},
+  ];
+  const actual=[];for(const body of samples){const {status,modelCalls}=await observe(body);actual.push({status,modelCalls});}
+  assert.deepEqual(actual,Array(4).fill({status:400,modelCalls:0}));
+  const validDraft=await observe({text:'revise previous draft: shorter',previousDraft:'Synthetic café ☕\n'+ 'x'.repeat(500)});
+  assert.equal(validDraft.status,200);assert.equal(validDraft.modelCalls,1);
+  const validHistory=await observe({text:'Make it shorter',history:[{question:'How do I chase a quote?',answer:'Synthetic café ☕\n'+ 'x'.repeat(500)}]});
+  assert.equal(validHistory.status,200);assert.equal(validHistory.modelCalls,1);
+ }finally{await close();}
+});

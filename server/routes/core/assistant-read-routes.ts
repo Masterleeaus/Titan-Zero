@@ -9,9 +9,12 @@ import { compactJson, compactText } from '../../workforce/runtime/question-trim.
 // Ordinary line breaks and tabs are permitted in explicitly requested drafts.
 // Other control/format characters and unpaired UTF-16 surrogates must not enter
 // either the verified-intent path or a paid model fallback.
-export function validAssistantQuestionText(text: unknown): text is string {
-  return typeof text === 'string' && text.length <= 256 && !!text.trim() &&
+function validAssistantText(text: unknown, limit: number): text is string {
+  return typeof text === 'string' && text.length <= limit && !!text.trim() &&
     !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(text.replace(/[\t\r\n]/g, ''));
+}
+export function validAssistantQuestionText(text: unknown): text is string {
+  return validAssistantText(text, 256);
 }
 
 export function registerAssistantReadRoutes(app: Express, deps: { authenticate: RequestHandler; requireMember: RequestHandler; registry: ToolRegistry | null }): void {
@@ -23,7 +26,7 @@ export function registerAssistantReadRoutes(app: Express, deps: { authenticate: 
     if (!validAssistantQuestionText(text)) return res.status(400).json({ error: 'Invalid Assistant request' });
     const previousDraft = Object.hasOwn(body,'previousDraft') ? (body as {previousDraft:unknown}).previousDraft : undefined;
     const refinement = /^(?:(sales|operations|finance administration) team:\s*)?revise previous draft:\s*(\S.*)$/is.exec(text.trim());
-    if (Object.hasOwn(body,'previousDraft') && (!refinement || typeof previousDraft !== 'string' || !previousDraft.trim() || previousDraft.length > 1500)) return res.status(400).json({error:'Invalid Assistant draft context'});
+    if (Object.hasOwn(body,'previousDraft') && (!refinement || !validAssistantText(previousDraft, 1500))) return res.status(400).json({error:'Invalid Assistant draft context'});
     if (refinement && previousDraft === undefined) return res.status(400).json({error:'Previous draft required'});
     const history = Object.hasOwn(body,'history') ? parseHistory((body as {history:unknown}).history) : [];
     if (history === null || (history.length > 0 && refinement)) return res.status(400).json({error:'Invalid Assistant conversation'});
@@ -137,8 +140,7 @@ function parseHistory(value: unknown): HistoryTurn[] | null {
     const keys = Object.keys(item);
     if (keys.length !== 2 || !Object.hasOwn(item, 'question') || !Object.hasOwn(item, 'answer')) return null;
     const { question, answer } = item as { question: unknown; answer: unknown };
-    if (typeof question !== 'string' || !question.trim() || question.length > HISTORY_QUESTION ||
-        typeof answer !== 'string' || !answer.trim() || answer.length > HISTORY_ANSWER) return null;
+    if (!validAssistantText(question, HISTORY_QUESTION) || !validAssistantText(answer, HISTORY_ANSWER)) return null;
     turns.push({ question, answer });
   }
   return turns;

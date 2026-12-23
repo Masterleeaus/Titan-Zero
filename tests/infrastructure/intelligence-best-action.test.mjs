@@ -57,3 +57,17 @@ test('ranked evidence is closed data, not inherited fields, getters or sparse en
   assert.equal(decide([Object.assign(Object.create(null),valid)]).optionId,'a');
   assert.equal(decide(Object.freeze([Object.freeze(valid)])).optionId,'a');
 });
+
+test('independent malformed array metadata must fail closed',()=>{
+ const a=[candidate('a',0.8)];a.extra=true;
+ class UnexpectedArray extends Array{};const b=new UnexpectedArray(candidate('a',0.8));
+ let reads=0;
+ const extraGetter=[candidate('a',0.8)];
+ Object.defineProperty(extraGetter,'extra',{get(){reads++;return 1;}});
+ const symbolArray=[candidate('a',0.8)];symbolArray[Symbol('extra')]=1;
+ const proxied=new Proxy([candidate('a',0.8)],{get(){reads++;throw Error('array getter');},getPrototypeOf(){reads++;throw Error('array prototype');}});
+ const proxiedCandidate=new Proxy(candidate('a',0.8),{getPrototypeOf(){reads++;throw Error('record prototype');}});
+ const results=[a,b,extraGetter,symbolArray,proxied,[proxiedCandidate]].map(items=>decide(items).status);
+ assert.deepEqual(results,Array(6).fill('abstain'));assert.equal(reads,0);
+ assert.equal(decide(Object.freeze([Object.freeze(candidate('a',0.8))])).optionId,'a');
+});

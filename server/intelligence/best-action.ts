@@ -1,5 +1,6 @@
 // Host adaptation of Decision Engine Step 21 (MIT), pinned 14a0470b9fbc480236eddd46c1aacaa854d74fd4.
 // Original implementation: engines/21-best-action-engine/runtime/bestActionEngine.ts.
+import { types } from 'node:util';
 // Recommendations have no authority. The host must independently validate policy and execution.
 export interface DecisionScope {
   readonly companyId: string;
@@ -37,7 +38,7 @@ function validScope(s: DecisionScope): boolean {
 // A closed server projection is data, not an executable object. Never evaluate getters
 // or inherit ranking fields; freeze a private snapshot before evaluating the evidence.
 function snapshotRecord<T>(input: unknown, keys: readonly string[]): T | null {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  if (!input || typeof input !== 'object' || types.isProxy(input) || Array.isArray(input)) return null;
   const proto = Object.getPrototypeOf(input);
   if (proto !== Object.prototype && proto !== null) return null;
   if (Reflect.ownKeys(input).length !== keys.length) return null;
@@ -52,10 +53,16 @@ function snapshotRecord<T>(input: unknown, keys: readonly string[]): T | null {
 const scopeKeys = ['companyId', 'subjectId', 'revision'] as const;
 function snapshotRanking(input: unknown): RankingProjection | null {
   const ranking = snapshotRecord<RankingProjection>(input, [...scopeKeys, 'observedAt', 'expiresAt', 'candidates']);
-  if (!ranking || !Array.isArray(ranking.candidates) || ranking.candidates.length > 100) return null;
+  if (!ranking) return null;
+  const rawCandidates = ranking.candidates;
+  // Do not read an untrusted array property or custom prototype. A plain,
+  // dense array has exactly its length plus one own data index per item.
+  if (types.isProxy(rawCandidates) || !Array.isArray(rawCandidates) || Object.getPrototypeOf(rawCandidates) !== Array.prototype) return null;
+  const length = Object.getOwnPropertyDescriptor(rawCandidates, 'length');
+  if (!length || !Object.hasOwn(length, 'value') || !Number.isSafeInteger(length.value) || length.value < 0 || length.value > 100 || Reflect.ownKeys(rawCandidates).length !== length.value + 1) return null;
   const candidates: RankedCandidate[] = [];
-  for (let i = 0; i < ranking.candidates.length; i++) {
-    const descriptor = Object.getOwnPropertyDescriptor(ranking.candidates, String(i));
+  for (let i = 0; i < length.value; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(rawCandidates, String(i));
     if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return null;
     const candidate = snapshotRecord<RankedCandidate>(descriptor.value, ['optionId', 'eligibility', 'score', 'confidence', 'coverage']);
     if (!candidate) return null;
