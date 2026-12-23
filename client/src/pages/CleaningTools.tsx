@@ -167,9 +167,9 @@ function ToolForm({ slug }: { slug: string }) {
   const outputs = useMemo(() => {
     const n = (key: string, fallback = "0") => num(get(key, fallback));
     switch (slug) {
-      case "quote-builder": { const labour = n("units", "1") * n("mins", "30") / 60 * n("rate"); const costs = labour + n("travel") + n("materials"); const m = Math.min(90, n("margin", "20")) / 100; return [{ label: "Planned labour", value: (n("units", "1") * n("mins", "30") / 60).toFixed(2) + " h" }, { label: "Cost base", value: money(costs) }, { label: "Indicative quote", value: money(costs / (1 - m)) }]; }
+      case "quote-builder": { const labour = n("units", "1") * n("mins", "30") / 60 * n("rate"); const costs = labour + n("travel") + n("materials"); const m = Math.min(90, Math.max(0, n("margin", "20"))) / 100; return [{ label: "Planned labour", value: (n("units", "1") * n("mins", "30") / 60).toFixed(2) + " h" }, { label: "Cost base", value: money(costs) }, { label: "Indicative quote", value: money(costs / (1 - m)) }]; }
       case "job-cost-sheet": case "job-profitability": { const quoted = n("quoted"); const actual = n("actualHours") * n("rate") + n("travel") + n("materials"); return [{ label: "Actual cost", value: money(actual) }, { label: "Contribution", value: money(n("revenue") - actual) }, { label: "Variance to quote", value: money(quoted - actual) }]; }
-      case "service-pricing": { const hours = Math.max(0.01, n("monthlyHours")); const base = n("overheads") / hours + n("wageRate") + n("materialsPerHour"); const m = Math.min(90, n("margin", "25")) / 100; return [{ label: "Overhead per productive hour", value: money(n("overheads") / hours) }, { label: "Minimum hourly sell rate", value: money(base / (1 - m)) }]; }
+      case "service-pricing": { const hours = Math.max(0.01, n("monthlyHours")); const base = n("overheads") / hours + n("wageRate") + n("materialsPerHour"); const m = Math.min(90, Math.max(0, n("margin", "25"))) / 100; return [{ label: "Overhead per productive hour", value: money(n("overheads") / hours) }, { label: "Minimum hourly sell rate", value: money(base / (1 - m)) }]; }
       case "recurring-revenue": { const visits = n("customers") * n("visits", "4"); const gross = visits * n("price"); return [{ label: "Monthly visits", value: String(visits) }, { label: "Monthly revenue", value: money(gross) }, { label: "After churn allowance", value: money(gross * (1 - Math.min(100, n("churn")) / 100)) }]; }
       case "route-cost": { const cost = n("km") * n("perKm") + n("travelHours") * n("wageRate"); const visits = Math.max(1, n("visits", "1")); return [{ label: "Route cost", value: money(cost) }, { label: "Cost per visit", value: money(cost / visits) }]; }
       case "capacity-planner": { const net = Math.max(0, n("paidHours") - n("nonCleaningHours")); const booked = n("bookedHours"); return [{ label: "Available cleaning capacity", value: net.toFixed(1) + " h" }, { label: "Utilisation", value: net ? Math.min(100, booked / net * 100).toFixed(1) + "%" : "0%" }, { label: "Remaining capacity", value: Math.max(0, net - booked).toFixed(1) + " h" }]; }
@@ -183,7 +183,7 @@ function ToolForm({ slug }: { slug: string }) {
     }
   }, [v, slug]);
   const fields: Record<string, Array<[string, string, string?]>> = {
-    "quote-builder": [["units", "Rooms, zones or service units", "units"], ["mins", "Minutes per unit", "min"], ["rate", "Labour cost or charge rate", "AUD/hour"], ["travel", "Travel and access cost", "AUD"], ["materials", "Materials and consumables", "AUD"], ["margin", "Target gross margin", "%"]],
+    "quote-builder": [["units", "Rooms, zones or service units", "units"], ["mins", "Minutes per unit", "min"], ["rate", "Labour cost per hour", "AUD/hour"], ["travel", "Travel and access cost", "AUD"], ["materials", "Materials and consumables", "AUD"], ["margin", "Target gross margin", "%"]],
     "job-cost-sheet": [["revenue", "Job revenue", "AUD"], ["quoted", "Quoted cost estimate", "AUD"], ["actualHours", "Actual labour hours", "hours"], ["rate", "Labour cost per hour", "AUD"], ["travel", "Travel cost", "AUD"], ["materials", "Materials and consumables", "AUD"]],
     "job-profitability": [["revenue", "Job revenue", "AUD"], ["quoted", "Quoted cost estimate", "AUD"], ["actualHours", "Actual labour hours", "hours"], ["rate", "Labour cost per hour", "AUD"], ["travel", "Travel cost", "AUD"], ["materials", "Materials and consumables", "AUD"]],
     "service-pricing": [["overheads", "Monthly operating overheads", "AUD"], ["monthlyHours", "Monthly productive cleaning hours", "hours"], ["wageRate", "Labour cost per productive hour", "AUD/hour"], ["materialsPerHour", "Materials cost per productive hour", "AUD/hour"], ["margin", "Target gross margin", "%"]],
@@ -195,11 +195,10 @@ function ToolForm({ slug }: { slug: string }) {
     "missed-calls": [["urgent", "Urgent or same-day callbacks", "calls"], ["existing", "Existing customer callbacks", "calls"], ["other", "Other new enquiries", "calls"]],
     "lead-conversion": [["enquiries", "Cleaning enquiries received", "enquiries"], ["quotes", "Quotes sent", "quotes"], ["wins", "Quotes accepted", "jobs"]],
     "invoice-follow-up": [["balance", "Outstanding invoice balance", "AUD"], ["days", "Days past due date", "days"], ["dispute", "Open billing query (1 yes, 0 no)", "0 or 1"]],
-    "profile-photos": [["services", "Number of cleaning services to feature", "services"], ["locations", "Number of service areas to show", "areas"]],
     "review-reply": [["service", "Service type code", "1 residential, 2 office, 3 turnover"], ["sentiment", "Review sentiment", "1 positive, 2 mixed, 3 concern"]],
   };
   const data = fields[slug] ?? [];
-  const extra = slug === "checklist-generator" ? <ChecklistGenerator /> : slug === "missed-calls" ? <p className="mt-4 rounded-lg bg-[#0B0D10] p-4 text-sm leading-6 text-[#AAB4C0]">Call the customer back in the order shown. Record consent and preferred contact channel. This tool does not place calls.</p> : slug === "invoice-follow-up" ? <p className="mt-4 rounded-lg bg-[#0B0D10] p-4 text-sm leading-6 text-[#AAB4C0]">Check the invoice, due date and customer history before contacting them. Pause reminders during a dispute or payment arrangement.</p> : slug === "profile-photos" ? <p className="mt-4 rounded-lg bg-[#0B0D10] p-4 text-sm leading-6 text-[#AAB4C0]">Photo shot list: branded team at work with permission; before/after images with customer consent; equipment and vehicle presentation; service-specific results; accessible, current location imagery. Do not reveal addresses, faces or customer belongings without consent.</p> : slug === "review-reply" ? <ReviewHelper /> : null;
+  const extra = slug === "checklist-generator" ? <ChecklistGenerator /> : slug === "missed-calls" ? <p className="mt-4 rounded-lg bg-[#0B0D10] p-4 text-sm leading-6 text-[#AAB4C0]">Call the customer back in the order shown. Record consent and preferred contact channel. This tool does not place calls.</p> : slug === "invoice-follow-up" ? <p className="mt-4 rounded-lg bg-[#0B0D10] p-4 text-sm leading-6 text-[#AAB4C0]">Check the invoice, due date and customer history before contacting them. Pause reminders during a dispute or payment arrangement.</p> : slug === "profile-photos" ? <ProfilePhotoPlanner /> : slug === "review-reply" ? <ReviewHelper /> : null;
   return <div>
     <p className="text-sm leading-6 text-[#AAB4C0]">Enter your cleaning-business figures. Calculations run in this page and are not sent to a service.</p>
     {data.length > 0 && <div className="mt-5 grid gap-4 sm:grid-cols-2">{data.map(([key, label, suffix]) => <Field key={key} label={label} value={get(key)} set={put(key)} suffix={suffix} step="0.01" />)}</div>}
@@ -217,6 +216,25 @@ function ChecklistGenerator() {
     <p className="mt-4 text-sm text-[#AAB4C0]">{service.boundary}</p>
     <div className="mt-3 space-y-2">{service.tasks.map(task => <label key={task} className="flex gap-3 rounded-lg border border-[#232A33] p-3 text-sm"><input type="checkbox" checked={checked.includes(task)} onChange={() => setChecked(xs => xs.includes(task) ? xs.filter(x => x !== task) : [...xs, task])} className="accent-white" />{task}</label>)}</div>
     <button onClick={() => window.print()} className="mt-4 inline-flex h-10 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold"><Printer className="mr-2 h-4 w-4" />Print checklist</button>
+  </div>;
+}
+
+function ProfilePhotoPlanner() {
+  const [service, setService] = useState(cleaningServices[0].name);
+  const [checked, setChecked] = useState<string[]>([]);
+  const shots = [
+    "Team at work using the agreed service setup",
+    "A clear result for the selected cleaning service",
+    "Equipment and vehicle presentation",
+    "A detail image showing finish or quality",
+    "A before-and-after pair where the customer has consented",
+    "A current service-area or business-location image",
+  ];
+  return <div className="mt-5">
+    <label className="text-sm text-[#C1CAD4]">Featured cleaning service<select value={service} onChange={e => setService(e.target.value)} className="mt-2 block h-11 w-full rounded-lg border border-[#38424F] bg-[#0B0D10] px-3 text-[#F0F3F6]">{cleaningServices.map(s => <option key={s.slug}>{s.name}</option>)}</select></label>
+    <p className="mt-4 text-sm leading-6 text-[#AAB4C0]">Photo plan for {service}: use this shot list to prepare authentic, current images. Get consent before showing customers, addresses, faces or personal belongings.</p>
+    <div className="mt-3 space-y-2">{shots.map(shot => <label key={shot} className="flex gap-3 rounded-lg border border-[#232A33] p-3 text-sm"><input type="checkbox" checked={checked.includes(shot)} onChange={() => setChecked(items => items.includes(shot) ? items.filter(item => item !== shot) : [...items, shot])} className="accent-white" />{shot}</label>)}</div>
+    <button onClick={() => window.print()} className="mt-4 inline-flex h-10 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold"><Printer className="mr-2 h-4 w-4" />Print photo plan</button>
   </div>;
 }
 
