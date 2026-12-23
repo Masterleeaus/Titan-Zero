@@ -1,0 +1,42 @@
+{
+  "lessonId": "F13-L03",
+  "knowledgeAnswers": [
+    {
+      "id": "F13-L03-K01",
+      "correctIndex": 0,
+      "rationale": "Diluting a fresh batch at label strength gives the correct concentration. Adding concentrate to an existing bucket (option 0) over-doses and is named as a common error, and a weak mix (option 2) under-doses and leads to rework."
+    },
+    {
+      "id": "F13-L03-K02",
+      "correctIndex": 1,
+      "rationale": "Only the volume needed is mixed, to reduce waste and the number of unlabelled leftovers. A fixed amount on the label (option 0) and end-of-day mixing being cheaper (option 2) are not the reasons the lesson gives."
+    },
+    {
+      "id": "F13-L03-K03",
+      "correctIndex": 1,
+      "rationale": "The lesson says pour-by-eye is the most common source of error."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner confirms the dilution from the label or approved procedure before mixing, and states the figure to the assessor.",
+    "Learner measures product with a graduated container or the approved dispensing system, not by eye, and does not top up a dilution with concentrate.",
+    "Learner labels the mixed container with product, dilution and date, and mixes only the volume needed for the work area.",
+    "Learner records any rework from dosing or technique with its cause and the corrective action."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Dosing log, or record of dispensing system checks where used",
+    "Rework record with job, cause and corrective action"
+  ],
+  "stopWorkCriteria": [
+    "Learner uses a dilution that does not match the label or approved procedure",
+    "Learner uses an unlabelled mixed container"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

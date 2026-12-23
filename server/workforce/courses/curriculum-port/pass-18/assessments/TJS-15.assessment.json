@@ -1,0 +1,41 @@
+{
+  "lessonId": "TJS-15",
+  "knowledgeAnswers": [
+    {
+      "id": "TJS-15-K01",
+      "correctIndex": 0,
+      "rationale": "Dust settles on both faces of a slat. A face that is missed shows as a line in light."
+    },
+    {
+      "id": "TJS-15-K02",
+      "correctIndex": 1,
+      "rationale": "Lowering the blind and angling the slats gives access to both faces for the two passes."
+    },
+    {
+      "id": "TJS-15-K03",
+      "correctIndex": 2,
+      "rationale": "A slight-angle check shows residual lines that a straight-on look may miss."
+    }
+  ],
+  "practicalCriteria": [
+    "Lowers the blind fully, angles the slats downward, and dusts both faces in the two planned passes.",
+    "Uses a short-handled duster and handles the cords and bottom rail gently.",
+    "Checks the blind from a slight angle and re-dusts any visible line."
+  ],
+  "passRule": "Knowledge checks: 80% pass mark, which for three questions means all three correct. Practical sign-off is separate and observed by an assessor.",
+  "evidenceRequired": [
+    "Assessor observation of one blind dusted in full",
+    "Blind dusting entry on the route sheet"
+  ],
+  "stopWorkCriteria": [
+    "Worker climbs onto a window sill to reach a blind",
+    "Blind left with visible dust lines after the check"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

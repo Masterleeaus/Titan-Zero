@@ -27,19 +27,25 @@ const WEBHOOK_SECRET = 'whsec_local_stand_in_only';
 const DAY = 86400;
 
 function standIn(prefix) {
-  const state = { sessions: [], subscriptions: new Map(), customers: 0, updates: [] };
+  const state = { sessions: [], subscriptions: new Map(), customers: 0, updates: [], requests: [] };
   const server = createServer((req, res) => {
     let body = '';
     req.on('data', (c) => { body += c; });
-    req.on('end', () => {
+    req.on('end', async () => {
       const form = new URLSearchParams(body);
       const send = (status, json) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(json)); };
       const path = req.url.split('?')[0];
+      state.requests.push({method:req.method,path});
       if (req.method === 'POST' && path === '/v1/customers') {
         state.customers += 1;
         return send(200, { id: `cus_${state.customers}`, object: 'customer' });
       }
       if (req.method === 'GET' && path.startsWith('/v1/customers/')) {
+        if (state.onCustomerRetrieve) {
+          try { await state.onCustomerRetrieve(); }
+          catch (e) { return send(500, { error: { type:'api_error',message:String(e) } }); }
+          return send(404, { error: {type:'invalid_request_error',code:'resource_missing',message:'Synthetic missing customer'} });
+        }
         return send(200, { id: path.split('/').pop(), object: 'customer' });
       }
       if (req.method === 'POST' && path === '/v1/checkout/sessions') {
@@ -176,16 +182,121 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
     const res = await post('/create-checkout-session', { type: 'subscription', planId: plans.assistant, billingPeriod: 'monthly' }, token(member, companyA));
     assert.equal(res.status, 403);
     assert.equal(state.sessions.length, 0);
+    assert.equal(state.requests.length, 0, 'no provider calls for nonowner');
   });
 
   await t.test('checkout needs a signed-in business', async () => {
     const res = await post('/create-checkout-session', { type: 'subscription', planId: plans.assistant, billingPeriod: 'monthly' }, token(owner, undefined));
     assert.equal(res.status, 403);
+    assert.equal(state.requests.length,0);
+  });
+
+  await t.test('foreign, inactive, malformed and closed BYOK requests reach no provider endpoint',async()=>{
+    for(const [body,auth,status] of [
+      [{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(owner,companyB),403],
+      [{type:'subscription',planId:plans.byokInactive,billingPeriod:'monthly'},token(owner,companyA),409],
+      [{type:'subscription',planId:plans.assistant,billingPeriod:'yearly'},token(owner,companyA),409],
+      [{type:'subscription',planId:plans.assistant,billingPeriod:'weekly'},token(owner,companyA),400],
+      [{type:'subscription',planId:randomUUID(),billingPeriod:'monthly'},token(owner,companyA),404],
+      [{type:'subscription',billingPeriod:'monthly'},token(owner,companyA),400],
+    ]){
+      const result=await post('/create-checkout-session',body,auth);assert.equal(result.status,status,await result.clone().text());
+    }
+    // Do not trust a wrongly activated BYOK catalogue entry as sales authority.
+    await db.query("UPDATE plans SET is_active=true WHERE id=$1",[plans.byokInactive]);
+    try{assert.equal((await post('/create-checkout-session',{type:'subscription',planId:plans.byokInactive,billingPeriod:'monthly'},token(owner,companyA))).status,409);}
+    finally{await db.query("UPDATE plans SET is_active=false WHERE id=$1",[plans.byokInactive]);}
+    assert.equal(state.requests.length,0);assert.equal(state.customers,0);
+  });
+
+  await t.test('pending and blocked plugin checkout holds the company and payer before any native Stripe calls',async()=>{
+    const intent=randomUUID();
+    await db.query(`INSERT INTO tzfd_plugin_checkout_intents(id,company_id,actor_id,connection_id,pairing_revision,request_id,tier,plan_id,price_id,amount_cents)
+      VALUES($1,$2,$3,$4,'1.0',$5,'assistant',$6,'price_plugin_fixture',7900)`,[intent,companyA,owner,randomUUID(),randomUUID(),plans.byokInactive]);
+    try{
+      for(const [actor,company] of [[owner,companyA],[twoBusinessOwner,companyA]]){
+        assert.equal((await post('/create-checkout-session',{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(actor,company))).status,409);
+      }
+      await db.query("UPDATE tzfd_plugin_checkout_intents SET actor_id=$2 WHERE id=$1",[intent,twoBusinessOwner]);
+      assert.equal((await post('/create-checkout-session',{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(twoBusinessOwner,companyB))).status,409,'same payer pending for another company cannot start a second checkout');
+      await db.query("UPDATE tzfd_plugin_checkout_intents SET state='blocked' WHERE id=$1",[intent]);
+      assert.equal((await post('/create-checkout-session',{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(owner,companyA))).status,409);
+      assert.equal(state.requests.length,0);
+    }finally{await db.query("DELETE FROM tzfd_plugin_checkout_intents WHERE id=$1",[intent]);}
+  });
+
+  await t.test('payer with an existing paid subscription in another owned company cannot create another session',async()=>{
+    const existing=(await db.query("INSERT INTO user_subscriptions(user_id,plan_id,status,current_period_end,company_id) VALUES($1,$2,'active',now()+interval '30 days',$3) RETURNING id",[twoBusinessOwner,plans.assistant,companyB])).rows[0].id;
+    try{
+      assert.equal((await post('/create-checkout-session',{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(twoBusinessOwner,companyA))).status,409);
+      assert.equal(state.requests.length,0);
+    }finally{await db.query('DELETE FROM user_subscriptions WHERE id=$1',[existing]);}
+  });
+
+  await t.test('admission reads current owner and active plan after real company lock waits',async()=>{
+    const before=state.requests.length;
+    async function blocked(change){
+      await db.query('BEGIN');
+      try{
+        await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[companyA]);
+        const response=post('/create-checkout-session',{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(owner,companyA));
+        let waiting=false;
+        for(let i=0;i<100;i++){
+          waiting=(await pool.query("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND wait_event='advisory') AS waiting")).rows[0].waiting;
+          if(waiting)break;await new Promise(r=>setTimeout(r,20));
+        }
+        assert.equal(waiting,true);await change();await db.query('COMMIT');return await response;
+      }finally{await db.query('ROLLBACK');}
+    }
+    const inactive=await blocked(()=>db.query('UPDATE plans SET is_active=false WHERE id=$1',[plans.assistant]));
+    assert.equal(inactive.status,409);
+    await db.query('UPDATE plans SET is_active=true WHERE id=$1',[plans.assistant]);
+    const revoked=await blocked(()=>db.query("UPDATE user_company_memberships SET role='member' WHERE user_id=$1 AND company_id=$2",[owner,companyA]));
+    assert.equal(revoked.status,403);
+    await db.query("UPDATE user_company_memberships SET role='owner' WHERE user_id=$1 AND company_id=$2",[owner,companyA]);
+    assert.equal(state.requests.length,before,'no provider calls for post-wait revoked plan or role');
+  });
+
+  await t.test('missing customer cannot create after owner revocation or same-price-ID plan change or gateway closure',async()=>{
+    const oldRequests=state.requests.length,oldCustomers=state.customers,oldSessions=state.sessions.length;
+    const mutateRole=()=>db.query("UPDATE user_company_memberships SET role='member' WHERE user_id=$1 AND company_id=$2",[owner,companyA]);
+    const resetRole=()=>db.query("UPDATE user_company_memberships SET role='owner' WHERE user_id=$1 AND company_id=$2",[owner,companyA]);
+    const mutatePlan=()=>db.query("UPDATE plans SET monthly_price=249,features=jsonb_set(features,'{titan_zero_commercial,tier}',to_jsonb('agent_team'::text)) WHERE id=$1",[plans.assistant]);
+    const resetPlan=()=>db.query("UPDATE plans SET monthly_price=99,features=jsonb_set(features,'{titan_zero_commercial,tier}',to_jsonb('assistant'::text)) WHERE id=$1",[plans.assistant]);
+    const gateway=(value)=>db.query("UPDATE global_settings SET value=$1::jsonb WHERE key='stripe_enabled'",[JSON.stringify(value)]);
+    for(const [change,reset,status] of [[mutateRole,resetRole,403],[mutatePlan,resetPlan,409],[()=>gateway(false),()=>gateway(true),409]]){
+      await db.query("UPDATE users SET stripe_customer_id='cus_missing_synthetic' WHERE id=$1",[owner]);
+      state.onCustomerRetrieve=change;
+      try{
+        const response=await post('/create-checkout-session',{type:'subscription',planId:plans.assistant,billingPeriod:'monthly'},token(owner,companyA));
+        assert.equal(response.status,status,await response.clone().text());
+        assert.equal(state.customers,oldCustomers);assert.equal(state.sessions.length,oldSessions);
+      }finally{state.onCustomerRetrieve=undefined;await reset();await db.query("UPDATE users SET stripe_customer_id=NULL WHERE id=$1",[owner]);}
+    }
+    assert.deepEqual(state.requests.slice(oldRequests),Array(3).fill({method:'GET',path:'/v1/customers/cus_missing_synthetic'}));
+    // Keep earlier independent no-provider assertions isolated from this intentional GET fixture.
+    state.requests.splice(oldRequests);
+  });
+
+  await t.test('a known zero-price Free record is not a duplicate paid subscription',async()=>{
+    // Real schema can already ship a Free plan; reuse it or make a fixture-only one.
+    let free=(await db.query("SELECT id FROM plans WHERE lower(name)='free' AND monthly_price=0 AND COALESCE(yearly_price,0)=0 LIMIT 1")).rows[0]?.id;
+    if(!free)free=(await db.query("INSERT INTO plans(name,display_name,description,monthly_price,is_active) VALUES('free','Free','Synthetic Free',0,true) RETURNING id")).rows[0].id;
+    const row=(await db.query("INSERT INTO user_subscriptions(user_id,plan_id,status,current_period_end,company_id) VALUES($1,$2,'active',now()+interval '30 days',$3) RETURNING id",[owner,free,companyA])).rows[0].id;
+    try{
+      const {prepareNativeStripeCheckout}=await import('../../server/services/membership-service.ts');
+      const admitted=await prepareNativeStripeCheckout(companyA,owner,plans.assistant,'monthly');
+      assert.equal(admitted.priceId,'price_assistant_monthly');assert.equal(state.requests.length,0);
+    }finally{await db.query('DELETE FROM user_subscriptions WHERE id=$1',[row]);}
   });
 
   await t.test('the owner gets a Stripe checkout for the Assistant plan, tagged with their business', async () => {
+    await db.query("UPDATE users SET stripe_customer_id='cus_missing_synthetic' WHERE id=$1",[owner]);
+    state.onCustomerRetrieve=async()=>{};
     const res = await post('/create-checkout-session', { type: 'subscription', planId: plans.assistant, billingPeriod: 'monthly' }, token(owner, companyA));
+    state.onCustomerRetrieve=undefined;
     assert.equal(res.status, 200, await res.clone().text());
+    assert.equal(state.customers,1,'valid unchanged plan replaces missing customer once');
     assert.match((await res.json()).url, /^https:\/\/checkout\.stripe\.test\//);
     const { form } = state.sessions.at(-1);
     assert.equal(form.get('mode'), 'subscription');
@@ -279,6 +390,15 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
     assert.equal((await row(owner)).status, 'active');
     assert.equal(await entitled(companyA), true);
     assert.equal(await fdLevel(companyA), 'assistant');
+  });
+
+  await t.test('an existing native paid plan cannot be bought twice or bypassed by another owner',async()=>{
+    const before=state.requests.length;
+    for(const who of [owner,twoBusinessOwner]){
+      const result=await post('/create-checkout-session',{type:'subscription',planId:plans.agent_team,billingPeriod:'monthly'},token(who,companyA));
+      assert.equal(result.status,409,await result.clone().text());
+    }
+    assert.equal(state.requests.length,before);
   });
 
   await t.test('cancelling the subscription ends paid AI', async () => {
@@ -411,9 +531,11 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
       assert.equal(res.status, 409, await res.clone().text());
     }
     assert.equal(state.sessions.length, sessions, 'no Stripe checkout was started');
-    // The same buyer's own app plan is still replaced by a new checkout, as before.
+    // Existing app plans must use change-plan/cancellation, not a second checkout.
+    const providerCalls=state.requests.length;
     await db.query(`UPDATE user_subscriptions SET plan_id = $2 WHERE id = $1`, [sub, plans.assistant]);
-    assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(buyer, companyD))).status, 200);
+    assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(buyer, companyD))).status, 409);
+    assert.equal(state.requests.length,providerCalls);
     assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(coOwner, companyD))).status, 409, 'another owner still cannot add a second plan');
   });
 

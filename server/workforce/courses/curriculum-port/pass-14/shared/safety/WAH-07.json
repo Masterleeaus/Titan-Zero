@@ -1,0 +1,229 @@
+{
+  "id": "WAH-07",
+  "title": "Elevated work platform pre-use checks",
+  "courseSlugs": [
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "handyman",
+    "painting",
+    "plastering",
+    "deck",
+    "postcon"
+  ],
+  "moduleTitle": "Shared: Workplace safety and risk",
+  "layer": "high-risk",
+  "lessonType": "RH",
+  "estimatedMinutes": 45,
+  "audience": "Operators, spotters and supervisors on any job where an elevated work platform is planned, including exterior and window or pressure work.",
+  "prerequisites": [
+    "WAH-01"
+  ],
+  "learningOutcomes": [
+    "Carry out a pre-use walk-round of an elevated work platform covering the machine, the basket, the controls, the ground and the overhead hazards.",
+    "Name the operator's three main duties before a platform is used.",
+    "Identify the conditions that stop a platform from being used.",
+    "Explain the fall-protection rule for a platform occupant and why the lanyard is attached to the basket."
+  ],
+  "instruction": [
+    {
+      "heading": "What a MEWP is",
+      "body": "A MEWP, also called an elevated work platform, is a machine that lifts people and their tools. Common types include scissor lifts and boom-type platforms, which can be self-propelled, truck-mounted, tow-behind, push-around, or static booms. The sources list the hazards as falls from the basket, falling objects or people, crush injuries, electrocution, tipping, ground collapse, wind, collisions, equipment failure, and suspension trauma after a fall. Each one has a control in the pre-use check."
+    },
+    {
+      "heading": "The operator's three duties",
+      "body": "One source describes three jobs for the operator. The first is to make sure the machine can be used safely. The second is to check overhead, ground and surrounding hazards. The third is to operate the machine safely. The jobs run in that order, and the operation stage does not start until the first two are complete."
+    },
+    {
+      "heading": "The machine walk-round",
+      "body": "Before the first use each day, walk round the machine. Look at the wheels and tyres, the toe boards plus the guardrails, any hydraulic leak, the structure, the hoses and the wiring. Check that the controls work from the base and from the basket, as the maker's instructions describe, and that the emergency controls at the base work. Check the safe working load and the number of occupants the platform allows, and check that the labels and decals are present and readable. A machine with a defect that affects safety is tagged and kept from use. Use the maker's schedule and the business's records."
+    },
+    {
+      "heading": "Overhead and ground hazards",
+      "body": "Look up before a boom is unfolded. Overhead lines, other equipment, branches and structures can contact the platform. Treat every overhead line as live until its owner or the network confirms otherwise. Check the ground: the machine must stand on a firm and flat base, and the worker should look for buried services, soft or loose ground and holes. Walk the route before driving, and watch where the machine is heading. Wind is a hazard that can tip a platform, and the wind limit is set by the maker."
+    },
+    {
+      "heading": "Inside the basket",
+      "body": "Remain inside the basket. Do not climb on guardrails, and do not stand on the rails or mid-rail. A worker in the basket wears a harness connected to the basket anchorage by a restraint lanyard, as one source requires, and the maker's guidance sets the lanyard style. Keep the work within the basket's reach limits. Set up barriers, a spotter and an exclusion zone for people below. Discuss the rescue plan before the platform is raised, and read the operator's manual for each model before first use."
+    },
+    {
+      "heading": "Driving and operating",
+      "body": "Drive a self-propelled platform in the lowered position where the maker allows, because that is the safest position for travel. Only a trained and competent operator may operate the machine. Keep watching where the machine is heading. Keep to the maker's load and slope limits. Tipping is the risk that the limits exist to prevent."
+    },
+    {
+      "heading": "When the platform stops being safe",
+      "body": "Stop, and lower the platform, if a control becomes unreliable, a warning light or alarm activates, the ground moves, the wind rises, a person is hurt, or a line is contacted. If the platform contacts a power line, the business's emergency procedure applies. The power must be isolated before anyone moves or touches the machine."
+    }
+  ],
+  "procedure": [
+    "Confirm the operator is trained and authorised for this machine type and size.",
+    "Complete the walk-round and record any defect.",
+    "Check the controls from the base and from the basket.",
+    "Look up and check overhead hazards, and keep the clearance the business plan requires.",
+    "Check the ground, choose the spot, and set outriggers or stabilisers as the maker requires.",
+    "Set an exclusion zone and a spotter where people could be below.",
+    "Attach the harness and restraint lanyard to the basket anchorage before the basket rises.",
+    "Operate within the limits, and stop when conditions change.",
+    "Lower and secure the platform at the end of the job, and record any defect found."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A worker plans to use a self-propelled boom platform on a footpath beside a house, with an overhead power line about four metres above the boom.",
+      "decisionPrompt": "Can the job go ahead on this basis?",
+      "reasoning": "Not on this basis. The overhead line must be assessed against the business plan and the network rules, and the footpath may need an exclusion zone and a spotter. The job does not start until the line question is answered, and until the operator and the machine are confirmed against the licence position in this lesson."
+    },
+    {
+      "situation": "A scissor lift has a slightly low tyre, and a warning light comes on during the walk-round.",
+      "decisionPrompt": "What happens next?",
+      "reasoning": "The machine is tagged and kept out of use, and the defect is reported. A warning light is a stop condition until the cause has been identified and the maker's repair has been completed and checked. The machine is not used on another job until the fault is cleared."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Harness with a restraint lanyard for the basket",
+    "Operator's manual and load chart for the model",
+    "Spotter, barriers and exclusion-zone markers",
+    "Hard hat with chin strap",
+    "Non-slip footwear"
+  ],
+  "commonErrors": [
+    {
+      "error": "Skipping the walk-round because the machine was used the day before.",
+      "prevention": "Walk the machine round before each day's first use. The check is per day, not per job."
+    },
+    {
+      "error": "Standing on the guardrail to reach further.",
+      "prevention": "Reposition the platform. Remain inside the basket."
+    },
+    {
+      "error": "Driving with the platform raised.",
+      "prevention": "Lower the platform for travel where the maker allows, and watch where the machine is heading."
+    },
+    {
+      "error": "Assuming a line is dead because it appears de-energised.",
+      "prevention": "Treat every overhead line as live until confirmed by its owner or the network."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Warning: a platform with a defect that affects safety must be tagged out of use until it has been repaired and checked.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Warning: keep clear of overhead lines, and treat each one as live until its owner or the network confirms otherwise.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licence notice: a high risk work licence is required to operate boom-type platforms in Victoria, where the WP class has no boom-length threshold; in New South Wales where the boom is 11 metres or more; in Queensland, where platforms under 11 metres are excluded, so a shorter boom may not need it; in Tasmania where the boom is 11 metres or more (WorkSafe Tasmania page, last updated 1 December 2023); and in Western Australia and the Northern Territory where the boom is 11 metres or more. A scissor lift does not need a high risk work licence in Victoria or the Northern Territory. Check whether this work needs a high-risk work licence with the state regulator before you start.",
+      "licenceNotice": true
+    },
+    {
+      "point": "This lesson does not grant a licence, operator competence or any authority to operate a platform. Completing it does not qualify any worker to operate a platform.",
+      "licenceNotice": true
+    },
+    {
+      "point": "The business plan and the maker's documents govern until they are checked.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "A walk-round is recorded for each day, with any defect found.",
+    "Overhead and ground checks are recorded before the platform rises.",
+    "The harness and restraint lanyard are connected before the basket is raised.",
+    "Operator authority is checked against the business register."
+  ],
+  "documentationEvidence": [
+    "Daily pre-use inspection record",
+    "Overhead and ground check record",
+    "Defect and tag-out record"
+  ],
+  "summary": [
+    "Check the machine, the overhead lines and the ground before the platform rises.",
+    "Remain inside the basket, with the harness connected before the basket goes up.",
+    "Stop and lower the platform when a control, a line, the ground or the wind is wrong.",
+    "The licence position depends on the state and the boom length, and must be checked first."
+  ],
+  "businessFields": [
+    "{{business:equipment.inspection_checklist}}",
+    "{{business:equipment.manufacturer_manual_url}}",
+    "{{business:compliance.licence_requirements}}",
+    "{{business:staff.authorised_tasks}}",
+    "{{business:safety.emergency_contact}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "WAH-07-K01",
+      "question": "Before first use on a day, which check is required for a platform?",
+      "options": [
+        "None; the platform is checked once a year only and the operator checks the paint",
+        "A walk-round covering the machine, guardrails, controls, ground and overhead hazards.",
+        "Only a check that the engine starts and the battery is charged and the tyres are full",
+        "Only a check of the lowering controls and the tyres and the paint are checked"
+      ]
+    },
+    {
+      "id": "WAH-07-K02",
+      "question": "A line that appears to be switched off is overhead. What should the operator assume?",
+      "options": [
+        "That it is dead because the power is off in the building",
+        "That it is live until the owner or the network confirms otherwise.",
+        "That it is insulated and safe to touch and the cover is on it",
+        "That the wind will carry it away and it will fall away from the van"
+      ]
+    },
+    {
+      "id": "WAH-07-K03",
+      "question": "Under the sources, which of these is a condition that stops use of a platform?",
+      "options": [
+        "A defect that affects safety, such as a warning alarm or a damaged control.",
+        "The operator wearing gloves and a hat and boots on the day in the sun",
+        "The machine being clean and the paint being bright and shiny for the day",
+        "Working during daylight, when visibility is at its best on a clear day."
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Working at Height training presentation (HSES training centre), section titled MEWPs (operator training, pre-use inspection, regular maintenance and a periodic third-party inspection); jurisdiction: none stated; the inspection interval is UNCONFIRMED for Australia; rights: user-held; reworded (no copying)",
+    "Working at Heights and Harness/Lanyard Safety Awareness Course (instructor deck), Module 4 (the Elevated work platform section, including the hazards, the pre-use checks and the restraint lanyard rule); jurisdiction: Ireland and UK; Australia: UNCONFIRMED. Irish legal references in source 3 (the Irish workplace safety Act, its construction and general applications regulations, and its codes of practice): not applicable in Australia; not used; rights: user-held; reworded (no copying)",
+    "Working At Height Procedure (contractor project procedure, revision table shows A and B), section 12.2 (mobile or aerial work platforms) and section 9.2 (guardrail requirements, where it applies to platforms); jurisdiction: project procedure; Australia: UNCONFIRMED. UK and Malaysian legal and standards references in sources 2 to 4 (UK work-at-height regulations, IRATA UK, Malaysian DOSH guideline): not applicable in Australia; not used; rights: user-held; reworded (no copying)",
+    "LICENCE-MATRIX row VIC-21 (WorkSafe Victoria, https://www.worksafe.vic.gov.au/high-risk-work-licence), checked 2026-11-02, CONFIRMED; Victoria: boom-type platforms needs a high risk work licence",
+    "LICENCE-MATRIX row VIC-22 (WorkSafe Victoria, https://www.worksafe.vic.gov.au/high-risk-work-licence), checked 2026-11-02, CONFIRMED; Victoria: scissor lifts need no high risk work licence",
+    "LICENCE-MATRIX row NSW-16 (SafeWork NSW, https://www.safework.nsw.gov.au/licences-and-registrations/licences/high-risk-work-licences), checked 2026-11-02, CONFIRMED; NSW: boom length 11 metres or more needs a high risk work licence",
+    "LICENCE-MATRIX row QLD-11 (WorkSafe Queensland, https://www.worksafe.qld.gov.au/licensing-and-registrations/work-health-and-safety-licences/what-licence-do-i-need/cranes-and-hoists/boom-type-elevating-work-platform), checked 2026-11-02, CONFIRMED; Queensland: boom-type platforms need a licence; platforms under 11 metres excluded",
+    "LICENCE-MATRIX row WA-18 (WorkSafe WA (LGIRS), https://worksafe.wa.gov.au/publications/boom-type-elevating-work-platform-high-risk-work-licence-class), checked 2026-11-02, CONFIRMED; Western Australia: boom length 11 metres or more needs a licence; WA scissor lift position UNCONFIRMED (WA-19)",
+    "LICENCE-MATRIX row TAS-20 (WorkSafe Tasmania, https://worksafe.tas.gov.au/topics/licensing-permits-and-registration/high-risk-licensing/check-the-classes), checked 2026-11-02, CONFIRMED; Tasmania: boom length 11 metres or more",
+    "LICENCE-MATRIX row NT-20 (NT WorkSafe, https://worksafe.nt.gov.au/forms-and-resources/bulletins/elevating-work-platform-operation-licence-requirements), checked 2026-11-02, CONFIRMED; NT: boom length 11 metres or more",
+    "LICENCE-MATRIX row NT-21 (NT WorkSafe, https://worksafe.nt.gov.au/forms-and-resources/bulletins/elevating-work-platform-operation-licence-requirements), checked 2026-11-02, CONFIRMED; NT: no licence for scissor lifts",
+    "LICENCE-MATRIX row SA-24 (SafeWork SA, https://www.sa.gov.au/topics/business-and-trade/licensing/building-and-trades/high-risk-work-licence), checked 2026-11-02, PARTIAL; South Australia: partial; elevating work platforms and scissor lifts are not on the list",
+    "Cross-reference, not repeated: high-access-window-cleaning-L09 (Elevated work platforms and competence), which holds the matrix and pricing boundary; WAH-11 (risk assessment for the platform task)",
+    "PARTIAL: boom-type platform thresholds by state. VIC-21 confirmed (no boom-length threshold). NSW-16, WA-18, TAS-20 and NT-20 confirmed from the official pages: boom length 11 metres or more. QLD-11 confirmed: platforms under 11 metres are excluded. ACT-22 not confirmed: the Access Canberra page could not be read, so no ACT threshold is stated. Source: figures register; matrix rows read 2026-11-02 and 2026-11-03.",
+    "Overhead line: the 4 metre worked-example distance is a scenario value, not an approach distance. PARTIAL: Safe Work Australia, General Guide for working near overhead and underground electric lines (July 2014), https://www.safeworkaustralia.gov.au/system/files/documents/1703/overhead-underground-electric-lines-general-guide.pdf, checked 2026-11-02; approach distances depend on voltage and network rules."
+  ],
+  "officialReferences": [
+    {
+      "id": "R90",
+      "title": "Boom-type elevating work platform high risk work licence class",
+      "url": "https://worksafe.wa.gov.au/publications/boom-type-elevating-work-platform-high-risk-work-licence-class",
+      "pageDate": "Published 11 August 2026; last updated 13 August 2026",
+      "checked": "2026-11-03",
+      "covers": "WorkSafe WA: publications, boom-type elevating work platform high risk work licence class (boom length 11 metres or more). Publisher: WorkSafe WA."
+    },
+    {
+      "id": "R91",
+      "title": "Elevating work platform operation licence requirements (bulletin)",
+      "url": "https://worksafe.nt.gov.au/forms-and-resources/bulletins/elevating-work-platform-operation-licence-requirements",
+      "pageDate": "No date shown",
+      "checked": "2026-11-03",
+      "covers": "NT WorkSafe: bulletins, elevating work platform licence requirements (boom-type platforms of 11 metres or more; scissor lifts need no high risk work licence). Publisher: NT WorkSafe."
+    }
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "lessonId": "HBM-14",
+  "knowledgeAnswers": [
+    {
+      "id": "HBM-14-K01",
+      "correctIndex": 0,
+      "rationale": "A markup of 50 per cent on cost means the cost is multiplied by 1.5, giving 1,500 units."
+    },
+    {
+      "id": "HBM-14-K02",
+      "correctIndex": 1,
+      "rationale": "Dividing by 0.50 doubles the cost. That is a 50 per cent margin, equal to a 100 per cent markup, so the label of a markup is wrong."
+    },
+    {
+      "id": "HBM-14-K03",
+      "correctIndex": 1,
+      "rationale": "A quote should state what is included and excluded, how long it is valid, how GST is treated and how variations are handled."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner calculates a price from one cost base using markup, and a second price using margin, and states which formula each uses.",
+    "Learner checks a quote formula and identifies whether its label matches its arithmetic.",
+    "Learner produces a sample quote that contains inclusions, exclusions, validity, GST treatment and variation terms."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Price calculations for markup and margin with the formulas stated",
+    "Sample quote with required terms",
+    "Assessor review"
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 1 is not done: Write down the cost base: labour at the rate from “Setting your hourly rate and minimum charge”, materials, subcontracts, permits, cleanup and travel."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

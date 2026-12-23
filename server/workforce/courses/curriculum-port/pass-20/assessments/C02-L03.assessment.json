@@ -1,0 +1,43 @@
+{
+  "lessonId": "C02-L03",
+  "knowledgeAnswers": [
+    {
+      "id": "C02-L03-K01",
+      "correctIndex": 3,
+      "rationale": "The procedure starts with a dynamic hazard check covering slips, electrical equipment, ventilation and public access. The check continues while work is underway."
+    },
+    {
+      "id": "C02-L03-K02",
+      "correctIndex": 0,
+      "rationale": "The worked decision is to pause and restore safe controls when a pedestrian enters the wet work zone, which the assessor introduces as the test."
+    },
+    {
+      "id": "C02-L03-K03",
+      "correctIndex": 1,
+      "rationale": "The practical is observed, and the lesson lists contamination control, interruption response and a final quality check as the things that are assessed."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner checks the area, surface, equipment and products, and confirms the label and SDS for each product before starting.",
+    "Learner puts on the protective equipment named on the label and sets up a ventilated work area before cleaning.",
+    "Learner cleans in the sequence high to low, clean to dirty, dry before wet, uses the label dilution and allows contact time.",
+    "Learner finishes with a clean, dry, inspected surface, stores equipment, disposes of residue by the approved route, and completes the record."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Demonstration record with surface, method, products, contact times, protection and deviations",
+    "Supervisor observation record against the criteria"
+  ],
+  "stopWorkCriteria": [
+    "Learner starts cleaning without explaining the surface and method",
+    "Learner continues with a cloth that is spreading soil",
+    "Learner uses a product without the protective equipment named on its label"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

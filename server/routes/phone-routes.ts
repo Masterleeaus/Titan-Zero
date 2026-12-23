@@ -14,11 +14,15 @@
 import { Router, Request, Response } from "express";
 import { RouteContext, AuthRequest } from "./common";
 import { eq, and, isNull, sql } from "drizzle-orm";
-import { phoneNumbers, creditTransactions, phoneNumberRentals } from "@shared/schema";
+import { phoneNumbers, creditTransactions, phoneNumberRentals, userAddresses } from "@shared/schema";
+import { commercialVoiceGate,requireCommercialVoiceRequest,VoiceAccessError,type CommercialVoiceAccess } from "../workforce/runtime/commercial-voice-access";
+import { getCompanyScope } from "../middleware/company-scope";
 import { logger } from "../utils/logger";
 
-export function createPhoneRoutes(ctx: RouteContext): Router {
+export function createPhoneRoutes(ctx: RouteContext,voiceAccess:CommercialVoiceAccess): Router {
   const router = Router();
+  const voiceGate=commercialVoiceGate(voiceAccess);
+  const recheckVoice=(req:Request)=>requireCommercialVoiceRequest(req,voiceAccess);
   const { db, storage, authenticateToken, authenticateHybrid, requireRole, checkActiveMembership, twilioService } = ctx;
 
   const checkDemoAccount = async (req: AuthRequest, res: Response, next: any) => {
@@ -39,12 +43,22 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
   };
 
   // Twilio Addresses - For regulatory compliance in countries like Australia, UK, Germany
-  router.get("/api/twilio/addresses", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.get("/api/twilio/addresses", authenticateHybrid, voiceGate, async (req: AuthRequest, res: Response) => {
     try {
       const { country } = req.query;
+      const company=getCompanyScope(req);
+      const owned=await db.select({sid:userAddresses.twilioAddressSid}).from(userAddresses).where(and(eq(userAddresses.userId,req.userId!),eq(userAddresses.companyId,company)));
+      const sids=new Set(owned.map(row=>row.sid).filter(Boolean));
+      if(!sids.size)return res.json([]);
+      await recheckVoice(req);
       const addresses = await twilioService.listAddresses(country as string);
-      res.json(addresses);
+      await recheckVoice(req);
+      const current=await db.select({sid:userAddresses.twilioAddressSid}).from(userAddresses).where(and(eq(userAddresses.userId,req.userId!),eq(userAddresses.companyId,company)));
+      const currentSids=new Set(current.map(row=>row.sid).filter(Boolean));
+      await recheckVoice(req);
+      res.json(addresses.filter(address=>sids.has(address.sid)&&currentSids.has(address.sid)));
     } catch (error: any) {
+      if(error instanceof VoiceAccessError)return res.status(403).json({error:error.message});
       logger.error("List Twilio addresses error:", error);
       
       if (error.message?.includes('Authentication') || error.message?.includes('not connected') || error.status === 401) {
@@ -58,7 +72,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
     }
   });
   
-  router.get("/api/twilio/address-requirements/:country", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.get("/api/twilio/address-requirements/:country", authenticateHybrid, voiceGate, async (req: AuthRequest, res: Response) => {
     try {
       const { country } = req.params;
       const isoCountry = country.toUpperCase();
@@ -109,7 +123,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
     }
   });
 
-  router.get("/api/phone-numbers/search", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.get("/api/phone-numbers/search", authenticateHybrid, voiceGate, async (req: AuthRequest, res: Response) => {
     try {
       const { country, areaCode, postalCode, locality, region, contains, numberType } = req.query;
       
@@ -148,7 +162,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
   });
   
   // Legacy route for backward compatibility
-  router.get("/api/phone-numbers/search/:areaCode", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.get("/api/phone-numbers/search/:areaCode", authenticateHybrid, voiceGate, async (req: AuthRequest, res: Response) => {
     try {
       const { areaCode } = req.params;
       
@@ -176,7 +190,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
     }
   });
 
-  router.post("/api/phone-numbers/buy", authenticateToken, checkDemoAccount, checkActiveMembership(storage), async (req: AuthRequest, res: Response) => {
+  router.post("/api/phone-numbers/buy", authenticateToken, voiceGate, checkDemoAccount, checkActiveMembership(storage), async (req: AuthRequest, res: Response) => {
     try {
       const { phoneNumber, friendlyName, addressSid, bundleSid, country, numberType } = req.body;
       // Normalise numberType: Twilio uses 'local', 'toll-free', 'mobile' or 'national'; default to 'local'
@@ -278,138 +292,51 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
         }
       }
       
-      // Dynamically fetch country requirements from Twilio's Regulations API (cached 24h)
-      // Single call determines both bundle and address requirements for any country
-      let effectiveBundleSid = bundleSid;
-      let effectiveAddressSid = addressSid;
-
-      if (phoneCountry) {
-        const countryReqs = await twilioService.getCountryRequirements(phoneCountry, resolvedNumberType);
-        logger.info(`[Phone Purchase] Requirements for ${phoneCountry}/${resolvedNumberType}: bundle=${countryReqs.bundleRequired}, address=${countryReqs.addressRequired}`);
-
-        // Check regulatory bundle FIRST (harder blocker — requires admin action, 1-3 days approval)
-        if (countryReqs.bundleRequired && !effectiveBundleSid) {
-          logger.warn(`[Phone Purchase] Country ${phoneCountry} requires ${resolvedNumberType} regulatory bundle, checking Twilio...`);
-          const approvedBundle = await twilioService.getApprovedBundleForCountry(phoneCountry, resolvedNumberType);
-
-          if (approvedBundle) {
-            effectiveBundleSid = approvedBundle.bundleSid;
-            logger.info(`[Phone Purchase] Auto-attached approved ${resolvedNumberType} bundle: ${approvedBundle.friendlyName} (${approvedBundle.bundleSid})`);
-          } else {
-            return res.status(400).json({
-              error: "Regulatory bundle required",
-              message: `${resolvedNumberType === 'toll-free' ? 'Toll-free' : 'Local'} phone numbers in ${phoneCountry} require an approved Twilio Regulatory Bundle for ${resolvedNumberType} numbers. Please contact your administrator to set up the correct bundle type in Twilio Console.`,
-              bundleRequired: true,
-              country: phoneCountry,
-              numberType: resolvedNumberType,
-              contactAdmin: true
-            });
-          }
-        }
-
-        // Then check address requirement (user can resolve this themselves via Settings)
-        if (countryReqs.addressRequired !== 'none') {
-          if (effectiveBundleSid) {
-            // Bundle is present — but Twilio still requires addressSid for some countries (e.g. UK).
-            // The address must come from INSIDE the bundle (not a standalone account address).
-            // getBundleAddressSid scans bundle item assignments and returns the address SID found there.
-            const bundleAddress = await twilioService.getBundleAddressSid(effectiveBundleSid, phoneCountry);
-            if (bundleAddress) {
-              effectiveAddressSid = bundleAddress;
-              logger.info(`[Phone Purchase] Found address inside bundle for ${phoneCountry}: ${bundleAddress.substring(0, 8)}...`);
-            } else {
-              logger.info(`[Phone Purchase] Bundle present for ${phoneCountry} — no address found inside bundle items, proceeding without addressSid`);
-            }
-          } else if (!effectiveAddressSid) {
-            // No bundle — fall back to user's own saved verified address
-            const { userAddresses } = await import("@shared/schema");
-            const { eq, and } = await import("drizzle-orm");
-
-            let userAddressList;
-            if (countryReqs.addressRequired === 'local') {
-              userAddressList = await db.select()
-                .from(userAddresses)
-                .where(and(
-                  eq(userAddresses.userId, req.userId!),
-                  eq(userAddresses.isoCountry, phoneCountry),
-                  eq(userAddresses.status, 'verified')
-                ));
-            } else {
-              userAddressList = await db.select()
-                .from(userAddresses)
-                .where(and(
-                  eq(userAddresses.userId, req.userId!),
-                  eq(userAddresses.status, 'verified')
-                ));
-            }
-
-            if (userAddressList.length > 0 && userAddressList[0].twilioAddressSid) {
-              effectiveAddressSid = userAddressList[0].twilioAddressSid;
-              logger.info(`[Phone Purchase] Using user's verified address: ${userAddressList[0].customerName} for ${phoneCountry}`);
-            } else {
-              return res.status(400).json({
-                error: "Address required",
-                message: countryReqs.addressRequired === 'local'
-                  ? `Phone numbers in ${phoneCountry} require a verified local address. Please add an address for ${phoneCountry} in Settings → Addresses.`
-                  : `Phone numbers in ${phoneCountry} require a verified address. Please add an address in Settings → Addresses.`,
-                addressRequired: true,
-                requiresLocalAddress: countryReqs.addressRequired === 'local',
-                country: phoneCountry,
-                redirectToSettings: true
-              });
-            }
-          }
-        }
+      // Regulatory documents must belong to this actor and selected company.
+      // No company-scoped bundle registry exists yet: do not borrow an account-wide bundle.
+      const company=getCompanyScope(req);
+      if(bundleSid!==undefined&&bundleSid!==null&&bundleSid!=='')return res.status(403).json({error:'regulatory_bundle_scope_required'});
+      if(!phoneCountry||!/^[A-Z]{2}$/.test(phoneCountry))return res.status(400).json({error:'phone_country_required'});
+      const regulatoryCountry=phoneCountry;
+      const ownsAddress=async(sid:string,local:boolean)=>{
+        if(typeof sid!=='string'||!sid)return false;
+        const filters=[eq(userAddresses.userId,req.userId!),eq(userAddresses.companyId,company),eq(userAddresses.twilioAddressSid,sid),eq(userAddresses.status,'verified')];
+        if(local)filters.push(eq(userAddresses.isoCountry,regulatoryCountry));
+        const rows=await db.select({id:userAddresses.id}).from(userAddresses).where(and(...filters)).limit(2);
+        return rows.length===1;
+      };
+      let effectiveAddressSid:string|undefined;
+      if(addressSid!==undefined&&addressSid!==null&&addressSid!==''){
+        if(typeof addressSid!=='string'||!await ownsAddress(addressSid,true))return res.status(403).json({error:'regulatory_address_not_owned'});
+        effectiveAddressSid=addressSid;
       }
+      await recheckVoice(req);
+      const countryReqs=await twilioService.getCountryRequirements(phoneCountry,resolvedNumberType);
+      if(countryReqs.bundleRequired)return res.status(409).json({error:'regulatory_bundle_scope_required',bundleRequired:true,contactAdmin:true});
+      if(countryReqs.addressRequired!=='none'&&!effectiveAddressSid){
+        const filters=[eq(userAddresses.userId,req.userId!),eq(userAddresses.companyId,company),eq(userAddresses.status,'verified')];
+        if(countryReqs.addressRequired==='local')filters.push(eq(userAddresses.isoCountry,regulatoryCountry));
+        const addresses=await db.select({sid:userAddresses.twilioAddressSid}).from(userAddresses).where(and(...filters));
+        effectiveAddressSid=addresses.find(row=>typeof row.sid==='string'&&row.sid.length>0)?.sid??undefined;
+        if(!effectiveAddressSid)return res.status(400).json({error:'Address required',addressRequired:true,requiresLocalAddress:countryReqs.addressRequired==='local',country:phoneCountry,redirectToSettings:true});
+      }
+      if(effectiveAddressSid&&!await ownsAddress(effectiveAddressSid,!!addressSid||countryReqs.addressRequired==='local'))return res.status(403).json({error:'regulatory_address_not_owned'});
 
-      // Attempt phone number purchase
+      // No retry via an unscoped provider bundle; retain existing local compensation.
       let twilioNumber;
       try {
-        twilioNumber = await twilioService.buyPhoneNumber({
-          phoneNumber,
-          friendlyName,
-          addressSid: effectiveAddressSid,
-          bundleSid: effectiveBundleSid,
-        });
+        await recheckVoice(req);
+        twilioNumber = await twilioService.buyPhoneNumber({phoneNumber,friendlyName,addressSid:effectiveAddressSid});
       } catch (buyError: any) {
-        // Handle error 21649: Bundle missing or wrong type for this number type.
-        // This fires whether or not a bundle was provided — the provided bundle might be
-        // the wrong type (e.g. toll-free bundle used for a local number), so we always
-        // attempt to find the correctly-typed bundle and retry once.
-        if (buyError.code === 21649 && phoneCountry) {
-          logger.warn(`[Phone Purchase] Twilio error 21649 for ${phoneCountry}/${resolvedNumberType} — attempting to find correct ${resolvedNumberType} bundle...`);
-          const approvedBundle = await twilioService.getApprovedBundleForCountry(phoneCountry, resolvedNumberType);
-
-          if (approvedBundle && approvedBundle.bundleSid !== effectiveBundleSid) {
-            logger.warn(`[Phone Purchase] Retrying purchase with correct ${resolvedNumberType} bundle: ${approvedBundle.bundleSid}`);
-            // Also extract address from the newly found bundle
-            let retryAddressSid = effectiveAddressSid;
-            const bundleAddress = await twilioService.getBundleAddressSid(approvedBundle.bundleSid, phoneCountry);
-            if (bundleAddress) retryAddressSid = bundleAddress;
-
-            twilioNumber = await twilioService.buyPhoneNumber({
-              phoneNumber,
-              friendlyName,
-              addressSid: retryAddressSid,
-              bundleSid: approvedBundle.bundleSid,
-            });
-          } else {
-            return res.status(400).json({
-              error: "Regulatory bundle required",
-              message: `Phone numbers in ${phoneCountry} require an approved Twilio Regulatory Bundle for ${resolvedNumberType} numbers. Please contact your administrator to set up the correct bundle type in Twilio Console.`,
-              bundleRequired: true,
-              country: phoneCountry,
-              numberType: resolvedNumberType,
-              contactAdmin: true
-            });
-          }
+        if (buyError.code === 21649) {
+          return res.status(409).json({error:'regulatory_bundle_scope_required',bundleRequired:true,contactAdmin:true});
         // Handle address-required errors (21615, 21617, 21631, or message containing 'Address')
         // This catches cases where the dynamic API didn't detect address requirements
         // but Twilio still requires one (varies by account configuration)
         } else if (
           (buyError.code === 21615 || buyError.code === 21617 || buyError.code === 21631 ||
            (buyError.message && buyError.message.includes('Address'))) &&
-          !effectiveAddressSid && !effectiveBundleSid && phoneCountry
+          !effectiveAddressSid && phoneCountry
         ) {
           logger.warn(`[Phone Purchase] Twilio requires address for ${phoneCountry} (error ${buyError.code}), returning friendly error`);
           return res.status(400).json({
@@ -424,10 +351,22 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
         }
       }
       
+      try{await recheckVoice(req);}catch(error){
+        try{await twilioService.releasePhoneNumber(twilioNumber.sid);}catch(releaseError){logger.error("Phone purchase authority changed; compensation requires review",releaseError);}
+        throw error;
+      }
       const pricing = await twilioService.getPhoneNumberPricing(phoneNumber);
+      try{await recheckVoice(req);}catch(error){
+        try{await twilioService.releasePhoneNumber(twilioNumber.sid);}catch(releaseError){logger.error("Phone purchase authority changed; compensation requires review",releaseError);}
+        throw error;
+      }
       
       const { ElevenLabsPoolService } = await import('../services/elevenlabs-pool');
       const credentialToUse = await ElevenLabsPoolService.getUserCredential(req.userId!);
+      try{await recheckVoice(req);}catch(error){
+        try{await twilioService.releasePhoneNumber(twilioNumber.sid);}catch(releaseError){logger.error("Phone purchase authority changed; compensation requires review",releaseError);}
+        throw error;
+      }
       
       if (!credentialToUse) {
         try {
@@ -446,6 +385,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
           await db.transaction(async (tx) => {
             await tx.insert(creditTransactions).values({
               userId: req.userId!,
+              companyId:company,
               type: 'debit',
               amount: monthlyCredits,
               description: `Phone number rental: ${twilioNumber.phoneNumber}`,
@@ -462,6 +402,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
 
             const [phoneNumberRecord] = await tx.insert(phoneNumbers).values({
               userId: req.userId!,
+              companyId:company,
               phoneNumber: twilioNumber.phoneNumber,
               twilioSid: twilioNumber.sid,
               friendlyName: twilioNumber.friendlyName,
@@ -480,6 +421,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
             await tx.insert(phoneNumberRentals).values({
               phoneNumberId: phoneNumberRecord.id,
               userId: req.userId!,
+              companyId:company,
               creditsCharged: monthlyCredits,
               status: 'success',
             });
@@ -502,6 +444,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
 
         const [devPhoneNumber] = await db.insert(phoneNumbers).values({
           userId: req.userId!,
+          companyId:company,
           phoneNumber: twilioNumber.phoneNumber,
           twilioSid: twilioNumber.sid,
           friendlyName: twilioNumber.friendlyName,
@@ -530,6 +473,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
           const twilioAccountSid = await getTwilioAccountSid();
           const twilioAuthToken = await getTwilioAuthToken();
           
+          await recheckVoice(req);
           const elevenLabsResult = await elevenLabsService.syncPhoneNumberToElevenLabs({
             phoneNumber: twilioNumber.phoneNumber,
             twilioAccountSid,
@@ -574,6 +518,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
               await db.transaction(async (tx) => {
                 await tx.insert(creditTransactions).values({
                   userId: req.userId!,
+                  companyId:company,
                   type: 'credit',
                   amount: monthlyCredits,
                   description: `Refund: Phone number purchase rollback (${twilioNumber.phoneNumber})`,
@@ -610,6 +555,7 @@ export function createPhoneRoutes(ctx: RouteContext): Router {
 
       res.json(dbPhoneNumber);
     } catch (error: any) {
+      if(error instanceof VoiceAccessError)return res.status(403).json({error:error.message});
       logger.error("Buy phone number error:", error);
       
       if (error.message?.includes('Authentication') || error.message?.includes('not connected') || error.status === 401) {

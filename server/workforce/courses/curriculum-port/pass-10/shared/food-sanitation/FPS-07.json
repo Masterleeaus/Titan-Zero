@@ -1,0 +1,157 @@
+{
+  "id": "FPS-07",
+  "title": "Dry waste areas and waste containers as pest and contamination sources",
+  "courseSlugs": [
+    "commercial"
+  ],
+  "moduleTitle": "Group (Cleaning & Hygiene): Safety and hazards",
+  "layer": "high-risk",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Cleaners and kitchen or processing staff who handle waste containers and waste areas in food premises.",
+  "prerequisites": [
+    "FPS-05",
+    "kitchen-cleaning-L10"
+  ],
+  "learningOutcomes": [
+    "Explain how caked food residue in a waste container becomes a breeding source for flies and similar pests.",
+    "Clean a waste container by loosening, washing and draining it, and state what is not done.",
+    "Manage waste so bags are tied, lids are closed and containers are emptied at a set frequency.",
+    "Keep wash-down wastewater within the trade-waste rules that govern the premises."
+  ],
+  "instruction": [
+    {
+      "heading": "Why the base of a bin matters",
+      "body": "A bin that looks empty can still hold a layer of food residue caked onto its base and sides. This material feeds flies and similar pests and gives them somewhere to breed, and it also carries microorganisms. Regular emptying does not remove the caked layer, so a waste container needs its own cleaning step. The source notes that a trace of residue left in a container can support very large numbers of flies, which is why the cleaning step is not skipped when a bin is emptied. The specific figures the source gives for bacteria carried by flies come from a historical US study and are not used in this lesson."
+    },
+    {
+      "heading": "Clean the container by loosening, washing and draining",
+      "body": "Before washing, break up the crusted layer at the base of the container with a scraping tool and a hoe. Then wash the container with water and an approved product, and spray it to remove the loosened residue. Let the container drain, and keep the wash-down water out of food and dry goods. Waste containers are set up raised on racks or a concrete base, so that cleaning underneath is possible and pests have less shelter. Enclosed containers are kept closed."
+    },
+    {
+      "heading": "Manage waste at a set frequency",
+      "body": "Waste food is removed from food areas at least once a day, or more often where the site's risk assessment asks for it. Bags are tied shut before they go into an outdoor container. Waste areas are cleaned on a schedule set by the responsible person, with some areas needing cleaning daily and others weekly, and with spills cleaned as they happen. Keep sharps out of general waste and follow the site's separate sharps procedure. Where wash-down water goes to a drain depends on the trade-waste rules that govern the premises, which have not yet been confirmed for this lesson, so check with the relevant regulator before relying on this point."
+    }
+  ],
+  "procedure": [
+    "Confirm the container is empty, that no sharps are present, and that the area is clear for the task.",
+    "Break up the crusted residue on the base and sides using a scraping tool and hoe.",
+    "Wash the container with water and an approved product, following the label and SDS.",
+    "Rinse and drain the container before it is returned to use.",
+    "Return the container to its rack or slab with the lid closed.",
+    "Record the container, the date, the method and any unusual residue, then report any pest sign to the responsible person (see “Pest control principles for food plants, stores and food-service zones”)."
+  ],
+  "workedExamples": [
+    {
+      "situation": "An outdoor bin behind a cafe has caked residue around the base, flies around the lid and a lid that does not close fully.",
+      "decisionPrompt": "What are the cleaning steps, and who decides how often the bin is emptied?",
+      "reasoning": "The worker loosens the residue, washes and drains the bin, and reports the damaged lid. Frequency of removal is set by the responsible person and the site's risk assessment, not by the cleaner alone."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Scraping tool and hoe",
+    "Gloves and eye protection; heavy-duty apron",
+    "Approved wash product with label and SDS",
+    "Water supply and drain access",
+    "Lid closure check and spare bin liners"
+  ],
+  "commonErrors": [
+    {
+      "error": "Emptying a bin and leaving the caked base in place.",
+      "prevention": "Loosen and wash the base as a separate step."
+    },
+    {
+      "error": "Washing a bin without draining it, or tipping wash water toward food stores.",
+      "prevention": "Drain the container and keep wash water away from food and dry goods."
+    },
+    {
+      "error": "Leaving bags untied or lids open.",
+      "prevention": "Tie bags shut before they go into the container, and check the lid closes."
+    },
+    {
+      "error": "Putting sharps into general waste.",
+      "prevention": "Follow the site's sharps procedure and keep sharps out of general waste."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Wash-down wastewater may need to meet trade-waste rules.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Lifting full bins and bags can cause strain. Use the site's lifting method and mechanical aids where provided.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Sharps in waste are a puncture and infection hazard. Follow the sharps procedure and do not reach into a container.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Chemical wash products need the label and SDS. Do not mix them with residues in the container.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "No caked residue remains at the base or sides after the clean.",
+    "The container is drained, closed and returned to its position.",
+    "Bags are tied shut and lids close fully.",
+    "No pest sign is left unreported."
+  ],
+  "documentationEvidence": [
+    "Container cleaning record with date, method and product.",
+    "Frequency of removal as set by the responsible person.",
+    "Any pest sign or damaged lid reported, with the time made."
+  ],
+  "summary": [
+    "Caked food residue in a bin feeds flies and similar pests.",
+    "Loosen, wash and drain the container; do not skip the base.",
+    "Remove waste at a set frequency, tied and closed.",
+    "Wash-down water follows the site's trade-waste rules."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "FPS-07-K01",
+      "question": "Why is caked food residue on the base of a waste container a concern?",
+      "options": [
+        "It makes the bin lighter to lift and easier to move on the wheels",
+        "It is food for flies and similar pests and gives them somewhere to breed",
+        "It keeps bags from tearing and it keeps the bins clean for the crew",
+        "It has no effect on pest activity and the bins look tidy from the path"
+      ]
+    },
+    {
+      "id": "FPS-07-K02",
+      "question": "What is the first step when crusted material is found in a bin?",
+      "options": [
+        "Spray it with hot water from the hose at once",
+        "Cover it and leave it until collection in the bin",
+        "Loosen it with a scraping tool and hoe before washing",
+        "Add more bin liners on top and close the lid"
+      ]
+    },
+    {
+      "id": "FPS-07-K03",
+      "question": "How should full waste bags be handled before they go into an outdoor container?",
+      "options": [
+        "Left open",
+        "Dumped out",
+        "Left loose",
+        "Tied shut"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Cleaning, Sanitizing, and Pest Control in Food Processing, Storage and Service Areas (University of Georgia Cooperative Extension, Bulletin 927, reprinted June 1999; US source, not Australian), sections: Pests (dry waste disposal, caked residue, tying bags) and Design and Maintenance of Buildings (waste removal, enclosed containers, racks or slab); rights: user-held; reworded (no copying); checked 2026-11-02",
+    "Cross-checked against kitchen-cleaning-L10 (waste routes and pest signs); trade-waste rules and the historical US fly figure not used; UNCONFIRMED where noted."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

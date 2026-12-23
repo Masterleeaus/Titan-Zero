@@ -1,0 +1,39 @@
+{
+  "lessonId": "F18-L04",
+  "knowledgeAnswers": [
+    {
+      "id": "F18-L04-K01",
+      "correctIndex": 0,
+      "rationale": "Investigating a large difference is the step the lesson requires: check whether the change points are right and adjust the estimate or the method. Cutting gloves below the protection rule (option 0) and ignoring the gap (option 2) are both ruled out."
+    },
+    {
+      "id": "F18-L04-K02",
+      "correctIndex": 1,
+      "rationale": "The lesson says expired items must not be used and over-stock is avoided, so expiry dates are checked at each stock check. Tidiness (option 0) and a new label requirement (option 2) are not the reasons."
+    },
+    {
+      "id": "F18-L04-K03",
+      "correctIndex": 0,
+      "rationale": "The reorder section says to set a reorder level for each consumable so that the team does not run out during a job."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner estimates consumables for a supplied job from the task map and records the basis of the estimate.",
+    "Learner compares a supplied set of usage figures with the estimate, identifies a cause for the largest difference and proposes an adjustment.",
+    "Learner checks expiry dates in a supplied stock register and moves older stock forward."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Consumables estimate and stock register with reorder levels and expiry checks"
+  ],
+  "stopWorkCriteria": [
+    "Learner reduces gloves or cloths below the number the zone and protection rules need"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

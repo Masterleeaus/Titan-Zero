@@ -1,0 +1,254 @@
+{
+  "id": "pressure-cleaning-L05",
+  "title": "Electrical power and exhaust safety",
+  "courseSlugs": [
+    "pressure"
+  ],
+  "moduleTitle": "Safety and hazards",
+  "layer": "business",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Trainees and workers on the pressure cleaning (all heights) track, working under supervision, who set up electric or petrol-powered equipment on site.",
+  "prerequisites": [],
+  "learningOutcomes": [
+    "Inspect the power supply, leads and connections for an electric pressure cleaner before use.",
+    "Explain why a petrol-engine pressure cleaner must not run in an enclosed space.",
+    "Identify electrical work that is outside the scope of a cleaning worker and refer it correctly."
+  ],
+  "instruction": [
+    {
+      "heading": "Electrical hazards around water",
+      "body": "An electric pressure cleaner combines electricity with water, which increases the risk of electric shock. Before use, check the power point, the lead and the plug. The power point should be in good condition and suitable for outdoor use. The lead should be undamaged, of a suitable rating, and free of joins. Keep the lead off wet ground and away from the spray. If the power point or lead is damaged, wet or unfamiliar, do not use it, and report it. Where the site has residual current protection, confirm it is working as the manufacturer directs before connecting the equipment."
+    },
+    {
+      "heading": "Testing and maintaining electrical equipment",
+      "body": "AS/NZS 3760 is the reference standard named for electrical equipment inspection. Follow the employer's test-and-tag or inspection schedule for the equipment, and remove from service any item that fails inspection, shows damage, or has been wet inside its housing."
+    },
+    {
+      "heading": "Petrol engines and exhaust",
+      "body": "Never run the engine in a garage, shed, enclosed courtyard, under a carport roof or any room with limited airflow. Place the machine outdoors, upwind of people, air intakes and windows, and keep the exhaust directed away from the work area. If a worker feels dizzy, has a headache or feels unwell while the machine is running, stop the machine, move to fresh air and seek medical advice."
+    },
+    {
+      "heading": "Fuel, refuelling and storage",
+      "body": "Stop the engine and allow it to cool before refuelling. Keep fuel in an approved container, away from the engine, sources of ignition and occupied areas. Do not carry fuel in the cabin of a vehicle used for transport where the employer's rules forbid it."
+    },
+    {
+      "heading": "Fixed wiring and outdoor power points",
+      "body": "A cleaning worker does not repair, alter or install fixed wiring, outdoor power points or switchboards. If a fault is suspected, stop using that power point, make it safe by not using it, and refer it to a licensed electrician or the site controller. In New South Wales, electrical wiring work includes repairing and altering, so repairs to fixed wiring need a licence or certificate (NSW Government licensing page, last updated 23 June 2026)."
+    },
+    {
+      "heading": "Equipment modification and attachments",
+      "body": "Do not modify the electrical or engine parts of the equipment, bypass a safety device, or fit an attachment that the manufacturer has not approved. The WorkSafe Victoria alert says attachments and changes need written approval from the manufacturer or a competent person (reviewed 11 May 2023). Report any part that seems faulty and remove the equipment from service until a competent person has checked it."
+    },
+    {
+      "heading": "Licence and authority boundary",
+      "body": "Licence notice: This lesson does not grant an electrical licence, a contractor licence or any authority to repair, alter or install electrical equipment or wiring. Repairs to fixed wiring are licensed work in New South Wales (NSW Government licensing page, last updated 23 June 2026)."
+    }
+  ],
+  "procedure": [
+    "Inspect the power point, plug and lead, and confirm the lead has no damage, joins or moisture.",
+    "Confirm the power point is suitable for outdoor use and that any protective device is working as the manufacturer directs.",
+    "Keep the lead off wet ground and clear of the spray path.",
+    "Confirm the equipment's inspection or test record is current under the employer's schedule.",
+    "For a petrol-engine machine, place it outdoors, upwind of people and air intakes, with the exhaust directed away from the work area.",
+    "Stop the engine and allow it to cool before refuelling, and store fuel in an approved container away from ignition.",
+    "Stop and report if a fault, damage, moisture or a symptom of exhaust exposure appears.",
+    "Record the inspection, the position of the machine and any fault found."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A worker needs to run a petrol pressure cleaner to clean a carport. The carport is roofed and enclosed on three sides.",
+      "decisionPrompt": "Can the machine run there, and what is the alternative?",
+      "reasoning": "No. An enclosed or partly enclosed carport has limited airflow, so exhaust gas can build up. Move the machine outdoors, upwind of people and windows, and direct the exhaust away from the work area. If the job can only be done under cover, the supervisor must re-plan it before work starts."
+    },
+    {
+      "situation": "The power point outside a house is warm to the touch, and the plug fits loosely when the worker connects the electric cleaner.",
+      "decisionPrompt": "What must the worker do?",
+      "reasoning": "Do not use the power point. A warm point and a loose plug are signs of a fault. Disconnect nothing that is live without the proper process, do not attempt a repair, and tell the customer or site controller. Refer the outlet to a licensed electrician. Record the observation and the decision."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Inspection checklist for the power point, plug, lead and any protective device",
+    "Current inspection or test record for the equipment under the employer's schedule",
+    "Approved fuel container and a clear area for refuelling",
+    "Eye protection, gloves and hearing protection as the job pack specifies"
+  ],
+  "commonErrors": [
+    {
+      "error": "Running a petrol engine in a garage or enclosed carport.",
+      "prevention": "Place the machine outdoors and upwind, and direct the exhaust away from people and the work area."
+    },
+    {
+      "error": "Using a damaged lead or a warm power point because the job is urgent.",
+      "prevention": "Stop, make the point or lead unusable, and refer it to a licensed electrician."
+    },
+    {
+      "error": "Repairing a fault in the equipment or the wiring.",
+      "prevention": "Refer the fault to the manufacturer, a competent person or a licensed electrician."
+    },
+    {
+      "error": "Refuelling a hot engine.",
+      "prevention": "Stop the engine and allow it to cool before refuelling."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Carbon monoxide: petrol-engine exhaust must not run in an enclosed or poorly ventilated space, and exposure symptoms mean leaving the area and seeking medical advice.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Electrical equipment inspection: AS/NZS 3760 is the reference standard named.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Equipment modification: attachments and changes need written approval from the manufacturer or a competent person (WorkSafe Victoria alert, reviewed 11 May 2023).",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licence notice: This lesson does not grant an electrical licence, contractor licence or authority to repair or install electrical equipment or wiring. Repairing fixed wiring is licensed work in New South Wales (NSW Government licensing page, last updated 23 June 2026).",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "The power point, plug and lead are inspected and found undamaged before use.",
+    "A petrol-engine machine is never run in an enclosed space.",
+    "Faulty equipment or wiring is removed from use and referred, and no repair is attempted by the worker.",
+    "The inspection record is current for the equipment in use."
+  ],
+  "documentationEvidence": [
+    "Pre-use inspection of the power point, plug and lead",
+    "Equipment test or inspection record with the date",
+    "Record of the machine's position and exhaust direction for petrol-engine work",
+    "Fault report and referral record for any electrical or engine defect"
+  ],
+  "summary": [
+    "Water and electricity together raise the shock risk, so inspect the power point and lead before use.",
+    "Never run a petrol-engine pressure cleaner in an enclosed space.",
+    "Refer electrical faults to a licensed electrician rather than repairing them.",
+    "This lesson grants no electrical licence or authority to repair equipment or wiring."
+  ],
+  "businessFields": [
+    "{{business:equipment.inspection_checklist}}",
+    "{{business:equipment.maintenance_schedule}}",
+    "{{business:safety.site_hazards}}",
+    "{{business:compliance.licence_requirements}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "pressure-cleaning-L05-K01",
+      "question": "Why must a petrol-engine pressure cleaner not run in an enclosed carport?",
+      "options": [
+        "Exhaust gas, including carbon monoxide, can build up in an enclosed space",
+        "It is too noisy for the neighbours and everyone on the whole street",
+        "The engine needs open sky to start and run properly each time it is used",
+        "The pressure drops under a roof and the jet loses its force at once"
+      ]
+    },
+    {
+      "id": "pressure-cleaning-L05-K02",
+      "question": "A power point is warm and the plug fits loosely. What is the correct action?",
+      "options": [
+        "Use it quickly, because the job is urgent and the client is waiting",
+        "Stop using the point and refer it to a licensed electrician",
+        "Tape the plug and continue with the job as planned",
+        "Use a longer lead from the same point, since it is safer"
+      ]
+    },
+    {
+      "id": "pressure-cleaning-L05-K03",
+      "question": "Under what condition may a worker repair an electrical fault on the cleaner?",
+      "options": [
+        "Whenever the worker is confident in their own skill and training",
+        "When the customer agrees to the repair being done on the day",
+        "Never, unless the manufacturer or a competent person has authorised it",
+        "Whenever the fault is small and can be fixed quickly on the job"
+      ]
+    },
+    {
+      "id": "pressure-cleaning-L05-K04",
+      "question": "Before refuelling a petrol-engine machine, what must happen?",
+      "options": [
+        "Refuel while the engine is running",
+        "Refuel after the job is finished",
+        "Refuel inside the enclosed space",
+        "Stop the engine and allow it to cool"
+      ]
+    },
+    {
+      "id": "pressure-cleaning-L05-K05",
+      "question": "Does this lesson grant an electrical licence?",
+      "options": [
+        "No, the lesson grants no electrical licence or authority to repair wiring",
+        "Yes, for outdoor power points on the site where it is wet and damp today",
+        "Yes, once the quiz is passed by the worker and the employer signs off",
+        "Yes, if the employer agrees to it in writing for the job today"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "research/topics/pressure.md sections 2, 3 and 7 (draft brief, checked 2026-11-02): AS/NZS 3760 LISTED; electrical clearance rules for water near outdoor power UNCONFIRMED",
+    "research/trades/LICENCE-MATRIX.csv NSW-07 (CONFIRMED): electrical wiring work includes repairing, checked 2026-11-02, Building Commission NSW",
+    "WorkSafe Victoria, High-pressure water jetting safety alert: https://www.worksafe.vic.gov.au/safety-alerts/high-pressure-water-jetting (READ; checked 2026-11-02)",
+    "AS/NZS 3760 store listing: https://store.standards.org.au/product/as-nzs-3760-2022 (LISTED, checked 2026-11-02)",
+    "Carbon monoxide and enclosed-space exposure: general safety practice, not confirmed against an Australian regulatory text in this draft; flagged for subject-matter review"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "officialReferences": [
+    {
+      "id": "R21",
+      "title": "High-pressure water jetting safety alert",
+      "url": "https://www.worksafe.vic.gov.au/safety-alerts/high-pressure-water-jetting",
+      "pageDate": "published 14 September 2022; reviewed 11 May 2023",
+      "checked": "2026-11-03",
+      "covers": "Safety alerts: PPE, Class A and B output bands, refresher interval, hose rating, written approval for changes. Publisher: WorkSafe Victoria."
+    },
+    {
+      "id": "R22",
+      "title": "Electrical licences and certificates (building and trades)",
+      "url": "https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical",
+      "pageDate": "last updated 23 June 2026",
+      "checked": "2026-11-03",
+      "covers": "Electrical: definition of electrical wiring work includes repairing; plug-in articles excluded. Publisher: NSW Government."
+    },
+    {
+      "id": "U4",
+      "title": "AS/NZS 3760 (in-service safety inspection and testing of electrical equipment)",
+      "url": "https://ablis.business.gov.au/service/wa/as-nzs-3760-2010-in-service-safety-inspection-and-testing-of-electrical-equipment/29674",
+      "pageDate": "No last-updated date shown; ABLIS page metadata 13 September 2017 (fetched 2026-11-04)",
+      "checked": "2026-11-03",
+      "covers": "A Standards Australia store listing for AS/NZS 3760 was located, but its page could not be read in this pass, so the current edition and scope are not yet confirmed. Publisher: Standards Australia."
+    },
+    {
+      "id": "U7",
+      "title": "Carbon monoxide exposure in enclosed spaces",
+      "url": "https://www.safework.nsw.gov.au/hazards-a-z/hazardous-chemical/priority-chemicals/carbon-monoxide",
+      "pageDate": "Published 24 May 2021; last modified 7 October 2026",
+      "checked": "2026-11-03",
+      "covers": "SafeWork NSW guidance on carbon monoxide. Work in enclosed or restricted spaces poses a higher exposure risk, and use of combustion-engine plant should be minimised where ventilation is poor. Lists short-term symptoms including dizziness, nausea, impaired judgement and unconsciousness, and long-term symptoms including headaches. Names generators and petrol-powered pumps; does not name petrol-engine pressure cleaners. Publisher: SafeWork NSW (NSW Government)."
+    }
+  ],
+  "referencesAtStart": "Official sources used in this lesson (page dates as shown on each page): WorkSafe Victoria, High-pressure water jetting safety alert (published 14 September 2022; reviewed 11 May 2023); NSW Government, Electrical licences and certificates (building and trades) (last updated 23 June 2026).",
+  "referencesAtEnd": "Check the current rule on each official page listed at the start of this lesson, because these rules change: WorkSafe Victoria, High-pressure water jetting safety alert: https://www.worksafe.vic.gov.au/safety-alerts/high-pressure-water-jetting; NSW Government, Electrical licences and certificates: https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical.",
+  "images": [
+    {
+      "src": "/academy/library/photos/exterior-cleaning/pressure-photo-39826191-09.jpg",
+      "alt": "Pressure cleaning (all heights) illustration",
+      "kind": "photo",
+      "origin": "pressure"
+    },
+    {
+      "src": "/academy/library/photos/exterior-cleaning/pressure-photo-39826191-10.jpg",
+      "alt": "Pressure cleaning (all heights) illustration",
+      "kind": "photo",
+      "origin": "pressure"
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

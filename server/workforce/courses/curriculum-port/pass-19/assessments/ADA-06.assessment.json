@@ -1,0 +1,45 @@
+{
+  "lessonId": "ADA-06",
+  "knowledgeAnswers": [
+    {
+      "id": "ADA-06-K01",
+      "correctIndex": 1,
+      "rationale": "Separate mops and drying after use prevent carry-over between areas. The other options spread organisms or raise dust."
+    },
+    {
+      "id": "ADA-06-K02",
+      "correctIndex": 1,
+      "rationale": "Approved wipes on the schedule or after a busy period reduce the organisms that move between people. The other options spread them or skip the step."
+    },
+    {
+      "id": "ADA-06-K03",
+      "correctIndex": 0,
+      "rationale": "The source notes both the water damage and the organism risk, which is why cleaning is done with care. The other options are inaccurate."
+    },
+    {
+      "id": "ADA-06-K04",
+      "correctIndex": 3,
+      "rationale": "The dusting and mopping section says cleaning must not stir up dust or spray, and that damp dusting is preferred."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a mock waiting area, the learner wipes a toy's hard surfaces with the approved method and records it.",
+    "The learner selects the correct mop for a mock clinical area and a mock general area, and explains the choice."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Completed weekly housekeeping schedule for the mock area"
+  ],
+  "stopWorkCriteria": [
+    "A broom is the only tool available for a clinical area",
+    "Crockery is being washed in an instrument basin"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -205,7 +205,8 @@ export async function getStripeConfig(): Promise<{
 export async function getOrCreateStripeCustomer(
   stripe: Stripe,
   userId: string,
-  user: { email: string; name: string; stripeCustomerId?: string | null }
+  user: { email: string; name: string; stripeCustomerId?: string | null },
+  beforeCreate?: () => Promise<void>
 ): Promise<string> {
   let stripeCustomerId = user.stripeCustomerId;
 
@@ -224,6 +225,8 @@ export async function getOrCreateStripeCustomer(
     }
   }
 
+  // A missing existing customer can follow asynchronous provider and storage calls.
+  if (beforeCreate) await beforeCreate();
   const customer = await stripe.customers.create({
     email: user.email,
     name: user.name,

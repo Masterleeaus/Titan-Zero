@@ -1,0 +1,44 @@
+{
+  "lessonId": "F01-L02",
+  "knowledgeAnswers": [
+    {
+      "id": "F01-L02-K01",
+      "correctIndex": 0,
+      "rationale": "The check-record-escalate step requires stopping the affected task, protecting the area, notifying promptly and recording objective facts. Concealing damage is not allowed."
+    },
+    {
+      "id": "F01-L02-K02",
+      "correctIndex": 1,
+      "rationale": "Access codes and client information are confidential, and only approved communication and storage systems are used."
+    },
+    {
+      "id": "F01-L02-K03",
+      "correctIndex": 2,
+      "rationale": "The lesson says to keep keys and access codes confidential, and to treat access codes, keys, addresses and alarm instructions as confidential."
+    }
+  ],
+  "practicalCriteria": [
+    "Checks the site/task requirements before acting",
+    "Identifies and applies relevant safety and privacy controls",
+    "Communicates professionally and respects authorisation boundaries",
+    "Records the outcome and escalates unresolved issues correctly"
+  ],
+  "passRule": "All safety-critical criteria must be demonstrated; remediate and reassess any missed criterion.",
+  "evidenceRequired": [
+    "Record of procedure step 3: Photograph only where the work order and privacy requirements allow, framing images to avoid personal documents and identifying details.",
+    "Record of procedure step 5: Secure the premises when leaving, and report any breakage immediately.",
+    "Record of procedure step 7: Notify the designated contact promptly, and record objective facts without concealing damage or attempting unauthorised repair."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 5 is not done: Secure the premises when leaving, and report any breakage immediately.",
+    "Stop work if procedure step 6 is not done: If property is damaged, missing or unexpectedly unsafe, stop the affected task and protect the area.",
+    "Stop work if procedure step 8 is not done: Share site details and photographs only through approved systems, never on personal messaging or social media."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

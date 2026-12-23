@@ -1,0 +1,41 @@
+{
+  "lessonId": "HOT-02",
+  "knowledgeAnswers": [
+    {
+      "id": "HOT-02-K01",
+      "correctIndex": 0,
+      "rationale": "Dry dusting first means dust is not pushed into damp surfaces, and the wet work removes what settles."
+    },
+    {
+      "id": "HOT-02-K02",
+      "correctIndex": 2,
+      "rationale": "The bathroom is cleaned after the in-room touch surfaces and before the bed is made, so clean linen is not handled after bathroom work."
+    },
+    {
+      "id": "HOT-02-K03",
+      "correctIndex": 1,
+      "rationale": "Soiled linen and rubbish leave the room before any cleaning begins."
+    }
+  ],
+  "practicalCriteria": [
+    "Works a simulated room in the set order: linen and rubbish removed first, dusting before wet work, bathroom before the bed is made, floor last.",
+    "Completes the sequence inside a stated time window without skipping a stage, and notes any stage not completed.",
+    "Keeps bathroom cloths and products apart from room cloths for the whole run, as observed by the assessor."
+  ],
+  "passRule": "Knowledge checks: 80 percent pass mark (all three correct). Practical criteria are observed and signed off separately by an assessor. A knowledge pass is not practical competence.",
+  "evidenceRequired": [
+    "Job checklist showing stages ticked in order",
+    "Assessor observation record with timings"
+  ],
+  "stopWorkCriteria": [
+    "Clean linen placed on an unfinished surface",
+    "Wet work carried out before dusting in the same area without a recorded reason"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

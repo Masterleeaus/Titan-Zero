@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Home, Users, Calendar, FileText, Briefcase, Wallet, Wrench, Workflow, UserCheck, Bot } from "lucide-react";
+import { Home, Users, Calendar, FileText, Briefcase, Wallet, Wrench, Workflow, UserCheck, Bot, MessageSquare } from "lucide-react";
 import { AuthStorage } from "@/lib/auth-storage";
 import { TeamAuth } from "@/lib/team-auth";
 import { apiRequest } from "@/lib/queryClient";
@@ -8,7 +8,7 @@ import { workspaceActorId } from "@/lib/workspace-company-request";
 import { workspaceFeatures, workspaceRole, type WorkspaceRole } from "@/lib/workspace-navigation";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
-const icons = { home: Home, customers: UserCheck, calendar: Calendar, quote: FileText, job: Briefcase, invoice: Wallet, service: Wrench, team: Users, automation: Workflow, intelligence: Bot, offline: Wrench } as const;
+const icons = { home: Home, customers: UserCheck, calendar: Calendar, quote: FileText, job: Briefcase, invoice: Wallet, service: Wrench, team: Users, automation: Workflow, intelligence: Bot, offline: Wrench, chat: MessageSquare } as const;
 
 // Read the existing native membership endpoint. No local role inference and
 // no permission changes; JWT decoding is only the existing stale-scope check.

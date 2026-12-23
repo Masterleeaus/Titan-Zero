@@ -1,0 +1,49 @@
+{
+  "lessonId": "PHM-06",
+  "knowledgeAnswers": [
+    {
+      "id": "PHM-06-K01",
+      "correctIndex": 1,
+      "rationale": "Each product is dissolved and added separately. Mixing chemicals before they reach the water can produce fatal gas or an explosion."
+    },
+    {
+      "id": "PHM-06-K02",
+      "correctIndex": 2,
+      "rationale": "Child safety comes first, and the adult takes charge. Unsafe storage is then dealt with using the safety data sheet and recorded."
+    },
+    {
+      "id": "PHM-06-K03",
+      "correctIndex": 3,
+      "rationale": "The UK handbook describes rinsing and disposal. The Australian disposal route must be checked before it is applied."
+    }
+  ],
+  "practicalCriteria": [
+    "Safety data sheet is read and referred to before any product is handled, with the protective equipment worn",
+    "Each product is dissolved alone in its own labelled bucket and added slowly, with the bucket washed in the pool",
+    "Products are returned to their own containers, and storage is observed to be locked, separated and away from the filter",
+    "A refusal to mix two products is given with the reason recorded"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of one supervised chemical addition",
+    "Storage check record",
+    "Assessor observation sign-off",
+    "Referral note for any unsafe storage observed"
+  ],
+  "stopWorkCriteria": [
+    "Two products mixed before addition",
+    "Undissolved chemical added directly to the pool",
+    "Product used in a container for another product",
+    "Chemical handled with a child in the immediate area and no adult in charge",
+    "Chemical handled without the protective equipment the safety data sheet requires"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

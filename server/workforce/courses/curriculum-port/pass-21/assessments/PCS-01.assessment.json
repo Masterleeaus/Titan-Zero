@@ -1,0 +1,45 @@
+{
+  "lessonId": "PCS-01",
+  "knowledgeAnswers": [
+    {
+      "id": "PCS-01-K01",
+      "correctIndex": 1,
+      "rationale": "A certificate is not a licence or authority. The Australian requirement must be checked before any treatment work."
+    },
+    {
+      "id": "PCS-01-K02",
+      "correctIndex": 2,
+      "rationale": "The licence advice describes US local government. Australian requirements must be checked."
+    },
+    {
+      "id": "PCS-01-K03",
+      "correctIndex": 3,
+      "rationale": "Chemicals are separated, secured and kept away from fuel and people. The Australian rules must be checked."
+    }
+  ],
+  "practicalCriteria": [
+    "Readiness list is completed with each equipment item, vehicle, storage and paperwork item present or marked outstanding",
+    "Each US guide step is marked applicable or not applicable, with a reason",
+    "The learner states that a certificate is not a licence and names the person responsible for confirming each regulatory item"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Signed readiness list",
+    "Source and date for each regulatory check",
+    "Assessor observation sign-off"
+  ],
+  "stopWorkCriteria": [
+    "Pool treatment work started on the basis of a certificate or a US licence rule",
+    "Chemicals carried or stored with fuel or in the cabin",
+    "A regulatory item marked as confirmed without a source"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
