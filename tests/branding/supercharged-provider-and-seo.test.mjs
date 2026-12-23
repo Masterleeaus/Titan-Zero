@@ -44,10 +44,10 @@ test("invalid v3 cached branding payload is rejected", () => {
 });
 
 test("landing fallback uses tenant identity and does not claim unverified offers", () => {
-  // #1299: the landing page is the cleaning platform's own page. Saved SEO settings win, a custom company name
-  // stays first in the site name, and the page makes no free-credit or trial claim.
-  assert.match(landing, /seoSettings\?\.defaultTitle \|\| "Titan Zero \| Cleaning Business Operating System"/);
-  assert.match(landing, /ogSiteName=\{branding\.app_name \|\| "Titan Zero"\}/);
+  // #1299/#1302: the landing page is the cleaning platform's own page with fixed Titan Zero metadata, and it makes
+  // no free-credit or trial claim.
+  assert.match(landing, /title="Titan Zero \| Cleaning Business Operating System"/);
+  assert.match(landing, /ogSiteName="Titan Zero"/);
   assert.doesNotMatch(landing, /free credits|credits free|free trial|Start free with/i);
   assert.doesNotMatch(seoSeeds, /Start free with 50 credits|Start your free trial today/);
   assert.match(seoSeeds, /Explore available plans and choose the capabilities/);
