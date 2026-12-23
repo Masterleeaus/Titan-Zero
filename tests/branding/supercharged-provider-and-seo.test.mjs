@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
+import { isFirstPartyMarketing, resolveLandingSeo } from "../../client/src/lib/landing-seo.ts";
 
 const provider = readFileSync(new URL("../../client/src/components/BrandingProvider.tsx", import.meta.url), "utf8");
 const landing = readFileSync(new URL("../../client/src/pages/LandingPage.tsx", import.meta.url), "utf8");
@@ -43,8 +44,29 @@ test("invalid v3 cached branding payload is rejected", () => {
   assert.match(provider, /typeof parsed\.data\.app_name !== "string"/);
 });
 
-test("landing fallback uses tenant identity and does not claim unverified offers", () => {
-  assert.match(landing, /\$\{branding\.app_name \|\| PLATFORM_UI_NAME\} \| AI Communications and Business Operations/);
+test("public marketing keeps the canonical product identity; other deployments retain configured SEO and tenant fallback", () => {
+  const settings = { defaultTitle: "Custom title", defaultDescription: "Custom description", canonicalBaseUrl: "https://owner.example", defaultKeywords: ["custom"], structuredDataProduct: { name: "Configured item" } };
+  const publicSeo = resolveLandingSeo({ hostname: "titanzero.pro", origin: "https://titanzero.pro", appName: "Example Business", settings });
+  assert.equal(publicSeo.title, "Titan Zero | Cleaning Business Operating System");
+  assert.equal(publicSeo.ogSiteName, "Titan Zero");
+  assert.equal(publicSeo.canonicalUrl, "https://titanzero.pro");
+  assert.equal(publicSeo.structuredDataProduct, undefined);
+  assert.equal(isFirstPartyMarketing("titanzero.pro.evil.example"), false);
+  const customSeo = resolveLandingSeo({ hostname: "owner.example", origin: "https://owner.example", appName: "Example Business", settings });
+  assert.equal(customSeo.title, "Custom title");
+  assert.equal(customSeo.ogSiteName, "Example Business");
+  assert.equal(customSeo.description, "Custom description");
+  assert.equal(customSeo.canonicalUrl, "https://owner.example");
+  assert.deepEqual(customSeo.keywords, ["custom"]);
+  assert.deepEqual(customSeo.structuredDataProduct, { name: "Configured item" });
+  const customFallback = resolveLandingSeo({ hostname: "owner.example", origin: "https://owner.example", appName: "Example Business" });
+  assert.equal(customFallback.title, "Example Business | Cleaning Business Operating System");
+  assert.equal(customFallback.canonicalUrl, "https://owner.example");
+  assert.equal(customFallback.structuredDataProduct, undefined);
+  assert.equal(resolveLandingSeo({ hostname: "owner.example", origin: "https://owner.example", appName: " " }).ogSiteName, "Titan Zero");
+  assert.match(landing, /useSeoSettings\(!isFirstPartyMarketing\(hostname\)\)/);
+  assert.match(landing, /resolveLandingSeo\(\{ hostname, origin, appName: branding\.app_name \|\| PLATFORM_UI_NAME, settings: seoSettings \}\)/);
+  assert.match(landing, /<SEOHead \{\.\.\.seo\} \/>/);
   assert.doesNotMatch(seoSeeds, /Start free with 50 credits|Start your free trial today/);
   assert.match(seoSeeds, /Explore available plans and choose the capabilities/);
 });
