@@ -163,13 +163,13 @@ export default function ToolsPage() {
       url: "/app/tools/widgets",
     },
     {
-      id: "crm",
-      title: t('toolsPage.tools.crm.title', 'Quick CRM'),
-      description: t('toolsPage.tools.crm.description', 'Organize and manage your leads with a kanban board and contact filters.'),
+      id: "lead-inbox",
+      title: t('toolsPage.tools.leadInbox.title', 'Lead Inbox'),
+      description: t('toolsPage.tools.leadInbox.description', 'Every enquiry from your website, chat widget, calls and WordPress plugin, in one inbox.'),
       icon: ContactRound,
       iconColor: "text-cyan-600 dark:text-cyan-400",
       iconBg: "bg-cyan-500/10 dark:bg-cyan-500/20",
-      url: "/app/crm",
+      url: "/app/lead-inbox",
     },
     {
       id: "incoming-connections",

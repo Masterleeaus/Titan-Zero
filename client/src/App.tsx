@@ -71,7 +71,6 @@ import CookiePolicy from "@/pages/policies/CookiePolicy";
 import InstallWizard from "@/pages/InstallWizard";
 import NotFound from "@/pages/not-found";
 import FlowsPage from "@/pages/FlowsPage";
-import CRMPage from "@/pages/CRMPage";
 import WidgetsPage from "@/pages/WidgetsPage";
 import FlowBuilderPage from "@/pages/FlowBuilderPage";
 import FlowExecutionLogsPage from "@/pages/FlowExecutionLogsPage";
@@ -416,7 +415,7 @@ function UserRouter() {
                 <Route path="/app/bookings" component={BusinessBookingsPage} />
                 <Route path="/app/invoices" component={BusinessInvoicesPage} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm" component={CRMPage} />
+                <Route path="/app/crm"><Redirect to="/app/lead-inbox" /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/billing" component={Billing} />
                 <Route path="/app/payment-result" component={PaymentResult} />
@@ -541,7 +540,8 @@ function TeamMemberRouter() {
                 <Route path="/app/calls" component={Calls} />
                 <Route path="/app/contacts" component={AllContacts} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm" component={CRMPage} />
+                <Route path="/app/lead-inbox" component={LeadInboxPage} />
+                <Route path="/app/crm"><Redirect to="/app/lead-inbox" /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/tools" component={ToolsPage} />
                 <Route path="/app/billing" component={Billing} />

@@ -1,8 +1,15 @@
 # Titan Zero — documentation index
 
+## Native PWA direction — 23 December 2026
+
+The chatbot-derived native PWA is Titan Zero’s primary installable mobile interface, not a separate product. Desktop and PWA share React/TypeScript routes, identity, PostgreSQL authority, permissions, entitlements and intelligence. The customer embed is a restricted surface; installation is never compulsory. Learn → Launch → Operate → Expand → Automate → Scale is the commercial lifecycle. Independent technical MVP and Free WordPress release gates remain separate.
+
+Read the interface specification in ../Titan-Zero.md and issues #788/#733/#1098/#802 for the native PWA design and verification.
+
+
 > **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
 
-Start with [final architecture](FINAL_PRODUCT_ARCHITECTURE.md), [interface specification](../Titan-Zero.md), [technical MVP](MVP_SCOPE.md) and #615. Documents describe target scope, not production certification. Current authority: one native platform, three role profiles, local Free plugin, paid BYOK hosted AI/communications and complete commercial lifecycle.
+Start with [final architecture](FINAL_PRODUCT_ARCHITECTURE.md), [interface specification](../Titan-Zero.md), [technical MVP](MVP_SCOPE.md) and #615. Documents describe target scope, not production certification. Current authority: one native platform, three role profiles, local Free plugin, paid managed or BYOK AI and customer-funded communications and complete commercial lifecycle.
 
 ## Key references
 
