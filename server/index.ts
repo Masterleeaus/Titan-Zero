@@ -23,6 +23,7 @@ import { publicRouteRateLimit } from "./middleware/public-route-rate-limit";
 import { isChatbotWebhookPath } from "./middleware/raw-body";
 import { isPrivateInvoicePage, isSensitiveInvoicePath, redactWebhookTokenPath } from "./utils/redact-webhook-path";
 import { omitAuthResponseBody } from "./utils/auth-response-log";
+import { PRIVATE_INVOICE_CSP, privateInvoiceDocument } from "./utils/private-invoice-document";
 import { credentialKeyStatus } from "./utils/credential-crypto";
 import { perRouteBodyParser } from "./middleware/body-limits";
 import { db } from "./db";
@@ -587,6 +588,23 @@ app.use((req, res, next) => {
         `Could not find the build directory: ${distPath}, make sure to build the client first`,
       );
     }
+
+    // A bearer document is isolated from the shared HTML before static or SEO fallback.
+    app.use(async (req, res, next) => {
+      if (!isPrivateInvoicePage(req.originalUrl || req.path)) return next();
+      res.setHeader('Content-Security-Policy', PRIVATE_INVOICE_CSP);
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return res.status(405).type('text/plain').send('Method not allowed.');
+      }
+      try {
+        const html = await fs.promises.readFile(path.resolve(distPath, "index.html"), 'utf-8');
+        return res.type('html').send(privateInvoiceDocument(html));
+      } catch {
+        // No shared HTML fallback, raw URL, or exception payload on credential paths.
+        logger.error('Private invoice document unavailable');
+        return res.status(503).type('text/plain').send('This invoice link is temporarily unavailable.');
+      }
+    });
 
     app.use(express.static(distPath));
 
