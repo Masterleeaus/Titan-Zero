@@ -16,6 +16,7 @@ import {createPostgresFreeAiBudgetStore} from '../../server/infrastructure/front
 
 const COMPANY = '00000000-0000-4000-8000-000000000001';
 const OTHER = '00000000-0000-4000-8000-000000000002';
+const fakeGrant=(companyId,tier='assistant',origin='plugin')=>tier==='free'?null:{companyId,tier,origin,funding:'byok',currency:'AUD',catalogueVersion:'2026-12-19',subscriptionId:'sub',planId:'plan'};
 const hex = (n) => randomBytes(n).toString('hex');
 const mini = DEFAULT_PRICE_TABLE.models['gpt-4o-mini'];
 
@@ -279,15 +280,16 @@ function connStore() {
   async listConnections() { return []; },
   async setPairingCode() { return false; },
   async revokeConnection(c, id) { const r = rows.get(id); if (!r || r.companyId !== c) return false; r.status = 'revoked'; return true; },
-  async claimPairing(h, site) {
+  async claimPairing(h, site, prepare) {
    const r = [...rows.values()].find((x) => x.pairingCodeHash === h && x.status !== 'revoked');
    if (!r) return {ok: false, reason: 'unknown_code'};
-   r.status = 'active'; r.siteId = site; r.pairingCodeHash = null;
-   return {ok: true, connection: {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext}};
+   if (!prepare({id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext})) return {ok: false, reason: 'unavailable'};
+   r.status = 'active'; r.siteId = site; r.pairingCodeHash = null; r.pairingRevision=String(Number(r.pairingRevision??1767225600)+1);
+   return {ok: true, connection: {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext,pairingRevision:r.pairingRevision}};
   },
   async findActiveBySite(site) {
    const r = [...rows.values()].find((x) => x.status === 'active' && x.siteId === site);
-   return r ? {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext} : null;
+   return r ? {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext,pairingRevision:r.pairingRevision} : null;
   },
   async useNonce(site, n) { const k = `${site}:${n}`; if (nonces.has(k)) return false; nonces.add(k); return true; },
   async touch() {},
@@ -356,7 +358,7 @@ test('Free FAQ, embedding and insight are denied before the enabled meter or pro
  const e = await endpoint({
   config: {enabled: true},
   planLevel: async () => 'free',
-  paidAccess: async () => false,
+  paidAccess: async () => null,
  });
  const {secret} = await e.pairSite('site-b');
  for (const [feature, payload] of [
@@ -376,7 +378,7 @@ test('Free FAQ, embedding and insight are denied before the enabled meter or pro
 test('paid FAQ and embeddings stay unavailable; only entitled deterministic insight is served', async () => {
  const e = await endpoint({
   planLevel: async () => 'assistant',
-  paidAccess: async () => true,
+  paidAccess: async c => fakeGrant(c),
  });
  const {secret} = await e.pairSite('site-c', COMPANY);
  for (const [feature, payload] of [['faq.answer', {question: 'Open Sunday?'}], ['faq.embed_query', {text: 'hours'}]]) {
@@ -393,7 +395,7 @@ test('paid FAQ and embeddings stay unavailable; only entitled deterministic insi
 });
 
 test('unavailable plan and subscription checks fail closed before model or meter use', async () => {
- const planUnavailable = await endpoint({planLevel: async () => { throw new Error('down'); }, paidAccess: async () => true});
+ const planUnavailable = await endpoint({paidAccess: async()=>{throw Error('down');}});
  const {secret} = await planUnavailable.pairSite('site-d');
  const r = await planUnavailable.ask('site-d', secret);
  assert.equal(r.json.status, 'service_error');
@@ -424,7 +426,7 @@ test('negative cases: revoked pairing, replayed request, wrong site and cross-te
 });
 
 test('legacy FAQ requests never call a failing injected provider on a paid plan', async () => {
- const e = await endpoint({planLevel: async () => 'assistant', paidAccess: async () => true, model: {
+ const e = await endpoint({planLevel: async () => 'assistant', paidAccess: async c => fakeGrant(c), model: {
   answer: async () => { throw new ModelCallError('503', 'unknown', true); },
   embed: async () => { throw new ModelCallError('503', 'unknown', true); },
  }});

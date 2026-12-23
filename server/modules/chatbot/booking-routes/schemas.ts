@@ -38,13 +38,47 @@ const createShape = {
   endsAt: isoInstant,
   status: writableStatus.optional(),
   metadata: metadata.optional(),
+  holdId: z.string().uuid().optional(),
 };
+
+export const createHoldBody = z.object({
+  calendarId: z.number().int().positive(),
+  staffUserId: z.string().regex(/^[A-Za-z0-9._:@-]{1,128}$/).optional(),
+  startsAt: isoInstant,
+  endsAt: isoInstant,
+  ttlSeconds: z.number().int().min(60).max(1800).optional(),
+}).strict().refine(endAfterStart, endAfterStartMessage);
+
+export const holdIdParam = z.string().uuid();
 
 export const createBookingBody = z
   .object(createShape)
   .strict()
   .refine(endAfterStart, endAfterStartMessage)
+  .refine(value => value.holdId === undefined || value.status !== "waitlisted", {
+    message: "holdId can only confirm a booking", path: ["holdId"],
+  })
   .transform((value) => ({ ...value, status: value.status ?? ("confirmed" as const), metadata: value.metadata ?? {} }));
+
+export const createBookingSeriesBody = z.object({
+  ...createShape,
+  holdId: z.never().optional(),
+  status: z.literal("confirmed").optional(),
+  repeatEvery: z.enum(["week", "fortnight", "four_weeks"]),
+  repeatCount: z.number().int().min(2).max(26),
+}).strict().refine(endAfterStart, endAfterStartMessage)
+  .refine(v => (v.repeatCount - 1) * ({ week: 7, fortnight: 14, four_weeks: 28 }[v.repeatEvery]) <= 364, {
+    message: "The last visit must start within 364 days of the first", path: ["repeatCount"],
+  }).transform(value => ({ ...value, status: "confirmed" as const, metadata: value.metadata ?? {} }));
+
+export const seriesIdParam = z.string().uuid();
+export const cancelBookingSeriesBody = z.object({
+  fromVisit: z.number().int().min(1).max(26),
+  expectedVisits: z.array(z.object({ id: bookingIdParam, version: z.number().int().positive() }).strict()).min(1).max(26),
+  reason: z.string().trim().min(1).max(500).optional(),
+}).strict().refine(v => new Set(v.expectedVisits.map(x => x.id)).size === v.expectedVisits.length, {
+  message: "Expected visits must be unique", path: ["expectedVisits"],
+});
 
 export const updateBookingBody = z
   .object({

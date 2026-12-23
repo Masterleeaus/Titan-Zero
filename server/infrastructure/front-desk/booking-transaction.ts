@@ -20,7 +20,7 @@ import type { HttpAnswer } from './service.ts';
 export const TZFD_BOOKING_PATH = '/api/tzfd/v1/bookings';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 type Env = Readonly<Record<string, string | undefined>>;
-type Binding = { id: string; company_id: string; secret_ciphertext: string };
+type Binding = { id: string; company_id: string; secret_ciphertext: string; booking_granted: boolean };
 type Dependencies = {
   db: NodePgDatabase<Record<string, unknown>>;
   decrypt: (ciphertext: string) => string;
@@ -36,9 +36,8 @@ class BookingTransportError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); }
 }
 
-/** Deployment-controlled explicit booking grants, distinct from existing hosted.request.
- * No implicit permission for legacy pairings, new credentials or wildcard entries.
- * A malformed configuration refuses every connection. No production activation here.
+/** Optional deployment-controlled rollout filter, never a booking grant.
+ * A malformed configured filter refuses every connection. The native durable per-pairing grant remains mandatory.
  */
 export function bookingConnectionAllowed(id: string, env: Env): boolean {
   const configured = env.TZFD_BOOKING_CONNECTION_IDS?.split(',').map(value => value.trim().toLowerCase()) ?? [];
@@ -62,10 +61,13 @@ export function createSignedFrontDeskBooking({ db, decrypt, env = process.env, c
         // Owner-only lookup is necessary before the company is known. Lock the
         // current binding against revocation/re-pairing until booking commits.
         const found = await tx.execute<Binding>(sql`
-          SELECT id::text, company_id::text, secret_ciphertext
+          SELECT id::text, company_id::text, secret_ciphertext,
+            COALESCE(booking_allowed AND booking_grant_paired_at=paired_at AND paired_at IS NOT NULL,false) AS booking_granted
           FROM tzfd_site_connections WHERE site_id = ${site} AND status = 'active' FOR UPDATE`);
         const binding = found.rows[0];
-        if (found.rows.length !== 1 || !binding || !bookingConnectionAllowed(binding.id, env))
+        if (found.rows.length !== 1 || !binding || binding.booking_granted !== true ||
+            !UUID.test(binding.id) ||
+            (env.TZFD_BOOKING_CONNECTION_IDS !== undefined && !bookingConnectionAllowed(binding.id, env)))
           throw new BookingTransportError(401, 'unauthorised');
         const companyId = assertCompanyId(binding.company_id);
         const secret = decrypt(binding.secret_ciphertext);

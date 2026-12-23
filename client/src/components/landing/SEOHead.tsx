@@ -114,14 +114,6 @@ function getDefaultStructuredData(siteName: string): SoftwareApplicationSchema {
     name: siteName,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
-    description: "AI-powered voice agents for automated calling, lead qualification, and 24/7 customer support.",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      name: "Free Tier",
-      description: "Get started with AI voice agents for free"
-    },
     author: {
       "@type": "Organization",
       name: siteName
@@ -262,6 +254,9 @@ export function SEOHead({
       document.title = formattedTitle;
     }
 
+    // Page SEO owns the title until this effect is cleaned up. A later async branding response
+    // must not replace the page-specific title with the tenant base title.
+    if (!isDefaultTitle) document.documentElement.setAttribute("data-titan-seo-title", formattedTitle);
     createOrUpdateMetaTag("name", "description", description);
     
     if (keywords.length > 0) {
@@ -465,11 +460,13 @@ export function SEOHead({
     }
 
     return () => {
-      // Restore to branding title on cleanup
-      document.title = branding.app_tagline 
-        ? `${effectiveSiteName} - ${branding.app_tagline}` 
-        : effectiveSiteName;
-      
+      // Release the title and restore the actual deployment branding, not a marketing override.
+      document.documentElement.removeAttribute("data-titan-seo-title");
+      const deploymentName = branding.app_name || PLATFORM_UI_NAME;
+      document.title = branding.app_tagline
+        ? `${deploymentName} - ${branding.app_tagline}`
+        : deploymentName;
+
       removeMetaTag("name", "description");
       removeMetaTag("name", "keywords");
       removeMetaTag("name", "robots");
@@ -524,6 +521,7 @@ export function SEOHead({
     twitterCreator,
     ogType,
     effectiveSiteName,
+    branding.app_name,
     branding.app_tagline,
     noIndex,
     noFollow,

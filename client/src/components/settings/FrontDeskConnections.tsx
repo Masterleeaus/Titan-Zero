@@ -2,16 +2,18 @@ import { useState } from "react";
 import { AuthStorage } from "@/lib/auth-storage";
 import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { useRosterScope } from "@/pages/workforce/Roster";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Copy, Loader2, Plus, RefreshCw, Unplug } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { verifyBookingGrant, verifyBookingGrantSave, type BookingGrant, type BookingGrantChange } from "@/lib/front-desk-booking-grant";
 
 /**
  * Settings > Front Desk: connect Titan Zero Front Desk WordPress sites to this company.
@@ -123,6 +125,52 @@ function PaidSitePermissions({ connection,scope }: { connection: Connection;scop
   );
 }
 
+export function BookingSitePermission({connection,scope}:{connection:Connection;scope:Scope}) {
+  const client=useQueryClient();
+  const [draft,setDraft]=useState<BookingGrantChange|null>(null);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const [reloadRequired,setReloadRequired]=useState(false);
+  const url=`${PATH}/${connection.id}/booking-grant`;
+  const key=[PATH,scope.companyId,scope.actorId,connection.id,"booking-grant",connection.pairedAt];
+  const verify=(value:unknown)=>verifyBookingGrant(value,scope.companyId,connection.id,connection.pairedAt,scope.actorId);
+  const grant=useQuery<BookingGrant>({
+    queryKey:key,
+    queryFn:async()=>verify((await readJson<{grant:unknown}>("GET",url,scope)).grant),
+    retry:false,staleTime:0,gcTime:0,refetchOnMount:"always",refetchOnWindowFocus:true,
+  });
+  const save=useMutation({
+    mutationFn:async({previous,change}:{previous:BookingGrant;change:BookingGrantChange})=>
+      verifyBookingGrantSave((await readJson<{grant:unknown}>("PUT",url,scope,change)).grant,previous,change),
+    onSuccess:saved=>{client.setQueryData(key,saved);setDraft(null);setNotice("Booking permission saved.");},
+    onError:()=>{setError("Booking permission could not be confirmed. Reload before trying again.");setReloadRequired(true);void grant.refetch();},
+    retry:false,
+  });
+  const value=grant.isFetchedAfterMount&&!grant.isError?grant.data:undefined;
+  const stale=!!draft&&draft.revision!==value?.revision;
+  const blocked=save.isPending||grant.isFetching||!value||reloadRequired;
+  const reload=async()=>{
+    const refreshed=await grant.refetch();
+    if(refreshed.isSuccess){setDraft(null);setError("");setNotice("");setReloadRequired(false);}
+  };
+  return <div className="basis-full rounded-md bg-muted/40 p-3 space-y-2" data-testid={`front-desk-booking-grant-${connection.id}`}>
+    <div className="text-sm font-medium">Connected booking permission</div>
+    <p className="text-xs text-muted-foreground">This authorizes the currently paired site to request native bookings only. It does not activate hosted AI, connect the WordPress form, enable the server rollout, or make a booking. Re-pairing clears this permission.</p>
+    {grant.isPending&&<p role="status">Checking booking permission…</p>}
+    {grant.isError&&<div><p role="alert">Booking permission unavailable. No grant is assumed.</p><Button size="sm" disabled={grant.isFetching} variant="outline" onClick={()=>void reload()}>Reload permission</Button></div>}
+    {value&&<div className="space-y-2">
+      <p className="text-sm">{value.allowed?"Permission granted for this pairing":"Permission not granted"}</p>
+      {!draft?<Button size="sm" variant="outline" disabled={blocked} onClick={()=>{setDraft({allowed:!value.allowed,revision:value.revision});setError("");setNotice("");}}> {value.allowed?"Review removal":"Review booking permission"}</Button>:
+        <div className="space-y-2">
+          <p className="text-sm">{draft.allowed?"Allow this site to request native booking creation and reconciliation?":"Remove permission for new and repeated connected booking requests?"}</p>
+          {stale&&<p role="alert">Permission changed. Cancel and review the current settings.</p>}
+          <div className="flex flex-wrap gap-2"><Button size="sm" disabled={blocked||stale||draft.allowed===value.allowed} onClick={()=>save.mutate({previous:value,change:draft})}>Save permission</Button><Button size="sm" variant="outline" disabled={save.isPending} onClick={()=>{setDraft(null);setError("");}}>Cancel</Button></div>
+        </div>}
+    </div>}
+    {error&&<p role="alert">{error}</p>}{reloadRequired&&!grant.isError&&<Button size="sm" variant="outline" disabled={grant.isFetching} onClick={()=>void reload()}>Reload permission</Button>}{notice&&<p role="status">{notice}</p>}
+  </div>;
+}
+
 export function FrontDeskConnections() {
   const scope=useRosterScope();
   if(scope.loading&&!scope.valid)return <p role="status">Checking company access…</p>;
@@ -157,11 +205,6 @@ function ScopedFrontDeskConnections({scope}:{scope:Scope}) {
     onSuccess: () => { setShown(null); refresh(); },
     onError: failed,
   });
-
-  const disconnect = (c: Connection) => {
-    const name = c.label || c.siteId || t("settings.frontDesk.thisSite", "this site");
-    if (window.confirm(t("settings.frontDesk.confirmDisconnect", "Disconnect {{name}}? Its Front Desk AI requests will be refused straight away.", { name }))) revoke.mutate(c);
-  };
 
   const connections = (list.isFetchedAfterMount&&!list.isError?list.data?.connections??[]:[]).filter((c) => c.status !== "revoked");
   const featureEndpoint = shown?.featureEndpoint ?? list.data?.featureEndpoint;
@@ -254,10 +297,22 @@ function ScopedFrontDeskConnections({scope}:{scope:Scope}) {
               <Button size="sm" variant="outline" onClick={() => newCode.mutate(c)} disabled={newCode.isPending}>
                 {t("settings.frontDesk.newCodeButton", "New pairing code")}
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => disconnect(c)} disabled={revoke.isPending}>
-                <Unplug className="h-4 w-4 mr-1" />
-                {t("settings.frontDesk.disconnect", "Disconnect")}
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button size="sm" variant="ghost" disabled={revoke.isPending}>
+                    <Unplug className="h-4 w-4 mr-1" />
+                    {t("settings.frontDesk.disconnect", "Disconnect")}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t("settings.frontDesk.disconnect", "Disconnect")} {c.label || c.siteId || t("settings.frontDesk.thisSite", "this site")}?</AlertDialogTitle>
+                    <AlertDialogDescription>Connected booking and hosted AI requests will be refused at once. Existing native bookings and local WordPress records are not deleted.</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter><AlertDialogCancel>Keep connection</AlertDialogCancel><AlertDialogAction disabled={revoke.isPending} onClick={()=>revoke.mutate(c)}>Disconnect site</AlertDialogAction></AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+              {c.status === "active" && <BookingSitePermission key={`booking:${c.id}:${c.pairedAt}`} connection={c} scope={scope} />}
               {c.status === "active" && <PaidSitePermissions key={`${c.id}:${c.pairedAt}`} connection={c} scope={scope} />}
             </li>
           ))}

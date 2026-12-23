@@ -26,7 +26,7 @@
  * blocked_range must be rewritten for the calendar's appointments.
  */
 import { sql } from "drizzle-orm";
-import {
+import { smallint,
   boolean,
   check,
   customType,
@@ -113,6 +113,9 @@ export const chatbotAppointments = pgTable(
     // Migration 0053: the catalogue service and its version that priced the booking. Both null or both set; fixed once set.
     serviceId: uuid("service_id"),
     serviceVersion: integer("service_version"),
+    // Migration 0088 (#706/#630): repeat visits of one recurring clean share series_id; series_index 1 is the first.
+    seriesId: varchar("series_id"),
+    seriesIndex: smallint("series_index"),
     // Goes up on every change, so a stale cancel or reschedule can be refused.
     version: integer("version").notNull().default(1),
     cancelledBy: varchar("cancelled_by", { length: 16 }), // customer | owner | system, only when cancelled
@@ -138,6 +141,9 @@ export const chatbotAppointments = pgTable(
       foreignColumns: [chatbotConversations.companyId, chatbotConversations.id],
     }),
     check("chatbot_appointments_status_chk", sql`${table.status} IN ('confirmed', 'waitlisted', 'cancelled')`),
+    uniqueIndex("chatbot_appointments_series_uidx")
+      .on(table.companyId, table.seriesId, table.seriesIndex)
+      .where(sql`${table.seriesId} IS NOT NULL`),
     check("chatbot_appointments_range_chk", sql`${table.endsAt} > ${table.startsAt}`),
     check("chatbot_appointments_version_chk", sql`${table.version} >= 1`),
     index("chatbot_appointments_company_calendar_time_idx").on(table.companyId, table.calendarId, table.startsAt),
@@ -166,7 +172,10 @@ export const chatbotBookingRequests = pgTable(
       columns: [table.companyId, table.appointmentId],
       foreignColumns: [chatbotAppointments.companyId, chatbotAppointments.id],
     }).onDelete("cascade"),
-    check("chatbot_booking_requests_operation_chk", sql`${table.operation} IN ('create', 'reschedule', 'cancel')`),
+    check(
+      "chatbot_booking_requests_operation_chk",
+      sql`${table.operation} IN ('create', 'reschedule', 'cancel', 'series')`,
+    ),
   ],
 );
 

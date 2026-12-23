@@ -431,3 +431,13 @@ test('startup reports whether approved team emails are sent', async () => {
   assert.ok(second.runtime.registry.has('customer_messages.send'));
   second.stop();
 });
+
+test('Team morning brief mounts on same scheduler only with trusted binding; disabled and stop never enumerate companies',async()=>{
+ resetCompanySweepsForTests();let clock=NOW,enabled=false,pages=0;
+ const binding={companyDb:{async query(){pages++;return {rows:[],rowCount:0};}},pool:{async connect(){assert.fail('empty company page cannot open tenant');}},enabled:()=>enabled,listAgents:async()=>[]};
+ const baseline=await startWorkforceRuntime(baseDeps());assert.equal(baseline.jobs.includes('team-morning-brief-sweep'),false);baseline.stop();
+ const result=await startWorkforceRuntime(baseDeps({teamMorningBrief:binding,now:()=>clock}));assert.ok(result.jobs.includes('team-morning-brief-sweep'));
+ await result.scheduler.tick();assert.equal(pages,0);
+ enabled=true;clock=new Date(clock.getTime()+60_000);await result.scheduler.tick();assert.equal(pages,1);
+ result.stop();clock=new Date(clock.getTime()+60_000);await result.scheduler.tick();assert.equal(pages,1);
+});

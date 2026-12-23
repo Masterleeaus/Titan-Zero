@@ -17,6 +17,6 @@ export function availableSettingsTab(requested: string, options: {
 }): string {
   if (requested === "developer") return options.developer ? requested : "profile";
   if (requested === "front-desk") return options.frontDesk ? requested : "profile";
-  if (["profile", "kyc", "addresses", "team", "smart-tasks", "account"].includes(requested)) return requested;
+  if (["profile", "kyc", "addresses", "team", "smart-tasks", "ai-budget", "account"].includes(requested)) return requested;
   return options.pluginTabs.includes(requested) ? requested : "profile";
 }

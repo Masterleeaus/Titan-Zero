@@ -40,8 +40,12 @@ import { logger } from '../../../../utils/logger';
 import { verifyStripeWebhookEvent, StripeWebhookSecretMissingError } from './webhook-verify';
 import { CompanyScopeError, getCompanyScope } from '../../../../middleware/company-scope';
 import { stripeSubscriptionPeriod } from '../../subscription-company';
+import { readCommercialInput } from '../../commercial-catalogue';
+import { pluginCheckoutRouter } from './plugin-routes';
+import { PLUGIN_CHECKOUT_TYPE } from '../../plugin-checkout';
 
 const router: Router = express.Router();
+router.use(pluginCheckoutRouter);
 
 router.get('/config', async (_req: Request, res: Response) => {
   try {
@@ -281,6 +285,10 @@ router.post('/create-checkout-session', authenticateToken, async (req: AuthReque
       }
     }
 
+    if (type === 'subscription' && typeof planId === 'string') {
+      const chosen = await storage.getPlan(planId);
+      if (readCommercialInput(chosen?.features)?.origin === 'plugin') return res.status(409).json({error:'Use the owner-scoped plugin checkout'});
+    }
     const stripeCustomerId = await getOrCreateStripeCustomer(stripe, userId, user);
 
     let sessionParams: Stripe.Checkout.SessionCreateParams = {
@@ -320,6 +328,7 @@ router.post('/create-checkout-session', authenticateToken, async (req: AuthReque
         return res.status(404).json({ error: 'Plan not found' });
       }
 
+      if (readCommercialInput(plan.features)?.origin === 'plugin') return res.status(409).json({ error:'Use the owner-scoped plugin checkout' });
       const priceId = billingPeriod === 'yearly' 
         ? plan.stripeYearlyPriceId 
         : plan.stripeMonthlyPriceId;
@@ -397,6 +406,7 @@ router.post('/verify-session', authenticateToken, async (req: AuthRequest, res: 
       return res.status(403).json({ error: 'Unauthorized' });
     }
 
+    if (session.metadata?.type === PLUGIN_CHECKOUT_TYPE && session.metadata.companyId !== getCompanyScope(req)) return res.status(403).json({error:'Unauthorized'});
     if (session.payment_status !== 'paid') {
       return res.json({ 
         success: false, 
@@ -467,6 +477,7 @@ router.post('/change-plan', authenticateToken, async (req: AuthRequest, res: Res
       return res.status(404).json({ error: 'Plan not found' });
     }
 
+    if (readCommercialInput(newPlan.features)?.origin === 'plugin' || readCommercialInput(userSub.plan?.features)?.origin === 'plugin') return res.status(409).json({error:'Use dedicated plugin billing'});
     const period = billingPeriod || userSub.billingPeriod || 'monthly';
     const newPriceId = period === 'yearly' 
       ? newPlan.stripeYearlyPriceId 
@@ -540,6 +551,7 @@ router.post('/reactivate-subscription', authenticateToken, async (req: AuthReque
     const userId = req.userId!;
     
     const subscription = await storage.getUserSubscription(userId);
+    if (readCommercialInput(subscription?.plan?.features)?.origin === 'plugin') return res.status(409).json({error:'Use dedicated plugin billing'});
     if (!subscription || !subscription.stripeSubscriptionId) {
       return res.status(404).json({ error: 'No subscription found' });
     }
@@ -578,6 +590,7 @@ router.post('/cancel-subscription', authenticateToken, async (req: AuthRequest, 
     const userId = req.userId!;
     
     const subscription = await storage.getUserSubscription(userId);
+    if (readCommercialInput(subscription?.plan?.features)?.origin === 'plugin') return res.status(409).json({error:'Use dedicated plugin billing'});
     if (!subscription || !subscription.stripeSubscriptionId) {
       return res.status(404).json({ error: 'No active subscription found' });
     }

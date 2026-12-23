@@ -12,6 +12,7 @@ const COMPANY = '00000000-0000-4000-8000-000000000001';
 const OTHER = '00000000-0000-4000-8000-000000000002';
 const SITE = 'a'.repeat(32);
 const SITE_B = 'b'.repeat(32);
+const fakeGrant=(companyId,tier='assistant',origin='plugin')=>tier==='free'?null:{companyId,tier,origin,funding:'byok',currency:'AUD',catalogueVersion:'2026-12-19',subscriptionId:'sub',planId:'plan'};
 const hex = (n) => randomBytes(n).toString('hex');
 const ROOT = new URL('../../', import.meta.url);
 
@@ -24,15 +25,16 @@ function memoryStore() {
   async listConnections() { return []; },
   async setPairingCode() { return false; },
   async revokeConnection(c, id) { const r = rows.get(id); if (!r || r.companyId !== c) return false; r.status = 'revoked'; return true; },
-  async claimPairing(h, site) {
+  async claimPairing(h, site, prepare) {
    const r = [...rows.values()].find((x) => x.pairingCodeHash === h && x.status !== 'revoked');
    if (!r) return {ok: false, reason: 'unknown_code'};
-   r.status = 'active'; r.siteId = site; r.pairingCodeHash = null;
-   return {ok: true, connection: {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext}};
+   if (!prepare({id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext})) return {ok: false, reason: 'unavailable'};
+   r.status = 'active'; r.siteId = site; r.pairingCodeHash = null; r.pairingRevision=String(Number(r.pairingRevision??1767225600)+1);
+   return {ok: true, connection: {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext,pairingRevision:r.pairingRevision}};
   },
   async findActiveBySite(site) {
    const r = [...rows.values()].find((x) => x.status === 'active' && x.siteId === site);
-   return r ? {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext} : null;
+   return r ? {id: r.id, companyId: r.companyId, secretCiphertext: r.secretCiphertext,pairingRevision:r.pairingRevision} : null;
   },
   async useNonce(site, n) { const k = `${site}:${n}`; if (nonces.has(k)) return false; nonces.add(k); return true; },
   async touch() {},
@@ -48,10 +50,10 @@ function memoryPlans(initial = {}) {
  };
 }
 
-async function setup({plans = memoryPlans(), now = () => Date.now()} = {}) {
+async function setup({plans = memoryPlans(), now = () => Date.now(), native = new Map(), paidAccess = plans ? async c=>native.get(c)??null : undefined} = {}) {
  const store = memoryStore();
  const service = createFrontDeskService({
-  store, plans,
+  store, plans, paidAccess,
   crypto: {encrypt: (x) => `enc:${x}`, decrypt: (x) => x.slice(4)},
   model: null, featureEndpoint: 'https://superchargedat.work/api/tzfd/v1/ai', clock: now,
  });
@@ -61,7 +63,7 @@ async function setup({plans = memoryPlans(), now = () => Date.now()} = {}) {
   assert.equal((await service.pair(body, {'X-TZFD-Contract': PAIRING_CONTRACT})).status, 200);
   return c;
  };
- return {store, plans, service, pairSite};
+ return {store, plans, service, pairSite,native};
 }
 
 // The headers TZSEM_Central_Entitlements::refresh() sends.
@@ -93,11 +95,29 @@ test('a paired site with no stored level is free, and a set level is answered', 
 
  assert.equal(await s.service.setPlanLevel(COMPANY, 'agent_team', 'admin-1'), true);
  r = await s.service.entitlements(ask(c.siteSecret));
- assert.equal(pluginReadLevel(r.body, SITE), 'agent_team');
+ assert.equal(pluginReadLevel(r.body,SITE),'free');
+ s.native.set(COMPANY,fakeGrant(COMPANY,'agent_team'));
+ assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'agent_team');
+});
+
+test('managed plugin plans and native-origin plans do not advertise included AI, and revoked grants downgrade live', async () => {
+ const s = await setup();
+ const c = await s.pairSite(COMPANY, SITE);
+ for (const tier of ['assistant','agent_team']) {
+  s.native.set(COMPANY,{...fakeGrant(COMPANY,tier),funding:'managed'});
+  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'free');
+  s.native.set(COMPANY,fakeGrant(COMPANY,tier,'native'));
+  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'free');
+  s.native.set(COMPANY,fakeGrant(COMPANY,tier));
+  assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),tier);
+ }
+ s.native.delete(COMPANY);
+ assert.equal(pluginReadLevel((await s.service.entitlements(ask(c.siteSecret))).body,SITE),'free');
 });
 
 test('each site gets its own company\'s level', async () => {
  const s = await setup({plans: memoryPlans({[COMPANY]: 'assistant'})});
+ s.native.set(COMPANY,fakeGrant(COMPANY));
  const a = await s.pairSite(COMPANY, SITE);
  const b = await s.pairSite(OTHER, SITE_B);
  assert.equal(pluginReadLevel((await s.service.entitlements(ask(a.siteSecret))).body, SITE), 'assistant');

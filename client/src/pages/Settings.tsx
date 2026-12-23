@@ -33,6 +33,9 @@ import { AuthStorage } from "@/lib/auth-storage";
 import { TeamInvitations } from "@/components/team/TeamInvitations";
 import { TwoStepSettings } from "@/components/settings/TwoStepSettings";
 import { SmartTaskSettings } from "@/components/settings/SmartTaskSettings";
+import { CompanyAiBudgetSettings } from "@/components/settings/CompanyAiBudgetSettings";
+import { TeamMorningBriefSettings } from "@/components/settings/TeamMorningBriefSettings";
+import { CompanyByokKeySettings } from "@/components/settings/CompanyByokKeySettings";
 import { availableSettingsTab, settingsTabFromSearch, settingsTabUrl } from "@/lib/settings-tab";
 import { useBranding } from "@/components/BrandingProvider";
 import {
@@ -444,6 +447,7 @@ export default function Settings() {
           </TabsTrigger>
           {/* Notifications tab hidden */}
           <TabsTrigger value="smart-tasks" data-testid="tab-smart-tasks">Smart Tasks</TabsTrigger>
+          <TabsTrigger value="ai-budget" data-testid="tab-ai-budget">AI budget</TabsTrigger>
           <TabsTrigger value="account" data-testid="tab-account">{t('settings.account')}</TabsTrigger>
         </TabsList>
 
@@ -659,6 +663,12 @@ export default function Settings() {
 
         <TabsContent value="smart-tasks" className="space-y-6">
           <SmartTaskSettings />
+        </TabsContent>
+
+        <TabsContent value="ai-budget" className="space-y-6">
+          <CompanyAiBudgetSettings />
+          <CompanyByokKeySettings />
+          <TeamMorningBriefSettings />
         </TabsContent>
 
         <TabsContent value="account" className="space-y-6">

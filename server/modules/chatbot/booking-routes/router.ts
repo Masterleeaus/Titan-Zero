@@ -9,7 +9,9 @@
  *
  * Off by default. The router answers 404 to every request unless ENABLE_CHATBOT_BOOKING_ROUTES is "true".
  */
+import { createHash } from "node:crypto";
 import express, { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
+import type { SharedRateLimiter } from "../widget/rate-limit-store.ts";
 import { isCompanyId } from "../../../infrastructure/database/tenant-context.ts";
 import {
   BOOKING_ROUTES,
@@ -24,6 +26,12 @@ import {
   bookingIdParam,
   cancelBookingBody,
   createBookingBody,
+  createHoldBody,
+  holdIdParam,
+
+  createBookingSeriesBody,
+  cancelBookingSeriesBody,
+  seriesIdParam,
   listBookingsQuery,
   updateAssistantSettingsBody,
   updateBookingBody,
@@ -32,6 +40,8 @@ import {
 export { BOOKING_ROUTES };
 
 export const BOOKING_ROUTES_FLAG = "ENABLE_CHATBOT_BOOKING_ROUTES";
+/** Staff reservation abuse protection, independent from commercial usage limits. */
+export const BOOKING_HOLD_RATE_POLICY = Object.freeze({ limit: 12, windowMs: 10 * 60_000 });
 
 /** Reads the flag. Anything other than the literal string "true" leaves the routes off. */
 export function bookingRoutesEnabled(env: Record<string, string | undefined> = process.env): boolean {
@@ -52,6 +62,8 @@ export interface BookingRouterDeps {
    * with 403 (deny by default). The mount always supplies it.
    */
   requireRole?: (...roles: string[]) => RequestHandler;
+  /** Live current native owner/admin membership for hold and recurring booking commands. */
+  requireBookingOwnerAccess?: RequestHandler;
   /** Environment for the flag. Defaults to process.env. */
   env?: Record<string, string | undefined>;
   /**
@@ -59,6 +71,8 @@ export interface BookingRouterDeps {
    * on req.user or req.userId. Returns null when there is none.
    */
   getActorId?: (req: Request) => string | null;
+  /** Required for new holds. Staff burst protection; storage also enforces a durable company-wide live-hold ceiling. */
+  holdRateLimiter?: SharedRateLimiter;
 }
 
 function defaultGetActorId(req: Request): string | null {
@@ -111,6 +125,7 @@ export function createBookingRouter(deps: BookingRouterDeps): Router {
   const { service, authenticate } = deps;
   const getCompanyId = deps.getCompanyId ?? defaultGetCompanyId;
   const roles: (...allowed: string[]) => RequestHandler = deps.requireRole ?? denyAll;
+  const ownerAccess = deps.requireBookingOwnerAccess ?? denyAll();
   const getActorId = deps.getActorId ?? defaultGetActorId;
 
   /** Idempotency-Key header and caller, for create, move and cancel. The bookings module validates both. */
@@ -129,7 +144,7 @@ export function createBookingRouter(deps: BookingRouterDeps): Router {
    * Order: authenticate (401), company scope (403), role (403), JSON body, then the handler. The handler
    * runs only after all of those pass. Async rejections are caught here, since Express 4 does not forward them.
    */
-  function guard(allowedRoles: string[], handler: ScopedHandler, withBody: boolean): RequestHandler[] {
+  function guard(allowedRoles: string[], handler: ScopedHandler, withBody: boolean, ownerOnly = false, ownerForHold = false): RequestHandler[] {
     const scoped: RequestHandler = (req, res, next: NextFunction) => {
       const companyId = getCompanyId(req, res);
       if (!isCompanyId(companyId)) {
@@ -145,8 +160,16 @@ export function createBookingRouter(deps: BookingRouterDeps): Router {
         next(err);
       });
     };
-    const chain: RequestHandler[] = [authenticate, roles(...allowedRoles)];
+    const roleAccess = roles(...allowedRoles);
+    const chain: RequestHandler[] = [authenticate];
+    if (!ownerForHold) chain.push(ownerOnly ? ownerAccess : roleAccess);
     if (withBody) chain.push(jsonBody);
+    // Select the authority rule from the bounded JSON shape before any write. An actual owner may have a
+    // non-admin platform role; ordinary bookings retain their existing role rule.
+    if (ownerForHold) chain.push((req, res, next) => {
+      const hasHold = req.body && typeof req.body === "object" && Object.hasOwn(req.body, "holdId");
+      (hasHold ? ownerAccess : roleAccess)(req, res, next);
+    });
     chain.push(scoped);
     return chain;
   }
@@ -217,8 +240,53 @@ export function createBookingRouter(deps: BookingRouterDeps): Router {
         return;
       }
       const input: NewBookingInput = parsed.data;
+      if (input.holdId !== undefined) {
+        if (!getActorId(req)) { res.status(403).json({ error: "Verified staff identity required" }); return; }
+        if (!service.holdSlot || !service.releaseHold) { res.status(503).json({ error: "Booking holds unavailable" }); return; }
+      }
       res.status(201).json(await service.createBooking(companyId, input, writeContext(req)));
-    }, true),
+    }, true, false, true),
+  );
+
+  router.post(
+    "/holds",
+    ...guard(WRITE_ROLES, async (req, res, companyId) => {
+      const actor = getActorId(req);
+      if (!actor) { res.status(403).json({ error: "Verified staff identity required" }); return; }
+      const parsed = createHoldBody.safeParse(req.body);
+      if (!parsed.success) { invalidInput(res, parsed.error.issues); return; }
+      if (!service.holdSlot || !service.releaseHold || !deps.holdRateLimiter) {
+        res.status(503).json({ error: "Booking holds unavailable" }); return;
+      }
+      // Only a verified staff actor can acquire a slot; key stays opaque and scoped to company.
+      const key = "booking-hold:" + createHash("sha256").update(actor).digest("hex");
+      let admission;
+      try { admission = await deps.holdRateLimiter.take(companyId, key); }
+      catch { res.status(503).json({ error: "Booking holds temporarily unavailable" }); return; }
+      if (!admission.allowed) {
+        res.set("Retry-After", String(admission.retryAfterSeconds));
+        res.status(429).json({ error: "Too many temporary reservations. Try again shortly." }); return;
+      }
+      res.status(201).json(await service.holdSlot(companyId, parsed.data));
+    }, true, true),
+  );
+
+  router.post(
+    "/holds/:id/release",
+    ...guard(WRITE_ROLES, async (req, res, companyId) => {
+      if (!getActorId(req)) { res.status(403).json({ error: "Verified staff identity required" }); return; }
+      const id = holdIdParam.safeParse(req.params.id);
+      if (!id.success) return invalidId(res);
+      if (Object.keys(req.query).length || (req.body !== undefined &&
+          (!req.body || typeof req.body !== "object" || Array.isArray(req.body) || Object.keys(req.body).length))) {
+        invalidInput(res, [{ message: "Release accepts no input" }]); return;
+      }
+      if (!service.releaseHold) { res.status(503).json({ error: "Booking holds unavailable" }); return; }
+      if (!(await service.releaseHold(companyId, id.data))) {
+        res.status(404).json({ error: "Live hold not found" }); return;
+      }
+      res.json({ released: true });
+    }, true, true),
   );
 
   router.get(
@@ -278,6 +346,41 @@ export function createBookingRouter(deps: BookingRouterDeps): Router {
       res.json(cancelled);
     }, true),
   );
+
+  // Repeating clean writes are owner/manager operations, never ambient agent writes.
+  router.post("/series", ...guard(SETTINGS_ROLES, async (req, res, companyId) => {
+    const parsed = createBookingSeriesBody.safeParse(req.body);
+    if (!parsed.success) return invalidInput(res, parsed.error.issues);
+    if (Object.keys(req.query).length) return invalidInput(res, [{ message: "No query parameters accepted" }]);
+    const write = writeContext(req);
+    if (!write.actor) { res.status(403).json({ error: "Verified actor required" }); return; }
+    if (!write.idempotencyKey) return invalidInput(res, [{ message: "Idempotency-Key is required" }]);
+    if (!service.createSeries) { res.status(503).json({ error: "Repeating bookings unavailable" }); return; }
+    res.status(201).json(await service.createSeries(companyId, parsed.data, write));
+  }, true, true));
+
+  router.get("/series/:id", ...guard(SETTINGS_ROLES, async (req, res, companyId) => {
+    const parsed = seriesIdParam.safeParse(req.params.id);
+    if (!parsed.success) return invalidId(res);
+    if (Object.keys(req.query).length) return invalidInput(res, [{ message: "No query parameters accepted" }]);
+    if (!service.getSeries) { res.status(503).json({ error: "Repeating bookings unavailable" }); return; }
+    const series = await service.getSeries(companyId, parsed.data);
+    if (!series) { res.status(404).json({ error: "Repeating booking not found" }); return; }
+    res.json(series);
+  }, false, true));
+
+  router.post("/series/:id/cancel", ...guard(SETTINGS_ROLES, async (req, res, companyId) => {
+    const id = seriesIdParam.safeParse(req.params.id);
+    if (!id.success) return invalidId(res);
+    if (Object.keys(req.query).length) return invalidInput(res, [{ message: "No query parameters accepted" }]);
+    const parsed = cancelBookingSeriesBody.safeParse(req.body);
+    if (!parsed.success) return invalidInput(res, parsed.error.issues);
+    if (!getActorId(req)) { res.status(403).json({ error: "Verified actor required" }); return; }
+    if (!service.cancelSeries) { res.status(503).json({ error: "Repeating bookings unavailable" }); return; }
+    const series = await service.cancelSeries(companyId, id.data, parsed.data);
+    if (!series) { res.status(404).json({ error: "Repeating booking not found" }); return; }
+    res.json(series);
+  }, true, true));
 
   router.get(
     "/booking-settings",
