@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-runtime/company-context.mjs
 import { assertCanonicalCompanyId, rejectLegacyTenantAuthority } from './boundary.js';
 
@@ -6,11 +5,11 @@ export const COMPANY_BOUNDARY_STAGES = Object.freeze([
   'authorization', 'storage', 'projection', 'decision', 'execution'
 ]);
 
-export function normalizeCompatibilityCompanyInput(input, { allowLegacyAliases = false } = {}) {
+export function normalizeCompatibilityCompanyInput(input: unknown, { allowLegacyAliases = false } = {}) {
   if (!input || typeof input !== 'object') throw new TypeError('company context input must be an object');
-  const out = { ...input };
+  const out: Record<string, unknown> = { ...input };
   const aliases = ['tenant_id', 'tenant_company_id'];
-  const legacyValues = aliases.filter((k) => Object.prototype.hasOwnProperty.call(out, k)).map((k) => [k, out[k]]);
+  const legacyValues = aliases.filter((k) => Object.prototype.hasOwnProperty.call(out, k)).map((k): [string, unknown] => [k, out[k]]);
 
   if (legacyValues.length && !allowLegacyAliases) {
     rejectLegacyTenantAuthority(out, 'company_context');
@@ -35,7 +34,7 @@ export function normalizeCompatibilityCompanyInput(input, { allowLegacyAliases =
   return Object.freeze(out);
 }
 
-export function createCompanyExecutionContext(input, options = {}) {
+export function createCompanyExecutionContext(input: unknown, options = {}) {
   const normalized = normalizeCompatibilityCompanyInput(input, options);
   const context = {
     company_id: normalized.company_id,
@@ -48,16 +47,16 @@ export function createCompanyExecutionContext(input, options = {}) {
   return Object.freeze(context);
 }
 
-export function assertCompanyBoundaryMatch(expectedCompanyId, candidate, stage = 'runtime') {
+export function assertCompanyBoundaryMatch(expectedCompanyId: unknown, candidate: unknown, stage = 'runtime') {
   const expected = assertCanonicalCompanyId(expectedCompanyId);
   if (!candidate || typeof candidate !== 'object') throw new TypeError(`${stage} payload must be an object`);
   rejectLegacyTenantAuthority(candidate, stage);
-  const actual = assertCanonicalCompanyId(candidate.company_id);
+  const actual = assertCanonicalCompanyId((candidate as Record<string, unknown>).company_id);
   if (actual !== expected) throw new TypeError(`${stage} company_id mismatch`);
   return actual;
 }
 
-export function bindCompanyBoundary(context, stage, payload) {
+export function bindCompanyBoundary(context: { company_id: unknown }, stage: string, payload: Record<string, unknown>) {
   if (!COMPANY_BOUNDARY_STAGES.includes(stage)) throw new TypeError(`unsupported company boundary stage: ${stage}`);
   assertCompanyBoundaryMatch(context.company_id, payload, stage);
   return Object.freeze({ ...payload, company_id: context.company_id, company_boundary_stage: stage });

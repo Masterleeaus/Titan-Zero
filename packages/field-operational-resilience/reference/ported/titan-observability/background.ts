@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-observability/background.ts; blob 33cbc828707c9398b4f1adf3ed9b67c24e3a2b02.
-// @ts-nocheck
 // Ported from Titan Zero extension (browser-adapter-required): titan-observability/background.mjs
 // QUARANTINE: not exported to standalone runtime until browser/DOM dependencies are adapted.
 import { database, ready as businessDatabaseReady } from '../titan-local/storage/bootstrap.js';
@@ -8,7 +7,7 @@ import { createRuntimeHealthRegistry } from './health-registry.js';
 
 const PROFILE_KEY='titanBusinessProfile';
 const LEGACY_DIAGNOSTIC_LOG='titanDiagnosticLog';
-const activeCompanyId=async()=>{try{const data=await chrome.storage.local.get([PROFILE_KEY]);return String(data?.[PROFILE_KEY]?.company_id||'').trim()||null}catch(_){return null}};
+const activeCompanyId=async()=>{try{const data=await chrome.storage.local.get([PROFILE_KEY]);return String(data?.[PROFILE_KEY]?.company_id||'').trim()||null;}catch(_){return null;}};
 const unavailable=name=>({ok:false,status:'unavailable',component:name});
 
 const observability=createObservabilityRuntime({database,companyIdProvider:activeCompanyId});

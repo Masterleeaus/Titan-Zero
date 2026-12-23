@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/failure-storm.ts; blob d9ec5f004f706c437f896ed223f8b28b5c4e28b6.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/failure-storm.mjs
 import { createCircuitBreakerState, recordCircuitResult, canAttemptCircuit } from './circuit-breaker.ts';
 import { buildStartupRecoveryPlan } from './startup-recovery.ts';

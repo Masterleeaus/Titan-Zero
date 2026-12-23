@@ -4,20 +4,22 @@
  * The query builders are exported so tests can render them to SQL without a database. Every builder takes the
  * company id and puts it in the WHERE clause (or the insert values). Nothing runs at import time.
  */
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { requireCompanyId } from "../chatbot-scope.ts";
 import type { CalendarProviderKey } from "../contracts/index.ts";
 import { chatbotBookingReminderSends, chatbotExternalBookings } from "./db.ts";
-import type {
-  ExternalWindow,
-  LinkStatus,
-  NewProviderLink,
-  ProviderLinkRecord,
-  ProviderLinkStore,
-  ReminderLedgerStore,
-  ReminderOutcome,
-  ReminderSendRecord,
+import {
+  REMINDER_CLAIM_LEASE_MS,
+  REMINDER_TRANSPORT_STARTED,
+  type ExternalWindow,
+  type LinkStatus,
+  type NewProviderLink,
+  type ProviderLinkRecord,
+  type ProviderLinkStore,
+  type ReminderLedgerStore,
+  type ReminderOutcome,
+  type ReminderSendRecord,
 } from "./types.ts";
 
 export type BookingProvidersDb = NodePgDatabase<Record<string, unknown>>;
@@ -106,14 +108,62 @@ export const providerQueries = {
     return db
       .insert(chatbotBookingReminderSends)
       .values({ companyId, appointmentId, channel, status: "sending", idempotencyKey, createdAt: now, updatedAt: now })
-      .onConflictDoNothing({
+      // Only a stale pre-send claim (sending, no reason, past the lease) is taken over. Any other row keeps the
+      // once-per-booking guarantee: the conflict update matches nothing and no row is returned.
+      .onConflictDoUpdate({
         target: [
           chatbotBookingReminderSends.companyId,
           chatbotBookingReminderSends.appointmentId,
           chatbotBookingReminderSends.channel,
         ],
+        set: { idempotencyKey, updatedAt: now },
+        setWhere: and(
+          eq(chatbotBookingReminderSends.companyId, companyId),
+          eq(chatbotBookingReminderSends.status, "sending"),
+          isNull(chatbotBookingReminderSends.reason),
+          lte(chatbotBookingReminderSends.updatedAt, new Date(now.getTime() - REMINDER_CLAIM_LEASE_MS)),
+        ),
       })
       .returning({ id: chatbotBookingReminderSends.id });
+  },
+
+  markReminderTransportStarted(
+    db: BookingProvidersDb,
+    companyId: string,
+    appointmentId: string,
+    channel: string,
+    claimedAt: Date,
+    now: Date,
+  ) {
+    return db
+      .update(chatbotBookingReminderSends)
+      .set({ reason: REMINDER_TRANSPORT_STARTED, updatedAt: now })
+      .where(
+        and(
+          eq(chatbotBookingReminderSends.companyId, companyId),
+          eq(chatbotBookingReminderSends.appointmentId, appointmentId),
+          eq(chatbotBookingReminderSends.channel, channel),
+          eq(chatbotBookingReminderSends.status, "sending"),
+          isNull(chatbotBookingReminderSends.reason),
+          eq(chatbotBookingReminderSends.updatedAt, claimedAt),
+        ),
+      )
+      .returning({ id: chatbotBookingReminderSends.id });
+  },
+
+  countUncertainReminders(db: BookingProvidersDb, companyId: string, since: Date, before: Date) {
+    return db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(chatbotBookingReminderSends)
+      .where(
+        and(
+          eq(chatbotBookingReminderSends.companyId, companyId),
+          eq(chatbotBookingReminderSends.status, "sending"),
+          eq(chatbotBookingReminderSends.reason, REMINDER_TRANSPORT_STARTED),
+          gte(chatbotBookingReminderSends.updatedAt, since),
+          lte(chatbotBookingReminderSends.updatedAt, before),
+        ),
+      );
   },
 
   completeReminder(
@@ -141,7 +191,7 @@ export const providerQueries = {
       );
   },
 
-  releaseReminder(db: BookingProvidersDb, companyId: string, appointmentId: string, channel: string) {
+  releaseReminder(db: BookingProvidersDb, companyId: string, appointmentId: string, channel: string, token?: Date) {
     return db
       .delete(chatbotBookingReminderSends)
       .where(
@@ -150,6 +200,7 @@ export const providerQueries = {
           eq(chatbotBookingReminderSends.appointmentId, appointmentId),
           eq(chatbotBookingReminderSends.channel, channel),
           eq(chatbotBookingReminderSends.status, "sending"),
+          token === undefined ? undefined : eq(chatbotBookingReminderSends.updatedAt, token),
         ),
       );
   },
@@ -253,8 +304,16 @@ export function createDrizzleProviderStore(db: BookingProvidersDb): {
     async complete(companyId, appointmentId, channel, outcome, now) {
       await providerQueries.completeReminder(db, requireCompanyId(companyId), appointmentId, channel, outcome, now);
     },
-    async release(companyId, appointmentId, channel) {
-      await providerQueries.releaseReminder(db, requireCompanyId(companyId), appointmentId, channel);
+    async markTransportStarted(companyId, appointmentId, channel, claimedAt, now) {
+      const rows = await providerQueries.markReminderTransportStarted(db, requireCompanyId(companyId), appointmentId, channel, claimedAt, now);
+      return rows.length === 1;
+    },
+    async release(companyId, appointmentId, channel, token) {
+      await providerQueries.releaseReminder(db, requireCompanyId(companyId), appointmentId, channel, token);
+    },
+    async countUncertain(companyId, since, before) {
+      const rows = await providerQueries.countUncertainReminders(db, requireCompanyId(companyId), since, before);
+      return rows[0]?.n ?? 0;
     },
     async cancel(companyId, appointmentId, channel, now) {
       await providerQueries.cancelReminder(db, requireCompanyId(companyId), appointmentId, channel, now);

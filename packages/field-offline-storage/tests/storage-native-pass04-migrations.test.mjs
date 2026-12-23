@@ -21,7 +21,7 @@ test('successful migration writes a company-scoped completion checkpoint only af
   let calls=0;
   const result=await c.run(context(),{
     id:'001-core',version:1,checksum:'abc',
-    up:async()=>{calls+=1; return {rows:3}},
+    up:async()=>{calls+=1; return {rows:3};},
     down:async()=>{},
   });
   assert.equal(result.status,'applied');
@@ -36,7 +36,7 @@ test('successful migration writes a company-scoped completion checkpoint only af
 test('completed stage is skipped without rerunning migration body',async()=>{
   const c=coordinator();
   let calls=0;
-  const migration={id:'002-skip',version:1,checksum:'hash',up:async()=>{calls+=1}};
+  const migration={id:'002-skip',version:1,checksum:'hash',up:async()=>{calls+=1;}};
   await c.run(context(),migration);
   const second=await c.run(context(),migration);
   assert.equal(second.status,'skipped');
@@ -48,7 +48,7 @@ test('failed stage is not checkpointed and can retry cleanly',async()=>{
   let calls=0;
   const migration={
     id:'003-retry',version:1,checksum:'retry',
-    up:async()=>{calls+=1; if(calls===1) throw new Error('temporary failure')},
+    up:async()=>{calls+=1; if(calls===1) throw new Error('temporary failure');},
   };
   await assert.rejects(()=>c.run(context(),migration),/temporary failure/);
   assert.equal(await c.getCheckpoint(context(),'003-retry'),null);
@@ -60,7 +60,7 @@ test('failed stage is not checkpointed and can retry cleanly',async()=>{
 test('migration checkpoints are company isolated',async()=>{
   const c=coordinator();
   let calls=0;
-  const migration={id:'004-company',version:1,checksum:'same',up:async()=>{calls+=1}};
+  const migration={id:'004-company',version:1,checksum:'same',up:async()=>{calls+=1;}};
   await c.run(context('company-a'),migration);
   await c.run(context('company-b'),migration);
   assert.equal(calls,2);
@@ -81,7 +81,7 @@ test('rollback runs down first and records rollback only after success',async()=
   const migration={
     id:'006-rollback',version:1,checksum:'rb',
     up:async()=>{},
-    down:async()=>{downCalls+=1},
+    down:async()=>{downCalls+=1;},
   };
   await c.run(context(),migration);
   const result=await c.rollback(context(),migration,{reason:'test'});
@@ -98,7 +98,7 @@ test('rollback failure preserves the completed checkpoint',async()=>{
   const migration={
     id:'007-safe',version:1,checksum:'safe',
     up:async()=>{},
-    down:async()=>{throw new Error('cannot rollback')},
+    down:async()=>{throw new Error('cannot rollback');},
   };
   await c.run(context(),migration);
   await assert.rejects(()=>c.rollback(context(),migration),/cannot rollback/);

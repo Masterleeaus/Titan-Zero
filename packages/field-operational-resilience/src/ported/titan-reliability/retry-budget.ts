@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/retry-budget.ts; blob b0e30ec56e56ec0436c3c6ed5f8c9c4a11d84762.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/retry-budget.mjs
 const clean = value => String(value ?? '').trim();
 const finite = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;

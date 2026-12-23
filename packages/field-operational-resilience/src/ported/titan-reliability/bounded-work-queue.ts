@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/bounded-work-queue.ts; blob d8c93106fc04d16244fb807488cddb5ba9079916.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/bounded-work-queue.mjs
 export class BackpressureError extends Error {
   constructor(message='titan-runtime-backpressure', detail={}) {

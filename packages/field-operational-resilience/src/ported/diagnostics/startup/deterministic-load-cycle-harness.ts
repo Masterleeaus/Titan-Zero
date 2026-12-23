@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/diagnostics/startup/deterministic-load-cycle-harness.ts; blob e39c7ab5e209b7e8b66d3c4da48e2c7480cd36a8.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): diagnostics/startup/deterministic-load-cycle-harness.mjs
 const LEGACY_COMPANY_KEYS=new Set(['tenant_id','tenant_company_id','workspace_tenant_id']);
 const REQUIRED_SURFACES=Object.freeze(['popup','side_panel','content_scripts','diagnostics','offline_startup']);

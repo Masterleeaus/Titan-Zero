@@ -59,7 +59,9 @@
       "sha": "b0b2415d3cb7890ccee3d2b7e776b6300caf88e4",
       "bytes": 10920,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "91c3af61d833a28fea0c623ce900a0f5470d5b61",
+      "destinationBytes": 11042
     },
     {
       "source": "packages/titan-platform/src/offline/restart-recovery.ts",
@@ -83,7 +85,9 @@
       "sha": "c23f18a23a943da4bd820abfdc319f9eca969529",
       "bytes": 1773,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "a9400a62c4f0eda1dd3a7b5b74e8a6e94134a4ec",
+      "destinationBytes": 1823
     },
     {
       "source": "packages/titan-platform/src/ported/titan-runtime/company-context.ts",
@@ -91,7 +95,9 @@
       "sha": "d072cfe3c3242761535126f5774065f76f4d3a69",
       "bytes": 2767,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "b3c4345280b4ff9d97f68b8ecb9f3038067070ba",
+      "destinationBytes": 2919
     },
     {
       "source": "packages/titan-platform/src/storage/adapter-selection.ts",
@@ -179,7 +185,9 @@
       "sha": "16da7dc024bf4fef73b7061aa68501434d0b2ff8",
       "bytes": 8045,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "a1e26f509a4676d3871b769ec48520cab4116f3d",
+      "destinationBytes": 8167
     },
     {
       "source": "packages/titan-platform/tests/offline-native-pass01-inventory.test.mjs",
@@ -203,7 +211,9 @@
       "sha": "54da9431163f9bdc341e6bd8dfcb353da878b254",
       "bytes": 3446,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "7b954b498f7b67b2c2882ac27bd396c8ae62b9bd",
+      "destinationBytes": 3447
     },
     {
       "source": "packages/titan-platform/tests/offline-native-pass04-sync.test.mjs",
@@ -211,7 +221,9 @@
       "sha": "4f8a7f8c1af563c9db7aff6c5f20810169fcf4f4",
       "bytes": 4686,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "d78dec3a7989f5cd836088f66fb9ddecfa4634e7",
+      "destinationBytes": 4687
     },
     {
       "source": "packages/titan-platform/tests/offline-native-pass05-restart-recovery.test.mjs",
@@ -219,7 +231,9 @@
       "sha": "40ecc585dd732a40cc6f19a56a6ab147b0b92bf5",
       "bytes": 5059,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "0704347acf622fe9633c4be7fbfb64fe4a412cc9",
+      "destinationBytes": 5060
     },
     {
       "source": "packages/titan-platform/tests/offline-native-pass06-authorization-contraction.test.mjs",
@@ -235,7 +249,9 @@
       "sha": "e0639744f02a64b3239ee0613c1605171aad9760",
       "bytes": 5747,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "8f4bde9550ffbf0c9b49d0153bfe4c49843de9d1",
+      "destinationBytes": 5748
     },
     {
       "source": "packages/titan-platform/tests/offline-native-pass08-network-resilience.test.mjs",
@@ -243,7 +259,9 @@
       "sha": "09ca6a2033bfd4188f7cec1584cf2e19a5759a46",
       "bytes": 5448,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "953f50a18ac7416066f1bae006aa275f92ac987c",
+      "destinationBytes": 5449
     },
     {
       "source": "packages/titan-platform/tests/storage-native-pass02-repository.test.mjs",
@@ -259,7 +277,9 @@
       "sha": "704c65452a73624ff8b0d73447e41ee0b33d1e69",
       "bytes": 3397,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "b42a0460c9c9235eb8adaa314315ac89b480bfb2",
+      "destinationBytes": 3398
     },
     {
       "source": "packages/titan-platform/tests/storage-native-pass04-migrations.test.mjs",
@@ -267,7 +287,9 @@
       "sha": "46e01979bedad6763e235e9978a4cbc1e594ba22",
       "bytes": 4594,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "36df545cfa8df460da98dc534c59b6d2d8120135",
+      "destinationBytes": 4600
     },
     {
       "source": "packages/titan-platform/tests/storage-native-pass05-reconciliation.test.mjs",
@@ -299,7 +321,9 @@
       "sha": "ba768c1ef67b71d4992aa99782f91a7a1b7201f3",
       "bytes": 8198,
       "already_in_main": false,
-      "disposition": "exact-source-candidate"
+      "disposition": "adapted-candidate (CI recovery; original sha/bytes retained)",
+      "destinationBlob": "e946e81e0a46ffd4c459d3ba1a50d6e3e3c7dd48",
+      "destinationBytes": 8200
     }
   ],
   "legacyOfflineExactMatchesReused": 25,

@@ -1,6 +1,5 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/distributed/verified-path.ts; blob c177354d95d4e4d94891260c5be7bc9e005378c5.
-import type { CanonicalDistributedContext } from './context.ts';
-import { assertCanonicalDistributedContext } from './context.ts';
+import { type CanonicalDistributedContext, assertCanonicalDistributedContext } from './context.ts';
 
 /** Correlation contract for the canonical intent → execution → verification path. */
 export interface AcceptedChangeCorrelation extends CanonicalDistributedContext {

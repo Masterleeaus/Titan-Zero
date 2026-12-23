@@ -1,6 +1,5 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/intelligence-runtime/execution.ts; blob d6d50af7cf5500f81248d7846e798c17469e1fe3.
-import type { IntelligenceRequest, IntelligenceRoute, IntelligenceReceipt, IntelligenceLocality } from './index.ts';
-import { IntelligenceRouter, minimiseContext, redactContext } from './index.ts';
+import { type IntelligenceRequest, type IntelligenceRoute, type IntelligenceReceipt, type IntelligenceLocality, IntelligenceRouter, minimiseContext, redactContext } from './index.ts';
 
 export interface IntelligenceExecutionInput extends IntelligenceRequest {
   messages?: Array<{role:'system'|'user'|'assistant';content:string}>;

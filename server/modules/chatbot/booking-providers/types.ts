@@ -100,16 +100,44 @@ export type ReminderOutcome =
   | { status: "failed"; reason: string }
   | { status: "cancelled" };
 
+/** Reason on a "sending" row once the sender has been called. Delivery is then uncertain until an outcome lands. */
+export const REMINDER_TRANSPORT_STARTED = "transport_started";
+/**
+ * A "sending" row whose sender was never called is a pre-send claim. A run that stopped (crash, restart, timeout)
+ * before calling the sender leaves one behind; after this lease a later run may take it over and re-check the
+ * booking. A row whose sender was called is never taken over, because the provider may already have delivered it.
+ */
+export const REMINDER_CLAIM_LEASE_MS = 10 * 60_000;
+/** How far back a started-but-unfinished send is still reported as uncertain. */
+export const REMINDER_UNCERTAIN_WINDOW_MS = 7 * 24 * 60 * 60_000;
+
 /**
  * One row per (company, appointment, channel). That row is the "once per booking" guarantee: once it exists,
- * no later run can claim it again, whatever its status.
+ * no later run can claim it again, whatever its status. The one exception is a stale pre-send claim (see
+ * REMINDER_CLAIM_LEASE_MS), where no send was attempted.
+ *
+ * The claim token is the `now` passed to claim(): the row's updatedAt. Token-guarded calls change the row only while
+ * it still carries that token, so a run that was taken over cannot release or start the new owner's claim.
  */
 export interface ReminderLedgerStore {
-  /** Inserts a "sending" row when none exists. Returns false when a row already exists. */
+  /**
+   * Inserts a "sending" row when none exists, or takes over a pre-send claim (no reason) last touched at least
+   * REMINDER_CLAIM_LEASE_MS before `now`. Returns true when the row is now held with token `now`.
+   */
   claim(companyId: string, appointmentId: string, channel: string, idempotencyKey: string, now: Date): Promise<boolean>;
+  /**
+   * Records that the sender is about to be called: sets reason REMINDER_TRANSPORT_STARTED and updatedAt `now` on the
+   * pre-send claim holding token `claimedAt`. Returns false when the claim was lost; the caller must not send.
+   */
+  markTransportStarted(companyId: string, appointmentId: string, channel: string, claimedAt: Date, now: Date): Promise<boolean>;
   complete(companyId: string, appointmentId: string, channel: string, outcome: ReminderOutcome, now: Date): Promise<void>;
-  /** Deletes a "sending" row so the reminder can be tried again. Used after a retryable failure only. */
-  release(companyId: string, appointmentId: string, channel: string): Promise<void>;
+  /**
+   * Deletes a "sending" row so the reminder can be tried again. With `token`, only while the row's updatedAt is that
+   * token (the claim time before the send, the transport-start time after a retryable failure).
+   */
+  release(companyId: string, appointmentId: string, channel: string, token?: Date): Promise<void>;
+  /** Started sends with no outcome, last touched between `since` and `before`. Delivery is uncertain; never resent. */
+  countUncertain(companyId: string, since: Date, before: Date): Promise<number>;
   /** Inserts a "cancelled" row when none exists. A row already in "sending" or "sent" is left alone. */
   cancel(companyId: string, appointmentId: string, channel: string, now: Date): Promise<void>;
   find(companyId: string, appointmentId: string, channel: string): Promise<ReminderSendRecord | null>;

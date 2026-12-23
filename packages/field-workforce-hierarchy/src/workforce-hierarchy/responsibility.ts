@@ -9,7 +9,7 @@ export type ResponsibilityContract={
 const expected:Record<WorkforcePosition,ResponsibilityKind>={
  Worker:"bounded_execution",Specialist:"complex_judgement",Manager:"outcome_family",Orchestrator:"cross_domain_coordination"
 };
-const req=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x};
+const req=(v:string,n:string)=>{const x=String(v??"").trim();if(!x)throw new Error(`${n}-required`);return x;};
 const uniq=(xs:readonly string[]|undefined)=>Object.freeze([...new Set((xs??[]).map(x=>String(x).trim()).filter(Boolean))]);
 export function createResponsibilityContract(input:Omit<ResponsibilityContract,"authority_granted"|"grants_authority"|"authority_effect">){
  const company_id=req(input.company_id,"company_id"),agent_id=req(input.agent_id,"agent_id");

@@ -23,12 +23,13 @@ type Repository = Readonly<{
 
 const MODULE_ID = "titan.offline";
 const COLLECTION = "operation-receipts";
-const SAFE = /^[^\u0000-\u001f\u007f]{1,256}$/;
+const SAFE = (value: string): boolean => value.length >= 1 && value.length <= 256 &&
+  !Array.from(value).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
 const TERMINAL = new Set(["committed", "acknowledged", "failed", "cancelled"]);
 
 function text(value: unknown, field: string): string {
   const out = String(value ?? "").trim();
-  if (!SAFE.test(out)) throw new Error(`${field} is required and must be 1-256 printable characters`);
+  if (!SAFE(out)) throw new Error(`${field} is required and must be 1-256 printable characters`);
   return out;
 }
 

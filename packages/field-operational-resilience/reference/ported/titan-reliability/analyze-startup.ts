@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/analyze-startup.ts; blob f0d61418ac40367980ce708c0f97df151cd83634.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/analyze-startup.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +21,7 @@ function resolveImport(from, specifier) {
 function importClosure(entrypoint) {
   const queue = [entrypoint];
   const seen = new Set();
-  const importRe = /(?:import\s+(?:[^'\"]+?\s+from\s+)?|import\s*)['\"]([^'\"]+)['\"]/g;
+  const importRe = /(?:import\s+(?:[^'"]+?\s+from\s+)?|import\s*)['"]([^'"]+)['"]/g;
   while (queue.length) {
     const current = queue.pop();
     if (!current || seen.has(current) || !exists(current)) continue;
