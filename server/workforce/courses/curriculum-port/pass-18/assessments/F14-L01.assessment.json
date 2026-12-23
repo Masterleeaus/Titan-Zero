@@ -1,0 +1,41 @@
+{
+  "lessonId": "F14-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "F14-L01-K01",
+      "correctIndex": 1,
+      "rationale": "Introducing yourself, explaining the task in plain language and confirming the person is comfortable before starting shows consent and dignity. The procedure requires introducing yourself, explaining the task and respecting refusals. Helping with medication or moving a mobility aid without permission and training is not permitted."
+    },
+    {
+      "id": "F14-L01-K02",
+      "correctIndex": 3,
+      "rationale": "If consent is unclear or the person appears distressed, the task is paused and the designated coordinator is contacted."
+    },
+    {
+      "id": "F14-L01-K03",
+      "correctIndex": 0,
+      "rationale": "The workplace procedure says not to provide personal care, handle medication, make financial decisions or move mobility aids without permission and training."
+    }
+  ],
+  "practicalCriteria": [
+    "Seeks meaningful consent, respects refusal and maintains the professional scope without coercion.",
+    "Follows site instructions and authorisation",
+    "Recognises and escalates unsafe or out-of-scope work",
+    "Records factual evidence and handover"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of procedure step 6: Refer any out-of-scope request through the agreed process, and document the reason."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 5 is not done: Do not provide personal care, handle medication, make financial decisions or move mobility aids without permission and training.",
+    "Stop work if procedure step 6 is not done: Refer any out-of-scope request through the agreed process, and document the reason."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

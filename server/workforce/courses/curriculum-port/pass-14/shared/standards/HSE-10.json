@@ -1,0 +1,133 @@
+{
+  "id": "HSE-10",
+  "title": "Replenishing dispensers and consumables without contaminating new stock",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Methods and technique",
+  "layer": "group",
+  "lessonType": "RH",
+  "estimatedMinutes": 20,
+  "audience": "Cleaning staff who service washrooms and sanitary areas in healthcare facilities",
+  "prerequisites": [
+    "SOP-10"
+  ],
+  "learningOutcomes": [
+    "Replenish soap, towel and tissue dispensers in the right sequence",
+    "Avoid contaminating new stock during refilling",
+    "Check dispensers for faults and report them"
+  ],
+  "instruction": [
+    {
+      "heading": "Replenishing is part of the washroom clean",
+      "body": "Replenishing is not a separate chore that can be done in any order. Check whether the dispenser needs refilling, then open it as the maker directs, damp-dust its outside, the nozzle or pump and its bracket, and discard the cloth under local policy. Refill or replace the contents without overfilling, close the dispenser, and then check that the kit is clean and back in its place."
+    },
+    {
+      "heading": "Handling stock",
+      "body": "Open new packs only when they are needed for refilling. Do not leave stock on the ground or on a ledge where dirt can settle on it. Overfilling a dispenser can stop product coming out correctly, which wastes stock. Look for foreign material inside the unit before refilling."
+    },
+    {
+      "heading": "Refill or replace, and faults",
+      "body": "Where a dispenser takes a refill pack or cartridge, replace it rather than topping up an old container. The SA standard does not accept topping up of liquid soap and disinfectant containers, and it expects those containers to be disposable. Report cracked, broken or faulty dispensers, and any scale deposits, to the supervisor. Do not clean dispensers with hand hygiene products; use the washroom cleaning product approved for the area."
+    }
+  ],
+  "procedure": [
+    "Wash hands, then glove up.",
+    "Check whether the dispenser needs refilling.",
+    "Open the dispenser as the maker directs.",
+    "Damp-dust the outside, the nozzle or pump, and the bracket.",
+    "Discard the cloth under local policy.",
+    "Refill or replace the contents without overfilling, close the dispenser again and test that it works.",
+    "Remove gloves, then wash hands."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A washroom paper towel dispenser is jammed, and a torn pack is found inside it.",
+      "decisionPrompt": "What should the cleaner do?",
+      "reasoning": "Do not force the mechanism or leave stock on the floor. Remove the foreign material carefully, check the mechanism, refill with a new pack that is opened only when refilling happens, and report the unit if it is faulty."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Gloves",
+    "Damp cloth",
+    "Replacement stock",
+    "Dispenser key where required"
+  ],
+  "commonErrors": [
+    {
+      "error": "Overfilling so that product does not dispense",
+      "prevention": "Fill to the level the maker sets."
+    },
+    {
+      "error": "Opening stock early and leaving it on a shelf",
+      "prevention": "Open new packs only when refilling."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Use the maker's instructions to open each dispenser. Do not force locks or mechanisms.",
+      "licenceNotice": false
+    },
+    {
+      "point": "The Irish method statements for dispensers are not Australian requirements. The SA standard governs for toilets and washrooms, and it does not accept topping up of liquid containers.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The learner replenishes a dispenser in the stated order",
+    "The learner states why new stock is not opened early"
+  ],
+  "documentationEvidence": [
+    "Washroom clean checklist with dispensers replenished",
+    "Fault report for any dispenser that cannot be fixed on site"
+  ],
+  "summary": [
+    "Replenishing is part of the washroom clean and follows an order",
+    "Open new stock only when it is needed",
+    "Replace refill packs rather than topping up old liquid containers"
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "HSE-10-K01",
+      "question": "When should new stock be opened?",
+      "options": [
+        "As soon as it is delivered",
+        "Only when it is needed for refilling",
+        "On a fixed weekly day for all dispensers"
+      ]
+    },
+    {
+      "id": "HSE-10-K02",
+      "question": "Why avoid overfilling a dispenser?",
+      "options": [
+        "It looks untidy, and visitors may think the store is poorly kept",
+        "Product may not dispense correctly, and stock is wasted",
+        "It makes the washroom too warm"
+      ]
+    },
+    {
+      "id": "HSE-10-K03",
+      "question": "What is the SA standard's position on topping up liquid soap or disinfectant containers?",
+      "options": [
+        "It is recommended for small sites that use little product",
+        "Topping up is not acceptable; containers are meant to be single-use",
+        "It is required at the end of each shift for every container in the store"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "HSE National Cleaning Standards Manual (National Hospitals Office, Ireland, Cleaning Manual for Acute Hospitals, 2006), Tasks 27 to 29 (replenishing soap, paper towel and toilet tissue dispensers), Task 28 notes on stock; rights: user-held; reworded (no copying); Irish source, not the UK Health and Safety Executive; Irish and UK legal and procurement references are not applicable in Australia and are marked UNCONFIRMED; practice content only; no URL in source; date checked 2026-11-02",
+    "SA standard section 4.3 and Appendix 2 (topping up not acceptable) governs in SA",
+    "cross-checked against SOP-10 (toilets, wash basins, urinals and washrooms)"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

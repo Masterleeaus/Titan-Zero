@@ -1,0 +1,42 @@
+{
+  "lessonId": "SOL-07",
+  "knowledgeAnswers": [
+    {
+      "id": "SOL-07-K01",
+      "correctIndex": 2,
+      "rationale": "A clear, working process is the basis for automation."
+    },
+    {
+      "id": "SOL-07-K02",
+      "correctIndex": 3,
+      "rationale": "Prioritise by time saved and error risk."
+    },
+    {
+      "id": "SOL-07-K03",
+      "correctIndex": 0,
+      "rationale": "A full test shows whether the automation works end to end."
+    },
+    {
+      "id": "SOL-07-K04",
+      "correctIndex": 3,
+      "rationale": "The master systems list section says to list every process, including enquiry, quote, booking, reminders, job checklist, invoicing, payment and review requests."
+    }
+  ],
+  "practicalCriteria": [
+    "Applies the step to a real or simulated business decision and records the outcome"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Written output of the step (plan, offer, log or record)"
+  ],
+  "stopWorkCriteria": [
+    "Not applicable: business guidance; stop if an offer would make an unsubstantiated or misleading claim"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

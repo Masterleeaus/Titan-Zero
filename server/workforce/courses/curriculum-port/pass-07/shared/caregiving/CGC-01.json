@@ -1,0 +1,131 @@
+{
+  "id": "CGC-01",
+  "title": "Explaining the organisation's infection control policy to the team",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Caregiving: infection control (no course slug assigned)",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Supervisors and team leads in personal-care and caregiving settings who brief their work group",
+  "prerequisites": [],
+  "learningOutcomes": [
+    "Confirm the current infection control rules before a briefing",
+    "Explain infection risks and their controls to a team in plain words",
+    "Record the briefing and the questions raised, and check understanding"
+  ],
+  "instruction": [
+    {
+      "heading": "Start from the current policy",
+      "body": "A briefing is only as reliable as the policy it describes. Before briefing the team, confirm which version of the organisation's infection control policy applies and where its procedures are kept. Industry codes may also apply. If you cannot find a current version, say so in the briefing and escalate it; do not work from memory or from an older copy."
+    },
+    {
+      "heading": "Explain the risks, not only the rules",
+      "body": "Staff follow controls more reliably when they know the hazard a control addresses. Describe the infection risks in the team's own tasks, such as close personal contact, handling laundry or cleaning a shared surface, and link each control to its risk. Share the results of any infection risk assessment with the group regularly, not only once at induction."
+    },
+    {
+      "heading": "Use words everyone can follow",
+      "body": "Define technical terms before using them. Useful terms include standard precautions, transmission-based precautions, carrier, colonisation and contamination. A short glossary in the team pack lets staff look up words later. Leave time for questions, and answer them or record them to pass to the policy owner later."
+    }
+  ],
+  "procedure": [
+    "Confirm the current policy version and where the procedures are kept.",
+    "List the infection risks linked to the team's tasks.",
+    "Brief the group, linking each control to a risk, and define each technical term.",
+    "Invite questions and record each one with its answer or follow-up owner.",
+    "Check understanding with a short demonstration or question round."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A supervisor in a home-care team must brief staff after the policy is updated to change how gloves are used.",
+      "decisionPrompt": "What should the supervisor do before and during the briefing?",
+      "reasoning": "The supervisor confirms the new version and the glove procedure, explains the risk each glove rule addresses, defines the terms, and records questions. Where a question cannot be answered, it is recorded and passed to the policy owner rather than guessed."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Current policy document",
+    "Team glossary",
+    "Briefing record sheet"
+  ],
+  "commonErrors": [
+    {
+      "error": "Briefing from memory or from an old copy of the policy",
+      "prevention": "Check the version number before every briefing."
+    },
+    {
+      "error": "Describing rules without the risk they address",
+      "prevention": "Link each control to a task-level risk."
+    },
+    {
+      "error": "Using terms that staff do not understand",
+      "prevention": "Define each term in the glossary before the briefing."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "This lesson does not grant any qualification, certificate or competency, and does not confirm any Australian use of the source's qualification title.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "The briefing cites the policy version used",
+    "Each control in the briefing is linked to a named task risk",
+    "Every question raised is recorded with an answer or an owner"
+  ],
+  "documentationEvidence": [
+    "Briefing record with date, attendees and policy version",
+    "Question log with follow-up owners"
+  ],
+  "summary": [
+    "Brief only from the current policy.",
+    "Link each control to a risk.",
+    "Define terms; record questions and answers."
+  ],
+  "businessFields": [
+    "{{business:procedures.approved_sop}}",
+    "{{business:compliance.policy_reference}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "CGC-01-K01",
+      "question": "The first step before briefing a work group on infection control is to:",
+      "options": [
+        "Confirm the current organisational policy and procedures",
+        "Buy new equipment for the team and the whole room",
+        "Ask the client's family for approval first before the briefing"
+      ]
+    },
+    {
+      "id": "CGC-01-K02",
+      "question": "Hazard information given to the team should be:",
+      "options": [
+        "Shared regularly, with a chance to ask questions",
+        "Given once at induction only, and not again",
+        "Kept by the supervisor only in the office"
+      ]
+    },
+    {
+      "id": "CGC-01-K03",
+      "question": "In a briefing, a word such as colonisation should be:",
+      "options": [
+        "Used without explanation, since the team knows it",
+        "Defined in plain words in the team glossary",
+        "Replaced with a brand name for the product"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Common competency caregiving learner guide (57359f07-706996033-common-competency-caregiving.txt), Philippine TESDA-style CBLM, Quality Care Training Center, Sorsogon City; not an Australian national unit; practice content only, Learning Outcome 1 (assessment criteria, information sheet 1.1-1, glossary); rights: user-held; reworded (no copying)",
+    "Occupational Health and Safety Act 2004 reference: UNCONFIRMED for Australia; not checked on 2026-11-02"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

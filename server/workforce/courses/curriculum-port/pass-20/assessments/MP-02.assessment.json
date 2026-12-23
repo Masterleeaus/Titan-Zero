@@ -1,0 +1,41 @@
+{
+  "lessonId": "MP-02",
+  "knowledgeAnswers": [
+    {
+      "id": "MP-02-K01",
+      "correctIndex": 0,
+      "rationale": "$600 AUD divided by 4 new customers is $150 AUD per new customer."
+    },
+    {
+      "id": "MP-02-K02",
+      "correctIndex": 1,
+      "rationale": "Cost per new customer, compared with what a customer is worth, shows whether the channel pays. Enquiry counts, output counts and hours do not."
+    },
+    {
+      "id": "MP-02-K03",
+      "correctIndex": 1,
+      "rationale": "Tagging each new customer to a channel lets the business divide each channel's cost by its own new customers."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner completes a channel comparison table for three supplied channels, giving a cost, an expected response and an expected number of new customers for each, and states how each estimate was made.",
+    "From a supplied three-month spend and new-customer log, the learner calculates cost per new customer for each channel, and the assessor checks each figure against the log.",
+    "The learner adds a source question to a supplied booking form, and the assessor confirms the answers are a fixed list that includes an other option."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off stays separate. A quiz pass is not verified practical competence.",
+  "evidenceRequired": [
+    "Completed channel comparison table",
+    "Three-month log with cost per new customer calculated",
+    "Amended booking form"
+  ],
+  "stopWorkCriteria": [
+    "Stop any bulk electronic message until consent, sender identification and an unsubscribe option are in place."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

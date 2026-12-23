@@ -1,0 +1,129 @@
+{
+  "id": "HSE-06",
+  "title": "Dust control and damp dusting in clinical areas",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 25,
+  "audience": "Cleaning staff in healthcare facilities who dust and clean floors",
+  "prerequisites": [
+    "SAH-05"
+  ],
+  "learningOutcomes": [
+    "Describe the dust control method using a dust head kept on the floor",
+    "Explain why dry dusting is not permitted",
+    "Choose the correct damp dusting product for a surface"
+  ],
+  "instruction": [
+    {
+      "heading": "Dust control on floors",
+      "body": "Dust control uses a head that stays touching the floor during the pass. Make figure-eight passes that overlap, starting at the far end of the area and moving toward the door. Lift and remove large litter by hand first, and scrape gum off the floor before the pass. Keep the head in contact throughout, so that dust is held rather than thrown up. Once it is full, swap the head out and send it for laundering or disposal under local policy."
+    },
+    {
+      "heading": "Why dry dusting is not permitted",
+      "body": "Dry dusting lifts particles back into the air instead of removing them. The Irish manual says plainly that dry dusting is not allowed. In its place, the cleaner damp dusts. Routine damp dusting uses detergent and water, not chemical disinfectant. The cloth is turned often and rinsed, the solution is changed when it turns dirty, and a dry cloth is used at the end where a surface needs it."
+    },
+    {
+      "heading": "Choosing a product for the surface",
+      "body": "For most general surfaces, warm water with a detergent is the default. Alcohol wipes can decontaminate some equipment, but they can damage other items and are unsuitable where soil is visible. Detergent wipes may suit some items, following the maker's instructions. The SA standard adds that a damp cloth is the expected tool for dusting, and that brooms and feather dusters should be kept out of healthcare areas."
+    }
+  ],
+  "procedure": [
+    "Remove large litter by hand before dusting.",
+    "Attach a clean dust control head and keep it on the floor throughout the pass.",
+    "Make figure-eight passes that overlap from the far end toward the door.",
+    "Replace or launder the head when it is full.",
+    "Damp-dust surfaces top to bottom using a damp cloth and detergent solution."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A cleaner has only a dry duster and finds a corridor full of dust shortly before a clinical visit.",
+      "decisionPrompt": "What is the correct method for this corridor and its surfaces?",
+      "reasoning": "Dry dusting is not permitted. Use a dust control head on the floor, then damp-dust the surfaces with a detergent solution, starting with the highest surfaces. Dust is removed rather than redistributed, which is the purpose of the method."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Gloves",
+    "Dust control head",
+    "Damp cloths",
+    "Detergent solution made to the label"
+  ],
+  "commonErrors": [
+    {
+      "error": "Sweeping with a broom in patient areas",
+      "prevention": "Use a dust control head or a damp mop instead."
+    },
+    {
+      "error": "Using chemical disinfectant for routine damp dusting",
+      "prevention": "Routine damp dusting uses detergent. Disinfectant is used only where the schedule calls for it."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Dust control and damp dusting method statements are from the Irish manual (2006). Where they differ from the SA standard, the SA standard's method rules apply.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Follow the product label and SDS for any detergent or wipe used.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The learner describes the dust control method with the head kept on the floor",
+    "The learner states why dry dusting is not used"
+  ],
+  "documentationEvidence": [
+    "Cleaning checklist showing the dust control and damp dusting steps completed"
+  ],
+  "summary": [
+    "Dust control holds dust on a head kept touching the floor",
+    "Dry dusting is not permitted in these areas",
+    "Routine damp dusting uses detergent, and disinfectant only where the schedule calls for it"
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "HSE-06-K01",
+      "question": "Why is dry dusting prohibited in these areas?",
+      "options": [
+        "It takes too long and it wastes a lot of cloth and time",
+        "It lifts particles back into the air instead of removing them",
+        "It damages the paint and the surfaces look dull and worn"
+      ]
+    },
+    {
+      "id": "HSE-06-K02",
+      "question": "What should routine damp dusting use?",
+      "options": [
+        "A chemical disinfectant every time on the dry surface first",
+        "Detergent and water, with the solution changed when it turns dirty",
+        "Ethanol wipes only, applied to a dry surface each time"
+      ]
+    },
+    {
+      "id": "HSE-06-K03",
+      "question": "In which direction should dust control passes move?",
+      "options": [
+        "From the door toward the far end",
+        "From the far end toward the door, in overlapping passes",
+        "From the door toward the window, in one pass with no overlap"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "HSE National Cleaning Standards Manual (National Hospitals Office, Ireland, Cleaning Manual for Acute Hospitals, 2006), section 5.1 (Task 1, dust controlling), Task 12 (damp dusting) and section 2.3 (definitions of damp dusting); rights: user-held; reworded (no copying); Irish source, not the UK Health and Safety Executive; Irish and UK legal and procurement references are not applicable in Australia and are marked UNCONFIRMED; practice content only; no URL in source; date checked 2026-11-02",
+    "cross-checked against SAH-05 (dust, aerosols and vacuums) and SA standard section 4.2.1"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}
