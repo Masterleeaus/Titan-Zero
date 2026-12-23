@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "pass": 5,
+  "status": "staged-not-mounted",
+  "ownerPublicationApproval": "approved-for-publication",
+  "source": {
+    "repository": "Masterleeaus/Skilled",
+    "ref": "Main",
+    "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
+  },
+  "lessons": [
+    {
+      "lessonId": "C11-L04",
+      "sourcePath": "curriculum/courses/residential-cleaning/C11-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/residential/C11-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": "curriculum/assessments/C11-L04.assessment.json"
+    },
+    {
+      "lessonId": "C11-L06",
+      "sourcePath": "curriculum/courses/residential-cleaning/C11-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/residential/C11-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": "curriculum/assessments/C11-L06.assessment.json"
+    },
+    {
+      "lessonId": "NEW-RES-01",
+      "sourcePath": "curriculum/courses/residential-cleaning/NEW-RES-01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/residential/NEW-RES-01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": "curriculum/assessments/NEW-RES-01.assessment.json"
+    },
+    {
+      "lessonId": "food-processing-sanitation-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L08",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L09",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L10",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L12",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L02",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L03",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L05",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L05.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L06",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L01",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L02",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L03",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L04",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L05",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L05.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L06",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L07",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L07.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L08",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L09",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L10",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L02",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L03",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L04",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L06",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L07",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L07.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L08",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "pool-cleaning-L09",
+      "sourcePath": "curriculum/courses/pool/pool-cleaning-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    }
+  ],
+  "assessments": [
+    {
+      "lessonId": "C11-L04",
+      "sourcePath": "curriculum/assessments/C11-L04.assessment.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/assessments/C11-L04.assessment.json",
+      "access": "assessor-only"
+    },
+    {
+      "lessonId": "C11-L06",
+      "sourcePath": "curriculum/assessments/C11-L06.assessment.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/assessments/C11-L06.assessment.json",
+      "access": "assessor-only"
+    },
+    {
+      "lessonId": "NEW-RES-01",
+      "sourcePath": "curriculum/assessments/NEW-RES-01.assessment.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/assessments/NEW-RES-01.assessment.json",
+      "access": "assessor-only"
+    }
+  ]
+}

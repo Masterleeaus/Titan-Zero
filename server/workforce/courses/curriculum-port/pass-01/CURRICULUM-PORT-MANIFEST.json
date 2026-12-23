@@ -72,8 +72,8 @@
     },
     "publicationApprovedCount": 759,
     "exactIdAssessmentFiles": 582,
-    "lessonRecordsStaged": 122,
-    "assessmentFilesStaged": 80,
+    "lessonRecordsStaged": 152,
+    "assessmentFilesStaged": 83,
     "assessmentRecordsQueued": 562,
     "noExactAssessmentSource": 177,
     "publicationApproval": "owner-approved-for-publication"
@@ -271,6 +271,14 @@
       "lessonFiles": 30,
       "assessmentFiles": 30,
       "status": "staged"
+    },
+    {
+      "pass": 5,
+      "lessonFiles": 30,
+      "assessmentFiles": 3,
+      "status": "staged",
+      "sourceCommit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc",
+      "ownerPublicationApproval": "approved"
     }
   ],
   "lessonInventory": [
@@ -1411,9 +1419,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L01.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "food-processing-sanitation-L08",
@@ -1428,9 +1437,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L08.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "food-processing-sanitation-L09",
@@ -1445,9 +1455,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L09.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "food-processing-sanitation-L10",
@@ -1462,9 +1473,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L10.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "food-processing-sanitation-L12",
@@ -1479,9 +1491,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/food-processing-sanitation-L12.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "industrial-degreasing-L01",
@@ -1496,9 +1509,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L01.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "industrial-degreasing-L02",
@@ -1513,9 +1527,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L02.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "industrial-degreasing-L03",
@@ -1530,9 +1545,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L03.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "industrial-degreasing-L05",
@@ -1547,9 +1563,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L05.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "industrial-degreasing-L06",
@@ -1564,9 +1581,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial/industrial-degreasing-L06.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "industrial-degreasing-L09",
@@ -2499,9 +2517,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L01.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L02",
@@ -2516,9 +2535,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L02.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L03",
@@ -2533,9 +2553,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L03.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L04",
@@ -2550,9 +2571,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L04.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L05",
@@ -2567,9 +2589,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L05.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L06",
@@ -2584,9 +2607,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L06.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L07",
@@ -2601,9 +2625,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L07.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L08",
@@ -2618,9 +2643,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L08.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L09",
@@ -2635,9 +2661,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L09.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L10",
@@ -2652,9 +2679,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare/aged-care-infection-control-L10.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "aged-care-infection-control-L12",
@@ -3191,9 +3219,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L02.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L03",
@@ -3208,9 +3237,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L03.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L04",
@@ -3225,9 +3255,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L04.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L06",
@@ -3242,9 +3273,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L06.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L07",
@@ -3259,9 +3291,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L07.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L08",
@@ -3276,9 +3309,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L08.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L09",
@@ -3293,9 +3327,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/pool/pool-cleaning-L09.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 5
     },
     {
       "lessonId": "pool-cleaning-L10",
@@ -3811,9 +3846,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C11-L04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/residential/C11-L04.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 5
     },
     {
       "lessonId": "C11-L06",
@@ -3828,9 +3864,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C11-L06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/residential/C11-L06.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 5
     },
     {
       "lessonId": "NEW-RES-01",
@@ -3845,9 +3882,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-RES-01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/residential/NEW-RES-01.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 5
     },
     {
       "lessonId": "roof-cleaning-soft-washing-L01",
