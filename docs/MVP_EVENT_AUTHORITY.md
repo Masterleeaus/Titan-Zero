@@ -43,6 +43,13 @@ The booking reminder dispatcher ([reminders.ts](../server/modules/chatbot/bookin
 
 Evidence: unit regressions in [chatbot-booking-providers.test.mjs](../tests/modules/chatbot-booking-providers.test.mjs) (they fail on the previous code) and a PostgreSQL ledger test in [tenant-postgres-chatbot.test.mjs](../tests/postgres/tenant-postgres-chatbot.test.mjs) covering the lease, a concurrent takeover race, token guards, company scope and uncertain counts. A booking whose reminder window passes while its claim is stuck still gets no reminder; that is reported nowhere yet.
 
+## Legacy booking writers (#196)
+
+Two mounted routes still wrote the legacy `appointments` table, which canonical booking and the calendar never read, and raised `booking.created` to live bridges with a non-canonical ID:
+
+* Voice chat widget booking (`POST /api/public/widget/session/:sessionId/book-appointment`): **off for launch** (owner decision, 23 December 2026). The route stays registered for older embedded widgets but answers 503 `voice_booking_unavailable` with a message the voice agent reads to the caller. It writes nothing, captures no lead and raises no bridge event. New widget sessions are never offered the `book_appointment` tool. It can come back only once it books through the canonical booking service. Tested in [widget-voice-booking-off.test.mjs](../tests/modules/widget-voice-booking-off.test.mjs).
+* Authenticated flow-automation `POST /appointments` (`server/routes/flow-automation/appointments.ts`): still live and still a legacy writer. It is not part of the MVP booking path; retire it or map it to canonical booking in its owning issue.
+
 ## Evidence required before checking off #196
 
 1. Inventory mounted producers/consumers, including booking confirmation/move/cancel, completion and invoice transitions, and document any legacy path explicitly disabled or deferred. Confirm exact current head and active feature flags; do not infer a mount from a helper.
