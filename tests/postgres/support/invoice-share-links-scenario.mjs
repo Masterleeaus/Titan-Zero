@@ -159,7 +159,7 @@ try{
  assert.deepEqual(audit,{'business.invoice.share':4,'business.invoice.share_revoke':1});
 
  // Rollback refuses while links exist.
- await assert.rejects(db.query(readMigration('0092_service_invoice_share_links','down')),/0096 down refused/);
+ await assert.rejects(db.query(readMigration('0092_service_invoice_share_links','down')),/0092 down refused/);
  console.log('INVOICE_SHARE_LINKS_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});

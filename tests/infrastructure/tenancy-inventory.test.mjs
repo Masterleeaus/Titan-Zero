@@ -118,7 +118,7 @@ test('customer invoice links are tenant scoped, hashed and revocable only (#1115
   assert.equal((sql.match(/SECURITY DEFINER/g) ?? []).length, 1);
   assert.match(sql, /guard_service_invoice_share_link\(\) RETURNS trigger LANGUAGE plpgsql AS/);
   assert.match(sql, /WHEN 'business\.invoice\.share' THEN 'service_invoice_share_link'/);
-  assert.match(down, /0096 down refused, nothing was dropped/);
+  assert.match(down, /0092 down refused, nothing was dropped/);
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Customer invoice links \(#1115\)/);
 });
 test('staff recorded receipt evidence is tenant pinned and irreversible once written', () => {
