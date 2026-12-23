@@ -23,7 +23,10 @@ test('login, landing, SEO, dashboard and admin settings carry no retired brand f
 
 test('fallbacks use the shared platform name and keep custom company branding first', () => {
   const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
-  for (const file of files.slice(0, 6)) assert.match(read(file), /import \{ PLATFORM_UI_NAME \} from "@shared\/brand";/, file);
+  // The public landing page (#1299) is Titan Zero's own marketing page, so it names the product directly; it still
+  // puts a custom company name first in its site name.
+  for (const file of files.slice(0, 6).filter(f => f !== 'client/src/pages/LandingPage.tsx')) assert.match(read(file), /import \{ PLATFORM_UI_NAME \} from "@shared\/brand";/, file);
   assert.match(read('client/src/pages/LoginPage.tsx'), /branding\.app_name \|\| PLATFORM_UI_NAME/);
+  assert.match(read('client/src/pages/LandingPage.tsx'), /ogSiteName=\{branding\.app_name \|\| "Titan Zero"\}/);
   assert.match(read('client/src/components/landing/SEOHead.tsx'), /ogSiteName \|\| branding\.app_name \|\| PLATFORM_UI_NAME;/);
 });
