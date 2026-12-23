@@ -292,7 +292,7 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    await store.touch(connection.id).catch(() => undefined);
    const invalid = await liveBinding(site, bound);
    if (invalid) return invalid;
-   // Signed plan level and feature admission come from the live explicit plugin-origin
+   // Signed plan level and feature admission come from the live explicit company
    // subscription, not the old platform projection or cached WordPress plan.
    // Free local functionality never obtains a hosted credential.
    const paidFeature=feature==='faq.answer'||feature==='faq.embed_query'||feature==='insight.monthly'||feature==='assistant.turn'||feature==='agent.run';
@@ -329,6 +329,7 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
      const result = validatePaidResult(command, await paidDispatch({principal, command, authorize}));
      if (!(await authorize())) return answer('service_error', {reason: 'permission_denied'});
      if (!result) return answer('service_error', {reason: 'service_unavailable'});
+     if (result.kind==='allowance_exhausted') return answer('allowance_exhausted',{reason:'budget_exhausted'});
      return result.kind === 'draft'
       ? answer('ok', {kind:'draft', text:result.text, run_id:result.runId}, result.usage)
       : answer('ok', {kind:'run', run_id:result.runId, state:result.state, ...(result.summary?{summary:result.summary}:{})}, result.usage);

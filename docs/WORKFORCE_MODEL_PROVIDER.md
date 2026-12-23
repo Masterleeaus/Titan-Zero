@@ -175,11 +175,11 @@ WORKFORCE_MODEL_OUTPUT_MICROS_PER_MILLION=769231
 
 ## One plan covers the app and Front Desk
 
-Owner decision, 23 December 2026 (#710, Jason, 05:40 UTC): one paid plan gives AI in both the app and the Front Desk plugin, however it was bought, from one company monthly budget. A plan's origin now says only where it was sold:
+Owner decision, 23 December 2026 (#710): one eligible current paid company plan gives AI in both the app and the Front Desk plugin from one company monthly budget. Plugin dispatch still requires an explicit current site grant; the signed plan level alone is not activation. A plan's origin records where it was sold:
 
 - An app-bought plan, managed or BYOK, gives the same tier in the plugin. Front Desk AI on a managed plan uses Titan's key within the A$20 or A$50 ceiling; on BYOK it uses the company's own key.
 - A plugin-bought plan (sold as BYOK only) gives the same AI in the app, with the company's own key.
 - A plugin-origin managed plan is never sold and gives no AI anywhere.
 - Plugin-bought plans still get no phone, voice or missed-call features. Any such gate must use `commercialGrantAllowsVoice`.
 
-Both surfaces share the owner's monthly limits, Titan's managed ceiling and one ledger.
+Both surfaces share the owner's monthly limits, Titan's managed ceiling and one ledger. A managed ceiling configured above the approved amount fails closed. No paid catalogue or checkout is opened by this runtime policy; existing plugin-origin checkout remains BYOK-only and closed until separately verified. Free local workflows do not use the hosted provider.
