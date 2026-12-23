@@ -5,6 +5,7 @@ const productLinks = [
   { href: "/use-cases", label: "Use cases" },
   { href: "/pricing", label: "Plans" },
   { href: "/integrations", label: "Integrations" },
+  { href: "/cleaning", label: "Cleaning guides" },
 ];
 
 const pluginLinks = [
