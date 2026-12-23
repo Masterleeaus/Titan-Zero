@@ -41,14 +41,13 @@ export function Navbar() {
   const { t } = useTranslation();
 
   const navLinks = [
-    { href: "/features", label: t('landing.navbar.features') },
-    { href: "/use-cases", label: t('landing.navbar.useCases') },
+    { href: "/start-cleaning-business", label: "Start" },
+    { href: "/cleaning-academy", label: "Academy" },
+    { href: "/cleaning-opportunities", label: "Expand" },
+    { href: "/cleaning-business-software", label: "Software" },
+    { href: "/cleaning/tools", label: "Calculators" },
     { href: "/pricing", label: t('landing.navbar.pricing') },
-    { href: "/integrations", label: t('landing.navbar.integrations') },
     { href: "/plugins/scheduling-enquiries-manager", label: "WordPress plugin" },
-    { href: "/cleaning", label: "Cleaning guides" },
-    { href: "/cleaning/tools", label: "Cleaning tools" },
-    { href: "/blog", label: t('landing.navbar.blog') },
     { href: "/contact", label: t('landing.navbar.contact') },
   ];
   
