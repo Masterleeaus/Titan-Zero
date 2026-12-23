@@ -239,43 +239,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Each section is complete or justified",
-      "levels": {
-        "meets": "Every required field has content, or a written reason it does not apply.",
-        "does_not_meet": "One or more required fields are blank or hold only a heading."
-      }
-    },
-    {
-      "criterion": "Service and customer definitions are specific",
-      "levels": {
-        "meets": "Each service names inclusions, exclusions and dependencies. Each segment names the decision-maker and frequency.",
-        "does_not_meet": "Services or customers are described in general terms."
-      }
-    },
-    {
-      "criterion": "Pricing and financial assumptions have stated bases",
-      "levels": {
-        "meets": "Each price and each assumption shows its cost basis, value and date, and break-even uses those inputs.",
-        "does_not_meet": "A price or assumption is stated without its basis, or a sample figure is used."
-      }
-    },
-    {
-      "criterion": "Compliance status is honest",
-      "levels": {
-        "meets": "Each compliance item shows checked with a source and date, or is left out until a named person checks it. No licence is implied.",
-        "does_not_meet": "A compliance item is marked as checked without a source, or a licence is implied."
-      }
-    },
-    {
-      "criterion": "Claims are evidenced or removed",
-      "levels": {
-        "meets": "Each market or marketing claim has a source and date, or is labelled an observation, or has been removed.",
-        "does_not_meet": "A claim has no evidence and is left in the plan."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} pool service business plan",
     "format": "plan",
