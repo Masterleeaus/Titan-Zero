@@ -1,11 +1,11 @@
-> **Current product authority (19 December 2026):** [Titan Zero cleaning-business architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [MVP scope](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MVP_SCOPE.md), and issues #615/#637. One native application; cleaning only; independent Free Scheduling & Enquiries Manager; governed hosted trials, paid Assistant/Team, Booking to Payment. Other verticals and superseded products are source material only. Historical technical evidence below is not a competing product roadmap. Public APIs and advanced P3 extensions are deferred.
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern: one native cleaning-business app, six lifecycle stages, 43 customer roles, five delivery surfaces and five public segments. Independent zero-hosted Free plugin and technical MVP have separate release gates. Source identifiers and dated evidence are not current product or deployment authority.
 
-# Front Desk connection
+# Scheduling & Enquiries Manager — native connection
 
-Titan Zero hosts the endpoints the Front Desk WordPress plugin calls: pairing (`central-pairing/1`) and AI
+Titan Zero hosts the endpoints the Scheduling & Enquiries Manager WordPress plugin calls: pairing (`central-pairing/1`) and AI
 answers (`tzfd-ai/1`). The contract names keep the word "central" because the plugin sends them; they are
 names only. Titan Central sign-in was removed (#471). Titan Zero's own email and password login is the only
-login, and Front Desk does not need Central or Logto.
+login, and the plugin does not need Central or Logto.
 
 ## How it works
 
@@ -19,13 +19,13 @@ login, and Front Desk does not need Central or Logto.
   the site to the company.
 - The plugin then signs each AI call to `POST /api/tzfd/v1/ai`. Titan Zero checks the signature, the
   five-minute window and the nonce, and answers a signed reply.
-- Source contains FAQ/embedding and bounded paid Assistant/Team paths; #1014/#1030 determine verified paid capability. Standalone Free must never call hosted AI or telemetry. Only advertise and enable tested paid operations; fail closed and retain local behaviour.
+- Source contains FAQ/embedding and bounded paid company feature and pack grants paths; #1014/#1030 determine verified paid capability. Standalone Free must never call hosted AI or telemetry. Only advertise and enable tested paid operations; fail closed and retain local behaviour.
 - Other admin calls: `GET /api/front-desk/connections`, `POST /api/front-desk/connections/:id/pairing-code`
   (new code, same secret), `DELETE /api/front-desk/connections/:id` (revoke).
 
 Secrets are stored encrypted with `CREDENTIAL_ENCRYPTION_KEY`. Pairing codes are stored only as hashes.
 
-Hosted admission is limited to explicitly entitled paid Assistant/Team or approved, separately funded draft-only trials (#1120). Both managed and BYOK require an owner-configured monthly company AI cap, request/field limits and durable shared accounting; managed also has an internal ceiling. Free local use has zero hosted AI. No fixed included provider allowance is approved. See [hosted AI controls](FRONT_DESK_FREE_AI_BUDGET.md), #707/#1089/#1014. The endpoint accepts both contract names, `tzfd-ai/1` and `tzsem-ai/1`, and echoes the incoming version.
+Hosted admission is limited to explicitly entitled paid company feature and pack grants or approved, separately funded draft-only trials (#1120). Both managed and BYOK require an owner-configured monthly company AI cap, request/field limits and durable shared accounting; managed also has an internal ceiling. Free local use has zero hosted AI. No fixed included provider allowance is approved. See [hosted AI controls](FRONT_DESK_FREE_AI_BUDGET.md), #707/#1089/#1014. The endpoint accepts both contract names, `tzfd-ai/1` and `tzsem-ai/1`, and echoes the incoming version.
 
 ## Environment
 
