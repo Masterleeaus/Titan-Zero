@@ -64,6 +64,12 @@ async function status(db: TenantQueryClient, companyId: string): Promise<ByokSta
   return {stored:row.stored,enabled:row.enabled && row.stored,revision};
 }
 
+/** Read only the existing configuration presence/enabled bit inside the caller's
+ * locked tenant transaction. No credential loading, decryption or provider call. */
+export async function readByokConfigurationPresent(db: TenantQueryClient, companyId: string): Promise<boolean> {
+  return (await status(db, companyId)).enabled;
+}
+
 /** Transaction-bound storage adapter reuses the native CredentialVault's
  * encryption and tenant/connector associated data; no second credential store.
  */

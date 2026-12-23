@@ -12,10 +12,12 @@ import { createTemplateRoutes } from "../../routes/template-routes";
 import { createUserSipGatewaysRoutes } from "../../routes/user-sip-gateways.routes";
 import { createSubscriptionRoutes } from "../../routes/subscription-routes";
 import { requireCompanyScope } from "../../middleware/company-scope";
+import { productionCommercialVoiceAccess } from "../../workforce/runtime/commercial-voice-access";
 import type { RouteContext } from "./shared";
 
 export function registerPlatformRoutes(app: Express, deps: { routeContext: RouteContext }): void {
   const { routeContext } = deps;
+  const voiceAccess=productionCommercialVoiceAccess;
 
   // Register agent routes (agents CRUD, knowledge base, versions, voices)
   const agentRoutes = createAgentRoutes(routeContext);
@@ -26,11 +28,11 @@ export function registerPlatformRoutes(app: Express, deps: { routeContext: Route
   app.use(campaignRoutes);
 
   // Register phone number routes (phone numbers CRUD, Twilio integration)
-  const phoneRoutes = createPhoneRoutes(routeContext);
+  const phoneRoutes = createPhoneRoutes(routeContext,voiceAccess);
   app.use(phoneRoutes);
 
   // Register user address routes (for phone number regulatory compliance)
-  const userAddressRoutes = createUserAddressRoutes(routeContext);
+  const userAddressRoutes = createUserAddressRoutes(routeContext,voiceAccess);
   app.use(userAddressRoutes);
 
   // Register analytics routes (dashboard, analytics, calls)
