@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import pg from 'pg';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './tenancy-migration-chain.mjs';
+import {seedPaidPlan,ensurePlanTables} from './paid-plan-fixture.mjs';
 
 assert.ok(enabled,'Disposable PostgreSQL opt-in required');
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
@@ -53,6 +54,17 @@ try{
   assert.equal(response.status,expected,method+' '+path+' '+JSON.stringify(result));
   return result.data;
  }
+
+ // Creating an invoice needs a current paid plan; a member is refused on role before the plan is checked.
+ await ensurePlanTables(db);
+ const unpaid=await fetch(prefix+'/quotes/'+quotes[0]+'/invoice',{method:'POST',headers:{authorization:'Bearer '+owner,'content-type':'application/json'},body:'{}'});
+ assert.equal(unpaid.status,402);assert.equal((await unpaid.json()).code,'PAID_PLAN_REQUIRED');
+ await call('POST','/quotes/'+quotes[0]+'/invoice',member,{},403);
+ await db.query("INSERT INTO plans(name,monthly_price) VALUES('free',0)");
+ await db.query("INSERT INTO user_subscriptions(user_id,company_id,plan_id,status,current_period_end) SELECT 'a-owner',$1,id,'active',now()+interval '30 days' FROM plans WHERE name='free'",[A]);
+ await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoices')).rows[0].n,0,'refused creation writes nothing');
+ const subscription=await seedPaidPlan(db,A,'a-owner');
 
  // Issue an invoice, record a partial payment, lose the response and replay it, then settle.
  const created=await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{});
@@ -140,6 +152,12 @@ try{
  assert.equal(whitespaceRefused.status,409);
  assert.equal((await whitespaceRefused.json()).code,'PAYMENT_LEDGER_UNVERIFIED');
  assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE invoice_id=$1',[fourth.id])).rows[0].n,1);
+
+ // A lapsed plan stops new invoices but keeps existing invoices and receipts readable.
+ await db.query("UPDATE user_subscriptions SET current_period_end=now()-interval '1 minute' WHERE id=$1",[subscription]);
+ await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
+ assert.equal((await call('GET',ip+'/payments',owner)).evidence,'recorded');
+ assert.equal((await call('GET','/invoices/'+invoice.id,owner)).id,invoice.id);
 
  // Reads are not audited as mutations.
  const audit=(await db.query("SELECT action,count(*)::int AS n FROM audit_logs GROUP BY action ORDER BY action")).rows;

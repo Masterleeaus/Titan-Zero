@@ -20,7 +20,7 @@ function setup(options={}){
   transact:async(co,work)=>{calls.push(['begin',co]);try{const value=await work(client);calls.push(['commit']);return value;}catch(e){calls.push(['rollback']);throw e;}},
   parse:options.parse??(()=>({})),
   run:async(c,co,i)=>{assert.equal(c,client);calls.push(['run',co,i]);if(options.runError)throw options.runError;return options.notFound?null:options.result??{id:record};},
-  action:options.read?null:'business.job.create',resource:options.resource??(data=>data.id),shouldAudit:options.shouldAudit,requiredRole:options.requiredRole,log:e=>logs.push(e)
+  action:options.read?null:'business.job.create',resource:options.resource??(data=>data.id),shouldAudit:options.shouldAudit,requiredRole:options.requiredRole,paidPlan:options.paidPlan,log:e=>logs.push(e)
  });
  return {req,res,handler,calls,logs};
 }
@@ -113,4 +113,19 @@ test('typed over-balance refusal reports that payment was not recorded after rol
  assert.equal(s.res.statusCode,409);
  assert.deepEqual(s.res.body,{error:'Payment was not recorded because it exceeds the remaining balance.',code:'PAYMENT_EXCEEDS_BALANCE'});
  assert.equal(s.calls.at(-1)[0],'rollback');
+});
+test('a paid-plan action checks the plan after the role and before any work',async()=>{
+ const seen=[];
+ const paid=async co=>{seen.push(co);return true;};
+ const ok=await invoke(setup({paidPlan:paid}));
+ assert.equal(ok.res.statusCode,200);assert.deepEqual(seen,[company]);
+ for(const paidPlan of [async()=>false,async()=>{throw Error('db down');},async()=>'yes']){
+  const s=await invoke(setup({paidPlan}));
+  assert.equal(s.res.statusCode,402);assert.equal(s.res.body.code,'PAID_PLAN_REQUIRED');
+  assert.match(s.res.body.error,/Assistant and Agent Teams plans/);
+  assert.deepEqual(s.calls.map(x=>x[0]),['begin','role','rollback'],'no work and no audit without a plan');
+ }
+ const member=await invoke(setup({role:'member',paidPlan:async()=>{throw Error('must not be asked');}}));
+ assert.equal(member.res.statusCode,403,'role is checked first, so plan status is not revealed to members');
+ const none=await invoke(setup({paidPlan:null}));assert.equal(none.res.statusCode,200);
 });
