@@ -1017,7 +1017,7 @@ export default function BlogPost() {
           noIndex={true}
         />
         <Navbar />
-        <main className="min-h-screen pt-16 flex items-center justify-center">
+        <main className="dark min-h-screen bg-[#0B0D10] pt-16 text-[#F0F3F6] flex items-center justify-center">
           <div className="text-center space-y-4">
             <h1 className="text-2xl font-bold">{t("landing.blogPost.notFound.title")}</h1>
             <p className="text-muted-foreground">
@@ -1058,7 +1058,7 @@ export default function BlogPost() {
 
       <Navbar />
 
-      <main className="min-h-screen pt-16" data-testid="page-blog-post">
+      <main className="dark min-h-screen bg-[#0B0D10] pt-16 text-[#F0F3F6]" data-testid="page-blog-post">
         <article>
           <header
             className="py-12 md:py-16 relative overflow-hidden"
