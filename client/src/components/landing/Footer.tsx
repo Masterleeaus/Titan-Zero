@@ -1,7 +1,13 @@
 import { Link } from "wouter";
 
 const productLinks = [
-  { href: "/features", label: "Features" },
+  { href: "/start-cleaning-business", label: "Start a cleaning business" },
+  { href: "/cleaning-academy", label: "Cleaning Academy" },
+  { href: "/cleaning-opportunities", label: "Cleaning opportunities" },
+  { href: "/expand-cleaning-business", label: "Expand your business" },
+  { href: "/cleaning-business-software", label: "Cleaning business software" },
+  { href: "/ai-for-cleaning-businesses", label: "AI for cleaning businesses" },
+  { href: "/features", label: "Platform features" },
   { href: "/use-cases", label: "Use cases" },
   { href: "/pricing", label: "Plans" },
   { href: "/integrations", label: "Integrations" },
