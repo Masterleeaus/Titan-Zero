@@ -128,9 +128,10 @@ export async function retrieveCompanyKnowledge(
  * Tool-facing wrapper for the runtime tool registry. The company is read from the handler context, which the
  * registry fills from the verified session. Any companyId in the params is ignored.
  */
-export function createKnowledgeSearchTool(port: KnowledgeSearchPort): ToolDefinition {
+export function createKnowledgeSearchTool(port: KnowledgeSearchPort, toolId = 'knowledge.search'): ToolDefinition {
+  if (!/^[a-z][a-z0-9_.-]{2,79}$/.test(toolId)) throw new TypeError('knowledge tool id is invalid');
   return {
-    id: 'knowledge.search',
+    id: toolId,
     risk: 'low',
     access: 'read',
     schema: {
