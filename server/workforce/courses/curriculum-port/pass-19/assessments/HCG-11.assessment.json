@@ -1,0 +1,40 @@
+{
+  "lessonId": "HCG-11",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-11-K01",
+      "correctIndex": 1,
+      "rationale": "The guideline sets cleaning between patients as the rule, with exceptions only where a risk assessment supports them. The other options are not in the guideline."
+    },
+    {
+      "id": "HCG-11-K02",
+      "correctIndex": 1,
+      "rationale": "The guideline gives dialysis units, x-ray units, instrument carts and dental chairs as examples. The other options are not named as shared clinical equipment."
+    },
+    {
+      "id": "HCG-11-K03",
+      "correctIndex": 1,
+      "rationale": "Barriers are replaced between patients, and the surface beneath is cleaned, including where no barrier could be fitted. Reuse and domestic washing are not the method."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner identifies the touched parts of one shared item and wipes them with a detergent mix in the correct order.",
+    "Learner places a barrier over a simulated surface, leaving nothing beneath it exposed, and records the change."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Shared equipment clean log"
+  ],
+  "stopWorkCriteria": [
+    "Fluid is showing on a surface and the response has not yet begun",
+    "A barrier cannot be fitted without covering a control, and the learner has not been told the alternative"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

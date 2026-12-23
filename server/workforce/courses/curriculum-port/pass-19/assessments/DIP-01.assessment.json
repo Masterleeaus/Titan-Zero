@@ -1,0 +1,40 @@
+{
+  "lessonId": "DIP-01",
+  "knowledgeAnswers": [
+    {
+      "id": "DIP-01-K01",
+      "correctIndex": 1,
+      "rationale": "The local rule and the written plan govern. The foreign guideline is a comparison, and the other options either substitute a convenience or deny that any rule exists."
+    },
+    {
+      "id": "DIP-01-K02",
+      "correctIndex": 1,
+      "rationale": "Sealing and storing under the plan is the action the Australian sources describe. The other options place sharps in general waste or a drain."
+    },
+    {
+      "id": "DIP-01-K03",
+      "correctIndex": 0,
+      "rationale": "Comparison identifies the points to verify locally. Local rules still apply in full, so it cannot prove them wrong, or remove the plan."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner finds the practice's written waste plan and names the person who answers questions about it.",
+    "Given a mock suction-fluid question, the learner states the action and the person to refer it to."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Copy of the practice waste plan reviewed by the learner",
+    "Note of the mock question and the referral made"
+  ],
+  "stopWorkCriteria": [
+    "A request is made to drain clinical fluid without a written local basis",
+    "A sharps container is full and cannot be sealed or stored"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
