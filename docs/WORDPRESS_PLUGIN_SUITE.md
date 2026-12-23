@@ -1,5 +1,7 @@
 # Titan Zero — WordPress plugin suite
 
+> Commercial packaging: Five commercial segments: Free — Smart Tasks, Solo Operator, Small Team, Large Team, Multi-Location / Multi-Site. Assistant (reactive/assistive) and Team (governed proactive capabilities) are internal capability levels, not public plan names. See the [five-tier pricing strategy](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/pricing/titan-zero-five-tier-strategy.md) and #707. Pricing placeholders, limits and funding mappings require owner approval before public billing. Free remains zero hosted inference; both paid AI funding modes require explicit monthly company budgets, per-request limits and managed internal ceilings where applicable. One atomic ledger, no automatic overage or hidden funding fallback. Communications customer-funded/direct billed; plugin-origin voice/missed-call excluded. Rank, permissions, entitlement, autonomy and evidence remain independent.
+
 **Portfolio architecture | 19 December 2026 | Planning and development; not a release certification.**
 
 Five independently useful WordPress products acquire customers for one Titan Zero business operating system. The existing Scheduling & Enquiries Manager release and the technical Titan Zero MVP remain independent priorities. The four additional packages are cleaning-specific acquisition tools, not new SaaS applications. Customers can adopt any plugin alone or several together. Direct Titan Zero customers need no WordPress plugin.
