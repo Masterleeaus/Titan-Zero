@@ -24,6 +24,7 @@ import { isChatbotWebhookPath } from "./middleware/raw-body";
 import { isPrivateInvoicePage, isSensitiveInvoicePath, redactWebhookTokenPath } from "./utils/redact-webhook-path";
 import { omitAuthResponseBody } from "./utils/auth-response-log";
 import { PRIVATE_INVOICE_CSP, privateInvoiceDocument } from "./utils/private-invoice-document";
+import { PUBLIC_MARKETING_PATHS, isIndexableMarketingPath, isUnapprovedPluginMarketingPath, resolvePublicPluginMarketingSeo } from "../shared/public-plugin-pages";
 import { credentialKeyStatus } from "./utils/credential-crypto";
 import { perRouteBodyParser } from "./middleware/body-limits";
 import { db } from "./db";
@@ -170,13 +171,15 @@ app.use(helmet({
 
 app.disable('x-powered-by');
 
-const seoPublicPaths = ['/', '/pricing', '/features', '/use-cases', '/integrations', '/blog', '/contact', '/about', '/privacy', '/terms', '/sitemap.xml', '/robots.txt'];
+const seoPublicPaths = [...PUBLIC_MARKETING_PATHS, '/sitemap.xml', '/robots.txt'];
 app.use((req: Request, res: Response, next: NextFunction) => {
   const p = req.path.replace(/\/+$/, '') || '/';
-  const isPublicPage = seoPublicPaths.includes(p) || p.startsWith('/blog/');
+  const isPublicPage = seoPublicPaths.includes(p) || isIndexableMarketingPath(p);
   if (isSensitiveInvoicePath(req.originalUrl || req.path)) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  } else if (isUnapprovedPluginMarketingPath(p)) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   } else if (isPublicPage) {
     res.setHeader('X-Robots-Tag', 'index, follow');
@@ -410,16 +413,22 @@ app.use((req, res, next) => {
   // This injects og:image and other meta tags server-side since crawlers don't execute JavaScript
   const isPublicRoute = (pagePath: string): boolean => {
     const normalized = pagePath.replace(/\/+$/, '') || '/';
-    return seoPublicPaths.includes(normalized) || normalized.startsWith('/blog/');
+    return seoPublicPaths.includes(normalized) || isIndexableMarketingPath(normalized);
   };
 
   const injectSeoMetaTags = async (html: string, baseUrl: string, pageUrl: string, pagePath: string): Promise<string> => {
     try {
-      const [seoSettings, appNameSetting, appTaglineSetting] = await Promise.all([
+      const pluginSeo = resolvePublicPluginMarketingSeo(pagePath, baseUrl);
+      const settings = Promise.all([
         storage.getSeoSettings(),
         storage.getGlobalSetting('app_name'),
         storage.getGlobalSetting('app_tagline')
       ]);
+      // Public factual plugin metadata must survive absent/unavailable legacy SEO settings.
+      // Other tenant deployments keep their existing branding/settings behavior.
+      const [seoSettings, appNameSetting, appTaglineSetting] = pluginSeo
+        ? await settings.catch(() => [null, null, null] as const)
+        : await settings;
 
       const escapeHtml = (str: string): string => {
         return str
@@ -430,11 +439,11 @@ app.use((req, res, next) => {
           .replace(/'/g, '&#039;');
       };
 
-      const siteName: string = String(appNameSetting?.value || 'AI Platform');
+      const siteName: string = pluginSeo ? 'Titan Zero' : String(appNameSetting?.value || 'AI Platform');
       const tagline: string = String(appTaglineSetting?.value || '');
       const title: string = String(seoSettings?.defaultTitle || siteName);
-      const fullTitle = tagline ? `${title} - ${tagline}` : title;
-      const description: string = String(seoSettings?.defaultDescription || tagline || 'AI-powered voice agents for automated calling');
+      const fullTitle = pluginSeo?.title ?? (tagline ? `${title} - ${tagline}` : title);
+      const description: string = pluginSeo?.description ?? String(seoSettings?.defaultDescription || tagline || 'AI-powered voice agents for automated calling');
 
       const isPublic = isPublicRoute(pagePath);
 
@@ -462,7 +471,7 @@ app.use((req, res, next) => {
 
       if (isPublic) {
         robotsTag = `\n    <meta name="robots" content="index, follow" />`;
-        const canonicalUrl = pageUrl.split('?')[0].split('#')[0];
+        const canonicalUrl = pluginSeo?.canonicalUrl ?? pageUrl.split('?')[0].split('#')[0];
         canonicalTag = `\n    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`;
 
         const googleVerification = seoSettings?.googleVerification;
@@ -481,7 +490,7 @@ app.use((req, res, next) => {
     <!-- Server-side SEO meta tags -->${robotsTag}${canonicalTag}${verificationTags}
     <meta property="og:title" content="${escapeHtml(fullTitle)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta property="og:url" content="${escapeHtml(pluginSeo?.canonicalUrl ?? pageUrl)}" />
     <meta property="og:image" content="${escapeHtml(ogImageUrl)}" />
     <meta property="og:image:secure_url" content="${escapeHtml(secureImageUrl)}" />
     <meta property="og:image:width" content="1200" />

@@ -26,6 +26,7 @@ import { loadCredentialKey } from '../utils/credential-crypto';
 import { normalizePlatformAppName, PLATFORM_UI_NAME, PRODUCT_NAME } from '../../shared/brand.ts';
 import { createPublicSystemRoutes } from './public-system-routes';
 import { createPublicMarketingRoutes } from './public-marketing-routes';
+import { PUBLIC_MARKETING_PATHS, normalizeMarketingSitemapUrl, resolvePublicPluginMarketingSeo } from '../../shared/public-plugin-pages';
 
 /**
  * Creates public routes for unauthenticated endpoints.
@@ -366,18 +367,8 @@ export function createPublicRoutes(ctx: RouteContext): Router {
   // SEO ROUTES
   // ============================================
 
-  const SEO_DEFAULT_URLS: Array<{ url: string; changefreq: string; priority: number; lastmod?: string }> = [
-    { url: '/', changefreq: 'weekly', priority: 1.0 },
-    { url: '/pricing', changefreq: 'weekly', priority: 0.9 },
-    { url: '/features', changefreq: 'weekly', priority: 0.9 },
-    { url: '/use-cases', changefreq: 'weekly', priority: 0.8 },
-    { url: '/integrations', changefreq: 'weekly', priority: 0.8 },
-    { url: '/blog', changefreq: 'daily', priority: 0.7 },
-    { url: '/contact', changefreq: 'monthly', priority: 0.6 },
-    { url: '/about', changefreq: 'monthly', priority: 0.5 },
-    { url: '/privacy', changefreq: 'yearly', priority: 0.2 },
-    { url: '/terms', changefreq: 'yearly', priority: 0.2 },
-  ];
+  const SEO_DEFAULT_URLS: Array<{ url: string; changefreq: string; priority: number; lastmod?: string }> =
+    PUBLIC_MARKETING_PATHS.map(url => ({ url, changefreq: url === '/blog' ? 'daily' : 'weekly', priority: url === '/' ? 1.0 : 0.7 }));
 
   function escapeXml(str: string): string {
     return str
@@ -428,11 +419,14 @@ export function createPublicRoutes(ctx: RouteContext): Router {
 
       const allUrls = [...SEO_DEFAULT_URLS];
       for (const customUrl of customUrls) {
-        const existingIndex = allUrls.findIndex(u => u.url === customUrl.url);
+        const url = normalizeMarketingSitemapUrl(customUrl?.url, baseUrl);
+        if (!url) continue;
+        const entry = { ...customUrl, url };
+        const existingIndex = allUrls.findIndex(u => u.url === url);
         if (existingIndex >= 0) {
-          allUrls[existingIndex] = customUrl;
+          allUrls[existingIndex] = entry;
         } else {
-          allUrls.push(customUrl);
+          allUrls.push(entry);
         }
       }
 
@@ -440,13 +434,15 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allUrls.map(u => {
-        const changefreq = u.changefreq || 'weekly';
-        const priority = typeof u.priority === 'number' ? u.priority.toFixed(1) : '0.5';
-        const fullUrl = u.url.startsWith('http') ? u.url : `${baseUrl}${u.url}`;
+        const changefreq = ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'].includes(u.changefreq) ? u.changefreq : 'weekly';
+        const priority = typeof u.priority === 'number' && Number.isFinite(u.priority) && u.priority >= 0 && u.priority <= 1 ? u.priority.toFixed(1) : '0.5';
+        const requestOrigin = `${req.headers['x-forwarded-proto'] || req.protocol}://${req.headers['x-forwarded-host'] || req.get('host') || ''}`;
+        const pluginSeo = resolvePublicPluginMarketingSeo(u.url, requestOrigin) ?? resolvePublicPluginMarketingSeo(u.url, baseUrl);
+        const fullUrl = pluginSeo?.canonicalUrl ?? (u.url.startsWith('http') ? u.url : `${baseUrl}${u.url}`);
         return `  <url>
     <loc>${escapeXml(fullUrl)}</loc>
-    <lastmod>${u.lastmod || today}</lastmod>
-    <changefreq>${changefreq}</changefreq>
+    <lastmod>${escapeXml(typeof u.lastmod === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(u.lastmod) ? u.lastmod : today)}</lastmod>
+    <changefreq>${escapeXml(changefreq)}</changefreq>
     <priority>${priority}</priority>
   </url>`;
       }).join('\n')}
@@ -474,7 +470,7 @@ ${allUrls.map(u => {
       const defaultRules = [
         {
           userAgent: '*',
-          allow: ['/', '/pricing', '/features', '/use-cases', '/integrations', '/blog', '/contact', '/about', '/privacy', '/terms'],
+          allow: PUBLIC_MARKETING_PATHS,
           disallow: ['/app/', '/admin/', '/api/']
         }
       ];

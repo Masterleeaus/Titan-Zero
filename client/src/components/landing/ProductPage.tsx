@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { SEOHead } from "@/components/landing/SEOHead";
+import { isUnapprovedPluginMarketingPath } from "@shared/public-plugin-pages";
 
 type Card = { title: string; description: string; points?: string[]; image?: string; imageAlt?: string; href?: string; external?: boolean; linkLabel?: string };
 type Section = { title: string; description: string; cards?: Card[]; points?: string[] };
@@ -10,8 +11,9 @@ type ReferenceLink = { href: string; label: string };
 type Props = { path: string; title: string; description: string; eyebrow: string; intro: string; sections: Section[]; actionLabel?: string; actionHref?: string; referenceLink?: ReferenceLink };
 
 export function ProductPage({ path, title, description, eyebrow, intro, sections, actionLabel = "Get started", actionHref = "/login", referenceLink }: Props) {
+  const unapprovedPluginPage = isUnapprovedPluginMarketingPath(path);
   return <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
-    <SEOHead title={title + " | Titan Zero"} description={description} canonicalUrl={"https://titanzero.pro" + path} ogSiteName="Titan Zero" keywords={["cleaning business software", "cleaning business management", "Titan Zero"]} />
+    <SEOHead title={title + " | Titan Zero"} description={description} canonicalUrl={"https://titanzero.pro" + path} ogSiteName="Titan Zero" noIndex={unapprovedPluginPage} noFollow={unapprovedPluginPage} keywords={["cleaning business software", "cleaning business management", "Titan Zero"]} />
     <Navbar />
     <main>
       <section className="border-b border-[#232A33] px-5 pb-16 pt-32 sm:px-8 sm:pt-40 lg:pb-20">
