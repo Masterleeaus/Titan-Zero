@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { useDemoMode } from "@/components/DemoModeBanner";
+import { takeFrontDeskReturn } from "@/lib/front-desk-links";
 
 // #471 phase 3: after signing in from an invitation link, go back to accept it.
 function pendingInviteRedirect(): string | null {
@@ -38,6 +39,15 @@ function pendingInviteRedirect(): string | null {
     return token && /^[0-9a-f]{64}$/.test(token) ? `/invite/${token}` : null;
   } catch {
     return null;
+  }
+}
+
+/** A Front Desk plugin link opened before sign-in or sign-up comes back once (#707); otherwise the fallback. */
+function frontDeskReturnOr(fallback: string): string {
+  try {
+    return takeFrontDeskReturn(sessionStorage) ?? fallback;
+  } catch {
+    return fallback;
   }
 }
 
@@ -191,7 +201,7 @@ export default function LoginPage() {
       toast({ title: t("loginPage.toasts.welcomeBack"), description: t("loginPage.toasts.loginSuccess") });
 
       // Show loading animation then redirect based on user role
-      const roleRedirect = (result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : "/app";
+      const roleRedirect = (result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : frontDeskReturnOr("/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
       setPendingRedirect(redirectPath);
       setShowLoadingAnimation(true);
@@ -338,7 +348,7 @@ export default function LoginPage() {
       });
 
       // Show loading animation then redirect based on user role
-      const roleRedirect = result.user.role === 'admin' ? "/admin" : "/app";
+      const roleRedirect = result.user.role === 'admin' ? "/admin" : frontDeskReturnOr("/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
       setPendingRedirect(redirectPath);
       setShowLoadingAnimation(true);

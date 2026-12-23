@@ -20,7 +20,7 @@ test('a claimed morning only dispatches while its own local window is still open
 
 test('the dispatch check reads a fresh clock, so crossing 11:00 after the claim refuses dispatch',async()=>{
  const source=await import('node:fs').then(fs=>fs.readFileSync(new URL('../../server/workforce/runtime/team-morning-brief.ts',import.meta.url),'utf8'));
- assert.match(source,/const authorize=async\(\)=>claimStillInWindow\(c\.setting\.timezone,c\.day,opts\.now\(\)\)&&await permitted\(\);/);
+ assert.match(source,/const authorize=async\(\)=>claimStillInWindow\(c\.setting\.timezone,c\.day,opts\.now\(\)\)&&await permitted\(\)&&claimStillInWindow\(c\.setting\.timezone,c\.day,opts\.now\(\)\);/);
  assert.match(source,/if\(result\?\.status==='completed'&&await permitted\(\)\)resultId=result\.run\.id;/);
  assert.equal(typeof scheduleTeamMorningBrief,'function');
 });

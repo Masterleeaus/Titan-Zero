@@ -1,0 +1,21 @@
+[Unit]
+Description=Titan Code read-only deployment evidence
+After=network.target
+[Service]
+Type=simple
+User=titan-diagnostics
+Group=titan-diagnostics
+WorkingDirectory=/opt/titan-code-diagnostics
+ExecStart=/usr/bin/node /opt/titan-code-diagnostics/server.mjs
+Environment=PORT=43131
+Environment=TITAN_APP_PORT=5000
+Environment=TITAN_DIAGNOSTIC_TOKEN_FILE=/etc/titan-code-diagnostics/token
+Environment=TITAN_RELEASE_RECEIPT=/var/lib/titan-code-diagnostics/release.json
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+[Install]
+WantedBy=multi-user.target

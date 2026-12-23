@@ -27,6 +27,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { AuthStorage } from "./lib/auth-storage";
+import { FRONT_DESK_CONNECT_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_UPGRADE_PATH, frontDeskConnectTarget, frontDeskUpgradeTarget, rememberFrontDeskReturn, takeFrontDeskReturn } from "./lib/front-desk-links";
 import { TeamAuth } from "./lib/team-auth";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "@/pages/Dashboard";
@@ -375,6 +376,11 @@ function UserRouter() {
                 <Route path="/app/transaction-history">
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
+                <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
+                <Route path={FRONT_DESK_CONNECT_PATH}>
+                  <Redirect to={frontDeskConnectTarget()} />
+                </Route>
                 <Route path="/app/upgrade">
                   <Redirect to="/app/billing?tab=plans" />
                 </Route>
@@ -496,6 +502,11 @@ function TeamMemberRouter() {
                 <Route path="/app/billing" component={Billing} />
                 <Route path="/app/transaction-history">
                   <Redirect to="/app/billing?tab=history" />
+                </Route>
+                <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
+                <Route path={FRONT_DESK_CONNECT_PATH}>
+                  <Redirect to={frontDeskConnectTarget()} />
                 </Route>
                 <Route path="/app/upgrade">
                   <Redirect to="/app/billing?tab=plans" />
@@ -699,6 +710,21 @@ function AdminTeamGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+/** Session storage when the browser allows it (a private window or blocked storage gives none). */
+function safeSessionStorage(): Storage | null {
+  try { return window.sessionStorage; } catch { return null; }
+}
+
+/** The Front Desk plugin's upgrade link: Billing > Plans with the plugin's plans (#707, plugin #584). */
+function FrontDeskUpgradeLink() {
+  return <Redirect to={frontDeskUpgradeTarget(window.location.search)} />;
+}
+
+/** The Front Desk plugin's trial link (#1120): the same plans page, marked as a trial request. */
+function FrontDeskTrialLink() {
+  return <Redirect to={frontDeskUpgradeTarget(window.location.search, true)} />;
+}
+
 function UserGuard({ children }: { children: React.ReactNode }) {
   const [isTeamMember, setIsTeamMember] = useState(() => TeamAuth.isAuthenticated());
   const [teamAuthValid, setTeamAuthValid] = useState<boolean | null>(null);
@@ -729,6 +755,8 @@ function UserGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isTeamMember && isError) {
       AuthStorage.clearAuth();
+      // A Front Desk plugin link (#707) opens again after sign-in; nothing else is remembered.
+      rememberFrontDeskReturn(window.location.pathname + window.location.search, safeSessionStorage());
       window.location.href = "/login";
     }
   }, [isError, isTeamMember]);
@@ -837,7 +865,7 @@ function Router() {
     }
     const user = AuthStorage.getUser();
     const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
-    const redirectTo = isAdmin ? '/admin' : '/app';
+    const redirectTo = isAdmin ? '/admin' : (takeFrontDeskReturn(safeSessionStorage()) ?? '/app');
     console.log("Router - Authenticated user on auth page, redirecting to", redirectTo);
     return <Redirect to={redirectTo} />;
   }

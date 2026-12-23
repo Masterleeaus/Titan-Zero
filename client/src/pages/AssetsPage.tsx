@@ -125,11 +125,13 @@ function FleetPanel({ scope, asset }: { scope: AssetScope; asset: Asset }) {
   };
   useEffect(() => { void load(); }, [asset.id]);
   const fuelMl = litresToMl(litres), fuelOdo = odometer(fuelKm), serviceOdo = odometer(serviceKm), serviceType = serviceTypeKey(serviceLabel);
-  const fuelLocked = fuel.locked, serviceLocked = service.locked;
+  const inactive = ["retired","lost"].includes(asset.lifecycleState);
+  const fuelLocked = fuel.locked || inactive, serviceLocked = service.locked || inactive;
   const sendFuel = (x: ReturnType<typeof prepareFuel>) => recordFuel(scope, asset.id, x), sendService = (x: ReturnType<typeof prepareService>) => recordService(scope, asset.id, x);
   const afterFuel = (ok: boolean) => { if (ok) { setLitres(""); setFuelKm(""); void load(); } };
   const afterService = (ok: boolean) => { if (ok) { setServiceLabel(""); setServiceKm(""); void load(); } };
   return <div className="space-y-3 border-t pt-3">
+    {inactive && <p role="status" className="text-sm">This vehicle is retired or lost; new fuel and service records cannot be added. Existing unconfirmed records can still be reconciled.</p>}
     {loadError && <p role="alert" className="text-sm">{loadError} <Button size="sm" variant="ghost" onClick={() => void load()}>Refresh</Button></p>}
     {data && <div className="text-sm space-y-1">
       <p>Odometer: {data.currentOdometerKm === null ? "not known yet" : `${data.currentOdometerKm.toLocaleString()} km`}</p>
@@ -164,8 +166,9 @@ function AssetRow({ scope, asset, refresh }: { scope: AssetScope; asset: Asset; 
   const [open, setOpen] = useState(() => fleetEnabled && asset.assetType === "vehicle" && hasUnconfirmedFleetSave(scope, asset.id));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const canChangeCondition = !["retired","lost","assigned","in_service"].includes(asset.lifecycleState);
   async function setCondition(next: string) {
-    if (busy || next === asset.conditionState) return;
+    if (busy || !canChangeCondition || next === asset.conditionState) return;
     setBusy(true); setError("");
     // Condition changes carry the expected version, so a repeat after an unknown result is refused rather than applied twice.
     try { await changeCondition(scope, asset, next); refresh(); } catch (e) { setError(message(e) + " Refresh the list to see the current condition."); } finally { setBusy(false); }
@@ -174,7 +177,7 @@ function AssetRow({ scope, asset, refresh }: { scope: AssetScope; asset: Asset; 
     <div className="flex flex-wrap items-center gap-3">
       <span className="font-medium">{asset.name}</span>
       <span className="text-sm text-muted-foreground">{ASSET_TYPE_LABELS[asset.assetType]}{asset.serialNumber ? ` · ${asset.serialNumber}` : ""} · {asset.lifecycleState.replace(/_/g, " ")}</span>
-      <Label className="flex items-center gap-2 text-sm">Condition<select className="h-8 rounded-md border px-2" value={asset.conditionState} disabled={busy} onChange={(e) => void setCondition(e.target.value)}>{ASSET_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}</select></Label>
+      <Label className="flex items-center gap-2 text-sm">Condition<select className="h-8 rounded-md border px-2" value={asset.conditionState} disabled={busy || !canChangeCondition} onChange={(e) => void setCondition(e.target.value)}>{ASSET_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}</select></Label>
       {fleetEnabled && asset.assetType === "vehicle" && <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>{open ? "Hide fleet log" : "Fleet log"}</Button>}
     </div>
     {error && <p role="alert" className="text-sm">{error}</p>}
