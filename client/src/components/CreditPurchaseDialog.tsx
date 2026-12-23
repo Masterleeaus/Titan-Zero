@@ -11,7 +11,8 @@
  */
 import type { AppError } from "@/components/app-error";
 import { useState, useEffect, useMemo } from "react";
-import { loadStripe, Stripe } from "@stripe/stripe-js";
+// The default Stripe entry injects vendor JS on module import, even on private invoice links.
+import { loadStripe } from "@stripe/stripe-js/pure";
 import {
   Elements,
   PaymentElement,
@@ -54,6 +55,8 @@ const MercadoPagoIcon = ({ className }: { className?: string }) => (
     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm4 0h-2v-6h2v6z"/>
   </svg>
 );
+
+type Stripe = NonNullable<Awaited<ReturnType<typeof loadStripe>>>;
 
 interface CurrencyOption {
   code: string;

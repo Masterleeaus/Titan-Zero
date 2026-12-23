@@ -37,7 +37,7 @@ try{
   await db.query("UPDATE work_orders SET status='completed',completed_at=now() WHERE id=$1",[j]);
   quotes.push(q);
  }
- for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0078_service_payment_methods','0092_service_invoice_share_links'])await db.query(readMigration(m));
+ for(const m of ['0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0078_service_payment_methods','0092_service_invoice_share_links'])await db.query(readMigration(m));
  // Reapplying 0092 changes nothing.
  await db.query(readMigration('0092_service_invoice_share_links'));
  process.env.DATABASE_URL=scratch.url;

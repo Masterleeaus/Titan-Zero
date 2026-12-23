@@ -2,8 +2,8 @@ import type { Express, RequestHandler } from "express";
 import { z } from "zod";
 import { pool } from "../../db";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
-import { withTenant, type TenantPool } from "../../infrastructure/database/tenant-context";
-import { createPaidPlanEntitlement } from "../../workforce/runtime/paid-plan-entitlement.ts";
+import { withTenant, type TenantPool, type TenantQueryClient } from "../../infrastructure/database/tenant-context";
+import { decodeCommercialGrant } from "../../workforce/runtime/commercial-entitlement.ts";
 import { getTenantJobCompletionReview, changeTenantJobCompletionReview, JobCompletionReviewError } from "../../workforce/smart-tasks/job-completion-runner.ts";
 import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
@@ -85,10 +85,15 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   const prefix = "/api/desk/business";
   const transact = (companyId, work) => withTenant(pool,companyId,work);
   // Creating quotes and invoices needs a current paid plan (Assistant or Agent Teams; owner decision 20 Dec 2026).
-  // Reading, issuing, recording payments and the free quote request form are not gated. Owner pool, fails closed.
-  const paidPlan = createPaidPlanEntitlement({
-    db: { query: async (sql, values) => ({ rows: (await pool.query(sql, [...values])).rows }) },
-  }).hasPaidPlan;
+  // Reading, issuing, recording payments and the free quote request form are not gated.
+  // Require a canonical paid-tier grant, not inference from a legacy positive price.
+  // These are non-AI business actions: no provider credential, AI budget or dispatch is required.
+  // The security-definer reader checks the scoped tenant and locks the commercial
+  // admission key on this same connection. Never borrow a second pool connection.
+  const paidPlan = async (companyId: string, client: TenantQueryClient) => {
+    const result = await client.query("SELECT * FROM public.company_ai_commercial_grants($1::uuid)", [companyId]);
+    return decodeCommercialGrant(companyId, result.rows) !== null;
+  };
   const paidActions = new Set(["business.quote.create","business.invoice.create"]);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {
     const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,paidPlan:action&&paidActions.has(action)?paidPlan:null,log:error=>logger.error("[Business workflow] request failed",error)});

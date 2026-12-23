@@ -15,7 +15,7 @@ try{
   CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
    action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
  for(const migration of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties',
-  '0046_business_services','0047_quote_job_foundation','0048_service_invoices','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0078_service_payment_methods'])
+  '0046_business_services','0047_quote_job_foundation','0048_service_invoices','0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0078_service_payment_methods'])
   await db.query(readMigration(migration));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('a-admin'),('a-member'),('b-owner'),($1)",[FIELD]);

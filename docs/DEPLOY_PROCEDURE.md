@@ -10,7 +10,7 @@ The order is:
 
 1. Validate deployment mode, Node version, lockfile and PM2 registration.
 2. Run `npm ci`, build the app, and build the plugin backend. A failure here stops before database backup or migration.
-3. Resolve the database target, create and decode a pre-migration PostgreSQL archive, and publish it as a `.dump` file.
+3. Resolve the database target and deployment-only backup connection, create and decode a complete pre-migration PostgreSQL archive, and publish it as a `.dump` file.
 4. Apply `npm run db:migrate`.
 5. Recheck PM2, then restart the selected process or start it if it is absent. The script never starts a second process as a fallback after a failed restart.
 
@@ -51,6 +51,10 @@ The script supplies the staging database URL and port to the process. Do not rel
 
 The default production backup directory is `$HOME/supercharged-backups`. Set `DEPLOY_BACKUP_DIR` to use an approved alternative. In staging the default is `$HOME/supercharged-backups-$STAGING_PM2_NAME`; a custom staging backup directory also requires `PRODUCTION_BACKUP_DIR` so the script can reject physical overlap with production.
 
+A restricted application login may be unable to dump tables protected by forced row-level security (RLS). Keep that protection enabled. Provide a separate deployment-only `BACKUP_DATABASE_URL` through the operator's secret environment (not the application's `.env` or PM2 environment). The PostgreSQL administrator should provision a dedicated login narrowly scoped to the intended database: access to connect and read the entire backup scope, including schemas, tables and sequences, and the RLS bypass required for a **complete** dump. PostgreSQL `BYPASSRLS` is a cluster-level role attribute; do not give it to the runtime application login, do not grant superuser/DDL/write privileges just for backup, and use a distinct dedicated role with access restricted to the approved database. Verify access and rehearse restoration in scratch first. If the dedicated role is absent or cannot read every table, stop rather than producing a partial dump or disabling RLS.
+
+In staging use `STAGING_BACKUP_DATABASE_URL` supplied explicitly; an inherited production backup URL is ignored. Both must identify the same host, port and database as the corresponding migration URL; ambiguous connection-string target overrides are rejected. If no backup-specific URL is given, the script attempts the existing database login and stops if `pg_dump` fails. The backup password is kept out of pg_dump arguments and backup-only environment values are removed before migration/restart. The script never uses `--enable-row-security` to turn a restricted dump into an apparently successful partial backup.
+
 The script creates a private custom-format dump named `pre-deploy-<UTC timestamp>-<random suffix>.dump`. It uses restrictive directory and file permissions, checks the archive catalogue, decodes the archive without connecting to a database, and publishes the finished file atomically. An interrupted or incomplete `.partial` file is removed. Continue only after the script prints `Backup archive decoded successfully` and gives the final path.
 
 That message proves the archive could be read; it does **not** prove a restore. The deploy-time backup is local to the host and is not an off-host copy. The [backup plan](BACKUP_PLAN.md) records the intended off-host copies and the current gaps; this deploy script does not create the daily backup job, copy archives elsewhere, or rehearse a restore.
@@ -89,6 +93,12 @@ Do not work around a stop message by changing the database, PM2 registry, or scr
 
 The script also stops on a non-zero app build, plugin backend build, `pg_dump`, archive verification, or unexpected shell command. Those failures happen before migration unless the failing operation is itself `npm run db:migrate`.
 
+## Migration 0076 and the compiled role catalogue
+
+Migration 0076's published SQL is unchanged. The safe migration runner wraps its historical backfill with a transaction-scoped table-owner exception when FORCE RLS would otherwise reject the backfill. It holds an exclusive lock, restores the exact pre-existing FORCE state before commit, and rolls the change back on failure. Use the reviewed runner; never manually disable RLS, alter the shipped migration file, grant the app role BYPASSRLS, or skip the migration. If a host has a manually edited migration or an incomplete earlier run, stop and compare the reviewed revision and actual schema/RLS state before continuing.
+
+The build now compiles and validates the workforce catalogue into `dist/roles`. The expected count excludes underscore-prefixed examples. No manual copy from the source tree is required. Boot acceptance must observe the workforce catalogue load line in addition to HTTP health and login; a healthy endpoint alone is not sufficient evidence that workforce roles are active.
+
 ## Recovery and rollback
 
 `deploy.sh` does not restore a database or roll code back. Preserve the final `.dump` path from the backup message. If migration fails, earlier migrations may already have committed and the old app was not restarted. Hold further deploys, verify the current database and old app, and have the release owner choose a recovery path.
@@ -98,3 +108,8 @@ For a restore rehearsal, create a separate empty scratch database, restore the v
 For a targeted schema rollback instead of restoring the pre-deploy archive, follow [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md): back up first, apply down files newest-first, and stop at its supported rollback floor. Do not bypass a down migration's dependency refusal or drop business tables by hand. Migrations before 0014 have no down files; recovery below the documented floor requires a suitable backup and an approved restore plan.
 
 After any recovery, repeat the relevant staging acceptance against the exact candidate and record evidence in #473. A successful build, migration, PM2 restart, or archive decode by itself is not a release GO.
+## Customer invoice share links: privacy acceptance before live sharing
+
+The path is a bearer credential. Application logs redact `/invoice-view/…`, `/api/public/invoice-view/…` and owner share-link routes, and the page/API use no-store, no-referrer and noindex headers. These application controls do not cover the host's reverse proxy, CDN/WAF, access log, error log or request tracing. Before issuing any live customer link, an authorized operator must configure every ingress/logging layer to omit or redact the **entire request path and query** for the two public prefixes and to omit owner share-link response bodies. Never record Authorization headers, link tokens or full invoice URLs. Use route-specific policy in DirectAdmin-supported HTTPS virtual-host includes; do not overwrite generated vhosts or disable logging for unrelated routes. Validate configuration and reload only under the normal host change procedure.
+
+In isolated staging, use newly generated synthetic links (not real invoices or credentials) and inspect each configured access/error/trace destination for an invented token marker after successful, malformed, expired, revoked, and refused requests, including crawler requests. The marker must not occur; only redacted route/status/timing may be recorded. Verify no redirects, no SEO or analytics payload, no shared caching, no referrer and no payment instruction for paid/void/expired links. Also check the **actual built page's** browser network activity, including the shared HTML stylesheet/font or cached branding icon requests; do not claim zero external traffic until measured. If any log contains a bearer token, stop live share issuance, revoke exposed test or affected links through the authorized invoice workspace, and remediate log access/retention with the operator. No access to production logs or server configuration is implied by this runbook. Record independent staging evidence in #473 before live customer distribution.

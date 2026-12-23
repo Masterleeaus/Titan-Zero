@@ -42,3 +42,19 @@ Use separate staging and production environments. Production promotion requires 
 7. Confirm `titanzero.io` remains the public site and `titanzero.pro` serves the Supercharged application.
 
 No separate At.Work application deployment is part of this plan. This document is a deployment contract, not evidence that DNS, hosting, migration or production cutover is complete.
+
+
+## DirectAdmin reverse-proxy verification
+
+For the reported DirectAdmin application installation, verify the **application-domain** virtual host maps HTTPS requests for `titanzero.pro` to its real local listener (reported port 5000; verify with the service owner). The marketing domain `titanzero.io` must remain a separate virtual host. Do not proxy every domain on the host or expose the Node listener publicly. Confirm whether DirectAdmin is using Nginx, Apache, or a combined configuration and use its supported per-domain persistent configuration mechanism; do not replace generated global templates or copy another site's proxy block.
+
+After the reviewed build and restart, the operator should compare local and public status without exposing credentials:
+
+```sh
+curl -sS -o /dev/null -w 'Local home: HTTP %{http_code}\n' http://127.0.0.1:5000/
+curl -sS -o /dev/null -w 'Local health: HTTP %{http_code}\n' http://127.0.0.1:5000/health
+curl -sS -o /dev/null -w 'Public home: HTTP %{http_code}\n' https://titanzero.pro/
+curl -sS -o /dev/null -w 'Public health: HTTP %{http_code}\n' https://titanzero.pro/health
+```
+
+A successful local response with a public error can indicate TLS, virtual-host, or reverse-proxy routing rather than an application build problem. Verify Host forwarding to the canonical app, HTTPS forwarding headers, WebSocket upgrade support where required, and preservation of API paths. Check the installed DirectAdmin web-server configuration syntax before a reload and do not restart/reconfigure unrelated services. The administrator must verify the actual deployment directory, Unix account, PM2 process and port; no host credentials or production changes are supplied by this guide.

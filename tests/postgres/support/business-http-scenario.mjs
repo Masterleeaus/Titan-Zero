@@ -18,7 +18,7 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0030_tzfd_site_connections','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0073_tzfd_paid_site_grants','0086_booking_calendar_settings','0088_booking_series','0089_tzfd_booking_site_grants'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0030_tzfd_site_connections','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0073_tzfd_paid_site_grants','0086_booking_calendar_settings','0088_booking_series','0089_tzfd_booking_site_grants'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member'),('suspended'),('revoked'),($1),($2)",[U,X]);
  await db.query("UPDATE users SET is_active=false WHERE id='suspended'");
@@ -27,7 +27,7 @@ try{
  await db.query(`INSERT INTO user_company_memberships(user_id,company_id,role) VALUES
  ('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-member',$1,'member'),('suspended',$1,'owner'),('revoked',$1,'admin'),($3,$1,'member'),($4,$2,'member')`,[A,B,U,X]);
  // Quotes and invoices are paid features; both test companies hold a current paid plan.
- await seedPaidPlan(db,A,'a-owner');await seedPaidPlan(db,B,'b-owner');
+ const quoteSubscription=await seedPaidPlan(db,A,'a-owner');await seedPaidPlan(db,B,'b-owner',{tier:'agent_team',origin:'plugin'});
  const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer A') RETURNING id",[A])).rows[0].id;
  const foreignCustomer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer B') RETURNING id",[B])).rows[0].id;
  const property=(await db.query("INSERT INTO properties(company_id,client_id,address) VALUES($1,$2,'1 Test Street') RETURNING id",[A,customer])).rows[0].id;
@@ -146,6 +146,13 @@ try{
  assert.equal(s.companyId,A);
  assert.deepEqual(await call('GET','/services',other),[]);
  const quoteInput={clientId:customer,propertyId:property,serviceId:s.id,durationMinutes:90,taxRateBps:1000,creationKey:'full-journey'};
+ const priorAudit=(await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n;
+ await db.query("UPDATE user_subscriptions SET current_period_end=now()-interval '1 minute' WHERE id=$1",[quoteSubscription]);
+ await call('POST','/quotes',owner,quoteInput,402);
+ await call('POST','/quotes',member,quoteInput,403);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM estimates')).rows[0].n,0);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n,priorAudit);
+ await db.query("UPDATE user_subscriptions SET current_period_end=now()+interval '30 days' WHERE id=$1",[quoteSubscription]);
  await call('POST','/quotes',owner,{...quoteInput,companyId:B},400);
  await call('POST','/quotes',owner,{...quoteInput,clientId:foreignCustomer},404);
  await call('POST','/quotes',other,quoteInput,404);

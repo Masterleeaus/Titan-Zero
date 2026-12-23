@@ -46,6 +46,11 @@ export function verifiedCustomerInvoice(value: unknown): CustomerInvoiceView {
   const p = n.payment;
   if (!p || typeof p !== "object" || !["configured", "not_configured", "paid", "not_payable"].includes(p.evidence) || !Array.isArray(p.methods) ||
     (p.evidence === "configured") !== (p.methods.length > 0) || p.methods.length > 3) return fail();
+  // Never show payment instructions on a settled or cancelled invoice, even
+  // if an inconsistent response arrives during a concurrent status change.
+  if (n.status === "paid" ? p.evidence !== "paid" :
+      n.status === "void" ? p.evidence !== "not_payable" :
+      p.evidence !== "configured" && p.evidence !== "not_configured") return fail();
   const seen = new Set<string>();
   for (const m of p.methods) {
     if (!m || !["cash", "payid", "bank_transfer"].includes(m.method) || seen.has(m.method) ||

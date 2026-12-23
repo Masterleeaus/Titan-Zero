@@ -20,10 +20,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Save, Loader2, Trash2, AlertTriangle, LogOut, Globe, Download, Clock, ShieldCheck, Upload, FileCheck, FilePlus, X, CheckCircle2, XCircle, AlertCircle, Key, ExternalLink, Users, MapPin, RefreshCw, Plus, Mail } from "lucide-react";
 import { ApiKeysTab } from "@/components/api-keys/ApiKeysTab";
 import { FrontDeskConnections } from "@/components/settings/FrontDeskConnections";
+import { useRosterScope } from "@/pages/workforce/Roster";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useMemo, useState, useEffect, Suspense } from "react";
 import { useSearch } from "wouter";
-import { useRosterScope } from "@/pages/workforce/Roster";
 import { usePluginRegistry } from "@/contexts/plugin-registry";
 import { useTranslation } from "react-i18next";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -185,10 +185,9 @@ export default function Settings() {
     queryKey: ["/api/auth/me"],
   });
 
-  // Front Desk sites belong to the business, so its owners and admins manage them (the API checks the same company
-  // role). user.role is the platform role, which a business owner doesn't hold, so it alone would hide the tab (#707).
+  // Match the native company connection API; a platform role alone is not company authority.
   const frontDeskScope = useRosterScope();
-  const canManageFrontDesk = user?.role === "admin" || frontDeskScope.valid;
+  const canManageFrontDesk = frontDeskScope.valid;
   const activeTab = availableSettingsTab(requestedTab, {
     developer: isRestApiPluginEnabled,
     frontDesk: canManageFrontDesk,

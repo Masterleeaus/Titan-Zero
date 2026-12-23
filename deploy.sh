@@ -187,6 +187,32 @@ if [ -z "${DATABASE_URL:-}" ]; then
   exit 1
 fi
 
+# Backup-only credentials may bypass RLS for complete archives, unlike the app.
+# Never inherit a production backup URL in staging; require an explicit staging URL.
+# Keep backup credentials in the deployment process only, not the app .env or PM2.
+if [ "$DEPLOY_ENV" = staging ]; then
+  BACKUP_TARGET="${STAGING_BACKUP_DATABASE_URL:-$DATABASE_URL}"
+else
+  BACKUP_TARGET="${BACKUP_DATABASE_URL:-$DATABASE_URL}"
+fi
+unset BACKUP_DATABASE_URL STAGING_BACKUP_DATABASE_URL
+if ! BACKUP_TARGET_TO_CHECK="$BACKUP_TARGET" DATABASE_URL_TO_CHECK="$DATABASE_URL" node -e '
+  function endpoint(value) {
+    const u = new URL(value);
+    const db = decodeURIComponent(u.pathname.slice(1));
+    if (!/^postgres(ql)?:$/.test(u.protocol) || !u.hostname || !db || db.includes("/") ||
+        u.hash || [...u.searchParams.keys()].some(k => k !== "sslmode") ||
+        u.searchParams.getAll("sslmode").length > 1) throw Error();
+    return JSON.stringify([u.hostname.toLowerCase(), u.port || "5432", db]);
+  }
+  try {
+    if (endpoint(process.env.BACKUP_TARGET_TO_CHECK) !== endpoint(process.env.DATABASE_URL_TO_CHECK)) process.exit(1);
+  } catch { process.exit(1); }
+'; then
+  echo "Stopped: backup and migration must identify the same unambiguous PostgreSQL host, port and database." >&2
+  exit 1
+fi
+
 if ! pm2_presence >/dev/null; then
   echo "Stopped: cannot verify a unique PM2 application registration. Check PM2 before migrating." >&2
   exit 1
@@ -205,7 +231,19 @@ trap 'rm -f -- "$BACKUP_TMP"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 echo "Backing up the database..."
-( umask 077; pg_dump --format=custom --no-owner --file="$BACKUP_TMP" --dbname="$DATABASE_URL" )
+# pg_dump's default row_security=off rejects an incomplete RLS-restricted archive.
+# Supply the URI's password through PGPASSWORD, not the pg_dump command line.
+( umask 077; BACKUP_TARGET_URI="$BACKUP_TARGET" BACKUP_ARCHIVE_PATH="$BACKUP_TMP" node -e '
+  const { spawnSync } = require("node:child_process");
+  const url = new URL(process.env.BACKUP_TARGET_URI);
+  const env = { ...process.env };
+  if (url.password) env.PGPASSWORD = decodeURIComponent(url.password);
+  url.password = "";
+  delete env.BACKUP_TARGET_URI;
+  const result = spawnSync("pg_dump", ["--format=custom", "--no-owner", "--file=" + env.BACKUP_ARCHIVE_PATH, "--dbname=" + url.href], { env, stdio: "inherit" });
+  if (result.error || result.status !== 0) process.exit(1);
+' )
+unset BACKUP_TARGET
 pg_restore --list "$BACKUP_TMP" >/dev/null
 # Listing only reads the catalogue. Decode the archive data as well, without connecting to a DB.
 pg_restore --file=/dev/null "$BACKUP_TMP"

@@ -65,6 +65,8 @@ export interface TwoStepFlowDeps {
   log(level: "info" | "warn" | "error", message: string): void;
   /** True when CREDENTIAL_ENCRYPTION_KEY is set and valid. */
   configured(): boolean;
+  /** Optional safe operator diagnosis, without key contents. */
+  keyStatus?(): "valid" | "missing" | "malformed";
   /** True while TWO_STEP_ADMIN_BREAK_GLASS_UNTIL is valid (see breakGlassActive). */
   breakGlass(): boolean;
   encrypt(plain: string): string;
@@ -84,6 +86,10 @@ export const SUSPENDED = { error: "Your account has been suspended. Please conta
 export const ADMIN_CLOSED = {
   error: "Admin sign-in is closed because two-step login is not working on this server. Ask the operator to fix CREDENTIAL_ENCRYPTION_KEY.",
   code: "TWO_STEP_UNAVAILABLE",
+};
+export const SETUP_UNAVAILABLE = {
+  error: "Your pending authenticator setup cannot be read. Ask the operator to restore the original encryption key, or start a new setup after recovering the server configuration.",
+  code: "TWO_STEP_SETUP_UNAVAILABLE",
 };
 export const CODES_UNAVAILABLE = {
   error: "Authenticator codes can't be checked on this server right now. Use one of your backup codes instead.",
@@ -116,13 +122,15 @@ export async function passwordLoginStep(deps: TwoStepFlowDeps, user: FlowUser): 
   });
 
   if (decision.mode === "closed") {
-    deps.audit({ action: "user.two_step_admin_closed", userId: user.id, metadata: { reason: "encryption_key_missing" } });
-    deps.log("error", `Platform admin ${user.id} refused sign-in: two-step cannot run because CREDENTIAL_ENCRYPTION_KEY is not set`);
+    const status = deps.keyStatus?.() ?? "missing_or_malformed";
+    deps.audit({ action: "user.two_step_admin_closed", userId: user.id, metadata: { reason: `encryption_key_${status}` } });
+    deps.log("error", `Platform admin ${user.id} refused sign-in: CREDENTIAL_ENCRYPTION_KEY is ${status}; no session issued`);
     return fail(403, ADMIN_CLOSED);
   }
   if (decision.mode === "break_glass") {
-    deps.audit({ action: "user.two_step_break_glass", userId: user.id, metadata: { reason: "encryption_key_missing" } });
-    deps.log("warn", `Platform admin ${user.id} signed in under two-step break-glass (CREDENTIAL_ENCRYPTION_KEY is not set)`);
+    const status = deps.keyStatus?.() ?? "missing_or_malformed";
+    deps.audit({ action: "user.two_step_break_glass", userId: user.id, metadata: { reason: `encryption_key_${status}` } });
+    deps.log("warn", `Platform admin ${user.id} signed in under two-step break-glass (CREDENTIAL_ENCRYPTION_KEY is ${status})`);
     return ok(await deps.issueSession(user));
   }
   if (decision.mode === "none") return ok(await deps.issueSession(user));
@@ -235,13 +243,21 @@ export async function enrolFinishStep(deps: TwoStepFlowDeps, input: { challengeT
     if (!attempt || attempt.purpose !== "enrol") return { kind: "challenge" as const };
     const record = await store.getTwoStep(client, attempt.userId);
     if (!record || record.enabled) return { kind: "challenge" as const };
-    const step = verifyTotp({ secret: deps.decrypt(record.secretEncrypted), code: input.code, now: deps.now() });
+    let secret: string;
+    try {
+      secret = deps.decrypt(record.secretEncrypted);
+    } catch {
+      deps.log("error", `Pending two-step setup for user ${attempt.userId} cannot be decrypted; no session issued`);
+      return { kind: "unavailable" as const };
+    }
+    const step = verifyTotp({ secret, code: input.code, now: deps.now() });
     if (step === null) return { kind: "code" as const };
     const backup = generateBackupCodes();
     if ((await store.confirmSetup(client, attempt.userId, step, backup.hashes)) !== "enabled") return { kind: "challenge" as const };
     return { kind: "ok" as const, attempt, backupCodes: backup.codes };
   });
   if (outcome.kind === "challenge") return fail(401, BAD_CHALLENGE);
+  if (outcome.kind === "unavailable") return fail(503, SETUP_UNAVAILABLE);
   if (outcome.kind === "code") return fail(401, BAD_CODE);
   deps.audit({ action: "user.two_step_on", userId: outcome.attempt.userId, metadata: { at: "sign_in" } });
   deps.log("info", `User ${outcome.attempt.userId} turned on two-step login at sign-in`);
@@ -280,13 +296,21 @@ export async function enableStep(deps: TwoStepFlowDeps, userId: string, code: un
   const outcome = await deps.withClient(async (client) => {
     const record = await store.getTwoStep(client, userId);
     if (!record || record.enabled) return { kind: "not_pending" as const };
-    const step = verifyTotp({ secret: deps.decrypt(record.secretEncrypted), code, now: deps.now() });
+    let secret: string;
+    try {
+      secret = deps.decrypt(record.secretEncrypted);
+    } catch {
+      deps.log("error", `Pending two-step setup for user ${userId} cannot be decrypted; not enabled`);
+      return { kind: "unavailable" as const };
+    }
+    const step = verifyTotp({ secret, code, now: deps.now() });
     if (step === null) return { kind: "code" as const };
     const backup = generateBackupCodes();
     if ((await store.confirmSetup(client, userId, step, backup.hashes)) !== "enabled") return { kind: "not_pending" as const };
     return { kind: "ok" as const, backupCodes: backup.codes };
   });
   if (outcome.kind === "not_pending") return fail(409, { error: "Start two-step setup first", code: "TWO_STEP_NOT_PENDING" });
+  if (outcome.kind === "unavailable") return fail(503, SETUP_UNAVAILABLE);
   if (outcome.kind === "code") return fail(400, BAD_CODE);
   deps.audit({ action: "user.two_step_on", userId, metadata: { at: "settings" } });
   deps.log("info", `User ${userId} turned on two-step login`);

@@ -6,7 +6,7 @@
  */
 import { PLATFORM_UI_NAME } from "@shared/brand";
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,18 +19,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useBranding } from "@/components/BrandingProvider";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { AuthUnavailableError, withAuthDeadline } from "@/lib/auth-transport";
 import { AuthStorage } from "@/lib/auth-storage";
-import { isTwoStepChallenge, startTwoStep } from "@/lib/two-step";
+import { frontDeskIntentDestination } from "@/lib/plugin-billing-intent";
+import { closedAdminMessage, isTwoStepChallenge, safeAuthErrorCode, startTwoStep } from "@/lib/two-step";
 import { AILoadingAnimation } from "@/components/landing/AILoadingAnimation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   ArrowLeft, Eye, EyeOff, Check,
   Bot, Layers, Brain, Zap, Mail, KeyRound, Play
 } from "lucide-react";
-import { Link } from "wouter";
 import { useDemoMode } from "@/components/DemoModeBanner";
-import { takeFrontDeskReturn } from "@/lib/front-desk-links";
 
 // #471 phase 3: after signing in from an invitation link, go back to accept it.
 function pendingInviteRedirect(): string | null {
@@ -39,15 +39,6 @@ function pendingInviteRedirect(): string | null {
     return token && /^[0-9a-f]{64}$/.test(token) ? `/invite/${token}` : null;
   } catch {
     return null;
-  }
-}
-
-/** A Front Desk plugin link opened before sign-in or sign-up comes back once (#707); otherwise the fallback. */
-function frontDeskReturnOr(fallback: string): string {
-  try {
-    return takeFrontDeskReturn(sessionStorage) ?? fallback;
-  } catch {
-    return fallback;
   }
 }
 
@@ -61,6 +52,7 @@ export default function LoginPage() {
   const [activeView, setActiveView] = useState<ViewType>(initialTab);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [showLoadingAnimation, setShowLoadingAnimation] = useState(false);
   const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("");
@@ -175,18 +167,35 @@ export default function LoginPage() {
   };
 
   const handleLogin = async (data: LoginFormData) => {
+    if (isLoading) return;
     setIsLoading(true);
+    setLoginError(null);
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+      const { response, result, code } = await withAuthDeadline(async signal => {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(data),
+          signal,
+        });
+        // Only recognize the server's explicit key-unavailable code on 403.
+        // Parsing is inside the same deadline; never display the response text.
+        if (!response.ok) {
+          let code: string | undefined;
+          if (response.status === 403) {
+            try { code = safeAuthErrorCode(await response.json()); } catch { /* fixed generic refusal */ }
+          }
+          return { response, result: null, code };
+        }
+        return { response, result: await response.json(), code: undefined };
       });
 
-      const result = await response.json();
-
       if (!response.ok) {
-        throw new Error(result.error || "Login failed");
+        if (response.status === 401) throw new Error(t("loginPage.errors.invalidCredentials", { defaultValue: "Incorrect email or password. Please try again." }));
+        if (response.status === 429) throw new Error("Too many sign-in attempts. Please wait a moment and try again.");
+        if (response.status === 403) throw new Error(closedAdminMessage(response.status, code) ?? "Sign-in is not permitted for this account. Contact support if this persists.");
+        throw new AuthUnavailableError();
       }
 
       // #471 phase 4: a code from the authenticator app is needed first.
@@ -195,18 +204,26 @@ export default function LoginPage() {
         return;
       }
 
-      AuthStorage.setAuthData(result.token, result.user, result.refreshToken, result.expiresIn);
-      setUserName(result.user.name || result.user.email.split('@')[0]);
-
+      if (!result || result.twoStepRequired === true || typeof result.token !== "string" || !result.token || !result.user?.id || typeof result.user.role !== "string" ||
+          typeof result.expiresIn !== "number" || !Number.isFinite(result.expiresIn) || result.expiresIn <= 0) {
+        throw new AuthUnavailableError("The sign-in response could not be verified. Please try again.");
+      }
+      if (!AuthStorage.setAuthData(result.token, result.user, result.refreshToken, result.expiresIn)) {
+        throw new AuthUnavailableError("Your browser could not save the session. Please try again.");
+      }
+      // Avoid guest/stale user queries hanging around in the SPA after sign-in,
+      // and never make a real dashboard wait for a cosmetic animation callback.
+      queryClient.clear();
       toast({ title: t("loginPage.toasts.welcomeBack"), description: t("loginPage.toasts.loginSuccess") });
-
-      // Show loading animation then redirect based on user role
-      const roleRedirect = (result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : frontDeskReturnOr("/app");
+      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? ((result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : "/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
-      setPendingRedirect(redirectPath);
-      setShowLoadingAnimation(true);
+      window.location.assign(redirectPath);
     } catch (error: unknown) {
-      toast({ title: t("loginPage.errors.loginFailed"), description: (error as Error).message || t("loginPage.errors.invalidCredentials"), variant: "destructive" });
+      const message = error instanceof AuthUnavailableError ? error.message :
+        error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) ? error.message :
+        "The sign-in service is unavailable. Please try again.";
+      setLoginError(message);
+      toast({ title: t("loginPage.errors.loginFailed"), description: message, variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -348,7 +365,7 @@ export default function LoginPage() {
       });
 
       // Show loading animation then redirect based on user role
-      const roleRedirect = result.user.role === 'admin' ? "/admin" : frontDeskReturnOr("/app");
+      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? (result.user.role === 'admin' ? "/admin" : "/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
       setPendingRedirect(redirectPath);
       setShowLoadingAnimation(true);
@@ -385,7 +402,7 @@ export default function LoginPage() {
         setOtpTimer(300);
         setCanResendOtp(false);
         setActiveView("reset-password");
-        toast({ title: t("loginPage.toasts.codeSent"), description: t("loginPage.rightPanel.form.checkEmail") });
+        toast({ title: t("loginPage.toasts.resetRequested", { defaultValue: "Password reset requested" }), description: result.message });
       } else {
         toast({ title: t("loginPage.errors.sendOtpFailed"), description: result.error || t("loginPage.errors.genericError"), variant: "destructive" });
       }
@@ -410,7 +427,7 @@ export default function LoginPage() {
       if (response.ok) {
         setOtpTimer(300);
         setCanResendOtp(false);
-        toast({ title: t("loginPage.toasts.codeSent"), description: t("loginPage.rightPanel.form.checkEmail") });
+        toast({ title: t("loginPage.toasts.resetRequested", { defaultValue: "Password reset requested" }), description: result.message });
       } else {
         toast({ title: t("loginPage.errors.genericError"), description: result.error || t("loginPage.errors.genericError"), variant: "destructive" });
       }
@@ -480,7 +497,7 @@ export default function LoginPage() {
       case "register": return t("loginPage.rightPanel.descriptions.create");
       case "register-otp": return t("loginPage.rightPanel.descriptions.verify", { email: registerForm.getValues().email });
       case "forgot-password": return t("loginPage.rightPanel.descriptions.forgot");
-      case "reset-password": return t("loginPage.rightPanel.descriptions.reset", { email: forgotPasswordEmail });
+      case "reset-password": return t("loginPage.rightPanel.descriptions.resetConditional", { email: forgotPasswordEmail, defaultValue: "If a reset code arrives at {{email}}, enter it below. If it does not arrive, contact your administrator." });
     }
   };
 
@@ -707,6 +724,7 @@ export default function LoginPage() {
                             </div>
                           </div>
 
+                          {loginError && <p role="alert" className="text-sm text-destructive" data-testid="login-error">{loginError}</p>}
                           <Button
                             type="submit"
                             className="w-full h-12 bg-brand text-brand-foreground font-medium border-0 shadow-lg shadow-brand/25"

@@ -28,7 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useState, useEffect, useMemo } from "react";
-import { useSearch, useLocation, Redirect } from "wouter";
+import { useSearch, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -43,7 +43,7 @@ import { CreditPurchaseDialog } from "@/components/CreditPurchaseDialog";
 import { useTranslation } from 'react-i18next';
 import TransactionHistory from "@/pages/TransactionHistory";
 import { UpgradePlansContent } from "@/pages/Upgrade";
-import { frontDeskUpgradeTarget } from "@/lib/front-desk-links";
+import { PluginBilling } from "@/components/billing/PluginBilling";
 
 type GatewayType = 'stripe' | 'razorpay' | 'paypal' | 'paystack' | 'mercadopago';
 
@@ -145,9 +145,9 @@ interface CreditTransaction {
 
 export default function Billing() {
   const search = useSearch();
-  // Plugin buyers use the normal plans, one plan for the app and Front Desk (Jason, 23 December 2026, #707). The old
-  // plugin-only buy screen is retired; its address, including Stripe's return from it, lands on those plans.
-  return new URLSearchParams(search).get("origin") === "plugin" ? <Redirect to={frontDeskUpgradeTarget("")} /> : <NativeBilling />;
+  // Existing plugin-bought subscriptions retain their owner-scoped management and recovery.
+  // The separate Front Desk upgrade link shows available shared native plans.
+  return new URLSearchParams(search).get("origin") === "plugin" ? <PluginBilling /> : <NativeBilling />;
 }
 
 function NativeBilling() {

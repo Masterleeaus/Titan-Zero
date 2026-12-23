@@ -107,3 +107,16 @@ test('a void invoice shows nothing to pay and no instructions', async () => {
   assert.equal(view.balanceCents, 0);
   assert.deepEqual({ evidence: view.payment.evidence, methods: view.payment.methods }, { evidence: 'not_payable', methods: [] });
 });
+
+test('a concurrent status change between invoice and instruction reads refuses contradictory evidence', async () => {
+  // A contradictory projection must never lead to payment instructions on a terminal invoice.
+  assert.equal(await readSharedServiceInvoice(viewClient({
+    invoice: [invoiceRow({ status: 'void', paidCents: 0 })], instructions: instructionRows,
+  }), companyId, token), null);
+  assert.equal(await readSharedServiceInvoice(viewClient({
+    invoice: [invoiceRow({ status: 'paid', paidCents: 16500, paidAt: created })], instructions: instructionRows,
+  }), companyId, token), null);
+  assert.equal(await readSharedServiceInvoice(viewClient({
+    instructions: instructionRows.map(row => ({ ...row, invoiceStatus: 'paid' })),
+  }), companyId, token), null);
+});

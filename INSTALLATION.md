@@ -1024,6 +1024,15 @@ sudo ufw allow 443
 
 ### Email Not Sending
 
+Configure all four transport settings together: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_PASS`; use a valid sender in `SMTP_FROM` (or `SMTP_FROM_EMAIL`). A complete saved
+admin Communications SMTP configuration overrides the environment; a partial database configuration
+does not combine with environment credentials. Port 587 requires STARTTLS; port 465 is implicit TLS.
+Keep TLS verification enabled. Restart the application after changing its environment and verify the
+active SMTP source in admin Communications. A successful SMTP connection or relay acceptance is
+not proof of inbox delivery. Password reset requests deliberately return a generic acknowledgement;
+if no code arrives, verify the SMTP configuration and server logs without printing passwords or OTPs.
+
 **Gmail "Authentication failed":**
 1. Ensure 2-Step Verification is enabled
 2. Generate App Password (not your regular password)

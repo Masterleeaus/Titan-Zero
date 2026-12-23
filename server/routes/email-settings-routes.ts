@@ -113,51 +113,9 @@ async function initializeDefaultSettings(): Promise<void> {
   }
 }
 
-async function checkSmtpConfiguration(): Promise<{
-  configured: boolean;
-  host: string | null;
-  port: number | null;
-  user: string | null;
-  hasPassword: boolean;
-  missingFields: string[];
-}> {
-  const smtpHost = await storage.getGlobalSetting('smtp_host');
-  const smtpPort = await storage.getGlobalSetting('smtp_port');
-  const smtpUser = await storage.getGlobalSetting('smtp_username');
-  const smtpPass = await storage.getGlobalSetting('smtp_password');
-
-  const hostValue = smtpHost?.value;
-  const portValue = smtpPort?.value;
-  const userValue = smtpUser?.value;
-  const passValue = smtpPass?.value;
-
-  const host = (typeof hostValue === 'string' ? hostValue : null) || process.env.SMTP_HOST || null;
-  // Handle port as both string and number (database stores as number, env var is string)
-  let port: number | null = null;
-  if (typeof portValue === 'number') {
-    port = portValue;
-  } else if (typeof portValue === 'string') {
-    port = parseInt(portValue, 10);
-  } else if (process.env.SMTP_PORT) {
-    port = parseInt(process.env.SMTP_PORT, 10);
-  }
-  const user = (typeof userValue === 'string' ? userValue : null) || process.env.SMTP_USER || null;
-  const pass = (typeof passValue === 'string' ? passValue : null) || process.env.SMTP_PASS || null;
-
-  const missingFields: string[] = [];
-  if (!host) missingFields.push('SMTP Host');
-  if (!port) missingFields.push('SMTP Port');
-  if (!user) missingFields.push('SMTP User');
-  if (!pass) missingFields.push('SMTP Password');
-
-  return {
-    configured: missingFields.length === 0,
-    host,
-    port,
-    user,
-    hasPassword: Boolean(pass),
-    missingFields,
-  };
+async function checkSmtpConfiguration() {
+  // Report the configuration actually mounted by the service, never a mixture of database and environment fields.
+  return emailService.getSmtpStatus();
 }
 
 router.get('/', requireAdminPermission('communications', 'email_settings', 'read'), async (req: AdminRequest, res: Response) => {
@@ -172,6 +130,7 @@ router.get('/', requireAdminPermission('communications', 'email_settings', 'read
       smtpConfigured: smtpStatus.configured,
       smtpStatus: {
         configured: smtpStatus.configured,
+        source: smtpStatus.source,
         host: smtpStatus.host,
         port: smtpStatus.port,
         user: smtpStatus.user,
@@ -226,7 +185,7 @@ router.post('/test-smtp', requireAdminPermission('communications', 'email_settin
       if (verified) {
         res.json({
           success: true,
-          message: 'SMTP connection successful! Emails can be sent.',
+          message: 'SMTP connection verified. This does not confirm inbox delivery.',
           host: smtpStatus.host,
           port: smtpStatus.port,
         });
@@ -239,20 +198,19 @@ router.post('/test-smtp', requireAdminPermission('communications', 'email_settin
         });
       }
     } catch (verifyError: unknown) {
-      logger.error('[SMTP Test] Verification failed:', verifyError);
+      logger.warn('[SMTP Test] Verification failed');
       res.json({
         success: false,
-        error: (verifyError as CaughtError).message || 'SMTP verification failed',
-        code: (verifyError as CaughtError).code,
+        error: 'SMTP verification failed',
         host: smtpStatus.host,
         port: smtpStatus.port,
       });
     }
   } catch (error: unknown) {
-    logger.error('[SMTP Test] Error:', error);
+    logger.warn('[SMTP Test] Error');
     res.status(500).json({
       success: false,
-      error: (error as CaughtError).message || 'Failed to test SMTP connection',
+      error: 'Failed to test SMTP connection',
     });
   }
 });
@@ -367,7 +325,7 @@ router.post('/save-smtp', requireAdminPermission('communications', 'email_settin
         : 'SMTP settings saved but email service could not reinitialize',
     });
   } catch (error) {
-    logger.error('Error saving SMTP settings:', error);
+    logger.warn('Error saving SMTP settings');
     if (error instanceof z.ZodError) {
       return res.status(400).json({ error: 'Invalid SMTP settings', details: (error as CaughtError).issues });
     }
@@ -382,11 +340,11 @@ router.post('/reinitialize', requireAdminPermission('communications', 'email_set
     res.json({
       success: reinitialized,
       message: reinitialized 
-        ? 'Email service reinitialized from database settings' 
-        : 'Could not reinitialize - check SMTP settings in database',
+        ? 'Email service reinitialized using the active SMTP configuration'
+        : 'Could not reinitialize - check database or environment SMTP settings',
     });
   } catch (error) {
-    logger.error('Error reinitializing email service:', error);
+    logger.warn('Error reinitializing email service');
     res.status(500).json({ error: 'Failed to reinitialize email service' });
   }
 });

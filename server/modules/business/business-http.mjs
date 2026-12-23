@@ -41,7 +41,7 @@ export class BusinessHttpError extends Error {
 // Quotes and invoices are part of the paid plans (owner decision, 20 December 2026).
 export const PAID_PLAN_REQUIRED='PAID_PLAN_REQUIRED';
 const paidPlanMessage='Creating quotes and invoices is part of the Assistant and Agent Teams plans. Choose a plan to continue. Existing quotes, invoices and payments stay available.';
-// paidPlan, when given, is checked after the role check and before any work. It must fail closed (false on any error).
+// paidPlan receives the same scoped transaction client after the role check, before any work. It must fail closed.
 export function businessHandler({transact,parse,run,action=null,resource=null,shouldAudit=()=>true,requiredRole=null,paidPlan=null,log=()=>{}}){
  if(action&&!resource)throw Error('Audit resource required');
  return async(req,res)=>{
@@ -56,7 +56,7 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
      throw new BusinessHttpError(403,requiredRole==='owner'?'Business owner required':'Business administrator required');
     if(paidPlan){
      let paid=false;
-     try{paid=(await paidPlan(companyId))===true;}catch{paid=false;}
+     try{paid=(await paidPlan(companyId,client))===true;}catch{paid=false;}
      if(!paid)throw new BusinessHttpError(402,paidPlanMessage,PAID_PLAN_REQUIRED);
     }
     const data=await run(client,companyId,input,actor);

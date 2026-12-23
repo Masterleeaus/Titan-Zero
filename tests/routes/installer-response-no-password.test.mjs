@@ -10,7 +10,8 @@ test("install success body returns admin email and id only", () => {
   assert.doesNotMatch(routes, /password:\s*adminPassword/);
 });
 
-test("install wizard takes the password from the form, not the response", () => {
+test("install wizard does not display or retain the password after success", () => {
   assert.doesNotMatch(wizard, /data\.admin\.password/);
-  assert.match(wizard, /password: formData\.adminPassword/);
+  assert.doesNotMatch(wizard, /text-admin-password|adminCredentials/);
+  assert.match(wizard, /setFormData\(\{ adminEmail: "", adminPassword: "", confirmPassword: "", companyName: "" \}\)/);
 });

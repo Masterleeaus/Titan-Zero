@@ -24,7 +24,7 @@ test('all invoice bearer routes redact secrets including malformed paths and que
 });
 test('application middleware suppresses private response logging and SEO injection', () => {
   const src = fs.readFileSync(new URL('../../server/index.ts', import.meta.url), 'utf8');
-  assert.ok(src.includes('if (!sensitiveInvoice) capturedJsonResponse = bodyJson;'));
+  assert.ok(src.includes('if (!sensitiveInvoice && !omitAuthResponseBody(path)) capturedJsonResponse = bodyJson;'));
   assert.ok(src.includes("sensitiveInvoice ? 'Invoice request failed'"));
   assert.ok(src.includes("res.setHeader('Referrer-Policy', 'no-referrer')"));
   assert.ok(src.includes("res.setHeader('Cache-Control', 'no-store')"));

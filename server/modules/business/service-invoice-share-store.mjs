@@ -94,6 +94,11 @@ export async function readSharedServiceInvoice(client, companyId, token) {
   if (!validDate(invoice.issuedAt) || typeof invoice.businessName !== 'string' || !invoice.businessName.trim()) return null;
   const instructions = await readServiceInvoicePaymentInstructions(client, companyId, invoice.id);
   if (!instructions || instructions.invoiceId !== invoice.id) return null;
+  // Under READ COMMITTED a payment/void may commit between the two reads.
+  // Refuse a contradictory view rather than exposing stale instructions.
+  if (invoice.status === 'paid' ? instructions.evidence !== 'paid' :
+      invoice.status === 'void' ? instructions.evidence !== 'not_payable' :
+      !['configured','not_configured'].includes(instructions.evidence)) return null;
   return Object.freeze({
     contract: 'customer-invoice-view.v1',
     businessName: invoice.businessName.trim(),

@@ -31,6 +31,11 @@ test("the customer view is checked against its own contract", () => {
   const bad = [
     { ...view, contract: "other" }, { ...view, balanceCents: 1 }, { ...view, totalCents: 1 }, { ...view, status: "draft" },
     { ...view, reference: "x" }, { ...view, businessName: " " }, { ...view, status: "paid" }, { ...view, issuedAt: "bad" },
+    { ...paid, payment: view.payment }, { ...voided, payment: view.payment },
+    { ...paid, payment: { evidence: "not_payable", methods: [] } },
+    { ...voided, payment: { evidence: "paid", methods: [] } },
+    { ...view, payment: { evidence: "paid", methods: [] } },
+    { ...view, payment: { evidence: "not_payable", methods: [] } },
     { ...view, payment: { evidence: "configured", methods: [] } }, { ...view, payment: { evidence: "not_configured", methods: view.payment.methods } },
     { ...view, payment: { evidence: "configured", methods: [view.payment.methods[0], view.payment.methods[0]] } },
     { ...view, payment: { evidence: "configured", methods: [{ ...view.payment.methods[1], bankBsb: "62000" }] } },

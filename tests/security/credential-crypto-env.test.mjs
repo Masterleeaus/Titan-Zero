@@ -15,7 +15,7 @@ console.warn = sink;
 console.error = sink;
 console.debug = sink;
 
-const { encryptCredentialValue, decryptCredentialValue, loadCredentialKey } = await import(
+const { encryptCredentialValue, decryptCredentialValue, loadCredentialKey, credentialKeyStatus } = await import(
   '../../server/utils/credential-crypto.ts'
 );
 
@@ -86,4 +86,11 @@ test('tampered ciphertext or auth tag throws', () => {
 test('unknown version prefix is refused', () => {
   const [, iv, tag, ct] = encryptCredentialValue(FAKE_PLAINTEXT, goodEnv).split(':');
   assert.throws(() => decryptCredentialValue(['v2', iv, tag, ct].join(':'), goodEnv), /unsupported/);
+});
+
+test('safe diagnosis distinguishes missing, malformed hex and canonical base64 without emitting any key value', () => {
+  assert.equal(credentialKeyStatus({}), 'missing');
+  assert.equal(credentialKeyStatus({ CREDENTIAL_ENCRYPTION_KEY: Buffer.alloc(32, 0x5a).toString('hex') }), 'malformed');
+  assert.equal(credentialKeyStatus({ CREDENTIAL_ENCRYPTION_KEY: FAKE_KEY_B64.trimEnd().slice(0, -1) }), 'malformed');
+  assert.equal(credentialKeyStatus(goodEnv), 'valid');
 });

@@ -16,7 +16,7 @@
  * Exit 0 when every step passes, 1 on any failure, 2 on bad setup.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -188,6 +188,12 @@ async function bootServer(url) {
     console.error(log.split('\n').slice(-40).join('\n'));
     fail(`server did not reach ready within ${BOOT_TIMEOUT_MS / 1000}s (ready=${ready}, health=${healthy}, exit=${child.exitCode})`);
   }
+  const expectedRoles = readdirSync(resolve(root, 'server/workforce/catalogue/roles')).filter(name => name.endsWith('.ts') && !name.endsWith('.d.ts') && !name.startsWith('_')).length;
+  const loadedRoles = /\[workforce\] role catalogue loaded: (\d+) roles/.exec(log);
+  if (expectedRoles < 1 || !loadedRoles || Number(loadedRoles[1]) < expectedRoles) {
+    fail(`built server did not load the packaged role catalogue (expected at least ${expectedRoles}, observed ${loadedRoles?.[1] ?? 'none'})`);
+  }
+  console.log(`OK   built server loaded ${loadedRoles[1]} workforce catalogue roles`);
   if (smokeError) {
     console.error(log.split('\n').slice(-40).join('\n'));
     fail(`sign-in on the fresh database failed: ${smokeError.message}`);

@@ -32,7 +32,7 @@ try{
   await db.query("UPDATE work_orders SET status='completed',completed_at=now() WHERE id=$1",[j]);
   quotes.push(q);
  }
- for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots'])await db.query(readMigration(m));
+ for(const m of ['0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots'])await db.query(readMigration(m));
  process.env.DATABASE_URL=scratch.url;
  delete process.env.AUTH_DATABASE_URL;
  delete process.env.AUTH_SECRETS_ISOLATED;
@@ -41,6 +41,9 @@ try{
  process.env.DESK_APP_DB_ROLE='desk_app';
  const database=await import('../../../server/db.ts');
  pool=database.pool;authPool=database.authPool;
+ // The paid check must complete on the transaction client even when the pool
+ // contains exactly one connection. A nested pool.query would time out.
+ pool.options.max=1;pool.options.connectionTimeoutMillis=1000;
  const {generateShortAccessToken}=await import('../../../server/middleware/auth.ts');
  const {registerBusinessWorkflowRoutes}=await import('../../../server/routes/core/business-workflow-routes.ts');
  const app=express();app.use(express.json());registerBusinessWorkflowRoutes(app);
@@ -61,13 +64,37 @@ try{
  assert.equal(unpaid.status,402);assert.equal((await unpaid.json()).code,'PAID_PLAN_REQUIRED');
  await call('POST','/quotes/'+quotes[0]+'/invoice',member,{},403);
  await db.query("INSERT INTO plans(name,monthly_price) VALUES('free',0)");
- await db.query("INSERT INTO user_subscriptions(user_id,company_id,plan_id,status,current_period_end) SELECT 'a-owner',$1,id,'active',now()+interval '30 days' FROM plans WHERE name='free'",[A]);
+ await db.query("INSERT INTO user_subscriptions(user_id,company_id,plan_id,status,current_period_start,current_period_end) SELECT 'a-owner',$1,id,'active',now()-interval '1 day',now()+interval '30 days' FROM plans WHERE name='free'",[A]);
  await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
- assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoices')).rows[0].n,0,'refused creation writes nothing');
+ // A positive-price legacy plan is not one of the explicit commercial tiers.
+ await db.query("INSERT INTO plans(name,monthly_price) VALUES('legacy-pro',99)");
+ const legacy=(await db.query("INSERT INTO user_subscriptions(user_id,company_id,plan_id,status,current_period_start,current_period_end) SELECT 'a-owner',$1,id,'active',now()-interval '1 day',now()+interval '30 days' FROM plans WHERE name='legacy-pro' RETURNING id",[A])).rows[0].id;
+ await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
+ await db.query("UPDATE user_subscriptions SET status='cancelled' WHERE id=$1",[legacy]);
  const subscription=await seedPaidPlan(db,A,'a-owner');
+ for(const status of ['trialing','past_due']){
+  await db.query("UPDATE user_subscriptions SET status=$2 WHERE id=$1",[subscription,status]);
+  await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
+ }
+ await db.query("UPDATE user_subscriptions SET status='active' WHERE id=$1",[subscription]);
+ await db.query("UPDATE user_subscriptions SET current_period_start=now()+interval '1 day' WHERE id=$1",[subscription]);
+ await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
+ await db.query("UPDATE user_subscriptions SET current_period_start=now()-interval '1 day' WHERE id=$1",[subscription]);
+ const duplicate=await seedPaidPlan(db,A,'a-owner',{tier:'agent_team',origin:'plugin'});
+ await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
+ await db.query("UPDATE user_subscriptions SET status='cancelled' WHERE id=$1",[duplicate]);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoices')).rows[0].n,0,'refused creation writes nothing');
 
  // Issue an invoice, record a partial payment, lose the response and replay it, then settle.
  const created=await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{});
+ // The deployed 0077 function remains tenant-bound; no table reads are granted.
+ assert.equal((await db.query("SELECT has_table_privilege('desk_app','public.user_subscriptions','SELECT') AS allowed")).rows[0].allowed,false);
+ await db.query('BEGIN');
+ await db.query('SET LOCAL ROLE desk_app');
+ await db.query("SELECT set_config('app.company_id',$1,true)",[A]);
+ assert.equal((await db.query('SELECT * FROM public.company_ai_commercial_grants($1::uuid)',[A])).rows.length,1);
+ await assert.rejects(db.query('SELECT * FROM public.company_ai_commercial_grants($1::uuid)',[B]),{code:'42501'});
+ await db.query('ROLLBACK');
  const invoice=created.invoice, ip='/invoices/'+invoice.id;
  const empty=await call('GET',ip+'/payments',owner);
  assert.deepEqual({evidence:empty.evidence,receiptCount:empty.receiptCount,receipts:empty.receipts,paidCents:empty.paidCents},{evidence:'recorded',receiptCount:0,receipts:[],paidCents:0});
@@ -103,6 +130,10 @@ try{
 
  // A ledger that does not match the balance is reported as unverified, never listed.
  // Only a disposable superuser connection can bypass the balance trigger to model this.
+ // The same non-AI business action is also authorized by an explicit Team
+ // plugin BYOK grant without provisioning a provider key, budget or live AI.
+ await db.query("UPDATE user_subscriptions SET status='cancelled' WHERE id=$1",[subscription]);
+ const teamSubscription=await seedPaidPlan(db,A,'a-owner',{tier:'agent_team',origin:'plugin'});
  const second=(await call('POST','/quotes/'+quotes[1]+'/invoice',owner,{})).invoice;
  await call('PATCH','/invoices/'+second.id+'/status',owner,{action:'issue'});
  await db.query('ALTER TABLE service_invoice_payments DISABLE TRIGGER service_invoice_payment_apply');
@@ -154,7 +185,7 @@ try{
  assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE invoice_id=$1',[fourth.id])).rows[0].n,1);
 
  // A lapsed plan stops new invoices but keeps existing invoices and receipts readable.
- await db.query("UPDATE user_subscriptions SET current_period_end=now()-interval '1 minute' WHERE id=$1",[subscription]);
+ await db.query("UPDATE user_subscriptions SET current_period_end=now()-interval '1 minute' WHERE id=$1",[teamSubscription]);
  await call('POST','/quotes/'+quotes[0]+'/invoice',owner,{},402);
  assert.equal((await call('GET',ip+'/payments',owner)).evidence,'recorded');
  assert.equal((await call('GET','/invoices/'+invoice.id,owner)).id,invoice.id);
@@ -162,6 +193,7 @@ try{
  // Reads are not audited as mutations.
  const audit=(await db.query("SELECT action,count(*)::int AS n FROM audit_logs GROUP BY action ORDER BY action")).rows;
  assert.equal(audit.some(r=>!r.action.startsWith('business.invoice.')&&!r.action.startsWith('business.payment.')),false,JSON.stringify(audit));
+ assert.equal(pool.totalCount,1);
  console.log('INVOICE_RECEIPTS_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});

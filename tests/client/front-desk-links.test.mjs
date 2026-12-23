@@ -98,28 +98,29 @@ test("a tampered stored value is not followed, and missing storage is harmless",
 test("the app mounts both plugin links and returns to them after sign-in", () => {
   const app = readFileSync(new URL("../../client/src/App.tsx", import.meta.url), "utf8");
   assert.equal(app.match(/<Route path=\{FRONT_DESK_UPGRADE_PATH\} component=\{FrontDeskUpgradeLink\} \/>/g)?.length, 2);
-  assert.equal(app.match(/<Route path=\{FRONT_DESK_CONNECT_PATH\}>/g)?.length, 2);
+  assert.equal(app.match(/<Route path=\{FRONT_DESK_CONNECT_PATH\} component=\{FrontDeskConnectLink\} \/>/g)?.length, 2);
   assert.equal(app.match(/<Route path=\{FRONT_DESK_TRIAL_PATH\} component=\{FrontDeskTrialLink\} \/>/g)?.length, 2);
   assert.ok(app.indexOf("<Route path={FRONT_DESK_UPGRADE_PATH}") < app.indexOf('<Route path="/app/upgrade">'));
-  assert.match(app, /rememberFrontDeskReturn\(window\.location\.pathname \+ window\.location\.search, safeSessionStorage\(\)\);\s*window\.location\.href = "\/login";/);
+  assert.match(app, /loginForLocation\(window\.location\.pathname, window\.location\.search\)/);
   const login = readFileSync(new URL("../../client/src/pages/LoginPage.tsx", import.meta.url), "utf8");
-  assert.equal(login.match(/frontDeskReturnOr\("\/app"\)/g)?.length, 2);
+  assert.equal(login.match(/frontDeskIntentDestination\(window\.location\.search\)/g)?.length, 2);
   const twoStep = readFileSync(new URL("../../client/src/lib/two-step.ts", import.meta.url), "utf8");
-  assert.match(twoStep, /takeFrontDeskReturn\(store\) \?\? "\/app"/);
+  assert.match(twoStep, /continueFrontDeskIntent\("\/two-step", window\.location\.search\)/);
+  assert.match(twoStep, /return frontDeskIntentDestination/);
   const upgrade = readFileSync(new URL("../../client/src/pages/Upgrade.tsx", import.meta.url), "utf8");
   assert.match(upgrade, /frontDesk\.forFrontDesk \? frontDeskPlans\(plans \|\| \[\]\)/);
 });
 
 test("a business owner or admin sees Settings > Front Desk, not only a platform admin", () => {
   const settings = readFileSync(new URL("../../client/src/pages/Settings.tsx", import.meta.url), "utf8");
-  assert.match(settings, /const canManageFrontDesk = user\?\.role === "admin" \|\| frontDeskScope\.valid;/);
+  assert.match(settings, /const canManageFrontDesk = frontDeskScope\.valid;/);
   assert.match(settings, /frontDesk: canManageFrontDesk,/);
   assert.equal(settings.match(/\{canManageFrontDesk && \(/g)?.length, 2, "the tab and its content");
   assert.doesNotMatch(settings, /\{user\?\.role === "admin" && \(\s*<Tabs(Trigger|Content) value="front-desk"/);
 });
 
-test("the retired plugin-only buy screen sends plugin buyers to the normal plans (Jason, 23 December 2026)", () => {
+test("plugin-origin billing preserves existing owner-scoped subscription management; native upgrades use filtered plans", () => {
   const billing = readFileSync(new URL("../../client/src/pages/Billing.tsx", import.meta.url), "utf8");
-  assert.match(billing, /get\("origin"\) === "plugin" \? <Redirect to=\{frontDeskUpgradeTarget\(""\)\} \/> : <NativeBilling \/>/);
-  assert.doesNotMatch(billing, /<PluginBilling/);
+  assert.match(billing, /get\("origin"\) === "plugin" \? <PluginBilling \/> : <NativeBilling \/>/);
+  assert.doesNotMatch(billing, /<Redirect to=\{frontDeskUpgradeTarget/);
 });

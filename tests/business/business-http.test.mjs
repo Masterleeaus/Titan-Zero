@@ -22,7 +22,7 @@ function setup(options={}){
   run:async(c,co,i)=>{assert.equal(c,client);calls.push(['run',co,i]);if(options.runError)throw options.runError;return options.notFound?null:options.result??{id:record};},
   action:options.read?null:'business.job.create',resource:options.resource??(data=>data.id),shouldAudit:options.shouldAudit,requiredRole:options.requiredRole,paidPlan:options.paidPlan,log:e=>logs.push(e)
  });
- return {req,res,handler,calls,logs};
+ return {req,res,handler,calls,logs,client};
 }
 async function invoke(s){await s.handler(s.req,s.res);return s;}
 test('missing authentication and missing tenant fail before transaction',async()=>{
@@ -116,9 +116,9 @@ test('typed over-balance refusal reports that payment was not recorded after rol
 });
 test('a paid-plan action checks the plan after the role and before any work',async()=>{
  const seen=[];
- const paid=async co=>{seen.push(co);return true;};
+ const paid=async (co,client)=>{seen.push([co,client]);return true;};
  const ok=await invoke(setup({paidPlan:paid}));
- assert.equal(ok.res.statusCode,200);assert.deepEqual(seen,[company]);
+ assert.equal(ok.res.statusCode,200);assert.deepEqual(seen,[[company,ok.client]]);
  for(const paidPlan of [async()=>false,async()=>{throw Error('db down');},async()=>'yes']){
   const s=await invoke(setup({paidPlan}));
   assert.equal(s.res.statusCode,402);assert.equal(s.res.body.code,'PAID_PLAN_REQUIRED');

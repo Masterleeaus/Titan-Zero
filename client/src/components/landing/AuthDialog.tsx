@@ -417,8 +417,8 @@ function AuthDialogContent({ isOpen, onClose, activeTab, setActiveTab, onAuthSuc
       }
       
       toast({
-        title: "Code sent!",
-        description: "If an account exists, check your email for the code",
+        title: "Password reset requested",
+        description: data.message,
       });
       
       setResetPasswordForm({ ...resetPasswordForm, email: forgotPasswordForm.email });
@@ -456,8 +456,8 @@ function AuthDialogContent({ isOpen, onClose, activeTab, setActiveTab, onAuthSuc
       }
       
       toast({
-        title: "Code resent",
-        description: "A new verification code has been sent",
+        title: "Password reset requested",
+        description: data.message,
       });
       
       setOtpTimer(300);
@@ -672,7 +672,7 @@ function AuthDialogContent({ isOpen, onClose, activeTab, setActiveTab, onAuthSuc
             <div>
               <h3 className="font-semibold text-lg">Check your email</h3>
               <p className="text-sm text-muted-foreground">
-                We sent a code to <strong className="text-foreground">{forgotPasswordForm.email}</strong>
+                If a reset code arrives at <strong className="text-foreground">{forgotPasswordForm.email}</strong>, enter it below. If it does not arrive, contact your administrator.
               </p>
             </div>
           </div>

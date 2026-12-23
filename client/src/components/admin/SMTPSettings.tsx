@@ -31,6 +31,7 @@ interface SMTPData {
   smtp_password_masked: string;
   smtp_from_email: string;
   smtp_from_name: string;
+  activeStatus?: { configured: boolean; source: 'database' | 'environment' | 'none'; host: string | null; port: number | null; missingFields: string[] };
 }
 
 export default function SMTPSettings() {
@@ -89,10 +90,10 @@ export default function SMTPSettings() {
       const response = await apiRequest("POST", "/api/admin/smtp/test", { testEmail: email });
       return response.json();
     },
-    onSuccess: (data: { success?: boolean; error?: string }) => {
+    onSuccess: (data: { success?: boolean; error?: string; message?: string }) => {
       setTestResult({
         success: data.success,
-        message: data.success ? t("admin.smtp.testSuccess") : (data.error || t("admin.smtp.testFailed"))
+        message: data.success ? (data.message || t("admin.smtp.testSuccess")) : (data.error || t("admin.smtp.testFailed"))
       });
     },
     onError: (raw_error: Error) => {
@@ -127,13 +128,10 @@ export default function SMTPSettings() {
     testSMTPMutation.mutate(testEmail);
   };
 
-  const isFullyConfigured = smtpSettings?.smtp_host && smtpSettings?.smtp_port && smtpSettings?.smtp_username && smtpSettings?.smtp_password_set;
-  const isPartiallyConfigured = smtpSettings?.smtp_host && smtpSettings?.smtp_port;
-  const missingFields: string[] = [];
-  if (!smtpSettings?.smtp_host) missingFields.push(t("admin.smtp.host"));
-  if (!smtpSettings?.smtp_port) missingFields.push(t("admin.smtp.port"));
-  if (!smtpSettings?.smtp_username) missingFields.push(t("admin.smtp.username"));
-  if (!smtpSettings?.smtp_password_set) missingFields.push(t("admin.smtp.password"));
+  const activeStatus = smtpSettings?.activeStatus;
+  const isFullyConfigured = activeStatus?.configured === true;
+  const isPartiallyConfigured = Boolean(activeStatus?.host || activeStatus?.port);
+  const missingFields = activeStatus?.missingFields ?? [];
 
   if (isLoading) {
     return (
@@ -249,7 +247,7 @@ export default function SMTPSettings() {
           <Alert>
             <CheckCircle className="h-4 w-4" />
             <AlertDescription className="text-emerald-600 dark:text-emerald-400">
-              {t("admin.smtp.configured")}
+              {t("admin.smtp.configured")} ({activeStatus?.source === "environment" ? "environment" : "saved database settings"}). Connection and inbox delivery are not yet verified.
             </AlertDescription>
           </Alert>
         )}
