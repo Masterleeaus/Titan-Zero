@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL } from '../../server/intelligence/assistant-business-read.ts';
+import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL } from '../../server/intelligence/assistant-business-read.ts';
 import { answerCustomerRead } from '../../server/intelligence/assistant-customer-read.ts';
 import { createToolRegistry } from '../../server/workforce/runtime/tool-registry.ts';
 
@@ -56,4 +56,33 @@ test('registry uses normalized actor, exact aliases, and native policy before di
   const result = await registry.invoke({ companyId: A, actor: { kind: 'agent', agentId: 'agent-a', roleId: 'ops', autonomy: 'suggest' }, toolId: JOB_COUNT_TOOL, params: {} });
   assert.notEqual(result.outcome, 'executed');
   assert.equal(seen.length, 1);
+});
+
+
+test('quote follow-up count uses the canonical age, expiry and sent evidence and denies non-admin roles', async () => {
+  let calls = 0;
+  const db = { async query(sql, params) {
+    calls++;
+    if (calls === 1) return membership('admin');
+    assert.match(sql, /public\.estimates/);
+    assert.match(sql, /q\.sent_at IS NOT NULL/);
+    assert.match(sql, /make_interval\(days=>3\)/);
+    assert.match(sql, /q\.expires_at>now\(\)/);
+    assert.deepEqual(params, [A]);
+    return { rows: [{ companyId: A, count: '2' }] };
+  } };
+  assert.equal(await readBusinessCount(db, A, context.actorId, QUOTE_FOLLOW_UP_COUNT_TOOL), 2);
+  assert.equal(calls, 2);
+  calls = 0;
+  await assert.rejects(readBusinessCount({ async query() { calls++; return membership('member'); } }, A, context.actorId, QUOTE_FOLLOW_UP_COUNT_TOOL), /denied/);
+  assert.equal(calls, 1);
+});
+
+test('known quote follow-up question with no mounted tool is unavailable, not model fallback', async () => {
+  const deny = async () => { throw Error('unexpected approval'); };
+  const registry = createToolRegistry({ gate: { gateAction: deny, readApproval: deny, claimApproval: deny }, audit: { record() {} }, redact: v => v });
+  registry.register(businessCountDefinition(JOB_COUNT_TOOL, async () => 1));
+  assert.deepEqual(await answerCustomerRead(registry, context, 'quotes due for follow-up'), { kind: 'unavailable' });
+  registry.register(businessCountDefinition(QUOTE_FOLLOW_UP_COUNT_TOOL, async () => 2));
+  assert.deepEqual(await answerCustomerRead(registry, context, 'How many quotes are due for follow-up?'), { kind: 'answer', text: 'Your company has 2 quotes due for follow-up.', count: 2, source: 'estimates' });
 });

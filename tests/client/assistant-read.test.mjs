@@ -99,3 +99,10 @@ test('a copied draft carries the AI notice once, and the panel copies through it
  assert.match(source,/\{result\.text\}<\/p><AiNotice \/><CopyDraft text=\{result\.text\} \/>/);
  assert.equal((source.match(/navigator\.clipboard/g)||[]).length,1,'the only clipboard write goes through copyableDraft');
 });
+
+
+test('quote follow-up counts are rendered from verified count, not server prose', () => {
+  for (const [count, text] of [[0, 'Your company has 0 quotes due for follow-up.'], [1, 'Your company has 1 quote due for follow-up.'], [2, 'Your company has 2 quotes due for follow-up.']]) {
+    assert.deepEqual(parseAssistantRead({data:{kind:'answer',source:'estimates',count,text:'untrusted'}}), {kind:'answer',source:'estimates',text});
+  }
+});
