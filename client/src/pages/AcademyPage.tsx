@@ -65,7 +65,7 @@ export default function AcademyPage() {
       <header className="space-y-2">
         <div className="flex items-center gap-2 text-sm text-slate-400"><GraduationCap className="h-4 w-4" />Titan Zero Academy</div>
         <h1 className="text-3xl font-semibold tracking-tight">Learn, launch and expand</h1>
-        <p className="max-w-3xl text-sm leading-6 text-slate-400">Explore the owner-approved cleaning and property-maintenance curriculum. Lesson completion is learning progress; practical competency and work eligibility require separate human verification.</p>
+        <p className="max-w-3xl text-sm leading-6 text-slate-400">Explore the owner-approved cleaning and property-maintenance curriculum. Lesson records are published learning content; practical competency and work eligibility require separate human verification.</p>
       </header>
 
       {courses.isLoading ? <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading published courses…</div> : null}
