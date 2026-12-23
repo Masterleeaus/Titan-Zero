@@ -12,6 +12,8 @@ import {
   attemptKey, odometer, prepareFuel, prepareRegistration, prepareService, readAttempt, readFleet, recordFuel, recordService, registerAsset, serviceTypeKey,
   type Asset, type AssetScope, type AttemptKind, type AttemptLock, type FleetOverview,
 } from "@/lib/asset-register-client";
+import { custodyHistory, maintenancePlans, eligibleJobs, eligibleVisits, saveAssetExtension } from "@/lib/asset-extension-api";
+import { issueEligible, returnEligible, optionalInterval, validDay, returnConditions, type ReturnCondition, type CustodyAttempt, type MaintenanceAttempt } from "@/lib/asset-extension-contract";
 
 const fleetEnabled = import.meta.env.VITE_BUSINESS_FLEET_ENABLED === "true";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -153,7 +155,84 @@ function FleetPanel({ scope, asset }: { scope: AssetScope; asset: Asset }) {
       <Button type="submit" variant="outline" disabled={serviceLocked || !serviceType || serviceOdo === undefined || !servicedOn}>Record service</Button>
       <PendingNotice pending={service.pending} mode={service.mode} error={service.error} busy={service.busy} discard={service.discard}><Button type="button" disabled={service.busy} onClick={() => { if (service.pending) void service.save(service.pending, sendService).then(afterService); }}>Retry saving</Button></PendingNotice>
     </form>
+    {maintenanceEnabled && <MaintenancePanel scope={scope} asset={asset} refresh={() => void load()} />}
   </div>;
+}
+
+// Separate optional panels; do not query their endpoints until an owner opens one.
+const custodyEnabled = import.meta.env.VITE_BUSINESS_ASSET_CUSTODY_ENABLED === "true";
+const maintenanceEnabled = fleetEnabled && import.meta.env.VITE_BUSINESS_FLEET_MAINTENANCE_CONFIG_ENABLED === "true";
+function useExtensionRead<T>(key: string | null, read: () => Promise<T>) {
+  const [state, setState] = useState<{key: string | null; data: T | null; error: string; busy: boolean}>({key: null,data:null,error:"",busy:false});
+  const [revision,setRevision] = useState(0);
+  const sequence=useRef(0);
+  useEffect(() => {
+    let active = true; const generation=++sequence.current;
+    if (key === null) { setState({key,data:null,error:"",busy:false}); return; }
+    setState({key,data:null,error:"",busy:true});
+    void read().then(data => { if(active&&sequence.current===generation) setState({key,data,error:"",busy:false}); }, e => { if(active&&sequence.current===generation) setState({key,data:null,error:message(e),busy:false}); });
+    return () => { active = false; };
+  }, [key,revision]);
+  return {...(state.key===key?state:{key,data:null,error:"",busy:key!==null}),refresh:()=>{sequence.current++;setState({key,data:null,error:"",busy:key!==null});setRevision(v=>v+1);}};
+}
+function ExtensionLoad({busy,error,refresh}:{busy:boolean;error:string;refresh:()=>void}) {
+  return <div className="flex flex-wrap items-center gap-2 text-sm"><Button type="button" size="sm" variant="outline" disabled={busy} onClick={refresh}>Refresh</Button>{busy&&<span role="status">Checking current records…</span>}{error&&<span role="alert">{error} No current record verified.</span>}</div>;
+}
+function extensionPending(scope:AssetScope,assetId:string,kind:"custody"|"maintenance") {
+  try { return localStorage.getItem(attemptKey(scope.companyId,scope.actorId,kind,assetId))!==null; } catch { return false; }
+}
+function CustodyPanel({scope,asset,refresh}:{scope:AssetScope;asset:Asset;refresh:()=>void}) {
+  const [offset,setOffset]=useState(0),[job,setJob]=useState(""),[visit,setVisit]=useState(""),[returnId,setReturnId]=useState(""),[condition,setReturnCondition]=useState<ReturnCondition>("unknown");
+  const journal=useAttempt<CustodyAttempt>(scope,"custody",asset.id);
+  const history=useExtensionRead(scope.companyId+":"+asset.id+":"+offset,()=>custodyHistory(scope,asset.id,offset));
+  const canIssue=issueEligible(asset);
+  const jobs=useExtensionRead(canIssue?scope.companyId+":"+scope.actorId:null,()=>eligibleJobs(scope));
+  const jobValid=!!jobs.data?.rows.some(j=>j.id===job);
+  const visits=useExtensionRead(canIssue&&jobValid?job:null,()=>eligibleVisits(scope,job));
+  const visitValid=visit===""||!!visits.data?.rows.some(v=>v.id===visit);
+  const active=history.data?.rows.find(r=>r.returnedAt===null);
+  const readyIssue=canIssue&&offset===0&&!!history.data&&!active&&jobValid&&visitValid&&!journal.locked;
+  const readyReturn=!!active&&returnEligible(asset,active)&&returnId===active.id&&!journal.locked;
+  async function save(attempt:CustodyAttempt){
+    if(await journal.save(attempt,x=>saveAssetExtension(scope,asset.id,x))){setJob("");setVisit("");setReturnId("");setReturnCondition("unknown");setOffset(0);history.refresh();refresh();}
+  }
+  return <section className="border-t pt-3 space-y-3" aria-label="Equipment custody">
+    <h3 className="font-medium">Equipment custody</h3><p className="text-sm">Record physical issue and return against an existing job. This does not certify equipment safety or reserve it for a future job.</p>
+    <ExtensionLoad {...history}/>
+    {history.data&&<><div className="space-y-2">{history.data.rows.map(row=><div key={row.id} className="rounded border p-2 text-sm"><p>{row.returnedAt?"Returned":"Issued"} · {new Date(row.issuedAt).toLocaleString()}</p><p>Job: {row.jobId}{row.visitId&&` · Visit: ${row.visitId}`}</p>{row.returnedAt&&<p>Returned {new Date(row.returnedAt).toLocaleString()} · {row.returnCondition}</p>}{returnEligible(asset,row)&&<Button size="sm" variant="outline" disabled={journal.locked} onClick={()=>{setReturnId(row.id);setReturnCondition("unknown");}}>Record return</Button>}</div>)}{history.data.rows.length===0&&<p className="text-sm">No custody records on this page.</p>}</div><div className="flex gap-2"><Button size="sm" variant="outline" disabled={offset===0||history.busy} onClick={()=>setOffset(Math.max(0,offset-50))}>Previous</Button><Button size="sm" variant="outline" disabled={!history.data.hasMore||offset>=100000||history.busy} onClick={()=>setOffset(offset+50)}>Next</Button>{history.data.hasMore&&offset>=100000&&<span className="text-sm">Review limit reached.</span>}</div></>}
+    {canIssue&&<form aria-label="Issue equipment" className="space-y-2" onSubmit={e=>{e.preventDefault();if(readyIssue)void save({kind:"issue",body:{id:newId(),jobId:job,visitId:visit||null,expectedVersion:asset.version}});}}>
+      <ExtensionLoad {...jobs}/>{jobs.data?.possiblyTruncated&&<p className="text-sm">Only the latest 100 job records were checked. Other jobs may exist.</p>}
+      <Label className="grid gap-1">Open job<select className="h-9 rounded border" value={job} disabled={journal.locked||!jobs.data} onChange={e=>{setJob(e.target.value);setVisit("");}}><option value="">Choose job</option>{jobs.data?.rows.map(j=><option key={j.id} value={j.id}>{j.title} · {j.status}</option>)}</select></Label>
+      {jobValid&&<><ExtensionLoad {...visits}/>{visits.data?.possiblyTruncated&&<p className="text-sm">Only the first 100 visits were checked.</p>}<Label className="grid gap-1">Visit (optional)<select className="h-9 rounded border" value={visit} disabled={journal.locked||!visits.data} onChange={e=>setVisit(e.target.value)}><option value="">Job only</option>{visits.data?.rows.map(v=><option key={v.id} value={v.id}>{new Date(v.scheduledStart).toLocaleString()} · {v.status}</option>)}</select></Label></>}
+      <Button type="submit" disabled={!readyIssue}>Issue equipment</Button>
+    </form>}
+    {returnId&&<form aria-label="Return equipment" className="space-y-2" onSubmit={e=>{e.preventDefault();if(readyReturn)void save({kind:"return",body:{id:returnId,commandId:newId(),expectedVersion:asset.version,conditionState:condition}});}}><Label className="grid gap-1">Observed return condition<select className="h-9 rounded border" value={condition} disabled={journal.locked} onChange={e=>setReturnCondition(e.target.value as ReturnCondition)}>{returnConditions.map(c=><option key={c} value={c}>{c}</option>)}</select></Label><p className="text-sm">Poor, damaged, unknown or unserviceable returns remain unavailable.</p><Button type="submit" disabled={!readyReturn}>Confirm return</Button></form>}
+    {!canIssue&&asset.lifecycleState!=="assigned"&&<p className="text-sm">This asset is not eligible for a new issue.</p>}
+    {journal.pending&&<p className="text-sm">Unconfirmed {journal.pending.kind} command for custody {journal.pending.body.id}. Retry sends the original revision and fields.</p>}
+    <PendingNotice pending={journal.pending} mode={journal.mode} error={journal.error} busy={journal.busy} discard={journal.discard}><Button type="button" disabled={journal.busy} onClick={()=>{if(journal.pending)void save(journal.pending);}}>Retry exact custody command</Button></PendingNotice>
+  </section>;
+}
+function MaintenancePanel({scope,asset,refresh}:{scope:AssetScope;asset:Asset;refresh:()=>void}) {
+  const plans=useExtensionRead(scope.companyId+":"+asset.id,()=>maintenancePlans(scope,asset.id));
+  const journal=useAttempt<MaintenanceAttempt>(scope,"maintenance",asset.id);
+  const [kind,setKind]=useState<"schedule"|"renewal">("schedule"),[label,setLabel]=useState(""),[km,setKm]=useState(""),[months,setMonths]=useState(""),[date,setDate]=useState(""),[enabled,setEnabled]=useState(true),[version,setVersion]=useState(0);
+  const type=serviceTypeKey(label),intervalKm=optionalInterval(km,1000000),intervalMonths=optionalInterval(months,120);
+  const existing=kind==="schedule"?plans.data?.schedules.find(r=>r.serviceType===type):plans.data?.renewals.find(r=>r.renewalType===type);
+  const truncated=kind==="schedule"?plans.data?.schedulesTruncated:plans.data?.renewalsTruncated;
+  const full=(kind==="schedule"?plans.data?.schedules.length:plans.data?.renewals.length)===100;
+  const inactive=["retired","lost"].includes(asset.lifecycleState);
+  const ready=!!plans.data&&!journal.locked&&!inactive&&!!type&&(existing?.version??0)===version&&version<=2147483646&&(version>0||!truncated&&!full)&&(kind==="schedule"?intervalKm!==undefined&&intervalMonths!==undefined&&(intervalKm!==null||intervalMonths!==null):validDay(date));
+  function reset(next:typeof kind){setKind(next);setLabel("");setKm("");setMonths("");setDate("");setEnabled(true);setVersion(0);}
+  async function save(attempt:MaintenanceAttempt){if(await journal.save(attempt,x=>saveAssetExtension(scope,asset.id,x))){reset(kind);plans.refresh();refresh();}}
+  return <section aria-label="Vehicle maintenance configuration" className="border-t pt-3 space-y-3"><h3 className="font-medium">Maintenance and renewals</h3><p className="text-sm">Configure reminders and due-date inputs. Saving does not authorize dispatch or certify roadworthiness.</p><ExtensionLoad {...plans}/>
+    {plans.data&&<><div className="grid gap-2 sm:grid-cols-2">{plans.data.schedules.map(row=><div key={row.serviceType} className="rounded border p-2 text-sm"><p>{row.serviceType.replace(/_/g," ")} · {row.isActive?"Active":"Inactive"}</p><p>{row.intervalKm===null?"":`${row.intervalKm} km `}{row.intervalMonths===null?"":`${row.intervalMonths} months`}</p><Button size="sm" variant="outline" disabled={journal.locked||inactive} onClick={()=>{reset("schedule");setLabel(row.serviceType);setKm(row.intervalKm?.toString()??"");setMonths(row.intervalMonths?.toString()??"");setEnabled(row.isActive);setVersion(row.version);}}>Edit schedule</Button></div>)}{plans.data.renewals.map(row=><div key={row.renewalType} className="rounded border p-2 text-sm"><p>{row.renewalType.replace(/_/g," ")} · {row.isActive?"Active":"Inactive"}</p><p>Due {row.dueOn}</p><Button size="sm" variant="outline" disabled={journal.locked||inactive} onClick={()=>{reset("renewal");setLabel(row.renewalType);setDate(row.dueOn);setEnabled(row.isActive);setVersion(row.version);}}>Edit renewal</Button></div>)}</div>{(plans.data.schedulesTruncated||plans.data.renewalsTruncated)&&<p role="status" className="text-sm">Additional plans exist beyond this review limit. New plans of that kind are blocked.</p>}</>}
+    <form className="space-y-2" aria-label="Configure maintenance" onSubmit={e=>{e.preventDefault();if(!ready||!type)return;const common={commandId:newId(),expectedVersion:version,isActive:enabled};if(kind==="schedule"&&intervalKm!==undefined&&intervalMonths!==undefined)void save({kind,body:{...common,serviceType:type,intervalKm,intervalMonths}});if(kind==="renewal")void save({kind,body:{...common,renewalType:type,dueOn:date}});}}>
+      <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={journal.locked||inactive} onClick={()=>reset("schedule")}>New schedule</Button><Button type="button" variant="outline" disabled={journal.locked||inactive} onClick={()=>reset("renewal")}>New renewal</Button></div>
+      <p className="text-sm">{version?`Editing revision ${version}`:`New ${kind}`}</p><Label className="grid gap-1">{kind==="schedule"?"Service type":"Renewal type"}<Input value={label} maxLength={64} disabled={journal.locked||inactive||version>0} onChange={e=>setLabel(e.target.value)}/></Label>
+      {kind==="schedule"?<div className="grid gap-2 sm:grid-cols-2"><Label className="grid gap-1">Every km (optional)<Input inputMode="numeric" value={km} disabled={journal.locked||inactive} onChange={e=>setKm(e.target.value)}/></Label><Label className="grid gap-1">Every months (optional)<Input inputMode="numeric" value={months} disabled={journal.locked||inactive} onChange={e=>setMonths(e.target.value)}/></Label></div>:<Label className="grid gap-1">Renewal date<Input type="date" value={date} disabled={journal.locked||inactive} onChange={e=>setDate(e.target.value)}/></Label>}
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={enabled} disabled={journal.locked||inactive} onChange={e=>setEnabled(e.target.checked)}/>Active</label>{existing&&existing.version!==version&&<p role="alert" className="text-sm">This plan exists or has changed. Select its current version before saving.</p>}<Button type="submit" disabled={!ready}>Save {kind}</Button>
+    </form>{journal.pending&&<p className="text-sm">Unconfirmed {journal.pending.kind} configuration: {journal.pending.kind==="schedule"?journal.pending.body.serviceType:journal.pending.body.renewalType}. Retry sends the original revision and fields.</p>}<PendingNotice pending={journal.pending} mode={journal.mode} error={journal.error} busy={journal.busy} discard={journal.discard}><Button type="button" disabled={journal.busy} onClick={()=>{if(journal.pending)void save(journal.pending);}}>Retry exact configuration command</Button></PendingNotice>
+  </section>;
 }
 
 function hasUnconfirmedFleetSave(scope: AssetScope, assetId: string) {
@@ -163,7 +242,9 @@ function hasUnconfirmedFleetSave(scope: AssetScope, assetId: string) {
 
 function AssetRow({ scope, asset, refresh }: { scope: AssetScope; asset: Asset; refresh: () => void }) {
   // An unconfirmed fuel or service save reopens its fleet log, so it is seen and retried rather than re-entered.
-  const [open, setOpen] = useState(() => fleetEnabled && asset.assetType === "vehicle" && hasUnconfirmedFleetSave(scope, asset.id));
+  const [open, setOpen] = useState(() => fleetEnabled && asset.assetType === "vehicle" && (hasUnconfirmedFleetSave(scope, asset.id) || (maintenanceEnabled && extensionPending(scope, asset.id, "maintenance"))));
+  const showCustody = custodyEnabled && ["equipment","tool"].includes(asset.assetType);
+  const [custodyOpen, setCustodyOpen] = useState(() => showCustody && extensionPending(scope, asset.id, "custody"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const canChangeCondition = !["retired","lost","assigned","in_service"].includes(asset.lifecycleState);
@@ -179,9 +260,11 @@ function AssetRow({ scope, asset, refresh }: { scope: AssetScope; asset: Asset; 
       <span className="text-sm text-muted-foreground">{ASSET_TYPE_LABELS[asset.assetType]}{asset.serialNumber ? ` · ${asset.serialNumber}` : ""} · {asset.lifecycleState.replace(/_/g, " ")}</span>
       <Label className="flex items-center gap-2 text-sm">Condition<select className="h-8 rounded-md border px-2" value={asset.conditionState} disabled={busy || !canChangeCondition} onChange={(e) => void setCondition(e.target.value)}>{ASSET_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}</select></Label>
       {fleetEnabled && asset.assetType === "vehicle" && <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>{open ? "Hide fleet log" : "Fleet log"}</Button>}
+      {showCustody && <Button size="sm" variant="ghost" onClick={() => setCustodyOpen(!custodyOpen)}>{custodyOpen ? "Hide custody" : "Equipment custody"}</Button>}
     </div>
     {error && <p role="alert" className="text-sm">{error}</p>}
     {open && <FleetPanel scope={scope} asset={asset} />}
+    {showCustody && custodyOpen && <CustodyPanel scope={scope} asset={asset} refresh={refresh} />}
   </li>;
 }
 
