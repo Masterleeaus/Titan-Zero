@@ -27,6 +27,18 @@ Secrets are stored encrypted with `CREDENTIAL_ENCRYPTION_KEY`. Pairing codes are
 
 Hosted admission is limited to explicitly entitled paid Assistant/Team or approved, separately funded draft-only trials (#1120). Both managed and BYOK require an owner-configured monthly company AI cap, request/field limits and durable shared accounting; managed also has an internal ceiling. Free local use has zero hosted AI. No fixed included provider allowance is approved. See [hosted AI controls](FRONT_DESK_FREE_AI_BUDGET.md), #707/#1089/#1014. The endpoint accepts both contract names, `tzfd-ai/1` and `tzsem-ai/1`, and echoes the incoming version.
 
+### Paid plan details in the plan reply (#1014)
+
+For a paid site, the signed `tzfd-entitlements/1` reply also carries the keys the plugin's "Your plan" card reads (plugin `includes/class-tzsem-plan-summary.php`), after the unchanged `contract`, `site` and `plan_level`, so older plugins keep working (they read only those three, and the reply stays under their 4096-byte limit):
+
+- `key_mode`: `managed` or `own_key`.
+- `renews_at`: Unix seconds, only while the subscription is active and not cancelling.
+- `addons`: always `[]` until add-ons are sold (#707).
+- `usage`: this UTC month from the priced ledger. Titan-managed AI in A$ cents against the effective managed ceiling (managed plans only), and the owner's own monthly limits (A$ cents and tokens) when set.
+- `usage_period`: `YYYY-MM`.
+
+A Free reply never carries them. If they can't be read, the reply carries the plan level only. Code: `server/infrastructure/front-desk/plan-details.ts`.
+
 ## Environment
 
 ```
