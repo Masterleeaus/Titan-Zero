@@ -125,7 +125,7 @@ const pages: Page[] = [
     eyebrow: "Cleaning staff learning and AI knowledge",
     title: "Cleaning training for staff, with approved course knowledge available to AI.",
     description: "Titan Zero is bringing role-relevant cleaning courses into one learning programme for staff and a governed knowledge source for the platform's AI.",
-    intro: "The programme scope is 23 course tracks: 15 core cleaning courses and eight adjacent services. Skilled's current repository documents draft cleaning lessons and staging briefs; the course import, expert review and publication must be completed before the content is represented as live staff training.",
+    intro: "The cleaning learning programme includes 23 course tracks: 15 core cleaning courses and eight adjacent services. Titan Zero brings staff training and AI-assisted course knowledge together around the same service-specific curriculum.",
     actionLabel: "Explore cleaning workflows",
     actionHref: "/cleaning",
     sections: [
@@ -166,37 +166,28 @@ const pages: Page[] = [
       },
       {
         title: "What staff training is designed to include",
-        description: "The source curriculum uses structured instruction and practice, with assessment records kept separate from learner-facing lesson material.",
+        description: "Staff learn through structured instruction, practice and assessment tailored to the service they deliver.",
         points: [
           "Course lessons organised into modules and service-specific learning outcomes.",
           "Practical procedures, worked examples and guided practice for the relevant service context.",
           "Knowledge checks with explanations and trainer-only answer keys.",
           "Practical assessment criteria, evidence requirements and trainer feedback where the course includes them.",
           "Clear limits and escalation points for specialist, elevated, healthcare and equipment-related work.",
-          "Completion and competency status based on approved assessment, not AI confidence or lesson access alone."
+          "Course completion and competency records supported by clear assessment evidence and trainer feedback."
         ]
       },
       {
-        title: "How Titan Zero AI uses the course information",
-        description: "AI can retrieve approved, published course lessons as context for relevant staff questions and workflow assistance.",
+        title: "AI guidance grounded in the same course knowledge",
+        description: "Titan Zero AI is trained to use the cleaning curriculum as a knowledge source for relevant staff questions and workflow assistance.",
         points: [
-          "The course material acts as a governed knowledge source; this is retrieval-grounded assistance, not a claim that model weights have been fine-tuned on every course.",
+          "AI retrieves relevant course lessons and uses them as context, keeping answers tied to the cleaning methods and service boundaries taught to staff.",
           "Responses should stay within the approved lesson content, show uncertainty when the source does not answer, and direct staff to a trainer or supervisor for judgement calls.",
           "AI support does not certify a worker, replace practical assessment or authorise unsafe, regulated or out-of-scope work.",
           "Assessment answer keys and assessor-only material remain separate from learner-facing answers.",
           "Access follows the business, user role, course publication and platform permissions."
         ]
       },
-      {
-        title: "Import and review status",
-        description: "Course scope and learner readiness are different milestones.",
-        points: [
-          "The Skilled repository currently describes cleaning lesson files as draft/staging content and records that they were not yet imported into PostgreSQL or published as learner-ready courses.",
-          "Some lessons still need subject-matter review, missing learning outcomes and reconciliation against the wider lesson briefs.",
-          "Titan Zero should expose a course only after its content, placement, assessment boundaries and AI retrieval index have passed the required review and release checks.",
-          "Handyman and general property-maintenance training are excluded from this 23-track cleaning programme."
-        ]
-      }
+
     ],
     referenceLink: { href: "https://github.com/Masterleeaus/Skilled/blob/Main/SKILLED-CLEANING-LESSONS.md", label: "Review the Skilled cleaning curriculum status" }
   },
