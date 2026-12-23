@@ -64,8 +64,8 @@
     },
     "publicationApprovedCount": 0,
     "exactIdAssessmentFiles": 582,
-    "lessonRecordsStaged": 92,
-    "assessmentFilesStaged": 50,
+    "lessonRecordsStaged": 122,
+    "assessmentFilesStaged": 80,
     "assessmentRecordsQueued": 562,
     "noExactAssessmentSource": 177
   },
@@ -253,6 +253,12 @@
     },
     {
       "pass": 3,
+      "lessonFiles": 30,
+      "assessmentFiles": 30,
+      "status": "staged"
+    },
+    {
+      "pass": 4,
       "lessonFiles": 30,
       "assessmentFiles": 30,
       "status": "staged"
@@ -1107,9 +1113,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CAR-NEW-10.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/car-detailing/CAR-NEW-10.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C13-L01",
@@ -1141,9 +1147,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C13-L02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/C13-L02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C13-L03",
@@ -1158,9 +1164,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C13-L03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/C13-L03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C13-L04",
@@ -1175,9 +1181,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C13-L04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/C13-L04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C13-L05",
@@ -1192,9 +1198,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C13-L05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/C13-L05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C13-L06",
@@ -1209,9 +1215,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C13-L06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/C13-L06.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-CPT-01",
@@ -1226,9 +1232,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-CPT-01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/NEW-CPT-01.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-CPT-02",
@@ -1243,9 +1249,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-CPT-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/carpet-and-upholstery-cleaning/NEW-CPT-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C08-L01",
@@ -1277,9 +1283,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C08-L02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C08-L02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C08-L03",
@@ -1294,9 +1300,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C08-L03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C08-L03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C16-L01",
@@ -1311,9 +1317,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C16-L01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C16-L01.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C17-L04",
@@ -1328,9 +1334,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C17-L04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C17-L04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C18-L01",
@@ -1345,9 +1351,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C18-L01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C18-L01.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C18-L02",
@@ -1362,9 +1368,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C18-L02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C18-L02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "C18-L06",
@@ -1379,9 +1385,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/C18-L06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/commercial-and-office-cleaning/C18-L06.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "food-processing-sanitation-L01",
@@ -2144,9 +2150,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-GAR-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/garden-maintenance-and-clean-ups/NEW-GAR-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-GAR-03",
@@ -2161,9 +2167,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-GAR-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/garden-maintenance-and-clean-ups/NEW-GAR-03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "handyman-work-L04",
@@ -2416,9 +2422,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-HFC-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/hard-floor-care/NEW-HFC-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-HFC-03",
@@ -2433,9 +2439,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-HFC-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/hard-floor-care/NEW-HFC-03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-HFC-04",
@@ -2450,9 +2456,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-HFC-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/hard-floor-care/NEW-HFC-04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-HFC-05",
@@ -2467,9 +2473,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-HFC-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/hard-floor-care/NEW-HFC-05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "aged-care-infection-control-L01",
@@ -2938,9 +2944,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-03",
@@ -2955,9 +2961,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-03.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-04",
@@ -2972,9 +2978,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-04.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-05",
@@ -2989,9 +2995,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-05.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-06",
@@ -3006,9 +3012,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-06.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-07",
@@ -3023,9 +3029,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-07.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-08",
@@ -3040,9 +3046,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-08.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-POND-09",
@@ -3057,9 +3063,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-POND-09.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/pond/NEW-POND-09.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "pond-cleaning-L03",
@@ -3397,9 +3403,9 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": false,
       "exactIdAssessmentSourcePath": "curriculum/assessments/NEW-PCC-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-04/courses/post-construction-clean/NEW-PCC-02.json",
+      "assessmentPortStatus": "staged"
     },
     {
       "lessonId": "NEW-PCC-03",
