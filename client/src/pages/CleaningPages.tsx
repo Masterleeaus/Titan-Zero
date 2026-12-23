@@ -117,6 +117,87 @@ const pages: Page[] = [
       { title: "Enquiry response", description: "Give each new request an owner and a useful next action.", points: ["Acknowledge the request and confirm the service area.", "Ask only for missing information needed to scope the clean.", "Set an expected response time and record the outcome.", "Escalate urgent or unusual requests for staff review."]},
       { title: "Quote follow-up", description: "Keep follow-up short, helpful and finite.", points: ["Confirm the customer received the quote.", "Offer to clarify the scope or available appointment windows.", "Use a small number of planned reminders.", "Close the follow-up when the customer declines or does not wish to be contacted."]},
     ],
+  },,
+
+  {
+    path: "/cleaning/training",
+    eyebrow: "Cleaning staff learning and AI knowledge",
+    title: "Cleaning training for staff, with approved course knowledge available to AI.",
+    description: "Titan Zero is bringing role-relevant cleaning courses into one learning programme for staff and a governed knowledge source for the platform's AI.",
+    intro: "The programme scope is 23 course tracks: 15 core cleaning courses and eight adjacent services. Skilled's current repository documents draft cleaning lessons and staging briefs; the course import, expert review and publication must be completed before the content is represented as live staff training.",
+    actionLabel: "Explore cleaning workflows",
+    actionHref: "/cleaning",
+    sections: [
+      {
+        title: "Core cleaning courses",
+        description: "The 15 core tracks cover day-to-day cleaning, specialist methods, site types and customer environments.",
+        points: [
+          "Residential cleaning",
+          "Commercial and office cleaning",
+          "Bond and end-of-lease cleaning",
+          "Post-construction cleaning",
+          "Construction-site clean-up",
+          "Strata and common-area cleaning",
+          "Hard-floor care",
+          "Carpet and upholstery cleaning",
+          "Window cleaning at all heights",
+          "Pressure cleaning at all heights",
+          "Roof soft washing",
+          "Solar-panel cleaning",
+          "Healthcare cleaning, including NDIS homes",
+          "Medical-equipment cleaning: external surfaces only",
+          "Short-stay turnover cleaning"
+        ]
+      },
+      {
+        title: "Adjacent service courses",
+        description: "Eight related service tracks support cleaning businesses that offer complementary work.",
+        points: [
+          "Car detailing",
+          "Appliance cleaning: external and accessible parts only",
+          "Stone and terrazzo care and restoration",
+          "Garden maintenance and clean-ups",
+          "Real-estate portfolio management",
+          "Pool and spa servicing",
+          "Pond and water-feature maintenance",
+          "Aquarium maintenance"
+        ]
+      },
+      {
+        title: "What staff training is designed to include",
+        description: "The source curriculum uses structured instruction and practice, with assessment records kept separate from learner-facing lesson material.",
+        points: [
+          "Course lessons organised into modules and service-specific learning outcomes.",
+          "Practical procedures, worked examples and guided practice for the relevant service context.",
+          "Knowledge checks with explanations and trainer-only answer keys.",
+          "Practical assessment criteria, evidence requirements and trainer feedback where the course includes them.",
+          "Clear limits and escalation points for specialist, elevated, healthcare and equipment-related work.",
+          "Completion and competency status based on approved assessment, not AI confidence or lesson access alone."
+        ]
+      },
+      {
+        title: "How Titan Zero AI uses the course information",
+        description: "AI can retrieve approved, published course lessons as context for relevant staff questions and workflow assistance.",
+        points: [
+          "The course material acts as a governed knowledge source; this is retrieval-grounded assistance, not a claim that model weights have been fine-tuned on every course.",
+          "Responses should stay within the approved lesson content, show uncertainty when the source does not answer, and direct staff to a trainer or supervisor for judgement calls.",
+          "AI support does not certify a worker, replace practical assessment or authorise unsafe, regulated or out-of-scope work.",
+          "Assessment answer keys and assessor-only material remain separate from learner-facing answers.",
+          "Access follows the business, user role, course publication and platform permissions."
+        ]
+      },
+      {
+        title: "Import and review status",
+        description: "Course scope and learner readiness are different milestones.",
+        points: [
+          "The Skilled repository currently describes cleaning lesson files as draft/staging content and records that they were not yet imported into PostgreSQL or published as learner-ready courses.",
+          "Some lessons still need subject-matter review, missing learning outcomes and reconciliation against the wider lesson briefs.",
+          "Titan Zero should expose a course only after its content, placement, assessment boundaries and AI retrieval index have passed the required review and release checks.",
+          "Handyman and general property-maintenance training are excluded from this 23-track cleaning programme."
+        ]
+      }
+    ],
+    referenceLink: { href: "https://github.com/Masterleeaus/Skilled/blob/Main/SKILLED-CLEANING-LESSONS.md", label: "Review the Skilled cleaning curriculum status" }
   },
 ];
 
@@ -128,3 +209,4 @@ export function CleaningChecklistsPage() { return <ProductPage {...pages[4]} />;
 export function CleaningRecurringPage() { return <ProductPage {...pages[5]} />; }
 export function CleaningRoutePlanningPage() { return <ProductPage {...pages[6]} />; }
 export function CleaningFollowUpPage() { return <ProductPage {...pages[7]} />; }
+export function CleaningTrainingPage() { return <ProductPage {...pages[8]} />; }
