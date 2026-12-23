@@ -54,6 +54,12 @@ The interface must be plug-and-play: simple setup, sensible defaults, minimal ty
 
 Six operational workspaces plus native Academy and Expansion Centre entry points: Command (exception-first briefing, human attention, governance, activity stream), Customers (relationships, assets and history), Sales (enquiries, estimates, quotes, campaigns and experiments), Operations (bookings, jobs, staff, routes and quality), Finance (invoices, payments, overdue accounts and profitability), Intelligence (Smart Tasks, Assistant, Teams, knowledge and governance). Inbox and Ask Titan are global. Command shows six actionable indicators: decisions, enquiries, open quotes, today's jobs, available capacity and overdue payments. Move detailed revenue and cash charts to Finance; keep compact schedule and agent activity previews. All views use shared canonical records and permissions. Preserve accessible mobile navigation and avoid duplicate writers. This is the proposed interface target, not a claim of implemented screens.
 
+## Goal-led mentoring and commercial experience
+
+Ask Titan uses the same scoped Assistant runtime for four contexts: aspiring owner (next launch milestone), expanding owner (feasibility and readiness gaps), active operator (exceptions and decisions), and staff (approved contextual SOP guidance). Show evidence, assumptions and next native action. Do not create separate assistants, authority or model ledgers.
+
+The startup workspace presents learning progress, startup budget, readiness checklist and first-customer plan. Expansion presents opportunity comparison, existing customer overlap, equipment and competency gaps, editable base/downside/upside economics and activation preview. Existing operational navigation remains available. Preserve journey progress across sessions; no fake live records, automatic activation or unsupported claims.
+
 ## 2. Role-aware experiences
 
 | Audience | Primary functions |
