@@ -75,3 +75,15 @@ test("a foreign or malformed evidence projection cannot request a model or clari
   assert.equal(route("unknown request", [fact()]).kind, "model_fallback");
   assert.equal(route("find booking", [fact()], ambiguous).kind, "choose");
 });
+
+test("hostile fact objects cannot turn an unmatched request into a model fallback", () => {
+  let reads = 0;
+  const input = fact();
+  Object.defineProperty(input, "value", { enumerable: true, get() { reads++; return "booking-1"; } });
+  const array = [];
+  Object.defineProperty(array, "0", { enumerable: true, get() { reads++; return fact(); } });
+  for (const evidence of [[input], array, Array(1), [Object.create(fact())]]) {
+    assert.deepEqual(route("unknown request", evidence), { kind: "reject", modelCallAvoided: true });
+  }
+  assert.equal(reads, 0);
+});

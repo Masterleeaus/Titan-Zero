@@ -51,3 +51,20 @@ test("wrong scope, duplicate ids, invalid values and excessive candidate counts 
   assert.deepEqual(resolveFact(scope, Array(65).fill(a)), unknown("invalid"));
   assert.deepEqual(resolveFact({ ...scope, nowMs: NaN }, []), unknown("invalid"));
 });
+
+test("candidate boundary rejects inherited, accessor, sparse and extra data without reading getters", () => {
+  let reads = 0;
+  const normal = candidate("canonical", 30);
+  const accessor = { ...normal };
+  Object.defineProperty(accessor, "value", { enumerable: true, get() { reads++; return 30; } });
+  const arrayAccessor = [];
+  Object.defineProperty(arrayAccessor, "0", { enumerable: true, get() { reads++; return normal; } });
+  const hidden = { ...normal };
+  Object.defineProperty(hidden, "value", { enumerable: false, value: 30 });
+  for (const invalid of [[accessor], arrayAccessor, Array(1), [Object.create(normal)], [hidden], [{ ...normal, extra: true }], [{ ...normal, [Symbol("extra")]: true }]]) {
+    assert.deepEqual(resolveFact(scope, invalid), unknown("invalid"));
+  }
+  assert.equal(reads, 0);
+  assert.equal(resolveFact(scope, [Object.assign(Object.create(null), normal)]).value, 30);
+  assert.equal(resolveFact(scope, Object.freeze([Object.freeze(normal)])).value, 30);
+});
