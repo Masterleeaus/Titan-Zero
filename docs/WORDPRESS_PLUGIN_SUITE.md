@@ -4,6 +4,19 @@
 
 Five independently useful WordPress products acquire customers for one Titan Zero business operating system. The existing Scheduling & Enquiries Manager release and the technical Titan Zero MVP remain independent priorities. The four additional packages are cleaning-specific acquisition tools, not new SaaS applications. Customers can adopt any plugin alone or several together. Direct Titan Zero customers need no WordPress plugin.
 
+## Commercial lifecycle and implementation ownership
+
+| Stage | Native outcome | Owning issues |
+| --- | --- | --- |
+| Learn | Reviewed technical/business lessons, practical assessment and verified competency | #1321, #631, #1118 |
+| Launch | Goal-led onboarding, cost scenarios, service setup and first-customer plan | #733, #792, #772 |
+| Operate | Enquiry, quote, booking, job, evidence, invoice, receipt and retention | #629, #630, #1113, #684 |
+| Expand | Evidence-based opportunity discovery, readiness packages and owner-approved service activation | #1119, #1098, #738 |
+| Automate | Deterministic Smart Tasks, reactive mentor and governed departmental teams | #613, #474, #489 |
+| Scale | Staff competency, capacity, equipment, quality and verified contribution | #706, #929, #928, #800, #878 |
+
+Academy is a commercial acquisition pathway, not a separate LMS. A versioned launch/expansion package connects approved learning, service scope, cost assumptions, equipment, safety/insurance/site requirements, SOPs, checklists, pricing and marketing drafts. Activation previews changes and provisions canonical records idempotently after explicit owner approval; preserve existing operations. Course completion alone never authorizes specialist work. No fabricated accreditation, demand, earnings or readiness. Higher-risk work requires qualified review and applicable site/manufacturer requirements. Technical MVP and independent Free certification are not gated on the full curriculum; commercial pilot acceptance is separate (#473). Existing entitlements, consent, budgets, earned autonomy and exact outgoing-money approval remain binding.
+
 ## Product catalogue and delivery ownership
 
 | Proposed release | Repository and issue queue | Permanent standalone local value | Connected commercial outcome |
