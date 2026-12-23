@@ -256,3 +256,19 @@ test("mounted task reads cannot reuse another company or actor cache or bearer",
     assert.match(source, /query\.isLoading \|\| query\.isFetching/);
   }
 });
+
+test('workforce usage and controls pages are routed and linked from the roster (#1344)', () => {
+  const app = readFileSync(new URL('../../client/src/App.tsx', import.meta.url), 'utf8');
+  const userRouter = app.slice(app.indexOf('function UserRouter()'), app.indexOf('function TeamMemberRouter()'));
+  assert.match(userRouter, /<Route path="\/app\/workforce\/usage" component=\{WorkforceUsage\}/);
+  assert.match(userRouter, /<Route path="\/app\/workforce\/controls" component=\{WorkforceControls\}/);
+  const roster = readFileSync(new URL('../../client/src/pages/workforce/Roster.tsx', import.meta.url), 'utf8');
+  assert.match(roster, /href="\/app\/workforce\/usage"/);
+  assert.match(roster, /href="\/app\/workforce\/controls"/);
+  // Both pages read endpoints the server mounts.
+  const routes = readFileSync(new URL('../../server/workforce/runtime/company-controls-routes.ts', import.meta.url), 'utf8');
+  assert.match(routes, /WORKFORCE_USAGE_PATH = '\/api\/workforce\/usage'/);
+  assert.match(routes, /COMPANY_CONTROLS_PATH = '\/api\/workforce\/company-controls'/);
+  assert.match(readFileSync(new URL('../../client/src/pages/workforce/Usage.tsx', import.meta.url), 'utf8'), /"\/api\/workforce\/usage"/);
+  assert.match(readFileSync(new URL('../../client/src/pages/workforce/Controls.tsx', import.meta.url), 'utf8'), /\/api\/workforce\/company-controls/);
+});

@@ -139,7 +139,7 @@ export default function Roster() {
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">Agent Teams · Roster</h1>
         <p className="text-lg text-muted-foreground">Every agent in your company, with its role and state.</p>
-        {valid && !loading && <div><IntelligenceHomeLink/><p className="flex flex-wrap gap-4"><Link href="/app/workforce/hierarchy" className="underline underline-offset-4">View hierarchy</Link><Link href="/app/workforce/tasks" className="underline underline-offset-4">View tasks</Link></p></div>}
+        {valid && !loading && <div><IntelligenceHomeLink/><p className="flex flex-wrap gap-4"><Link href="/app/workforce/hierarchy" className="underline underline-offset-4">View hierarchy</Link><Link href="/app/workforce/tasks" className="underline underline-offset-4">View tasks</Link><Link href="/app/workforce/usage" className="underline underline-offset-4">View usage and spend</Link><Link href="/app/workforce/controls" className="underline underline-offset-4">Workforce controls</Link></p></div>}
       </header>
 
       {(!valid && !loading) && <p role="alert">{scopeError ? 'Could not verify company access.' : 'Select an owner or administrator company session.'}</p>}
