@@ -140,7 +140,7 @@ export default function Blog() {
     <>
       <SEOHead
         title="Blog & Resources"
-        description={`Stay ahead with the latest AI voice agent strategies, case studies, product updates, and industry insights from ${branding.app_name}.`}
+        description={`Stay ahead with the latest cleaning business learning, pricing and operating guides from ${branding.app_name}.`}
         canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/blog` : undefined}
         ogImage={seoSettings?.defaultOgImage || undefined}
         keywords={[
