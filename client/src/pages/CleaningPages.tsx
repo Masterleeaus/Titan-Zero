@@ -123,8 +123,8 @@ const pages: Page[] = [
   {
     path: "/cleaning/training",
     eyebrow: "Cleaning staff learning and AI knowledge",
-    title: "Cleaning training for staff, with approved course knowledge available to AI.",
-    description: "Titan Zero is bringing role-relevant cleaning courses into one learning programme for staff and a governed knowledge source for the platform's AI.",
+    title: "Cleaning staff training, with AI grounded in the course knowledge.",
+    description: "Titan Zero provides role-relevant cleaning training for staff and equips its AI with the same service-specific course knowledge.",
     intro: "The cleaning learning programme includes 23 course tracks: 15 core cleaning courses and eight adjacent services. Titan Zero brings staff training and AI-assisted course knowledge together around the same service-specific curriculum.",
     actionLabel: "Explore cleaning workflows",
     actionHref: "/cleaning",
@@ -165,7 +165,7 @@ const pages: Page[] = [
         ]
       },
       {
-        title: "What staff training is designed to include",
+        title: "What staff training includes",
         description: "Staff learn through structured instruction, practice and assessment tailored to the service they deliver.",
         points: [
           "Course lessons organised into modules and service-specific learning outcomes.",
@@ -189,7 +189,7 @@ const pages: Page[] = [
       },
 
     ],
-    referenceLink: { href: "https://github.com/Masterleeaus/Skilled/blob/Main/SKILLED-CLEANING-LESSONS.md", label: "Review the Skilled cleaning curriculum status" }
+    referenceLink: { href: "https://github.com/Masterleeaus/Skilled/blob/Main/SKILLED-CLEANING-LESSONS.md", label: "View the Skilled cleaning curriculum" }
   },
 ];
 
