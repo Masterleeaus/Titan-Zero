@@ -25,7 +25,8 @@ const FILES = {
 // Expected insert counts. A file that drops below these counts fails, so the checks cannot pass vacuously.
 const EXPECTED = {
   [FILES.webhook]: { drizzle: 6, raw: 3 },
-  [FILES.widget]: { drizzle: 2, raw: 0 },
+  // The voice widget books through the canonical booking service now; its legacy appointments insert is gone (#196).
+  [FILES.widget]: { drizzle: 1, raw: 0 },
   [FILES.plivo]: { drizzle: 4, raw: 0 },
   [FILES.twilio]: { drizzle: 2, raw: 0 },
 };
