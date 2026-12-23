@@ -2,10 +2,10 @@
 
 > **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
 
-Roadmap #615; implementation #735–#737, deferred #738; existing owners #613/#722/#732/#733/#474/#489/#710/#196; release #473. One Titan Zero application at titanzero.pro; titanzero.io public site. Both donor engines owner-authored and authorised for adaptation; preserve applicable third-party notices. Decision Engine MIT at reviewed pin; Interaction Engine proprietary at reviewed pin. No second identity, database authority, scheduler, tool registry or AI provider layer. Optional governed donor runtimes follow #851/#864; native MVP must operate without them.
+Roadmap #615; implementation #735 and #737, deferred #738; existing owners #613/#733/#474/#489/#710/#196; release #473. One Titan Zero application at titanzero.pro; titanzero.io public site. Both donor engines owner-authored and authorised for adaptation; preserve applicable third-party notices. Decision Engine MIT at reviewed pin; Interaction Engine proprietary at reviewed pin. No second identity, database authority, scheduler, tool registry or AI provider layer. Optional governed donor runtimes follow #851/#864; native MVP must operate without them.
 
 ## Shared reasoning roles
-Zero constructs; Infinity adversarially tests assumptions and produces an alternative; Unity receives both complete proposals and synthesises a third path. Variation creates viable options; measured outcomes calibrate learning. These capabilities are selectively routed within native departmental teams; no additional provider runtime, agent swarm or compulsory model calls. Free is deterministic local only. Paid managed AI by default or optional BYOK, separate provider-cost allowances and logical quotas #707/#1089, explicit approvals, cost/receipt controls and graceful no-provider operation. See [final architecture](FINAL_PRODUCT_ARCHITECTURE.md).
+Zero constructs; Infinity adversarially tests assumptions and produces an alternative; Unity receives both complete proposals and synthesises a third path. Variation creates viable options; measured outcomes calibrate learning. These capabilities are selectively routed within native departmental teams; no additional provider runtime, agent swarm or compulsory model calls. Free is deterministic local only. Paid managed AI by default or optional BYOK, mandatory owner-configured monthly company budgets for both funding modes, per-request caps and separate logical quotas #707/#1089; managed AI additionally requires an approved internal ceiling, with no fixed included provider-cost allowance approved, explicit approvals, cost/receipt controls and graceful no-provider operation. See [final architecture](FINAL_PRODUCT_ARCHITECTURE.md).
 
 ## Earned autonomy and transfer approvals (#931/#966/#927)
 
@@ -17,7 +17,7 @@ Twenty independently verified distinct correct outcomes and 30 supervised days p
 3. Decision Engine is a recommendation library, not authorization or mutation authority. Existing domain invariants, RLS, transactional locks, event receipts and policy remain final. Use typed adapter (new server/intelligence boundary) and existing workforce compose/registry ports; no duplicated domain CRUD.
 4. Interaction Engine patterns are adapted into TypeScript. QuestionResolver uses registered resolver then cache, knowledge, computation, context; improve precedence to explicit confirmed input then fresh canonical fact, approved defaults and safe calculation. Missing consequential data is asked, not guessed. No hidden profiling, invented confidence, unsafe expressions, inherited property traversal or arbitrary regex. Review source tests and security at integration.
 5. Onboarding #733: max 2–3 business screens after auth, industry defaults, canonical service/calendar/company setup, explicit financial/consent choices, usable workspace; no fake business data or mandatory model key. Use versioned deterministic starter plans, idempotent provisioning and preserve owner overrides.
-6. Smart Tasks #613/#722/#732: business outcome cards with toggles, inline fields and bottom free-text request; no visual graph in MVP. Each step has typed inputs, canonical effect key, dependency availability, risk and approval. Shared effect dedupe across task versions; run version frozen. Resume a failed step without repeating invoice or timesheet. Job completion is verified parent-job transition, not merely visit completion. Missing timesheet authority stays disabled.
+6. Smart Tasks #613: business outcome cards with toggles, inline fields and bottom free-text request; no visual graph in MVP. Each step has typed inputs, canonical effect key, dependency availability, risk and approval. Shared effect dedupe across task versions; run version frozen. Resume a failed step without repeating invoice or timesheet. Job completion is verified parent-job transition, not merely visit completion. Missing timesheet authority stays disabled.
 7. Agent Teams #489 consume objective, event, priority, constraint and eligible actions deterministically; Assistant #474 resolves routine questions/read/calculation locally. A model interprets ambiguous input or drafts language within #710 limits. #196 supplies reliable events; #738 later introduces scoped change-driven watches, verified outcomes and shadow improvement, not continuous polling or autonomous policy edits.
 
 ## Alternatives rejected
@@ -59,23 +59,23 @@ Paths: src/Engines/AIInfrastructure/Implementations/ (Engine.php suffix except C
 
 | Source | Observed behavior | Disposition / owner |
 |---|---|---|
-| Embedding | deterministic vector | Defer; validate retrieval quality #335 |
+| Embedding | deterministic vector | Defer; validate retrieval quality #48 |
 | Evaluation | lexical overlap scoring | Pattern only; golden outcome corpus #737 |
 | FunctionCalling | registered callbacks | Consolidate into existing tool registry #735 |
 | Guardrail | input validation callbacks | Adapt checks into native policy #735 |
 | ModelSelection | static model selection/fallback | Exclude hardcoded model, use #710 |
-| Prompt | template construction | Adapt bounded context #736 |
+| Prompt | template construction | Adapt bounded context #735 |
 | PromptOptimization | string optimisation/heuristic score | Defer measurable improvement #737 |
-| Retrieval | keyword ranking | Adapt exact/alias lookup #736 |
+| Retrieval | keyword ranking | Adapt exact/alias lookup #735 |
 | ToolCalling | registered callbacks | Consolidate registry #735 |
-| VectorSearch | cosine index/search | Defer #335 |
+| VectorSearch | cosine index/search | Defer #48 |
 
 ### Interaction Engine — BusinessIntelligence
 Paths: src/Engines/BusinessIntelligence/Implementations/ (Engine.php suffix except CognitiveOrchestrator).
 
 | Source | Observed behavior | Disposition / owner |
 |---|---|---|
-| Analytics | event trend queries | Adapt only scoped real metrics #724 |
+| Analytics | event trend queries | Adapt only scoped real metrics #721 |
 | Audit | database log keyword query | Keep native audit; reject unscoped donor reads #735 |
 | Automation | records schedules; trigger no-op | Exclude execution; #613 authoritative |
 | BusinessBuilder | vertical defaults/customisation; launch no-op | Adapt profile pattern #733; no fake launch |
@@ -94,13 +94,13 @@ Paths: src/Engines/Cognitive/Implementations/ (Engine.php suffix except Cognitiv
 | Abstraction | common/variable fields | Defer pattern mining #738 |
 | Analogy | token similarity/mapping | Defer quality benchmark #738 |
 | CognitiveOrchestrator | dependency getters | Exclude duplicate orchestrator; native compose #710 |
-| Concept | in-memory concept relations | Defer #335 |
+| Concept | in-memory concept relations | Defer #48 |
 | Creativity | lens/template combinations | Defer optional draft assistance #474 |
 | Explainability | reason/context text | Consolidate Decision explanation #735 |
-| Inference | context/default lookup and weighted estimate | Adapt verified answer resolution #736; no guessed facts |
-| Reasoning | rule derivation/frequency hypotheses | Adapt bounded rule matching #736; confidence not calibrated |
+| Inference | context/default lookup and weighted estimate | Adapt verified answer resolution #735; no guessed facts |
+| Reasoning | rule derivation/frequency hypotheses | Adapt bounded rule matching #735; confidence not calibrated |
 | Reflection | feedback evaluation | Defer verified outcome learning #738 |
-| Semantic | keyword intent/embedding | Adapt narrow intent with abstain #736 |
+| Semantic | keyword intent/embedding | Adapt narrow intent with abstain #735 |
 
 ### Interaction Engine — Executive
 Paths: src/Engines/Executive/Implementations/ (Engine.php suffix except CognitiveOrchestrator).
@@ -123,14 +123,14 @@ Paths: src/Engines/HumanInteraction/Implementations/ (Engine.php suffix except C
 
 | Source | Observed behavior | Disposition / owner |
 |---|---|---|
-| Clarification | missing field questions | Adapt #736 |
+| Clarification | missing field questions | Adapt #735 |
 | Conversation | basic canned processing/history | Keep native Assistant store #474 |
-| Dialogue | basic state/default response | Adapt conditional state only #736 |
+| Dialogue | basic state/default response | Adapt conditional state only #735 |
 | Emotion | lexicon distribution | Exclude inferred emotional authority/profile |
 | Empathy | lexicon-based response | Defer optional language aid; no profiling |
-| Intent | keyword intent/confidence | Adapt bounded aliases/slot matching with abstention #736 |
+| Intent | keyword intent/confidence | Adapt bounded aliases/slot matching with abstention #735 |
 | Personality | heuristic user profiles | Exclude profiling; explicit preferences only |
-| ResponseGeneration | deterministic response templates | Adapt #736 |
+| ResponseGeneration | deterministic response templates | Adapt #735 |
 | Sentiment | lexicon polarity | Defer complaint triage validation #720 |
 | Trust | cached trust score | Exclude authority based on trust score |
 
@@ -148,22 +148,22 @@ Paths: src/Engines/Learning/Implementations/ (Engine.php suffix except Cognitive
 | PreferenceLearning | database preference read/write | Adapt explicit scoped preferences #735 |
 | Recommendation | similarity/trending | Consolidate Decision ranking #735; defer learned ranking |
 | ReinforcementLearning | epsilon-greedy Q values | Exclude live exploration on business mutations |
-| Similarity | cosine/Jaccard/lexical overlap | Adapt dedup suggestion and intent matching #736 |
+| Similarity | cosine/Jaccard/lexical overlap | Adapt dedup suggestion and intent matching #735 |
 
 ### Interaction Engine — Memory
 Paths: src/Engines/Memory/Implementations/ (Engine.php suffix except CognitiveOrchestrator).
 
 | Source | Observed behavior | Disposition / owner |
 |---|---|---|
-| Context | cached user context | Adapt company+actor+revision scoped context #736 |
+| Context | cached user context | Adapt company+actor+revision scoped context #735 |
 | EpisodicMemory | DB storage/recall; consolidate no-op | Keep native retention/store #474; defer |
 | Forgetting | decay/retention curve | Adapt explicit policy only; native retention |
-| KnowledgeExtraction | regex facts/relations | Defer unstructured extraction #335 |
-| KnowledgeGraph | in-memory graph traversal | Defer #335 |
+| KnowledgeExtraction | regex facts/relations | Defer unstructured extraction #48 |
+| KnowledgeGraph | in-memory graph traversal | Defer #48 |
 | MemoryConsolidation | pending queue and summary | Defer real evidence evaluation #738 |
 | Memory | delegation to memory backends | Exclude duplicate store |
 | ProceduralMemory | in-memory skill lookup | Adapt catalogue concept #735 |
-| SemanticMemory | DB fact query; consolidate no-op | Defer #335; reject unscoped query |
+| SemanticMemory | DB fact query; consolidate no-op | Defer #48; reject unscoped query |
 | WorldModel | DB entity/cache snapshot | Adapt canonical projections #735; no alternate source of truth |
 
 ### Interaction Engine — Planning
@@ -173,13 +173,13 @@ Paths: src/Engines/Planning/Implementations/ (Engine.php suffix except Cognitive
 |---|---|---|
 | CapabilityRouting | registered callback invocation | Consolidate native registry #735 |
 | Execution | callback execution/history | Keep native execution/action journal #613/#489 |
-| Planning | generate/decompose/validate plan | Adapt bounded typed plan validation #732 |
+| Planning | generate/decompose/validate plan | Adapt bounded typed plan validation #613 |
 | Recovery | failure/retry state | Keep native recovery #613/#710 |
 | ResourceAllocation | in-memory allocations | Keep native booking/assignment #630 |
 | Retry | policy data; retryWithBackoff no-op | Exclude execution; native bounded retry |
 | Scheduling | in-memory schedule data | Keep canonical scheduler #613/#630 |
-| Synchronization | in-memory sync state | Defer #352; no second queue |
-| TaskDecomposition | subtask prioritisation/scheduling | Adapt bounded step definitions #732/#489 |
+| Synchronization | in-memory sync state | Defer #476; no second queue |
+| TaskDecomposition | subtask prioritisation/scheduling | Adapt bounded step definitions #613/#489 |
 | Workflow | in-memory registry/execution state | Adapt schema concept; existing Smart Tasks authoritative #613 |
 
 ## Cross-domain integration and ownership
@@ -190,14 +190,14 @@ Paths: src/Engines/Planning/Implementations/ (Engine.php suffix except Cognitive
 | Quoting/jobs #629/#701 | price and lifecycle rules | recommend next action, readiness only |
 | Finance #684 | service invoices/payment receipts | deterministic totals, evidence and reconciliation |
 | Onboarding #733 | native company/service/calendar APIs | resolve known facts, choose starter defaults |
-| Smart Tasks #613/#722/#732 | native action runner and permissions | config and action proposal, zero-token routine paths |
+| Smart Tasks #613 | native action runner and permissions | config and action proposal, zero-token routine paths |
 | Assistant #474 | native context and tool registry | exact intent, deterministic read/response, bounded fallback |
 | Teams #489 | existing runtime | objectives, priorities, eligible action ranking |
-| Reporting #724 | canonical scoped metrics | deterministic summaries; verified forecasts later #738 |
+| Reporting #721 | canonical scoped metrics | deterministic summaries; verified forecasts later #738 |
 
 ## Delivery order and MVP boundary
-- Continue P0 business/security/release work independently. #735 contracts and provenance first; #736 resolution, #710 existing model wiring and #196 events parallel against agreed ports. #737 corpus/baseline can begin immediately.
-- #733, #732, #474, #489, #613 and #722 integrate in parallel after their respective contracts and canonical handlers are ready. #722 safe core owner notice + invoice preparation under approval; optional timesheets, next-job, customer delivery/report depend on real capability, never fabricate. Three original #613 templates plus safe Job Completion launch. #720/#721/#723/#724 extend existing outcomes after MVP; all 50 prior IDs preserved; #725–#729 superseded. #738 advanced learning, watches and optimisation deferred.
+- Continue P0 business/security/release work independently. #735 contracts, provenance and resolution, #710 existing model wiring and #196 events parallel against agreed ports. #737 corpus/baseline can begin immediately.
+- #733, #474, #489 and #613 integrate in parallel after their respective contracts and canonical handlers are ready. Job Completion within #613 provides safe core owner notice + invoice preparation under approval; optional timesheets, next-job, customer delivery/report depend on real capability, never fabricate. All four #613 outcomes launch together. #720/#721 extend existing outcomes after MVP; all 50 prior IDs preserved; #725–#729 superseded. #738 advanced learning, watches and optimisation deferred.
 - #473 verify actual desktop/mobile first-run and end-to-end, provider off, real bounded model, two-company isolation, approvals, replay and exact main CI. Public website #182 marketing follows evidence.
 - Evaluation #737: identical synthetic corpus before/after; record calls, tokens, cost, p50/p95, accuracy/completion, intervention count and unsafe writes. Mandatory zero external model calls for declared structured supported paths and zero unauthorized writes. Unknown baseline remains unknown; no advertised percentage until measured. Keep model-off fallback and exact audit receipts. Staging approval required before GO.
 
@@ -208,15 +208,15 @@ Existing native `server/intelligence/contracts.ts` validates bounded tenant evid
 
 | Stage | Required artifact | Existing owner / reuse candidate |
 |---|---|---|
-| Deterministic gate | Canonical facts, constraints, resolution or explicit reason to escalate | #735/#736 |
-| Zero | Complete independently usable proposal with assumptions, evidence, costs, risks and action candidates | #930 governed proposer |
-| Infinity | Independent alternative plus explicit challenges to Zero; not merely a critique | #930 critic/participant orchestration |
-| Unity | Both complete immutable proposal artifacts, synthesized third proposal with retained/rejected elements and reasons | #930 arbiter/orchestrator adaptation |
+| Deterministic gate | Canonical facts, constraints, resolution or explicit reason to escalate | #735 |
+| Zero | Complete independently usable proposal with assumptions, evidence, costs, risks and action candidates | #710 governed proposer |
+| Infinity | Independent alternative plus explicit challenges to Zero; not merely a critique | #710 critic/participant orchestration |
+| Unity | Both complete immutable proposal artifacts, synthesized third proposal with retained/rejected elements and reasons | #710 arbiter/orchestrator adaptation |
 | Variation | Distinct feasible options evaluated against actual capacity, scope, margin and consent | #735/#792/#738 |
-| Verification | Deterministic constraints, evidence provenance, unresolved contradictions and abstention | #737/#920/#859 |
+| Verification | Deterministic constraints, evidence provenance, unresolved contradictions and abstention | #737/#920/#966 |
 | Authorization | Fresh canonical policy and approval, separate from recommendation | #364/#489/#966 |
-| Learning | Verified outcome linkage, dedupe and shadow evaluation | #922/#738 |
+| Learning | Verified outcome linkage, dedupe and shadow evaluation | #738 |
 
 Infinity should form its alternative from the common evidence before comparing Zero where practical; Unity must receive both complete proposals, not only scores or summaries. Independence is a property of evidence and process, not role labels. Budget exhaustion or missing required artifacts yields explicit abstention or separately permitted lower-assurance path, never a false Unity result. Reserve all required calls within #710 company/run/month limits; no Free hosted inference, no direct participant tool writes. Preserve full proposal lineage within bounded tenant retention and redaction. No automatic learning-driven permission expansion.
 
-Prior donor audit evidence: #930 records five passing isolated runners but risk/early-synthesis bypass probes and unsafe local-provider defaults; #931 records six of eight passing smoke files, missing dependencies and scope/consent/dedup defects; #920 records nonfinite evidence and false independence risks; #922 records duplicate outcomes and missing scope. Do not import these behaviors unchanged. Original tests and mounted native integration remain required. This is a contract target, not proof of runtime implementation.
+Prior donor audit evidence (original #930, now #710): five passing isolated runners but risk/early-synthesis bypass probes and unsafe local-provider defaults; #931 records six of eight passing smoke files, missing dependencies and scope/consent/dedup defects; #920 records nonfinite evidence and false independence risks; the Wisdom audit (original #922, now #738) records duplicate outcomes and missing scope. Do not import these behaviors unchanged. Original tests and mounted native integration remain required. This is a contract target, not proof of runtime implementation.
