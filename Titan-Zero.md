@@ -1,6 +1,6 @@
 # Titan Zero — Conversational Workspace & PWA
 
-> **Current scope (23 December 2026):** [Product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern: Learn → Launch → Operate → Expand → Automate → Scale. Technical MVP and independent Free release remain separate from the commercial learning/launch/expansion pilot. Historical evidence is not release certification.
+> **Current scope (23 December 2026):** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern Learn → Launch → Operate → Expand → Automate → Scale. One native cleaning-business platform; independent Free and technical MVP gates remain separate from the Academy/launch/expansion commercial pilot. Historical evidence is not release certification.
 
 ## Commercial lifecycle and implementation ownership
 
@@ -52,7 +52,7 @@ The interface must be plug-and-play: simple setup, sensible defaults, minimal ty
 
 ## Business workspace navigation
 
-Six primary workspaces: Command (exception-first briefing, human attention, governance, activity stream), Customers (relationships, assets and history), Sales (enquiries, estimates, quotes, campaigns and experiments), Operations (bookings, jobs, staff, routes and quality), Finance (invoices, payments, overdue accounts and profitability), Intelligence (Smart Tasks, Assistant, Teams, knowledge and governance). Inbox and Ask Titan are global. Command shows six actionable indicators: decisions, enquiries, open quotes, today's jobs, available capacity and overdue payments. Move detailed revenue and cash charts to Finance; keep compact schedule and agent activity previews. All views use shared canonical records and permissions. Preserve accessible mobile navigation and avoid duplicate writers. This is the proposed interface target, not a claim of implemented screens.
+Six operational workspaces plus native Academy and Expansion Centre entry points: Command (exception-first briefing, human attention, governance, activity stream), Customers (relationships, assets and history), Sales (enquiries, estimates, quotes, campaigns and experiments), Operations (bookings, jobs, staff, routes and quality), Finance (invoices, payments, overdue accounts and profitability), Intelligence (Smart Tasks, Assistant, Teams, knowledge and governance). Inbox and Ask Titan are global. Command shows six actionable indicators: decisions, enquiries, open quotes, today's jobs, available capacity and overdue payments. Move detailed revenue and cash charts to Finance; keep compact schedule and agent activity previews. All views use shared canonical records and permissions. Preserve accessible mobile navigation and avoid duplicate writers. This is the proposed interface target, not a claim of implemented screens.
 
 ## 2. Role-aware experiences
 
@@ -133,7 +133,7 @@ Human operators can view authorised inboxes, assign conversations, use canned re
 
 - Approved company knowledge: FAQs, website content, documents, services, policies, pricing, structured business data and authorised knowledge packs. Validate sources, freshness, tenant scope and retention; use safe fallback or escalation if no reliable answer exists.
 - Builder wizard: identity and branding; capabilities and policies; knowledge/training; channel setup; preview/test; publishing and embed instructions. Configure from existing company setup rather than duplicating records.
-- Staff training and learning content appear as role-authorised tools inside the same app, including assessments and competency evidence where integrated.
+- Academy is a primary customer entry point for aspiring owners and established operators, with approved catalogue, learning progress, practical assessment and competency evidence (#631/#1321). Expansion Centre (#1119) compares opportunities, costs and readiness; owner-approved activation hands off to native operations. Staff receive contextual approved job guidance. No separate LMS or automatic credential grant.
 - Administration: bot lifecycle, permissions, contacts, inbox, knowledge, analytics, usage/cost controls, audit history, recovery and escalation settings. Minimise personal data and restrict its access.
 - Track response quality, unresolved requests, handoff rate, confirmed conversion/booking outcomes and real provider costs rather than invented vanity metrics.
 
