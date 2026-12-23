@@ -43,6 +43,13 @@ The booking reminder dispatcher ([reminders.ts](../server/modules/chatbot/bookin
 
 Evidence: unit regressions in [chatbot-booking-providers.test.mjs](../tests/modules/chatbot-booking-providers.test.mjs) (they fail on the previous code) and a PostgreSQL ledger test in [tenant-postgres-chatbot.test.mjs](../tests/postgres/tenant-postgres-chatbot.test.mjs) covering the lease, a concurrent takeover race, token guards, company scope and uncertain counts. A booking whose reminder window passes while its claim is stuck still gets no reminder; that is reported nowhere yet.
 
+## Legacy booking writers (#196)
+
+Two mounted routes wrote the legacy `appointments` table, which canonical booking and the calendar never read, and raised `booking.created` to live bridges with a non-canonical ID:
+
+* Voice chat widget booking (`POST /api/public/widget/session/:sessionId/book-appointment`): **moved onto canonical booking**, and voice booking stays on (owner decision, 23 December 2026). [widget-canonical-booking.ts](../server/modules/widget/widget-canonical-booking.ts) books through the booking service in one tenant transaction on the restricted role, on the company's only calendar. With no calendar or several, it writes nothing and the caller is told to book another way. The calendar's hours, notice and overlap rules apply. The active bearer session and its current owning widget are locked together; explicit widget booking permission, matching company/user, session age and allowed browser domain are rechecked before booking. Only exact unambiguous local wall times are accepted. A repeat-request key recovers an unchanged canonical booking; a moved or cancelled prior booking requires reconciliation rather than a false confirmation. `booking.created` (canonical ID) and the lead are raised only after commit. Tested in [tenant-postgres-widget-canonical-booking.test.mjs](../tests/postgres/tenant-postgres-widget-canonical-booking.test.mjs).
+* Authenticated flow-automation `POST /appointments` (`server/routes/flow-automation/appointments.ts`): still a legacy writer. It is not part of the MVP booking path; retire it or map it to canonical booking in its owning issue.
+
 ## Evidence required before checking off #196
 
 1. Inventory mounted producers/consumers, including booking confirmation/move/cancel, completion and invoice transitions, and document any legacy path explicitly disabled or deferred. Confirm exact current head and active feature flags; do not infer a mount from a helper.

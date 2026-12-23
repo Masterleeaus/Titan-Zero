@@ -41,11 +41,10 @@ test('owner-only morning brief: synthetic paid Team, live downgrade and durable 
    await pool.query("INSERT INTO user_subscriptions VALUES('s','owner-a',$1,'p','active',now()-interval '1 day',now()+interval '1 day')",[A]);
    await createCompanyAiBudgetStore(pool).set(A,'owner-a',{companyMonthlyTokens:10000,companyMonthlyAudMicros:null,expectedRevision:null});
    assert.equal((await call('PUT','owner-a',A,on)).status,403,'Assistant not Team');
-   meta.tier='agent_team';meta.origin='native';await pool.query("UPDATE plans SET features=$1",[feature()]);
-   assert.equal((await call('PUT','owner-a',A,on)).status,403,'native plans not plugin crossover');
-   meta.origin='plugin';meta.funding='managed';await pool.query("UPDATE plans SET features=$1",[feature()]);
-   assert.equal((await call('PUT','owner-a',A,on)).status,403,'no managed plugin calls');
-   meta.funding='byok';await pool.query("UPDATE plans SET features=$1",[feature()]);
+   meta.tier='agent_team';meta.funding='managed';await pool.query("UPDATE plans SET features=$1",[feature()]);
+   assert.equal((await call('PUT','owner-a',A,on)).status,403,'no managed plugin plans');
+   // One plan covers the app and Front Desk (owner decision, 23 December 2026): an app-bought Agent Teams plan works.
+   meta.origin='native';await pool.query("UPDATE plans SET features=$1",[feature()]);
    assert.equal((await call('PUT','owner-a',A,{...on,timezone:'bogus/zone'})).status,400);
    const saved=await call('PUT','owner-a',A,on);assert.equal(saved.status,200);assert.equal(saved.json.setting.enabled,true);assert.equal(saved.json.setting.revision,1);
    assert.equal((await call('PUT','owner-a',A,on)).status,409);
@@ -55,6 +54,60 @@ test('owner-only morning brief: synthetic paid Team, live downgrade and durable 
    const first=scheduleTeamMorningBrief({...opts,runtime}),second=scheduleTeamMorningBrief({...opts,runtime});
    await Promise.all([first.tickCompany(A),second.tickCompany(A),first.tickCompany(B)]);assert.equal(runs,1);
    const claims=(await pool.query('SELECT state,run_id FROM public.workforce_team_morning_brief_slots')).rows;assert.deepEqual(claims,[{state:'completed',run_id:'synthetic-run'}]);
+   // #489: a claim taken at 10:59 local must not dispatch once the clock passes 11:00; the slot is closed as failed, never replayed.
+   let clock=new Date('2026-12-26T23:59:00Z'),late=0;
+   const lateRuntime={async runTeamDuty(c,d,input,authorize){assert.equal(input.date,'2026-12-27');clock=new Date('2026-12-27T00:00:00Z');assert.equal(await authorize(),false);late++;return {status:'failed',run:{id:'late-run'}};}};
+   await scheduleTeamMorningBrief({...opts,now:()=>clock,runtime:lateRuntime}).tickCompany(A);assert.equal(late,1);
+   assert.deepEqual((await pool.query("SELECT state,run_id FROM public.workforce_team_morning_brief_slots WHERE local_day='2026-12-27'")).rows,[{state:'failed',run_id:null}]);
+   await scheduleTeamMorningBrief({...opts,now:()=>new Date('2026-12-26T23:30:00Z'),runtime:lateRuntime}).tickCompany(A);assert.equal(late,1,'no replay of a failed morning');
+   // Real lock wait starts while still in the morning, then clock/pause changes before the lock is acquired.
+   async function authorizationAfterWait(day,change){
+    let clock=new Date(day+"T23:59:00Z"),permitted;
+    const holder=await pool.connect();
+    try{
+     const runtime={async runTeamDuty(c,d,input,authorize){
+      await holder.query("BEGIN");
+      await holder.query("SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))",[A]);
+      const checking=authorize();
+      let waiting=false;
+      for(let i=0;i<100;i++){
+       waiting=(await pool.query("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND wait_event='advisory') AS waiting")).rows[0].waiting;
+       if(waiting)break;await new Promise(r=>setTimeout(r,20));
+      }
+      assert.equal(waiting,true);
+      if(change==="time")clock=new Date(clock.getTime()+60000);
+      else await holder.query("UPDATE public.workforce_team_morning_brief_settings SET enabled=false,revision=revision+1 WHERE company_id=$1",[A]);
+      await holder.query("COMMIT");
+      permitted=await checking;
+      return {status:"failed",run:{id:"blocked-run"}};
+     }};
+     await scheduleTeamMorningBrief({...opts,now:()=>clock,runtime}).tickCompany(A);
+     assert.equal(permitted,false,change+" changed during real 710 wait");
+    }finally{await holder.query("ROLLBACK");holder.release();}
+   }
+   await authorizationAfterWait("2026-12-28","time");
+   await authorizationAfterWait("2026-12-29","pause");
+   await pool.query("UPDATE public.workforce_team_morning_brief_settings SET enabled=true,revision=1 WHERE company_id=$1",[A]);
+   // While a set waits on 710 it must not hold membership SHARE locks, and a
+   // role change before admission must deny the setting mutation.
+   const setterLock=await pool.connect();let saving;
+   try{
+    await setterLock.query("BEGIN");
+    await setterLock.query("SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))",[A]);
+    saving=call("PUT","owner-a",A,{...on,expectedRevision:1});
+    let waiting=false;
+    for(let i=0;i<100;i++){
+     waiting=(await pool.query("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND wait_event='advisory') AS waiting")).rows[0].waiting;
+     if(waiting)break;await new Promise(r=>setTimeout(r,20));
+    }
+    assert.equal(waiting,true);
+    await setterLock.query("SET LOCAL lock_timeout='500ms'");
+    await setterLock.query("UPDATE user_company_memberships SET role='admin' WHERE user_id='owner-a' AND company_id=$1",[A]);
+    await setterLock.query("COMMIT");
+    assert.equal((await saving).status,403);
+    assert.equal((await pool.query("SELECT revision FROM workforce_team_morning_brief_settings WHERE company_id=$1",[A])).rows[0].revision,1);
+    await pool.query("UPDATE user_company_memberships SET role='owner' WHERE user_id='owner-a' AND company_id=$1",[A]);
+   }finally{await setterLock.query("ROLLBACK");setterLock.release();await saving?.catch(()=>{});}
    const nextDay=new Date('2026-12-23T22:00:00Z');
    const claimed=await store.claim(A,nextDay);assert.ok(claimed);
    await pool.query("UPDATE user_subscriptions SET status='canceled' WHERE id='s'");assert.equal(await store.authorized(A,claimed.setting,claimed.grant),false);

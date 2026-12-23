@@ -27,7 +27,7 @@ const WEBHOOK_SECRET = 'whsec_local_stand_in_only';
 const DAY = 86400;
 
 function standIn(prefix) {
-  const state = { sessions: [], subscriptions: new Map(), customers: 0 };
+  const state = { sessions: [], subscriptions: new Map(), customers: 0, updates: [] };
   const server = createServer((req, res) => {
     let body = '';
     req.on('data', (c) => { body += c; });
@@ -50,6 +50,15 @@ function standIn(prefix) {
       if (req.method === 'GET' && path.startsWith('/v1/subscriptions/')) {
         const sub = state.subscriptions.get(path.split('/').pop());
         return sub ? send(200, sub) : send(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such subscription' } });
+      }
+      if (req.method === 'POST' && path.startsWith('/v1/subscriptions/')) {
+        // A plan change: the stand-in records the new price and metadata on the stored subscription.
+        const sub = state.subscriptions.get(path.split('/').pop());
+        if (!sub) return send(404, { error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such subscription' } });
+        state.updates.push({ id: sub.id, form });
+        sub.items.data[0].price = { id: form.get('items[0][price]') };
+        sub.metadata = { ...sub.metadata, ...(form.get('metadata[planId]') ? { planId: form.get('metadata[planId]') } : {}) };
+        return send(200, sub);
       }
       send(400, { error: { type: 'invalid_request_error', message: `stand-in has no ${req.method} ${path}` } });
     });
@@ -119,6 +128,16 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
     const r = await db.query(`INSERT INTO plans (name, display_name, description, monthly_price, stripe_monthly_price_id, is_active, features)
       VALUES ($1, $1, 'Synthetic plan', $2, $3, true, $4::jsonb) RETURNING id`, [`${name}_${run}`, price, `price_${name}_monthly`, JSON.stringify(features)]);
     plans[name] = r.rows[0].id;
+  }
+  // An own-key plan kept ready but not on sale (#1089), and an ordinary paid plan with no Titan Zero tier.
+  {
+    const features = { titan_zero_commercial: { catalogue_version: '2026-12-19', tier: 'assistant', funding: 'byok', origin: 'native', currency: 'AUD' } };
+    const r = await db.query(`INSERT INTO plans (name, display_name, description, monthly_price, stripe_monthly_price_id, is_active, features)
+      VALUES ($1, $1, 'Synthetic plan', '79.00', 'price_byok_monthly', false, $2::jsonb) RETURNING id`, [`byok_${run}`, JSON.stringify(features)]);
+    plans.byokInactive = r.rows[0].id;
+    const o = await db.query(`INSERT INTO plans (name, display_name, description, monthly_price, stripe_monthly_price_id, is_active)
+      VALUES ($1, $1, 'Synthetic plan', '19.00', 'price_other_monthly', true) RETURNING id`, [`other_${run}`]);
+    plans.untiered = o.rows[0].id;
   }
 
   const app = express();
@@ -287,6 +306,34 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
     assert.equal(await fdLevel(companyA), 'agent_team', 'the plugin gets Agent Teams too');
   });
 
+  await t.test('changing plan to Assistant moves a paired plugin site to Assistant at once, not at renewal', async () => {
+    const res = await post('/change-plan', { newPlanId: plans.assistant, billingPeriod: 'monthly' }, token(owner, companyA));
+    assert.equal(res.status, 200, await res.clone().text());
+    assert.equal(state.updates.at(-1).form.get('items[0][price]'), 'price_assistant_monthly');
+    assert.equal((await row(owner)).plan_id, plans.assistant);
+    assert.equal(await fdLevel(companyA), 'assistant', 'no Agent Teams left on the plugin after a downgrade');
+  });
+
+  await t.test('a plan that is not on sale cannot be switched to', async () => {
+    const updates = state.updates.length;
+    const res = await post('/change-plan', { newPlanId: plans.byokInactive, billingPeriod: 'monthly' }, token(owner, companyA));
+    assert.equal(res.status, 404);
+    assert.equal(state.updates.length, updates, 'Stripe is not asked to change the price');
+    assert.equal((await row(owner)).plan_id, plans.assistant);
+    assert.equal(await fdLevel(companyA), 'assistant');
+  });
+
+  await t.test('switching to a paid plan without a Titan Zero tier takes the plugin back to free', async () => {
+    assert.equal((await post('/change-plan', { newPlanId: plans.untiered, billingPeriod: 'monthly' }, token(owner, companyA))).status, 200);
+    assert.equal(await fdLevel(companyA), 'free');
+  });
+
+  await t.test('changing plan back to Agent Teams gives the plugin Agent Teams at once', async () => {
+    assert.equal((await post('/change-plan', { newPlanId: plans.agent_team, billingPeriod: 'monthly' }, token(owner, companyA))).status, 200);
+    assert.equal((await row(owner)).plan_id, plans.agent_team);
+    assert.equal(await fdLevel(companyA), 'agent_team');
+  });
+
   await t.test('a cancellation never lowers a Front Desk level an admin set by hand', async () => {
     await db.query(`UPDATE tzfd_company_plans SET plan_level = 'agent_team', updated_by = 'admin-pilot' WHERE company_id = $1`, [companyA]);
     const meta = { userId: owner, planId: plans.agent_team, companyId: companyA };
@@ -337,12 +384,37 @@ test('Stripe subscription checkout, renewal and cancellation bind paid AI to the
       assert.equal((await row(solo)).company_id, companyC);
       assert.equal((await row(solo)).status, 'active');
       assert.equal(await entitledBound(companyC), true);
+      assert.equal(await fdLevel(companyC), 'assistant', 'the plugin level follows the manual switch');
 
       assert.equal((await patch(twoBusinessOwner)).status, 200);
       assert.equal((await row(twoBusinessOwner)).company_id, null, 'owner of two businesses: no guess');
     } finally {
       srv.close();
     }
+  });
+
+  await t.test('one active plan per business: a plugin-bought plan or another owner\'s plan blocks a second checkout', async () => {
+    const companyD = randomUUID(), buyer = randomUUID(), coOwner = randomUUID();
+    await db.query(`INSERT INTO companies (id, name) VALUES ($1, 'Synthetic D')`, [companyD]);
+    for (const [id, email] of [[buyer, `d-buyer-${run}@example.test`], [coOwner, `d-co-${run}@example.test`]]) {
+      await db.query(`INSERT INTO users (id, email, password, name) VALUES ($1, $2, 'x', 'Synthetic')`, [id, email]);
+      await db.query(`INSERT INTO user_company_memberships (user_id, company_id, role) VALUES ($1, $2, 'owner')`, [id, companyD]);
+    }
+    const pluginFeatures = { titan_zero_commercial: { catalogue_version: '2026-12-19', tier: 'assistant', funding: 'byok', origin: 'plugin', currency: 'AUD' } };
+    const pluginPlan = (await db.query(`INSERT INTO plans (name, display_name, description, monthly_price, stripe_monthly_price_id, is_active, features)
+      VALUES ($1, $1, 'Synthetic plan', '79.00', 'price_plugin_monthly', true, $2::jsonb) RETURNING id`, [`plugin_${run}`, JSON.stringify(pluginFeatures)])).rows[0].id;
+    const sub = (await db.query(`INSERT INTO user_subscriptions (user_id, plan_id, status, current_period_end, company_id)
+      VALUES ($1, $2, 'active', now() + interval '30 days', $3::uuid) RETURNING id`, [buyer, pluginPlan, companyD])).rows[0].id;
+    const sessions = state.sessions.length;
+    for (const who of [buyer, coOwner]) {
+      const res = await post('/create-checkout-session', { type: 'subscription', planId: plans.assistant, billingPeriod: 'monthly' }, token(who, companyD));
+      assert.equal(res.status, 409, await res.clone().text());
+    }
+    assert.equal(state.sessions.length, sessions, 'no Stripe checkout was started');
+    // The same buyer's own app plan is still replaced by a new checkout, as before.
+    await db.query(`UPDATE user_subscriptions SET plan_id = $2 WHERE id = $1`, [sub, plans.assistant]);
+    assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(buyer, companyD))).status, 200);
+    assert.equal((await post('/create-checkout-session', { type: 'subscription', planId: plans.agent_team, billingPeriod: 'monthly' }, token(coOwner, companyD))).status, 409, 'another owner still cannot add a second plan');
   });
 
   await t.test('an unsigned or wrongly signed webhook is rejected', async () => {

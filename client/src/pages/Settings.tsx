@@ -23,6 +23,7 @@ import { FrontDeskConnections } from "@/components/settings/FrontDeskConnections
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useMemo, useState, useEffect, Suspense } from "react";
 import { useSearch } from "wouter";
+import { useRosterScope } from "@/pages/workforce/Roster";
 import { usePluginRegistry } from "@/contexts/plugin-registry";
 import { useTranslation } from "react-i18next";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -184,9 +185,13 @@ export default function Settings() {
     queryKey: ["/api/auth/me"],
   });
 
+  // Front Desk sites belong to the business, so its owners and admins manage them (the API checks the same company
+  // role). user.role is the platform role, which a business owner doesn't hold, so it alone would hide the tab (#707).
+  const frontDeskScope = useRosterScope();
+  const canManageFrontDesk = user?.role === "admin" || frontDeskScope.valid;
   const activeTab = availableSettingsTab(requestedTab, {
     developer: isRestApiPluginEnabled,
-    frontDesk: user?.role === "admin",
+    frontDesk: canManageFrontDesk,
     pluginTabs: settingsTabs.map(tab => tab.id),
   });
 
@@ -430,7 +435,7 @@ export default function Settings() {
               {tab.label}
             </TabsTrigger>
           ))}
-          {user?.role === "admin" && (
+          {canManageFrontDesk && (
             <TabsTrigger value="front-desk" data-testid="tab-front-desk">
               <Globe className="h-4 w-4 mr-2" />
               {t('settings.frontDesk.tab', 'Front Desk')}
@@ -644,7 +649,7 @@ export default function Settings() {
           </TabsContent>
         ))}
 
-        {user?.role === "admin" && (
+        {canManageFrontDesk && (
           <TabsContent value="front-desk" className="space-y-6">
             <FrontDeskConnections />
           </TabsContent>

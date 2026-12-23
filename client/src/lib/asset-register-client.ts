@@ -4,11 +4,12 @@ import { z } from "zod";
 import { AuthStorage } from "@/lib/auth-storage";
 import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
 import { apiRequest } from "@/lib/queryClient";
-import { assetPath, confirmsAttempt, ASSET_PAGE_SIZE, type RegistrationAttempt, type FuelAttempt, type ServiceAttempt } from "@/lib/asset-entry";
+import { assetPath, confirmsRegistration, confirmsFleetRecord, confirmsConditionChange, ASSET_PAGE_SIZE, type RegistrationAttempt, type FuelAttempt, type ServiceAttempt } from "@/lib/asset-entry";
 export { assetPath, litresToMl, odometer, serviceTypeKey, prepareRegistration, prepareFuel, prepareService, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, runAttemptSave, runAttemptDiscard, type AttemptKind, type AttemptLock, type RegistrationAttempt, type FuelAttempt, type ServiceAttempt } from "@/lib/asset-entry";
 
 export type AssetScope = { companyId: string; actorId: string };
 export const ASSET_TYPES = ["equipment", "vehicle", "tool", "ppe_reusable", "container", "other"] as const;
+export const ASSET_LIFECYCLE_STATES = ["registered","available","assigned","in_service","maintenance_due","under_maintenance","damaged","lost","retired"] as const;
 export const ASSET_CONDITIONS = ["unknown", "new", "good", "fair", "poor", "damaged", "unserviceable"] as const;
 export const ASSET_TYPE_LABELS: Record<(typeof ASSET_TYPES)[number], string> = {
   equipment: "Equipment", vehicle: "Vehicle", tool: "Tool", ppe_reusable: "Reusable PPE", container: "Container", other: "Other",
@@ -33,7 +34,7 @@ export const assetSchema = z.object({
   name: z.string().min(1).max(200),
   serialNumber: z.string().max(128).nullable(),
   conditionState: z.enum(ASSET_CONDITIONS),
-  lifecycleState: z.string().min(1).max(40),
+  lifecycleState: z.enum(ASSET_LIFECYCLE_STATES),
   version: z.number().int().positive(),
 }).passthrough();
 export type Asset = z.infer<typeof assetSchema>;
@@ -68,30 +69,35 @@ export async function listAssets(s: AssetScope, assetType: string | null, offset
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) throw new Error("Invalid asset page.");
   const query = new URLSearchParams({ limit: String(ASSET_PAGE_SIZE), offset: String(offset) });
   if (assetType) query.set("assetType", assetType);
-  return (await request(s, "GET", "?" + query, z.array(assetSchema).max(ASSET_PAGE_SIZE))).map((row) => owned(s, row));
+  const rows = (await request(s, "GET", "?" + query, z.array(assetSchema).max(ASSET_PAGE_SIZE))).map((row) => owned(s, row));
+  if (new Set(rows.map(row => row.id.toLowerCase())).size !== rows.length || rows.some(row => assetType !== null && row.assetType !== assetType)) throw new Error("Asset list did not match this request. Refresh the list.");
+  return rows;
 }
 export async function registerAsset(s: AssetScope, attempt: RegistrationAttempt) {
   const saved = owned(s, await request(s, "POST", "", assetSchema, attempt));
-  if (!confirmsAttempt(saved, attempt.assetId)) throw new Error("The saved asset did not match this request. Refresh the list before trying again.");
+  if (!confirmsRegistration(saved, attempt)) throw new Error("The saved asset did not match this request. Refresh the list before trying again.");
   return saved;
 }
 export async function changeCondition(s: AssetScope, asset: Asset, conditionState: string) {
-  return owned(s, await request(s, "PATCH", assetPath(asset.id, "/condition"), assetSchema, { expectedVersion: asset.version, conditionState }));
+  owned(s, asset);
+  const saved = owned(s, await request(s, "PATCH", assetPath(asset.id, "/condition"), assetSchema, { expectedVersion: asset.version, conditionState }));
+  if (!confirmsConditionChange(saved, asset, conditionState)) throw new Error("The saved condition did not match this request. Refresh the list before trying again.");
+  return saved;
 }
 export async function readFleet(s: AssetScope, assetId: string, asOf: string) {
   const data = await request(s, "GET", assetPath(assetId, "/fleet?" + new URLSearchParams({ asOf })), fleetSchema);
-  if (data.asset.id !== assetId) throw new Error("Vehicle changed; reload the workspace.");
+  if (data.asset.id !== assetId || data.asOf !== asOf) throw new Error("Vehicle changed; reload the workspace.");
   owned(s, data.asset);
   return data;
 }
 const fleetReceipt = z.object({ id: z.string().uuid(), companyId: z.string().uuid(), assetId: z.string().uuid() }).passthrough();
 export async function recordFuel(s: AssetScope, assetId: string, attempt: FuelAttempt) {
   const saved = owned(s, await request(s, "POST", assetPath(assetId, "/fleet/fuel"), fleetReceipt, attempt));
-  if (!confirmsAttempt(saved, attempt.id, assetId)) throw new Error("The saved fuel record did not match this request. Refresh before trying again.");
+  if (!confirmsFleetRecord(saved, assetId, attempt)) throw new Error("The saved fuel record did not match this request. Refresh before trying again.");
   return saved;
 }
 export async function recordService(s: AssetScope, assetId: string, attempt: ServiceAttempt) {
   const saved = owned(s, await request(s, "POST", assetPath(assetId, "/fleet/service"), fleetReceipt, attempt));
-  if (!confirmsAttempt(saved, attempt.id, assetId)) throw new Error("The saved service record did not match this request. Refresh before trying again.");
+  if (!confirmsFleetRecord(saved, assetId, attempt)) throw new Error("The saved service record did not match this request. Refresh before trying again.");
   return saved;
 }

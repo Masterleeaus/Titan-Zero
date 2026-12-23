@@ -1,18 +1,21 @@
+import { countOutstandingQuotes } from '../modules/business/quote-outstanding.mjs';
 import { inspectOverdueServiceInvoices } from '../modules/business/service-invoice-overdue.mjs';
 import type { TenantQueryClient } from '../infrastructure/database/tenant-context.ts';
 import type { ToolDefinition } from '../workforce/runtime/tool-registry.ts';
 
 export const JOB_COUNT_TOOL = 'workspace.jobs.count';
 export const OVERDUE_COUNT_TOOL = 'workspace.invoices.overdue_count';
-export type BusinessCountTool = typeof JOB_COUNT_TOOL | typeof OVERDUE_COUNT_TOOL;
+export const QUOTE_FOLLOW_UP_COUNT_TOOL = 'workspace.quotes.follow_up_count';
+export type BusinessCountTool = typeof JOB_COUNT_TOOL | typeof OVERDUE_COUNT_TOOL | typeof QUOTE_FOLLOW_UP_COUNT_TOOL;
 export const businessCountBindings = Object.freeze([
+  Object.freeze({ name: QUOTE_FOLLOW_UP_COUNT_TOOL, aliases: Object.freeze(['quote follow-up count', 'quotes due for follow-up', 'count quotes due for follow-up', 'how many quotes are due for follow-up', 'how many quotes are due for follow-up?', 'how many quotes need follow-up', 'how many quotes need follow-up?']) }),
   Object.freeze({ name: JOB_COUNT_TOOL, aliases: Object.freeze(['job count', 'count jobs', 'how many jobs do i have', 'how many jobs do i have?', 'how many jobs', 'how many jobs?', 'number of jobs', 'total jobs']) }),
   Object.freeze({ name: OVERDUE_COUNT_TOOL, aliases: Object.freeze(['overdue invoice count', 'count overdue invoices', 'how many overdue invoices do i have', 'how many overdue invoices do i have?', 'how many overdue invoices', 'how many overdue invoices?', 'overdue invoices', 'number of overdue invoices']) }),
 ]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validCount = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const validActor = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value);
-const validTool = (value: unknown): value is BusinessCountTool => value === JOB_COUNT_TOOL || value === OVERDUE_COUNT_TOOL;
+const validTool = (value: unknown): value is BusinessCountTool => value === JOB_COUNT_TOOL || value === OVERDUE_COUNT_TOOL || value === QUOTE_FOLLOW_UP_COUNT_TOOL;
 
 /** Native owner/admin permission is checked on the same pinned connection as the read.
  * The human actor comes from the registry, not request params or model output. */
@@ -23,6 +26,11 @@ export async function readBusinessCount(db: Pick<TenantQueryClient, 'query'>, co
   );
   const row = membership.rows[0];
   if (membership.rows.length !== 1 || row?.tenant !== companyId || (row.role !== 'owner' && row.role !== 'admin')) throw new Error('Business read denied');
+  if (tool === QUOTE_FOLLOW_UP_COUNT_TOOL) {
+    const summary = await countOutstandingQuotes(db, companyId);
+    if (!validCount(summary.count)) throw new Error('Business count unavailable');
+    return summary.count;
+  }
   if (tool === OVERDUE_COUNT_TOOL) {
     const summary: unknown = await inspectOverdueServiceInvoices(db, companyId);
     if (!summary || typeof summary !== 'object' || !('count' in summary) || !validCount(summary.count)) throw new Error('Business count unavailable');

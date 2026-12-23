@@ -138,7 +138,8 @@ test('native manual completion review: actual durable runner, semantic receipts,
   assert.equal((await request('owner','PUT',{mode:'manual',expectedRevision:activeAuto.revision,confirmed:true},'/mode')).status,409);
   allowlist=[B];await tick();
   assert.equal((await db.query("SELECT count(*)::int AS n FROM staff_tasks")).rows[0].n,1);
-  allowlist=[A];await tick();
+  // Both explicitly listed companies are visited in one scheduled sweep, but only A has an active task.
+  allowlist=[A,B];await tick();
   const second=await read();assert.equal(second.runPhase,"completed");assert.equal(second.manualOnly,false);
   assert.equal(reports.at(-1).dispatched,1);
   await tick();assert.equal(await dispatch(),null);

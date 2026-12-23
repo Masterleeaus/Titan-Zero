@@ -6,14 +6,17 @@ export function assetPath(id: string, suffix = "") {
 }
 /** Litres as typed by staff, to whole millilitres; null when not a positive amount up to 1000 L. */
 export function litresToMl(value: string): number | null {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0 || n > 1000) return null;
-  return Math.round(n * 1000);
+  const text = value.trim();
+  if (!/^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/.test(text)) return null;
+  const n = Number(text), ml = Math.round(n * 1000);
+  return Number.isSafeInteger(ml) && ml >= 1 && ml <= 1000000 ? ml : null;
 }
 /** Optional whole kilometres; undefined when the text is not a valid reading. */
 export function odometer(value: string): number | null | undefined {
   if (!value.trim()) return null;
-  const n = Number(value);
+  const text = value.trim();
+  if (!/^[0-9]+$/.test(text)) return undefined;
+  const n = Number(text);
   return Number.isSafeInteger(n) && n >= 0 && n <= 10000000 ? n : undefined;
 }
 /** Service type key the API accepts, from a label such as "Oil change". */
@@ -38,7 +41,35 @@ export function prepareService(input: { servicedOn: string; serviceType: string;
 }
 /** The saved record must be the one this attempt sent; anything else is not a confirmed save. */
 export function confirmsAttempt(saved: { id?: unknown; assetId?: unknown } | null | undefined, id: string, assetId?: string): boolean {
-  return !!saved && saved.id === id && (assetId === undefined || saved.assetId === undefined || saved.assetId === assetId);
+  return !!saved && saved.id === id && (assetId === undefined || saved.assetId === assetId);
+}
+
+/** Mutation receipts must confirm the immutable submitted fields, not merely an identifier. */
+type ReceiptView = Record<string, unknown>;
+const exactFields = (row: ReceiptView, fields: ReceiptView) =>
+  Object.entries(fields).every(([key, value]) => Object.hasOwn(row, key) && row[key] === value);
+function conditionLifecycle(condition: string, fallback: unknown): unknown {
+  if (condition === "damaged") return "damaged";
+  if (condition === "unserviceable") return "under_maintenance";
+  return fallback;
+}
+export function confirmsRegistration(saved: ReceiptView, attempt: RegistrationAttempt): boolean {
+  const { assetId, ...fields } = attempt;
+  const lifecycleState = conditionLifecycle(fields.conditionState, "registered");
+  return exactFields(saved, { id: assetId, ...fields, version: 1, lifecycleState });
+}
+export function confirmsFleetRecord(saved: ReceiptView, assetId: string, attempt: FuelAttempt | ServiceAttempt): boolean {
+  return exactFields(saved, { ...attempt, assetId });
+}
+export function confirmsConditionChange(saved: ReceiptView, previous: ReceiptView, conditionState: string): boolean {
+  if (["retired","lost","assigned","in_service"].includes(String(previous.lifecycleState)) ||
+      typeof previous.version !== "number" || !Number.isSafeInteger(previous.version) ||
+      previous.version < 1 || previous.version > 2147483646) return false;
+  const lifecycleState = conditionLifecycle(conditionState, previous.lifecycleState);
+  const unchanged = conditionState === previous.conditionState && lifecycleState === previous.lifecycleState;
+  return exactFields(saved, { id: previous.id, companyId: previous.companyId, assetType: previous.assetType,
+    name: previous.name, serialNumber: previous.serialNumber, conditionState, lifecycleState,
+    version: previous.version + (unchanged ? 0 : 1) });
 }
 
 /** Latest-request guard: a response is applied only if no newer request started after it. */

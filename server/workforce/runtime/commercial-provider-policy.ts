@@ -4,7 +4,7 @@
  * separately by trusted server code; no key from request data or fallback across funding.
  */
 import { withTenant, isCompanyId, type TenantPool, type TenantQueryClient } from '../../infrastructure/database/tenant-context.ts';
-import { decodeCommercialGrant, managedMonthlyAllowanceAudMicros, type CommercialGrant, type CommercialOrigin, type CommercialTier } from './commercial-entitlement.ts';
+import { decodeCommercialGrant, managedMonthlyAllowanceAudMicros, usableCommercialGrant, type CommercialGrant, type CommercialOrigin, type CommercialTier } from './commercial-entitlement.ts';
 import { readCompanyAiBudget } from './company-ai-budget.ts';
 import type { CommercialBudgetPolicy } from './model-budget.mjs';
 
@@ -35,8 +35,9 @@ export async function resolveCommercialAdmission(db:TenantQueryClient,companyId:
     !['native','plugin'].includes(origin)||!['assistant','team','smart_task'].includes(allowance)) return null;
   const {rows}=await db.query<Record<string,unknown>>('SELECT * FROM public.company_ai_commercial_grants($1::uuid)',[companyId]);
   const grant=decodeCommercialGrant(companyId,rows);
-  if(!grant||grant.origin!==origin||(allowance==='team'&&grant.tier!=='agent_team')||
-    (origin==='plugin'&&grant.funding!=='byok'))return null;
+  // One plan covers the app and Front Desk (owner decision, 23 December 2026): the request's
+  // origin no longer has to match where the plan was bought, and funding follows the plan.
+  if(!usableCommercialGrant(grant)||(allowance==='team'&&grant.tier!=='agent_team'))return null;
   const budget=await readCompanyAiBudget(db,companyId);
   if(!budget)return null;
   const managed=managedMonthlyAllowanceAudMicros(grant,config.managedCeilings);

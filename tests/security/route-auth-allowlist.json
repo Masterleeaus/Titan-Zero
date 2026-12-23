@@ -514,11 +514,11 @@
       "approvedBy": "owner approved 2026-11-18 (issue #320)"
     },
     {
-      "file": "server/modules/widget/widget-session-tool-routes.ts",
+      "file": "server/modules/widget/widget-booking-route.ts",
       "receiver": "router",
       "method": "POST",
       "path": "/widget/session/:sessionId/book-appointment",
-      "reason": "Public widget: config by public token with domain check, or session routes that compare the session token before acting.",
+      "reason": "Public widget booking: strict session token, active same-company widget and session locks, owner flag, domain and expiry checked in canonical transaction before write.",
       "approvedBy": "owner approved 2026-11-18 (issue #320)"
     },
     {

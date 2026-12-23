@@ -58,6 +58,21 @@ export function decodeCommercialGrant(companyId: string, rows: unknown): Commerc
   });
 }
 
+/** Owner decision (Jason, 23 December 2026, #710): one paid plan covers AI in the app and
+ * in the Front Desk plugin, from one company monthly budget, however it was bought.
+ * A grant's origin says only where it was sold. Plugin checkout sells BYOK only, so a
+ * plugin-origin managed plan is never a usable grant on any surface.
+ */
+export function usableCommercialGrant(grant: CommercialGrant | null): grant is CommercialGrant {
+  return !!grant && (grant.origin === 'native' || grant.funding === 'byok');
+}
+
+/** Phone, voice and missed-call features stay excluded for plugin-bought plans (#707, #1014),
+ * even though their AI now works in the app. Any voice or phone gate must use this. */
+export function commercialGrantAllowsVoice(grant: CommercialGrant | null): boolean {
+  return usableCommercialGrant(grant) && grant.origin === 'native';
+}
+
 export function createCommercialEntitlementReader(deps: { db: EntitlementQuery; now?: () => Date }) {
   const now = deps.now ?? (() => new Date());
   return Object.freeze({
