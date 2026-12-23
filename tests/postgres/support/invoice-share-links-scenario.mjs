@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import pg from 'pg';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './tenancy-migration-chain.mjs';
+import {seedPaidPlan} from './paid-plan-fixture.mjs';
 
 assert.ok(enabled,'Disposable PostgreSQL opt-in required');
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
@@ -23,6 +24,8 @@ try{
   GRANT SELECT ON public.companies TO desk_app;`);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member')");
  await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-member',$1,'member')",[A,B]);
+ // Quotes and invoices are paid features; both test companies hold a current paid plan.
+ await seedPaidPlan(db,A,'a-owner');await seedPaidPlan(db,B,'b-owner');
  const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Private Customer Name') RETURNING id",[A])).rows[0].id;
  const quotes=[];
  for(let n=0;n<2;n++){
