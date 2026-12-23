@@ -97,7 +97,7 @@ import FeaturesPage from "@/pages/FeaturesPage";
 import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
-import { StartCleaningBusinessPage, CleaningAcademyPage, ExpandCleaningBusinessPage, CleaningOpportunitiesPage, CleaningBusinessSoftwarePage, AiForCleaningBusinessesPage } from "@/pages/CleaningJourneyPages";
+import { StartCleaningBusinessPage, CleaningAcademyPage, ExpandCleaningBusinessPage, CleaningOpportunitiesPage, CleaningBusinessSoftwarePage, AIForCleaningBusinessesPage } from "@/pages/CleaningJourneyPages";
 import { CleaningHubPage, CleaningPricingPage, CleaningQuotingPage, CleaningJobCostingPage, CleaningChecklistsPage, CleaningRecurringPage, CleaningRoutePlanningPage, CleaningFollowUpPage, CleaningTrainingPage } from "@/pages/CleaningPages";
 import { CleaningToolsHubPage, CleaningInteractiveToolPage, CleaningServiceToolPage } from "@/pages/CleaningTools";
 import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
