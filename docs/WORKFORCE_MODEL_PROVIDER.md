@@ -15,7 +15,7 @@ The native runtime mounts the authenticated reactive Assistant and explicit Sale
 - WORKFORCE_MODEL_TIMEOUT_MS: 100–30000, default 10000.
 - WORKFORCE_MODEL_REASONING_EFFORT: optional; one of none, minimal, low, medium, high or xhigh (case-insensitive). Sent as `reasoning_effort` only when set. Reasoning models spend hidden reasoning tokens inside `max_completion_tokens`, so at their default effort a short draft can stop with `finish_reason: "length"` and the adapter reports `incomplete`. Leave it unset, or blank (spaces count as blank), for models without reasoning; an unknown value keeps the model off and startup logs say why. Accepted values depend on the model and are not checked at startup: a value the configured model does not take makes every call fail as unavailable (the provider answers HTTP 400). When it is set, the startup line names it so an operator can check it against the provider's model page.
 
-Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with `WORKFORCE_MODEL_REASONING_EFFORT=low`. Prices read 17 December 2026: input 100000 and output 500000 micros per million tokens; recheck before go-live.
+Owner decision, 18 December 2026 (#710): first live setup uses `gpt-6-luna` with `WORKFORCE_MODEL_REASONING_EFFORT=low`. Prices read 17 December 2026: input 100000 and output 500000 US-dollar micros per million tokens; recheck before go-live. The A$ settings are under "AI prices in A$" below.
 
 Owner decisions on AI limits (#710, #1089): the $8 Assistant and $25 Agent Teams monthly caps of 18 December 2026 are superseded. Jason then chose per-request token limits for each kind of request (17:12 UTC that day; the rows below), with each business's monthly cap set by its owner (`company_ai_monthly_budgets`, migration 0077) and no built-in amounts. The legacy `WORKFORCE_MODEL_*_MONTH_*` settings below apply only outside commercial mode.
 
@@ -158,4 +158,17 @@ Owner decision, 22 December 2026 (#710, #1089, Jason, 23:19 UTC): when Titan pay
 ```
 WORKFORCE_MANAGED_ASSISTANT_MONTH_AUD_MICROS=20000000
 WORKFORCE_MANAGED_TEAM_MONTH_AUD_MICROS=50000000
+```
+
+## AI prices in A$
+
+Owner decision, 22 December 2026 (#710, Jason, 23:59 UTC): the provider charges in US dollars, but every cap is in A$, so prices are converted at a fixed rate of **A$1 = US$0.65**. That is close to the rate in mid-December 2026; if the Australian dollar falls further, real spend can run slightly above a cap, which Jason accepted over a more cautious rate. Recheck the rate and the provider's price each month, and change `WORKFORCE_MODEL_PRICE_REVISION` whenever either changes.
+
+For `gpt-6-luna` at the 17 December 2026 list prices (US$0.10 input and US$0.50 output per million tokens), each A$ price is the US price divided by 0.65, rounded up to the next whole micro:
+
+```
+WORKFORCE_MODEL_PRICE_CURRENCY=AUD
+WORKFORCE_MODEL_PRICE_REVISION=gpt-6-luna-2026-12-17-usd0.65
+WORKFORCE_MODEL_INPUT_MICROS_PER_MILLION=153847
+WORKFORCE_MODEL_OUTPUT_MICROS_PER_MILLION=769231
 ```

@@ -65,3 +65,12 @@ test('the documented managed AI ceiling is A$20 Assistant and A$50 Agent Teams, 
   }, { connect: async () => { throw Error('no database in this check'); } });
   assert.deepEqual({ ...config.commercial.managedCeilings }, { assistant: 20_000_000, agent_team: 50_000_000 });
 });
+
+test('the documented A$ prices are the US list prices converted at A$1 = US$0.65, rounded up', () => {
+  const value = name => new RegExp(`^${name}=(\\S+)$`, 'm').exec(text)?.[1];
+  assert.equal(value('WORKFORCE_MODEL_PRICE_CURRENCY'), 'AUD');
+  assert.match(value('WORKFORCE_MODEL_PRICE_REVISION'), /^[A-Za-z0-9._:-]+$/);
+  const aud = usd => Math.ceil(usd / 0.65);
+  assert.equal(Number(value('WORKFORCE_MODEL_INPUT_MICROS_PER_MILLION')), aud(100000));
+  assert.equal(Number(value('WORKFORCE_MODEL_OUTPUT_MICROS_PER_MILLION')), aud(500000));
+});
