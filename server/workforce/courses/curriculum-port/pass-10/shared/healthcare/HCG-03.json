@@ -1,0 +1,141 @@
+{
+  "id": "HCG-03",
+  "title": "Documented cleaning schedules and outsourced cleaning",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Cleaning supervisors, contract cleaners and staff who work to a written cleaning schedule.",
+  "prerequisites": [
+    "HCG-01",
+    "HCG-02"
+  ],
+  "learningOutcomes": [
+    "Describe the content a written cleaning schedule has to include.",
+    "List the four elements an outsourced cleaning service must document.",
+    "Explain how a schedule is altered when one particular microbe is present."
+  ],
+  "instruction": [
+    {
+      "heading": "What the schedule must contain",
+      "body": "Every healthcare organisation should hold a written cleaning schedule. It names who is responsible for each task, sets out the roster, states how often each area or item is cleaned, and lists the product to use for each area. Staff also need education and training that matches their tasks, covering both routine and special cleaning."
+    },
+    {
+      "heading": "Outsourced cleaning",
+      "body": "A contract cleaner must set down how the work will be performed. That document covers four headings: how often and how each task is done; who works the roster, from permanent and part-time staff to relief workers and supervisors; what supplies and equipment are provided, including fluids and paper goods; and how the contractor manages the service on the ground. The B5.1 table offers a benchmark other settings may tailor."
+    },
+    {
+      "heading": "Changing the schedule for a known organism",
+      "body": "Every infection risk gets weighed, and the timetable changes whenever a known microbe is in the building. The guideline's illustration involves Clostridium difficile: surfaces get a detergent wash followed by hypochlorite. The illustration makes the point; the strength, mixing and wait time are set by the product label and the facility's approved instruction."
+    },
+    {
+      "heading": "Local adjustment",
+      "body": "The frequency table is a yardstick, not a law for every site. Each facility drafts its own timetable that fits its setting, then checks how that timetable performs. If the timetable seems wrong for your room, tell your supervisor in writing. Never alter a frequency or a product by yourself."
+    }
+  ],
+  "procedure": [
+    "Find the current schedule for your area and confirm its issue date.",
+    "Read the frequency and the product recorded for each item you clean.",
+    "Check the roster to confirm who is responsible for each task on your shift.",
+    "Note any outbreak or organism alert and check whether the schedule has been changed for it.",
+    "Record completed tasks against the schedule as you go, not from memory.",
+    "Raise any gap between the schedule and the area's real needs with your supervisor, in writing."
+  ],
+  "workedExamples": [
+    {
+      "situation": "You are a contract cleaner. A notice says a ward is managing a suspected C. difficile outbreak, but your schedule still shows detergent cleaning only.",
+      "decisionPrompt": "What is the right step?",
+      "reasoning": "Do not assume the old method still applies. Ask your supervisor for the updated instruction in writing, and follow it. The principle is that the schedule changes with the known organism."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Copy of the current cleaning schedule",
+    "Task record sheet or electronic log",
+    "Disposable gloves for the tasks listed"
+  ],
+  "commonErrors": [
+    {
+      "error": "Working from an outdated copy of the schedule.",
+      "prevention": "Confirm the issue date as each shift begins, and ask if the copy is stale."
+    },
+    {
+      "error": "Changing a frequency because a task seems unnecessary.",
+      "prevention": "Raise it with the supervisor. Frequencies are set by the facility's risk assessment."
+    },
+    {
+      "error": "Recording tasks from memory at the close of the shift.",
+      "prevention": "Record each task when it is completed, against its schedule line."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "If an outbreak notice changes a product or method, follow the written change. Do not substitute a stronger product without authorisation.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Learner can point to the current schedule and state its issue date.",
+    "Learner names the four elements an outsourced service must document.",
+    "Records match the schedule line by line."
+  ],
+  "documentationEvidence": [
+    "Task log checked against the current schedule",
+    "Written notice of any schedule change, with the date it was received"
+  ],
+  "summary": [
+    "A written schedule sets responsibility, roster, frequency and product for each area.",
+    "Outsourced cleaning must document its frequencies, staffing, equipment and management.",
+    "A known microbe triggers a timetable change, and the change arrives in writing."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "HCG-03-K01",
+      "question": "Which set of items must a written cleaning schedule contain?",
+      "options": [
+        "Only the names of the cleaners and their shift times and their days off",
+        "Responsibilities, the roster, the frequency of each task and the products to use.",
+        "The hourly pay rates of each cleaner and the bonus each one is paid for the year",
+        "Only the times the building opens and closes and the lift servicing dates"
+      ]
+    },
+    {
+      "id": "HCG-03-K02",
+      "question": "Which four elements must an outsourced cleaning service document?",
+      "options": [
+        "Frequencies and methods, staffing, equipment and consumables, and on-site management.",
+        "Brand names of the cleaners, their phone numbers, their uniforms and their car parks.",
+        "Only the price of each cleaning task and the cleaner's own hourly rate and tax",
+        "Just the total hours logged across the week and the total pay for the week"
+      ]
+    },
+    {
+      "id": "HCG-03-K03",
+      "question": "How does the timetable respond once a known microbe is present?",
+      "options": [
+        "Nothing changes, and the schedule is left as it was first written down",
+        "The schedule is adjusted for that agent, as the facility's risk assessment directs.",
+        "Cleaners stop working in the affected area until the area is reopened by the manager",
+        "Cleaners clean the area only once a year and only on the first day of spring"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Australian Guidelines for Prevention and Control of Infection in Healthcare, B1.4.2; rights: not held by user; reworded (no copying)",
+    "Source priority: the NHMRC guideline is an official Australian source. Where it conflicts with informal or in-house cleaning advice, the guideline governs the points this lesson relies on.",
+    "Australian Guidelines for Prevention and Control of Infection in Healthcare, edition note: the 2019 edition is the current edition (NHMRC, https://www.safetyandquality.gov.au/sites/default/files/2026-05/australian-guidelines-for-the-prevention-and-control-of-infection-in-healthcare.pdf; CONFIRMED in the figures register, checked 2026-11-02); the uploaded copy read on 2026-11-02 is the 2010 edition, so points taken from it are UNCONFIRMED against the 2019 text. The existing aged-care and medical-equipment lessons cite the 2019 edition.",
+    "UNCONFIRMED: the state-specific cleaning standards that the guideline mentions in B1.4.2 and B1.4.5 are not applied here, because they vary by state and were not checked."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

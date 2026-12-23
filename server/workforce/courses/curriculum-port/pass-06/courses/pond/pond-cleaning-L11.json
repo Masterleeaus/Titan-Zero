@@ -1,0 +1,220 @@
+{
+  "id": "pond-cleaning-L11",
+  "title": "Water conservation and environmental release for ponds",
+  "courseSlugs": [
+    "pond"
+  ],
+  "moduleTitle": "Workload and cost",
+  "layer": "business",
+  "lessonType": "C",
+  "estimatedMinutes": 40,
+  "audience": "Pond maintenance workers who top up, change or empty pond water, and who handle sludge, plants and fish during a service",
+  "prerequisites": [
+    "F03-L01",
+    "pond-cleaning-L03",
+    "NEW-POND-02"
+  ],
+  "learningOutcomes": [
+    "Separate evaporation from a leak in a pond by carrying out a bucket test and recording the result",
+    "Limit unnecessary water changes and top-ups, and explain the cost and stress they create",
+    "Refuse to release pond water, sludge, plants or fish to stormwater, a waterway or bushland without an approved route and the permit the state requires",
+    "Record the volume moved, the route, the approval and the person who approved it"
+  ],
+  "instruction": [
+    {
+      "heading": "Why pond water loss costs money",
+      "body": "Every litre lost from a pond has to be replaced, and each top-up changes the water the fish and plants live in. Evaporation on a hot, windy day is normal. A steady loss on a cool, still night can point to a leak, an overflowing or misaligned outlet, or a waterfall that splashes water out of the pond. Unnecessary water changes cost money, add stress for fish, and can upset the bacteria that keep the filter working. Cost reduction starts with finding the cause of loss, rather than adding water every visit without knowing why."
+    },
+    {
+      "heading": "The bucket test and unnecessary changes",
+      "body": "A simple bucket test separates evaporation from a leak. Place a bucket filled with pond water on a step within the pond, so that its water level is close to the pond's, and mark the level inside and outside the bucket at the start. Leave it for the same period, then compare the two marks. If the pond has dropped more than the water in the bucket, the loss is more likely a leak or an outlet problem, and it should be reported. The method is a practical technique and is not a certified test. Record the weather, the time and the result. Carry out a partial water change only when the test results, the client plan or a qualified specialist calls for one, and record the reason for it."
+    },
+    {
+      "heading": "Topping up with treated water",
+      "body": "When a top-up is needed, add water that has had its chlorine and chloramine removed, because both harm fish and the bacteria in the filter. Add the top-up slowly and avoid pouring it onto fish or plants. Do not add water from an unknown source, such as a dam, bore or natural waterway, without checking the rules first."
+    },
+    {
+      "heading": "Releasing water, sludge, plants and fish",
+      "body": "Pond water, sludge and removed plants must not be released into stormwater, a kerb drain, a gutter, bushland or a waterway unless the route has been confirmed in writing by the client, the council and the water authority. Councils regulate discharge routes for stormwater. One NSW council's factsheet treats discharging stormwater into the council sewer as an offence. That is a stormwater rule and does not decide the route for pond water. Fish are a separate matter. In Queensland, prohibited noxious fish cannot be brought in, and sightings of prohibited noxious fish and of sight-only restricted species have a 24-hour reporting limit to Biosecurity Queensland. For restricted fish such as carp and tilapia, the page says caught fish must be humanely killed straight away and disposed of away from water, and that they may not be kept, fed, given away, sold, used as bait or returned to water. In New South Wales, releasing fish into public waters such as rivers, creeks and impoundments needs a fish stocking permit under the Fisheries Management Act. The NSW page also places an abandoned pet fish in the same category as an abandoned cat or dog under section 11 of the Prevention of Cruelty to Animals Act 1979. Sludge and plant material may carry pest species and disease, so keep them on site until the approved disposal route is confirmed. Do not assume that any discharge route is allowed."
+    },
+    {
+      "heading": "Recording water movements",
+      "body": "Record the volume drained, topped up or removed where you know it, the route, the approval or permit relied on, the time, the reason, and the person who approved the move. Where the route is unknown, stop and refer rather than moving the water. A record that shows the route was approved protects the business and the client, and a record that shows the water went somewhere unknown does neither."
+    }
+  ],
+  "procedure": [
+    "Check the reason for water loss, and run a bucket test where the cause is not clear.",
+    "Record the weather, the test start and finish times, and the levels.",
+    "Report any suspected leak or outlet fault to the client and refer the repair.",
+    "Make a partial water change or top-up only where the test results or the client plan call for it, and record the reason.",
+    "Use water with chlorine and chloramine removed as the product label and the client plan direct.",
+    "Confirm the release route with the client, the council and the water authority before moving any water, sludge or plants.",
+    "Do not release fish. Refer any fish removal to the client and to the state rules for the species.",
+    "Record the volume, the route, the approval or permit and the person who approved it. Wear the PPE set by {{business:safety.required_ppe}} when handling sludge."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A client asks you to drain the pond onto the front lawn and into the kerb drain because the water is green and they want it gone.",
+      "decisionPrompt": "What is the correct response?",
+      "reasoning": "Do not drain to the lawn or the kerb drain. Explain the reason to the client, and say that the route must be confirmed with the council and the water authority first. Record the request, the refusal and the referral. If a partial change is needed for the green water, the plan decides the volume and the treated water used."
+    },
+    {
+      "situation": "A pond drops by a noticeable amount every night while the weather is still and cool, and the client asks for a top-up every visit.",
+      "decisionPrompt": "What should you do first?",
+      "reasoning": "Do not top up every visit without knowing why. Run a bucket test over a night, and compare the result with the weather. If the pond still drops more than the bucket, report a suspected leak or outlet fault and refer the repair. Record the test, the weather and the referral, so that the client can see why the top-ups were needed and the business can show the cost it saved."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Bucket for the bucket test and a marker for the water level",
+    "Dechlorinated water supply and product label for the treatment method",
+    "Sludge container with a lid for holding material on site",
+    "Gloves, eye protection and footwear with grip as set by {{business:safety.required_ppe}}",
+    "Water-movement record form or system"
+  ],
+  "commonErrors": [
+    {
+      "error": "Topping up every visit without finding the cause of the loss.",
+      "prevention": "Run a bucket test, record the weather and the result, and report a suspected leak."
+    },
+    {
+      "error": "Draining pond water to stormwater, a kerb drain or bushland without confirmed approval.",
+      "prevention": "Confirm the route with the client, the council and the water authority in writing before moving any water."
+    },
+    {
+      "error": "Releasing a fish, or moving fish or plants between ponds, because the client asks.",
+      "prevention": "Refuse the release and check the state rules. Record the request and the refusal."
+    },
+    {
+      "error": "Changing water on a fixed schedule rather than on the test results.",
+      "prevention": "Carry out partial changes only where the results or the plan call for them, and record the reason."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "In Queensland, prohibited noxious fish cannot be brought in, and sightings must be reported within a 24-hour limit. Restricted fish, including carp and tilapia, may not be kept, fed, given away, sold or released. The state's detailed species list and any further rules are checked on the state page before action.",
+      "licenceNotice": false
+    },
+    {
+      "point": "In New South Wales, releasing fish into public waters such as rivers, creeks and impoundments needs a fish stocking permit under the Fisheries Management Act, and possessing, buying, selling or moving the prohibited and notifiable species on the state schedules is illegal, with heavy penalties. The permit is separate from this lesson, and this lesson does not grant it.",
+      "licenceNotice": true
+    },
+    {
+      "point": "The council's stormwater rule is one example of council control and does not decide the pond route. Confirm the route with the council and the water authority before any discharge.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "A bucket test or other cause check is recorded before a top-up is made on a repeat loss.",
+    "No water, sludge or plant material leaves the site without a confirmed route and an approval recorded.",
+    "No fish is released, moved or sold under this lesson."
+  ],
+  "documentationEvidence": [
+    "Bucket test record with weather, times, levels and result",
+    "Top-up or partial change record with volume and the reason",
+    "Release route, approval or permit reference, and the approving person",
+    "Referral note for any suspected leak or outlet fault"
+  ],
+  "summary": [
+    "Find the cause of water loss with a bucket test before topping up.",
+    "Change water only where the results or the plan call for it, and record why.",
+    "Do not release pond water, sludge, plants or fish without a confirmed route and any permit the state requires.",
+    "Record the volume, the route, the approval and the approving person for every water movement."
+  ],
+  "businessFields": [
+    "{{business:materials.waste_procedure}}",
+    "{{business:quality.evidence_requirements}}",
+    "{{business:compliance.jurisdiction}}",
+    "{{business:compliance.policy_reference}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "pond-cleaning-L11-K01",
+      "question": "A client wants the pond emptied onto the lawn to save on water. What should you do?",
+      "options": [
+        "Empty it, because it is only water and it will soak into the lawn quickly without causing any harm to the grass or the soil",
+        "Confirm the release route with the client, council and water authority first, and do not release fish or sludge",
+        "Empty it if the fish are removed to a bucket first, since the fish will be safe then and the water can go to the lawn",
+        "Empty it only when it is raining, since the rain will carry the water away from the lawn and the pond"
+      ]
+    },
+    {
+      "id": "pond-cleaning-L11-K02",
+      "question": "A pond drops by a noticeable amount every night in still, cool weather. What is the best first step?",
+      "options": [
+        "Top it up every night without checking the cause, since the level must be kept full for the fish to survive",
+        "Empty half the pond and refill it, since the water will then be fresh and clean for the fish and plants",
+        "Run a bucket test to separate evaporation from a leak, then report a suspected leak if the loss continues",
+        "Add a water conditioner and wait a week, since the product should stop the loss of water from the pond"
+      ]
+    },
+    {
+      "id": "pond-cleaning-L11-K03",
+      "question": "A client in New South Wales asks you to release unwanted goldfish into a local creek. What is the correct response?",
+      "options": [
+        "Release them, because goldfish are natural to waterways and will survive in the creek easily and happily",
+        "Release them only if they are small enough to be hidden in the reeds by the creek bank and not seen",
+        "Release them if the client signs a form that takes all responsibility for the release and the outcome",
+        "Refuse. Release into NSW public waters needs a fish stocking permit, and dumping an unwanted fish is an offence"
+      ]
+    }
+  ],
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Your legal obligation for invasive freshwater animals",
+      "url": "https://www.qld.gov.au/environment/plants-animals/animals/pests-diseases/invasive-fish/legal-obligations",
+      "pageDate": "Last updated 28 May 2026; last reviewed 27 April 2026",
+      "checked": "2026-11-03",
+      "covers": "Search qld.gov.au for 'invasive fish legal obligations' and read the sighting-report and restricted-fish sections. Publisher: Queensland Government."
+    },
+    {
+      "id": "R2",
+      "title": "Aquarium owners and trade",
+      "url": "https://www.dpi.nsw.gov.au/dpi/biosecurity/aquatic-biosecurity/aquarium-owners-and-trade",
+      "pageDate": "no date shown",
+      "checked": "2026-11-03",
+      "covers": "Search dpi.nsw.gov.au for 'aquarium owners and trade' and read the release, dumping and prohibited-species sections. Publisher: NSW Department of Primary Industries."
+    },
+    {
+      "id": "R3",
+      "title": "Storm Water factsheet",
+      "url": "https://www.gisc.nsw.gov.au/files/assets/public/environmental-services/documents/stormwater-advisory-handout_1.pdf",
+      "pageDate": "no date shown",
+      "checked": "2026-11-03",
+      "covers": "Open the Glen Innes Severn Council stormwater factsheet from its website and read the section on discharge to the council sewer. Publisher: Glen Innes Severn Council (NSW)."
+    }
+  ],
+  "referencesAtStart": "Official sources for this lesson: Queensland Government, Your legal obligation for invasive freshwater animals (last updated 28 May 2026; last reviewed 27 April 2026); NSW Department of Primary Industries, Aquarium owners and trade (no date shown); Glen Innes Severn Council, Storm Water factsheet (no date shown).",
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "SRC-P2 Queensland Government, Your legal obligation for invasive freshwater animals, https://www.qld.gov.au/environment/plants-animals/animals/pests-diseases/invasive-fish/legal-obligations, checked 2026-11-02, page last updated 28 May 2026, reviewed 27 April 2026. Used for the 24-hour sighting report, the restricted species that include carp and tilapia, and the keeping, feeding, giving away, sale and release restrictions. The page also states the rules on catching and bait, which are not used in this lesson.",
+    "SRC-P3 NSW Department of Primary Industries, Aquarium owners and trade, https://www.dpi.nsw.gov.au/dpi/biosecurity/aquatic-biosecurity/aquarium-owners-and-trade, checked 2026-11-02, no page date shown. Used for the statement that release into NSW public waters needs a fish stocking permit under the Fisheries Management Act, that dumping an unwanted pet fish is treated as dumping a cat or dog under section 11 of the Prevention of Cruelty to Animals Act 1979, and that possession, purchase, sale and movement of the scheduled species are illegal.",
+    "SRC-P11 Glen Innes Severn Council, Storm Water factsheet, https://www.gisc.nsw.gov.au/files/assets/public/environmental-services/documents/stormwater-advisory-handout_1.pdf, checked 2026-11-02, no date shown. Used only for the stormwater rule example: discharge of stormwater to the council sewer is an offence under the Local Government Act 1993 in that council area. The factsheet does not address pond or pool water, and is one council's document.",
+    "research/topics/pond.md sections 2, 5 and 7, checked 2026-11-02: water-change and bucket-test methods are technique points with no source checked in that pass.",
+    "UNCONFIRMED: discharge routes for pond water in each state and territory and in each council area; the method for removing chlorine and chloramine; water extraction rules; biosecurity rules for states other than Queensland and New South Wales; the species list in each state's schedules.",
+    "Official references in officialReferences were read on 2026-11-03 (R1 to R3). The SRC entries above remain as the earlier source trail."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "referencesAtEnd": "Check the current rule for each point on the official pages listed above: Queensland Government, Your legal obligation for invasive freshwater animals (last updated 28 May 2026; last reviewed 27 April 2026); NSW Department of Primary Industries, Aquarium owners and trade (no date shown); Glen Innes Severn Council, Storm Water factsheet (no date shown).",
+  "images": [
+    {
+      "src": "/academy/library/photos/aquatic/pond-photo-82213c7c-12.jpg",
+      "alt": "Pond and water-feature maintenance illustration",
+      "kind": "photo",
+      "origin": "pond"
+    },
+    {
+      "src": "/academy/library/photos/aquatic/pond-photo-82213c7c-13.jpg",
+      "alt": "Pond and water-feature maintenance illustration",
+      "kind": "photo",
+      "origin": "pond"
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

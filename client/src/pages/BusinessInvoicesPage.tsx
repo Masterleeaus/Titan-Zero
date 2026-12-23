@@ -14,7 +14,7 @@ import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
 import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
 
-import { blocksNewInvoiceReceipt } from "@/lib/invoice-receipt-entry-policy";
+import { blocksNewInvoiceReceipt, INVOICE_RECEIPT_VERIFICATION_LIMIT } from "@/lib/invoice-receipt-entry-policy";
 import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
 import { qrSvg } from "@/lib/qr-code";
 
@@ -256,7 +256,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
     try{
       checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);
       if(retry.error)throw new Error(retry.error);
-      if(newReceiptBlocked)throw new Error("Reconcile the recorded receipts before entering another payment.");
+      if(newReceiptBlocked)throw new Error("Contact the business owner to reconcile the receipt history before entering another payment.");
       // Never silently turn an explicit retry into a new payment, or a new
       // payment into a retry discovered in a different tab.
       payment.mutate({expected:retry.payment,amount,method,receivedOn,reference:reference.trim(),evidenceNote:evidenceNote.trim(),confirmedReceived});
@@ -273,7 +273,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
   const instructions=useQuery({queryKey:["invoice-payment-instructions",i.companyId,actorId,i.id,i.status,i.issuedAt],queryFn:async()=>
     verifiedInvoicePaymentInstructions((await read<{data:unknown}>(invoicePath(i.id,"payment-instructions"),{companyId:i.companyId,actorId})).data,i),
     retry:false,staleTime:0,refetchOnMount:"always"});
-  const newReceiptBlocked=blocksNewInvoiceReceipt(retry.payment!==null,receipts.data?.evidence);
+  const newReceiptBlocked=blocksNewInvoiceReceipt(retry.payment!==null,receipts.data?.evidence,receipts.data?.receipts?.length);
   const receiptData=receipts.isSuccess&&receipts.isFetchedAfterMount&&!receipts.isFetching?receipts.data:null;
   const instructionData=instructions.isSuccess&&instructions.isFetchedAfterMount&&!instructions.isFetching?instructions.data:null;
   const exportCopy=()=>{
@@ -306,12 +306,14 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
       {receipts.isPending&&<p role="status" className="text-sm">Loading recorded receipts…</p>}
       <ErrorNotice error={receipts.error}/>
       {receiptData&&(receiptData.evidence==="unverified"
-        ?<p role="alert" className="text-sm">Recorded receipts do not match the invoice balance. Reconcile before relying on them or recording another payment.</p>
+        ?<p role="alert" className="text-sm">Complete receipt history could not be verified. Evidence may be missing or inconsistent, or the history may exceed the verification limit. Contact the business owner before relying on the balance or recording another payment.</p>
         :receiptData.receipts.length===0?<p className="text-sm text-muted-foreground">No payments recorded.</p>
         :<ul className="space-y-2 text-sm">{receiptData.receipts.map(r=><li key={r.id} className="break-all">
           <div>{r.receivedOn} · {r.method.replaceAll("_"," ")} · {quoteMoney(r.amountCents,r.currency)} · reference {r.reference} · {r.id}{r.id===receipt?" (just recorded)":""}</div>
           <div className="text-muted-foreground">Evidence checked: {r.evidenceNote} · recorded by {r.recordedBy}</div>
         </li>)}</ul>)}
+      {receiptData?.evidence==="recorded"&&<p className="text-xs text-muted-foreground">{receiptData.receipts.length} of {INVOICE_RECEIPT_VERIFICATION_LIMIT} verifiable receipts. This limit applies to receipt entries, not the invoice amount.</p>}
+      {receiptData?.evidence==="recorded"&&receiptData.receipts.length>=INVOICE_RECEIPT_VERIFICATION_LIMIT&&<p role="alert" className="text-sm">This invoice has reached the complete-history verification limit. Contact the business owner before recording another payment. An exact saved pending receipt may still be retried.</p>}
       <p className="text-xs text-muted-foreground">Money recorded by your team. Each receipt appears once. This is not bank or card settlement.</p>
     </section>
     <section className="space-y-2 rounded border p-3" aria-label="Customer payment instructions">

@@ -1,0 +1,181 @@
+{
+  "id": "F11-L06",
+  "title": "Service improvement and growth",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "carpet",
+    "hardfloor",
+    "construction",
+    "postcon",
+    "strata",
+    "cardetail",
+    "medequip",
+    "healthcare",
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "pool",
+    "pond",
+    "aquarium",
+    "lawn",
+    "garden",
+    "irrigation",
+    "landscaping",
+    "handyman",
+    "locksmith",
+    "deck",
+    "flatpack",
+    "painting",
+    "plastering",
+    "tiling",
+    "portfolio",
+    "hair",
+    "beauty",
+    "massage",
+    "pt",
+    "yoga",
+    "dogwalk",
+    "petsit",
+    "groom",
+    "stone",
+    "timber",
+    "furniture",
+    "appliance"
+  ],
+  "moduleTitle": "Shared: Marketing and sales",
+  "layer": "base",
+  "lessonType": "RV",
+  "estimatedMinutes": 30,
+  "audience": "Any owner or manager who wants to grow the business by improving services and winning repeat and additional work in any service business.",
+  "prerequisites": [
+    "F11-L01",
+    "F11-L05",
+    "F09-L05"
+  ],
+  "learningOutcomes": [
+    "Identify the service improvements that increase repeat work without reducing safety or quality.",
+    "Describe how to offer additional services that the team can deliver safely and profitably.",
+    "Measure the effect of a change before deciding whether to keep it."
+  ],
+  "instruction": [
+    {
+      "heading": "Grow by doing the current job better",
+      "body": "The most reliable growth in a service business comes from repeat customers who are satisfied with the scope, the timing, the communication and the result. Use the job records and the customer feedback to find the points where the service fails or delights. A missed item that causes a complaint, a late arrival that is not communicated, or a product that leaves a residue are all improvements. Choose one improvement at a time, make it, and check whether it reduced the complaint or increased repeat work."
+    },
+    {
+      "heading": "Add services the team can deliver safely",
+      "body": "Additional services can increase revenue, but only when they match the team's skills, equipment and licences. Before offering a new service, check the scope, the hazards, the licence requirement and the price, using the service offer and pricing lessons. A recommended add-on, such as an oven clean for a regular kitchen client, should be defined with its scope, time and price, and offered only where it can be done safely. List it on the written quote as a separate option, so the customer can choose it. Do not offer a restricted or licensed service that the business does not hold the licence for. Licence and training rules differ by state or territory and by type of work, so check the rule where you operate."
+    },
+    {
+      "heading": "Measure before you keep a change",
+      "body": "Decide in advance what result a change should produce, such as fewer complaints, more repeat bookings, or less time per job. Record the measure before and after the change, and review it after a fixed period. A change that does not produce the result is reviewed or reversed. Do not claim growth from a single job or from a feeling. Keep the record so that the decision can be explained to the team and the customer."
+    }
+  ],
+  "procedure": [
+    "Review the job records and customer feedback for repeated failures and successes.",
+    "Choose one improvement and record the measure it should improve.",
+    "Check the scope, hazards, licence and price of any new add-on service before offering it.",
+    "Offer the add-on only where the team can deliver it safely and profitably.",
+    "Record the measure before the change and review it after a fixed period.",
+    "Keep the change if it works, and review or reverse it if it does not."
+  ],
+  "workedExamples": [
+    {
+      "situation": "Three customers in one month complain that the kitchen floor is still sticky after the clean. The team wants to offer a new floor-sealing service to fix the problem.",
+      "decisionPrompt": "What should the business do first?",
+      "reasoning": "Look for the cause before offering a new service. The sticky floor may be caused by product over-dosing or insufficient rinsing. Check the dosing and the rinse step, and record the measure: number of sticky-floor complaints per month. Review after a month. Only consider the new service after the cause is confirmed and the team can deliver it safely."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Job records and customer feedback log",
+    "Service offer and pricing documents"
+  ],
+  "commonErrors": [
+    {
+      "error": "Adding a service to fix a problem whose cause has not been found.",
+      "prevention": "Find the cause in the job records before offering a new service."
+    },
+    {
+      "error": "Claiming growth from a single job or an impression.",
+      "prevention": "Measure before and after the change over a fixed period."
+    },
+    {
+      "error": "Offering a licensed or restricted service the team cannot deliver.",
+      "prevention": "Check the scope, licence and hazards before offering any add-on."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "An add-on service must meet the same hazard assessment, licence and training requirements as the main service, where those rules apply. Offering the add-on does not change those requirements. The rules depend on the state or territory and on the work, so check them with the relevant regulator before the add-on is offered.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "Each improvement is linked to a recorded measure and a review date.",
+    "No add-on is offered until its scope, hazards, licence and price are confirmed.",
+    "Changes that do not produce the measured result are reviewed or reversed."
+  ],
+  "documentationEvidence": [
+    "Improvement log with the measure, the change, the review date and the outcome.",
+    "Add-on service definition with scope, hazards, licence and price."
+  ],
+  "summary": [
+    "Grow by fixing the causes of complaints and delivering consistently.",
+    "Add only services the team can deliver safely, with the right licence.",
+    "Measure before and after each change, and keep only what works."
+  ],
+  "businessFields": [
+    "{{business:services.service_description}}",
+    "{{business:pricing.pricing_method}}",
+    "{{business:quality.evidence_requirements}}",
+    "{{business:compliance.licence_requirements}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "F11-L06-K01",
+      "question": "Several customers complain about the same issue. What should you do first?",
+      "options": [
+        "Find the cause in the job records before changing the service.",
+        "Add a new service straight away for every customer on the list.",
+        "Close the complaints, since a few cases are not a pattern."
+      ]
+    },
+    {
+      "id": "F11-L06-K02",
+      "question": "Before offering an add-on service, what must be confirmed?",
+      "options": [
+        "Only that customers really want it and will pay",
+        "Its scope, hazards, licence requirement and price.",
+        "That a competitor offers it and that the price is lower."
+      ]
+    },
+    {
+      "id": "F11-L06-K03",
+      "question": "When does the lesson say a change should be reviewed?",
+      "options": [
+        "Never",
+        "Immediately after one job",
+        "After a fixed period, with measures recorded before and after the change",
+        "Only if a customer complains"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Titan Academy base source draft F11-L06 is not in the ready set; written from the catalogue description. No growth statistics are stated because none are confirmed.",
+    "Business Queensland, 'Preparing a business quote: tips', https://www.business.qld.gov.au/running-business/marketing-sales/sales/preparing-quote/tips, last updated 16 November 2022. Tactic used: list add-ons as separate options on the written quote.",
+    "Licence, training and hazard rules for add-on services: depend on the state or territory and the type of work. Not sourced in this lesson; check the local rule before offering any add-on."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

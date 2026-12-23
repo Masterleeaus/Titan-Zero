@@ -1,0 +1,43 @@
+{
+  "lessonId": "CP-01",
+  "knowledgeAnswers": [
+    {
+      "id": "CP-01-K01",
+      "correctIndex": 1,
+      "rationale": "The lesson ranks prospects by fit against written criteria. A property group with several sites inside the service area, already visited, has a repeat need and short travel. The large one-off job outside the area fails the service-area and repeat-need criteria, and a website alone is not a fit signal."
+    },
+    {
+      "id": "CP-01-K02",
+      "correctIndex": 0,
+      "rationale": "A public notice together with contact details published for business use is a reasonable basis for contact. Using residents' private details (option 1) and entering a common area without an invitation (option 2) are both named errors in the lesson."
+    },
+    {
+      "id": "CP-01-K03",
+      "correctIndex": 2,
+      "rationale": "Commercial email is regulated by the Spam Act 2003 (Cth), and the lesson says the learner must check current ACMA guidance. Message length (option 0) and social media likes (option 1) are not the rule."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner scores a supplied list of ten prospects against the written criteria and gives each a strong, possible or not-a-fit rating with a stated reason.",
+    "Learner writes a first message that states how the business was identified, includes one verifiable observation and offers one small next step that is easy to decline.",
+    "Learner records a stop request in the list and shows that the contact is removed from the next follow-up schedule."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Scored prospect list with a reason for each rating",
+    "First message draft checked against the electronic message rules",
+    "Stop-request record with the date actioned"
+  ],
+  "stopWorkCriteria": [
+    "Learner uses private information about an individual to make contact",
+    "Learner sends an email or text to a prospect without checking the electronic message rules",
+    "Learner offers a licensed or authorised service without holding the licence for it"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

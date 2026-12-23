@@ -1,0 +1,44 @@
+{
+  "lessonId": "FPS-01",
+  "knowledgeAnswers": [
+    {
+      "id": "FPS-01-K01",
+      "correctIndex": 3,
+      "rationale": "Solids are removed by hand before any water is used, so a hose does not push debris into drains and under equipment."
+    },
+    {
+      "id": "FPS-01-K02",
+      "correctIndex": 0,
+      "rationale": "Hot water and steam can cook protein onto equipment, so a cool or lukewarm rinse is used instead. The other options are not the reason."
+    },
+    {
+      "id": "FPS-01-K03",
+      "correctIndex": 1,
+      "rationale": "A drain holding food debris can produce odour and harbour microorganisms and pests, so it is cleared during each wet clean."
+    }
+  ],
+  "practicalCriteria": [
+    "Observer confirms that dry removal of all visible solids is complete before the first drop of water is applied (pass: no water used before debris is removed).",
+    "Observer confirms that water is kept off motors, panels and dry stores for the whole clean (pass: no contact recorded).",
+    "Learner clears and flushes a drain and shows that water flows freely (pass: drain checked and recorded)."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Observer checklist for the dry-then-wet sequence",
+    "Before and after photos of the drain, taken by the observer or with consent",
+    "Completed zone record for the practical task"
+  ],
+  "stopWorkCriteria": [
+    "Water is about to be directed at electrical equipment or a motor.",
+    "Steam or hot water is being used for a task without training or site approval.",
+    "A drain blockage or back-flow appears that cannot be cleared safely.",
+    "Wet floors cannot be managed to prevent slips."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

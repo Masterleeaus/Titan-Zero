@@ -1,0 +1,203 @@
+{
+  "id": "medical-dental-clinic-L09",
+  "title": "Sharps, blood and clinical waste escalation",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Safety and hazards",
+  "layer": "business",
+  "lessonType": "K",
+  "estimatedMinutes": 40,
+  "audience": "Cleaners and cleaning supervisors who work in medical and dental clinics in Australia. The lesson teaches recognition and escalation of sharps, blood and clinical waste, not handling of them.",
+  "referencesAtStart": "Official sources for this lesson: NHMRC, Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019) (no page date shown; document dated 2019); NDIS Practice Standards and Quality Indicators, Version 4, Core Module (cover date November 2021; no page date shown).",
+  "prerequisites": [
+    "medical-dental-clinic-L07",
+    "aged-care-infection-control-L09",
+    "medical-equipment-cleaning-L04"
+  ],
+  "learningOutcomes": [
+    "Recognise a sharp, a blood or body-fluid contamination and a clinical waste container, and explain why a cleaner does not handle them.",
+    "State the escalation steps for each, including keeping others away and calling the designated clinical contact.",
+    "Describe the exposure response if a cleaner is stuck, cut or splashed.",
+    "Record the item, location, time and person notified, without handling the item."
+  ],
+  "instruction": [
+    {
+      "heading": "Scope of this lesson: recognition and escalation only",
+      "body": "This lesson teaches you to recognise sharps, blood and body-fluid contamination, and clinical waste, and to escalate them. It does not teach you to handle, collect, sort, compact, transport or dispose of them. Those tasks are performed by staff the clinic has trained and authorised for them, under the clinic's waste procedure and any state or territory requirement. Reprocessing, disinfection for reusable devices and sterilisation are outside this course, and are authorised only by the manufacturer's instructions and the clinic procedure."
+    },
+    {
+      "heading": "Recognising sharps",
+      "body": "A sharp is any object that can puncture or cut the skin, such as a needle, a lancet, a scalpel blade, a broken glass ampoule or a dental instrument tip. A sharp that may be contaminated must be treated as a hazard even if it looks clean. Common places to find them include the floor beside a chair, in a drawer, between cushions, in a bin that has not been sorted, and in a corridor after a procedure. Do not reach into a bin, drawer or cushion without looking first. If you cannot see the whole of an area, do not reach into the gap. Ask for the area to be checked by the trained person."
+    },
+    {
+      "heading": "Blood and body-fluid contamination",
+      "body": "Blood and body fluids are treated as potentially infectious. A visible spot of blood on a chair, a bench or the floor, or a dressing with a stain, is a contamination that you do not clean unless you have been trained and authorised for that specific task. The NHMRC Australian Guidelines for the Prevention and Control of Infection in Healthcare recommend that anyone cleaning a spill wears gloves and other personal protective equipment appropriate to the task, and the clinic's procedure defines which spills a cleaner may attend. For anything beyond the clinic's authorised list, restrict access, keep people away, and call the designated clinical or spill contact. Do not wipe the spot to make it less visible."
+    },
+    {
+      "heading": "Clinical waste containers",
+      "body": "Clinical waste containers, including sharps containers and bags for clinical waste, are labelled and placed by the clinic. Do not open, move, tip, compact or reposition a sharps container, and do not push items into it. If a container is full, damaged, overfilled or not closed, leave it as found, keep people away from it, and tell the designated clinical contact. Do not carry clinical waste from one area to another on your trolley. The NHMRC guidelines state that facilities must follow state and territory clinical waste laws."
+    },
+    {
+      "heading": "Exposure and the stop-and-report response",
+      "body": "If you are stuck by a sharp, cut, or splashed by blood or another body fluid on broken skin or the eyes, nose or mouth, stop the task immediately. Remove yourself from the immediate area, and follow the clinic's exposure procedure at once. Do not squeeze the wound to make it bleed. Tell the designated clinical contact and your supervisor the same shift, and record the exposure with the time, the source where known, the first aid given and the person notified. The clinic decides any follow-up assessment, and the cleaner does not decide it alone."
+    }
+  ],
+  "procedure": [
+    "Before reaching into any bin, drawer, cushion or gap, look for sharps and contamination, and keep your hands out of spaces you cannot see into.",
+    "If you see a sharp, stop, keep others away, and call the designated sharps response person under the clinic procedure.",
+    "If you see blood or body fluid beyond your authorised list, restrict access, keep people away, and call the designated clinical or spill contact.",
+    "Do not open, move, tip, compact or push items into any sharps container or clinical waste container. Leave it as found and report it if it is full, damaged or open.",
+    "If you are stuck, cut or splashed, stop, remove yourself from the area, follow the exposure procedure, and report the same shift.",
+    "Record the item or contamination, its location, the time, the person called and the outcome, without having handled the item."
+  ],
+  "workedExamples": [
+    {
+      "situation": "While cleaning a dental operatory, you see a small capped needle lying beside the chair leg, partly under the chair base.",
+      "decisionPrompt": "What do you do?",
+      "reasoning": "Do not pick it up or move it with your hands. Keep others away from the area, and call the designated sharps response person under the clinic procedure. Record the location, the time and the person called. Do not continue cleaning the area around the needle until the trained person has dealt with it."
+    },
+    {
+      "situation": "A clinical waste container in a corridor is overfilled and its lid will not close. A colleague asks you to push the lid down and carry the container to the store on your trolley.",
+      "decisionPrompt": "Do you move the container?",
+      "reasoning": "No. Do not push the lid, tip or move the container, and do not carry clinical waste on your trolley. Keep people away, leave the container as found, tell the designated clinical contact, and record the report and the time. The clinic's trained staff move it under its procedure."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Clinic sharps response and clinical waste procedure: {{business:materials.waste_procedure}}",
+    "Warning signage or cones, where the clinic provides them",
+    "Protective equipment as required by the clinic's assessment: {{business:safety.required_ppe}}",
+    "Designated clinical contact and sharps response person: {{business:safety.escalation_contact}}"
+  ],
+  "commonErrors": [
+    {
+      "error": "Reaching into a bin, drawer or cushion without looking, and being stuck by a sharp.",
+      "prevention": "Look first. Keep hands out of spaces you cannot see into, and ask for the area to be checked."
+    },
+    {
+      "error": "Picking up a capped needle to move it out of the way.",
+      "prevention": "Do not handle sharps by hand. Keep others away and call the sharps response person."
+    },
+    {
+      "error": "Wiping a blood spot to make the area look clean before the clinical contact arrives.",
+      "prevention": "Restrict access and call the designated contact. Clean only the spills your clinic authorises."
+    },
+    {
+      "error": "Carrying an overfilled clinical waste container to the store on your trolley.",
+      "prevention": "Leave it as found, keep people away, and report it to the designated clinical contact."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "The NHMRC Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019) recommend that anyone cleaning a spill wears gloves and other personal protective equipment appropriate to the task (Recommendation 12). The clinic procedure defines which spills a cleaner may attend.",
+      "licenceNotice": false
+    },
+    {
+      "point": "The NDIS Practice Standards, Version 4 of November 2021, Core Module, require policies for storing, handling and disposing of infectious waste, including used PPE, that incidents involving infectious material are reported, recorded and investigated, and that workers who handle waste are trained. Where the clinic is an NDIS provider, these apply to the clinic.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licence notice: Collecting, transporting or disposing of clinical waste may need a state or territory permit or licence. Completing this lesson does not grant any waste handling, transport or disposal authority.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "The learner identifies a sharp, a blood contamination and a full clinical waste container in supplied scenarios, and states that none is handled by hand.",
+    "The learner gives the escalation steps for each supplied item in order, including keeping others away and the person to call.",
+    "The learner describes the exposure response in order and names the person to notify.",
+    "The learner records a supplied item and its escalation without having handled it."
+  ],
+  "documentationEvidence": [
+    "Item or contamination type, location, time, and the person called",
+    "Any container left as found, with the report made and the time",
+    "Any exposure, with the first aid given, the source where known and the person notified"
+  ],
+  "summary": [
+    "Sharps, blood and clinical waste are recognised and escalated. They are not handled by a cleaner unless trained and authorised.",
+    "Look before reaching. Keep hands out of spaces you cannot see into.",
+    "Do not open, move, tip or push items into a sharps or clinical waste container. Leave it as found and report.",
+    "After an exposure, stop, follow the clinic procedure, and report the same shift."
+  ],
+  "businessFields": [
+    "{{business:materials.waste_procedure}}",
+    "{{business:safety.incident_reporting_procedure}}",
+    "{{business:safety.escalation_contact}}",
+    "{{business:compliance.licence_requirements}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "medical-dental-clinic-L09-K01",
+      "question": "You see a capped needle lying on the floor beside a chair. What is the correct action?",
+      "options": [
+        "Pick it up with a tissue and place it in the general bin.",
+        "Do not handle it. Keep others away and call the designated sharps response person.",
+        "Move it under the chair so it is out of the way until the end of the shift."
+      ]
+    },
+    {
+      "id": "medical-dental-clinic-L09-K02",
+      "question": "A clinical waste container is overfilled and will not close. What should you do?",
+      "options": [
+        "Push the lid down and carry the container to the store before the end of the shift",
+        "Tip the contents into a bag to make room in the container, so the lid can be closed",
+        "Leave it as found, keep people away, and report it to the designated clinical contact."
+      ]
+    },
+    {
+      "id": "medical-dental-clinic-L09-K03",
+      "question": "You are cut by a sharp during a task. What is the correct first step?",
+      "options": [
+        "Stop the task, remove yourself from the area, and follow the clinic exposure procedure at once.",
+        "Squeeze the wound to make it bleed, then finish the task before reporting the cut",
+        "Wrap the cut and wait until the end of the shift to report it to the clinic manager"
+      ]
+    }
+  ],
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019), CD34",
+      "url": "https://www.safetyandquality.gov.au/sites/default/files/2024-08/australian-guidelines-for-the-prevention-and-control-of-infection-in-healthcare.pdf",
+      "pageDate": "no page date shown; document dated 2019 (CD34)",
+      "checked": "2026-11-03",
+      "covers": "Read: sections on environmental cleaning, spills, hand hygiene, standard precautions and sharps. Not read: section 3.1.4 (reprocessing), 3.1.7 (waste), 4.1.2 (roles) and Appendix 6.1 (frequencies). Check those in the full PDF. Publisher: National Health and Medical Research Council (NHMRC)."
+    },
+    {
+      "id": "R2",
+      "title": "NDIS Practice Standards and Quality Indicators, Version 4 (November 2021), Core Module",
+      "url": "https://ndiscommission.gov.au/sites/default/files/2024-10/ndis-practice-standards-and-quality-indicators.pdf",
+      "pageDate": "cover date November 2021 (Version 4); no page date shown",
+      "checked": "2026-11-03",
+      "covers": "Read: Provision of Supports environment, Safe environment, Management of Waste, Risk Management and Human Resource Management indicators. The last 12,026 characters of the PDF were not read. Check indicator numbers in the PDF. Publisher: NDIS Quality and Safeguards Commission."
+    }
+  ],
+  "referencesAtEnd": "Check the current rule on each official page listed above before use: NHMRC, Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019) (no page date shown; document dated 2019); NDIS Practice Standards and Quality Indicators, Version 4, Core Module (cover date November 2021; no page date shown).",
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "NHMRC, Australian Guidelines for the Prevention and Control of Infection in Healthcare (2019), CD34, Recommendation 12 on spills. https://www.safetyandquality.gov.au/sites/default/files/2024-08/australian-guidelines-for-the-prevention-and-control-of-infection-in-healthcare.pdf (checked 2026-11-02; hosted copy of the 2019 edition)",
+    "NDIS Practice Standards and Quality Indicators, Version 4, November 2021, Core Module, Management of Waste requirements. https://ndiscommission.gov.au/sites/default/files/2024-10/ndis-practice-standards-and-quality-indicators.pdf (checked 2026-11-02)",
+    "UNCONFIRMED: state and territory permit or licence requirements for clinical waste collection, transport and disposal; sharps container standards; and the exposure follow-up requirements for each jurisdiction. Not checked in this pass."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "images": [
+    {
+      "src": "/academy/library/photos/cleaning-commercial/commercial-photo-a4b11e7a-12.jpg",
+      "alt": "Healthcare cleaning (aged care, medical, dental, NDIS) illustration",
+      "kind": "photo",
+      "origin": "healthcare"
+    },
+    {
+      "src": "/academy/library/photos/cleaning-commercial/commercial-photo-a4b11e7a-13.jpg",
+      "alt": "Healthcare cleaning (aged care, medical, dental, NDIS) illustration",
+      "kind": "photo",
+      "origin": "healthcare"
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

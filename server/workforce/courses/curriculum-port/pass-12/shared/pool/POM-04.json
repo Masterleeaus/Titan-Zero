@@ -1,0 +1,184 @@
+{
+  "id": "POM-04",
+  "title": "Pool chemicals: types, hazards and safe handling",
+  "courseSlugs": [
+    "pool"
+  ],
+  "moduleTitle": "Safety and hazards",
+  "layer": "high-risk",
+  "lessonType": "K",
+  "estimatedMinutes": 50,
+  "audience": "Pool service technicians who receive, store, handle or add pool chemicals",
+  "prerequisites": [
+    "F03-L02",
+    "PHM-06"
+  ],
+  "learningOutcomes": [
+    "Name the main pool chemical types listed in the textbook and state what each is used for",
+    "Explain the hazards of each type and why incompatible products must be kept apart",
+    "Read the safety data sheet for a pool chemical before it is handled, and follow its protective requirements",
+    "Apply the extra care the textbook requires for small pools and baby pools"
+  ],
+  "instruction": [
+    {
+      "heading": "The chemical types in the textbook",
+      "body": "The textbook lists several products used to clean and treat pool water: granular or tablet forms of a chlorine donor, namely trichloroisocyanuric acid and sodium dichloroisocyanurate, which dissolves quickly; hydrochloric acid, liquid chlorine, and an alum-based clarifier. Chlorine donors kill bacteria and algae. Acids lower pH and clean surfaces. Alum is a clarifier that makes fine particles clump so the filter can catch them. The textbook gives a chlorine content for one of the products. Each product has its own hazards, and its safety data sheet is the reference."
+    },
+    {
+      "heading": "Hazards and separation",
+      "body": "The products listed in the textbook are hazardous and must not be mixed. Chlorine donors and acids are incompatible, and combining them can release a toxic gas. The handbook and the textbook both stress keeping products apart and never moving one product into another's container. The separation rules are described in “Pool chemical handling and storage at home”, and the chemistry rules in “Disinfection chemistry and pH interpretation”. Storage must be cool, dry, ventilated, lockable, and kept away from the filter together with the pump."
+    },
+    {
+      "heading": "Reading the safety data sheet",
+      "body": "Read the safety data sheet for each product before handling it. It gives the hazards, the protective equipment, first aid, storage and disposal. Keep the sheet where it is reachable found on site. The textbook does not replace the sheet, and where any protective advice in this lesson differs from the sheet, the sheet governs."
+    },
+    {
+      "heading": "Small pools and baby pools",
+      "body": "The textbook warns that extra care is needed when cleaning baby pools with these products. A small amount of water changes concentration quickly, so a little product can produce a high level in the water. Use a reduced dose only where the plan allows one, keep children well away, and record the product, the amount and the time. If the plan does not cover the small pool, refer the question to the operator."
+    },
+    {
+      "heading": "What this lesson does not authorise",
+      "body": "This lesson grants no licence or permit to handle, store or carry dangerous goods, and it does not replace the operator's instruction or the safety data sheet."
+    }
+  ],
+  "procedure": [
+    "Identify the product and read its label and safety data sheet before opening it.",
+    "Put on the protective equipment named in the safety data sheet.",
+    "Confirm the product is not going into a container for another product, and not mixed with any other product.",
+    "Dissolve and add the product as “Pool chemical handling and storage at home” describes, and in the order the plan gives.",
+    "For a small pool, confirm the plan allows the dose and keep children away.",
+    "Return the product to its own labelled container, and store it separately and locked.",
+    "Record the product, amount, time and storage check."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A baby pool needs cleaning and the owner says to use the same dose as the full-size pool.",
+      "decisionPrompt": "What is the correct action?",
+      "reasoning": "Avoid using the full-size dose. The textbook warns of extra care in small pools. Check the plan for the small-pool dose, keep children away, and record the product and amount. If the plan does not cover the small pool, refer the question to the operator."
+    },
+    {
+      "situation": "A supplier delivers an acid and a chlorine product in the same box, with no separation.",
+      "decisionPrompt": "What do you do?",
+      "reasoning": "Separate them at once and store them apart, in their own labelled containers. Read each safety data sheet, record the delivery, and tell the supplier. Do not mix them to make room."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Safety data sheet for each product",
+    "Protective gloves, eye protection and any respiratory protection named in the sheet",
+    "Labelled bucket and paddle for each product",
+    "Lockable, ventilated storage with separation by type",
+    "Record sheet for product, amount and storage"
+  ],
+  "commonErrors": [
+    {
+      "error": "Storing acids and chlorine products together",
+      "prevention": "Store each type separately, locked and away from the filter."
+    },
+    {
+      "error": "Using the full pool dose in a small pool",
+      "prevention": "Use only the small-pool dose the plan allows, and refer any gap."
+    },
+    {
+      "error": "Handling a product without reading its data sheet",
+      "prevention": "Read the sheet before opening the product."
+    },
+    {
+      "error": "Leaving a product with a loose cap or in an unlabelled container",
+      "prevention": "Keep the original label and cap, and report any leaking container."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Pool chemicals are hazardous. Incompatible products, such as acids and chlorine donors, must be kept apart, and mixing them can release toxic gas.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Extra care is needed when cleaning baby pools and small pools with these cleaners. Keep children away from the chemicals and the water during treatment.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Never let children handle pool chemicals.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Read the safety data sheet before handling any product, and follow the protective equipment it names.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Storage and handling of pool chemicals in quantity are subject to dangerous goods and work health and safety rules, so check with the relevant regulator before relying on this point.",
+      "licenceNotice": true
+    },
+    {
+      "point": "This lesson grants no licence or permit to handle, store, transport or treat water with dangerous goods.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "Every product is handled with its safety data sheet read and the named protective equipment worn.",
+    "Incompatible products are stored apart and are never mixed.",
+    "Small-pool treatment uses only the plan's small-pool dose, with children kept away."
+  ],
+  "documentationEvidence": [
+    "Product receipt and storage record",
+    "Product use record with amount, time and dose basis",
+    "Referral note for unclear small-pool or storage questions"
+  ],
+  "summary": [
+    "Each chemical has its own hazard. The safety data sheet is the reference.",
+    "Keep incompatible products apart and never mix them.",
+    "Small pools need extra care, and children must be kept away from the chemicals."
+  ],
+  "businessFields": [
+    "{{business:materials.sds_links}}",
+    "{{business:materials.storage_procedure}}",
+    "{{business:materials.handling_procedure}}",
+    "{{business:safety.required_ppe}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "POM-04-K01",
+      "question": "Why must acids and chlorine donors be stored apart?",
+      "options": [
+        "Because the textbook says they must be kept in the same place",
+        "Because they look similar on the shelf and the labels are small",
+        "Because mixing incompatible products can release toxic gas",
+        "Because storage space is limited and the shelf is high"
+      ]
+    },
+    {
+      "id": "POM-04-K02",
+      "question": "What does the textbook say about cleaning a baby pool with pool cleaners?",
+      "options": [
+        "Mix the cleaners with bleach to make them stronger",
+        "Let children help to add the product and watch the dose carefully",
+        "Use the full-size dose to be safe in every pool and every tub",
+        "Take extra care, and use a dose only where the plan allows"
+      ]
+    },
+    {
+      "id": "POM-04-K03",
+      "question": "Before a pool chemical is handled, what should be read first?",
+      "options": [
+        "The safety data sheet and the product label",
+        "The invoice for the product",
+        "The brand advertising on the packaging",
+        "The owner's notes from the last visit"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Swimming Pool Operations and Management (textbook), section Cleaning Agents or Chemicals (swimming pool cleaners, chlorine donors, hydrochloric acid, liquid chlorine, alum and the extra care for baby pools); rights: user-held; reworded (no copying); checked 2026-11-02. Textbook chemistry figures and the chlorine content for one product are US or generic and UNCONFIRMED for Australia; they are not used.",
+    "Homeowners Swimming Pool Online Handbook (SPATA, UK, September 2011), section 6 Chemical treatments (testing, safety and handling of chemicals, mixing and storage advice); rights: user-held; reworded (no copying); checked 2026-11-02. UK handbook; disposal and storage are not Australian practice.",
+    "Swimming Pool Pump and Filter System, Installation, Operational and Service Manual (manufacturer, California, 15-2928 Rev. B 5/01), section B installation point 14 (chemical storage distance and location), cross-checked against the handbook storage advice; rights: user-held; reworded (no copying); checked 2026-11-02",
+    "UNCONFIRMED: Australian dangerous goods classification, storage, transport and work health and safety rules for pool chemicals. Not checked in this draft."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

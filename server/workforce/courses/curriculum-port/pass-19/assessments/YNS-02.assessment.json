@@ -1,0 +1,42 @@
+{
+  "lessonId": "YNS-02",
+  "knowledgeAnswers": [
+    {
+      "id": "YNS-02-K01",
+      "correctIndex": 0,
+      "rationale": "A plus factor matters when it combines with others to form a distinct offer. A certificate held but unused, or a discount, is not a plus factor."
+    },
+    {
+      "id": "YNS-02-K02",
+      "correctIndex": 1,
+      "rationale": "Claims about experience must be backed by evidence the business holds. A description of a course not completed would mislead."
+    },
+    {
+      "id": "YNS-02-K03",
+      "correctIndex": 2,
+      "rationale": "Before adopting an offer, confirm there is a buyer and that the business can deliver it well."
+    }
+  ],
+  "practicalCriteria": [
+    "Plus factor inventory: the learner lists at least five factors across the five areas, with an evidence reference for each factor used publicly. The assessor checks two references against held records.",
+    "Combination: the learner writes three combinations and tests one against a named client group. The assessor confirms the test notes exist and are dated.",
+    "Claim check: the learner's chosen sentence contains no credential or licence the business does not hold. The assessor marks any claim that lacks evidence."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed practical record saved and dated",
+    "Assessor sign-off on the practical criteria",
+    "Knowledge check score recorded"
+  ],
+  "stopWorkCriteria": [
+    "An offer is about to be advertised that implies a licence, qualification or clinical role the business does not hold",
+    "A past job title or course is about to be published without a dated record or reference"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "lessonId": "HCG-20",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-20-K01",
+      "correctIndex": 1,
+      "rationale": "The guideline says these precautions always layer on top of standard ones. The other options reverse that."
+    },
+    {
+      "id": "HCG-20-K02",
+      "correctIndex": 1,
+      "rationale": "The guideline requires a detergent clean followed by a TGA-listed disinfectant suited to hospital use. Option B states that method; the others leave out the detergent or use a product the guideline rules out."
+    },
+    {
+      "id": "HCG-20-K03",
+      "correctIndex": 1,
+      "rationale": "Precautions stay until symptoms have eased or until infection control specialists advise otherwise for that agent. Option B mirrors that decision path."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner reads a precaution sign and states the protective equipment and the cleaning method it requires.",
+    "Learner carries out a simulated enhanced clean with a detergent step followed by the approved disinfectant step, and logs it."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Enhanced clean record for the simulated room"
+  ],
+  "stopWorkCriteria": [
+    "A precaution sign is posted and the learner lacks the gear it calls for",
+    "The learner is asked to remove a precaution sign or end a precaution",
+    "A disinfectant is requested that is not listed or has no label claim for the organism"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

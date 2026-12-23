@@ -1,6 +1,7 @@
 // UI hints only; the tenant-scoped invoice API owns lifecycle and balances.
 import type { Quote } from "./business-quote-form";
 import type { Job } from "./business-job-form";
+import { INVOICE_RECEIPT_VERIFICATION_LIMIT } from "./invoice-receipt-entry-policy.ts";
 export const invoicesPath = "/api/desk/business/invoices";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX = 2147483647;
@@ -157,7 +158,7 @@ export function verifiedInvoice(value: Invoice, companyId: string, id: string): 
 export type InvoiceReceipt = { id: string; amountCents: number; currency: string; method: PaymentMethod; recordedAt: string;
   receivedOn:string;reference:string;evidenceNote:string;recordedBy:string };
 export type InvoiceReceipts = { evidence: "recorded"; receipts: InvoiceReceipt[] } | { evidence: "unverified"; receipts: null };
-const receiptLimit = 500;
+const receiptLimit = INVOICE_RECEIPT_VERIFICATION_LIMIT;
 /** Check the server's receipt history against the invoice on screen. Recorded money only, never bank settlement. */
 export function verifiedInvoiceReceipts(value: unknown, invoice: Invoice): InvoiceReceipts {
   invoiceBalance(invoice);

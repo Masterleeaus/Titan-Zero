@@ -1,0 +1,209 @@
+{
+  "id": "NEW-STN-09",
+  "title": "Sealing, stain protection and cure times",
+  "courseSlugs": [
+    "stone"
+  ],
+  "moduleTitle": "Shared: Chemicals and materials",
+  "layer": "business",
+  "lessonType": "K",
+  "estimatedMinutes": 40,
+  "audience": "Stone and terrazzo restoration technicians who apply sealers and impregnators and who hand the finished surface back to the client",
+  "prerequisites": [
+    "NEW-STN-06",
+    "NEW-STN-08"
+  ],
+  "learningOutcomes": [
+    "Explain what a sealer or impregnator does and what it does not do",
+    "Choose a sealer by stone type, finish and traffic using the manufacturer's data",
+    "Apply thin, even coats and respect the stated dwell, buffing and cure times",
+    "Give the client written care and re-seal instructions at handover"
+  ],
+  "referencesAtStart": "Official sources for this lesson: WorkSafe Queensland, Chemical reaction exposes worker to toxic gas (no date on page; incident dated March 2022).",
+  "instruction": [
+    {
+      "heading": "What sealing does and does not do",
+      "body": "A sealer or impregnator reduces the absorption of the stone, which makes it slower to stain and easier to clean. It does not make a worn or damaged surface sound, it does not fill cracks, and it does not hide defects. A sealer applied over a surface with dirt, slurry or residue traps the contamination and can affect the finish and the cure. For this reason, sealing comes after the surface is clean, dry to the product's requirement and confirmed as the right stone with a passing test patch (“Pre-work surface assessment and test patches”). Choose the sealer from the manufacturer's data for the stone type, the finish and the traffic it will carry. Some sealers change the sheen, so the test patch should show the finish as well as the protection."
+    },
+    {
+      "heading": "Application and cure",
+      "body": "Follow the product's instructions for the number of coats, the coverage rate, the dwell time, any buffing and the cure time. Apply thin, even coats. A thick coat does not seal faster, and it can trap solvent, leave a tacky film or leave a line. Remove the excess before it sets, as the product directs. Keep the area ventilated, because many sealers have solvents that the SDS will describe (“Chemicals for stone: acid etches, cleaners and sealers”). Keep the area closed to traffic for the cure time. Temperature, humidity and moisture in the stone change the cure, so read the product data for the conditions on the day and record them. If the surface is not dry when the product requires it, stop and wait."
+    },
+    {
+      "heading": "Handover and client care",
+      "body": "At handover, tell the client in writing the cure time, the time before the area can be walked on and the time before it can be washed. Give the client the list of cleaning products that the manufacturer approves, and the products to avoid, including acidic cleaners, abrasive pads and solvent cleaners where the product data says they are unsuitable. Explain when the surface should be re-sealed, as the product data sets. Record the product name, batch, application date and coat count. Where a sealer change or a second product is planned, check the compatibility in the product data before application. The care note is part of the job, and it protects the finish that the client paid for."
+    }
+  ],
+  "procedure": [
+    "Confirm that the surface is clean, dry to the product requirement and passed by the test patch.",
+    "Read the SDS and the product data sheet for the sealer, and check its suitability for the stone and the finish.",
+    "Ventilate the area and set up the PPE listed in the SDS.",
+    "Apply a thin, even coat using the method and tools the product directs.",
+    "Remove the excess before it sets, as the product directs.",
+    "Apply the next coat only after the stated interval, and do not exceed the stated coat count.",
+    "Close the area for the cure time, and record the conditions on the day.",
+    "Give the client written care instructions and the re-seal interval, and file the product record."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A client asks for a freshly honed granite kitchen bench to be sealed on the same afternoon, and wants to use the kitchen that evening. The bench is dry on the surface but the slurry residue is still in the edges.",
+      "decisionPrompt": "What should the technician do about the sealing, the timing and the client's request?",
+      "reasoning": "The residue must be removed and the surface must be dry to the product requirement before sealing. The technician cleans the edges with the wet method, confirms the dryness, and applies thin coats as the product directs. The technician explains that the cure time will not allow same-evening use of the bench, and writes the cure time and the approved cleaners on the care note. The technician does not promise a shorter cure than the product data states."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Sealer or impregnator approved for the stone and the finish, with its SDS and data sheet",
+    "Applicator pads or brushes as the product directs",
+    "Lint-free cloths for removing excess",
+    "Ventilation or extraction suited to the product",
+    "PPE listed in the SDS for the product"
+  ],
+  "commonErrors": [
+    {
+      "error": "Sealing over dirt, slurry or residue.",
+      "prevention": "Clean and confirm dryness first. Sealing traps contamination."
+    },
+    {
+      "error": "Applying thick coats to speed up the job.",
+      "prevention": "Apply thin, even coats and remove the excess as the product directs."
+    },
+    {
+      "error": "Telling the client that any cleaner is fine after sealing.",
+      "prevention": "Give the client the manufacturer's approved cleaning list and the products to avoid."
+    },
+    {
+      "error": "Mixing sealers from different products.",
+      "prevention": "Check compatibility in the product data before any second product is used."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Sealers and solvents carry hazards that are described in the SDS. Follow the SDS.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Sealing work does not grant any licence, certificate or authority to carry out other stone restoration work.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Stop-work rule: stop if the surface is not dry to the product requirement, if the test patch has not been passed, or if the sealer is not approved for the stone and finish.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The surface is clean, dry to the product requirement and passed by the test patch before sealing.",
+    "The coat count, coverage, dwell and cure times follow the product data.",
+    "The client receives written care and re-seal instructions at handover.",
+    "The product, batch and application record are on file."
+  ],
+  "documentationEvidence": [
+    "Product name, batch number and SDS reference",
+    "Coat count, coverage rate, dwell and cure times, and conditions on the day",
+    "Client care note, with approved cleaners, avoid-list and re-seal interval",
+    "Handover sign-off by the client"
+  ],
+  "summary": [
+    "A sealer reduces absorption and staining; it does not repair damage or hide defects.",
+    "Seal only clean, dry, tested surfaces.",
+    "Apply thin, even coats and respect the stated cure time.",
+    "Give the client written care instructions and the approved cleaners.",
+    "Record the product, batch, coats and cure conditions."
+  ],
+  "referencesAtEnd": "Official sources to recheck before any job: WorkSafe Queensland, Chemical reaction exposes worker to toxic gas (no date on page; incident dated March 2022).",
+  "businessFields": [
+    "{{business:materials.approved_products}}",
+    "{{business:materials.sds_links}}",
+    "{{business:procedures.completion_checklist}}",
+    "{{business:customers.communication_policy}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "NEW-STN-09-K01",
+      "question": "What does a sealer do?",
+      "options": [
+        "It reduces absorption and staining",
+        "It hides all the damage in the stone",
+        "It makes a worn stone sound again",
+        "It replaces the need for polishing"
+      ]
+    },
+    {
+      "id": "NEW-STN-09-K02",
+      "question": "Why is sealing over slurry residue a mistake?",
+      "options": [
+        "It is faster to do it that way on the job site today",
+        "It can trap the residue and affect the finish and the cure",
+        "It makes the stone harder to work and to polish later on",
+        "It removes the dust from the surface before the seal"
+      ]
+    },
+    {
+      "id": "NEW-STN-09-K03",
+      "question": "Which approach to coats is correct?",
+      "options": [
+        "Thick coats for speed and fewer passes",
+        "Random coats across the surface at any time",
+        "Thin, even coats following the product data",
+        "One coat in every case, whatever the product"
+      ]
+    },
+    {
+      "id": "NEW-STN-09-K04",
+      "question": "What should the client receive at handover?",
+      "options": [
+        "Nothing at all for the client to keep at home today",
+        "A licence for the surface, the stone and the seal",
+        "A verbal instruction only, given at the door of the house",
+        "Written cure time, approved cleaners and the re-seal interval"
+      ]
+    },
+    {
+      "id": "NEW-STN-09-K05",
+      "question": "A client asks to use a harsh cleaner on the sealed surface. What should the technician say?",
+      "options": [
+        "Only the cleaners listed in the product care guidance may be used",
+        "Yes, any cleaner is fine on the stone surface at all times",
+        "Use vinegar at all times on the sealed stone surface and the floor",
+        "Ask a neighbour who knows stone to advise on the cleaner"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Course method guidance for sealing, cure and handover: internal; manufacturer data governs each product",
+    "Safe Work Australia, Working with silica and silica containing products (national guidance, February 2022), https://www.safeworkaustralia.gov.au/sites/default/files/2022-03/national_guide_for_working_with_silica_and_silica_containing_products_3.pdf, checked 2026-11-02 (summary read; cross-reference for dust controls during surface preparation)",
+    "UNCONFIRMED: Australian standard for stone sealers and impregnators; state requirements for solvent-based products on site"
+  ],
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Chemical reaction exposes worker to toxic gas",
+      "url": "https://www.worksafe.qld.gov.au/news-and-events/alerts/incident-alerts/2022/chemical-reaction-exposes-worker-to-toxic-gas",
+      "pageDate": "No date on page; incident dated March 2022",
+      "checked": "2026-11-03",
+      "covers": "Mixing hypochlorite with an acid releases chlorine gas; review labels and SDS before use. Publisher: WorkSafe Queensland."
+    }
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "images": [
+    {
+      "src": "/academy/library/photos/cleaning-commercial/commercial-photo-a4b11e7a-02.jpg",
+      "alt": "Stone and terrazzo restoration illustration",
+      "kind": "photo",
+      "origin": "stone"
+    },
+    {
+      "src": "/academy/library/photos/cleaning-commercial/commercial-photo-a4b11e7a-03.jpg",
+      "alt": "Stone and terrazzo restoration illustration",
+      "kind": "photo",
+      "origin": "stone"
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

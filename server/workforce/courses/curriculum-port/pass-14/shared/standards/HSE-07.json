@@ -1,0 +1,141 @@
+{
+  "id": "HSE-07",
+  "title": "Ward-level authority over cleaning resources and standards",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Scope and authority",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 25,
+  "audience": "Ward leaders, department leaders and cleaning service managers in healthcare facilities",
+  "prerequisites": [
+    "HCG-03",
+    "SAH-01"
+  ],
+  "learningOutcomes": [
+    "Describe what a ward manager can influence in cleaning",
+    "Explain why a stable team builds quality",
+    "State the limits of ward-level authority over cleaning"
+  ],
+  "instruction": [
+    {
+      "heading": "Stable teams on each ward",
+      "body": "The Irish manual argues that cleaning works best when cleaning staff are attached to one ward or department and the ward manager has a real say in standards, frequency and performance. Constant movement of staff between areas makes it hard to build working relationships with patients and the ward team. The manual also warns that staff working side by side on different pay or conditions can damage team spirit, particularly where employed and outsourced staff do similar work."
+    },
+    {
+      "heading": "What the ward manager can do",
+      "body": "The manual lists what a ward manager requires the ability to do. They can influence what is cleaned and how often, build a working relationship with the cleaning team, get technical support from the cleaning service department, get urgent cleaning done quickly, and recommend that payment be held back for weak performance. A ward management system supports this by giving each ward a plan of the tasks, when they happen, who does them, and the standard time each job should take."
+    },
+    {
+      "heading": "The limits of ward authority",
+      "body": "Ward authority does not override the infection control schedule, the facility's risk classes or the conditions of the service contract. In SA, a change to frequency, method or risk class goes through clinical management and infection prevention, as described in “Functional area risk classes and what they change” and “Special circumstances: sensitivities, co-located aged care and kitchenette products”. Withholding approval of work or recommending a payment reduction is a contract matter and must follow the contract's process, not an informal instruction to the cleaners."
+    }
+  ],
+  "procedure": [
+    "List the tasks in the ward and their scheduled frequency.",
+    "Agree with the cleaning service manager which tasks are urgent and how to call for them.",
+    "Check the standard times in the plan against the work actually done.",
+    "Record any performance issue with its date, area and evidence.",
+    "Take contract matters to the contract manager, not directly to the cleaners."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A ward manager wants to stop daily cleaning of the family lounge because it looks clean most days.",
+      "decisionPrompt": "What should the manager do?",
+      "reasoning": "The manager cannot remove the task alone. The frequency for an area is a schedule matter that needs clinical management and infection prevention agreement. The manager can propose a change with evidence through that agreed route, and the schedule stays in force until it is changed."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Ward cleaning plan",
+    "Standard times list",
+    "Performance record template"
+  ],
+  "commonErrors": [
+    {
+      "error": "Treating ward authority as power to cut scheduled work",
+      "prevention": "Propose changes through the agreed clinical and infection prevention route."
+    },
+    {
+      "error": "Blaming cleaning staff for a poor schedule",
+      "prevention": "Check the plan, the standard times and the resources first."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Employment conditions and the workforce arrangements described in the Irish manual are employer matters.",
+      "licenceNotice": false
+    },
+    {
+      "point": "The Irish management structure is not an Australian requirement. The SA standard sets the role of clinical management in changes.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The learner lists two things a ward manager can influence",
+    "The learner names the route for a frequency change"
+  ],
+  "documentationEvidence": [
+    "Ward cleaning plan with tasks, frequencies and standard times",
+    "Record of any proposed change, evidence and the decision"
+  ],
+  "summary": [
+    "A stable team on each ward builds working relationships and quality",
+    "Ward managers can influence standards, urgent cleaning and performance records",
+    "Changes to frequency or method go through clinical management and infection prevention"
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "HSE-07-K01",
+      "question": "Why does the manual favour staff who stay attached to one ward?",
+      "options": [
+        "To reduce their pay and to keep the rota simple for the manager",
+        "So they build relationships and understand the patients and the ward team",
+        "To avoid the training schedule and keep the rota simple for the manager"
+      ]
+    },
+    {
+      "id": "HSE-07-K02",
+      "question": "A ward manager thinks a scheduled task is unnecessary. What is the right first step?",
+      "options": [
+        "Stop the task straight away, and tell the team by phone and the contractor is told at once",
+        "Propose the change through the agreed clinical and infection prevention route, with evidence",
+        "Ask the contractor to skip it and do not tell the infection team about it at all"
+      ]
+    },
+    {
+      "id": "HSE-07-K03",
+      "question": "What is the core output of a ward management system?",
+      "options": [
+        "A list of staff hobbies, their birthdays, their pets and their favourite foods",
+        "A plan of tasks, when they happen, who does them and the standard time for each",
+        "A chemical purchase order for the whole year and for each ward in the building"
+      ]
+    },
+    {
+      "id": "HSE-07-K04",
+      "question": "Does ward authority override the infection control schedule, according to the lesson?",
+      "options": [
+        "Yes, always",
+        "Yes, if the ward manager signs the change",
+        "Only on weekends",
+        "No, it does not override the infection control schedule"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "HSE National Cleaning Standards Manual (National Hospitals Office, Ireland, Cleaning Manual for Acute Hospitals, 2006), section 1.3 (hospital cleaning as a priority, including service level agreements) and the 'A Ward Cleaning Management System' section; rights: user-held; reworded (no copying); Irish source, not the UK Health and Safety Executive; Irish and UK legal and procurement references are not applicable in Australia and are marked UNCONFIRMED; practice content only; no URL in source; date checked 2026-11-02",
+    "cross-checked against HCG-03 (documented cleaning schedules and outsourced cleaning)",
+    "SA standard sections 5.2.2 and 6.3 (changes and site-specific schedules)"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

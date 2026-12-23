@@ -1,0 +1,41 @@
+{
+  "lessonId": "HCG-19",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-19-K01",
+      "correctIndex": 1,
+      "rationale": "The guideline asks for used linen to be bagged where it is used. The other options contradict that rule."
+    },
+    {
+      "id": "HCG-19-K02",
+      "correctIndex": 1,
+      "rationale": "A household machine serves only a patient's private clothing, run with a fitting detergent in hot water. Everything else is facility linen."
+    },
+    {
+      "id": "HCG-19-K03",
+      "correctIndex": 1,
+      "rationale": "Storage must be clean, dry and protected, kept apart from used linen. The remaining options fail one of those tests."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner bags a simulated soiled item where it is used, sealing a leak-proof bag and cleaning their hands afterwards.",
+    "Learner identifies the storage fault in a photograph or simulated store where clean and used linen are mixed."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Linen handling record for the simulated shift"
+  ],
+  "stopWorkCriteria": [
+    "Linen is soiled with body substance and the learner has no protective equipment",
+    "Someone is rinsing or sorting linen inside a patient room",
+    "Clean and used linen are found stored together"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

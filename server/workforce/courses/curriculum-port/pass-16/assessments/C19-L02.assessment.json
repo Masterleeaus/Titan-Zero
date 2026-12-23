@@ -1,0 +1,37 @@
+{
+  "lessonId": "C19-L02",
+  "knowledgeAnswers": [
+    {
+      "id": "C19-L02-K01",
+      "correctIndex": 1,
+      "rationale": "The change is recorded against the intake record from the same position, with its date and position. The cause is not assumed."
+    },
+    {
+      "id": "C19-L02-K02",
+      "correctIndex": 2,
+      "rationale": "People are photographed only with their consent."
+    },
+    {
+      "id": "C19-L02-K03",
+      "correctIndex": 2,
+      "rationale": "The lesson says to record the condition of each room and fixed item with dated, referenced photographs taken from the same positions each time."
+    }
+  ],
+  "practicalCriteria": [
+    "Given intake and handover photographs of a simulated room, the worker identifies one change and records it with date and position."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Comparison record for the simulated room"
+  ],
+  "stopWorkCriteria": [
+    "Photographs would show personal items or people without consent"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

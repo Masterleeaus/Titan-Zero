@@ -1,0 +1,40 @@
+{
+  "lessonId": "THS-03",
+  "knowledgeAnswers": [
+    {
+      "id": "THS-03-K01",
+      "correctIndex": 3,
+      "rationale": "The sample teaches theory first, then demonstration and watched practice, then supervised work and evaluation."
+    },
+    {
+      "id": "THS-03-K02",
+      "correctIndex": 0,
+      "rationale": "A task is not signed off until it is achieved to standard and re-checked, so repetition continues until the trainee can do it."
+    },
+    {
+      "id": "THS-03-K03",
+      "correctIndex": 1,
+      "rationale": "The evaluation records observed achievements and repeats with dates. Training alone does not prove competence or licensing."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner delivers a demonstration of a supplied housekeeping task, then observes a trainee attempt and records one repeat.",
+    "The learner writes a final evaluation for a trainee that lists achieved tasks, repeated tasks and dates."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Observed demonstration and watched attempt",
+    "Final evaluation document"
+  ],
+  "stopWorkCriteria": [
+    "Stop and refer any task where the trainee is working without the supervision the plan requires.",
+    "Stop and refer any task that needs a licence the trainee does not hold."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

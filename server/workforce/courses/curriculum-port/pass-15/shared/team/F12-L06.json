@@ -1,0 +1,189 @@
+{
+  "id": "F12-L06",
+  "title": "Compliance change and verification",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "carpet",
+    "hardfloor",
+    "construction",
+    "postcon",
+    "strata",
+    "cardetail",
+    "medequip",
+    "healthcare",
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "pool",
+    "pond",
+    "aquarium",
+    "lawn",
+    "garden",
+    "irrigation",
+    "landscaping",
+    "handyman",
+    "locksmith",
+    "deck",
+    "flatpack",
+    "painting",
+    "plastering",
+    "tiling",
+    "portfolio",
+    "hair",
+    "beauty",
+    "massage",
+    "pt",
+    "yoga",
+    "dogwalk",
+    "petsit",
+    "groom",
+    "stone",
+    "timber",
+    "furniture",
+    "appliance"
+  ],
+  "moduleTitle": "Shared: Quality and job documentation",
+  "layer": "base",
+  "lessonType": "K",
+  "estimatedMinutes": 25,
+  "audience": "Any owner or compliance contact in any service business who must keep the business's rules, licences and policies current.",
+  "prerequisites": [
+    "F12-L03",
+    "F11-L01"
+  ],
+  "learningOutcomes": [
+    "Describe a process for finding and recording changes to the rules that apply to the business.",
+    "Verify that the business's licences, registrations, insurance and policies are current.",
+    "Update the procedures and tell the team when a rule changes."
+  ],
+  "instruction": [
+    {
+      "heading": "Find the change",
+      "body": "Rules that apply to a service business change. Licences are renewed or reclassified, councils change local laws, state regulators issue new guidance, and national model laws are adopted in some states and not others. Set a regular check, such as monthly for licences and insurance and quarterly for rules and guidance, and record each check. Use the official source for each rule, and record the source, the URL and the date checked. A change reported in a newsletter or a forum must be confirmed against the official source before the business acts on it."
+    },
+    {
+      "heading": "Verify and record",
+      "body": "Verify that each licence, registration, permit and insurance policy is current, that the holder is the person doing the work, and that the scope of the licence covers the work. Record the expiry date and set a reminder before renewal. Where a rule changes, record what changed, when it takes effect, which procedures are affected and who must be told. A change that takes effect in the future, such as a changed exposure limit list, must be planned before the date."
+    },
+    {
+      "heading": "Update and tell the team",
+      "body": "Update the affected procedures, checklists and training, and tell the team and any subcontractor what has changed and when it takes effect. Record that the update was made and that the team was told. Keep the old version of the procedure for the period of the change, so that work done before the change can be checked against the rule that applied at the time."
+    }
+  ],
+  "procedure": [
+    "Set a regular check for licences, insurance, rules and guidance, and record each check.",
+    "Confirm each change against the official source, and record the source, URL and date checked.",
+    "Verify each licence, registration and insurance policy is current and covers the work.",
+    "Record the change, its effective date, the affected procedures and who must be told.",
+    "Update the procedures, checklists and training before the effective date.",
+    "Tell the team and subcontractors, and record that they were told."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A team member sees a social media post saying a rule for a chemical has changed from next month.",
+      "decisionPrompt": "What do you do?",
+      "reasoning": "Do not act on the post. Check the official regulator source for the change, its effective date and its scope. Record the source and the date checked. If confirmed, plan the procedure update before the effective date and tell the team."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Compliance register",
+    "Calendar reminders for renewals"
+  ],
+  "commonErrors": [
+    {
+      "error": "Acting on a rule change reported on social media or in a forum.",
+      "prevention": "Confirm every change against the official source and record the date checked."
+    },
+    {
+      "error": "Letting a licence or insurance policy expire without a reminder.",
+      "prevention": "Record expiry dates and set reminders before renewal."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "WorkSafe Victoria states that from 1 December 2026, Safe Work Australia replaces the Workplace Exposure Standards list with the Workplace Exposure Limits list. This is an example of a rule change that must be planned for before its effective date.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licence renewal, insurance expiry and changes in licence scope must be verified before work is accepted. This lesson does not grant any licence or extend any licence scope.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "Each regulatory check is recorded with the source, the URL and the date checked.",
+    "Every licence, registration and insurance policy has an expiry date and a renewal reminder.",
+    "Every rule change is planned, communicated and recorded before its effective date."
+  ],
+  "documentationEvidence": [
+    "Compliance register with the sources, the check dates and the expiry dates.",
+    "Change record showing the rule, the effective date, the procedures updated and the team told."
+  ],
+  "summary": [
+    "Check rules and licences on a schedule, and confirm each change from the official source.",
+    "Record expiry dates and renew before they lapse.",
+    "Plan and communicate each change before its effective date, and keep the old procedure for the period of change."
+  ],
+  "businessFields": [
+    "{{business:compliance.licence_requirements}}",
+    "{{business:compliance.policy_reference}}",
+    "{{business:compliance.jurisdiction}}",
+    "{{business:procedures.approved_sop}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "F12-L06-K01",
+      "question": "A rule change is reported on social media. What should you do first?",
+      "options": [
+        "Update the procedures straight away and tell the team by text.",
+        "Confirm the change against the official source and record the date checked.",
+        "Pass it on to customers as it is, since they may ask them about it on the day."
+      ]
+    },
+    {
+      "id": "F12-L06-K02",
+      "question": "A licence expires next month. What is the correct action?",
+      "options": [
+        "Wait for it to expire and then renew and carry on with the job",
+        "Keep working as before until someone notices and the client has not asked",
+        "Record the expiry date and renew it before it lapses, with a reminder set."
+      ]
+    },
+    {
+      "id": "F12-L06-K03",
+      "question": "When a rule changes, who does the lesson say must be told?",
+      "options": [
+        "Nobody, unless they ask",
+        "Only the owner",
+        "Only customers",
+        "The team and any subcontractor, of what has changed and when it takes effect"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "https://www.worksafe.vic.gov.au/hazardous-substances (WorkSafe Victoria, reviewed 19/05/2026; checked 2026-11-02; exposure limits change from 1 December 2026)",
+    "Titan Academy base source draft F12-L06 is not in the ready set; written from the catalogue description. Other rule changes are UNCONFIRMED."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Hazardous substances (WorkSafe Victoria)",
+      "url": "https://www.worksafe.vic.gov.au/hazardous-substances",
+      "pageDate": "Reviewed 19/05/2026 (page footer)",
+      "checked": "2026-11-03",
+      "covers": "Read through a summary tool (WebFetch). States that from 1 December 2026 Safe Work Australia replaces the Workplace Exposure Standards list with the Workplace Exposure Limits list. Gives no further detail of the change and says the Workplace Exposure Limits list is published by Safe Work Australia. Publisher: WorkSafe Victoria."
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}
