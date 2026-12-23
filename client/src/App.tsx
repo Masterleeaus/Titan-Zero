@@ -249,7 +249,7 @@ function PublicRouter() {
         <Route path="/expand-cleaning-business" component={ExpandCleaningBusinessPage} />
         <Route path="/cleaning-opportunities" component={CleaningOpportunitiesPage} />
         <Route path="/cleaning-business-software" component={CleaningBusinessSoftwarePage} />
-        <Route path="/ai-for-cleaning-businesses" component={AiForCleaningBusinessesPage} />
+        <Route path="/ai-for-cleaning-businesses" component={AIForCleaningBusinessesPage} />
         <Route path="/cleaning/tools/:slug" component={CleaningInteractiveToolPage} />
         <Route path="/cleaning/services/:slug" component={CleaningServiceToolPage} />
         <Route path="/cleaning/tools" component={CleaningToolsHubPage} />
