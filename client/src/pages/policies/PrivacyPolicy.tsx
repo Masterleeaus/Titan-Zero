@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
   const { branding, currentLogo } = useBranding();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="dark min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
       <nav className="border-b bg-background sticky top-0 z-50 backdrop-blur-md bg-background/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
