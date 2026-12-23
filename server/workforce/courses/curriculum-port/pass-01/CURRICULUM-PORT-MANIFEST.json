@@ -72,7 +72,7 @@
     },
     "publicationApprovedCount": 759,
     "exactIdAssessmentFiles": 582,
-    "lessonRecordsStaged": 722,
+    "lessonRecordsStaged": 759,
     "assessmentFilesStaged": 80,
     "assessmentRecordsQueued": 562,
     "noExactAssessmentSource": 177,
@@ -354,6 +354,14 @@
     {
       "pass": 14,
       "lessonFiles": 60,
+      "assessmentFiles": 0,
+      "status": "staged",
+      "publicationDisposition": "owner-approved-for-publication",
+      "mountState": "awaiting-native-mount"
+    },
+    {
+      "pass": 15,
+      "lessonFiles": 37,
       "assessmentFiles": 0,
       "status": "staged",
       "publicationDisposition": "owner-approved-for-publication",
@@ -20689,9 +20697,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/SOL-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/starting-business/SOL-04.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-01",
@@ -20770,9 +20779,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/starting-business/TPL-01.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-02",
@@ -20851,9 +20861,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/starting-business/TPL-02.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "additional-specialist-services-L10",
@@ -20932,9 +20943,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": null,
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "no-exact-id-source-found"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/additional-specialist-services-L10.json",
+      "assessmentPortStatus": "no-exact-id-source-found",
+      "lastPortPass": 15
     },
     {
       "lessonId": "BP-07",
@@ -21013,9 +21025,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/BP-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/BP-07.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "F12-L01",
@@ -21094,9 +21107,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/F12-L01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/F12-L01.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "F12-L02",
@@ -21175,9 +21189,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/F12-L02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/F12-L02.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "F12-L03",
@@ -21256,9 +21271,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/F12-L03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/F12-L03.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "F12-L04",
@@ -21337,9 +21353,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/F12-L04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/F12-L04.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "F12-L06",
@@ -21418,9 +21435,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/F12-L06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/F12-L06.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-01",
@@ -21441,9 +21459,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-01.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-02",
@@ -21464,9 +21483,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-02.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-03",
@@ -21487,9 +21507,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-03.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-04",
@@ -21510,9 +21531,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-04.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-05",
@@ -21533,9 +21555,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-05.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-06",
@@ -21556,9 +21579,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-06.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-07",
@@ -21579,9 +21603,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-07.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-08",
@@ -21602,9 +21627,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-08.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-09",
@@ -21625,9 +21651,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-09.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-09.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-10",
@@ -21706,9 +21733,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-10.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-10.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TLD-11",
@@ -21787,9 +21815,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TLD-11.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TLD-11.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-08",
@@ -21868,9 +21897,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TPL-08.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-09",
@@ -21949,9 +21979,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-09.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/team/TPL-09.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-12",
@@ -22030,9 +22061,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-12.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/templates/TPL-12.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-13",
@@ -22065,9 +22097,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-13.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/templates/TPL-13.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-14",
@@ -22100,9 +22133,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-14.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/templates/TPL-14.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-15",
@@ -22181,9 +22215,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-15.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/templates/TPL-15.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-16",
@@ -22216,9 +22251,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-16.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/templates/TPL-16.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "TPL-17",
@@ -22297,9 +22333,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/TPL-17.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/templates/TPL-17.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-01",
@@ -22314,9 +22351,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-01.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-01.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-02",
@@ -22395,9 +22433,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-02.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-02.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-03",
@@ -22476,9 +22515,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-03.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-03.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-04",
@@ -22557,9 +22597,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-04.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-04.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-05",
@@ -22638,9 +22679,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-05.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-05.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-06",
@@ -22719,9 +22761,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-06.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-06.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-07",
@@ -22736,9 +22779,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-07.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-07.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     },
     {
       "lessonId": "CPV-08",
@@ -22817,9 +22861,10 @@
       "sourceStatus": "DRAFT",
       "publicationApproved": true,
       "exactIdAssessmentSourcePath": "curriculum/assessments/CPV-08.assessment.json",
-      "portStatus": "queued",
-      "targetPath": null,
-      "assessmentPortStatus": "queued"
+      "portStatus": "staged",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-15/shared/validation/CPV-08.json",
+      "assessmentPortStatus": "queued",
+      "lastPortPass": 15
     }
   ]
 }

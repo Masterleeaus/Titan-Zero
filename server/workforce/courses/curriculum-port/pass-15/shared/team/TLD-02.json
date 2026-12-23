@@ -1,0 +1,135 @@
+{
+  "id": "TLD-02",
+  "title": "Delegating work in a repeatable cycle",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay"
+  ],
+  "moduleTitle": "Shared: Growing and managing a team",
+  "layer": "base",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Team leaders and crew leads who hand tasks to workers and want the work to hold standard without taking everything back.",
+  "prerequisites": [
+    "TLD-01"
+  ],
+  "learningOutcomes": [
+    "Describe the four stages of a delegation cycle.",
+    "Decide what to retain and what to pass to a named worker.",
+    "Give a delegated task a clear standard, purpose and check point."
+  ],
+  "instruction": [
+    {
+      "heading": "Why passing work on matters",
+      "body": "A lead who holds every task personally becomes the bottleneck for the crew. Delegation moves routine work to people who can do it, frees the lead for the decisions only the lead can make, and gives workers a stake in the result. Passing a task on does not mean abandoning it. The lead still sets the standard, checks the result and owns the outcome, while the worker carries out the steps."
+    },
+    {
+      "heading": "The four stages",
+      "body": "Start with your own preferences: which tasks you keep, and how much check-in you want while a task is under way. Next, know your people: match each task to a worker's skills, and use the task to develop someone who is ready to grow. Then state the purpose, meaning why the task matters and how it fits the crew's goal. Finally, assess and reward. Compare the result with the agreed standard, give specific feedback, and recognise good work so the next delegation is welcomed rather than dreaded."
+    },
+    {
+      "heading": "Retaining the work that needs your authority",
+      "body": "Sort your workload into tasks that need your authority, tasks that need your judgement, and routine tasks that have a clear standard. Keep the first two. Hand over the third group, and keep the sign-off for any step the business reserves for the lead. Delegating a safety-critical sign-off without a written authority is an error, not a time saving."
+    }
+  ],
+  "procedure": [
+    "List this week's tasks and mark each one as keep, delegate or share.",
+    "For each delegated task, write the standard in observable terms, such as the checklist items or the time window.",
+    "Name the worker, confirm they have been trained for the task, and state the purpose in one sentence.",
+    "Agree the check points, such as after the first room and once the job closes.",
+    "Check the result against the standard, give specific feedback, and record the outcome.",
+    "Adjust the next delegation based on what the check showed."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A lead on a three-person commercial clean wants a newer worker to take over the restroom checks.",
+      "decisionPrompt": "What must the lead set up before handing the task over, and what can the new worker do alone at first?",
+      "reasoning": "The lead writes the checklist, states that the checks protect the client's trust in the building, names the finish time and agrees to check the first two rooms together. The worker does the rest under observation until the standard is met consistently."
+    }
+  ],
+  "equipmentAndPpe": [
+    "The site's standard PPE and the agreed task checklist. No specialist equipment is needed for this lesson."
+  ],
+  "commonErrors": [
+    {
+      "error": "Delegating a task without stating the standard, so the worker guesses what good looks like.",
+      "prevention": "Write the standard in observable terms before the handover."
+    },
+    {
+      "error": "Taking the task back at the first mistake.",
+      "prevention": "Give specific feedback, then re-check at the agreed point."
+    },
+    {
+      "error": "Delegating to whoever is free rather than whoever has the skill.",
+      "prevention": "Check the worker's training record first."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "A delegated task does not move the lead's supervision duties to the worker. The business's supervision rules apply.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Each delegated task has a written standard, a named worker, a purpose and a check point.",
+    "The lead's retained tasks are listed separately, with the sign-offs the lead keeps."
+  ],
+  "documentationEvidence": [
+    "Delegation log showing task, worker, standard, check date and outcome.",
+    "Feedback note for at least one check."
+  ],
+  "summary": [
+    "Delegation is a four-stage cycle: preferences, people, purpose, then assessment and reward.",
+    "Keep authority-bound and judgement-bound work, and hand over routine work that has a clear standard.",
+    "Delegating does not transfer the lead's responsibility for supervision."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "TLD-02-K01",
+      "question": "Which step comes first in the delegation cycle described in this lesson?",
+      "options": [
+        "Rewarding the worker for the result and telling everyone about it at once",
+        "Changing the schedule for every site and moving the workers around each week",
+        "Telling the worker the task is not theirs and giving it to someone else at once",
+        "Knowing your own preferences about which tasks you keep and how much check-in you want"
+      ]
+    },
+    {
+      "id": "TLD-02-K02",
+      "question": "Why should a delegated task state its purpose?",
+      "options": [
+        "So the worker understands why the task matters and how it fits the crew's goal",
+        "So the task can be recorded for payroll and paid at the end of the month",
+        "So the lead can avoid checking the result and the worker is not told anything",
+        "So the worker can skip the agreed checklist and the lead can leave early"
+      ]
+    },
+    {
+      "id": "TLD-02-K03",
+      "question": "A worker gets one room wrong after a delegated task. What fits the cycle best?",
+      "options": [
+        "Take the task back for good and tell the worker they are not capable of the task at all",
+        "Compare the result with the standard, give specific feedback, and re-check at the agreed point",
+        "Stop assigning tasks to that worker for the rest of the year and tell the whole crew about it",
+        "Tell the worker that the task was unsuitable from the start and that they should not try again"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "How-To-Become-a-Successful-Team-Leader.txt, delegation tip in the top-challenges response section; rights: user-held; reworded (no copying)",
+    "How-To-Become-a-Successful-Team-Leader.txt, unique-value tip in the top-challenges response section; rights: user-held; reworded (no copying)",
+    "UNCONFIRMED: WHS supervision duties referred to in the safety point are not checked against Australian law."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}
