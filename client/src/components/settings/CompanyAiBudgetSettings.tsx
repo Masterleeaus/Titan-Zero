@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
 import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
-import { checkedBudget, checkedBudgetSave, formatBudgetAud, parseBudgetInputs, type MonthlyAiBudget } from "@/lib/company-ai-budget";
+import { checkedBudget, checkedBudgetSave, formatBudgetAud, parseBudgetInputs, checkedMonthlyAiUsage, monthlyAiRemaining, formatAccountedAud, type MonthlyAiBudget, type MonthlyAiUsage } from "@/lib/company-ai-budget";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
 const path = "/api/workforce/company-ai-budget";
@@ -45,6 +45,22 @@ function BudgetSummary({ saved }: { saved: MonthlyAiBudget | null }) {
         </dl>;
 }
 
+function UsageSummary({ usage }: { usage: MonthlyAiUsage }) {
+  const unknown=usage.unknownCurrencyAttempts!=="0";
+  const tokensLeft=monthlyAiRemaining(usage.budget?.companyMonthlyTokens,usage.accountedTokens);
+  const audLeft=monthlyAiRemaining(usage.budget?.companyMonthlyAudMicros,usage.accountedAudMicros,unknown);
+  return <section aria-label="Monthly AI ledger usage" className="space-y-2 rounded-lg border p-4">
+    <h3 className="font-medium">This month · {usage.day.slice(0,7)} UTC</h3>
+    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
+      <div><dt>Tokens accounted</dt><dd className="text-lg font-semibold">{BigInt(usage.accountedTokens).toLocaleString()}</dd><dd>{tokensLeft===null?"No token cap":tokensLeft.toLocaleString()+" remaining"}</dd></div>
+      <div><dt>{unknown?"Known AUD amount accounted":"AUD amount accounted"}</dt><dd className="text-lg font-semibold">AUD {formatAccountedAud(usage.accountedAudMicros)}</dd><dd>{unknown?"Remaining AUD unavailable":audLeft===null?"No AUD cap":"AUD "+formatAccountedAud(audLeft)+" remaining"}</dd></div>
+    </dl>
+    {unknown&&<p role="alert" className="text-sm">Some ledger amounts have no verified AUD currency. They are not converted or treated as zero. AUD-capped admission requires reconciliation.</p>}
+    {usage.unobservedAttempts!=="0"&&<p className="text-sm">{BigInt(usage.unobservedAttempts).toLocaleString()} attempts have no observed usage, including {BigInt(usage.pendingAttempts).toLocaleString()} pending. Their conservative reservations still count against the budget.</p>}
+    <p className="text-xs text-muted-foreground">Shared workforce ledger across Assistant, Teams, Smart Tasks and eligible paired sites. Accounted totals include reservations and are not a provider invoice. Other eligibility and per-request limits still apply.</p>
+  </section>;
+}
+
 function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: string }) {
   const [draft, setDraft] = useState<{ tokens: string; dollars: string; revision: number | null } | null>(null);
   const [error, setError] = useState("");
@@ -57,6 +73,7 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
   const active = useRef(true);
   const key = ["company-ai-budget", companyId, actorId];
   const scope = { expectedCompanyId: companyId, expectedActorId: actorId };
+  const usageKey = ["company-ai-budget-usage", companyId, actorId];
 
   function verifySession() {
     checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), companyId, actorId);
@@ -90,6 +107,19 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
     retry: false, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true,
   });
 
+  const usage = useQuery({
+    queryKey: usageKey,
+    queryFn: async () => {
+      verifySession();
+      const response = await apiRequest("GET", path+"/usage", undefined, scope);
+      const data: unknown = await response.json();
+      verifySession();
+      return checkedMonthlyAiUsage(data,companyId,actorId);
+    },
+    enabled: sessionValid,
+    retry: false, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true,
+  });
+
   function startEditing(current: MonthlyAiBudget | null) {
     setError(""); setNotice(""); setUncertain(false);
     setDraft({ tokens: current?.companyMonthlyTokens?.toString() ?? "", dollars: formatBudgetAud(current?.companyMonthlyAudMicros), revision: current?.revision ?? null });
@@ -113,6 +143,7 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
       verifySession();
       const saved = checkedBudgetSave(payload, companyId, actorId, change);
       queryClient.setQueryData(key, saved);
+      void queryClient.invalidateQueries({queryKey:usageKey,exact:true});
       if (active.current) { setDraft(null); setNotice("Monthly AI budget saved."); }
     } catch (failure) {
       if (active.current) {
@@ -122,6 +153,7 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
         // authoritative settings. Never report success or blindly retry it.
         setUncertain(true);
         await query.refetch();
+        void queryClient.invalidateQueries({queryKey:usageKey,exact:true});
       }
     } finally {
       lock.current = false;
@@ -141,6 +173,11 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
     {query.isError && <div><p role="alert">Saved budget unavailable.</p><Button onClick={() => void query.refetch()}>Reload budget</Button></div>}
     {sessionValid && query.isSuccess && <>
       <BudgetSummary saved={saved ?? null} />
+      {usage.isFetching || usage.isPending ? <p role="status">Checking monthly ledger…</p> :
+        usage.isError ? <p role="alert">Monthly ledger unavailable. No usage amount is assumed.</p> :
+        usage.isSuccess && usage.isFetchedAfterMount && (usage.data.budget?.revision??null)===(saved?.revision??null) ?
+          <UsageSummary usage={usage.data}/> : <p role="status">Refresh the ledger and saved budget to see matching figures.</p>}
+      <Button type="button" variant="outline" disabled={usage.isFetching||query.isFetching||saving} onClick={()=>{void Promise.all([query.refetch(),usage.refetch()]);}}>Refresh usage</Button>
       {!draft ? <Button disabled={disabled} onClick={() => startEditing(saved ?? null)}>Set monthly budget</Button> :
         <form className="space-y-3" onSubmit={event => { event.preventDefault(); void save(); }}>
           <div><Label htmlFor="ai-monthly-tokens">Monthly token ceiling (optional)</Label><Input id="ai-monthly-tokens" inputMode="numeric" maxLength={16} value={draft.tokens} disabled={disabled} onChange={e => setDraft({ ...draft, tokens: e.target.value })} /></div>

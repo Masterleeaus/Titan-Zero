@@ -159,5 +159,28 @@ test('commercial Assistant, Team and Smart Task compete for one owner cap across
   await race(A);dispatches(6,A,'synthetic-company-a-key',0);
   assert.deepEqual(await ledger(A),final);
   assert.equal((await ledger(B)).length,1);
+  const summary=await budgets.readUsage(A,owner(A));
+  assert.equal(summary.accountedTokens,String(total(final,'tokens')));
+  assert.equal(summary.accountedAudMicros,String(total(final,'micros')));
+  assert.equal(summary.unobservedAttempts,'2');
+  assert.equal(summary.pendingAttempts,'0');
+  assert.equal(summary.unknownCurrencyAttempts,'0');
+  assert.equal(summary.budget.revision,3);
+  await assert.rejects(budgets.readUsage(A,owner(B)),{code:'42501'});
+  const other=await budgets.readUsage(B,owner(B));
+  assert.equal(other.accountedTokens,String(total(await ledger(B),'tokens')));
+  // Unclassified legacy and previous-month entries must not be presented as AUD.
+  const insertLegacy=day=>db.query(`INSERT INTO public.workforce_model_budget
+   (company_id,run_id,call_id,attempt,model,budget_day,max_input_tokens,max_output_tokens,input_price_micros,output_price_micros,accounted_tokens,accounted_micros,pool)
+   VALUES($1,'legacy-fixture',$2,1,'approved',$3::date,10,4,1000000,1000000,14,14,'assistant')`,[A,randomUUID(),day]);
+  await insertLegacy(summary.day);
+  const previous=(await db.query("SELECT to_char(date_trunc('month',$1::date)-interval '1 day','YYYY-MM-DD') AS day",[summary.day])).rows[0].day;
+  await insertLegacy(previous);
+  const mixed=await budgets.readUsage(A,owner(A));
+  assert.equal(mixed.accountedTokens,String(total(final,'tokens')+14));
+  assert.equal(mixed.accountedAudMicros,summary.accountedAudMicros);
+  assert.equal(mixed.unknownCurrencyAttempts,'1');
+  assert.equal(mixed.unobservedAttempts,'3');
+  assert.equal(mixed.pendingAttempts,'1');
  }finally{await pool.end();await db.end();await scratch.drop();}
 });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { checkedBudget, checkedBudgetSave, formatBudgetAud, parseBudgetInputs } from "../../client/src/lib/company-ai-budget.ts";
+import { checkedBudget, checkedBudgetSave, formatBudgetAud, parseBudgetInputs, checkedMonthlyAiUsage, monthlyAiRemaining, formatAccountedAud } from "../../client/src/lib/company-ai-budget.ts";
 import { availableSettingsTab } from "../../client/src/lib/settings-tab.ts";
 
 test("integer AUD micros round trip without floating point rounding or a fabricated cap",()=>{
@@ -47,4 +47,18 @@ test("exact save receipt proves owner, company, normalized caps and incremented 
  assert.match(editor,/useQueryClient\(\)/);
  assert.match(editor,/setUncertain\(true\);\s*await query\.refetch\(\)/);
  assert.match(editor,/disabled=\{disabled \|\| reviewRequired\}/);
+});
+
+test("monthly usage is scoped, exact and never reports remaining AUD with unresolved currencies",()=>{
+ const data={companyId:"a",actorId:"owner-a",day:"2026-12-23",budget:{companyMonthlyTokens:100,companyMonthlyAudMicros:1000,revision:1},accountedTokens:"70",accountedAudMicros:"125",unknownCurrencyAttempts:"1",unobservedAttempts:"2",pendingAttempts:"1"};
+ const usage=checkedMonthlyAiUsage(data,"a","owner-a");
+ assert.equal(monthlyAiRemaining(usage.budget.companyMonthlyTokens,usage.accountedTokens),30n);
+ assert.equal(monthlyAiRemaining(1000,"125",true),null);
+ assert.equal(monthlyAiRemaining(1000,"125"),875n);
+ assert.equal(monthlyAiRemaining(100,"101"),0n);
+ assert.equal(monthlyAiRemaining(undefined,"0"),null);
+ assert.equal(formatAccountedAud("0"),"0.000000");
+ assert.equal(formatAccountedAud("9007199254740993"),"9007199254.740993");
+ for(const bad of [{...data,companyId:"b"},{...data,actorId:"foreign"},{...data,day:"2026-02-30"},{...data,accountedTokens:70},{...data,accountedAudMicros:"-1"},{...data,pendingAttempts:"3"}])
+  assert.throws(()=>checkedMonthlyAiUsage(bad,"a","owner-a"));
 });
