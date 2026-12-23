@@ -57,6 +57,9 @@ export type PublicationGateResult =
 const nonEmpty = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 
+const isIsoTimestamp = (value: unknown): value is string =>
+  nonEmpty(value) && Number.isFinite(Date.parse(value)) && /^\\d{4}-\\d{2}-\\d{2}T/.test(value);
+
 /**
  * Returns whether an imported revision may be learner-visible.
  *
@@ -85,7 +88,8 @@ export function canPublishImportedCourseRevision(
   }
 
   if (
-    !nonEmpty(input.contentHash)
+    !nonEmpty(input.sourceStatus)
+    || !nonEmpty(input.contentHash)
     || !nonEmpty(input.sourceCommit)
     || input.validation.contentHash !== input.contentHash
     || input.validation.sourceCommit !== input.sourceCommit
@@ -110,7 +114,7 @@ export function canPublishImportedCourseRevision(
     approval.status !== "APPROVED"
     || !nonEmpty(approval.reviewerId)
     || !nonEmpty(approval.approvalId)
-    || !nonEmpty(approval.decidedAt)
+    || !isIsoTimestamp(approval.decidedAt)
   ) {
     return {
       allowed: false,
