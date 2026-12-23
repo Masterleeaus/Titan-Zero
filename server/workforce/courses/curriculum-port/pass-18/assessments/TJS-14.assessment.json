@@ -1,0 +1,41 @@
+{
+  "lessonId": "TJS-14",
+  "knowledgeAnswers": [
+    {
+      "id": "TJS-14-K01",
+      "correctIndex": 0,
+      "rationale": "Papers belong to the client. Leaving them in place keeps the desk in order and avoids disputes about moved documents."
+    },
+    {
+      "id": "TJS-14-K02",
+      "correctIndex": 1,
+      "rationale": "A warm lamp is checked and cooled before handling. Water or a wet cloth on a lamp is not the method."
+    },
+    {
+      "id": "TJS-14-K03",
+      "correctIndex": 2,
+      "rationale": "Polish is applied only on the client's request, not as a routine step."
+    }
+  ],
+  "practicalCriteria": [
+    "Dusts seating from the top downward, keeping strokes in one direction.",
+    "Checks that a lamp is cool, dusts it from the top and returns it to the same position.",
+    "Applies polish only when requested, to a cloth and with the grain, and leaves no residue."
+  ],
+  "passRule": "Knowledge checks: 80% pass mark, which for three questions means all three correct. Practical sign-off is separate and observed by an assessor.",
+  "evidenceRequired": [
+    "Assessor observation of desk and seating dusting",
+    "Polish record, where polish was applied"
+  ],
+  "stopWorkCriteria": [
+    "Polish applied without a client request",
+    "Client papers moved during dusting"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -21,7 +21,8 @@ import path from 'path';
 import { runAllSeedsForInstaller } from '../seed-all';
 import { applyEmbedCors } from '../middleware/embed-cors';
 import { logger } from '../utils/logger';
-import { checkInstallAllowed, INSTALL_SETUP_TOKEN_HEADER } from './installer-guard';
+import { checkInstallAllowed, INSTALL_SETUP_TOKEN_ENV, INSTALL_SETUP_TOKEN_HEADER } from './installer-guard';
+import { loadCredentialKey } from '../utils/credential-crypto';
 import { normalizePlatformAppName, PLATFORM_UI_NAME, PRODUCT_NAME } from '../../shared/brand.ts';
 import { createPublicSystemRoutes } from './public-system-routes';
 import { createPublicMarketingRoutes } from './public-marketing-routes';
@@ -47,12 +48,8 @@ export function createPublicRoutes(ctx: RouteContext): Router {
    * Check if installation is complete by checking for any users in the database.
    */
   async function isInstalled(): Promise<boolean> {
-    try {
-      const userCount = await db.select({ count: sql<number>`count(*)::int` }).from(users);
-      return userCount[0]?.count > 0;
-    } catch {
-      return false;
-    }
+    const userCount = await db.select({ count: sql<number>`count(*)::int` }).from(users);
+    return userCount[0]?.count > 0;
   }
 
   // ============================================
@@ -60,6 +57,7 @@ export function createPublicRoutes(ctx: RouteContext): Router {
   // ============================================
 
   router.get("/api/installer/status", async (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const installed = await isInstalled();
       res.json({ installed });
@@ -134,6 +132,7 @@ export function createPublicRoutes(ctx: RouteContext): Router {
   });
 
   router.get("/api/installer/check", async (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const installed = await isInstalled();
       if (installed) {
@@ -165,8 +164,10 @@ export function createPublicRoutes(ctx: RouteContext): Router {
         });
       }
 
-      const requiredEnvVars = ['DATABASE_URL', 'SESSION_SECRET'];
+      const requiredEnvVars = ['DATABASE_URL', 'SESSION_SECRET', 'JWT_SECRET'];
       const missingEnvVars = requiredEnvVars.filter(v => !process.env[v]);
+      if (!process.env[INSTALL_SETUP_TOKEN_ENV]?.trim()) missingEnvVars.push(INSTALL_SETUP_TOKEN_ENV);
+      try { loadCredentialKey(); } catch { missingEnvVars.push('CREDENTIAL_ENCRYPTION_KEY (valid 32-byte base64)'); }
       checks.push({
         name: "Environment Variables",
         status: missingEnvVars.length === 0 ? "success" : "error",
@@ -193,6 +194,7 @@ export function createPublicRoutes(ctx: RouteContext): Router {
   });
 
   router.post("/api/installer/install", async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     try {
       const denial = await checkInstallAllowed({
         presentedToken: req.get(INSTALL_SETUP_TOKEN_HEADER),
@@ -203,9 +205,15 @@ export function createPublicRoutes(ctx: RouteContext): Router {
         return res.status(denial.status).json({ message: denial.message });
       }
 
+      try {
+        loadCredentialKey();
+      } catch {
+        return res.status(503).json({ message: "Configure CREDENTIAL_ENCRYPTION_KEY before installation; admin sign-in requires it." });
+      }
+
       const { adminEmail, adminPassword, companyName } = req.body;
 
-      if (!adminEmail || !adminPassword || !companyName) {
+      if (typeof adminEmail !== 'string' || typeof adminPassword !== 'string' || typeof companyName !== 'string' || !adminEmail || !adminPassword || !companyName.trim()) {
         return res.status(400).json({ message: "Missing required fields" });
       }
 
@@ -218,84 +226,67 @@ export function createPublicRoutes(ctx: RouteContext): Router {
         return res.status(400).json({ message: "Invalid email address" });
       }
 
-      logger.info("╔════════════════════════════════════════════════════════════╗");
-      logger.info("║           🚀 Installing Platform                           ║");
-      logger.info("╚════════════════════════════════════════════════════════════╝");
+      // Serialize across every app worker connected to this database. A competing
+      // installer returns immediately; a crash or transaction abort releases the lock.
+      const result = await db.transaction(async (tx) => {
+        const lock = await tx.execute(sql`SELECT pg_try_advisory_xact_lock(21450901, 1) AS acquired`);
+        if (lock.rows[0]?.acquired !== true) {
+          return { status: 409, body: { message: "Installation is already in progress. Check status before retrying." } };
+        }
+        const existing = await tx.select({ count: sql<number>`count(*)::int` }).from(users);
+        if (existing[0]?.count > 0) {
+          return { status: 403, body: { message: "Application is already installed" } };
+        }
 
-      logger.info("\n📦 Step 1: Seeding database with required data...");
-      const seedResult = await runAllSeedsForInstaller();
+        // These idempotent seeds use the shared pool, outside the transaction.
+        // The first admin and settings are committed together only after they succeed.
+        const seedResult = await runAllSeedsForInstaller();
+        if (!seedResult.success) {
+          return { status: 500, body: { message: "Installation failed during database seeding" } };
+        }
 
-      if (!seedResult.success) {
-        logger.error("❌ Seeding failed:", seedResult.error);
-        return res.status(500).json({
-          message: "Installation failed during database seeding",
-          error: seedResult.error
-        });
-      }
+        const hashedPassword = await bcrypt.hash(adminPassword, 10);
+        const [admin] = await tx.insert(users).values({
+          email: adminEmail,
+          password: hashedPassword,
+          name: companyName + " Admin",
+          role: "admin",
+          planType: "pro",
+          credits: 10000,
+          isActive: true,
+        }).returning();
 
-      logger.info("✅ Database seeding complete!");
-      logger.info(`   Seeded: ${Object.entries(seedResult.summary).map(([k, v]) => `${k}: ${v}`).join(', ')}`);
+        const settingsToCreate = [
+          { key: 'company_name', value: companyName, description: 'Company name displayed across the platform' },
+          { key: 'app_name', value: companyName, description: 'Initial app branding from installer company name' },
+          { key: 'support_email', value: adminEmail, description: 'Support email for customer inquiries' },
+        ];
 
-      logger.info("\n👤 Step 2: Creating admin account...");
-      const hashedPassword = await bcrypt.hash(adminPassword, 10);
-
-      const [admin] = await db.insert(users).values({
-        email: adminEmail,
-        password: hashedPassword,
-        name: companyName + " Admin",
-        role: "admin",
-        planType: "pro",
-        credits: 10000,
-        isActive: true,
-      }).returning();
-
-      logger.info(`✅ Admin created: ${admin.id}`);
-      logger.info(`   Role: ${admin.role}`);
-      logger.info(`   Plan: ${admin.planType}`);
-      logger.info(`   Credits: ${admin.credits}`);
-
-      logger.info("\n⚙️  Step 3: Configuring platform settings...");
-      const settingsToCreate = [
-        { key: 'company_name', value: companyName, description: 'Company name displayed across the platform' },
-        { key: 'app_name', value: companyName, description: 'Initial app branding from installer company name' },
-        { key: 'support_email', value: adminEmail, description: 'Support email for customer inquiries' },
-      ];
-
-      for (const setting of settingsToCreate) {
-        try {
-          await db.execute(sql`
+        for (const setting of settingsToCreate) {
+          await tx.execute(sql`
             INSERT INTO global_settings (key, value, description, updated_at)
             VALUES (${setting.key}, ${JSON.stringify(setting.value)}::jsonb, ${setting.description}, NOW())
-            ON CONFLICT (key) DO UPDATE 
+            ON CONFLICT (key) DO UPDATE
             SET value = EXCLUDED.value, updated_at = NOW()
           `);
-          logger.info(`   ✅ Set ${setting.key}`);
-        } catch (error: any) {
-          logger.warn(`   ⚠️ Failed to set ${setting.key}: ${error.message}`);
         }
-      }
-      logger.info("✅ Platform settings configured!");
 
-      logger.info("\n╔════════════════════════════════════════════════════════════╗");
-      logger.info("║           🎉 Installation Complete!                        ║");
-      logger.info("╚════════════════════════════════════════════════════════════╝");
-      logger.info(`\n📋 Installation Summary:`);
-      logger.info(`   Admin ID: ${admin.id}`);
-      logger.info(`   Company: ${companyName}`);
-      logger.info(`   Database Seeds: ${Object.keys(seedResult.summary).length} categories`);
-      logger.info(`   Ready to use!\n`);
-
-      res.json({
-        success: true,
-        message: "Platform installed successfully!",
-        admin: {
-          email: admin.email,
-          id: admin.id
-        },
-        seeds: seedResult.summary
+        return {
+          status: 200,
+          body: {
+            success: true,
+            message: "Platform installed successfully!",
+            admin: {
+              email: admin.email,
+              id: admin.id
+            },
+            seeds: seedResult.summary
+          }
+        };
       });
+      return res.status(result.status).json(result.body);
     } catch (error: any) {
-      logger.error("Installation error:", error);
+      logger.error("Installation failed; check database availability and configuration.");
       res.status(500).json({ message: "Installation failed" });
     }
   });

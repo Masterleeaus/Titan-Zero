@@ -112,7 +112,7 @@ export interface ApprovalModuleOptions {
   autonomyDashboard?: AutonomyDashboardReader;
   /** No production default. Requires an authenticated canonical source resolver. */
   autonomyVerification?: AutonomyVerificationService;
-  /** Owner grants for qualified Agent Team email scopes. Defaults to the app pool (migration 0092). */
+  /** Owner grants for qualified Agent Team email scopes. Defaults to the app pool (migration 0096). */
   autonomyGrants?: TeamGrantDecisions;
   service?: ApprovalService;
   /** Defaults to authenticateToken from server/middleware/auth.ts. */

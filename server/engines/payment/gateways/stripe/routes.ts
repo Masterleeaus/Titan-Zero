@@ -7,10 +7,10 @@
 import express, { Request, Response, Router } from 'express';
 import Stripe from 'stripe';
 import { authenticateToken, AuthRequest } from '../../../../middleware/auth';
-import { hasActiveMembership, ownsBusiness } from '../../../../services/membership-service';
+import { hasActiveMembership, prepareNativeStripeCheckout, syncFrontDeskPlanFromSubscription } from '../../../../services/membership-service';
 import { queueFailedWebhook } from '../../../../services/webhook-retry-service';
 import { storage } from '../../../../storage';
-import { recordWebhookReceived } from '../../webhook-helper';
+import { recordWebhookReceived, FRONTEND_URL } from '../../webhook-helper';
 import { PaymentAuditService } from '../../audit';
 import { generateInvoiceForTransaction } from '../../invoice-service';
 import { emailService } from '../../../../services/email-service';
@@ -35,7 +35,6 @@ import {
   handleChargeDispute,
   handleChargeRefunded,
 } from './handlers';
-import { FRONTEND_URL } from '../../webhook-helper';
 import { logger } from '../../../../utils/logger';
 import { verifyStripeWebhookEvent, StripeWebhookSecretMissingError } from './webhook-verify';
 import { CompanyScopeError, getCompanyScope } from '../../../../middleware/company-scope';
@@ -43,6 +42,7 @@ import { stripeSubscriptionPeriod } from '../../subscription-company';
 import { readCommercialInput } from '../../commercial-catalogue';
 import { pluginCheckoutRouter } from './plugin-routes';
 import { PLUGIN_CHECKOUT_TYPE } from '../../plugin-checkout';
+import { NativeStripePreflightError, type NativeStripePreflight } from '../../native-stripe-checkout-preflight';
 
 const router: Router = express.Router();
 router.use(pluginCheckoutRouter);
@@ -253,134 +253,77 @@ router.post('/confirm-payment', authenticateToken, async (req: AuthRequest, res:
 
 router.post('/create-checkout-session', authenticateToken, async (req: AuthRequest, res: Response) => {
   try {
-    const isEnabled = await isStripeEnabled();
-    if (!isEnabled) {
-      return res.status(400).json({ error: 'Stripe payments are not enabled' });
-    }
-    
-    const stripe = await getStripeClient();
-    if (!stripe) {
-      return res.status(400).json({ error: 'Stripe is not configured' });
-    }
-    
     const { type, planId, packageId, billingPeriod } = req.body;
     const userId = req.userId!;
-
     if (!type || !['subscription', 'credits'].includes(type)) {
       return res.status(400).json({ error: 'Invalid checkout type' });
     }
 
-    const currencyConfig = await getStripeCurrency();
-    let user = await storage.getUser(userId);
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    if (type === 'credits') {
-      const hasMembership = await hasActiveMembership(userId);
-      if (!hasMembership) {
-        return res.status(403).json({ 
-          error: 'Active Pro membership required to purchase credits. Please subscribe to a plan first.' 
-        });
+    let subscription: NativeStripePreflight | undefined;
+    // No provider/customer mutation until the request, current company owner,
+    // active saleable plan and pending/existing billing have passed preflight.
+    if (type === 'subscription') {
+      let companyId: string;
+      try { companyId = getCompanyScope(req); }
+      catch (scopeError) {
+        if (scopeError instanceof CompanyScopeError) return res.status(403).json({ error: 'Sign in to a business to buy a plan' });
+        throw scopeError;
       }
+      subscription = await prepareNativeStripeCheckout(companyId, userId, planId, billingPeriod);
     }
-
-    if (type === 'subscription' && typeof planId === 'string') {
-      const chosen = await storage.getPlan(planId);
-      if (readCommercialInput(chosen?.features)?.origin === 'plugin') return res.status(409).json({error:'Use the owner-scoped plugin checkout'});
+    const pkg = type === 'credits' && typeof packageId === 'string' && packageId ? await storage.getCreditPackage(packageId) : undefined;
+    if (type === 'credits') {
+      if (!packageId || typeof packageId !== 'string') return res.status(400).json({ error: 'Package ID required for credit purchase' });
+      if (!(await hasActiveMembership(userId))) return res.status(403).json({ error: 'Active Pro membership required to purchase credits. Please subscribe to a plan first.' });
+      if (!pkg) return res.status(404).json({ error: 'Credit package not found' });
     }
-    const stripeCustomerId = await getOrCreateStripeCustomer(stripe, userId, user);
+    const user = await storage.getUser(userId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!(await isStripeEnabled())) return res.status(400).json({ error: 'Stripe payments are not enabled' });
+    const currencyConfig = await getStripeCurrency();
+    if (subscription?.commercial && currencyConfig.currency !== 'AUD') return res.status(409).json({ error: 'Paid plans require AUD billing' });
+    const stripe = await getStripeClient();
+    if (!stripe) return res.status(400).json({ error: 'Stripe is not configured' });
 
-    let sessionParams: Stripe.Checkout.SessionCreateParams = {
+    const recheck = async () => {
+      if (!subscription) return;
+      if (!(await isStripeEnabled()) || (await getStripeCurrency()).currency !== currencyConfig.currency)
+        throw new NativeStripePreflightError(409,'plan_unavailable');
+      const current = await prepareNativeStripeCheckout(subscription.companyId,userId,subscription.planId,subscription.billingPeriod);
+      if (current.priceId !== subscription.priceId || current.planFingerprint !== subscription.planFingerprint)
+        throw new NativeStripePreflightError(409,'plan_unavailable');
+    };
+    // Recheck after local awaits and before each provider mutation. This is a
+    // preflight, not a durable reservation for two simultaneous new sessions.
+    await recheck();
+    const stripeCustomerId = await getOrCreateStripeCustomer(stripe, userId, user, subscription ? recheck : undefined);
+    const sessionParams: Stripe.Checkout.SessionCreateParams = {
       customer: stripeCustomerId,
       mode: type === 'subscription' ? 'subscription' : 'payment',
       success_url: `${FRONTEND_URL}/app/payment-result?status=success&gateway=stripe&type=${type}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${FRONTEND_URL}/app/payment-result?status=cancelled&gateway=stripe&type=${type}`,
-      metadata: {
-        userId,
-        type,
-      },
+      metadata: { userId, type },
     };
-
-    if (type === 'subscription') {
-      if (!planId || !billingPeriod) {
-        return res.status(400).json({ error: 'Plan ID and billing period required for subscriptions' });
-      }
-
-      // A plan pays for one business: the signed-in company, bought by its owner (#707). The entitlement only
-      // counts a subscription bound to the business asking, so a non-owner's payment would buy nothing.
-      let companyId: string;
-      try {
-        companyId = getCompanyScope(req);
-      } catch (scopeError) {
-        if (scopeError instanceof CompanyScopeError) {
-          return res.status(403).json({ error: 'Sign in to a business to buy a plan' });
-        }
-        throw scopeError;
-      }
-      if (!(await ownsBusiness(userId, companyId))) {
-        return res.status(403).json({ error: 'Only the business owner can buy a plan' });
-      }
-      sessionParams.metadata!.companyId = companyId;
-
-      const plan = await storage.getPlan(planId);
-      if (!plan) {
-        return res.status(404).json({ error: 'Plan not found' });
-      }
-
-      if (readCommercialInput(plan.features)?.origin === 'plugin') return res.status(409).json({ error:'Use the owner-scoped plugin checkout' });
-      const priceId = billingPeriod === 'yearly' 
-        ? plan.stripeYearlyPriceId 
-        : plan.stripeMonthlyPriceId;
-
-      if (!priceId) {
-        return res.status(400).json({ error: 'Stripe price not configured for this plan' });
-      }
-
+    if (subscription) {
+      sessionParams.line_items = [{price:subscription.priceId,quantity:1}];
+      Object.assign(sessionParams.metadata!,{companyId:subscription.companyId,planId:subscription.planId,billingPeriod:subscription.billingPeriod});
+      sessionParams.subscription_data={metadata:{userId,planId:subscription.planId,companyId:subscription.companyId}};
+    } else if (pkg) {
       sessionParams.line_items = [{
-        price: priceId,
-        quantity: 1,
+        price_data: {currency:currencyConfig.currency.toLowerCase(),product_data:{name:pkg.name,description:pkg.description||`${pkg.credits} credits`},unit_amount:Math.round(parseFloat(pkg.price.toString())*100)},quantity:1,
       }];
-      sessionParams.metadata!.planId = planId;
-      sessionParams.metadata!.billingPeriod = billingPeriod;
-      sessionParams.subscription_data = {
-        metadata: {
-          userId,
-          planId,
-          companyId,
-        },
-      };
-    } else {
-      if (!packageId) {
-        return res.status(400).json({ error: 'Package ID required for credit purchase' });
-      }
+      Object.assign(sessionParams.metadata!,{packageId,credits:pkg.credits.toString()});
+    } else return res.status(400).json({error:'Invalid checkout request'});
 
-      const pkg = await storage.getCreditPackage(packageId);
-      if (!pkg) {
-        return res.status(404).json({ error: 'Credit package not found' });
-      }
-
-      sessionParams.line_items = [{
-        price_data: {
-          currency: currencyConfig.currency.toLowerCase(),
-          product_data: {
-            name: pkg.name,
-            description: pkg.description || `${pkg.credits} credits`,
-          },
-          unit_amount: Math.round(parseFloat(pkg.price.toString()) * 100),
-        },
-        quantity: 1,
-      }];
-      sessionParams.metadata!.packageId = packageId;
-      sessionParams.metadata!.credits = pkg.credits.toString();
-    }
-
+    await recheck();
     const session = await stripe.checkout.sessions.create(sessionParams);
-    
     await PaymentAuditService.logPaymentInitiated('stripe', userId, type, 0, currencyConfig.currency, { sessionId: session.id });
-
     res.json({ url: session.url });
   } catch (error: any) {
+    if (error instanceof NativeStripePreflightError) {
+      const messages: Record<string,string> = {owner_required:'Only the business owner can buy a plan',invalid_subscription_request:'Plan ID and monthly or yearly billing period required',plan_not_found:'Plan not found',plan_unavailable:'This plan is not available for checkout',plugin_billing_required:'Use the owner-scoped plugin billing',stripe_price_unavailable:'Stripe price not configured for this plan',existing_subscription:'This business or payer already has a plan. Change or cancel it in Billing before buying another.',checkout_review_required:'An existing plugin checkout or payment needs billing review before starting another.'};
+      return res.status(error.status).json({ error: messages[error.code] ?? 'Checkout unavailable', code: error.code });
+    }
     logger.error('Stripe checkout session error', error, 'Stripe');
     res.status(500).json({ error: 'Failed to create checkout session' });
   }
@@ -471,7 +414,9 @@ router.post('/change-plan', authenticateToken, async (req: AuthRequest, res: Res
     }
 
     const newPlan = await storage.getPlan(newPlanId);
-    if (!newPlan) {
+    // A plan that isn't on sale (for example an own-key plan before key storage, #1089) can't be switched to:
+    // the customer would pay for it and the paid-AI check, which reads only active plans, would give them nothing.
+    if (!newPlan || newPlan.isActive !== true) {
       return res.status(404).json({ error: 'Plan not found' });
     }
 
@@ -512,6 +457,14 @@ router.post('/change-plan', authenticateToken, async (req: AuthRequest, res: Res
     await storage.updateUser(userId, {
       planType: newPlan.name,
     });
+
+    // The paid-AI check reads the new plan at once, so the Front Desk plugin's plan level follows now too (#707):
+    // a downgrade from Agent Teams must not leave a paired site on Agent Teams until the next renewal.
+    try {
+      await syncFrontDeskPlanFromSubscription(userSub.companyId, newPlanId, userSub.status === 'active');
+    } catch (syncError) {
+      logger.error('Change plan: could not update the Front Desk plan level; an admin can set it by hand', syncError, 'Stripe');
+    }
 
     logger.info(`User ${userId} changed plan to ${newPlan.name} (${period})`, undefined, 'Stripe');
 
@@ -645,14 +598,16 @@ router.post('/webhook', async (req, res) => {
   try {
     const rawBody = rawReq.rawBody || Buffer.from(JSON.stringify(req.body));
     event = verifyStripeWebhookEvent(stripe, rawBody, sig as string, webhookSecret);
-  } catch (err: any) {
+  } catch (err: unknown) {
     if (err instanceof StripeWebhookSecretMissingError) {
       // Fail closed. 503 makes Stripe retry the event after the secret is configured.
-      logger.error('Stripe webhook rejected: no webhook secret configured', err, 'Stripe');
+      logger.error('Stripe webhook rejected: no webhook secret configured', undefined, 'Stripe');
       return res.status(503).send('Stripe webhook secret is not configured');
     }
-    logger.error('Webhook signature verification failed', err, 'Stripe');
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    // Stripe signature errors can retain the complete request payload and header.
+    // Never serialize the SDK error or expose its message to a caller.
+    logger.error('Webhook signature verification failed', undefined, 'Stripe');
+    return res.status(400).send('Webhook signature verification failed');
   }
 
   await recordWebhookReceived('stripe');

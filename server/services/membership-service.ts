@@ -14,9 +14,11 @@ import { logger } from '../utils/logger';
 import { storage } from '../storage';
 import { PaymentAuditService } from '../engines/payment/audit';
 import { db, pool } from '../db';
+import { preflightNativeStripeCheckout } from '../engines/payment/native-stripe-checkout-preflight';
 import { createPluginCheckoutService } from '../engines/payment/plugin-checkout';
 import {
   bindSubscriptionCompany,
+  hasOtherActivePlan,
   ownsCompany,
   resolveSubscriptionCompany,
   syncFrontDeskPlanLevel,
@@ -406,6 +408,16 @@ export function resolvePlanBusiness(userId: string, requested?: unknown): Promis
 /** Sets or clears the business on one subscription row. */
 export function bindPlanBusiness(subscriptionId: string, companyId: string | null): Promise<void> {
   return bindSubscriptionCompany(pool, subscriptionId, companyId);
+}
+
+/** Native Stripe subscription preflight: current company owner, active plan and no existing/review billing. */
+export function prepareNativeStripeCheckout(companyId: unknown, actorId: unknown, planId: unknown, period: unknown) {
+  return preflightNativeStripeCheckout(pool, companyId, actorId, planId, period);
+}
+
+/** True when the business already has a plan the buyer can't replace by checkout (see hasOtherActivePlan). */
+export function businessHasOtherPlan(companyId: string, userId: string): Promise<boolean> {
+  return hasOtherActivePlan(pool, companyId, userId);
 }
 
 /** Keeps the Front Desk plugin's plan level in step with the subscription (see syncFrontDeskPlanLevel). */

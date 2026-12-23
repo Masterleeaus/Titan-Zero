@@ -23,6 +23,7 @@ import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { replayableReceiptEvidence0079 } from './migration-0079-replay.mjs';
+import { ownerSafeBudgetPool0076 } from './migration-0076-force-rls.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
@@ -181,8 +182,12 @@ const MIGRATIONS = [
   { file: '0089_tzfd_booking_site_grants.sql', required: true },
   { file: '0090_workforce_team_morning_brief.sql', required: true },
   { file: '0091_tzfd_plugin_checkout_intents.sql', required: true },
+  // Issue #1115/#684: revocable customer view links for issued service invoices.
+  { file: '0092_service_invoice_share_links.sql', required: true },
+  // Issue #631: private versioned native Academy publication snapshots.
+  { file: '0094_academy_published_curriculum.sql', required: true },
   // Issue #931/#489: owner-reviewed Agent Team autonomy grants and their use at dispatch.
-  { file: '0092_autonomy_team_grants.sql', required: true },
+  { file: '0096_autonomy_team_grants.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);
@@ -294,7 +299,9 @@ async function runMigrations() {
         const fileName = migrationFile.split('/').pop();
         const sql = entry.file === '0079_service_invoice_payment_evidence.sql'
           ? replayableReceiptEvidence0079(journalSql)
-          : journalSql;
+          : entry.file === '0076_workforce_model_budget_pool.sql'
+            ? ownerSafeBudgetPool0076(journalSql)
+            : journalSql;
         const statementCount = countStatements(sql);
 
         console.log(`📄 Applying: ${fileName} (${statementCount} statements)`);

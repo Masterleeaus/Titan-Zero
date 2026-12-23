@@ -1,0 +1,48 @@
+{
+  "lessonId": "PROC-03",
+  "knowledgeAnswers": [
+    {
+      "id": "PROC-03-K01",
+      "correctIndex": 0,
+      "rationale": "With one source and no substitute, the supplier holds the bargaining power. The threat of new entrants concerns newcomers, and the threat of substitutes concerns alternatives, which do not exist in this case."
+    },
+    {
+      "id": "PROC-03-K02",
+      "correctIndex": 1,
+      "rationale": "High switching costs for buyers who already use an established supplier make it harder for a newcomer to win customers, so they are a barrier to entry. Low set-up costs and low switching costs make entry easier. Many substitutes are a threat from substitute products, not an entry barrier."
+    },
+    {
+      "id": "PROC-03-K03",
+      "correctIndex": 1,
+      "rationale": "The service is new to this buyer, so it is a new task for that service, even though the core contract is a straight re-buy. Judging each part by how new it is to the buyer avoids treating the old contract label as the answer."
+    },
+    {
+      "id": "PROC-03-K04",
+      "correctIndex": 2,
+      "rationale": "A price analysis compares the price paid with a comparator that matches it in scope, volume and terms. Without a like-for-like comparator, the result is misleading. The supplier's margin is not needed, and the lowest price in any market at any time is not a valid comparator."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner classifies three purchases as straight re-buy, modified re-buy or new task, with one stated reason for each. Pass: each classification matches the reason given and the reason refers to what has changed for the buyer.",
+    "Learner names one of Porter's five forces that matters most for one purchase, and gives a reason tied to that purchase. Pass: the force is named correctly and the reason refers to facts about the purchase, not a general statement.",
+    "Learner states the comparator for one price analysis and confirms it is like for like in scope, volume and terms. Pass: the comparator and the like-for-like check are both recorded."
+  ],
+  "passRule": "80% on knowledge checks. A quiz pass is not verified practical competence; the assessor signs off the practical criteria separately.",
+  "evidenceRequired": [
+    "Purchase file recording the buying context, market reading and comparator source",
+    "Assessor record of knowledge check result",
+    "Assessor sign-off against the three practical criteria"
+  ],
+  "stopWorkCriteria": [
+    "Learner passes one supplier's confidential price to another supplier, or uses it to pressure a supplier",
+    "Learner runs a full competitive process for a routine re-buy with no change, or buys a new task without any information search",
+    "Learner treats competition-law or confidentiality obligations as settled without checking them"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

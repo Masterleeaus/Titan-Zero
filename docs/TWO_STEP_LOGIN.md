@@ -45,12 +45,68 @@ status endpoint reports how many are left, never the codes. Each use is written 
 Authenticator secrets are encrypted with `CREDENTIAL_ENCRYPTION_KEY` (the same key as other stored
 credentials, `server/utils/credential-crypto.ts`).
 
-- **Key missing at sign-in, admin without two-step**: sign-in **fails closed**. The response is 403
+- **Key missing or malformed at sign-in, admin without two-step**: sign-in **fails closed**. The response is 403
   `TWO_STEP_UNAVAILABLE`, an error is logged and `user.two_step_admin_closed` is written to the audit log.
 - **Key missing or changed, user with two-step on**: authenticator codes cannot be checked. The response is
   503 `TWO_STEP_CODES_UNAVAILABLE` ("use a backup code") and an error is logged. **Backup codes still work**,
   because they are hashes and need no key.
 - **Ordinary users without two-step** sign in as normal whether or not the key is set.
+
+The key is **canonical standard Base64 of exactly 32 bytes** (44 characters including the trailing
+padding). A 64-character hexadecimal key, unpadded Base64, whitespace, or URL-safe Base64 is not accepted.
+A well-formed key is not necessarily the original key: a changed but valid key cannot decrypt existing records.
+A pending authenticator setup that cannot be decrypted returns 503 `TWO_STEP_SETUP_UNAVAILABLE`; account setup
+remains inactive and no session is issued. Restore the original key before attempting recovery.
+
+### Read-only process check after a manual PM2 installation
+
+Find the actual Node listener, not the PM2 or npm wrapper (`ss -ltnp 'sport = :5000'` on the usual deployment).
+Set `PID` to that numeric listener PID. Run as the operator with read permission to that process.
+Never paste process environment output, a key, fingerprint, or response containing an authenticator secret or
+backup code into chat/logs. The following prints classifications only, with no key values. It uses the same
+dotenv parser as the installed app and compares the inherited launch value to its current dotenv file.
+
+```sh
+PID=<actual-node-listener-pid>
+NODE="$(readlink -f "/proc/$PID/exe")"
+"$NODE" - "$PID" <<'NODE'
+const fs = require('fs'), path = require('path');
+const pid = process.argv[2], cwd = fs.readlinkSync('/proc/' + pid + '/cwd');
+const env = Object.fromEntries(fs.readFileSync('/proc/' + pid + '/environ', 'utf8')
+  .split('\0').filter(s => s.includes('=')).map(s => [s.slice(0, s.indexOf('=')), s.slice(s.indexOf('=') + 1)]));
+const key = 'CREDENTIAL_ENCRYPTION_KEY';
+const classify = v => !v ? 'missing' : Buffer.from(v, 'base64').length === 32 &&
+  Buffer.from(v, 'base64').toString('base64') === v ? 'valid' : 'malformed';
+let file = {}, readable = true;
+try {
+  file = require(path.join(cwd, 'node_modules/dotenv')).parse(
+    fs.readFileSync(path.resolve(cwd, env.DOTENV_CONFIG_PATH || '.env')));
+} catch { readable = false; }
+console.log('Inherited launch key:', classify(env[key]));
+console.log('Current dotenv key:', readable ? classify(file[key]) : 'file unavailable');
+console.log('Values match:', readable && env[key] && file[key] ? (env[key] === file[key] ? 'yes' : 'no') : 'not comparable');
+console.log('Dotenv override option:', env.DOTENV_CONFIG_OVERRIDE ? 'set' : 'unset');
+NODE
+```
+
+This is not a direct dump of the JavaScript process's current environment: `/proc/PID/environ` reflects launch
+environment, while dotenv is loaded inside the app. By default an inherited value (even malformed) takes precedence
+over a dotenv file; the override option, custom dotenv path, encrypted dotenv configuration, or process-manager
+arguments can change this. On a corrected build, the startup warning distinguishes a missing/malformed effective key.
+
+A valid key must be restored from the original securely retained deployment configuration, **never silently replaced**.
+Before restarting, confirm the actual service account, process name, working directory and PM2 configuration. For the
+usual manual installation, after confirming these match and correcting the inherited PM2 environment if necessary, the
+operator can reload from the application directory as the same service account:
+
+```sh
+runuser -u admin -- bash -lc 'cd /home/admin/apps/titan-zero && pm2 restart agentlabs --update-env'
+```
+
+Reloading does not itself repair a malformed/stale inherited value. Retest a new admin sign-in; a successful first step
+returns a challenge, not an access token, until authenticator enrolment/verification finishes. The protected app expects
+the resulting token, not the challenge. A 401 on `/api/auth/me` without a fresh access token is expected; a 200 proves
+the identity route worked but does not prove that the app bundle can render. Check browser/client errors independently.
 
 Rotating the key without re-encrypting `user_two_step.secret_encrypted` breaks every authenticator app. Plan
 a rotation as: users sign in with backup codes, or an operator resets them (below) so they enrol again.

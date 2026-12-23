@@ -1,0 +1,41 @@
+{
+  "lessonId": "TJS-18",
+  "knowledgeAnswers": [
+    {
+      "id": "TJS-18-K01",
+      "correctIndex": 0,
+      "rationale": "An extension tool from a stable floor position avoids the fall risk of standing on furniture."
+    },
+    {
+      "id": "TJS-18-K02",
+      "correctIndex": 0,
+      "rationale": "A dust mask is added where dust is heavy. It is not needed for every dusting task."
+    },
+    {
+      "id": "TJS-18-K03",
+      "correctIndex": 1,
+      "rationale": "Loose items are reported to the site contact and not moved by the worker."
+    }
+  ],
+  "practicalCriteria": [
+    "Puts on eye protection before dusting, and adds a fitted dust mask where dust is heavy.",
+    "Reaches all high points with an extension tool from a stable floor position, with no standing on furniture.",
+    "Identifies a loose item on a shelf, leaves it in place, and reports it with its location."
+  ],
+  "passRule": "Knowledge checks: 80% pass mark, which for three questions means all three correct. Practical sign-off is separate and observed by an assessor.",
+  "evidenceRequired": [
+    "Assessor observation of a dusting task with shelves",
+    "Near miss or unstable item report, where applicable"
+  ],
+  "stopWorkCriteria": [
+    "Worker stands on a chair, desk or drawer to reach a shelf",
+    "Loose item moved by the worker without a report"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

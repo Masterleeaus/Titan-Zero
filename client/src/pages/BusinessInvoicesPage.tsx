@@ -14,7 +14,9 @@ import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
 import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
 
-import { blocksNewInvoiceReceipt } from "@/lib/invoice-receipt-entry-policy";
+import { blocksNewInvoiceReceipt, INVOICE_RECEIPT_VERIFICATION_LIMIT } from "@/lib/invoice-receipt-entry-policy";
+import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
+import { qrSvg } from "@/lib/qr-code";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
 type PaymentRetry = { payment: Payment | null; error: string | null };
@@ -124,6 +126,56 @@ function CustomerCareEvidence({ invoice:i, actorId, busy }: { invoice:Invoice; a
     </>}
   </section>;
 }
+function CustomerShareLink({invoice:i,actorId,busy}:{invoice:Invoice;actorId:string;busy:boolean}){
+  const scope={companyId:i.companyId,actorId};
+  const [created,setCreated]=useState<{url:string;expiresAt:string;qr:string|null}|null>(null);
+  const [copied,setCopied]=useState(false);
+  const [confirmReplace,setConfirmReplace]=useState(false);
+  const status=useQuery({queryKey:["business-invoice-share",i.companyId,actorId,i.id],queryFn:async()=>
+    verifiedShareLinkStatus((await read<{data:unknown}>(shareLinkPath(i.id,"status"),scope)).data,i.id),
+    retry:false,staleTime:0,refetchOnMount:"always",enabled:i.status!=="draft"});
+  const change=useMutation({
+    retry:false,
+    mutationFn:async(action:"create"|"revoke")=>{
+      verifyScope(scope);
+      const response=await(await apiRequest("POST",shareLinkPath(i.id,action),{},{expectedCompanyId:i.companyId,expectedActorId:actorId})).json() as {data:unknown};
+      verifyScope(scope);
+      if(action==="revoke")return null;
+      const link=verifiedShareLinkCreation(response.data,i.id,i.companyId);
+      const url=window.location.origin+link.path;
+      // Made in this browser: the link is never sent to an outside QR service.
+      let qr:string|null=null;try{qr="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qrSvg(url));}catch{qr=null;}
+      return {url,expiresAt:link.expiresAt,qr};
+    },
+    onMutate:()=>{setCreated(null);setCopied(false);setConfirmReplace(false);},
+    onSuccess:result=>setCreated(result),
+    onSettled:()=>{void status.refetch();},
+  });
+  const copy=async()=>{if(!created)return;try{await navigator.clipboard.writeText(created.url);setCopied(true);}catch{setCopied(false);}};
+  const link=status.isSuccess&&!status.isFetching?status.data.link:undefined;
+  const locked=busy||change.isPending||status.isFetching;
+  return <section className="space-y-2 rounded border p-3" aria-label="Customer link">
+    <h3 className="font-semibold">Customer link</h3>
+    {i.status==="draft"?<p className="text-sm text-muted-foreground">Issue the invoice to make a link the customer can open.</p>:<>
+      <p className="text-sm text-muted-foreground">A private page showing the amount due and how to pay you. It doesn't send anything; you share the link yourself. Anyone with the link can see the invoice, so only send it to the customer.</p>
+      <ErrorNotice error={status.error}/><ErrorNotice error={change.error}/>
+      {link===null&&!created&&<p className="text-sm">No customer link yet.</p>}
+      {link&&!created&&<p className="text-sm">{link.expired?"The last link has expired.":"A link is active until "+localTime(link.expiresAt)+"."} The full link isn't kept for safety, so make a new link if you need to send it again.</p>}
+      {created&&<div className="space-y-2 rounded bg-muted p-2"><p className="text-sm font-medium">New link, active for 30 days until {localTime(created.expiresAt)}. Copy it or save the QR code now: neither will be shown again.</p>
+        <Input readOnly value={created.url} onFocus={e=>e.currentTarget.select()} aria-label="Customer invoice link"/>
+        <Button type="button" variant="outline" onClick={()=>void copy()}>{copied?"Copied":"Copy link"}</Button>
+        {created.qr&&<div className="space-y-2"><img src={created.qr} alt="QR code for the customer invoice link" className="h-40 w-40 rounded bg-white p-1"/>
+          <p className="text-xs text-muted-foreground">The customer can scan this to open the same link. It stops working when the link expires, is replaced or is turned off.</p>
+          <Button type="button" variant="outline" asChild><a href={created.qr} download={"invoice-"+i.id.slice(0,8)+"-qr.svg"}>Download QR code</a></Button></div>}
+        </div>}
+      {confirmReplace?<div className="space-y-2"><p className="text-sm">The current link will stop working. Make a new one?</p><div className="flex gap-2"><Button type="button" disabled={locked} onClick={()=>change.mutate("create")}>Make new link</Button><Button type="button" variant="outline" disabled={locked} onClick={()=>setConfirmReplace(false)}>Back</Button></div></div>
+      :<div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" disabled={locked||!status.isSuccess} onClick={()=>link&&!link.expired?setConfirmReplace(true):change.mutate("create")}>{link&&!link.expired?"Make a new link":"Make customer link"}</Button>
+        {link&&<Button type="button" variant="outline" disabled={locked} onClick={()=>change.mutate("revoke")}>Turn off link</Button>}
+      </div>}
+    </>}
+  </section>;
+}
 function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh:()=>Promise<unknown>;busy:boolean;actorId:string}){
   const [amount,setAmount]=useState("");
   const [method,setMethod]=useState<PaymentMethod>("cash");
@@ -202,7 +254,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
     try{
       checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);
       if(retry.error)throw new Error(retry.error);
-      if(newReceiptBlocked)throw new Error("Reconcile the recorded receipts before entering another payment.");
+      if(newReceiptBlocked)throw new Error("Contact the business owner to reconcile the receipt history before entering another payment.");
       // Never silently turn an explicit retry into a new payment, or a new
       // payment into a retry discovered in a different tab.
       payment.mutate({expected:retry.payment,amount,method,receivedOn,reference:reference.trim(),evidenceNote:evidenceNote.trim(),confirmedReceived});
@@ -219,7 +271,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
   const instructions=useQuery({queryKey:["invoice-payment-instructions",i.companyId,actorId,i.id,i.status,i.issuedAt],queryFn:async()=>
     verifiedInvoicePaymentInstructions((await read<{data:unknown}>(invoicePath(i.id,"payment-instructions"),{companyId:i.companyId,actorId})).data,i),
     retry:false,staleTime:0,refetchOnMount:"always"});
-  const newReceiptBlocked=blocksNewInvoiceReceipt(retry.payment!==null,receipts.data?.evidence);
+  const newReceiptBlocked=blocksNewInvoiceReceipt(retry.payment!==null,receipts.data?.evidence,receipts.data?.receipts?.length);
   const receiptData=receipts.isSuccess&&receipts.isFetchedAfterMount&&!receipts.isFetching?receipts.data:null;
   const instructionData=instructions.isSuccess&&instructions.isFetchedAfterMount&&!instructions.isFetching?instructions.data:null;
   const exportCopy=()=>{
@@ -252,12 +304,14 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
       {receipts.isPending&&<p role="status" className="text-sm">Loading recorded receipts…</p>}
       <ErrorNotice error={receipts.error}/>
       {receiptData&&(receiptData.evidence==="unverified"
-        ?<p role="alert" className="text-sm">Recorded receipts do not match the invoice balance. Reconcile before relying on them or recording another payment.</p>
+        ?<p role="alert" className="text-sm">Complete receipt history could not be verified. Evidence may be missing or inconsistent, or the history may exceed the verification limit. Contact the business owner before relying on the balance or recording another payment.</p>
         :receiptData.receipts.length===0?<p className="text-sm text-muted-foreground">No payments recorded.</p>
         :<ul className="space-y-2 text-sm">{receiptData.receipts.map(r=><li key={r.id} className="break-all">
           <div>{r.receivedOn} · {r.method.replaceAll("_"," ")} · {quoteMoney(r.amountCents,r.currency)} · reference {r.reference} · {r.id}{r.id===receipt?" (just recorded)":""}</div>
           <div className="text-muted-foreground">Evidence checked: {r.evidenceNote} · recorded by {r.recordedBy}</div>
         </li>)}</ul>)}
+      {receiptData?.evidence==="recorded"&&<p className="text-xs text-muted-foreground">{receiptData.receipts.length} of {INVOICE_RECEIPT_VERIFICATION_LIMIT} verifiable receipts. This limit applies to receipt entries, not the invoice amount.</p>}
+      {receiptData?.evidence==="recorded"&&receiptData.receipts.length>=INVOICE_RECEIPT_VERIFICATION_LIMIT&&<p role="alert" className="text-sm">This invoice has reached the complete-history verification limit. Contact the business owner before recording another payment. An exact saved pending receipt may still be retried.</p>}
       <p className="text-xs text-muted-foreground">Money recorded by your team. Each receipt appears once. This is not bank or card settlement.</p>
     </section>
     <section className="space-y-2 rounded border p-3" aria-label="Customer payment instructions">
@@ -276,6 +330,7 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
         <p role="alert" className="text-sm">No direct payment methods were captured when this invoice was issued. Contact the business to confirm current instructions.</p>}
       <p className="text-xs text-muted-foreground">These are owner-confirmed, issue-time instructions. This platform does not process or verify settlement.</p>
     </section>
+    <CustomerShareLink key={`${i.companyId}:${actorId}:${i.id}`} invoice={i} actorId={actorId} busy={locked}/>
     <CustomerCareEvidence key={`${i.companyId}:${actorId}:${i.clientId}:${i.workOrderId}`} invoice={i} actorId={actorId} busy={locked}/>
     {i.status==="draft"&&i.dueAt&&!actions.includes("issue")&&<p role="alert" className="text-sm">The due date has passed or is invalid. Issuance is unavailable; reconcile with the business owner.</p>}
     {!retry.payment&&!retry.error&&(confirm?<div className="space-y-2 rounded border p-3"><p>Confirm: {labels[confirm]}. This records the invoice status only; no message or refund is sent.</p><div className="flex gap-2"><Button disabled={locked||!actions.includes(confirm)} onClick={()=>status.mutate(confirm)}>Confirm</Button><Button variant="outline" disabled={locked} onClick={()=>setConfirm(null)}>Back</Button></div></div>:<div className="flex flex-wrap gap-2">{actions.map(a=><Button key={a} variant="outline" disabled={locked} onClick={()=>setConfirm(a)}>{labels[a]}</Button>)}</div>)}
@@ -368,6 +423,7 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
     client.invalidateQueries({queryKey:["business-invoices",companyId]}),
     client.invalidateQueries({queryKey:["business-invoice-detail",companyId]}),
     client.invalidateQueries({queryKey:["business-invoice-receipts",companyId]}),
+    client.invalidateQueries({queryKey:["business-invoice-share",companyId]}),
     client.invalidateQueries({queryKey:["invoice-payment-instructions",companyId]}),
     client.invalidateQueries({queryKey:["customer-care-evidence",companyId,actorId]}),
     client.invalidateQueries({queryKey:["business-job-completion-review",companyId,actorId]}),

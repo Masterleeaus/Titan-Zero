@@ -39,7 +39,7 @@ function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', env
     stub(bin, 'npm', `case "$1 $2" in
   "ci "*) ${failIf('ci')} ;;
   "run build") ${failIf('build')} ;;
-  "run db:migrate") echo "migrate-url $DATABASE_URL" >> "$DEPLOY_TEST_LOG"; ${failIf('migrate')} ;;
+  "run db:migrate") echo "migrate-url $DATABASE_URL" >> "$DEPLOY_TEST_LOG"; if [ -n "\${BACKUP_DATABASE_URL:-}\${STAGING_BACKUP_DATABASE_URL:-}" ]; then exit 91; fi; ${failIf('migrate')} ;;
 esac
 exit 0`);
     stub(bin, 'pm2', `case "$1" in
@@ -86,7 +86,7 @@ esac`);
     const backupDir = join(dir, backupFolder);
     const backups = existsSync(backupDir) ? 'yes' : 'no';
     const files = backups === 'yes' ? readdirSync(backupDir).map(name => ({ name, mode: statSync(join(backupDir, name)).mode & 0o777 })) : [];
-    return { status: result.status, stdout: result.stdout, stderr: result.stderr, calls, backups, files, productionBackups: existsSync(join(dir, 'supercharged-backups')) };
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr, calls, backups, files, productionBackups: existsSync(join(dir, 'supercharged-backups')), envFileAfter: envFile === null ? null : readFileSync(join(app, '.env'), 'utf8') };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -258,4 +258,82 @@ test('deploy.sh: production defaults are unchanged when DEPLOY_PM2_NAME is unset
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.calls.at(-1), 'pm2 restart agentlabs');
   assert.equal(r.files.length, 1);
+});
+
+test('deploy.sh: separate backup login targets the same database without leaking into migration', { skip }, () => {
+  const databaseUrl = "postgres://app:synthetic@db.test:5432/titan";
+  const backup = "postgres://backup:synthetic@db.test/titan";
+  const r = run({ databaseUrl, extraEnv: { BACKUP_DATABASE_URL: backup } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.calls.some(c => c.includes("--dbname=postgres://backup@db.test/titan") && !c.includes("synthetic")));
+  assert.ok(r.calls.includes("migrate-url " + databaseUrl));
+  for (const bad of ["postgres://backup:synthetic@other.test/titan", "postgres://backup:synthetic@db.test/other", backup + "?host=other.test"]) {
+    const denied = run({ databaseUrl, extraEnv: { BACKUP_DATABASE_URL: bad } });
+    assert.notEqual(denied.status, 0);
+    assert.match(denied.stderr, /backup and migration must identify the same/);
+    assert.ok(!denied.calls.some(c => c.startsWith("pg_dump") || c.includes("db:migrate") || /^pm2 (restart|start)/.test(c)));
+  }
+});
+
+test('deploy.sh: staging ignores inherited production backup credentials and validates its explicit backup target', { skip }, () => {
+  const options = { pm2Name: 'titanzero-staging', backupFolder: 'supercharged-backups-titanzero-staging' };
+  const production = 'postgres://backup:synthetic@prod/production_db';
+  const fallback = run({ ...options, extraEnv: { ...explicit, BACKUP_DATABASE_URL: production } });
+  assert.equal(fallback.status, 0, fallback.stderr);
+  assert.ok(fallback.calls.some(c => c.includes('--dbname=postgres://stage/staging_db')));
+  const configured = run({ ...options, extraEnv: { ...explicit, BACKUP_DATABASE_URL: production, STAGING_BACKUP_DATABASE_URL: 'postgres://backup:synthetic@stage/staging_db' } });
+  assert.equal(configured.status, 0, configured.stderr);
+  assert.ok(configured.calls.some(c => c.includes('--dbname=postgres://backup@stage/staging_db')));
+  assert.ok(!configured.calls.some(c => c.includes('production_db')));
+  const wrong = run({ ...options, extraEnv: { ...explicit, STAGING_BACKUP_DATABASE_URL: production } });
+  assert.notEqual(wrong.status, 0);
+  assert.ok(!wrong.calls.some(c => c.startsWith('pg_dump') || c.includes('db:migrate') || /^pm2 (restart|start)/.test(c)));
+});
+
+
+test('deploy.sh: inherited libpq target and session overrides refuse before any external command', {skip:process.platform==='win32'?'needs bash':false},()=>{
+  const dir=mkdtempSync(join(tmpdir(),'deploy-pg-override-'));
+  try {
+    const bin=join(dir,'bin');mkdirSync(bin);const log=join(dir,'calls');writeFileSync(log,'');
+    // An attempted external command must fail and leave an observable trace.
+    // The refusal should occur before even dirname, a Node version probe or PM2.
+    for(const command of ['dirname','node','npm','pm2','pg_dump','pg_restore','date','mkdir','chmod'])stub(bin,command,'exit 91');
+    const script=join(dir,'deploy.sh');copyFileSync(SCRIPT,script);
+    const keys=['PGHOST','PGHOSTADDR','PGPORT','PGDATABASE','PGUSER','PGSERVICE','PGSERVICEFILE','PGSYSCONFDIR','PGOPTIONS','PGSSLMODE','PGREQUIRESSL'];
+    for(const mode of ['production','staging'])for(const key of keys)for(const value of ['synthetic-override-not-logged','']){
+      const result=spawnSync('/bin/bash',[script],{encoding:'utf8',env:{PATH:bin,HOME:dir,DEPLOY_ENV:mode,DEPLOY_TEST_LOG:log,DATABASE_URL:'postgres://fixture:synthetic-not-logged@localhost/disposable', [key]:value}});
+      assert.equal(result.error,undefined,key);assert.equal(result.status,1,`${mode}:${key}`);
+      assert.match(result.stderr,/Unset inherited PostgreSQL target, service and session overrides/,`${mode}:${key}`);
+      assert.doesNotMatch(result.stdout+result.stderr,/synthetic-override-not-logged|synthetic-not-logged/);
+      assert.equal(readFileSync(log,'utf8'),'');
+    }
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('deploy.sh: dotenv target and session overrides refuse before any external command without altering .env', {skip:process.platform==='win32'?'needs bash':false},()=>{
+  const dir=mkdtempSync(join(tmpdir(),'deploy-dotenv-override-'));
+  try {
+    const bin=join(dir,'bin');mkdirSync(bin);const log=join(dir,'calls');writeFileSync(log,'');
+    for(const command of ['dirname','node','npm','pm2','pg_dump','pg_restore','date','mkdir','chmod'])stub(bin,command,'exit 91');
+    const script=join(dir,'deploy.sh');copyFileSync(SCRIPT,script);const file=join(dir,'.env');
+    const keys=['PGHOST','PGHOSTADDR','PGPORT','PGDATABASE','PGUSER','PGSERVICE','PGSERVICEFILE','PGSYSCONFDIR','PGOPTIONS','PGSSLMODE','PGREQUIRESSL'];
+    for(const mode of ['production','staging'])for(const key of keys)for(const line of [` ${key} =synthetic-override-not-logged`, `\u00a0${key}\u3000=`, `\ufeff${key}=synthetic-override-not-logged`]){
+      const content=`# synthetic fixture\r\nDATABASE_URL=postgres://fixture:synthetic-not-logged@localhost/disposable\r\n${line}`;
+      writeFileSync(file,content);
+      const result=spawnSync('/bin/bash',[script],{encoding:'utf8',env:{PATH:bin,HOME:dir,DEPLOY_ENV:mode,DEPLOY_TEST_LOG:log}});
+      assert.equal(result.error,undefined,key);assert.equal(result.status,1,`${mode}:${key}`);
+      assert.match(result.stderr,/Remove PostgreSQL target, service and session overrides from the deployment dotenv file/,`${mode}:${key}`);
+      assert.doesNotMatch(result.stdout+result.stderr,/synthetic-override-not-logged|synthetic-not-logged/);
+      assert.equal(readFileSync(log,'utf8'),'');assert.equal(readFileSync(file,'utf8'),content);
+    }
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('deploy.sh: normal dotenv configuration is preserved and override names in comments or unrelated values are ignored', {skip},()=>{
+  const content='# PGHOSTADDR=comment-only\nDATABASE_URL=postgres://fixture:synthetic@localhost/disposable\nPORT=5000\nSAFE_NOTE=PGOPTIONS=not-a-key\n';
+  const r=run({databaseUrl:null,envFile:content});
+  assert.equal(r.status,0,r.stderr);assert.equal(r.envFileAfter,content);assert.equal(r.files.length,1);
+  assert.ok(r.calls.some(call=>call.startsWith('pg_dump')&&call.includes('--dbname=postgres://fixture@localhost/disposable')));
+  assert.ok(r.calls.includes('migrate-url postgres://fixture:synthetic@localhost/disposable'));
 });

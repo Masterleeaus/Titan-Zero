@@ -1,6 +1,6 @@
 import { INTELLIGENCE_VERSION, validateContext, validateRequest, type Intent, type TrustedContext, type Scalar } from './contracts.ts';
 import { matchExactIntent, type IntentAliasDefinition } from './exact-intent-match.ts';
-import { resolveFact, type FactCandidate, type FactResolution } from './resolve-fact.ts';
+import { resolveFact, snapshotFactCandidates, type FactCandidate, type FactResolution } from './resolve-fact.ts';
 
 /** Server-owned projection of the permitted capability's required scalar slots. */
 export interface PreparationDefinition extends IntentAliasDefinition {
@@ -52,10 +52,11 @@ export function prepareLocalRequest(context: TrustedContext, text: unknown, defi
     const trusted = validateContext(context);
     // Scope and validate the entire bounded evidence projection before any route decision.
     // Unsupported/ambiguous requests must not turn malformed or foreign facts into fallback candidates.
-    if (!Array.isArray(facts) || facts.length > 64) return invalid();
+    const snapshot = snapshotFactCandidates(facts);
+    if (!snapshot) return invalid();
     const seen = new Set<string>();
     const factsByField = new Map<string, FactCandidate[]>();
-    for (const fact of facts) {
+    for (const fact of snapshot) {
       if (!fact || fact.companyId !== trusted.companyId || fact.actorId !== trusted.actorId ||
           !slotName(fact.field) || seen.has(fact.evidenceId)) return invalid();
       seen.add(fact.evidenceId);

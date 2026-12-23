@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COMMERCIAL_GRANT_SQL, createCommercialEntitlementReader, decodeCommercialGrant, managedMonthlyAllowanceAudMicros } from '../../server/workforce/runtime/commercial-entitlement.ts';
+import { COMMERCIAL_GRANT_SQL, createCommercialEntitlementReader, decodeCommercialGrant, managedMonthlyAllowanceAudMicros, usableCommercialGrant, commercialGrantAllowsVoice } from '../../server/workforce/runtime/commercial-entitlement.ts';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -16,6 +16,8 @@ test('managed allowances are single business totals; BYOK receives no managed al
   const approved = { assistant: 20_000_000, agent_team: 50_000_000 }; // fixtures only
   assert.equal(managedMonthlyAllowanceAudMicros(assistant, approved), 20_000_000);
   assert.equal(managedMonthlyAllowanceAudMicros(assistant, { assistant: -1 }), 0);
+  assert.equal(managedMonthlyAllowanceAudMicros(assistant, { assistant: 20_000_001 }), 0);
+  assert.equal(managedMonthlyAllowanceAudMicros(decodeCommercialGrant(A, [row({ tier: 'agent_team' })]), { agent_team: 50_000_001 }), 0);
   assert.equal(managedMonthlyAllowanceAudMicros(decodeCommercialGrant(A, [row({ tier: 'agent_team' })]), approved), 50_000_000);
   assert.equal(managedMonthlyAllowanceAudMicros(decodeCommercialGrant(A, [row({ tier: 'agent_team', funding: 'byok' })]), approved), 0);
   assert.equal(managedMonthlyAllowanceAudMicros(null), 0);
@@ -50,4 +52,18 @@ test('reader requires current company-bound subscription and fails closed on dat
   assert.equal(calls, 1);
   const broken = createCommercialEntitlementReader({ db: { async query() { throw Error('database unavailable'); } } });
   assert.equal(await broken.resolve(A), null);
+});
+
+test('one plan covers the app and Front Desk; plugin-bought plans never get voice or phone', () => {
+  const grant = (origin, funding) => decodeCommercialGrant(A, [row({ origin, funding })]);
+  assert.equal(usableCommercialGrant(grant('native', 'managed')), true);
+  assert.equal(usableCommercialGrant(grant('native', 'byok')), true);
+  assert.equal(usableCommercialGrant(grant('plugin', 'byok')), true);
+  assert.equal(usableCommercialGrant(grant('plugin', 'managed')), false, 'plugin checkout sells BYOK only');
+  assert.equal(usableCommercialGrant(null), false);
+  assert.equal(commercialGrantAllowsVoice(grant('native', 'managed')), true);
+  assert.equal(commercialGrantAllowsVoice(grant('native', 'byok')), true);
+  assert.equal(commercialGrantAllowsVoice(grant('plugin', 'byok')), false);
+  assert.equal(commercialGrantAllowsVoice(grant('plugin', 'managed')), false);
+  assert.equal(commercialGrantAllowsVoice(null), false);
 });

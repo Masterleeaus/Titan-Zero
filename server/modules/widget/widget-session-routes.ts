@@ -96,6 +96,8 @@ router.post('/widget/session/start', async (req: Request, res: Response) => {
     const session = await widgetStorage.createSession({
       widgetId: widget.id,
       userId: widget.userId,
+      companyId: widget.companyId ?? null,
+      createdAt: new Date(),
       sessionToken,
       visitorIp: cleanedIp,
       visitorDomain: requestDomain || claimedDomain || null,

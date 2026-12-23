@@ -300,3 +300,33 @@ test('follow-up history is bounded, strict, never stored and reaches only the ge
     await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
   }
 });
+
+
+test('mounted quote follow-up read stays deterministic even with a configured provider', async () => {
+  const { businessCountDefinition, QUOTE_FOLLOW_UP_COUNT_TOOL } = await import('../../server/intelligence/assistant-business-read.ts');
+  const { registry } = setup();
+  let calls = 0, modelCalls = 0;
+  const app = express(); app.use(express.json());
+  setActiveWorkforceRuntime({ async draftForActor() { modelCalls++; throw Error('unexpected model call'); } });
+  registerAssistantReadRoutes(app, { registry, authenticate(req, _res, next) { req.userId = context.actorId; req.user = { id: context.actorId, companyId: A }; next(); }, requireMember(_req, _res, next) { next(); } });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const send = () => fetch('http://127.0.0.1:' + server.address().port + '/api/desk/assistant/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'quotes due for follow-up' }) });
+  try {
+    assert.equal((await send()).status, 503);
+    registry.register(businessCountDefinition(QUOTE_FOLLOW_UP_COUNT_TOOL, async (co, actor) => { calls++; assert.equal(co, A); assert.equal(actor, context.actorId); return 1; }));
+    const response = await send();
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).data, { kind: 'answer', text: 'Your company has 1 quote due for follow-up.', count: 1, source: 'estimates' });
+    assert.equal(calls, 1); assert.equal(modelCalls, 0);
+  } finally {
+    setActiveWorkforceRuntime(null);
+    await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+  }
+});
+
+test('Assistant question validation preserves standard drafting whitespace and rejects hidden controls', async () => {
+  const {validAssistantQuestionText}=await import('../../server/routes/core/assistant-read-routes.ts');
+  for(const text of ['draft a note.\nMention Friday.', 'draft\t a note', 'What is a deposit?', 'Draft a message for café ☕']) assert.equal(validAssistantQuestionText(text),true);
+  for(const text of [undefined,42,'',' ','\u200b','What is a deposit?\u0000','What is \u202eGST?', 'draft a note\u0007','What is \ud800?', 'x'.repeat(257)]) assert.equal(validAssistantQuestionText(text),false);
+});

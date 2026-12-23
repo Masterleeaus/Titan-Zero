@@ -1,0 +1,146 @@
+{
+  "id": "HCG-06",
+  "title": "High-touch items: minimum intervals for patient rooms",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 40,
+  "audience": "Cleaning staff who clean patient rooms and clinical areas in hospitals and similar services.",
+  "prerequisites": [
+    "HCG-02",
+    "HCG-03"
+  ],
+  "learningOutcomes": [
+    "Name the four risk levels used in the guideline's routine cleaning frequency table.",
+    "Give the minimum frequency for three high-touch items at the significant-risk level.",
+    "Explain why the table is a benchmark and not a ceiling."
+  ],
+  "instruction": [
+    {
+      "heading": "The four risk levels",
+      "body": "Within the guideline, the B5.1 table places each area into one of four hazard bands. The most severe band is an outbreak in a high-hazard zone; the next includes intensive care, high dependency, burns, renal and theatre suites; the third is the usual general ward; the fourth covers rehab wards, long-term care and offices. Although built around acute hospitals, the table may inform other settings."
+    },
+    {
+      "heading": "High-touch items",
+      "body": "Door handles in patient rooms are cleaned twice daily at the very-high level and once daily at each of the other three levels. Light switches are cleaned daily at the two highest levels and weekly at the two lower levels. Telephones are cleaned twice daily at the two highest levels, daily at the significant level and weekly at the low level. Bed rails and bedside tables are cleaned most often at the highest level, with extra cleaning after a patient is discharged."
+    },
+    {
+      "heading": "What the frequency means",
+      "body": "A frequency is a floor, not a ceiling. A facility can clean more often, and a surface that is visibly soiled, or that a known organism has reached, is cleaned straight away. The table does not replace an alert, a spill procedure or a direction from the infection prevention team."
+    },
+    {
+      "heading": "Products for these items",
+      "body": "For these high-contact items the table names a medical-grade surface cleaner or detergent wipe, with a disinfectant added wherever a multi-resistant organism is in play. The product should carry a Therapeutic Goods Administration listing as a medical device in a stated class."
+    }
+  ],
+  "procedure": [
+    "Confirm the risk level for your area from the facility schedule.",
+    "Find each high-touch item on the frequency table and note its minimum frequency.",
+    "Clean the items at the stated interval, using the product listed for the area.",
+    "Add an extra clean after any visible soiling or known contamination.",
+    "Where a multi-resistant organism is involved, add the disinfectant step the facility specifies.",
+    "Log each completed clean against the item and the time."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A significant-risk general ward. Your list includes door handles, light switches and the patient telephone.",
+      "decisionPrompt": "How often must each be cleaned, at minimum?",
+      "reasoning": "Door handles in patient rooms are cleaned daily. Light switches are weekly at the significant level, because the daily rule applies only to the two highest levels. Telephones are cleaned daily at the significant level. Check the facility schedule, because it may set a higher frequency."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Disposable gloves",
+    "Approved surface cleaner, or a pre-soaked detergent wipe",
+    "Clean cloths for each area",
+    "Labelled disinfectant where an organism step applies"
+  ],
+  "commonErrors": [
+    {
+      "error": "Reading the frequency for the wrong risk level.",
+      "prevention": "Confirm the area's level before reading the table."
+    },
+    {
+      "error": "Treating the frequency as the most you can do.",
+      "prevention": "Clean more often when an item is soiled or contaminated."
+    },
+    {
+      "error": "Assuming the detergent step alone is enough for a multi-resistant organism.",
+      "prevention": "Follow the written step for that organism, which includes the disinfectant."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Detergent wipes and medical surface detergents must be used exactly as the label or product instructions state. Material compatibility is part of that instruction.",
+      "licenceNotice": false
+    },
+    {
+      "point": "The guideline calls for a TGA-listed disinfectant suited to hospital use wherever a disinfectant is needed. Confirm the listing and the label claim for the organism before use.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Learner reads the correct risk level and the correct frequency for each item.",
+    "Each high-touch item is logged at its stated frequency.",
+    "Extra cleans after soiling are logged separately."
+  ],
+  "documentationEvidence": [
+    "Frequency log for high-touch items, by area and time",
+    "Log of extra cleans and the reason for each"
+  ],
+  "summary": [
+    "The frequency table sets a minimum for each item at each of four risk levels.",
+    "Door handles, light switches, telephones and bed rails are high-touch items with short cleaning intervals.",
+    "The table is a benchmark; soiling and known contamination trigger extra cleaning."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "HCG-06-K01",
+      "question": "Which area type does the guideline class as 'significant risk' in its frequency table?",
+      "options": [
+        "Intensive care.",
+        "General wards.",
+        "Rehab units.",
+        "Office clinics."
+      ]
+    },
+    {
+      "id": "HCG-06-K02",
+      "question": "On a significant-risk ward, how often is a door handle in a patient room cleaned at minimum?",
+      "options": [
+        "Monthly",
+        "Weekly.",
+        "Daily.",
+        "Hourly."
+      ]
+    },
+    {
+      "id": "HCG-06-K03",
+      "question": "What does a frequency in the B5.1 table represent?",
+      "options": [
+        "The maximum number of cleans permitted in any single day or week at all",
+        "The minimum frequency, which can be exceeded when soiling or contamination occurs.",
+        "The exact time of day the clean must be done and the staff member who does it",
+        "The number of staff needed for the area and the hours of the cleaner's shift"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Australian Guidelines for Prevention and Control of Infection in Healthcare, B5.1 (frequency table); B1.4.2 (cleaning schedules); rights: not held by user; reworded (no copying)",
+    "Source priority: the NHMRC guideline is an official Australian source. Where it conflicts with informal or in-house cleaning advice, the guideline governs the points this lesson relies on.",
+    "Australian Guidelines for Prevention and Control of Infection in Healthcare, edition note: the 2019 edition is the current edition (NHMRC, https://www.safetyandquality.gov.au/sites/default/files/2026-05/australian-guidelines-for-the-prevention-and-control-of-infection-in-healthcare.pdf; CONFIRMED in the figures register, checked 2026-11-02); the uploaded copy read on 2026-11-02 is the 2010 edition, so points taken from it are UNCONFIRMED against the 2019 text. The existing aged-care and medical-equipment lessons cite the 2019 edition.",
+    "UNCONFIRMED: the current Class and listing terminology for medical surface detergents in the TGA register. The uploaded edition uses older phrasing. Check the product label."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

@@ -2,7 +2,8 @@ import type { Express, RequestHandler } from "express";
 import { z } from "zod";
 import { pool } from "../../db";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
-import { withTenant, type TenantPool } from "../../infrastructure/database/tenant-context";
+import { withTenant, type TenantPool, type TenantQueryClient } from "../../infrastructure/database/tenant-context";
+import { decodeCommercialGrant, usableCommercialGrant } from "../../workforce/runtime/commercial-entitlement.ts";
 import { getTenantJobCompletionReview, changeTenantJobCompletionReview, JobCompletionReviewError } from "../../workforce/smart-tasks/job-completion-runner.ts";
 import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
@@ -23,6 +24,7 @@ import { guardedJobTransition } from "../../modules/business/job-intake/transiti
 import { registerJobIntakeRoutes } from "./job-intake-routes";
 import { registerFieldCaptureRoutes } from "./field-capture-routes";
 import { registerOperationsReviewRoutes } from "./operations-review-routes";
+import { createServiceInvoiceShareLink, revokeServiceInvoiceShareLink, readServiceInvoiceShareLink } from "../../modules/business/service-invoice-share-store.mjs";
 
 const uuid = z.string().uuid();
 const money = z.number().int().min(0).max(2147483647);
@@ -82,8 +84,19 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   registerOperationsReviewRoutes(app);
   const prefix = "/api/desk/business";
   const transact = (companyId, work) => withTenant(pool,companyId,work);
+  // Creating quotes and invoices needs a current paid plan (Assistant or Agent Teams; owner decision 20 Dec 2026).
+  // Reading, issuing, recording payments and the free quote request form are not gated.
+  // Require a canonical paid-tier grant, not inference from a legacy positive price.
+  // These are non-AI business actions: no provider credential, AI budget or dispatch is required.
+  // The security-definer reader checks the scoped tenant and locks the commercial
+  // admission key on this same connection. Never borrow a second pool connection.
+  const paidPlan = async (companyId: string, client: TenantQueryClient) => {
+    const result = await client.query("SELECT * FROM public.company_ai_commercial_grants($1::uuid)", [companyId]);
+    return usableCommercialGrant(decodeCommercialGrant(companyId, result.rows));
+  };
+  const paidActions = new Set(["business.quote.create","business.invoice.create"]);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {
-    const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,log:error=>logger.error("[Business workflow] request failed",error)});
+    const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,paidPlan:action&&paidActions.has(action)?paidPlan:null,log:error=>logger.error("[Business workflow] request failed",error)});
     app[method](prefix+path,authenticateToken as RequestHandler,handler as RequestHandler);
   };
   // Only the authenticated actor and company can select current eligible staff.
@@ -239,6 +252,13 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
   register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
+  // Customer view link (#1115): the secret is returned once on creation; reads show status only.
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+    (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
+  register("post","/invoices/:invoiceId/share-link",input(invoiceId),
+    (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");
+  register("post","/invoices/:invoiceId/share-link/revoke",input(invoiceId),
+    (c,co,i,actor)=>revokeServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share_revoke");
   register("get","/payment-methods",req=>checked(empty,req.query),(c,co)=>listServicePaymentMethods(c,co),null,undefined,undefined,"owner");
   register("put","/payment-methods/:method",input(paymentMethodParams,paymentMethodSettings),
     (c,co,{method,...settings},actor)=>replaceServicePaymentMethod(c,co,actor,method,settings),null,undefined,undefined,"owner");

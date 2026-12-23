@@ -46,7 +46,7 @@ test("numbered reference manifests support existing donor schemas and reject con
   assert.throws(() => manifestPin({ destination: "p", sha: null }), /inconsistent/);
   assert.throws(() => manifestPin({ destination: "p" }), /inconsistent/);
 });
-const trackedFiles = () => execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+const trackedFiles = () => execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\0").filter(Boolean);
 
 function archiveFiles(path) {
   return readdirSync(join(root, path), { withFileTypes: true }).flatMap(entry => {

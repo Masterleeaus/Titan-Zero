@@ -1,0 +1,42 @@
+{
+  "lessonId": "PSA-14",
+  "knowledgeAnswers": [
+    {
+      "id": "PSA-14-K01",
+      "correctIndex": 1,
+      "rationale": "Appendix C: the notice must be placed right beside the spa where bathers can read it before entering."
+    },
+    {
+      "id": "PSA-14-K02",
+      "correctIndex": 1,
+      "rationale": "Appendix C bather warning notice: keep your head out of the water."
+    },
+    {
+      "id": "PSA-14-K03",
+      "correctIndex": 1,
+      "rationale": "Appendix C bather warning notice: keep any single soak to less than 20 minutes."
+    }
+  ],
+  "practicalCriteria": [
+    "On a supplied spa, checks the notice is right beside the entry, legible and complete, and records the result.",
+    "Refuses entry to a supplied bather who is unwell or an unsupervised child, and records the refusal."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Spa daily check record with notice status",
+    "Refusal or incident record in a supplied scenario",
+    "Assessor observation"
+  ],
+  "stopWorkCriteria": [
+    "Warning notice missing or illegible: do not open the spa until it is replaced.",
+    "Unsupervised child in the spa: clear the spa or secure supervision before continuing.",
+    "Bather showing signs of distress or heat stress: remove them from the spa and call for help."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

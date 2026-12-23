@@ -3,9 +3,8 @@ import { Router, Request, Response, NextFunction } from "express";
 import { widgetService } from "./widget-service";
 import { widgetStorage } from "./widget-storage";
 import { nanoid } from "nanoid";
-import { randomBytes } from "crypto";
 import { db } from "../../db";
-import { creditTransactions, users, calls, agents, appointments, appointmentSettings, elevenLabsCredentials, openaiCredentials } from "@shared/schema";
+import { creditTransactions, users, calls, agents, elevenLabsCredentials, openaiCredentials } from "@shared/schema";
 import { eq, sql, and } from "drizzle-orm";
 import { OpenAIPoolService } from "../../engines/plivo/services/openai-pool.service";
 import { OpenAIAgentFactory } from "../../engines/plivo/services/openai-agent-factory";
@@ -15,13 +14,10 @@ import { logger } from "../../utils/logger";
 import { storage } from "../../storage";
 import { CallInsightsService } from "../../services/call-insights.service";
 import { RAGKnowledgeService } from "../../services/rag-knowledge";
-import { formatDate } from "date-fns";
-import * as chrono from "chrono-node";
 import { apiRateLimiter } from "../../middleware/rateLimiter";
 import { isWidgetDomainAllowed, widgetRequestDomain } from "./domain-gate";
 import type { AgentSelectRow, GetAgentEngineType } from "./public-widget-routes";
-import { captureLead } from '../../connectors/leads/lead-capture.ts';
-import { emitBridgeEvent } from '../../connectors/bridge/event-bus.ts';
+import { registerWidgetBookingRoute } from './widget-booking-route.ts';
 
 export function registerWidgetSessionToolRoutes(router: Router, deps: { getAgentEngineType: GetAgentEngineType }): void {
   const { getAgentEngineType } = deps;
@@ -316,235 +312,7 @@ router.post('/widget/session/:sessionId/ephemeral-token', async (req: Request, r
   }
 });
 
-router.post('/widget/session/:sessionId/book-appointment', async (req: Request, res: Response) => {
-  try {
-    const { sessionToken, customerName, customerPhone, customerEmail, appointmentDate, appointmentTime, notes } = req.body;
-    const session = await widgetStorage.getSessionById(req.params.sessionId);
-    
-    if (!session || session.sessionToken !== sessionToken) {
-      return res.status(404).json({ error: 'Session not found' });
-    }
-    
-    const widget = await widgetStorage.getWidgetById(session.widgetId);
-    if (!widget) {
-      return res.status(404).json({ error: 'Widget not found' });
-    }
-    
-    if (!customerName || !customerPhone || !appointmentDate || !appointmentTime) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Missing required fields: customerName, customerPhone, appointmentDate, appointmentTime' 
-      });
-    }
-    
-    // Normalize appointmentDate to YYYY-MM-DD format
-    let normalizedDate: string | null = null;
-    let parsedDate: Date | null = null;
-    
-    // Check if already in ISO format
-    const isoDateMatch = appointmentDate.match(/^\d{4}-\d{2}-\d{2}$/);
-    if (isoDateMatch) {
-      normalizedDate = appointmentDate;
-      parsedDate = new Date(appointmentDate + 'T12:00:00');
-      logger.warn(`[Widget] Date already in ISO format: ${appointmentDate}`);
-    } else {
-      // Parse natural language date using chrono-node
-      const chronoResult = chrono.parseDate(appointmentDate, new Date(), { forwardDate: true });
-      if (chronoResult) {
-        parsedDate = chronoResult;
-        normalizedDate = formatDate(chronoResult, 'yyyy-MM-dd');
-        logger.info(`[Widget] Parsed natural language date: "${appointmentDate}" -> ${normalizedDate}`);
-      }
-    }
-    
-    // If still couldn't parse, try common patterns
-    if (!normalizedDate || !parsedDate) {
-      const lowerDate = appointmentDate.toLowerCase().trim();
-      const now = new Date();
-      
-      if (lowerDate === 'tomorrow') {
-        parsedDate = new Date(now);
-        parsedDate.setDate(parsedDate.getDate() + 1);
-        normalizedDate = formatDate(parsedDate, 'yyyy-MM-dd');
-      } else if (lowerDate === 'today') {
-        parsedDate = now;
-        normalizedDate = formatDate(parsedDate, 'yyyy-MM-dd');
-      } else if (lowerDate === 'day after tomorrow') {
-        parsedDate = new Date(now);
-        parsedDate.setDate(parsedDate.getDate() + 2);
-        normalizedDate = formatDate(parsedDate, 'yyyy-MM-dd');
-      }
-      
-      if (normalizedDate) {
-        logger.info(`[Widget] Parsed relative date: "${appointmentDate}" -> ${normalizedDate}`);
-      }
-    }
-    
-    if (!normalizedDate || !parsedDate) {
-      return res.status(400).json({ 
-        success: false, 
-        message: `Invalid date format: "${appointmentDate}". Please provide a date like "tomorrow", "December 5th", or "2024-01-15".` 
-      });
-    }
-    
-    // Normalize appointmentTime to HH:MM format (24-hour)
-    let normalizedTime = appointmentTime.trim();
-    // Remove any seconds or AM/PM variations and ensure 24-hour format
-    const timeMatch = normalizedTime.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
-    if (timeMatch) {
-      let hours = parseInt(timeMatch[1], 10);
-      const minutes = timeMatch[2];
-      const period = timeMatch[3];
-      
-      if (period) {
-        // Convert 12-hour to 24-hour
-        if (period.toUpperCase() === 'PM' && hours < 12) {
-          hours += 12;
-        } else if (period.toUpperCase() === 'AM' && hours === 12) {
-          hours = 0;
-        }
-      }
-      
-      normalizedTime = `${hours.toString().padStart(2, '0')}:${minutes}`;
-    }
-    
-    // Create scheduledAt from normalized date and time
-    const dateTimeString = `${normalizedDate}T${normalizedTime}:00`;
-    const scheduledAt = new Date(dateTimeString);
-    
-    if (isNaN(scheduledAt.getTime())) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Invalid date or time format' 
-      });
-    }
-    
-    if (scheduledAt < new Date()) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Cannot book appointments in the past' 
-      });
-    }
-    
-    const [settings] = await db
-      .select()
-      .from(appointmentSettings)
-      .where(eq(appointmentSettings.userId, widget.userId));
-    
-    const dayOfWeek = scheduledAt.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase() as keyof typeof settings.workingHours;
-    
-    if (settings?.workingHours) {
-      const daySettings = settings.workingHours[dayOfWeek];
-      if (daySettings && !daySettings.enabled) {
-        return res.status(400).json({ 
-          success: false, 
-          message: `Appointments are not available on ${dayOfWeek}s` 
-        });
-      }
-      
-      if (daySettings && daySettings.enabled) {
-        if (normalizedTime < daySettings.start || normalizedTime >= daySettings.end) {
-          return res.status(400).json({ 
-            success: false, 
-            message: `Appointments are only available between ${daySettings.start} and ${daySettings.end}` 
-          });
-        }
-      }
-    }
-    
-    const slotDuration = 30;
-    const slotEnd = new Date(scheduledAt.getTime() + slotDuration * 60000);
-    
-    const existingAppointments = await db
-      .select()
-      .from(appointments)
-      .where(
-        and(
-          eq(appointments.userId, widget.userId),
-          eq(appointments.status, 'scheduled')
-        )
-      );
-    
-    const hasConflict = existingAppointments.some(apt => {
-      const aptDateTime = new Date(`${apt.appointmentDate}T${apt.appointmentTime}`);
-      const aptEnd = new Date(aptDateTime.getTime() + (apt.duration || 30) * 60000);
-      return (scheduledAt < aptEnd && slotEnd > aptDateTime);
-    });
-    
-    const allowOverlapping = settings?.allowOverlapping || false;
-    if (hasConflict && !allowOverlapping) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'This time slot is not available. Please choose a different time.' 
-      });
-    }
-    
-    // Company comes from the owning widget row. Fail closed.
-    const companyId: string | null = widget.companyId ?? null;
-    if (!companyId) {
-      logger.warn(`[Widget] Refusing appointment insert: owning widget ${widget.id} has no company_id`);
-      return res.status(403).json({ success: false, message: 'Forbidden' });
-    }
-
-    const appointmentId = `appt_${Date.now()}_${randomBytes(6).toString('hex')}`;
-
-    const [appointment] = await db.insert(appointments).values({
-      id: appointmentId,
-      userId: widget.userId,
-      companyId,
-      contactName: customerName,
-      contactPhone: customerPhone,
-      contactEmail: customerEmail || null,
-      appointmentDate: normalizedDate,
-      appointmentTime: normalizedTime,
-      duration: slotDuration,
-      notes: notes || null,
-      status: 'scheduled',
-      metadata: {
-        source: 'widget',
-        widgetId: widget.id,
-        widgetName: widget.name,
-        sessionId: session.id,
-      },
-    }).returning();
-    
-    logger.info(`[Widget] Appointment booked: ${appointment.id} for ${customerName} at ${scheduledAt.toISOString()}`);
-
-    // The booking is also an enquiry: it goes to the company lead inbox as a widget lead (#358), and bridges
-    // that asked for booking.created get it signed (#359). Neither can fail or slow the booking.
-    void captureLead(companyId, 'widget', {
-      name: customerName,
-      email: customerEmail || undefined,
-      phone: customerPhone,
-      message: `Booked through the website widget for ${normalizedDate} at ${normalizedTime}${notes ? `: ${notes}` : ''}`,
-      sourceRef: appointment.id,
-      origin: 'website',
-    });
-    emitBridgeEvent(companyId, 'booking.created', {
-      bookingId: appointment.id,
-      date: appointment.appointmentDate,
-      time: appointment.appointmentTime,
-      durationMinutes: appointment.duration,
-      status: appointment.status,
-      customerName: appointment.contactName,
-      customerEmail: appointment.contactEmail,
-      customerPhone: appointment.contactPhone,
-    });
-    
-    res.json({
-      success: true,
-      message: `Appointment confirmed for ${customerName} on ${appointmentDate} at ${appointmentTime}`,
-      appointmentId: appointment.id,
-      scheduledAt: scheduledAt.toISOString(),
-    });
-  } catch (error) {
-    logger.error('Error booking appointment:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Failed to book appointment. Please try again.' 
-    });
-  }
-});
+registerWidgetBookingRoute(router, { db });
 
 // Knowledge Base lookup endpoint for widget sessions
 router.post('/widget/session/:sessionId/knowledge-lookup', async (req: Request, res: Response) => {

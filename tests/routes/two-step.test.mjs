@@ -182,7 +182,7 @@ test('client: every login form hands off to /two-step, and settings show the two
   }
   const lib = read('client/src/lib/two-step.ts');
   assert.match(lib, /sessionStorage\.setItem\(\s*TWO_STEP_KEY/);
-  assert.match(lib, /window\.location\.href = "\/two-step";/);
+  assert.match(lib, /window\.location\.href = continueFrontDeskIntent\("\/two-step", window\.location\.search\);/);
   assert.ok(!/two-step\?|challengeToken=/.test(lib), 'the challenge never goes in the address bar');
   assert.match(read('client/src/App.tsx'), /<Route path="\/two-step" component=\{TwoStepSignIn\} \/>/);
   const settings = read('client/src/pages/Settings.tsx');

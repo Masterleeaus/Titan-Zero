@@ -15,6 +15,7 @@ export type PaidCommand =
  | {kind:'team.lookup'; requestId:string};
 export type SitePrincipal = Readonly<{kind:'front_desk_site'; companyId:string; connectionId:string; siteId:string; pairingRevision:string}>;
 export type PaidResult =
+ | {kind:'allowance_exhausted'; runId:string; usage:Usage}
  | {kind:'draft'; text:string; runId:string; usage:Usage}
  | {kind:'run'; runId:string; state:'queued'|'running'|'awaiting_approval'|'completed'|'failed'|'cancelled'; usage:Usage; summary?:SiteReviewSummary};
 export type PaidDispatch = (input: Readonly<{principal:SitePrincipal; command:PaidCommand; authorize:()=>Promise<boolean>}>) => Promise<PaidResult|null>;
@@ -42,6 +43,8 @@ export function validatePaidResult(command:PaidCommand,result:PaidResult|null):P
  if(!result || !id(result.runId) || !result.usage || !count(result.usage.tokens_in) || !count(result.usage.tokens_out) ||
   result.usage.embedding_tokens!==0 || typeof result.usage.cache_hit!=='boolean') return null;
  const usage={tokens_in:result.usage.tokens_in,tokens_out:result.usage.tokens_out,embedding_tokens:0,cache_hit:result.usage.cache_hit};
+ if(command.kind==='assistant.draft' && result.kind==='allowance_exhausted' && usage.tokens_in===0 && usage.tokens_out===0 && !usage.cache_hit)
+  return {kind:'allowance_exhausted',runId:result.runId,usage};
  if(command.kind==='assistant.draft' && result.kind==='draft' && typeof result.text==='string' && result.text.trim() && result.text.length<=4000)
   return {kind:'draft',text:result.text,runId:result.runId,usage};
  if(command.kind!=='assistant.draft' && result.kind==='run' &&

@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { withTenant } from '../../server/infrastructure/database/tenant-context.ts';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './support/tenancy-migration-chain.mjs';
 
@@ -15,11 +16,12 @@ const SECRET_ENV = { CHATBOT_SECRET_KEY: Buffer.alloc(32, 7).toString('base64') 
 const ASSISTANT_ROWS = [
   { domain: 'assistant', action: 'general_reply', field: 'question', maxInputTokens: 2000, maxOutputTokens: 300, maxTotalTokens: 2300 },
   { domain: 'assistant', action: 'draft', field: 'text', maxInputTokens: 1500, maxOutputTokens: 400, maxTotalTokens: 1900 },
+  { domain: 'front_desk', action: 'draft', field: 'response', maxInputTokens: 2000, maxOutputTokens: 256, maxTotalTokens: 2256 },
 ];
 const meta = (funding, origin = 'native', tier = 'assistant') =>
   ({ titan_zero_commercial: { catalogue_version: '2026-12-19', tier, funding, origin, currency: 'AUD' } });
 
-test('production commercial Assistant: managed and BYOK reach transport with their own key; missing grant, budget, key, wrong origin and exhausted cap never do', { skip: enabled ? false : 'requires disposable PostgreSQL' }, async () => {
+test('production commercial Assistant: managed and BYOK reach transport with their own key; missing grant, budget, key, invalid funding or expired grant and exhausted shared cap never do', { skip: enabled ? false : 'requires disposable PostgreSQL' }, async () => {
   const scratch = await createScratchDatabase();
   const db = new pg.Client({ connectionString: scratch.url }), pool = new pg.Pool({ connectionString: scratch.url, max: 5 });
   let server;
@@ -60,11 +62,14 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     await db.query("CREATE TABLE plans(id varchar PRIMARY KEY,name text NOT NULL,monthly_price numeric NOT NULL,yearly_price numeric,is_active boolean NOT NULL DEFAULT true,features jsonb);CREATE TABLE user_subscriptions(id varchar PRIMARY KEY,user_id varchar NOT NULL,plan_id varchar NOT NULL,status text NOT NULL,current_period_start timestamp NOT NULL,current_period_end timestamp NOT NULL,company_id uuid);");
     await db.query(readMigration('0077_company_ai_monthly_budget'));
     await db.query(readMigration('0034_connectors'));
+    await db.query(readMigration('0030_tzfd_site_connections'));
+    await db.query(readMigration('0044a_audit_company_scope'));
+    await db.query(readMigration('0073_tzfd_paid_site_grants'));
     await db.query("INSERT INTO companies VALUES($1,'A'),($2,'B')", [A, B]);
     await db.query("INSERT INTO users(id) VALUES('owner-a'),('owner-b')");
     await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('owner-a',$1,'owner'),('owner-b',$2,'owner')", [A, B]);
-    await db.query("INSERT INTO plans VALUES('managed','Assistant managed',99,990,true,$1),('byok','Assistant BYOK',79,790,true,$2),('plugin','Assistant managed plugin',99,990,true,$3)",
-      [meta('managed'), meta('byok'), meta('managed', 'plugin')]);
+    await db.query("INSERT INTO plans VALUES('managed','Assistant managed',99,990,true,$1),('byok','Assistant BYOK',79,790,true,$2),('plugin','Assistant managed plugin',99,990,true,$3),('pluginbyok','Assistant BYOK plugin',79,790,true,$4)",
+      [meta('managed'), meta('byok'), meta('managed', 'plugin'), meta('byok', 'plugin')]);
     const subscribe = (id, user, plan, co) => db.query("INSERT INTO user_subscriptions VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '30 days',$4)", [id, user, plan, co]);
     const setPlan = (id, plan) => db.query('UPDATE user_subscriptions SET plan_id=$2 WHERE id=$1', [id, plan]);
 
@@ -109,7 +114,23 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     });
     setActiveWorkforceRuntime(runtime);
     runtime.registry.register(customerCountDefinition((co, actor) => withTenant(pool, co, client => readCustomerCount(client, co, actor), { appRole: 'desk_app' })));
-    const app = express(); app.use(express.json());
+    const { createFrontDeskService } = await import('../../server/infrastructure/front-desk/service.ts');
+    const { createPostgresFrontDeskStore } = await import('../../server/infrastructure/front-desk/store-pg.ts');
+    const { createPaidSiteGrantStore } = await import('../../server/infrastructure/front-desk/paid-grant-store.ts');
+    const { createPluginCommercialEntitlement } = await import('../../server/infrastructure/front-desk/plugin-commercial-entitlement.ts');
+    const { dispatchPaidFrontDesk } = await import('../../server/infrastructure/front-desk/paid-dispatch.ts');
+    const { sign, AI_CONTRACT, CONSENT_VERSION } = await import('../../server/infrastructure/front-desk/contract.ts');
+    const tenant = (co, fn) => withTenant(pool, co, fn, {appRole:'desk_app'});
+    const grants = createPaidSiteGrantStore(tenant);
+    const siteStore = createPostgresFrontDeskStore({pool, inTenant:tenant});
+    const service = createFrontDeskService({store:siteStore, crypto:{encrypt:x=>x,decrypt:x=>x}, model:null,
+      featureEndpoint:'https://example.invalid', paidAccess:createPluginCommercialEntitlement(pool), paidGrant:grants.allows, paidDispatch:dispatchPaidFrontDesk});
+    const app = express();
+    app.post('/api/tzfd/v1/ai', express.raw({type:'application/json'}), async (req,res)=>{
+      const answer=await service.handleAi(req.body,req.headers);
+      res.status(answer.status).set(answer.headers).send(answer.body);
+    });
+    app.use(express.json());
     registerAssistantReadRoutes(app, { registry: runtime.registry, authenticate(req, res, next) {
       const token = req.headers.authorization;
       if (!['a', 'b'].includes(token)) return res.sendStatus(401);
@@ -173,17 +194,95 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     // BYOK spend still counts against the owner's own monthly cap in the same ledger.
     assert.equal((await receipts(A)).filter(r => r.outcome === 'success').length, 3);
 
-    // 5. A plugin-origin grant does not admit a native Assistant request (current rule: grant origin must match).
+    // 5. One plan covers the app and Front Desk (owner decision, 23 December 2026): a plan bought
+    // through the plugin (BYOK) answers in the app with the company's own key, from the same budget.
+    await setPlan('sub-a', 'pluginbyok');
+    assert.equal((await ask(draft)).status, 200);
+    assert.deepEqual(sent.map(s => s.key).slice(4), ['Bearer company-a-own-key']);
+    // A plugin-origin managed plan is never sold and never admits AI on any surface.
     await setPlan('sub-a', 'plugin');
     assert.equal((await ask(draft)).status, 503);
-    assert.equal(sent.length, 4);
+    assert.equal(sent.length, 5);
 
     // 6. A second company with a managed grant but no budget of its own gets nothing from A's budget.
     await subscribe('sub-b', 'owner-b', 'managed', B);
     assert.equal((await ask(draft, 'b')).status, 503);
-    assert.equal(sent.length, 4);
+    assert.equal(sent.length, 5);
     assert.deepEqual(await receipts(B), []);
     assert.equal((await ask('customer count')).status, 200);
+
+    // 7. Actual signed plugin requests use the same runtime and PG ledger, not a separate provider.
+    const site='synthetic-a', site2='synthetic-a2', foreign='synthetic-b', secret='a'.repeat(64), secret2='b'.repeat(64), foreignSecret='c'.repeat(64);
+    const c1=randomUUID(), c2=randomUUID(), cb=randomUUID();
+    for(const [id,co,name,key] of [[c1,A,site,secret],[c2,A,site2,secret2],[cb,B,foreign,foreignSecret]]) {
+      await db.query("INSERT INTO tzfd_site_connections(id,company_id,site_id,secret_ciphertext,status,paired_at) VALUES($1,$2,$3,$4,'active',now())",[id,co,name,key]);
+    }
+    const grantSite=async (co,id,owner,allowed)=>grants.set(co,id,owner,{assistant:allowed,team:false,revision:(await grants.get(co,id,owner)).revision});
+    const siteAsk=async (name=site,key=secret,requestId=randomUUID())=>{
+      const body=JSON.stringify({contract:AI_CONTRACT,site:name,feature:'assistant.turn',consent:{version:CONSENT_VERSION,scopes:['faq.read','customer.read']},payload:{operation:'draft',request_id:requestId,text:draft}});
+      const ts=String(Math.floor(Date.now()/1000)), nonce=randomBytes(16).toString('hex');
+      const res=await fetch('http://127.0.0.1:'+server.address().port+'/api/tzfd/v1/ai',{method:'POST',headers:{'content-type':'application/json','X-TZFD-Contract':AI_CONTRACT,'X-TZFD-Site':name,'X-TZFD-Timestamp':ts,'X-TZFD-Nonce':nonce,'X-TZFD-Signature':sign(key,ts,nonce,body)},body});
+      const raw=await res.text();
+      if(res.status===200)assert.equal(res.headers.get('X-TZFD-Signature'),sign(key,res.headers.get('X-TZFD-Timestamp'),nonce,raw));
+      return {status:res.status,body:JSON.parse(raw)};
+    };
+    await setPlan('sub-a','managed');
+    assert.equal((await siteAsk()).body.data.reason,'permission_denied');
+    assert.equal(sent.length,5);
+    assert.ok(await grantSite(A,c1,'owner-a',true));
+    const managedSite=await siteAsk();
+    assert.equal(managedSite.body.status,'ok',JSON.stringify(managedSite));
+    assert.equal(sent.at(-1).key,'Bearer titan-managed-key');
+    assert.equal((await siteAsk(site2,secret2)).body.data.reason,'permission_denied');
+    assert.equal((await siteAsk(foreign,foreignSecret)).body.data.reason,'permission_denied');
+    assert.equal(sent.length,6);
+    // Native and plugin spend the identical monthly ledger; one site's uncertain reservation blocks the app.
+    const spend=(await receipts(A)).reduce((sum,r)=>sum+Number(r.micros),0);
+    const reserved=Number((await db.query('SELECT max_input_tokens+max_output_tokens AS tokens FROM workforce_model_budget WHERE company_id=$1 AND run_id=$2',[A,managedSite.body.data.run_id])).rows[0].tokens);
+    assert.ok(reserved>14);
+    await budgets.set(A,'owner-a',{companyMonthlyTokens:null,companyMonthlyAudMicros:spend+reserved,expectedRevision:2});
+    mode='outage';
+    assert.equal((await siteAsk()).body.status,'service_error');
+    assert.equal(sent.length,7);
+    mode='success';
+    assert.equal((await ask(draft)).status,503);
+    assert.equal(sent.length,7,'plugin reservation exhausts the native shared monthly cap');
+    const refused=await siteAsk();
+    assert.equal(refused.body.status,'allowance_exhausted',JSON.stringify(refused));
+    assert.equal(refused.body.data.reason,'budget_exhausted');
+    assert.equal(sent.length,7);
+    const revision=3;
+    await budgets.set(A,'owner-a',{companyMonthlyTokens:null,companyMonthlyAudMicros:100000000,expectedRevision:revision});
+    // Seed a synthetic earlier settlement in the current month at the approved managed ceiling.
+    // Actual subsequent native and signed plugin reservations both use the same managed subtotal.
+    const managedSpend=Number((await db.query("SELECT COALESCE(sum(accounted_micros),0) AS total FROM workforce_model_budget WHERE company_id=$1 AND funding_mode='managed'",[A])).rows[0].total);
+    const prior=20_000_000-managedSpend;
+    assert.ok(prior>0);
+    await db.query(`INSERT INTO workforce_model_budget(company_id,run_id,call_id,attempt,model,budget_day,max_input_tokens,max_output_tokens,input_price_micros,output_price_micros,accounted_tokens,accounted_micros,actual_input_tokens,actual_output_tokens,outcome,settled_at,pool,funding_mode,price_currency,price_revision)
+     VALUES($1,'synthetic-prior-managed',gen_random_uuid(),1,'approved',(now() AT TIME ZONE 'UTC')::date,1,1,$2,$2,1,$3,1,0,'success',now(),'team','managed','AUD','synthetic-prior-price')`,[A,prior*1_000_000,prior]);
+    assert.equal((await ask(draft)).status,503);
+    assert.equal((await siteAsk()).body.status,'allowance_exhausted');
+    assert.equal(sent.length,7,'internal managed ceiling is shared across app and plugin, even with a larger owner cap');
+    await setPlan('sub-a','byok');
+    assert.equal((await siteAsk()).body.status,'ok');
+    assert.equal(sent.at(-1).key,'Bearer company-a-own-key');
+    await setPlan('sub-a','pluginbyok');
+    const requestId=randomUUID();
+    assert.equal((await siteAsk(site,secret,requestId)).body.status,'ok');
+    assert.equal((await siteAsk(site,secret,requestId)).body.status,'service_error');
+    assert.equal(sent.length,9,'duplicate logical request never dispatches again');
+    await setPlan('sub-a','plugin');
+    assert.equal((await siteAsk()).body.data.reason,'plan_required');
+    await setPlan('sub-a','managed');
+    assert.ok(await grantSite(A,c1,'owner-a',false));
+    assert.equal((await siteAsk()).body.data.reason,'permission_denied');
+    assert.ok(await grantSite(A,c1,'owner-a',true));
+    await db.query("UPDATE tzfd_site_connections SET paired_at=paired_at+interval '1 second' WHERE id=$1",[c1]);
+    assert.equal((await siteAsk()).body.data.reason,'permission_denied');
+    await db.query("UPDATE user_subscriptions SET current_period_end=(clock_timestamp() AT TIME ZONE 'UTC')-interval '1 day' WHERE id='sub-a'");
+    assert.equal((await siteAsk()).body.data.reason,'plan_required');
+    assert.equal((await ask(draft)).status,403);
+    assert.equal(sent.length,9);
   } finally {
     setActiveWorkforceRuntime(null);
     if (server) await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });

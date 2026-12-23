@@ -18,7 +18,8 @@ test("initial installer writes the company name into both company identity and a
 test("installer company name is required and submitted to the installation endpoint", () => {
   assert.match(installer, /companyName: ""/);
   assert.match(installer, /if \(!formData\.companyName\)/);
-  assert.match(installer, /apiRequest\("POST", "\/api\/installer\/install", formData\)/);
+  assert.match(installer, /fetch\("\/api\/installer\/install"/);
+  assert.match(installer, /companyName: formData\.companyName/);
 });
 
 test("saved app identity remains authoritative over the product fallback", () => {

@@ -1,0 +1,40 @@
+{
+  "lessonId": "ADA-03",
+  "knowledgeAnswers": [
+    {
+      "id": "ADA-03-K01",
+      "correctIndex": 1,
+      "rationale": "Forceps or a scoop keep fingers away, and the sharp goes to the right container with the nurse informed. The other options either handle the bur by hand or place a sharp in general waste."
+    },
+    {
+      "id": "ADA-03-K02",
+      "correctIndex": 0,
+      "rationale": "An upright, stable container out of reach is the arrangement the source requires. The others risk tipping, injury or overfilling."
+    },
+    {
+      "id": "ADA-03-K03",
+      "correctIndex": 0,
+      "rationale": "Hand passing risks injury to the handler and the receiver, so the sharp goes into a tray. Speed and sterility do not remove the risk."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a mock tray with a loose bur, the learner removes it with forceps or a scoop and places it in the correct container.",
+    "The learner seals a mock container at the fill line and labels it for secured storage."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record for the tray task",
+    "Sharps container change record for the mock session"
+  ],
+  "stopWorkCriteria": [
+    "A sharp is found loose on a surface and no forceps or scoop is available",
+    "A sharps injury has happened and the injured person is not yet attended to"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

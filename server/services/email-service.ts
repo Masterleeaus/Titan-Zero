@@ -18,8 +18,14 @@ import { logger } from '../utils/logger';
 import type { EmailTemplate } from '@shared/schema';
 import { PRODUCT_NAME } from '../../shared/brand.ts';
 import { smtpTlsOptions } from './smtp-tls-options.ts';
+import { resolveSmtpConfiguration, smtpEnvironment, type SmtpStatus } from './smtp-configuration.ts';
 
 const SOURCE = 'EmailService';
+
+function safeSmtpErrorCode(error: unknown): string {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
+  return typeof code === 'string' && ['EAUTH', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'ESOCKET', 'EAI_AGAIN', 'ENOTFOUND', 'EENVELOPE', 'EMESSAGE', 'ETLS', 'ECONNECTION'].includes(code) ? code : 'SMTP_ERROR';
+}
 
 const DEFAULT_COMPANY_NAME = PRODUCT_NAME;
 const DEFAULT_TAGLINE = 'Business communications and operations';
@@ -967,6 +973,7 @@ export class EmailService {
   private smtpConfigured: boolean = false;
   private fromAddress: string = '';
   private fromName: string = '';
+  private smtpStatus: SmtpStatus = resolveSmtpConfiguration({}, {}).status;
 
   constructor() {
     this.initialize();
@@ -1011,97 +1018,63 @@ export class EmailService {
   }
 
   private initialize(): void {
-    const host = process.env.SMTP_HOST;
-    const port = process.env.SMTP_PORT;
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
-    const from = process.env.SMTP_FROM || user;
+    this.applyConfiguration(resolveSmtpConfiguration({}, smtpEnvironment(process.env)));
+  }
 
-    if (host && port && user && pass) {
-      try {
-        const portNum = parseInt(port, 10);
-        this.transporter = nodemailer.createTransport({
-          host,
-          port: portNum,
-          secure: portNum === 465,
-          requireTLS: portNum === 587,
-          pool: true,
-          maxConnections: 5,
-          auth: {
-            user,
-            pass,
-          },
-          tls: smtpTlsOptions(),
-          connectionTimeout: 15000,
-          greetingTimeout: 15000,
-          socketTimeout: 15000,
-        });
-        this.smtpConfigured = true;
-        this.fromAddress = from || '';
-        logger.info('Email service initialized with SMTP configuration', undefined, SOURCE);
-      } catch (error) {
-        logger.error('Failed to initialize SMTP transporter', error, SOURCE);
-        this.smtpConfigured = false;
-      }
-    } else {
-      logger.warn('SMTP not configured via env vars - will try database settings', undefined, SOURCE);
-      this.smtpConfigured = false;
+  private applyConfiguration(resolution: ReturnType<typeof resolveSmtpConfiguration>): boolean {
+    const oldTransport = this.transporter;
+    this.transporter = null;
+    this.smtpConfigured = false;
+    this.fromAddress = '';
+    this.fromName = '';
+    this.smtpStatus = resolution.status;
+    if (oldTransport) { try { oldTransport.close(); } catch { /* Do not retain a stale transport. */ } }
+    const config = resolution.config;
+    if (!config) {
+      logger.warn('SMTP unavailable: no complete database or environment configuration', { missingFields: resolution.status.missingFields }, SOURCE);
+      return false;
+    }
+    try {
+      this.transporter = nodemailer.createTransport({
+        host: config.host, port: config.port,
+        secure: config.port === 465,
+        requireTLS: config.port === 587,
+        pool: true, maxConnections: 5,
+        auth: { user: config.user, pass: config.pass },
+        tls: smtpTlsOptions(),
+        connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 15000,
+      });
+      this.smtpConfigured = true;
+      this.fromAddress = this.extractRawEmail(config.from);
+      this.fromName = config.fromName;
+      logger.info('SMTP transport configured', { source: resolution.status.source, port: config.port }, SOURCE);
+      return true;
+    } catch {
+      this.smtpStatus = { ...resolution.status, configured: false };
+      logger.error('SMTP transport initialization failed', undefined, SOURCE);
+      return false;
     }
   }
 
-  /**
-   * Reinitialize SMTP transporter with settings from database
-   * Called when admin updates SMTP settings in Communications page
-   */
+  /** A complete saved database configuration wins; otherwise a complete environment configuration is used. */
   async reinitializeFromDatabase(): Promise<boolean> {
     try {
-      const hostSetting = await storage.getGlobalSetting('smtp_host');
-      const portSetting = await storage.getGlobalSetting('smtp_port');
-      const userSetting = await storage.getGlobalSetting('smtp_username');
-      const passSetting = await storage.getGlobalSetting('smtp_password');
-      const fromEmailSetting = await storage.getGlobalSetting('smtp_from_email');
-      const fromNameSetting = await storage.getGlobalSetting('smtp_from_name');
-
-      // Clean database values to remove extra quotes
-      const host = this.cleanDbValue(hostSetting?.value as string);
-      const port = portSetting?.value as number | string;
-      const user = this.cleanDbValue(userSetting?.value as string);
-      const pass = this.cleanDbValue(passSetting?.value as string);
-      const fromEmail = this.cleanDbValue(fromEmailSetting?.value as string);
-      const fromName = this.cleanDbValue(fromNameSetting?.value as string);
-
-      if (host && port && user && pass) {
-        const portNum = typeof port === 'string' ? parseInt(port, 10) : port;
-        
-        this.transporter = nodemailer.createTransport({
-          host,
-          port: portNum,
-          secure: portNum === 465,
-          requireTLS: portNum === 587,
-          pool: true,
-          maxConnections: 5,
-          auth: {
-            user,
-            pass,
-          },
-          tls: smtpTlsOptions(),
-          connectionTimeout: 15000,
-          greetingTimeout: 15000,
-          socketTimeout: 15000,
-        });
-        this.smtpConfigured = true;
-        // Store only raw email address (not formatted string)
-        // Extract raw email in case fromEmail is formatted like "Name" <email>
-        this.fromAddress = this.extractRawEmail(fromEmail) || user || '';
-        this.fromName = fromName || '';
-        logger.info('Email service reinitialized from database settings', { fromAddress: this.fromAddress, fromName: this.fromName }, SOURCE);
-        return true;
-      }
-      return false;
-    } catch (error) {
-      logger.error('Failed to reinitialize SMTP from database', error, SOURCE);
-      return false;
+      const [host, port, user, pass, from, fromName] = await Promise.all(
+        ['smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_from_email', 'smtp_from_name'].map((key) => storage.getGlobalSetting(key)),
+      );
+      return this.applyConfiguration(resolveSmtpConfiguration(
+        { host: host?.value, port: port?.value, user: user?.value, pass: pass?.value, from: from?.value, fromName: fromName?.value },
+        smtpEnvironment(process.env),
+      ));
+    } catch {
+      logger.warn('SMTP database settings unavailable; trying complete environment configuration', undefined, SOURCE);
+      return this.applyConfiguration(resolveSmtpConfiguration({}, smtpEnvironment(process.env)));
     }
+  }
+
+  /** No password or provider error text is returned. Configuration is not proof of delivery. */
+  getSmtpStatus(): SmtpStatus {
+    return { ...this.smtpStatus, configured: this.isEnabled(), missingFields: [...this.smtpStatus.missingFields] };
   }
 
   /**
@@ -1132,10 +1105,10 @@ export class EmailService {
       await testTransporter.verify();
       return { success: true };
     } catch (error: unknown) {
-      logger.error('SMTP connection test failed', error, SOURCE);
+      logger.warn('SMTP connection test failed', { errorCode: safeSmtpErrorCode(error) }, SOURCE);
       return { 
         success: false, 
-        error: (error instanceof Error && error.message) || 'Connection test failed' 
+        error: `SMTP connection test failed (${safeSmtpErrorCode(error)})`
       };
     }
   }
@@ -1209,8 +1182,7 @@ export class EmailService {
       const reason = !this.smtpConfigured 
         ? 'SMTP not configured (missing SMTP_HOST, SMTP_PORT, SMTP_USER, or SMTP_PASS)' 
         : 'Email transporter not initialized';
-      logger.warn(`[EMAIL DISABLED] Cannot send to: [redacted] - ${reason}`, { subject }, SOURCE);
-      logger.info(`⚠️ [Email] SMTP not enabled - email to [redacted] not sent. Subject: "${subject}"`);
+      logger.warn('[EMAIL DISABLED] Email not sent', { reason }, SOURCE);
       return { success: false, error: reason };
     }
 
@@ -1230,7 +1202,7 @@ export class EmailService {
     // Simple RFC5322-safe email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(fromAddress)) {
-      const error = `Invalid from address format: ${fromAddress}. Must be a valid email address.`;
+      const error = 'Invalid SMTP sender address format.';
       logger.error(`[EMAIL ERROR] ${error}`, undefined, SOURCE);
       logger.error(`❌ [Email] ${error}`);
       return { success: false, error };
@@ -1277,7 +1249,7 @@ export class EmailService {
         if (Object.keys(rest).length > 0) mailOptions.headers = rest;
       }
 
-      logger.info(`📧 [Email] Sending to: [redacted], Subject: "${subject}", From: ${fromAddress}${options?.replyTo ? `, Reply-To: ${options.replyTo}` : ''}`);
+      logger.info('Email submission attempted', undefined, SOURCE);
       
       const retryableCodes = new Set(['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'ESOCKET', 'EAI_AGAIN']);
       const maxRetries = 2;
@@ -1291,8 +1263,11 @@ export class EmailService {
             await new Promise(resolve => setTimeout(resolve, delay));
           }
           const info = await this.transporter!.sendMail(mailOptions);
-          logger.info(`Email sent successfully to: [redacted]`, { messageId: info.messageId, attempts: attempt + 1 }, SOURCE);
-          logger.info(`✅ [Email] Sent successfully to: [redacted], MessageId: ${info.messageId}${attempt > 0 ? ` (after ${attempt} retries)` : ''}`);
+          if (Array.isArray(info.accepted) && info.accepted.length === 0) {
+            logger.warn('SMTP relay accepted no recipients', undefined, SOURCE);
+            return { success: false, error: 'SMTP relay accepted no recipients' };
+          }
+          logger.info('SMTP relay accepted email submission', { attempts: attempt + 1 }, SOURCE);
           return { success: true, messageId: info.messageId };
         } catch (error: unknown) {
           lastError = error;
@@ -1300,19 +1275,17 @@ export class EmailService {
           if (!errorCode || !retryableCodes.has(errorCode) || attempt === maxRetries) {
             break;
           }
-          logger.error(`⚠️ [Email] Transient error sending to [redacted]: ${errorCode || (error instanceof Error ? error.message : '')}`);
+          logger.warn('Transient SMTP submission error', { errorCode: safeSmtpErrorCode(error) }, SOURCE);
         }
       }
 
-      const errorMsg = (lastError instanceof Error && lastError.message) || 'Unknown error';
-      logger.error(`Failed to send email to: [redacted]`, lastError, SOURCE);
-      logger.error(`❌ [Email] Failed to send to: [redacted] - Error: ${errorMsg}`);
-      return { success: false, error: errorMsg };
+      const errorCode = safeSmtpErrorCode(lastError);
+      logger.warn('SMTP relay submission failed', { errorCode }, SOURCE);
+      return { success: false, error: `SMTP submission failed (${errorCode})` };
     } catch (error: unknown) {
-      const errorMsg = (error instanceof Error && error.message) || 'Unknown error';
-      logger.error(`Failed to send email to: [redacted]`, error, SOURCE);
-      logger.error(`❌ [Email] Failed to send to: [redacted] - Error: ${errorMsg}`);
-      return { success: false, error: errorMsg };
+      const errorCode = safeSmtpErrorCode(error);
+      logger.warn('SMTP relay submission failed', { errorCode }, SOURCE);
+      return { success: false, error: `SMTP submission failed (${errorCode})` };
     }
   }
 
@@ -1901,7 +1874,8 @@ export class EmailService {
 
       if (dbTemplate) {
         const result = await this.sendEmail(email, dbTemplate.subject, dbTemplate.htmlBody);
-        logger.info(`OTP email sent to: [redacted]`, undefined, SOURCE);
+        if (result.success) logger.info('OTP email accepted by SMTP relay', undefined, SOURCE);
+        else logger.warn('OTP email was not accepted', undefined, SOURCE);
         return result;
       }
 
@@ -1910,11 +1884,12 @@ export class EmailService {
       const subject = `Your ${branding.appName} Verification Code`;
 
       const result = await this.sendEmail(email, subject, html);
-      logger.info(`OTP email sent to: [redacted]`, undefined, SOURCE);
+      if (result.success) logger.info('OTP email accepted by SMTP relay', undefined, SOURCE);
+      else logger.warn('OTP email was not accepted', undefined, SOURCE);
       return result;
     } catch (error) {
-      logger.error(`Failed to send OTP email to: [redacted]`, error, SOURCE);
-      throw new Error('Failed to send verification email');
+      logger.warn('OTP email submission failed', { errorCode: safeSmtpErrorCode(error) }, SOURCE);
+      return { success: false };
     }
   }
 
@@ -1936,7 +1911,8 @@ export class EmailService {
 
       if (dbTemplate) {
         const result = await this.sendEmail(email, dbTemplate.subject, dbTemplate.htmlBody);
-        logger.info(`Password reset email sent to: [redacted]`, undefined, SOURCE);
+        if (result.success) logger.info('Password reset email accepted by SMTP relay', undefined, SOURCE);
+        else logger.warn('Password reset email was not accepted', undefined, SOURCE);
         return result;
       }
 
@@ -1945,11 +1921,12 @@ export class EmailService {
       const subject = `Reset Your ${branding.appName} Password`;
 
       const result = await this.sendEmail(email, subject, html);
-      logger.info(`Password reset email sent to: [redacted]`, undefined, SOURCE);
+      if (result.success) logger.info('Password reset email accepted by SMTP relay', undefined, SOURCE);
+      else logger.warn('Password reset email was not accepted', undefined, SOURCE);
       return result;
     } catch (error) {
-      logger.error(`Failed to send password reset email to: [redacted]`, error, SOURCE);
-      throw new Error('Failed to send password reset email');
+      logger.warn('Password reset email submission failed', { errorCode: safeSmtpErrorCode(error) }, SOURCE);
+      return { success: false };
     }
   }
 
@@ -1964,7 +1941,7 @@ export class EmailService {
       logger.info('SMTP connection verified successfully', undefined, SOURCE);
       return true;
     } catch (error) {
-      logger.error('SMTP connection verification failed', error, SOURCE);
+      logger.warn('SMTP connection verification failed', { errorCode: safeSmtpErrorCode(error) }, SOURCE);
       return false;
     }
   }

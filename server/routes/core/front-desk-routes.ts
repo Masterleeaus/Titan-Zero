@@ -36,8 +36,12 @@ import { createPostgresFreeAiBudgetStore } from "../../infrastructure/front-desk
 import { logger } from "../../utils/logger";
 import { customerAccess } from "./customer-access.ts";
 import { createPluginCommercialEntitlement } from "../../infrastructure/front-desk/plugin-commercial-entitlement.ts";
+import { siteLimitFor } from "../../infrastructure/front-desk/site-limit.ts";
+import { createCommercialEntitlementReader } from "../../workforce/runtime/commercial-entitlement.ts";
 import { createPaidSiteGrantStore, readGrantInput } from "../../infrastructure/front-desk/paid-grant-store.ts";
 import { registerBookingSiteGrantRoutes } from "./front-desk-booking-grant-routes.ts";
+import { createSiteActivationSnapshotReader, createSiteActivationStatusService } from "../../infrastructure/front-desk/site-activation-status.ts";
+import { registerSiteActivationStatusRoute } from "./front-desk-site-activation-routes.ts";
 import { createPaidFrontDeskDispatch } from "../../infrastructure/front-desk/paid-dispatch.ts";
 import { createPgRoster } from "../../workforce/pg-roster.ts";
 
@@ -139,6 +143,14 @@ export function registerFrontDeskRoutes(app: Express): void {
   app.post(TZFD_PAIR_PATH, pairLimiter, plugin.pair);
   app.post(TZFD_AI_PATH, aiLimiter, plugin.ai);
   app.get(TZFD_ENTITLEMENTS_PATH, plansLimiter, plugin.entitlements);
+  registerSiteActivationStatusRoute(app,{
+    enabled:process.env.TZFD_SITE_ACTIVATION_STATUS_ENABLED === "true",
+    rateLimiter:plansLimiter,
+    service:createSiteActivationStatusService({
+      store:createPostgresFrontDeskStore({pool:pool as unknown as PgPool,inTenant:(companyId,fn)=>withTenant(pool as unknown as TenantPool,companyId,fn)}),
+      crypto:{decrypt:decryptCredentialValue},readSnapshot:createSiteActivationSnapshotReader(pool as unknown as TenantPool),
+    }),
+  });
 
   app.get(`${FRONT_DESK_PLANS_PATH}/:companyId`, checkAdminOrTeamMember, requireAdminPermission("billing", "plans", "read"), apiRateLimiter, async (req: Request, res: Response) => {
     try {
@@ -168,6 +180,10 @@ export function registerFrontDeskRoutes(app: Express): void {
 
   // Site credentials are company-owned: require current owner/admin membership, not a JWT platform role.
   const requireAdmin = customerAccess(pool, true) as unknown as RequestHandler;
+  // Any live company-bound Titan Zero plan, app- or plugin-bought, sets the site limit. Read-only; fails closed to Free.
+  const commercialGrants = createCommercialEntitlementReader({
+    db: { query: async (sql, values) => ({ rows: (await pool.query(sql, [...values])).rows }) },
+  });
   const companyScope = requireCompanyScope();
 
   app.get(FRONT_DESK_CONNECTIONS_PATH, authenticateToken, companyScope, requireAdmin, apiRateLimiter, async (req: Request, res: Response) => {
@@ -183,8 +199,11 @@ export function registerFrontDeskRoutes(app: Express): void {
   app.post(FRONT_DESK_CONNECTIONS_PATH, authenticateToken, companyScope, requireAdmin, apiRateLimiter, async (req: Request, res: Response) => {
     try {
       const companyId = getCompanyScope(req);
-      const created = await service.createConnection(companyId, String((req as AuthRequest).userId ?? ""), req.body?.label);
+      // The plan's connected-site limit (#707): 3 on Assistant, 10 on Agent Teams, 1 before a plan is bought.
+      const limit = siteLimitFor(await commercialGrants.resolve(companyId));
+      const created = await service.createConnection(companyId, String((req as AuthRequest).userId ?? ""), req.body?.label, limit);
       res.setHeader("Cache-Control", "no-store");
+      if (created.limitReached) return res.status(409).json({ error: "site_limit", limit: created.limit });
       res.status(201).json({
         ...created,
         pairingEndpoint,

@@ -21,7 +21,7 @@ import bcrypt from "bcrypt";
 import type { User } from "@shared/schema";
 import { logger } from "../utils/logger";
 import { logAuditEvent } from "../services/audit-log";
-import { decryptCredentialValue, encryptCredentialValue, loadCredentialKey } from "../utils/credential-crypto";
+import { credentialKeyStatus, decryptCredentialValue, encryptCredentialValue } from "../utils/credential-crypto";
 import { RouteContext, AuthRequest } from "./common";
 import { issueLoginSession } from "./auth-session";
 import type { QueryClient } from "./company-membership-store";
@@ -45,12 +45,7 @@ import {
 } from "./two-step-flow";
 
 export function twoStepConfigured(): boolean {
-  try {
-    loadCredentialKey();
-    return true;
-  } catch {
-    return false;
-  }
+  return credentialKeyStatus() === "valid";
 }
 
 type Db = RouteContext["db"];
@@ -75,6 +70,7 @@ export function twoStepDeps(ctx: Pick<RouteContext, "db" | "storage" | "credenti
     audit: (event) => void logAuditEvent({ action: event.action, userId: event.userId, ipAddress: req.ip, metadata: event.metadata }),
     log: (level, message) => logger[level](message, undefined, "Auth"),
     configured: twoStepConfigured,
+    keyStatus: credentialKeyStatus,
     breakGlass: () => breakGlassActive(process.env[BREAK_GLASS_ENV], new Date()),
     encrypt: (plain) => encryptCredentialValue(plain),
     decrypt: (stored) => decryptCredentialValue(stored),

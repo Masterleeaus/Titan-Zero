@@ -1,0 +1,40 @@
+{
+  "lessonId": "HCG-06",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-06-K01",
+      "correctIndex": 1,
+      "rationale": "The guideline gives general wards as the significant-risk example. Intensive care sits in the high-risk level, and rehabilitation and office settings sit in the low-risk level."
+    },
+    {
+      "id": "HCG-06-K02",
+      "correctIndex": 2,
+      "rationale": "The table sets a daily minimum for door handles in patient rooms at the significant level. Twice daily is the highest level; weekly and monthly are too infrequent."
+    },
+    {
+      "id": "HCG-06-K03",
+      "correctIndex": 1,
+      "rationale": "The table gives minimum frequencies. Extra cleaning after soiling is a normal part of the work. The other options misread the table."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner identifies the risk level for the assigned area and reads the frequency for three high-touch items.",
+    "Learner logs two cleans against the correct items and times."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Frequency log for one shift"
+  ],
+  "stopWorkCriteria": [
+    "The risk level for the area is unclear",
+    "A visible body substance is on a high-touch item and no spill procedure is available"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

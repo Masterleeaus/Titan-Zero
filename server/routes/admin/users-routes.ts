@@ -5,7 +5,7 @@ import { storage } from '../../storage';
 import { AdminRequest, requireAdminPermission } from '../../middleware/admin-auth';
 import { z } from 'zod';
 import { db } from '../../db';
-import { bindPlanBusiness, resolvePlanBusiness } from '../../services/membership-service';
+import { bindPlanBusiness, resolvePlanBusiness, syncFrontDeskPlanFromSubscription } from '../../services/membership-service';
 import { eq } from 'drizzle-orm';
 import { emailService } from '../../services/email-service';
 import { logger } from '../../utils/logger';
@@ -218,6 +218,14 @@ export function registerUsersRoutes(router: Router) {
             await bindPlanBusiness(subscriptionRowId, companyId);
             if (!companyId) {
               logger.warn(`[Admin] Plan set for user ${userId}, but they don't own exactly one business, so no business gets paid AI from it`);
+            }
+            // The Front Desk plugin's plan level follows the switch, as it does for checkout and plan changes (#707).
+            try {
+              const paidPlan = plan.isActive === true && String(plan.name).toLowerCase() !== 'free' &&
+                (Number(plan.monthlyPrice ?? 0) > 0 || Number(plan.yearlyPrice ?? 0) > 0);
+              await syncFrontDeskPlanFromSubscription(companyId, plan.id, paidPlan);
+            } catch (syncError) {
+              logger.error(`[Admin] Could not update the Front Desk plan level for user ${userId}; set it by hand`, syncError);
             }
           }
           

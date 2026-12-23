@@ -1,5 +1,5 @@
 /**
- * #931 / #489: owner grants for Agent Team customer emails, and their use at dispatch (migration 0092).
+ * #931 / #489: owner grants for Agent Team customer emails, and their use at dispatch (migration 0096).
  *
  * Owner decision, 23 December 2026: a grant lasts at most 30 days or 50 emails, whichever comes first, then the team
  * asks before each email again. The owner can grant less, or revoke at any time.

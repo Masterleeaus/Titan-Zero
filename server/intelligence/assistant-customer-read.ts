@@ -4,7 +4,7 @@ import { resolveFact } from './resolve-fact.ts';
 import { chooseBestAction } from './best-action.ts';
 import { matchExactIntent } from './exact-intent-match.ts';
 import { projectReadCatalogue } from './read-catalogue.ts';
-import { businessCountBindings, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL } from './assistant-business-read.ts';
+import { businessCountBindings, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL } from './assistant-business-read.ts';
 import type { TrustedContext } from './contracts.ts';
 import type { ToolRegistry, ToolDefinition } from '../workforce/runtime/tool-registry.ts';
 import type { TenantQueryClient } from '../infrastructure/database/tenant-context.ts';
@@ -49,7 +49,7 @@ export function customerCountDefinition(read: (companyId: string, actorId: strin
 }
 
 export type AssistantReadAnswer =
-  | { kind: 'answer'; text: string; count: number; source: 'clients' | 'work_orders' | 'service_invoices' }
+  | { kind: 'answer'; text: string; count: number; source: 'clients' | 'work_orders' | 'service_invoices' | 'estimates' }
   | { kind: 'clarify'; reason: 'choose_count' }
   | { kind: 'unsupported' | 'unavailable' };
 
@@ -58,19 +58,23 @@ export type AssistantReadAnswer =
 export async function answerCustomerRead(registry: ToolRegistry | null, context: TrustedContext, text: unknown): Promise<AssistantReadAnswer> {
   if (!registry) return { kind: 'unavailable' };
   try {
-    const definitions = projectReadCatalogue(registry, [{ name: CUSTOMER_COUNT_TOOL, aliases }, ...businessCountBindings]);
+    const bindings = [{ name: CUSTOMER_COUNT_TOOL, aliases }, ...businessCountBindings];
+    const definitions = projectReadCatalogue(registry, bindings);
     if (!definitions.length) return { kind: 'unavailable' };
     const prepared = prepareLocalRequest(context, text, definitions, []);
     // An underspecified count must not pick a record type, even if only one
     // registry binding happens to be available. No data or permission claims.
     const vague = matchExactIntent(text, [{name:'clarify.count',aliases:['count','count records','how many','how many?','how many records','how many records?','how many invoices','how many invoices?','invoice count','count invoices']}]);
     if (prepared.kind === 'ambiguous' || (prepared.kind === 'unsupported' && vague.kind === 'matched')) return {kind:'clarify',reason:'choose_count'};
+    // A recognized verified request whose binding is unavailable must not become a paid general reply.
+    if (prepared.kind === 'unsupported' && matchExactIntent(text, bindings).kind === 'matched') return { kind: 'unavailable' };
     if (prepared.kind !== 'prepared' || Object.keys(prepared.intent.slots).length !== 0) return { kind: 'unsupported' };
     const toolId = prepared.intent.name;
-    if (toolId !== CUSTOMER_COUNT_TOOL && toolId !== JOB_COUNT_TOOL && toolId !== OVERDUE_COUNT_TOOL) return { kind: 'unsupported' };
+    if (toolId !== CUSTOMER_COUNT_TOOL && toolId !== JOB_COUNT_TOOL && toolId !== OVERDUE_COUNT_TOOL && toolId !== QUOTE_FOLLOW_UP_COUNT_TOOL) return { kind: 'unsupported' };
     const result = await registry.invoke({ companyId: context.companyId, actor: { kind: 'human', userId: context.actorId }, toolId, params: {} });
     if (result.outcome !== 'executed' || result.toolId !== toolId || result.truncated || !validCount(result.output?.count)) return { kind: 'unavailable' };
     const count = result.output.count;
+    if (toolId === QUOTE_FOLLOW_UP_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' quote' + (count === 1 ? '' : 's') + ' due for follow-up.', count, source: 'estimates' };
     const noun = toolId === CUSTOMER_COUNT_TOOL ? 'customer' : toolId === JOB_COUNT_TOOL ? 'job' : 'overdue invoice';
     const source = toolId === CUSTOMER_COUNT_TOOL ? 'clients' : toolId === JOB_COUNT_TOOL ? 'work_orders' : 'service_invoices';
     return { kind: 'answer', text: 'Your company has ' + count + ' ' + noun + (count === 1 ? '.' : 's.'), count, source };

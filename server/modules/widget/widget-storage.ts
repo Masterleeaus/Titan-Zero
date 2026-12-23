@@ -1,7 +1,6 @@
 import { db } from "../../db";
-import { websiteWidgets, widgetCallSessions, users, userSubscriptions, plans } from "@shared/schema";
+import { websiteWidgets, widgetCallSessions, users, userSubscriptions, plans, type WebsiteWidget, type InsertWebsiteWidget, type WidgetCallSession, type InsertWidgetCallSession, type Plan, type UserSubscription } from "@shared/schema";
 import { eq, and, desc, sql, isNull } from "drizzle-orm";
-import type { WebsiteWidget, InsertWebsiteWidget, WidgetCallSession, InsertWidgetCallSession, Plan, UserSubscription } from "@shared/schema";
 
 export class WidgetStorage {
   
@@ -50,7 +49,7 @@ export class WidgetStorage {
       .where(eq(websiteWidgets.id, widgetId));
   }
 
-  async createSession(data: InsertWidgetCallSession): Promise<WidgetCallSession> {
+  async createSession(data: InsertWidgetCallSession & { companyId: string | null; createdAt: Date }): Promise<WidgetCallSession> {
     const [session] = await db.insert(widgetCallSessions).values(data).returning();
     return session;
   }

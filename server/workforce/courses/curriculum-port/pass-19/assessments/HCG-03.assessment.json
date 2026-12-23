@@ -1,0 +1,40 @@
+{
+  "lessonId": "HCG-03",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-03-K01",
+      "correctIndex": 1,
+      "rationale": "A schedule sets responsibilities, a roster, frequencies and products. The other options leave out required elements or add items the guideline does not require."
+    },
+    {
+      "id": "HCG-03-K02",
+      "correctIndex": 0,
+      "rationale": "The guideline lists frequencies and methods, staffing, equipment and consumables, and management of the service. Option A is the only complete match."
+    },
+    {
+      "id": "HCG-03-K03",
+      "correctIndex": 1,
+      "rationale": "The guideline requires the schedule to be adjusted for the known agent, following the risk assessment. The other options either ignore the risk or stop necessary work."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner locates the current schedule and reads out the frequency for three items in the assigned area.",
+    "Learner completes a task record against the schedule without gaps for one shift."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed task log for one shift",
+    "Assessor record of the schedule lines read"
+  ],
+  "stopWorkCriteria": [
+    "Schedule is missing or unclear for an area being cleaned",
+    "Learner is asked to change a product or frequency without a written instruction"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -101,3 +101,20 @@ test('catalogue and slot accessors or inherited required slots are rejected with
   }
   assert.equal(invoked,false);
 });
+
+test('fact preparation refuses accessor and inherited candidates before exact, unmatched or ambiguous decisions', () => {
+  let reads = 0;
+  const candidate = fact();
+  const getter = {...candidate};
+  Object.defineProperty(getter, 'companyId', {enumerable: true, get() {reads++; return 'c1';}});
+  const arrayGetter = [];
+  Object.defineProperty(arrayGetter, '0', {enumerable: true, get() {reads++; return candidate;}});
+  const ambiguous = [...definitions, {name:'other.read', aliases:['find booking'], requiredSlots:[]}];
+  for (const bad of [[getter], arrayGetter, Array(1), [Object.create(candidate)], [{...candidate, unexpected:true}]]) {
+    assert.equal(prepare(bad).kind, 'invalid');
+    assert.equal(prepare(bad, 'unknown request').kind, 'invalid');
+    assert.equal(prepare(bad, 'find booking', ambiguous).kind, 'invalid');
+  }
+  assert.equal(reads, 0);
+  assert.equal(prepare([Object.assign(Object.create(null), candidate)]).kind, 'prepared');
+});

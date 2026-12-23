@@ -1,0 +1,42 @@
+{
+  "lessonId": "BP-04",
+  "knowledgeAnswers": [
+    {
+      "id": "BP-04-K01",
+      "correctIndex": 0,
+      "rationale": "A dated induction record that matches the claim, with a named supervisor, is evidence the customer can see. Calling staff fully trained, comparing with competitors or relying on uniforms are not evidence of training."
+    },
+    {
+      "id": "BP-04-K02",
+      "correctIndex": 2,
+      "rationale": "Environmental claims must match what the product documentation supports. Checking the safety data sheet and technical information comes before any public claim. Stopping use or letting the client choose the wording does not address the claim."
+    },
+    {
+      "id": "BP-04-K03",
+      "correctIndex": 1,
+      "rationale": "A written breakage response, briefed and rehearsed in advance, lets the team act consistently under pressure and gives the client a known process. It does not hide breakages or affect insurance."
+    }
+  ],
+  "practicalCriteria": [
+    "Three to five promises are listed, each with a site behaviour and the record that proves it.",
+    "Arrival, greeting and breakage responses are written as short numbered steps, and the briefing is recorded with a date.",
+    "Every product named in a claim has a safety data sheet on file."
+  ],
+  "passRule": "Knowledge checks: 80 per cent pass mark (all 3 of 3 correct for this lesson). A quiz pass is not verified practical competence. The promise list and response steps are assessed separately by an assessor against the practical criteria.",
+  "evidenceRequired": [
+    "Knowledge check record",
+    "Promise list and breakage response reviewed by an assessor",
+    "Briefing record with date and attendees"
+  ],
+  "stopWorkCriteria": [
+    "Stop making any environmental or safety claim that has no matching product document.",
+    "Stop a job if the worker has not been briefed on the breakage response, until the briefing is recorded."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

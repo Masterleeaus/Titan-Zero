@@ -1,0 +1,46 @@
+{
+  "lessonId": "SOP-05",
+  "knowledgeAnswers": [
+    {
+      "id": "SOP-05-K01",
+      "correctIndex": 1,
+      "rationale": "Water goes in first, then the measured product at the label dilution. Adding product first causes foaming and splashback."
+    },
+    {
+      "id": "SOP-05-K02",
+      "correctIndex": 0,
+      "rationale": "The bucket is kept behind the operator so that the operator does not step through the mop water or the bucket is not knocked over."
+    },
+    {
+      "id": "SOP-05-K03",
+      "correctIndex": 1,
+      "rationale": "Signs stay in place until the floor is fully dry. A damp floor is still a slip hazard."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a supplied bucket and a labelled product, the learner fills water first and adds the product to the label dilution, marking the bucket; the assessor checks the measure.",
+    "On a supplied floor section, the learner wipes the skirting and edges first, then mops from the far point toward the door, with the bucket kept behind them throughout.",
+    "The learner wrings the mop over the bucket with the bucket held between their feet, with no water spilled onto the floor.",
+    "The learner leaves warning signs in place until the supplied floor is confirmed dry by the assessor, then removes them."
+  ],
+  "passRule": "80% on knowledge checks (three questions, so all three must be correct to reach 80%; flagged for review). Practical sign-off is separate: the assessor signs off each practical criterion as observed.",
+  "evidenceRequired": [
+    "Completed knowledge checks",
+    "Assessor observation record for each practical criterion",
+    "Bucket marking record completed by the learner",
+    "Photo of the dry floor after signs are removed, where the site permits"
+  ],
+  "stopWorkCriteria": [
+    "Learner adds product to the bucket before water",
+    "Learner uses a scouring pad on a polished or unsuitable floor",
+    "Learner removes warning signs before the floor is dry",
+    "Learner mops a wet floor as though it were dry, or mops a floor type the approved procedure excludes"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

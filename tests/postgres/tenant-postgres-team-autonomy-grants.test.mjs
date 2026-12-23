@@ -1,4 +1,4 @@
-// #931 / #489: owner grants for Agent Team customer emails and their use at dispatch (migrations 0085, 0087, 0092), on
+// #931 / #489: owner grants for Agent Team customer emails and their use at dispatch (migrations 0085, 0087, 0096), on
 // real PostgreSQL with the restricted desk_app role. Owner decision, 23 December 2026: at most 30 days or 50 emails.
 // Skipped unless TENANT_PG_DISPOSABLE=true and TEST_DATABASE_URL.
 import test from 'node:test';
@@ -34,8 +34,8 @@ test('owner grants cover team emails within 30 days or 50 emails, and stop on us
     await db.query(readMigration('0050_business_api_authority'));
     await db.query(readMigration('0085_workforce_customer_email_outbox'));
     await db.query(readMigration('0087_autonomy_output_evidence'));
-    await db.query(readMigration('0092_autonomy_team_grants'));
-    await db.query(readMigration('0092_autonomy_team_grants'));
+    await db.query(readMigration('0096_autonomy_team_grants'));
+    await db.query(readMigration('0096_autonomy_team_grants'));
 
     // Twenty approved, sent Sales emails over 31 days.
     const writer = createPostgresTeamAutonomyEvidence(pool);
@@ -125,7 +125,7 @@ test('owner grants cover team emails within 30 days or 50 emails, and stop on us
     await assert.rejects(withTenant(pool, A, (c) => c.query("INSERT INTO public.autonomy_grant_uses VALUES($1,'sales','customer_messages.send','critical','team-email.v1',$2,$3)",
       [A, fourth.grant.grantId, sha('direct')]), { appRole: 'desk_app' }), { code: '42501' });
 
-    await assert.rejects(db.query(readMigration('0092_autonomy_team_grants', 'down')), /0092 down refused/);
+    await assert.rejects(db.query(readMigration('0096_autonomy_team_grants', 'down')), /0096 down refused/);
   } finally {
     await pool.end().catch(() => {});
     await db.end().catch(() => {});

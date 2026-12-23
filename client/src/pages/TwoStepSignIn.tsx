@@ -4,33 +4,17 @@
  * - enrol: a platform admin without two-step sets it up here before getting in.
  * Large text and plain steps, so it reads well on an iPad.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AuthStorage, type StoredUser } from "@/lib/auth-storage";
-import { afterSignInPath, clearTwoStep, readTwoStep } from "@/lib/two-step";
-
-interface SessionBody {
-  token: string;
-  // Same shape the other sign-in pages store; role is always present after sign-in.
-  user: StoredUser & { role: string };
-  expiresIn: number;
-  backupCodes?: string[];
-  backupCodesLeft?: number;
-}
-
-async function post<T>(path: string, body: unknown): Promise<{ ok: boolean; body: T & { error?: string } }> {
-  const res = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(body),
-  });
-  return { ok: res.ok, body: await res.json() };
-}
+import { AuthStorage } from "@/lib/auth-storage";
+import { continueFrontDeskIntent } from "@/lib/plugin-billing-intent";
+import { AuthUnavailableError } from "@/lib/auth-transport";
+import { afterSignInPath, clearTwoStep, persistTwoStepSession, postTwoStep, readTwoStep, twoStepFailure,
+  verifiedTwoStepSession, verifiedTwoStepSetup, type TwoStepSession } from "@/lib/two-step";
 
 export function BackupCodeList({ codes }: { codes: string[] }) {
   return (
@@ -47,13 +31,18 @@ export default function TwoStepSignIn() {
   const [challenge] = useState(readTwoStep);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [error, setError] = useState("");
   const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null);
-  const [finished, setFinished] = useState<SessionBody | null>(null);
+  const [finished, setFinished] = useState<TwoStepSession | null>(null);
 
-  const signIn = (session: SessionBody) => {
-    clearTwoStep();
-    AuthStorage.setAuthData(session.token, session.user, undefined, session.expiresIn);
+  const signIn = (session: TwoStepSession) => {
+    clearTwoStep(); // The server has already consumed this challenge.
+    if (!persistTwoStepSession(session, AuthStorage)) {
+      setFinished(session);
+      setError("Your browser could not save the verified session. Enable browser storage and retry here without entering another code.");
+      return;
+    }
     window.location.href = afterSignInPath(session.user.role);
   };
 
@@ -63,7 +52,7 @@ export default function TwoStepSignIn() {
         <Card className="w-full max-w-md space-y-4 p-6 text-lg">
           <h1 className="text-2xl font-semibold">{t("twoStep.expiredTitle", { defaultValue: "Please sign in again" })}</h1>
           <p>{t("twoStep.expiredBody", { defaultValue: "This sign-in has expired. Signing in again takes you back here." })}</p>
-          <Button className="w-full" size="lg" onClick={() => (window.location.href = "/login")} data-testid="button-two-step-back">
+          <Button className="w-full" size="lg" onClick={() => (window.location.href = continueFrontDeskIntent("/login", window.location.search))} data-testid="button-two-step-back">
             {t("twoStep.backToSignIn", { defaultValue: "Back to sign in" })}
           </Button>
         </Card>
@@ -72,50 +61,51 @@ export default function TwoStepSignIn() {
   }
 
   const run = async (work: () => Promise<void>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError("");
     try {
       await work();
-    } catch {
-      setError(t("twoStep.networkError", { defaultValue: "Something went wrong. Please try again." }));
+    } catch (failure: unknown) {
+      setError(failure instanceof AuthUnavailableError ? failure.message : "Two-step sign-in is unavailable. Please try again or sign in again.");
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };
 
-  const handleFailure = (body: { error?: string; code?: string }) => {
-    if (body.code === "TWO_STEP_CHALLENGE_INVALID") {
+  const handleFailure = (status: number, body: unknown) => {
+    const failure = twoStepFailure(status, body);
+    if (failure.expired) {
       clearTwoStep();
-      window.location.href = "/login";
+      window.location.href = continueFrontDeskIntent("/login", window.location.search);
       return;
     }
-    setError(body.error || t("twoStep.badCode", { defaultValue: "That code didn't work. Please try again." }));
+    setError(failure.message);
   };
 
   const verify = () =>
     run(async () => {
-      const { ok, body } = await post<SessionBody & { code?: string }>("/api/auth/two-step/verify", { challengeToken: challenge.challengeToken, code });
-      if (!ok) return handleFailure(body);
-      signIn(body);
+      const { ok, status, body } = await postTwoStep("/api/auth/two-step/verify", { challengeToken: challenge.challengeToken, code });
+      if (!ok) return handleFailure(status, body);
+      signIn(verifiedTwoStepSession(body));
     });
 
   const startEnrol = () =>
     run(async () => {
-      const { ok, body } = await post<{ secret: string; otpauthUrl: string; code?: string }>("/api/auth/two-step/enrol/start", {
-        challengeToken: challenge.challengeToken,
-      });
-      if (!ok) return handleFailure(body);
-      setSetup({ secret: body.secret, otpauthUrl: body.otpauthUrl });
+      const { ok, status, body } = await postTwoStep("/api/auth/two-step/enrol/start", { challengeToken: challenge.challengeToken });
+      if (!ok) return handleFailure(status, body);
+      setSetup(verifiedTwoStepSetup(body));
     });
 
   const finishEnrol = () =>
     run(async () => {
-      const { ok, body } = await post<SessionBody & { code?: string }>("/api/auth/two-step/enrol/finish", {
-        challengeToken: challenge.challengeToken,
-        code,
-      });
-      if (!ok) return handleFailure(body);
-      setFinished(body);
+      const { ok, status, body } = await postTwoStep("/api/auth/two-step/enrol/finish", { challengeToken: challenge.challengeToken, code });
+      if (!ok) return handleFailure(status, body);
+      const session = verifiedTwoStepSession(body, true);
+      clearTwoStep(); // Completed enrolment; backup codes stay only in component memory.
+      setFinished(session);
     });
 
   const codeField = (label: string) => (
@@ -139,11 +129,17 @@ export default function TwoStepSignIn() {
       <Card className="w-full max-w-md space-y-5 p-6 text-lg">
         {finished ? (
           <>
-            <h1 className="text-2xl font-semibold">{t("twoStep.saveCodesTitle", { defaultValue: "Save your backup codes" })}</h1>
-            <p>{t("twoStep.saveCodesBody", { defaultValue: "Each code works once if you can't use your authenticator app. Keep them somewhere safe. They won't be shown again." })}</p>
-            <BackupCodeList codes={finished.backupCodes ?? []} />
+            {finished.backupCodes ? (
+              <>
+                <h1 className="text-2xl font-semibold">{t("twoStep.saveCodesTitle", { defaultValue: "Save your backup codes" })}</h1>
+                <p>{t("twoStep.saveCodesBody", { defaultValue: "Each code works once if you can't use your authenticator app. Keep them somewhere safe. They won't be shown again." })}</p>
+                <BackupCodeList codes={finished.backupCodes} />
+              </>
+            ) : (
+              <h1 className="text-2xl font-semibold">Code verified</h1>
+            )}
             <Button className="w-full" size="lg" onClick={() => signIn(finished)} data-testid="button-two-step-continue">
-              {t("twoStep.savedContinue", { defaultValue: "I've saved them, continue" })}
+              {finished.backupCodes ? t("twoStep.savedContinue", { defaultValue: "I've saved them, continue" }) : "Retry saving session"}
             </Button>
           </>
         ) : challenge.mode === "verify" ? (
@@ -186,7 +182,10 @@ export default function TwoStepSignIn() {
           </>
         )}
         {error && (
-          <p role="alert" className="text-base text-destructive" data-testid="text-two-step-error">{error}</p>
+          <>
+            <p role="alert" className="text-base text-destructive" data-testid="text-two-step-error">{error}</p>
+            {!finished && <Button variant="outline" className="w-full" onClick={() => { clearTwoStep(); window.location.href = continueFrontDeskIntent("/login", window.location.search); }}>Back to sign in</Button>}
+          </>
         )}
       </Card>
     </div>

@@ -1,0 +1,52 @@
+{
+  "lessonId": "NEW-STN-12",
+  "knowledgeAnswers": [
+    {
+      "id": "NEW-STN-12-K01",
+      "correctIndex": 0,
+      "rationale": "Expectations are set before the work starts and are confirmed after the test patch, in writing."
+    },
+    {
+      "id": "NEW-STN-12-K02",
+      "correctIndex": 1,
+      "rationale": "A written record of pre-existing damage protects both the client and the business."
+    },
+    {
+      "id": "NEW-STN-12-K03",
+      "correctIndex": 2,
+      "rationale": "The test patch shows what is achievable. The discussion is recorded and the client is informed before any promise is made."
+    },
+    {
+      "id": "NEW-STN-12-K04",
+      "correctIndex": 3,
+      "rationale": "Exclusions for engineered stone and structural work are written into the scope so that the client understands the limits."
+    },
+    {
+      "id": "NEW-STN-12-K05",
+      "correctIndex": 0,
+      "rationale": "Complaints go through the business escalation route in the policy, with the records checked first."
+    }
+  ],
+  "practicalCriteria": [
+    "Photographs and records pre-existing damage before work starts",
+    "Explains the expected result before the test patch and records the client's acknowledgement",
+    "States the written limits and exclusions",
+    "Follows the complaint escalation route"
+  ],
+  "passRule": "Knowledge checks: 4 of 5 correct (80%). Practical sign-off is separate and is not granted by the knowledge check: an assessor must observe every critical practical criterion and record it.",
+  "evidenceRequired": [
+    "Pre-existing damage photograph log",
+    "Client acknowledgement of expectations and limits"
+  ],
+  "stopWorkCriteria": [
+    "Work the client has not agreed to in writing",
+    "Stop and report if the surface cannot be identified"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

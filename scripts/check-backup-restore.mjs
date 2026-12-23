@@ -29,14 +29,74 @@
  * Exit 0 when every step passes, 1 on any failure, 2 on bad setup.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isIP } from 'node:net';
 import { catalog, diffCatalog } from './check-rollback-floor.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SAFE_DB = /^[a-z_][a-z0-9_]{0,62}$/;
+
+// Node pg and libpq deliberately parse some URI query parameters differently.
+// In particular libpq treats ?dbname= as a target override even after our path
+// changes to the scratch name. Reject ambiguous identities before any client
+// connection, database creation, dump, restore or cleanup. This does not prove
+// the server is disposable: the operator and the explicit flag still must.
+const BAD_RESTORE_URL = 'RESTORE_PG_URL must identify one explicit disposable PostgreSQL endpoint without target overrides';
+const RESTORE_SSL_MODES = new Set(['disable', 'require', 'verify-ca', 'verify-full']);
+// libpq consults inherited connection defaults in addition to the URI. In
+// particular PGHOSTADDR can override where it actually connects while Node pg
+// uses the URI host. A service definition or startup options can also change
+// the effective target/session. Require a clean, explicit disposable context.
+export const RESTORE_UNSAFE_PG_ENV = Object.freeze([
+  'PGHOST', 'PGHOSTADDR', 'PGPORT', 'PGDATABASE', 'PGUSER',
+  'PGSERVICE', 'PGSERVICEFILE', 'PGSYSCONFDIR', 'PGOPTIONS', 'PGSSLMODE', 'PGREQUIRESSL',
+]);
+export function validateRestoreEnvironment(env = process.env) {
+  if (RESTORE_UNSAFE_PG_ENV.some(key => env[key] !== undefined)) {
+    throw new Error('Unset inherited PostgreSQL target, service and session overrides before the disposable restore check');
+  }
+}
+
+// The migration child loads the checkout's .env when present. This is a
+// disposable-only utility, so refuse runtime dotenv files rather than read
+// or interpret secrets from a potentially live/development checkout.
+export function validateRestoreCheckout(directory = root) {
+  if (readdirSync(directory).some(name => (name === '.env' || name.startsWith('.env.')) && name !== '.env.example')) {
+    throw new Error('Use a clean disposable restore checkout without runtime dotenv files');
+  }
+}
+export function validateRestoreBaseUrl(raw) {
+  try {
+    if (typeof raw !== 'string' || !raw || [...raw].some(c => c.charCodeAt(0) <= 32 || c.charCodeAt(0) === 127 || c === '\\' || c === '#') || raw.endsWith('?')) throw Error();
+    const url = new URL(raw);
+    const hostname = url.hostname;
+    const hostValid = hostname.startsWith('[') && hostname.endsWith(']')
+      ? isIP(hostname.slice(1,-1)) === 6
+      : /^[A-Za-z0-9.-]+$/.test(hostname) && hostname !== '.';
+    if (!/^postgres(ql)?:$/.test(url.protocol) || !hostValid || !/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(decodeURIComponent(url.username)) ||
+        !/^\/[A-Za-z0-9_.-]+$/.test(url.pathname) || /^\/\.{1,2}$/.test(url.pathname) || url.hash ||
+        decodeURIComponent(url.password).includes('\0')) throw Error();
+    const port = url.port || '5432';
+    if (!/^[1-9][0-9]{0,4}$/.test(port) || Number(port) > 65535) throw Error();
+    const entries = [...url.searchParams.entries()];
+    if (entries.length > 1 || entries.some(([name, value]) => name !== 'sslmode' || !RESTORE_SSL_MODES.has(value))) throw Error();
+    url.port = port;
+    // Re-encode only the one known-safe option; never retain the caller's raw query.
+    url.search = entries.length ? `?sslmode=${entries[0][1]}` : '';
+    return url.toString();
+  } catch {
+    throw new Error(BAD_RESTORE_URL);
+  }
+}
+export function scratchRestoreUrl(base, name) {
+  if (typeof name !== 'string' || !SAFE_DB.test(name)) throw new Error('Invalid scratch database name');
+  const url = new URL(validateRestoreBaseUrl(base));
+  url.pathname = `/${name}`;
+  return url.toString();
+}
 
 export const COMPANY_A = 'a0000000-0254-4254-8254-00000000000a';
 export const COMPANY_B = 'b0000000-0254-4254-8254-00000000000b';
@@ -252,11 +312,17 @@ async function main() {
     console.error(`BACKUP RESTORE CHECK FAILED: ${mask(message)}`);
     process.exitCode = code;
   };
-  const baseUrl = process.env.RESTORE_PG_URL || '';
-  if (process.env.RESTORE_PG_DISPOSABLE !== 'true' || !baseUrl) {
+  const suppliedUrl = process.env.RESTORE_PG_URL || '';
+  if (process.env.RESTORE_PG_DISPOSABLE !== 'true' || !suppliedUrl) {
     fail('set RESTORE_PG_DISPOSABLE=true and RESTORE_PG_URL to a disposable server', 2);
     return;
   }
+  let baseUrl;
+  try {
+    baseUrl = validateRestoreBaseUrl(suppliedUrl);
+    validateRestoreEnvironment();
+    validateRestoreCheckout();
+  } catch (error) { return fail(error.message, 2); }
   const { default: pg } = await import('pg');
   const probe = new pg.Client({ connectionString: baseUrl });
   await probe.connect();
@@ -278,7 +344,7 @@ async function main() {
   const stamp = `${process.pid}_${Date.now().toString(36)}`;
   const names = { source: `restore_src_${stamp}`, target: `restore_dst_${stamp}` };
   for (const name of Object.values(names)) if (!SAFE_DB.test(name)) return fail(`unsafe scratch name ${name}`, 2);
-  const urlFor = (name) => { const u = new URL(baseUrl); u.pathname = `/${name}`; return u.toString(); };
+  const urlFor = (name) => scratchRestoreUrl(baseUrl, name);
   const admin = new pg.Client({ connectionString: baseUrl });
   await admin.connect();
   const dir = mkdtempSync(join(tmpdir(), 'restore-check-'));
@@ -291,7 +357,7 @@ async function main() {
     END $r$;`);
     await admin.query(`CREATE DATABASE ${names.source}`);
     await admin.query(`CREATE DATABASE ${names.target}`);
-    console.log(`scratch databases ${names.source}, ${names.target} on ${mask(baseUrl)}`);
+    console.log(`scratch databases ${names.source}, ${names.target} on the validated disposable endpoint`);
 
     const source = await open(names.source);
     await source.query(readFileSync(resolve(root, 'migrations/0000_damp_spectrum.sql'), 'utf8'));

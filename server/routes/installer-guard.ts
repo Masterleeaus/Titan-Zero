@@ -55,3 +55,26 @@ export async function checkInstallAllowed(options: {
 
   return null;
 }
+
+
+/**
+ * An operator-configured setup token opts this deployment into owner-first setup.
+ * With no setup token (normal hosted signup), no install-state lookup is needed.
+ * A committed existing user is the same installed-state evidence used by the
+ * installer; a concurrent administrator transaction is invisible until commit.
+ * Never allow a public OTP or registration to create the first account while
+ * owner-first setup is required, even if the database is temporarily unreadable.
+ */
+export async function checkSignupDuringOwnerInstall(options: {
+  isInstalled: () => Promise<boolean>;
+  env?: NodeJS.ProcessEnv;
+}): Promise<{ status: 409 | 503; message: string } | null> {
+  const env = options.env ?? process.env;
+  if (!env[INSTALL_SETUP_TOKEN_ENV]?.trim()) return null;
+  try {
+    if (await options.isInstalled()) return null;
+    return { status: 409, message: "Finish the owner installation before creating an account." };
+  } catch {
+    return { status: 503, message: "Unable to verify installation status. Please try again." };
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "lessonId": "ACE-04",
+  "knowledgeAnswers": [
+    {
+      "id": "ACE-04-K01",
+      "correctIndex": 0,
+      "rationale": "Legal structure is a legal decision, and a lawyer is the adviser for it. A tax or cash question goes to an accountant."
+    },
+    {
+      "id": "ACE-04-K02",
+      "correctIndex": 1,
+      "rationale": "A brief makes the advice specific and saves time. An adviser cannot give a useful answer without the facts and the question."
+    },
+    {
+      "id": "ACE-04-K03",
+      "correctIndex": 2,
+      "rationale": "A business that holds its own domain and files keeps control if a supplier changes."
+    }
+  ],
+  "practicalCriteria": [
+    "Adviser brief: the learner writes a dated one-page brief for one decision, naming the adviser and the question. The assessor checks the brief contains the facts, the deadline and the question.",
+    "Asset register: the learner lists the domain name, logins and design files, and records the holder of each. The assessor checks the register against the learner's accounts.",
+    "Advice record: the learner records one piece of advice, the decision and who made it. The assessor confirms the record is in writing and dated."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed practical record saved and dated",
+    "Assessor sign-off on the practical criteria",
+    "Knowledge check score recorded"
+  ],
+  "stopWorkCriteria": [
+    "A lease or contract is about to be signed without legal review where one is needed",
+    "Domain name, logins or design files are about to be handed over or paid for without written confirmation of who holds them"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

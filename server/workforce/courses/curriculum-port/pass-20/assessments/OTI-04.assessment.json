@@ -1,0 +1,40 @@
+{
+  "lessonId": "OTI-04",
+  "knowledgeAnswers": [
+    {
+      "id": "OTI-04-K01",
+      "correctIndex": 1,
+      "rationale": "Closed doors support the ventilation system and limit the movement that spreads microbes. The other options are not the reason given in the source."
+    },
+    {
+      "id": "OTI-04-K02",
+      "correctIndex": 1,
+      "rationale": "The between-patient method is a detergent wipe, a disposable towel and disinfection where required. The other options fail that method."
+    },
+    {
+      "id": "OTI-04-K03",
+      "correctIndex": 1,
+      "rationale": "Gross soiling is rinsed off in the theatre and the instruments go into a closed container. The other options are the wrong steps or delay cleaning."
+    }
+  ],
+  "practicalCriteria": [
+    "In a simulated between-case clean, the cleaner completes the steps in order, uses the detergent wipe and disposable towel, and disinfects where the plan requires it.",
+    "Given a simulated instrument tray with heavy soil, the cleaner removes that soil in the theatre and seals the tray in a box for transport."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation of the simulated between-case clean",
+    "Completed checklist for the simulated case"
+  ],
+  "stopWorkCriteria": [
+    "A sharp is found in the room: stop, alert the team, and wait for approved retrieval.",
+    "A spill goes beyond the facility limit, or a glove splits: stop and follow the spill and glove procedures."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
