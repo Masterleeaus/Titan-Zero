@@ -14,6 +14,8 @@ The order is:
 4. Apply `npm run db:migrate`.
 5. Recheck PM2, then restart the selected process or start it if it is absent. The script never starts a second process as a fallback after a failed restart.
 
+The current in-place build is not an immutable release switch. The running process can remain healthy while old static assets disappear or become incompatible with its backend. Use an approved maintenance window and see [immutable release preparation](IMMUTABLE_RELEASE_PREPARATION.md) to prepare a distinct release without touching the active checkout. The separate promotion/rollback procedure still needs host-specific operator verification.
+
 The script uses `set -euo pipefail`. A command that exits unsuccessfully stops the run even when there is no custom `Stopped:` message. A build failure occurs before database changes. A migration failure can occur after earlier migrations have committed; the app is not restarted in that case.
 
 ## Prerequisites
