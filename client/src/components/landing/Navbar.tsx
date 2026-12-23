@@ -76,7 +76,7 @@ export function Navbar() {
     }
   };
   
-  const currentLogo = "/uploads/logo-1769082641733-518344877.png";
+  const currentLogo = resolveLogo() || "/uploads/logo-1769082641733-518344877.png";
   const needsLightText = isScrolled || pageTheme === "dark";
   const isAuthenticated = AuthStorage.isAuthenticated();
   const isAdmin = AuthStorage.isAdmin();
@@ -182,7 +182,7 @@ export function Navbar() {
     <nav
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${
         isScrolled 
-          ? "bg-navy-900/90 backdrop-blur-xl shadow-lg border-b border-brand/10" 
+          ? "bg-[#0B0D10]/95 backdrop-blur-xl shadow-lg border-b border-[#232A33]" 
           : "bg-transparent"
       }`}
       data-testid="navbar"
