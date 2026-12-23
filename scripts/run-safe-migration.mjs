@@ -181,6 +181,8 @@ const MIGRATIONS = [
   { file: '0089_tzfd_booking_site_grants.sql', required: true },
   { file: '0090_workforce_team_morning_brief.sql', required: true },
   { file: '0091_tzfd_plugin_checkout_intents.sql', required: true },
+  // Issue #931/#489: owner-reviewed Agent Team autonomy grants and their use at dispatch.
+  { file: '0092_autonomy_team_grants.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

@@ -8,6 +8,7 @@ import { ApprovalService, type ApprovalDb, type RedactFn, type TenantRunner } fr
 import { APPROVAL_ROUTES, createApprovalRouter, type TeamApprovalRouteDeps } from './approval-routes';
 import { createAutonomyDashboardReader, type AutonomyDashboardReader } from './earned-autonomy-dashboard.ts';
 import type { AutonomyVerificationService } from './earned-autonomy-verification.ts';
+import { createTeamGrantDecisions, type TeamGrantDecisions } from './earned-autonomy-team-grants.ts';
 import type { ApprovalMessageTx, MessageStatusWrite, TransactionRunner, ApprovalDecisionWrite } from './apply-atomic';
 
 export { ApprovalService, parseRuleInput, defaultRedact } from './approval-service';
@@ -111,6 +112,8 @@ export interface ApprovalModuleOptions {
   autonomyDashboard?: AutonomyDashboardReader;
   /** No production default. Requires an authenticated canonical source resolver. */
   autonomyVerification?: AutonomyVerificationService;
+  /** Owner grants for qualified Agent Team email scopes. Defaults to the app pool (migration 0092). */
+  autonomyGrants?: TeamGrantDecisions;
   service?: ApprovalService;
   /** Defaults to authenticateToken from server/middleware/auth.ts. */
   authenticate?: RequestHandler;
@@ -158,7 +161,11 @@ export function registerApprovalModule(
     const {pool}=await import('../../db');
     return createAutonomyDashboardReader(pool as unknown as TenantPool).read(companyId,actorId);
   }};
-  app.use(basePath, authenticate, requireCompanyScope(), createApprovalRouter(service, { transactionsFor, teamApprovals, autonomyDashboard, autonomyVerification:options.autonomyVerification }));
+  const autonomyGrants:TeamGrantDecisions=options.autonomyGrants??{
+    async grant(scope,ownerId,request){const {pool}=await import('../../db');return createTeamGrantDecisions(pool as unknown as TenantPool).grant(scope,ownerId,request);},
+    async revoke(scope,ownerId,grantId){const {pool}=await import('../../db');return createTeamGrantDecisions(pool as unknown as TenantPool).revoke(scope,ownerId,grantId);},
+  };
+  app.use(basePath, authenticate, requireCompanyScope(), createApprovalRouter(service, { transactionsFor, teamApprovals, autonomyDashboard, autonomyVerification:options.autonomyVerification, autonomyGrants }));
 
   return {
     registered: true,
