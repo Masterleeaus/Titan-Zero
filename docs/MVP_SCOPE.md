@@ -1,6 +1,6 @@
 # Titan Zero — technical MVP scope
 
-> **Current scope (23 December 2026):** [Product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern: Learn → Launch → Operate → Expand → Automate → Scale. Technical MVP and independent Free release remain separate from the commercial learning/launch/expansion pilot. Historical evidence is not release certification.
+> **Current scope (23 December 2026):** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern Learn → Launch → Operate → Expand → Automate → Scale. One native cleaning-business platform; independent Free and technical MVP gates remain separate from the Academy/launch/expansion commercial pilot. Historical evidence is not release certification.
 
 ## Commercial lifecycle and implementation ownership
 
@@ -57,7 +57,7 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
 ## In scope
 
 1. **Platform foundation**
-   - Plug-and-play first-company onboarding in 2–3 business screens after authentication (#733), editable regular domestic/deep/bond/commercial cleaning defaults, no mandatory integrations or AI key.
+   - Goal-led first-company onboarding in 2–3 business screens after authentication (#733), with start/operate/expand intent and resumable commercial journey handoff, editable regular domestic/deep/bond/commercial cleaning defaults, no mandatory integrations or AI key.
    - Native registration/login, email verification/recovery, secure sessions and logout.
    - Companies, memberships, basic roles/permissions and active-company switching.
    - Server-derived tenant context, company-scoped queries, PostgreSQL RLS, audit and internal service authentication.
@@ -94,7 +94,7 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
    - CI, typecheck, functional/integration tests, security checks, tenant isolation, migration/recovery and staging verification.
    - Verify `titanzero.io` and `titanzero.pro` routing and authentication boundaries.
 
-## Explicitly out of MVP
+## Explicitly out of technical MVP (separate commercial pilot remains prioritised)
 
 - The Growth and Customer Service Agent Teams, and capability domains the three MVP teams do not use.
 - Grouped Smart Task extensions #720/#721 beyond the three original templates and safe Job Completion core, advanced workflow editors, unverified timesheet/provider integrations, adaptive learning/watches #738, autonomous agents acting without approval, and always-on monitoring.
