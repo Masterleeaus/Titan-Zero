@@ -18,8 +18,7 @@ function harness(ids){
       if(sql.includes('business_actor_role'))return {rows:[{role:'owner'}]};
       if(sql.includes('FROM public.work_orders j')){
         limits.push([company,args[2]]);
-        onPage(company);
-        return {rows:[]};
+        return {rows:onPage(company,args[2])??[]};
       }
       return {rows:[]};
     },release(){}};
@@ -54,4 +53,19 @@ test('invalid live configuration never acquires a tenant connection',async()=>{
   for(const ids of [[id(2),id(1)],[id(1),id(1)],['invalid']]){
     const h=harness(ids);await h.tick();assert.deepEqual(h.scans,[]);
   }
+});
+
+test('revoked pages still consume candidate budget; skipped tenants do not dispatch',async()=>{
+  const ids=[id(1),id(2),id(3),id(4)],h=harness(ids);
+  h.active();
+  h.onPage((co,limit)=>{
+    if(co===ids[0]){
+      h.allow(ids.slice(1));
+      return Array.from({length:limit},(_,i)=>({id:id(100+i)}));
+    }
+    return [];
+  });
+  await h.tick();
+  assert.deepEqual(h.limits.map(x=>x[1]),[5,5,7,15]);
+  assert.deepEqual(h.reports,[{visited:0,dispatched:0,failed:0}]);
 });

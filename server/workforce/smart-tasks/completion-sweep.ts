@@ -9,7 +9,12 @@ export const COMPLETION_SWEEP_JOB_ID='smart-task-completion-sweep';
 export const COMPLETION_SWEEP_JOB_LIMIT=20;
 export const COMPLETION_SWEEP_COMPANY_LIMIT=4;
 function validCompanies(value:unknown):value is string[]{
-  return Array.isArray(value)&&value.length<=1000&&value.every((id,i)=>typeof id==='string'&&UUID.test(id)&&(i===0||id>value[i-1]));
+  if(!Array.isArray(value)||value.length>1000)return false;
+  for(let i=0;i<value.length;i++){
+    const id:unknown=value[i];
+    if(typeof id!=='string'||!UUID.test(id)||(i>0&&id<=value[i-1]))return false;
+  }
+  return true;
 }
 export function completionRollout(env:Record<string,string|undefined>=process.env):string[]{
   if(env.SMART_TASK_COMPLETION_ENABLED!=='true')return [];
@@ -40,11 +45,12 @@ export function scheduleCompletionSweep(options:{schedule(spec:JobSpec):void;poo
     const first=ids.findIndex(id=>lastCompany===null||id>lastCompany);
     const offset=first<0?0:first;
     const selected=Array.from({length:Math.min(COMPLETION_SWEEP_COMPANY_LIMIT,ids.length)},(_,k)=>ids[(offset+k)%ids.length]);
+    let candidates=0;
     try{
       for(let k=0;k<selected.length;k++){
         const companyId=selected[k];
         if(!allowed(companyId))continue;
-        const limit=Math.floor((COMPLETION_SWEEP_JOB_LIMIT-counts.visited)/(selected.length-k));
+        const limit=Math.floor((COMPLETION_SWEEP_JOB_LIMIT-candidates)/(selected.length-k));
         if(limit<1)break;
         lastCompany=companyId;
         try{
@@ -66,6 +72,8 @@ export function scheduleCompletionSweep(options:{schedule(spec:JobSpec):void;poo
           },{appRole:'desk_app'});
           if(!page){after.delete(companyId);continue;}
           if(page.jobs.length>limit)throw Error('completion_sweep_invalid_page');
+          // Charge the whole page even when authorization is revoked before dispatch.
+          candidates+=page.jobs.length;
           let complete=true;
           for(const job of page.jobs){
             if(!allowed(companyId)){complete=false;break;}
