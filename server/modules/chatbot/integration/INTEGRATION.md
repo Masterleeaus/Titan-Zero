@@ -12,7 +12,7 @@ Date: 2026-11-08. Integration pass over the twelve isolated parts (9 server slic
 
 - `/home/claude/CLAUDE.md` does not exist. The project file `desk-review/CLAUDE.md` was used instead.
 - Questions were not asked; sensible defaults were chosen and listed below for review.
-- Decisions were recorded in `/home/claude/supercharged-fixes-checklist.md`.
+- Decisions were recorded in the former fixes checklist, kept outside the repo and now retired.
 - No full `tsc` was run. Only a scoped check, in a scratch folder.
 
 ## 1. Inventory
@@ -63,7 +63,7 @@ Only these files were changed outside the new integration folder:
 - `client/src/App.tsx`. Added an import of `ChatbotWizard` and the route `/app/chatbot-builder/wizard/:id?`, placed after the existing `/app/chatbot-builder` route. The old route is kept.
 - `server/modules/chatbot/builder-routes/endpoint-map.md`. Section 3 now lists the storage method names the backend implements. Reason: the contract named methods that were never built (see section 4).
 - `client/src/vite-env.d.ts` (new file). One line: `/// <reference types="vite/client" />`. Reason: `steps/embed.tsx` reads `import.meta.env`, and nothing in the client declared it. The embed step's notes asked for this.
-- `/home/claude/supercharged-fixes-checklist.md` (outside the repo). Appended a section for this pass.
+- The former fixes checklist (outside the repo, now retired). Appended a section for this pass.
 
 New files:
 
@@ -144,7 +144,7 @@ Inconsistency: the bookings flag accepts only `"1"`. The router flags accept onl
 
 ## 8. Checklist (task 7)
 
-Appended to `/home/claude/supercharged-fixes-checklist.md` under "Added 2026-11-08 (chatbot integration pass)":
+Appended to the former fixes checklist (outside the repo, now retired) under "Added 2026-11-08 (chatbot integration pass)":
 
 - Configure C3, C4, C5, C7, C8.
 - Train T1 (source routes missing from the endpoint map).
@@ -252,7 +252,7 @@ Decisions:
 
 ## Drizzle integration
 
-Date: 2026-11-08. Integration agent for the Drizzle conversion. Scope: make the five slice Drizzle passes work together, and run every chatbot test file. Nothing is applied to a database, no migration was written, and `shared/schema.ts` was not edited. No full `tsc` was run (CLAUDE.md). Decisions are logged with dates in `/home/claude/supercharged-fixes-checklist.md` under "Added 2026-11-08 (chatbot Drizzle integration pass)".
+Date: 2026-11-08. Integration agent for the Drizzle conversion. Scope: make the five slice Drizzle passes work together, and run every chatbot test file. Nothing is applied to a database, no migration was written, and `shared/schema.ts` was not edited. No full `tsc` was run (CLAUDE.md). Decisions were logged with dates in the former fixes checklist (outside the repo, now retired) under "Added 2026-11-08 (chatbot Drizzle integration pass)".
 
 ### Result
 
