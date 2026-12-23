@@ -66,7 +66,7 @@ const overview: PluginPageData = {
         { title: "Assistant upgrade", description: "Reactive help and authorised native business workflows in Titan Zero, where enabled.", href: pluginRoot + "/assistant" },
         { title: "Team upgrade", description: "Governed proactive Sales, Operations and Finance roles in Titan Zero, where enabled.", href: pluginRoot + "/team" },
         { title: "Installation and compatibility", description: "Check supported WordPress and PHP versions and the safe fresh-install path.", href: pluginRoot + "/compatibility" },
-        { title: "Billing and availability", description: "Understand what is free, what belongs to a Titan Zero plan, and where current plan status is shown.", href: pluginRoot + "/billing" },
+        { title: "Plans and billing", description: "Understand what is free, what belongs to a Titan Zero plan, and where plan details are available in Titan Zero.", href: pluginRoot + "/billing" },
         { title: "Privacy, FAQ and terms", description: "Review data handling, common questions, the plugin licence and connected-service terms.", href: pluginRoot + "/privacy" },
       ],
     },
