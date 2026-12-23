@@ -1,9 +1,9 @@
 /**
  * ============================================================
- * © 2025 Titan Zero Private Limited
+ * © 2026 Titan Zero Private Limited
  * Original Author: BTPL Engineering Team
- * Website: https://diploy.in
- * Contact: cs@diploy.in
+ * Website: https://titanzero.io
+ * Contact: Titan Zero contact form
  *
  * Licensed under the MIT License. See the LICENSE file at the repository root.
  * Copyright (c) Titan Zero.
@@ -49,7 +49,7 @@ export default function PrivacyPolicy() {
 
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3">1. About this policy</h2>
-            <p className="text-lg leading-relaxed">This policy explains how Titan Zero handles personal information when you visit our website, use our cleaning-business platform, contact us, or take part in learning and training activities. We handle information in line with applicable Australian privacy requirements.</p>
+            <p className="text-lg leading-relaxed">This policy explains how Titan Zero Private Limited (Titan Zero) handles personal information when you visit our website, use our cleaning-business platform, contact us, or take part in learning and training activities. We handle information in line with applicable Australian privacy requirements.</p>
           </section>
 
           <section className="mb-10">
@@ -91,7 +91,7 @@ export default function PrivacyPolicy() {
 
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3">7. Access, correction and complaints</h2>
-            <p className="text-lg leading-relaxed">You can request access to or correction of personal information by using the Contact page on titanzero.io. We may need to verify your identity and may retain information where the law permits or requires it. If you are not satisfied with our response, you may be able to complain to the Office of the Australian Information Commissioner.</p>
+            <p className="text-lg leading-relaxed">You can request access to or correction of personal information, or make a privacy complaint, through the Contact page on titanzero.io. Include enough detail for us to identify the issue; we will assess and respond to your request or complaint. We may need to verify your identity and may retain information where the law permits or requires it. If you are not satisfied with how we handle your complaint, you may complain to the Office of the Australian Information Commissioner (OAIC).</p>
           </section>
 
           <section className="mb-10">
