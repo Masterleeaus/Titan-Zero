@@ -3,7 +3,7 @@ import { z } from "zod";
 import { pool } from "../../db";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
 import { withTenant, type TenantPool, type TenantQueryClient } from "../../infrastructure/database/tenant-context";
-import { decodeCommercialGrant } from "../../workforce/runtime/commercial-entitlement.ts";
+import { decodeCommercialGrant, usableCommercialGrant } from "../../workforce/runtime/commercial-entitlement.ts";
 import { getTenantJobCompletionReview, changeTenantJobCompletionReview, JobCompletionReviewError } from "../../workforce/smart-tasks/job-completion-runner.ts";
 import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
@@ -92,7 +92,7 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   // admission key on this same connection. Never borrow a second pool connection.
   const paidPlan = async (companyId: string, client: TenantQueryClient) => {
     const result = await client.query("SELECT * FROM public.company_ai_commercial_grants($1::uuid)", [companyId]);
-    return decodeCommercialGrant(companyId, result.rows) !== null;
+    return usableCommercialGrant(decodeCommercialGrant(companyId, result.rows));
   };
   const paidActions = new Set(["business.quote.create","business.invoice.create"]);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {
