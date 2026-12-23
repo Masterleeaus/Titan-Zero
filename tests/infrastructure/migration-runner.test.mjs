@@ -136,6 +136,7 @@ test('missing required file exits 1 before any database work, so later migration
     copyFileSync(RUNNER_PATH, copy);
     // The runner statically imports this sibling before validating the manifest.
     copyFileSync(new URL('scripts/migration-0079-replay.mjs', ROOT), join(dir, 'scripts', 'migration-0079-replay.mjs'));
+    copyFileSync(new URL('scripts/migration-0076-force-rls.mjs', ROOT), join(dir, 'scripts', 'migration-0076-force-rls.mjs'));
     // Every required entry exists except one in the middle, so earlier files would apply if the runner got that far.
     const missing = '0004_add_missing_tables.sql';
     for (const e of entries.filter((x) => x.required && x.file !== missing)) {

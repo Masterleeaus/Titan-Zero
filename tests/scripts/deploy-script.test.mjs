@@ -39,7 +39,7 @@ function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', env
     stub(bin, 'npm', `case "$1 $2" in
   "ci "*) ${failIf('ci')} ;;
   "run build") ${failIf('build')} ;;
-  "run db:migrate") echo "migrate-url $DATABASE_URL" >> "$DEPLOY_TEST_LOG"; ${failIf('migrate')} ;;
+  "run db:migrate") echo "migrate-url $DATABASE_URL" >> "$DEPLOY_TEST_LOG"; if [ -n "\${BACKUP_DATABASE_URL:-}\${STAGING_BACKUP_DATABASE_URL:-}" ]; then exit 91; fi; ${failIf('migrate')} ;;
 esac
 exit 0`);
     stub(bin, 'pm2', `case "$1" in
@@ -258,4 +258,34 @@ test('deploy.sh: production defaults are unchanged when DEPLOY_PM2_NAME is unset
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.calls.at(-1), 'pm2 restart agentlabs');
   assert.equal(r.files.length, 1);
+});
+
+test('deploy.sh: separate backup login targets the same database without leaking into migration', { skip }, () => {
+  const databaseUrl = "postgres://app:synthetic@db.test:5432/titan";
+  const backup = "postgres://backup:synthetic@db.test/titan";
+  const r = run({ databaseUrl, extraEnv: { BACKUP_DATABASE_URL: backup } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.calls.some(c => c.includes("--dbname=postgres://backup@db.test/titan") && !c.includes("synthetic")));
+  assert.ok(r.calls.includes("migrate-url " + databaseUrl));
+  for (const bad of ["postgres://backup:synthetic@other.test/titan", "postgres://backup:synthetic@db.test/other", backup + "?host=other.test"]) {
+    const denied = run({ databaseUrl, extraEnv: { BACKUP_DATABASE_URL: bad } });
+    assert.notEqual(denied.status, 0);
+    assert.match(denied.stderr, /backup and migration must identify the same/);
+    assert.ok(!denied.calls.some(c => c.startsWith("pg_dump") || c.includes("db:migrate") || /^pm2 (restart|start)/.test(c)));
+  }
+});
+
+test('deploy.sh: staging ignores inherited production backup credentials and validates its explicit backup target', { skip }, () => {
+  const options = { pm2Name: 'titanzero-staging', backupFolder: 'supercharged-backups-titanzero-staging' };
+  const production = 'postgres://backup:synthetic@prod/production_db';
+  const fallback = run({ ...options, extraEnv: { ...explicit, BACKUP_DATABASE_URL: production } });
+  assert.equal(fallback.status, 0, fallback.stderr);
+  assert.ok(fallback.calls.some(c => c.includes('--dbname=postgres://stage/staging_db')));
+  const configured = run({ ...options, extraEnv: { ...explicit, BACKUP_DATABASE_URL: production, STAGING_BACKUP_DATABASE_URL: 'postgres://backup:synthetic@stage/staging_db' } });
+  assert.equal(configured.status, 0, configured.stderr);
+  assert.ok(configured.calls.some(c => c.includes('--dbname=postgres://backup@stage/staging_db')));
+  assert.ok(!configured.calls.some(c => c.includes('production_db')));
+  const wrong = run({ ...options, extraEnv: { ...explicit, STAGING_BACKUP_DATABASE_URL: production } });
+  assert.notEqual(wrong.status, 0);
+  assert.ok(!wrong.calls.some(c => c.startsWith('pg_dump') || c.includes('db:migrate') || /^pm2 (restart|start)/.test(c)));
 });

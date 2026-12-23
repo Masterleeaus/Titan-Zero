@@ -22,6 +22,8 @@ import { resolveTrustProxy } from "./middleware/trust-proxy";
 import { publicRouteRateLimit } from "./middleware/public-route-rate-limit";
 import { isChatbotWebhookPath } from "./middleware/raw-body";
 import { redactWebhookTokenPath } from "./utils/redact-webhook-path";
+import { omitAuthResponseBody } from "./utils/auth-response-log";
+import { credentialKeyStatus } from "./utils/credential-crypto";
 import { perRouteBodyParser } from "./middleware/body-limits";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
@@ -69,6 +71,10 @@ Platform Initialized
 ©diploy
 Unauthorized distribution prohibited
 `);
+
+// Effective runtime classification only; never print or regenerate encryption keys.
+const keyStatus = credentialKeyStatus();
+if (keyStatus !== "valid") logger.warn(`Credential encryption key is ${keyStatus}; admin two-step or stored credentials may be unavailable.`, undefined, "Auth");
 
 const app = express();
 
@@ -202,7 +208,7 @@ app.use((req, res, next) => {
 
   const originalResJson = res.json;
   res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
+    if (!omitAuthResponseBody(path)) capturedJsonResponse = bodyJson;
     return originalResJson.apply(res, [bodyJson, ...args]);
   };
 
@@ -245,7 +251,7 @@ app.use((req, res, next) => {
   try {
     const emailInitialized = await emailService.reinitializeFromDatabase();
     if (emailInitialized) {
-      logger.info('📧 [Email] Service initialized from database settings');
+      logger.info('Email transport initialized', { source: emailService.getSmtpStatus().source });
     }
   } catch (error) {
     logger.error('⚠️ [Email] Failed to initialize from database:', error);

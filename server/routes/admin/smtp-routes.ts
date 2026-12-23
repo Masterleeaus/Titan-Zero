@@ -1,11 +1,8 @@
-import type { CaughtError } from '../common';
 'use strict';
 import { Router, Response } from 'express';
 import { storage } from '../../storage';
 import { AdminRequest, requireAdminPermission } from '../../middleware/admin-auth';
-import nodemailer from 'nodemailer';
 import { emailService } from '../../services/email-service';
-import { smtpTlsOptions } from '../../services/smtp-tls-options';
 import { logger } from '../../utils/logger';
 
 export function registerSmtpRoutes(router: Router) {
@@ -26,9 +23,9 @@ export function registerSmtpRoutes(router: Router) {
         }
       }
       
-      res.json(smtpSettings);
+      res.json({ ...smtpSettings, activeStatus: emailService.getSmtpStatus() });
     } catch (error) {
-      logger.error('Error fetching SMTP settings:', error);
+      logger.warn('Error fetching SMTP settings');
       res.status(500).json({ error: 'Failed to fetch SMTP settings' });
     }
   });
@@ -54,7 +51,7 @@ export function registerSmtpRoutes(router: Router) {
       
       res.json({ success: true, emailServiceReinitialized: reinitialized });
     } catch (error) {
-      logger.error('Error updating SMTP settings:', error);
+      logger.warn('Error updating SMTP settings');
       res.status(500).json({ error: 'Failed to update SMTP settings' });
     }
   });
@@ -67,71 +64,19 @@ export function registerSmtpRoutes(router: Router) {
         return res.status(400).json({ error: 'Test email address is required' });
       }
       
-      const smtpHost = await storage.getGlobalSetting('smtp_host');
-      const smtpPort = await storage.getGlobalSetting('smtp_port');
-      const smtpUsername = await storage.getGlobalSetting('smtp_username');
-      const smtpPassword = await storage.getGlobalSetting('smtp_password');
-      const smtpFromEmail = await storage.getGlobalSetting('smtp_from_email');
-      const smtpFromName = await storage.getGlobalSetting('smtp_from_name');
-      const smtpSecure = await storage.getGlobalSetting('smtp_secure');
-      
-      if (!smtpHost?.value || !smtpPort?.value || !smtpUsername?.value || !smtpPassword?.value) {
-        return res.status(400).json({ error: 'SMTP settings are not fully configured' });
-      }
-      
-      const portNum = Number(smtpPort.value);
-      const transporter = nodemailer.createTransport({
-        host: smtpHost.value as string,
-        port: portNum,
-        secure: portNum === 465 || smtpSecure?.value === true || smtpSecure?.value === 'true',
-        requireTLS: portNum === 587,
-        auth: { user: smtpUsername.value as string, pass: smtpPassword.value as string },
-        tls: smtpTlsOptions(),
-        connectionTimeout: 15000,
-        greetingTimeout: 15000,
-        socketTimeout: 15000,
-      });
-      
-      await transporter.sendMail({
-        from: `"${smtpFromName?.value || 'Test'}" <${smtpFromEmail?.value || smtpUsername.value}>`,
-        to: testEmail,
-        subject: 'SMTP Test Email',
-        text: 'This is a test email to verify your SMTP configuration.',
-        html: '<p>This is a test email to verify your SMTP configuration.</p><p>If you received this email, your SMTP settings are working correctly.</p>'
-      });
-      
       await emailService.reinitializeFromDatabase();
-      logger.info('📧 Email service reinitialized after successful SMTP test');
-      
-      res.json({ success: true, message: 'Test email sent successfully' });
-    } catch (error: unknown) {
-      logger.error('Error sending test email:', error);
-      
-      const errorCode = (error as CaughtError).code || '';
-      const errorMsg = (error as CaughtError).message || '';
-      let friendlyMessage = `Failed to send test email: ${errorMsg}`;
-      
-      if (errorCode === 'ETIMEDOUT') {
-        friendlyMessage = 'Could not connect to SMTP server — the connection timed out. Please check the hostname and port are correct, and that the server is reachable from your network.';
-      } else if (errorCode === 'ECONNREFUSED') {
-        friendlyMessage = 'Connection refused by SMTP server. The server may be down, or the port may be incorrect. Common ports: 465 (SSL), 587 (STARTTLS), 25 (plain).';
-      } else if (errorCode === 'EAUTH' || errorMsg.toLowerCase().includes('invalid login') || errorMsg.toLowerCase().includes('authentication')) {
-        friendlyMessage = 'Authentication failed. Please check your SMTP username and password are correct.';
-      } else if (errorCode === 'ESOCKET') {
-        friendlyMessage = 'Network error connecting to SMTP server. Please check your server hostname and ensure there are no firewall restrictions.';
-      } else if (errorCode === 'EAI_AGAIN' || errorCode === 'ENOTFOUND' || errorMsg.includes('ENOTFOUND') || errorMsg.includes('EAI_AGAIN')) {
-        friendlyMessage = `SMTP server hostname could not be resolved. Please check that the hostname is spelled correctly (ensure there are no spaces or typos like "SMTP-server relay-brevo.com" instead of "smtp-relay.brevo.com").`;
-      } else if (errorMsg.includes('CERT_HAS_EXPIRED') || errorMsg.includes('certificate') || errorMsg.includes('SSL')) {
-        friendlyMessage = 'SSL/TLS certificate error. The SMTP server\'s certificate may be expired or invalid.';
-      } else if (errorMsg.includes('STARTTLS')) {
-        friendlyMessage = 'The SMTP server requires a secure connection (STARTTLS) but failed to upgrade. Try using port 465 with SSL instead.';
+      const status = emailService.getSmtpStatus();
+      if (!status.configured) {
+        return res.status(400).json({ error: 'SMTP settings are not fully configured', missingFields: status.missingFields });
       }
-      
-      res.status(500).json({ 
-        error: friendlyMessage,
-        details: errorMsg,
-        code: errorCode
-      });
+      const delivery = await emailService.sendEmail(testEmail, 'SMTP Test Email', '<p>This is a test email to verify your SMTP configuration.</p>');
+      if (!delivery.success) {
+        return res.status(502).json({ error: 'SMTP relay did not accept the test email. Check SMTP settings and server logs.' });
+      }
+      res.json({ success: true, message: 'SMTP relay accepted the test message. Check the inbox to confirm delivery.' });
+    } catch {
+      logger.warn('SMTP test submission failed');
+      res.status(502).json({ error: 'SMTP test submission failed. Check server logs and SMTP configuration.' });
     }
   });
 }

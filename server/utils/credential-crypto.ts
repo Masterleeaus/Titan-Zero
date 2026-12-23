@@ -28,6 +28,17 @@ export function loadCredentialKey(env: NodeJS.ProcessEnv = process.env): Buffer 
   return key;
 }
 
+/** Preflight reports only a classification, never the supplied key or a fingerprint. */
+export function credentialKeyStatus(env: NodeJS.ProcessEnv = process.env): "valid" | "missing" | "malformed" {
+  if (!env[KEY_ENV]) return "missing";
+  try {
+    loadCredentialKey(env);
+    return "valid";
+  } catch {
+    return "malformed";
+  }
+}
+
 export function encryptCredentialValue(plaintext: string, env: NodeJS.ProcessEnv = process.env): string {
   return encryptCredential(plaintext, () => loadCredentialKey(env));
 }

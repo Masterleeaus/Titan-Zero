@@ -13,49 +13,26 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { AuthStorage } from "./auth-storage";
 import { checkedWorkspaceAuthorization } from "./workspace-company-request";
 
-let isRefreshing = false;
-let refreshPromise: Promise<boolean> | null = null;
+import { createRefreshController, withAuthDeadline } from "./auth-transport";
 
-async function refreshAccessToken(): Promise<boolean> {
-  if (isRefreshing && refreshPromise) {
-    return refreshPromise;
-  }
+const refreshController = createRefreshController(AuthStorage);
+const refreshAccessToken = refreshController.refresh;
+export const retryAuthRecovery = refreshController.resetFailure;
 
-  // Refresh token is sent automatically via HttpOnly cookie (credentials: 'include')
-  // No need to check localStorage - the cookie will be there if user is authenticated
+// These bootstrap reads are public by contract. They must not wait behind a
+// stalled refresh or send an obsolete bearer token. Other routes keep the
+// existing authenticated request semantics.
+const publicBootstrapPaths = new Set(["/api/installer/status","/api/branding","/api/public/platform-languages","/api/public/analytics-scripts","/api/public/seo"]);
+const isPublicBootstrap = (url: string) => publicBootstrapPaths.has(url.split("?")[0]);
+const isSessionValidation = (url: string) => ["/api/auth/me","/api/admin/team/auth/me","/api/team/auth/me"].includes(url.split("?")[0]);
 
-  isRefreshing = true;
-  refreshPromise = (async () => {
-    try {
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Sends HttpOnly refresh_token cookie automatically
-      });
-
-      if (!response.ok) {
-        AuthStorage.clearAuth();
-        return false;
-      }
-
-      const data = await response.json();
-      AuthStorage.setToken(data.token);
-      if (data.expiresIn) {
-        AuthStorage.setTokenExpiry(data.expiresIn);
-      }
-      AuthStorage.updateLastActivity();
-      return true;
-    } catch (error) {
-      console.error('[QueryClient] Token refresh failed:', error);
-      AuthStorage.clearAuth();
-      return false;
-    } finally {
-      isRefreshing = false;
-      refreshPromise = null;
-    }
-  })();
-
-  return refreshPromise;
+// Several requests can receive a 401 for the old token after another request
+// already refreshed it. Retry with the newer header rather than rotate again.
+async function refreshFor401(sentHeader: string | null): Promise<boolean> {
+  const current = AuthStorage.getAuthHeader();
+  if (!current || AuthStorage.isTeamMember()) return false;
+  if (current !== sentHeader && !AuthStorage.isTokenExpired()) return true;
+  return refreshAccessToken();
 }
 
 async function ensureValidToken(): Promise<boolean> {
@@ -163,7 +140,8 @@ export async function apiRequest(
   data?: unknown | undefined,
   options?: { expectedCompanyId: string; expectedActorId?: string; idempotencyKey?: string },
 ): Promise<Response> {
-  await ensureValidToken();
+  const bootstrap = method === 'GET' && isPublicBootstrap(url) && !options;
+  if (!bootstrap) await ensureValidToken();
   
   const headers: Record<string, string> = {};
   
@@ -177,11 +155,12 @@ export async function apiRequest(
   }
 
   const captureAuthorization = () => {
-    const header = AuthStorage.getAuthHeader();
+    const header = bootstrap ? null : AuthStorage.getAuthHeader();
     if (options) headers["Authorization"] = checkedWorkspaceAuthorization(header, options.expectedCompanyId, options.expectedActorId);
     else if (header) headers["Authorization"] = header;
   };
   captureAuthorization();
+  const sentHeader = headers['Authorization'] ?? null;
 
   let res = await fetch(url, {
     method,
@@ -191,8 +170,8 @@ export async function apiRequest(
   });
 
   // Try token refresh on 401 if user is authenticated (refresh token is in HttpOnly cookie)
-  if (res.status === 401 && AuthStorage.isAuthenticated()) {
-    const refreshed = await refreshAccessToken();
+  if (!bootstrap && res.status === 401 && AuthStorage.isAuthenticated()) {
+    const refreshed = await refreshFor401(sentHeader);
     if (refreshed) {
       captureAuthorization();
       res = await fetch(url, {
@@ -213,42 +192,37 @@ export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey }) => {
-    await ensureValidToken();
-    
+  async ({ queryKey, signal }) => {
+    const url = queryKey.join("/") as string;
+    const bootstrap = isPublicBootstrap(url);
+    if (!bootstrap) await ensureValidToken();
     const headers: Record<string, string> = {};
-    
-    const authHeader = AuthStorage.getAuthHeader();
-    if (authHeader) {
-      headers["Authorization"] = authHeader;
+    const captureHeader = () => {
+      const header = bootstrap ? null : AuthStorage.getAuthHeader();
+      if (header) headers.Authorization = header; else delete headers.Authorization;
+      return header;
+    };
+    let sentHeader = captureHeader();
+    const request = async (requestSignal?: AbortSignal) => {
+      const res = await fetch(url, { headers, credentials: "include", signal: requestSignal });
+      // Body reads are part of the deadline. An incomplete JSON response must
+      // not leave a protected route waiting forever after headers arrive.
+      if (res.status === 401) return { res, value: null };
+      await throwIfResNotOk(res);
+      return { res, value: await res.json() };
+    };
+    const run = () => isSessionValidation(url) ? withAuthDeadline(request, undefined, signal) : request(signal);
+    let result = await run();
+    if (!bootstrap && result.res.status === 401 && AuthStorage.isAuthenticated()) {
+      const refreshed = await refreshFor401(sentHeader);
+      if (refreshed) { sentHeader = captureHeader(); result = await run(); }
     }
-
-    let res = await fetch(queryKey.join("/") as string, {
-      headers,
-      credentials: "include",
-    });
-
-    // Try token refresh on 401 if user is authenticated (refresh token is in HttpOnly cookie)
-    if (res.status === 401 && AuthStorage.isAuthenticated()) {
-      const refreshed = await refreshAccessToken();
-      if (refreshed) {
-        const newAuthHeader = AuthStorage.getAuthHeader();
-        if (newAuthHeader) {
-          headers["Authorization"] = newAuthHeader;
-        }
-        res = await fetch(queryKey.join("/") as string, {
-          headers,
-          credentials: "include",
-        });
-      }
+    if (result.res.status === 401) {
+      if (unauthorizedBehavior === "returnNull") return null;
+      // 401 is terminal regardless of whether its response body finishes.
+      throw new ApiError(HTTP_STATUS_MESSAGES[401], 401);
     }
-
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
-    }
-
-    await throwIfResNotOk(res);
-    return await res.json();
+    return result.value;
   };
 
 export { refreshAccessToken, ensureValidToken };

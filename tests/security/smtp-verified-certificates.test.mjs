@@ -43,8 +43,9 @@ test('production and admin SMTP transports consume the single verified TLS helpe
   const email = readFileSync(new URL('../../server/services/email-service.ts', import.meta.url), 'utf8');
   const admin = readFileSync(new URL('../../server/routes/admin/smtp-routes.ts', import.meta.url), 'utf8');
   assert.match(email, /import \{ smtpTlsOptions \} from '\.\/smtp-tls-options\.ts';/);
-  assert.equal((email.match(/tls: smtpTlsOptions\(\)/g) || []).length, 3);
-  assert.match(admin, /tls: smtpTlsOptions\(\)/);
+  assert.equal((email.match(/tls: smtpTlsOptions\(\)/g) || []).length, 2);
+  assert.match(admin, /emailService\.sendEmail\(/);
+  assert.doesNotMatch(admin, /createTransport\(/);
   assert.doesNotMatch(email, /SMTP_ALLOW_SELF_SIGNED|rejectUnauthorized:\s*false/);
   assert.doesNotMatch(admin, /rejectUnauthorized:\s*false/);
 });

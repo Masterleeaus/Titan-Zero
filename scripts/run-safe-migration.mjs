@@ -23,6 +23,7 @@ import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { replayableReceiptEvidence0079 } from './migration-0079-replay.mjs';
+import { ownerSafeBudgetPool0076 } from './migration-0076-force-rls.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
@@ -292,7 +293,9 @@ async function runMigrations() {
         const fileName = migrationFile.split('/').pop();
         const sql = entry.file === '0079_service_invoice_payment_evidence.sql'
           ? replayableReceiptEvidence0079(journalSql)
-          : journalSql;
+          : entry.file === '0076_workforce_model_budget_pool.sql'
+            ? ownerSafeBudgetPool0076(journalSql)
+            : journalSql;
         const statementCount = countStatements(sql);
 
         console.log(`📄 Applying: ${fileName} (${statementCount} statements)`);

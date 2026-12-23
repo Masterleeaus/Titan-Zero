@@ -3,6 +3,8 @@
  * Handles JWT-based authentication for team members
  */
 
+import { AuthUnavailableError, withAuthDeadline } from './auth-transport';
+
 const STORAGE_KEYS = {
   TEAM_TOKEN: 'team_member_token',
   TEAM_MEMBER_DATA: 'team_member_data',
@@ -16,6 +18,7 @@ export interface TeamMemberData {
   name?: string;
   firstName?: string;
   lastName?: string;
+  status?: string;
   role?: {
     id: string;
     name: string;
@@ -163,50 +166,34 @@ export const TeamAuth = {
     return this.getTeamType() === 'admin';
   },
 
-  async validateSession(): Promise<{ valid: boolean; member?: TeamMemberData; team?: TeamData; permissions?: Record<string, Record<string, boolean>> }> {
+  async validateSession(signal?: AbortSignal): Promise<{ valid: boolean; member?: TeamMemberData; team?: TeamData; permissions?: Record<string, Record<string, boolean>> }> {
     const token = this.getToken();
-    if (!token) {
-      return { valid: false };
-    }
-
-    const team = this.getTeam();
-    const isAdminTeam = team?.type === 'admin';
-    const endpoint = isAdminTeam ? '/api/admin/team/auth/me' : '/api/team/auth/me';
-
-    try {
-      const response = await fetch(endpoint, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        this.clearAuth();
-        return { valid: false };
+    if (!token) return { valid: false };
+    const endpoint = this.getTeamType() === 'admin' ? '/api/admin/team/auth/me' : '/api/team/auth/me';
+    const result = await withAuthDeadline(async requestSignal => {
+      let response: Response;
+      try {
+        response = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` }, signal: requestSignal });
+      } catch (error) {
+        if (requestSignal.aborted) throw error;
+        throw new AuthUnavailableError();
       }
-
-      const data = await response.json();
-      
-      if (data.member) {
-        this.setMember(data.member);
-      }
-      if (data.team) {
-        this.setTeam(data.team);
-      }
-      if (data.permissions) {
-        this.setPermissions(data.permissions);
-      }
-      
-      return {
-        valid: true,
-        member: data.member,
-        team: data.team,
-        permissions: data.permissions,
-      };
-    } catch (error) {
-      console.error('[TeamAuth] Session validation failed:', error);
-      return { valid: false };
-    }
+      if (response.status === 401) return { valid: false as const };
+      // A 403 can be an authorization/proxy failure, not necessarily a revoked
+      // session. Keep local credentials until the server explicitly says invalid.
+      if (!response.ok) throw new AuthUnavailableError();
+      let data: { member?: TeamMemberData; team?: TeamData; permissions?: Record<string, Record<string, boolean>> };
+      try { data = await response.json(); } catch { throw new AuthUnavailableError(); }
+      if (!data?.member?.id || !data?.team?.id) throw new AuthUnavailableError("The sign-in response could not be verified. Please try again.");
+      return { valid: true as const, member: data.member, team: data.team, permissions: data.permissions };
+    }, undefined, signal);
+    // Ignore late validation if another sign-in/logout replaced this token.
+    if (this.getToken() !== token) throw new AuthUnavailableError("Your session changed. Please try again.");
+    if (!result.valid) { this.clearAuth(); return result; }
+    this.setMember(result.member);
+    this.setTeam(result.team);
+    if (result.permissions) this.setPermissions(result.permissions);
+    return result;
   },
 
   clearAuth(): boolean {

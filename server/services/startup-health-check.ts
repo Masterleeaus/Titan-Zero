@@ -284,17 +284,8 @@ async function checkIntegrations(result: HealthCheckResult): Promise<void> {
     }
   } else {
     details.smtp = false;
-    // Only add warning if some SMTP vars are present (partial configuration)
-    const missingVars = [];
-    if (!process.env.SMTP_HOST) missingVars.push('SMTP_HOST');
-    if (!process.env.SMTP_USER) missingVars.push('SMTP_USER');
-    if (!process.env.SMTP_PASS) missingVars.push('SMTP_PASS');
-    if (missingVars.length > 0 && missingVars.length < 3) {
-      // Some SMTP vars are set, but not all - this is likely a misconfiguration
-      result.warnings.push(`SMTP partially configured. Missing: ${missingVars.join(', ')}. Emails will not be sent.`);
-    }
-    // If all 3 are missing, check if configured via database but failed to initialize
-    // This is handled by the email service logging already
+    const status = emailService.getSmtpStatus();
+    result.warnings.push(`SMTP unavailable. Missing or invalid fields: ${status.missingFields.join(', ') || 'transport initialization'}. Password reset email cannot be sent until SMTP is configured.`);
   }
   
   try {

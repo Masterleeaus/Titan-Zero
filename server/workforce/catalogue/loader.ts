@@ -61,7 +61,7 @@ export async function loadRoleCatalogue(rootDir: string): Promise<RoleCatalogue>
   const files = entries
     .filter((e) => e.isFile())
     .map((e) => e.name)
-    .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts") && !name.startsWith("_"))
+    .filter((name) => (name.endsWith(".ts") || name.endsWith(".js")) && !name.endsWith(".d.ts") && !name.startsWith("_"))
     .sort();
 
   // Parallel to the roles passed to validateCatalogue, so its `roles[i]` paths

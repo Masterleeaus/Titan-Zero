@@ -20,7 +20,7 @@ import {
   regenerateBackupCodesStep,
 } from '../../server/routes/two-step-flow.ts';
 import { stepAt, totpForStep, CHALLENGE_MAX_ATTEMPTS } from '../../server/routes/two-step.ts';
-import { decryptCredentialValue, encryptCredentialValue } from '../../server/utils/credential-crypto.ts';
+import { credentialKeyStatus, decryptCredentialValue, encryptCredentialValue } from '../../server/utils/credential-crypto.ts';
 
 const keyEnv = () => ({ CREDENTIAL_ENCRYPTION_KEY: randomBytes(32).toString('base64') });
 
@@ -344,4 +344,54 @@ test('settings: an ordinary user can turn two-step on; the codes come back in th
   assert.deepEqual((await statusStep(t.deps, { id: 'user-1', role: 'user' })).body, { enabled: true, required: false, available: true, backupCodesLeft: 10 });
   const login = await passwordLoginStep(t.deps, user);
   assert.equal(login.body.mode, 'verify', 'once on, the user is asked for a code too');
+});
+
+test('actual malformed and missing encryption keys fail closed with safe operator diagnosis', async () => {
+  for (const [env, expected] of [[{}, 'missing'], [{ CREDENTIAL_ENCRYPTION_KEY: 'ab'.repeat(32) }, 'malformed']]) {
+    const t = setup();
+    t.state.env = env;
+    t.deps.keyStatus = () => credentialKeyStatus(t.state.env);
+    t.deps.configured = () => t.deps.keyStatus() === 'valid';
+    const refused = await passwordLoginStep(t.deps, t.users.get('admin-1'));
+    assert.equal(refused.status, 403);
+    assert.equal(refused.body.code, 'TWO_STEP_UNAVAILABLE');
+    assert.equal(t.audits.at(-1).metadata.reason, `encryption_key_${expected}`);
+    assert.ok(t.logs.at(-1).message.includes(expected));
+    assert.ok(!t.logs.at(-1).message.includes('ab'.repeat(32)));
+    assert.deepEqual(t.sessions, []);
+    assert.equal((await passwordLoginStep(t.deps, t.users.get('user-1'))).status, 200);
+    assert.deepEqual(t.sessions, ['user-1']);
+  }
+});
+
+test('changed but valid key during pending admin enrolment returns safe 503 without issuing session', async () => {
+  const t = setup();
+  const login = await passwordLoginStep(t.deps, t.users.get('admin-1'));
+  const start = await enrolStartStep(t.deps, { challengeToken: login.body.challengeToken });
+  const oldKey = t.state.env;
+  t.state.env = keyEnv();
+  const refusal = await enrolFinishStep(t.deps, { challengeToken: login.body.challengeToken, code: t.codeFor(start.body.secret) });
+  assert.equal(refusal.status, 503);
+  assert.equal(refusal.body.code, 'TWO_STEP_SETUP_UNAVAILABLE');
+  assert.ok(!JSON.stringify(refusal).includes(start.body.secret));
+  assert.deepEqual(t.sessions, []);
+  assert.equal(t.store.twoStep.get('admin-1').enabled, false);
+  t.state.env = oldKey;
+  const recovered = await enrolFinishStep(t.deps, { challengeToken: login.body.challengeToken, code: t.codeFor(start.body.secret) });
+  assert.equal(recovered.status, 200);
+  assert.deepEqual(t.sessions, ['admin-1']);
+});
+
+test('changed but valid key during ordinary settings setup does not enable MFA', async () => {
+  const t = setup();
+  const user = t.users.get('user-1');
+  const pending = await setupStep(t.deps, user);
+  const oldKey = t.state.env;
+  t.state.env = keyEnv();
+  const refusal = await enableStep(t.deps, user.id, t.codeFor(pending.body.secret));
+  assert.equal(refusal.status, 503);
+  assert.equal(refusal.body.code, 'TWO_STEP_SETUP_UNAVAILABLE');
+  assert.equal(t.store.twoStep.get(user.id).enabled, false);
+  t.state.env = oldKey;
+  assert.equal((await enableStep(t.deps, user.id, t.codeFor(pending.body.secret))).status, 200);
 });

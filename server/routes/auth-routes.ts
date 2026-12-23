@@ -22,6 +22,8 @@ import {
 import { NotificationService } from "../services/notification-service";
 import { issueResetToken, canResetWithToken, issueSignupProof, canRegisterWithProof } from "./password-reset-binding";
 import { generateOtpCode, hashOtpCode, verifyOtpCode } from "./otp-codes";
+import { createPasswordResetRequestHandler } from "./password-reset-request";
+import { checkSignupDuringOwnerInstall } from "./installer-guard";
 import { logger } from '../utils/logger';
 import { 
   createRefreshTokenData, 
@@ -46,12 +48,24 @@ export function createAuthRoutes(ctx: RouteContext): Router {
   const { db, credentials, storage, authenticateToken, requireRole, generateTokenAsync, 
           checkUserActive, authRateLimiter, emailService } = ctx;
 
+  async function blockSignupForOwnerInstall(res: Response): Promise<boolean> {
+    const denial = await checkSignupDuringOwnerInstall({
+      // Read committed database evidence, not the request or cached installer status.
+      isInstalled: async () => (await db.select({ id: users.id }).from(users).limit(1)).length > 0,
+    });
+    if (!denial) return false;
+    res.setHeader("Cache-Control", "no-store");
+    res.status(denial.status).json({ error: denial.message });
+    return true;
+  }
+
   // ============================================
   // OTP ENDPOINTS FOR EMAIL VERIFICATION
   // ============================================
 
   router.post("/api/auth/send-otp", authRateLimiter, async (req: Request, res: Response) => {
     try {
+      if (await blockSignupForOwnerInstall(res)) return;
       const { email, name } = req.body;
 
       if (!email) {
@@ -101,6 +115,7 @@ export function createAuthRoutes(ctx: RouteContext): Router {
 
   router.post("/api/auth/verify-otp", authRateLimiter, async (req: Request, res: Response) => {
     try {
+      if (await blockSignupForOwnerInstall(res)) return;
       const { email, otpCode } = req.body;
 
       if (!email || !otpCode) {
@@ -152,51 +167,13 @@ export function createAuthRoutes(ctx: RouteContext): Router {
   // FORGOT PASSWORD ENDPOINTS
   // ============================================
 
-  router.post("/api/auth/forgot-password/send-otp", authRateLimiter, async (req: Request, res: Response) => {
-    try {
-      const { email } = req.body;
-
-      if (!email) {
-        return res.status(400).json({ error: "Email is required" });
-      }
-
-      const existingUser = await storage.getUserByEmail(email);
-      if (!existingUser) {
-        return res.json({ success: true, message: "If an account exists with this email, a verification code has been sent." });
-      }
-
-      const expiryMinutesSetting = await storage.getGlobalSetting('password_reset_expiry_minutes');
-      const expiryMinutes = (expiryMinutesSetting?.value as number) || 5;
-
-      // Calculate cutoff time in application code to avoid SQL injection via sql.raw
-      const cutoffTime = new Date(Date.now() - expiryMinutes * 60 * 1000);
-      const recentOtpCount = await credentials.countOtpsSince(email, cutoffTime);
-
-      if (recentOtpCount >= 3) {
-        return res.status(429).json({ error: `Too many OTP requests. Please try again in ${expiryMinutes} minutes.` });
-      }
-
-      const otpCode = generateOtpCode();
-      const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
-
-      await credentials.createOtp({
-        email,
-        otpCode: hashOtpCode(email, otpCode),
-        expiresAt,
-      });
-
-      logger.info(`[PASSWORD RESET OTP] Reset code generated for ${email}`, undefined, 'Auth');
-
-      await emailService.sendPasswordResetEmail(email, otpCode, existingUser.name, expiryMinutes);
-
-      logger.info(`Password reset: Sent verification code to ${email} (expires in ${expiryMinutes} min)`, undefined, 'Auth');
-      
-      res.json({ success: true, message: "If an account exists with this email, a verification code has been sent." });
-    } catch (error: any) {
-      logger.error('Forgot password send OTP error', error, 'Auth');
-      res.status(500).json({ error: "Failed to send verification code" });
-    }
-  });
+  router.post("/api/auth/forgot-password/send-otp", authRateLimiter, createPasswordResetRequestHandler({
+    getUser: (email) => storage.getUserByEmail(email),
+    getExpiryMinutes: async () => (await storage.getGlobalSetting('password_reset_expiry_minutes'))?.value,
+    countOtpsSince: (email, since) => credentials.countOtpsSince(email, since),
+    createOtp: (input) => credentials.createOtp(input),
+    send: (email, code, name, expiryMinutes) => emailService.sendPasswordResetEmail(email, code, name, expiryMinutes),
+  }));
 
   router.post("/api/auth/forgot-password/verify-otp", authRateLimiter, async (req: Request, res: Response) => {
     try {
@@ -296,6 +273,7 @@ export function createAuthRoutes(ctx: RouteContext): Router {
 
   router.post("/api/auth/register", authRateLimiter, async (req: Request, res: Response) => {
     try {
+      if (await blockSignupForOwnerInstall(res)) return;
       const { email, password, name, signupProof } = req.body;
 
       if (!email || !password || !name) {

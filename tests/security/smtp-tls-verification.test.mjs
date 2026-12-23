@@ -72,7 +72,8 @@ test('every SMTP call site uses smtpTlsOptions', () => {
   const emailSrc = fs.readFileSync(path.join(ROOT, 'server/services/email-service.ts'), 'utf-8');
   const routeSrc = fs.readFileSync(path.join(ROOT, 'server/routes/admin/smtp-routes.ts'), 'utf-8');
   const calls = (emailSrc.match(/tls:\s*smtpTlsOptions\(\)/g) || []).length;
-  assert.equal(calls, 3, 'email-service has three transports');
-  assert.match(routeSrc, /tls:\s*smtpTlsOptions\(\)/);
+  assert.equal(calls, 2, 'email-service has configured and connection-test transports');
+  assert.match(routeSrc, /emailService\.sendEmail\(/);
+  assert.doesNotMatch(routeSrc, /createTransport\(/);
   assert.doesNotMatch(emailSrc + routeSrc, /SMTP_ALLOW_SELF_SIGNED\s*===\s*'true'/);
 });

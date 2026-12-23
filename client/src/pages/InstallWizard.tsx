@@ -18,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, CheckCircle, XCircle, AlertTriangle, Rocket, Shield, Database, Server } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface SystemCheck {
   name: string;
@@ -49,42 +48,83 @@ export default function InstallWizard() {
     confirmPassword: "",
     companyName: "",
   });
+  const [setupToken, setSetupToken] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [adminCredentials, setAdminCredentials] = useState<{ email: string; password: string } | null>(null);
+  const [adminEmail, setAdminEmail] = useState("");
 
   const { data: checkData, isLoading: isChecking, error: checkError } = useQuery<CheckResponse>({
     queryKey: ["/api/installer/check"],
     retry: false,
+    queryFn: async () => {
+      const response = await fetch("/api/installer/check", {
+        cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error("System check failed");
+      return response.json();
+    },
   });
 
   useEffect(() => {
-    if (checkData && !isChecking) {
+    if (checkData?.canInstall && !isChecking && step === "checking") {
       setStep("form");
     }
-  }, [checkData, isChecking]);
+  }, [checkData, isChecking, step]);
 
   const installMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/installer/install", formData);
-      return await response.json() as InstallResponse;
-    },
-    onSuccess: (data) => {
-      if (data.admin) {
-        setAdminCredentials({
-          email: data.admin.email,
-          password: formData.adminPassword,
-        });
+      // The operator supplies this server-side secret once for this request.
+      // Never persist it, put it in a URL/body, or use the authenticated API helper.
+      const token = setupToken;
+      setSetupToken("");
+      const response = await fetch("/api/installer/install", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", "X-Install-Token": token },
+        body: JSON.stringify({
+          adminEmail: formData.adminEmail,
+          adminPassword: formData.adminPassword,
+          companyName: formData.companyName,
+        }),
+        signal: AbortSignal.timeout(120000),
+      });
+      if (!response.ok) {
+        if (response.status === 403) throw new Error("Setup token rejected or installation already completed. Verify the token and check installation status.");
+        if (response.status === 409) throw new Error("Installation is already in progress. Check installation status before retrying.");
+        throw new Error("Installation failed. Check server configuration and installation status before retrying.");
       }
+      const data = await response.json() as InstallResponse;
+      if (!data.success || !data.admin) throw new Error("Installation response was incomplete. Check status before retrying.");
+      return data;
+    },
+    retry: false,
+    onSuccess: (data) => {
+      setAdminEmail(data.admin?.email ?? "");
+      setFormData({ adminEmail: "", adminPassword: "", confirmPassword: "", companyName: "" });
       setStep("success");
-      queryClient.invalidateQueries({ queryKey: ["/api/installer/status"] });
+      // Don't immediately invalidate here: the outer router would unmount
+      // this success screen. The explicit login action reloads current status.
     },
     onError: (error: Error) => {
-      setErrors({ submit: error.message || t("install.validation.installFailed") });
+      setFormData(previous => ({ ...previous, adminPassword: "", confirmPassword: "" }));
+      setErrors({ submit: error.name === "TimeoutError" || error.name === "AbortError"
+        ? "Installation status is uncertain after a timeout. Check status before retrying."
+        : error.message || t("install.validation.installFailed") });
+      setStep("form");
     },
   });
 
+  const checkStatus = () => window.location.reload();
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
+
+    if (window.location.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
+      newErrors.submit = "Open the installer using HTTPS before entering credentials.";
+    }
+    if (!setupToken.trim()) {
+      newErrors.setupToken = "Enter the setup token configured by your server operator.";
+    }
 
     if (!formData.adminEmail) {
       newErrors.adminEmail = t("install.validation.emailRequired");
@@ -111,7 +151,7 @@ export default function InstallWizard() {
   };
 
   const handleInstall = () => {
-    if (validateForm()) {
+    if (!installMutation.isPending && validateForm()) {
       setStep("installing");
       installMutation.mutate();
     }
@@ -170,6 +210,10 @@ export default function InstallWizard() {
                 </Alert>
               )}
 
+              {!isChecking && (checkError || !checkData?.canInstall) && (
+                <Button variant="outline" onClick={checkStatus}>Check again</Button>
+              )}
+
               {checkData && (
                 <div className="space-y-4">
                   {checkData.checks.map((check, index) => (
@@ -225,6 +269,15 @@ export default function InstallWizard() {
               </div>
 
               <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="setupToken">Server setup token</Label>
+                  <Input id="setupToken" type="password" autoComplete="off"
+                    spellCheck={false} value={setupToken}
+                    onChange={(e) => setSetupToken(e.target.value)}
+                    data-testid="input-setup-token" />
+                  <p className="text-xs text-muted-foreground">Enter the INSTALL_SETUP_TOKEN configured privately on the server. Use HTTPS, or a local loopback connection.</p>
+                  {errors.setupToken && <p className="text-sm text-rose-600 dark:text-rose-400">{errors.setupToken}</p>}
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="companyName">{t("install.form.companyName")}</Label>
                   <Input
@@ -290,7 +343,9 @@ export default function InstallWizard() {
               {errors.submit && (
                 <Alert variant="destructive">
                   <XCircle className="h-4 w-4" />
-                  <AlertDescription>{errors.submit}</AlertDescription>
+                  <AlertDescription>{errors.submit}
+                    <Button variant="outline" size="sm" className="mt-2 block" onClick={checkStatus}>Check installation status</Button>
+                  </AlertDescription>
                 </Alert>
               )}
 
@@ -333,7 +388,7 @@ export default function InstallWizard() {
           </Card>
         )}
 
-        {step === "success" && adminCredentials && (
+        {step === "success" && adminEmail && (
           <Card className="border-emerald-600/20 dark:border-emerald-400/20">
             <CardHeader>
               <div className="flex items-center justify-center mb-4">
@@ -357,12 +412,9 @@ export default function InstallWizard() {
               <div className="space-y-3 p-4 rounded-lg border bg-muted/50">
                 <div className="space-y-1">
                   <p className="text-sm text-muted-foreground">{t("install.success.adminEmail")}</p>
-                  <p className="font-mono font-medium" data-testid="text-admin-email">{adminCredentials.email}</p>
+                  <p className="font-mono font-medium" data-testid="text-admin-email">{adminEmail}</p>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">{t("install.success.adminPassword")}</p>
-                  <p className="font-mono font-medium" data-testid="text-admin-password">{adminCredentials.password}</p>
-                </div>
+
               </div>
 
               <div className="space-y-3">

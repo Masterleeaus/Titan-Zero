@@ -10,7 +10,7 @@ The order is:
 
 1. Validate deployment mode, Node version, lockfile and PM2 registration.
 2. Run `npm ci`, build the app, and build the plugin backend. A failure here stops before database backup or migration.
-3. Resolve the database target, create and decode a pre-migration PostgreSQL archive, and publish it as a `.dump` file.
+3. Resolve the database target and deployment-only backup connection, create and decode a complete pre-migration PostgreSQL archive, and publish it as a `.dump` file.
 4. Apply `npm run db:migrate`.
 5. Recheck PM2, then restart the selected process or start it if it is absent. The script never starts a second process as a fallback after a failed restart.
 
@@ -51,6 +51,10 @@ The script supplies the staging database URL and port to the process. Do not rel
 
 The default production backup directory is `$HOME/supercharged-backups`. Set `DEPLOY_BACKUP_DIR` to use an approved alternative. In staging the default is `$HOME/supercharged-backups-$STAGING_PM2_NAME`; a custom staging backup directory also requires `PRODUCTION_BACKUP_DIR` so the script can reject physical overlap with production.
 
+A restricted application login may be unable to dump tables protected by forced row-level security (RLS). Keep that protection enabled. Provide a separate deployment-only `BACKUP_DATABASE_URL` through the operator's secret environment (not the application's `.env` or PM2 environment). The PostgreSQL administrator should provision a dedicated login narrowly scoped to the intended database: access to connect and read the entire backup scope, including schemas, tables and sequences, and the RLS bypass required for a **complete** dump. PostgreSQL `BYPASSRLS` is a cluster-level role attribute; do not give it to the runtime application login, do not grant superuser/DDL/write privileges just for backup, and use a distinct dedicated role with access restricted to the approved database. Verify access and rehearse restoration in scratch first. If the dedicated role is absent or cannot read every table, stop rather than producing a partial dump or disabling RLS.
+
+In staging use `STAGING_BACKUP_DATABASE_URL` supplied explicitly; an inherited production backup URL is ignored. Both must identify the same host, port and database as the corresponding migration URL; ambiguous connection-string target overrides are rejected. If no backup-specific URL is given, the script attempts the existing database login and stops if `pg_dump` fails. The backup password is kept out of pg_dump arguments and backup-only environment values are removed before migration/restart. The script never uses `--enable-row-security` to turn a restricted dump into an apparently successful partial backup.
+
 The script creates a private custom-format dump named `pre-deploy-<UTC timestamp>-<random suffix>.dump`. It uses restrictive directory and file permissions, checks the archive catalogue, decodes the archive without connecting to a database, and publishes the finished file atomically. An interrupted or incomplete `.partial` file is removed. Continue only after the script prints `Backup archive decoded successfully` and gives the final path.
 
 That message proves the archive could be read; it does **not** prove a restore. The deploy-time backup is local to the host and is not an off-host copy. The [backup plan](BACKUP_PLAN.md) records the intended off-host copies and the current gaps; this deploy script does not create the daily backup job, copy archives elsewhere, or rehearse a restore.
@@ -88,6 +92,12 @@ Do not work around a stop message by changing the database, PM2 registry, or scr
 | `PM2 initial start failed. Inspect PM2 and the backup.` | No prior app entry was found, but the new process failed to start. Inspect PM2 and the backup; do not retry blindly. |
 
 The script also stops on a non-zero app build, plugin backend build, `pg_dump`, archive verification, or unexpected shell command. Those failures happen before migration unless the failing operation is itself `npm run db:migrate`.
+
+## Migration 0076 and the compiled role catalogue
+
+Migration 0076's published SQL is unchanged. The safe migration runner wraps its historical backfill with a transaction-scoped table-owner exception when FORCE RLS would otherwise reject the backfill. It holds an exclusive lock, restores the exact pre-existing FORCE state before commit, and rolls the change back on failure. Use the reviewed runner; never manually disable RLS, alter the shipped migration file, grant the app role BYPASSRLS, or skip the migration. If a host has a manually edited migration or an incomplete earlier run, stop and compare the reviewed revision and actual schema/RLS state before continuing.
+
+The build now compiles and validates the workforce catalogue into `dist/roles`. The expected count excludes underscore-prefixed examples. No manual copy from the source tree is required. Boot acceptance must observe the workforce catalogue load line in addition to HTTP health and login; a healthy endpoint alone is not sufficient evidence that workforce roles are active.
 
 ## Recovery and rollback
 
