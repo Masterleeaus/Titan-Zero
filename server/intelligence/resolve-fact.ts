@@ -43,13 +43,45 @@ function validCandidate(candidate: FactCandidate, scope: FactScope): boolean {
     order.includes(candidate.source) && validValue(candidate.value) && typeof candidate.verified === "boolean" &&
     instant(candidate.observedAt) && instant(candidate.expiresAt) && candidate.expiresAt > candidate.observedAt;
 }
+// Preserve the same closed data boundary as the native request contract. Snapshot
+// descriptors, not property reads: inherited fields and getters are not evidence.
+const candidateKeys = ["companyId", "actorId", "field", "evidenceId", "revision", "source", "value", "verified", "observedAt", "expiresAt"] as const;
+export function snapshotFactCandidates(input: unknown): readonly FactCandidate[] | null {
+  try {
+    if (!Array.isArray(input) || input.length > 64) return null;
+    const result: FactCandidate[] = [];
+    for (let i = 0; i < input.length; i++) {
+      const entry = Object.getOwnPropertyDescriptor(input, String(i));
+      if (!entry || !entry.enumerable || !Object.hasOwn(entry, "value")) return null;
+      const item: unknown = entry.value;
+      if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+      const proto = Object.getPrototypeOf(item);
+      if (proto !== Object.prototype && proto !== null) return null;
+      if (Reflect.ownKeys(item).length !== candidateKeys.length) return null;
+      const fields: Record<string, unknown> = Object.create(null);
+      for (const key of candidateKeys) {
+        const field = Object.getOwnPropertyDescriptor(item, key);
+        if (!field || !field.enumerable || !Object.hasOwn(field, "value")) return null;
+        fields[key] = field.value;
+      }
+      // Only the snapshot is passed to the existing scoped value validation.
+      result.push(Object.freeze(fields) as unknown as FactCandidate);
+    }
+    return Object.freeze(result);
+  } catch {
+    return null;
+  }
+}
+
 export function resolveFact(scope: FactScope, candidates: readonly FactCandidate[]): FactResolution {
   if (!scope || !boundedId(scope.companyId) || !boundedId(scope.actorId) || !boundedId(scope.field) ||
       !instant(scope.nowMs) || typeof scope.verifiedOnly !== "boolean" || !Array.isArray(candidates) ||
       candidates.length > 64) return { kind: "unknown", reason: "invalid" };
+  const snapshot = snapshotFactCandidates(candidates);
+  if (!snapshot) return { kind: "unknown", reason: "invalid" };
   const ids = new Set<string>();
   const usable: FactCandidate[] = [];
-  for (const candidate of candidates) {
+  for (const candidate of snapshot) {
     if (!validCandidate(candidate, scope) || ids.has(candidate.evidenceId)) return { kind: "unknown", reason: "invalid" };
     ids.add(candidate.evidenceId);
     if (!candidate.verified || candidate.observedAt > scope.nowMs || candidate.expiresAt <= scope.nowMs) continue;
