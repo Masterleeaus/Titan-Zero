@@ -353,43 +353,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Scope is specific and checkable",
-      "levels": {
-        "meets": "Each area names its tasks, frequency and finish standard in words a client could check.",
-        "does_not_meet": "Areas or tasks are described only in general words, or an area in the scope is missing."
-      }
-    },
-    {
-      "criterion": "Claims are supportable",
-      "levels": {
-        "meets": "Every product, environmental, experience and reference claim has evidence, a recorded consent, or has been removed.",
-        "does_not_meet": "A claim remains with no evidence or consent on file."
-      }
-    },
-    {
-      "criterion": "Price can be traced",
-      "levels": {
-        "meets": "Each price line shows unit, quantity, rate and GST position, and the total equals the lines less any offer.",
-        "does_not_meet": "A total cannot be traced to its lines, or a line has no unit or quantity."
-      }
-    },
-    {
-      "criterion": "Offers are conditional and dated",
-      "levels": {
-        "meets": "Any offer states its condition, the full price it reduces, and its end date.",
-        "does_not_meet": "An offer has no condition, no end date, or no full price shown."
-      }
-    },
-    {
-      "criterion": "Proposal agrees with the agreement",
-      "levels": {
-        "meets": "Inclusions, exclusions and the complaint route match the service agreement and the quote terms.",
-        "does_not_meet": "The proposal and the agreement state different exclusions, response times or remedies, with no reason given."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.display_name}} proposal",

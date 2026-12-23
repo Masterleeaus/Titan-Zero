@@ -244,36 +244,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Standards come from written sources",
-      "levels": {
-        "meets": "Each rated standard can be traced to the role description or a written procedure.",
-        "does_not_meet": "A standard is invented for the review, or cannot be traced to a written source."
-      }
-    },
-    {
-      "criterion": "Ratings link to dated evidence",
-      "levels": {
-        "meets": "Each rating shows its evidence, date and source, and the comment explains the link.",
-        "does_not_meet": "A rating has no evidence, or the evidence has no date or source."
-      }
-    },
-    {
-      "criterion": "Staff member can respond",
-      "levels": {
-        "meets": "The staff member's comments are recorded, or a statement that they declined to comment is recorded.",
-        "does_not_meet": "The review is finalised without recording the staff member's response."
-      }
-    },
-    {
-      "criterion": "Improvement plan is measurable",
-      "levels": {
-        "meets": "Each action has a support item, a measure and a due date.",
-        "does_not_meet": "An action has no measure, no support item or no due date."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} staff performance review",
     "format": "form",

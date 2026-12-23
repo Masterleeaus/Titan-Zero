@@ -255,43 +255,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Scope is specific and observable",
-      "levels": {
-        "meets": "Each piece of work states the area, task and finish, and undefined words are avoided.",
-        "does_not_meet": "The scope uses general words such as full or as needed, with no definition."
-      }
-    },
-    {
-      "criterion": "Inclusions and exclusions can be checked",
-      "levels": {
-        "meets": "Each inclusion is a separate row, and each exclusion states its condition.",
-        "does_not_meet": "Several items are bundled together, or exclusions are missing."
-      }
-    },
-    {
-      "criterion": "Site assumptions are recorded",
-      "levels": {
-        "meets": "Access, power, water, surface condition and constraints used in pricing are recorded.",
-        "does_not_meet": "Pricing assumptions are not recorded, so a variation cannot be raised."
-      }
-    },
-    {
-      "criterion": "Price, terms and validity are complete",
-      "levels": {
-        "meets": "The price basis, tax statement, time window, terms, remedy, validity and acceptance method are all present.",
-        "does_not_meet": "One or more of these is missing, or the price basis is unclear."
-      }
-    },
-    {
-      "criterion": "Remedy and licence statements are accurate",
-      "levels": {
-        "meets": "The remedy is within the business's control, and any licence requirement is stated without implying the business holds a licence it does not hold.",
-        "does_not_meet": "The remedy promises an outcome the business cannot control, or implies a licence the business does not hold."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} quote and proposal",
     "format": "document",

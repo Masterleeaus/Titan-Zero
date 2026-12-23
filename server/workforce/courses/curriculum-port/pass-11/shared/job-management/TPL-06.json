@@ -264,36 +264,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Checks have observable entries",
-      "levels": {
-        "meets": "Each pre-start, during-job and completion tick is backed by an observation the person can describe.",
-        "does_not_meet": "Ticks are entered without observation, or the checklist is blank for a required check."
-      }
-    },
-    {
-      "criterion": "Hazards are controlled or stopped",
-      "levels": {
-        "meets": "Each hazard has a control, and any uncontrolled hazard has a recorded decision before the task starts.",
-        "does_not_meet": "A hazard is recorded with no control, or the task started before a decision was recorded."
-      }
-    },
-    {
-      "criterion": "Scope changes are recorded and agreed",
-      "levels": {
-        "meets": "Each change is recorded, with a photo reference and an agreed decision made before the extra work.",
-        "does_not_meet": "Extra work is done without a recorded change, or the change is recorded after the work."
-      }
-    },
-    {
-      "criterion": "Sign-off follows inspection",
-      "levels": {
-        "meets": "Sign-off is recorded after the customer inspects the work, or the reason for no sign-off is recorded.",
-        "does_not_meet": "Sign-off is recorded before inspection, or the job is marked complete with open issues."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} job checklist and sign-off",
     "format": "form",
