@@ -237,6 +237,7 @@ export default function LandingPage() {
               <Link href="/cleaning" className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">Browse cleaning guides <ArrowRight className="ml-2 h-4 w-4" /></Link>
               <Link href="/cleaning/quoting" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">Cleaning quote guide</Link>
               <Link href="/cleaning/job-costing" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">Job costing guide</Link>
+              <Link href="/cleaning/training" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">Staff training and AI knowledge</Link>
             </div>
           </div>
         </section>
