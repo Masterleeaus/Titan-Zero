@@ -97,7 +97,7 @@ export default function LandingPage() {
                   <Link href="/login">Get started <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="h-12 rounded-lg border-[#38424F] bg-transparent px-5 text-[#F0F3F6] hover:bg-[#171C22]">
-                  <a href="#workflow">Explore the workflow</a>
+                  <Link href="/features">Explore platform features</Link>
                 </Button>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#AAB4C0]">
@@ -143,6 +143,25 @@ export default function LandingPage() {
           </div>
         </section>
 
+        
+        <section className="px-5 pt-14 sm:px-8 lg:pt-18" aria-label="Cleaning services">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Cleaning work, clearly represented</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">From homes to commercial sites</h2></div>
+              <Link href="/use-cases" className="inline-flex items-center text-sm font-semibold">Explore use cases <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </div>
+            <div className="grid gap-3 lg:grid-cols-3">
+              {[
+                { src: "/images/titan-zero-domestic.webp", alt: "Professional cleaning a sofa in a residential living room", label: "Residential services" },
+                { src: "/images/titan-zero-deep-clean.webp", alt: "Cleaning team completing a detailed clean in a bright apartment", label: "Deep and end-of-lease cleans" },
+                { src: "/images/titan-zero-commercial.webp", alt: "Cleaner maintaining a modern shared office lobby", label: "Commercial services" },
+              ].map((image) => <figure key={image.src} className="group relative h-56 overflow-hidden rounded-xl border border-[#232A33] bg-[#12161B]">
+                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-4 pb-4 pt-12 text-sm font-semibold text-white">{image.label}</figcaption>
+              </figure>)}
+            </div>
+          </div>
+        </section>
         <section className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-2xl">
@@ -218,6 +237,27 @@ export default function LandingPage() {
         </section>
       </main>
 
+      
+        <section className="border-t border-[#232A33] bg-[#101317] px-5 py-16 sm:px-8 lg:py-20">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">What happens between the stages</p>
+            <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight">A connected service record gives every team a clearer next step.</h2>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ["Enquiry", "Record what the customer needs, the site details and the next conversation."],
+                ["Estimate and quote", "Set the service scope, options, inclusions and conditions."],
+                ["Booking and assignment", "Schedule accepted work and keep job instructions with the visit."],
+                ["Completion and quality", "Review completion details and evidence before moving forward."],
+                ["Invoice and payment", "Prepare the invoice from approved work and record payment status."],
+                ["Retention", "Keep service and customer history available for appropriate follow-up."],
+              ].map(([step, description]) => <article key={step} className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">{step}</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">{description}</p></article>)}
+            </div>
+            <div className="mt-6 flex flex-wrap gap-5 text-sm font-semibold">
+              <Link href="/features" className="inline-flex items-center">View platform features <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link href="/pricing" className="inline-flex items-center">Compare plans <ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </div>
+          </div>
+        </section>
       <footer className="border-t border-[#232A33] px-5 py-8 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <a href="https://titanzero.io" className="text-sm font-semibold tracking-wide text-[#F0F3F6]">Titan Zero</a>
