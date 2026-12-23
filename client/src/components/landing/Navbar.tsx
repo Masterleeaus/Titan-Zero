@@ -26,8 +26,8 @@ const routeThemeMap: Record<string, "dark" | "light"> = {
   "/use-cases": "dark",
   "/pricing": "dark",
   "/integrations": "dark",
-  "/blog": "light",
-  "/contact": "light",
+  "/blog": "dark",
+  "/contact": "dark",
 };
 
 export function Navbar() {
@@ -54,6 +54,7 @@ export function Navbar() {
   const isGraphiteRoute =
     location.startsWith("/cleaning") ||
     location.startsWith("/plugins") ||
+    location.startsWith("/blog") ||
     ["/start-cleaning-business", "/expand-cleaning-business", "/ai-for-cleaning-businesses"].includes(location);
   const pageTheme = routeThemeMap[location] || (isGraphiteRoute ? "dark" : "light");
   
