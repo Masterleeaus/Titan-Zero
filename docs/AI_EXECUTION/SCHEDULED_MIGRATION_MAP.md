@@ -1,13 +1,15 @@
 # Scheduled → Supercharged MVP migration map
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
+
 **Status:** Source-side analysis for review. Not a completion claim and not an implementation.
 
-> This document records the donor inspection and target gaps at that snapshot. For current implementation and release status, see [#630](https://github.com/Masterleeaus/Supercharged/issues/630). The canonical company service catalogue now exists in Supercharged; do not create another one.
+> This document records the donor inspection and target gaps at that snapshot. For current implementation and release status, see [#630](https://github.com/Masterleeaus/Titan-Zero/issues/630). The canonical company service catalogue now exists in Supercharged; do not create another one.
 
 **Author:** Claude account 2 (donor-source analyst). Target implementation, schema and migrations stay with ChatGPT.
 **Source repository:** [Masterleeaus/Scheduled](https://github.com/Masterleeaus/Scheduled)
 **Source commit inspected:** `d0e153997737fe205b05c8d72e420ab98cf59fe3` (14 Dec 2026)
-**Target issue:** [Supercharged #630](https://github.com/Masterleeaus/Supercharged/issues/630)
+**Target issue:** [Supercharged #630](https://github.com/Masterleeaus/Titan-Zero/issues/630)
 **Related:** Sorted map (#629, PR #639) owns enquiry, quote and job semantics. This map owns scheduling authority.
 
 ## Architecture rule

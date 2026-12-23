@@ -1,12 +1,14 @@
 # Sorted → Supercharged MVP migration map
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
+
 **Status:** Initial target-side reconnaissance; not a completion claim.  
 **Historical author:** ChatGPT (initial target reconnaissance). This map does not assign work; use [START_HERE.md](../../START_HERE.md).
 
 **Source repository:** [Masterleeaus/Sorted](https://github.com/Masterleeaus/Sorted)  
 **Source commit inspected:** `dc9bade08c799813e3e2079323b07e7cdc7a01b8`  
 **Source licence:** MIT, Copyright © 2026 Dovetails Services LLC. Preserve the copyright and licence notice in any copied/adapted substantial source.  
-**Target issue:** [Supercharged #629](https://github.com/Masterleeaus/Supercharged/issues/629)
+**Target issue:** [Supercharged #629](https://github.com/Masterleeaus/Titan-Zero/issues/629)
 
 ## Architecture rule
 
@@ -28,7 +30,7 @@ This is selective capability migration into the single Supercharged app. Do not 
 
 ## Important target-side findings
 
-- Supercharged is not starting from an empty business schema. The active `shared/schema.ts` already declares company-scoped `clients`, `properties`, `property_contacts`, `work_orders`, `visits`, `estimates`, `quote_requests`, `service_agreements` and `maintenance_plans`.
+- Titan Zero is not starting from an empty business schema. The active `shared/schema.ts` already declares company-scoped `clients`, `properties`, `property_contacts`, `work_orders`, `visits`, `estimates`, `quote_requests`, `service_agreements` and `maintenance_plans`.
 - Those declarations are not proof that the tables exist in a deployed database. The active numbered SQL migration chain inspected does **not** create `companies`, `clients`, `properties`, `work_orders`, `visits` or `estimates`; migration 0017 explicitly records that no `companies` table existed at that point. The current 0031 tenant-RLS table registry also omits these business-domain tables. They are presently schema declarations without a complete active migration/RLS path.
 - The active Express route tree has no dedicated business CRUD route for clients, properties, estimates or work orders. Existing `/api/crm` is lead management; `/api/contacts` is communications/campaign contacts.
 - The existing `invoices` table is platform subscription/payment billing, not a service-business invoice. Keep those domains separate.
