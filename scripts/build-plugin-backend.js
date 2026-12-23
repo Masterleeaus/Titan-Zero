@@ -24,26 +24,34 @@ console.log('║     Building Plugin Backend (TypeScript → JavaScript)      �
 console.log('╚════════════════════════════════════════════════════════════╝');
 console.log('');
 
+const targetPlugins = process.argv.slice(2);
 if (!fs.existsSync(pluginsDir)) {
+  if (targetPlugins.length) {
+    console.error('Requested plugin directory is missing');
+    process.exit(1);
+  }
   console.log('No plugins directory found. Skipping.');
   process.exit(0);
 }
-const targetPlugins = process.argv.slice(2);
 let plugins = fs.readdirSync(pluginsDir, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => entry.name);
 
 if (plugins.length === 0) {
+  if (targetPlugins.length) {
+    console.error('Requested plugin directory is missing');
+    process.exit(1);
+  }
   console.log('No plugins found. Skipping.');
   process.exit(0);
 }
 
 if (targetPlugins.length > 0) {
-  plugins = plugins.filter(p => targetPlugins.includes(p));
-  if (plugins.length === 0) {
-    console.log(`No matching plugins found for: ${targetPlugins.join(', ')}`);
-    process.exit(0);
+  if (targetPlugins.some(name => !plugins.includes(name))) {
+    console.error('Requested plugin directory is missing');
+    process.exit(1);
   }
+  plugins = plugins.filter(p => targetPlugins.includes(p));
   console.log(`Building only specified plugin(s): ${plugins.join(', ')}`);
 } else {
   console.log(`Found ${plugins.length} plugin(s): ${plugins.join(', ')}`);
