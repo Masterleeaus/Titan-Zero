@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
-  BELOW_FLOOR, ROLLBACK_FLOOR, diffCatalog, downFileFor, manifestFiles, rollbackOrder,
+  BELOW_FLOOR, ROLLBACK_FLOOR, RETAINED_SECURITY_DOWNS, diffCatalog, downFileFor, manifestFiles, rollbackOrder,
 } from '../../scripts/check-rollback-floor.mjs';
 
 const dir = new URL('../../migrations/', import.meta.url);
@@ -82,4 +82,15 @@ test('the floor is documented and the CI job runs the check', () => {
   const ci = readFileSync(new URL('../../.github/workflows/pr-checks.yml', import.meta.url), 'utf8');
   assert.match(ci, /run: node scripts\/check-rollback-floor\.mjs/);
   assert.match(ci, /ROLLBACK_PG_DISPOSABLE: 'true'/);
+});
+
+
+test('0093 is the only declared retained security refusal and cannot silently weaken RLS', () => {
+  const file = '0093_approvals_tenant_authority.down.sql';
+  assert.deepEqual(RETAINED_SECURITY_DOWNS, { [file]: { code: '55000', message: 'Approval tenant authority must remain enforced during application rollback' } });
+  assert.ok(rollbackOrder(manifestFiles()).includes(file));
+  assert.match(statements(read(file)), /^BEGIN;\s*DO \$guard\$ BEGIN\s*RAISE EXCEPTION 'Approval tenant authority must remain enforced during application rollback' USING ERRCODE='55000';\s*END \$guard\$;\s*COMMIT;$/);
+  const doc = readFileSync(new URL('../../docs/MIGRATION_ROLLBACK.md', import.meta.url), 'utf8');
+  assert.match(doc, /0093[^\n]*refuses/);
+  assert.match(doc, /Never skip the refusal in an actual rollback/);
 });

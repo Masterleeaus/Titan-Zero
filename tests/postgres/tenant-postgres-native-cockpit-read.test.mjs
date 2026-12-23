@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import pg from 'pg';
 import express from 'express';
+import {register as registerTsx} from 'tsx/esm/api';
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './support/tenancy-migration-chain.mjs';
 import {createNativeCockpitReader} from '../../server/routes/core/native-cockpit-read.ts';
 import {createCockpitRouter} from '../../server/routes/cockpit-routes.ts';
@@ -14,7 +15,7 @@ const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222
 const RUN_A='33333333-3333-4333-8333-333333333333',RUN_B='44444444-4444-4444-8444-444444444444';
 test('fresh canonical migration and mounted scoped cockpit: owner/admin read, member/foreign deny, no approve action or private payload',{skip:!enabled,timeout:60000},async()=>{
  const scratch=await createScratchDatabase(),pool=new pg.Pool({connectionString:scratch.url,max:4});
- let server,realPool;
+ let server,realPool,unregisterTsx;
  try{
   await ensureRestrictedRole(pool);
   await pool.query(`CREATE TABLE companies(id uuid PRIMARY KEY,name text NOT NULL);
@@ -34,6 +35,9 @@ test('fresh canonical migration and mounted scoped cockpit: owner/admin read, me
   await pool.query("INSERT INTO workforce_runs(id,company_id,status,team,limits,budget_max_tokens,budget_max_tool_calls,retry,reason,created_at,updated_at) VALUES($1,$3,'failed','{\"coordinator\":\"operations\"}','{}',0,1,'{}','private-run-marker',now()-interval '5 hours',now()),($2,$4,'completed','{\"coordinator\":\"foreign-team\"}','{}',0,1,'{}','foreign-run-marker',now()-interval '5 hours',now())",[RUN_A,RUN_B,A,B]);
   await pool.query("INSERT INTO approvals(id,company_id,action,params,context,status,expires_at,created_at) VALUES('a-pending',$1,'customer_messages.draft','{\"private\":\"private-payload-marker\"}','{\"secret\":\"private-context-marker\"}','pending',(now() AT TIME ZONE 'UTC')+interval '4 hours',(now() AT TIME ZONE 'UTC')-interval '6 hours'),('b-pending',$2,'foreign.action','{}','{}','pending',(now() AT TIME ZONE 'UTC')+interval '4 hours',(now() AT TIME ZONE 'UTC')-interval '6 hours')",[A,B]);
   process.env.DATABASE_URL=scratch.url;process.env.NODE_ENV='test';process.env.JWT_SECRET='synthetic-cockpit-test-secret';delete process.env.AUTH_DATABASE_URL;delete process.env.AUTH_SECRETS_ISOLATED;
+  // Only the mounted production auth/db imports need the repo's TSX resolver for
+  // extensionless imports and aliases under CI's native Node transform-types runner.
+  unregisterTsx=registerTsx();
   const {authenticateToken,generateShortAccessToken}=await import('../../server/middleware/auth.ts');
   const db=await import('../../server/db.ts');realPool=db.pool;
   const app=express();app.use(express.json());
@@ -78,5 +82,5 @@ test('fresh canonical migration and mounted scoped cockpit: owner/admin read, me
   await assert.rejects(withTenant(pool,A,db=>db.query("DELETE FROM approvals WHERE id='a-pending'"),{appRole:'desk_app'}),{code:'42501'});
   const preserved=(await pool.query("SELECT id,status FROM approvals ORDER BY id")).rows;
   assert.deepEqual(preserved,[{id:'a-pending',status:'pending'},{id:'b-pending',status:'pending'}]);
- }finally{if(server)await new Promise(r=>{server.close(r);server.closeAllConnections();});await realPool?.end();await pool.end();await scratch.drop();}
+ }finally{if(server)await new Promise(r=>{server.close(r);server.closeAllConnections();});await realPool?.end();await pool.end();await scratch.drop();unregisterTsx?.();}
 });
