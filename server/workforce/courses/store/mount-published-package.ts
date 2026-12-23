@@ -5,21 +5,33 @@
 import type { TenantPool } from "../../../infrastructure/database/tenant-context.ts";
 import { createCourseKnowledgeSearchPort, type CourseKnowledgeSearchPortOptions } from "./search-port.ts";
 import { createPublishedRevisionReader, persistPublishedPackage } from "./pg-publication-store.ts";
+import { createPgLearnerContextProvider, type NativeLearnerContextOptions } from "./pg-learner-context.ts";
 
-export interface PublishedAcademyMountOptions {
+interface PublishedAcademyMountBase {
   pool: TenantPool;
   repositoryRoot: string;
   manifestSha256: string;
-  getLearnerContext: CourseKnowledgeSearchPortOptions["getLearnerContext"];
 }
 
+export type PublishedAcademyMountOptions = PublishedAcademyMountBase & (
+  | { getLearnerContext: CourseKnowledgeSearchPortOptions["getLearnerContext"]; nativeLearnerContext?: never }
+  | { nativeLearnerContext: Pick<NativeLearnerContextOptions, "tiers" | "verticalId">; getLearnerContext?: never }
+);
+
 export async function mountPublishedAcademy(options: PublishedAcademyMountOptions) {
-  if (typeof options.getLearnerContext !== "function") throw new Error("Verified Academy learner context is required");
+  const getLearnerContext = options.nativeLearnerContext
+    ? createPgLearnerContextProvider({
+      ...options.nativeLearnerContext,
+      pool: options.pool,
+      manifestSha256: options.manifestSha256,
+    })
+    : options.getLearnerContext;
+  if (typeof getLearnerContext !== "function") throw new Error("Verified Academy learner context is required");
   const receipt = await persistPublishedPackage(options.pool, options.repositoryRoot, options.manifestSha256);
   const store = createPublishedRevisionReader(options.pool, receipt.manifestSha256);
   const knowledgeSearch = createCourseKnowledgeSearchPort({
     store,
-    getLearnerContext: options.getLearnerContext,
+    getLearnerContext,
     // Published native package must never inherit internal draft access.
     env: {},
   });
