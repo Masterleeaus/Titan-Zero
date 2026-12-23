@@ -6,6 +6,8 @@
  * statement, so the VoltOps check runs before any module that loads
  * @voltagent is evaluated. Do not move the check back into index.ts.
  */
+// Load the same environment the app will use before evaluating the guard.
+import "./runtime-environment.ts";
 import { assertNoVoltOpsKeys } from "./integrations/voltagent/guard.ts";
 
 assertNoVoltOpsKeys();

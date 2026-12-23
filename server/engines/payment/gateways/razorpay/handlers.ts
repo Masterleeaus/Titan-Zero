@@ -5,6 +5,7 @@
  */
 
 import { storage } from '../../../../storage';
+import { isPluginOriginPlan, isPluginOriginReference, LEGACY_PLUGIN_BILLING_ERROR } from '../../legacy-plugin-boundary';
 import { NotificationService } from '../../../../services/notification-service';
 import { syncUserWithSubscription, applyPlanCredits } from '../../../../services/membership-service';
 import { emailService } from '../../../../services/email-service';
@@ -40,6 +41,7 @@ export async function handleSubscriptionActivated(
   }
 
   const plan = await storage.getPlan(planId);
+  if (isPluginOriginPlan(plan)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (!plan) {
     return { success: false, error: 'Plan not found' };
   }
@@ -53,6 +55,7 @@ export async function handleSubscriptionActivated(
 
   // Check if user already has a subscription (from any gateway)
   const existingSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, existingSub)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
 
   if (existingSub) {
     // Update existing subscription instead of creating a duplicate
@@ -180,6 +183,7 @@ export async function handleSubscriptionCharged(
   }
 
   const userSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, userSub) || await isPluginOriginReference(storage, { planId: notes.planId })) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (!userSub) {
     return { success: false, error: 'User subscription not found' };
   }
@@ -277,6 +281,7 @@ export async function handleSubscriptionPending(
   }
 
   const userSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, userSub) || await isPluginOriginReference(storage, { planId: notes.planId })) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (userSub) {
     await storage.updateUserSubscription(userSub.id, {
       status: 'past_due',
@@ -304,6 +309,7 @@ export async function handleSubscriptionHalted(
   }
 
   const userSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, userSub) || await isPluginOriginReference(storage, { planId: notes.planId })) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (userSub) {
     await storage.updateUserSubscription(userSub.id, {
       status: 'past_due',
@@ -337,6 +343,7 @@ export async function handleSubscriptionCancelled(
   }
 
   const userSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, userSub) || await isPluginOriginReference(storage, { planId: notes.planId })) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (userSub) {
     await storage.updateUserSubscription(userSub.id, {
       status: 'cancelled',
@@ -368,6 +375,7 @@ export async function handleSubscriptionCompleted(
   }
 
   const userSub = await storage.getUserSubscription(userId);
+  if (await isPluginOriginReference(storage, userSub) || await isPluginOriginReference(storage, { planId: notes.planId })) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   if (userSub) {
     await storage.updateUserSubscription(userSub.id, {
       status: 'cancelled',
@@ -494,6 +502,7 @@ export async function handleRefundCreated(
   }
 
   const transaction = await storage.getPaymentTransactionByGatewayId('razorpay', paymentId);
+  if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
 
   if (!transaction) {
     return { success: false, error: 'Transaction not found for refund' };
@@ -560,6 +569,7 @@ export async function handleDispute(
   }
 
   const transaction = await storage.getPaymentTransactionByGatewayId('razorpay', paymentId);
+  if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
 
   if (!transaction) {
     return { success: false, error: 'Transaction not found for dispute' };

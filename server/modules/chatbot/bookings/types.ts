@@ -92,6 +92,9 @@ export interface AppointmentRecord {
   serviceId: string | null;
   /** The service's version when the booking was made. Set exactly when serviceId is; never changes afterwards. */
   serviceVersion: number | null;
+  /** Recurring cleans (#706/#630): the series this visit belongs to, and its place in it (1 first). */
+  seriesId: string | null;
+  seriesIndex: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -116,6 +119,9 @@ export interface NewAppointment {
   currency?: string | null;
   serviceId?: string | null;
   serviceVersion?: number | null;
+  /** Recurring cleans (#706/#630, 0088): the series and the visit's place in it, 1 first. Both or neither. */
+  seriesId?: string | null;
+  seriesIndex?: number | null;
 }
 
 /** One row of the business service catalogue (business_services, migration 0046), as bookings read it (#630). */
@@ -169,6 +175,31 @@ export interface StaffHoursRecord {
 export interface NewStaffHours {
   timezone: string;
   availability: WeeklyAvailability;
+}
+
+/**
+ * A short hold on a time while a customer finishes booking (#630, Scheduled hold(), table chatbot_booking_holds from
+ * 0052). Live while releasedAt is null and expiresAt is in the future. A live hold blocks the time for everyone else
+ * on its calendar and for its staff member; the booking made with it releases it.
+ */
+export interface HoldRecord {
+  id: string;
+  companyId: string;
+  calendarId: string;
+  staffUserId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  expiresAt: Date;
+  releasedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface NewHold {
+  calendarId: string;
+  staffUserId: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  expiresAt: Date;
 }
 
 /** Leave, a day off or other blocked time for one staff member (#630, migration 0055). Always blocks. */

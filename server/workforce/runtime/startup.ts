@@ -49,6 +49,7 @@ import { commercialDraftEnvironment, createCommercialRuntimeConfig } from './com
 import { CUSTOMER_MEMBERSHIP_SQL } from '../../routes/core/customer-access.ts';
 import { isCompanyRole } from '../../routes/company-invitations.ts';
 import type { TenantOverdueRunnerDeps } from '../smart-tasks/tenant-overdue-runner.ts';
+import { scheduleTeamMorningBrief, TEAM_MORNING_BRIEF_JOB } from './team-morning-brief.ts';
 import { QUOTE_REVIEW_SPEC } from '../smart-tasks/review-task-spec.ts';
 
 export type StartupLogger = Pick<Console, 'log' | 'error'>;
@@ -74,6 +75,7 @@ export interface WorkforceStartupDeps {
     enabled: () => boolean;
     authorize: TenantOverdueRunnerDeps['authorize'];
   };
+  teamMorningBrief?: { companyDb: SqlExecutor; pool: TenantPool; enabled: () => boolean; listAgents: (companyId:string)=>Promise<readonly import('../roster.ts').RosterAgent[]> };
   /** Same trusted shape for the quote follow-up review (#613), with its own rollout switch. */
   quoteSweep?: {
     companyDb: SqlExecutor;
@@ -488,6 +490,14 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
         report:counts=>logger.log(`[workforce] completion sweep ${JSON.stringify(counts)}`)});
       jobs.push(COMPLETION_SWEEP_JOB_ID);
     }catch{logger.error('[workforce] completion_sweep_not_configured');}
+  }
+
+  if(runtime!==null&&scheduler!==null&&deps.teamMorningBrief){
+    try{
+      const cfg=deps.teamMorningBrief;
+      scheduleTeamMorningBrief({...cfg,runtime,schedule:scheduler.schedule,now,enabled:()=>!stopped&&cfg.enabled()===true});
+      jobs.push(TEAM_MORNING_BRIEF_JOB);
+    }catch{logger.error('[workforce] team_morning_brief_not_configured');}
   }
 
   setActiveWorkforceRuntime(runtime);

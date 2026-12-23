@@ -24,10 +24,10 @@ async function readReview(runtime:WorkforceRuntime,principal:SitePrincipal,runId
  const a=creations[0];
  const requestId=a.data.siteReviewRequestId;
  const review=a.data.siteReviewId;
- if(a.companyId!==company || a.runId!==runId || a.data.siteReviewConnectionId!==principal.connectionId ||
+ if(a.companyId!==company || a.runId!==runId || a.data.siteReviewConnectionId!==principal.connectionId || a.data.siteReviewPairingRevision!==principal.pairingRevision ||
    typeof requestId!=='string' || !isSiteReview(review) || (expected!==undefined && review!==expected) ||
    typeof a.data.siteReviewAgentId!=='string' || typeof a.data.siteReviewLeadId!=='string' || a.data.modelRequestedBy!==undefined ||
-   siteReviewRunId(company,{connectionId:principal.connectionId,requestId})!==runId ||
+   siteReviewRunId(company,{connectionId:principal.connectionId,requestId,pairingRevision:principal.pairingRevision})!==runId ||
    run.team.id!==SITE_REVIEWS[review].team || run.team.coordinator!==SITE_REVIEWS[review].role)return null;
  const summary=run.status==='completed'?decodeReviewSummary(run.reason):null;
  if(run.status==='completed' && (!summary || summary.review!==review))return null;
@@ -54,7 +54,7 @@ export function createPaidFrontDeskDispatch(listAgents?:ListAgents):PaidDispatch
    if(!listAgents)return null;
    try{
     if(command.kind==='team.status')return await readReview(runtime,principal,command.runId,authorize,listAgents);
-    const identity={connectionId:principal.connectionId,requestId:command.requestId};
+    const identity={connectionId:principal.connectionId,requestId:command.requestId,pairingRevision:principal.pairingRevision};
     const runId=siteReviewRunId(principal.companyId,identity);
     if(!runId)return null;
     if(command.kind==='team.lookup')return await readReview(runtime,principal,runId,authorize,listAgents);
@@ -67,7 +67,7 @@ export function createPaidFrontDeskDispatch(listAgents?:ListAgents):PaidDispatch
     return await readReview(runtime,principal,runId,authorize,listAgents,review);
    }catch{return null;}
   }
-  const result=await runtime.draftForSite(principal.companyId,{connectionId:principal.connectionId,requestId:command.requestId},authorize,{
+  const result=await runtime.draftForSite(principal.companyId,{connectionId:principal.connectionId,requestId:command.requestId,pairingRevision:principal.pairingRevision},authorize,{
    system:'You are the reactive Front Desk business assistant. Be professional, friendly, practical and concise. Prepare the requested text for human review using only the information supplied. Ask for missing details instead of guessing. Do not claim to have read business records, invent facts, send communications, make commitments, confirm bookings or change anything. Return plain text only.',
    prompt:compactText(command.text),maxOutputTokens:256,
   });

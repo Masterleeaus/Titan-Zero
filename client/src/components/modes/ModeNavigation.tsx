@@ -1,14 +1,13 @@
 import { Link, useLocation } from "wouter";
-import { Inbox, Megaphone } from "lucide-react";
+import { MODE_ICONS } from "@/lib/mode-navigation-icons";
 import { MODE_DESTINATIONS, selectedMode } from "@/lib/mode-navigation";
 import { useDeskProductMode } from "@/hooks/useDeskProductMode";
 import type { ProductMode } from "@/lib/desk-product-mode";
 
-const ICONS = { marketing: Megaphone, inbox: Inbox };
 function ModeLink({ mode, label, href }: { mode: ProductMode; label: string; href: string }) {
   const { loading, availability } = useDeskProductMode(mode);
   const [pathname] = useLocation();
-  const Icon = ICONS[mode];
+  const Icon = MODE_ICONS[mode];
   const unavailable = !loading && !availability.available;
   return <Link href={href} aria-current={selectedMode(pathname) === mode ? "page" : undefined}
     data-testid={`mode-nav-${mode}`}

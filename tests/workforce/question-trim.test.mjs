@@ -121,7 +121,7 @@ test('Front Desk drafts send the question with extra whitespace removed', async 
     },
   });
   try {
-    const principal = { kind: 'front_desk_site', companyId: A, connectionId: 'c1', siteId: 's1' };
+    const principal = { kind: 'front_desk_site', companyId: A, connectionId: 'c1', siteId: 's1',pairingRevision:'1767225600.000000' };
     const result = await dispatchPaidFrontDesk({ principal, command: { kind: 'assistant.draft', requestId: 'q1', text: 'Write   a reply\n\n\n\nabout  Tuesday' }, authorize: async () => true });
     assert.equal(result.kind, 'draft');
     assert.deepEqual(prompts, ['Write a reply\n\nabout Tuesday']);

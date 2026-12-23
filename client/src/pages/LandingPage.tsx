@@ -3,6 +3,10 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { SEOHead } from "@/components/landing/SEOHead";
 import { Navbar } from "@/components/landing/Navbar";
+import { PLATFORM_UI_NAME } from "@shared/brand";
+import { useBranding } from "@/components/BrandingProvider";
+import { useSeoSettings } from "@/hooks/useSeoSettings";
+import { isFirstPartyMarketing, resolveLandingSeo } from "@/lib/landing-seo";
 
 const workflow = [
   { label: "Enquiry", icon: MessageSquareText },
@@ -48,16 +52,14 @@ const plans = [
 ];
 
 export default function LandingPage() {
+  const { branding } = useBranding();
+  const { hostname, origin } = window.location;
+  const { data: seoSettings } = useSeoSettings(!isFirstPartyMarketing(hostname));
+  const seo = resolveLandingSeo({ hostname, origin, appName: branding.app_name || PLATFORM_UI_NAME, settings: seoSettings });
 
   return (
     <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]" data-testid="landing-page">
-      <SEOHead
-        title="Titan Zero | Cleaning Business Operating System"
-        description="Run a cleaning business from one connected workspace for enquiries, quotes, bookings, jobs, invoices and payments."
-        canonicalUrl="https://titanzero.pro"
-        ogSiteName="Titan Zero"
-        keywords={["cleaning business software", "cleaning business management", "cleaning scheduling", "cleaning quotes and jobs"]}
-      />
+      <SEOHead {...seo} />
 
       <Navbar />
 

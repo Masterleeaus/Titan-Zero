@@ -12,10 +12,11 @@
  * Usage: node scripts/build-server-deps.js
  */
 
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { tmpdir } from 'os';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +30,8 @@ console.log('');
 const filesToCompile = [
   'shared/schema.ts',
   'server/db.ts',
+  'server/runtime-environment.ts',
+  'server/auth/auth-pool-mode.ts',
   'server/storage.ts',
   'server/storage/types.ts',
   'server/storage/index.ts',
@@ -48,6 +51,14 @@ const filesToCompile = [
   'server/services/form-elevenlabs-tool.ts',
 ];
 
+// Only explicit .ts paths need their suffix replaced; existing JavaScript/JSON
+// imports must retain their suffix and extensionless TypeScript imports gain .js.
+function compiledSpecifier(specifier) {
+  if (specifier.endsWith('.ts')) return specifier.slice(0, -3) + '.js';
+  if (/\.(?:js|mjs|cjs|json)$/.test(specifier)) return specifier;
+  return specifier + '.js';
+}
+
 function fixImportPaths(filePath, content) {
   const dir = path.dirname(filePath);
   
@@ -58,20 +69,23 @@ function fixImportPaths(filePath, content) {
       const relativePath = path.relative(path.join(projectRoot, dir), sharedDir);
       const normalizedPath = relativePath.replace(/\\/g, '/');
       const prefix = normalizedPath.startsWith('.') ? normalizedPath : './' + normalizedPath;
-      return `from "${prefix}/${modulePath}.js"`;
+      return `from "${compiledSpecifier(`${prefix}/${modulePath}`)}"`;
     }
   );
   
   content = content.replace(
     /from\s+["'](\.\.?\/[^"']+)["']/g,
     (match, importPath) => {
-      if (importPath.endsWith('.js') || importPath.endsWith('.json')) {
-        return match;
-      }
-      return `from "${importPath}.js"`;
+      return `from "${compiledSpecifier(importPath)}"`;
     }
   );
   
+  // A relative side-effect import (the runtime environment loader) is also an
+  // actual ESM dependency, not a from-clause. Match only a whole import line.
+  content = content.replace(
+    /^(\s*import\s+)(["'])(\.\.?\/[^"']+)\2; *$/gm,
+    (match, prefix, quote, importPath) => `${prefix}${quote}${compiledSpecifier(importPath)}${quote};`
+  );
   return content;
 }
 
@@ -104,6 +118,54 @@ async function compileFile(relativePath) {
   }
 }
 
+// The standalone generated DB entry is shipped in the production image. A
+// successful esbuild invocation does not prove Node can resolve its imports.
+function verifyCompiledDatabaseEntry() {
+  const entry = pathToFileURL(path.join(projectRoot, 'server/db.js')).href;
+  const fixtureDir = fs.mkdtempSync(path.join(tmpdir(), 'tz-compiled-db-'));
+  const fixtureEnv = path.join(fixtureDir, '.env');
+  let result;
+  try {
+    fs.writeFileSync(fixtureEnv, [
+      'DATABASE_URL=postgres://fixture@127.0.0.1:1/compiled_file_fixture',
+      'AUTH_DATABASE_URL=postgres://fixture@127.0.0.1:1/compiled_file_auth_fixture',
+      'PORT=5000',
+      'TZ_COMPILED_FIXTURE_MARKER=loaded',
+    ].join('\n'), { mode: 0o600 });
+    result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    const { pool, authPool } = await import(${JSON.stringify(entry)});
+    if (pool.totalCount !== 0 || authPool !== pool ||
+        new URL(pool.options.connectionString).pathname !== '/compiled_entry_fixture' ||
+        process.env.PORT !== '5050' || process.env.TZ_COMPILED_FIXTURE_MARKER !== 'loaded') {
+      throw new Error('Compiled database entry did not preserve the synthetic configuration');
+    }
+    await pool.end();
+  `], {
+    cwd: projectRoot,
+    env: {
+      PATH: process.env.PATH,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://fixture@127.0.0.1:1/compiled_entry_fixture',
+      AUTH_DATABASE_URL: '',
+      AUTH_SECRETS_ISOLATED: 'false',
+      PORT: '5050',
+      DOTENV_CONFIG_OVERRIDE: 'true',
+      DOTENV_CONFIG_PATH: fixtureEnv,
+    },
+    encoding: 'utf8',
+    timeout: 60000,
+    });
+  } finally {
+    fs.rmSync(fixtureDir, { recursive: true, force: true });
+  }
+  if (result.status !== 0) {
+    // No deployment secrets are present in the child; its error code and import
+    // stack can identify a missing emitted dependency.
+    throw new Error('Compiled database entry failed to load: ' + (result.stderr || result.error?.message || result.status));
+  }
+  console.log('✅ Verified standalone compiled database module loads without opening a connection');
+}
+
 async function main() {
   let successCount = 0;
   let failCount = 0;
@@ -120,6 +182,7 @@ async function main() {
     console.log(`❌ ${failCount} failed`);
     process.exit(1);
   }
+  verifyCompiledDatabaseEntry();
   console.log('');
 }
 

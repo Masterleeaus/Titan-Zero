@@ -82,6 +82,8 @@ export function createBookingRoutesService(deps: BookingsAdapterDeps): BookingSe
       currency: record.currency,
       serviceId: record.serviceId,
       serviceVersion: record.serviceVersion,
+      seriesId: record.seriesId,
+      seriesIndex: record.seriesIndex,
       createdAt: record.createdAt.toISOString(),
       updatedAt: record.updatedAt.toISOString(),
     };
@@ -105,6 +107,7 @@ export function createBookingRoutesService(deps: BookingsAdapterDeps): BookingSe
       metadata: Object.keys(rest).length > 0 ? rest : undefined,
       service_id: input.serviceId,
       staff_user_id: input.staffUserId,
+      ...(input.holdId === undefined ? {} : { hold_id: input.holdId }),
     };
   };
 
@@ -134,6 +137,29 @@ export function createBookingRoutesService(deps: BookingsAdapterDeps): BookingSe
         durationMinutes: result.durationMinutes, from: result.from, to: result.to,
         slots: result.slots.map(slot => ({ start: slot.start, end: slot.end })),
       };
+    },
+
+    async holdSlot(companyId, input) {
+      const calendarId = await calendarIdFor(companyId, input.calendarId);
+      const hold = await service.holdSlot(companyId, {
+        calendar_id: calendarId,
+        staff_user_id: input.staffUserId,
+        starts_at: input.startsAt,
+        ends_at: input.endsAt,
+        ttl_seconds: input.ttlSeconds,
+      });
+      return {
+        id: hold.id,
+        calendarId: input.calendarId,
+        startsAt: hold.startsAt.toISOString(),
+        endsAt: hold.endsAt.toISOString(),
+        staffUserId: hold.staffUserId,
+        expiresAt: hold.expiresAt.toISOString(),
+      };
+    },
+
+    async releaseHold(companyId, id) {
+      return service.releaseHold(companyId, id);
     },
 
     async listBookings(companyId, query: BookingListQuery) {
@@ -176,6 +202,37 @@ export function createBookingRoutesService(deps: BookingsAdapterDeps): BookingSe
           ? await service.waitlist(companyId, payload, options)
           : await service.book(companyId, payload, options);
       return viewOf(companyId, record);
+    },
+
+    async createSeries(companyId, input, write) {
+      const calendarId = await calendarIdFor(companyId, input.calendarId);
+      const result = await service.bookSeries(companyId, {
+        ...toSliceInput(calendarId, input),
+        repeat_every: input.repeatEvery,
+        repeat_count: input.repeatCount,
+      }, { idempotencyKey: write.idempotencyKey, actor: write.actor });
+      return { seriesId: result.seriesId, appointments: await Promise.all(result.appointments.map(row => viewOf(companyId, row))) };
+    },
+
+    async getSeries(companyId, id) {
+      try {
+        const rows = await service.listSeries(companyId, id);
+        return { seriesId: rows[0]!.seriesId!, appointments: await Promise.all(rows.map(row => viewOf(companyId, row))) };
+      } catch (err) {
+        if (isNotFound(err)) return null;
+        throw err;
+      }
+    },
+
+    async cancelSeries(companyId, id, input) {
+      try {
+        await service.cancelSeries(companyId, id, input.reason, { fromVisit: input.fromVisit, expectedVisits: input.expectedVisits });
+        const rows = await service.listSeries(companyId, id);
+        return { seriesId: rows[0]!.seriesId!, appointments: await Promise.all(rows.map(row => viewOf(companyId, row))) };
+      } catch (err) {
+        if (isNotFound(err)) return null;
+        throw err;
+      }
     },
 
     async updateBooking(companyId, id, patch: BookingUpdateInput, write?: BookingWriteContext) {

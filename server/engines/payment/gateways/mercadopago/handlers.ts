@@ -5,6 +5,7 @@
  */
 
 import { storage } from '../../../../storage';
+import { isPluginOriginReference, LEGACY_PLUGIN_BILLING_ERROR } from '../../legacy-plugin-boundary';
 import { NotificationService } from '../../../../services/notification-service';
 import { syncUserWithSubscription, applyPlanCredits } from '../../../../services/membership-service';
 import { emailService } from '../../../../services/email-service';
@@ -101,6 +102,7 @@ export async function handleSubscriptionAuthorized(
 ): Promise<HandlerResult> {
   const allSubscriptions = await storage.getAllUserSubscriptions();
   const subscription = allSubscriptions.find(s => s.mercadopagoSubscriptionId === preapprovalId);
+  if (await isPluginOriginReference(storage, subscription)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!subscription) {
     return { success: false, error: 'Subscription not found in database' };
@@ -191,6 +193,7 @@ export async function handleSubscriptionCancelled(
 ): Promise<HandlerResult> {
   const allSubscriptions = await storage.getAllUserSubscriptions();
   const subscription = allSubscriptions.find(s => s.mercadopagoSubscriptionId === preapprovalId);
+  if (await isPluginOriginReference(storage, subscription)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!subscription) {
     return { success: false, error: 'Subscription not found in database' };
@@ -222,6 +225,7 @@ export async function handlePaymentFailed(
 ): Promise<HandlerResult> {
   const allSubscriptions = await storage.getAllUserSubscriptions();
   const subscription = allSubscriptions.find(s => s.mercadopagoSubscriptionId === preapprovalId);
+  if (await isPluginOriginReference(storage, subscription)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!subscription) {
     return { success: false, error: 'Subscription not found in database' };
@@ -252,6 +256,7 @@ export async function handleRefundProcessed(
   logger.info(`🔄 [MercadoPago] Refund received for payment: ${paymentId}`);
   
   const transaction = await storage.getPaymentTransactionByGatewayId('mercadopago', paymentId.toString());
+  if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!transaction) {
     return { success: false, error: 'Transaction not found for refund' };
@@ -318,6 +323,7 @@ export async function handleDisputeCreated(
   logger.info(`🚨 [MercadoPago] Dispute created: ${disputeId} for payment: ${paymentId}`);
   
   const transaction = await storage.getPaymentTransactionByGatewayId('mercadopago', paymentId.toString());
+  if (await isPluginOriginReference(storage, transaction)) return { success: false, error: LEGACY_PLUGIN_BILLING_ERROR };
   
   if (!transaction) {
     return { success: false, error: 'Transaction not found for dispute' };

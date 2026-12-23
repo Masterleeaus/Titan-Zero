@@ -43,6 +43,7 @@ import { CreditPurchaseDialog } from "@/components/CreditPurchaseDialog";
 import { useTranslation } from 'react-i18next';
 import TransactionHistory from "@/pages/TransactionHistory";
 import { UpgradePlansContent } from "@/pages/Upgrade";
+import { PluginBilling } from "@/components/billing/PluginBilling";
 
 type GatewayType = 'stripe' | 'razorpay' | 'paypal' | 'paystack' | 'mercadopago';
 
@@ -143,6 +144,11 @@ interface CreditTransaction {
 }
 
 export default function Billing() {
+  const search = useSearch();
+  return new URLSearchParams(search).get("origin") === "plugin" ? <PluginBilling /> : <NativeBilling />;
+}
+
+function NativeBilling() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { isDemoMode } = useDemoMode();
