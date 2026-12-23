@@ -46,6 +46,7 @@ export function Navbar() {
     { href: "/pricing", label: t('landing.navbar.pricing') },
     { href: "/integrations", label: t('landing.navbar.integrations') },
     { href: "/plugins/scheduling-enquiries-manager", label: "WordPress plugin" },
+    { href: "/cleaning", label: "Cleaning guides" },
     { href: "/blog", label: t('landing.navbar.blog') },
     { href: "/contact", label: t('landing.navbar.contact') },
   ];
