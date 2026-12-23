@@ -1,6 +1,8 @@
 # Zapier, Make and n8n bridge (#359)
 
-A bridge lets an outside automation put a lead into Supercharged and hear about new bookings. Every request is
+> Current authority: [final architecture](../FINAL_PRODUCT_ARCHITECTURE.md), #615, #707 and #476. Legacy connector IDs are compatibility identifiers, not product names. No public API or automatic paid activation authorized by this note.
+
+A bridge lets an outside automation put a lead into Titan Zero and hear about new bookings. Every request is
 signed with a secret that only the company admin and the automation know.
 
 ## Set one up [admin]
@@ -10,7 +12,7 @@ signed with a secret that only the company admin and the automation know.
    "outboundUrl": "https://hooks.zapier.com/...", "outboundEvents": ["booking.created"] }`.
    `outboundUrl` and `outboundEvents` are optional. The events you can receive today are `booking.created`
    and `message.received` (a customer's own chat message). `job.completed`, `quote.accepted` and
-   `invoice.paid` are refused for now, because Supercharged has no jobs, quotes or customer invoices yet.
+   `invoice.paid` were refused in the original bridge implementation; current supported events must be verified against native handlers and #476/#196. Do not infer absence of jobs, quotes or invoices from an old connector limitation.
 2. The answer holds `address` and `secret`. The secret is shown this once. Put it in the automation's secret
    store, not in a step's plain text.
 3. `GET /api/connectors/bridges` lists bridges without secrets. `DELETE /api/connectors/bridges/<bridge>` removes
