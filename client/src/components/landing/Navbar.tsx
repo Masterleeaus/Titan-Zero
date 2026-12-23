@@ -74,7 +74,7 @@ export function Navbar() {
     }
   };
   
-  const currentLogo = resolveLogo();
+  const currentLogo = "/uploads/logo-1769082641733-518344877.png";
   const needsLightText = isScrolled || pageTheme === "dark";
   const isAuthenticated = AuthStorage.isAuthenticated();
   const isAdmin = AuthStorage.isAdmin();
