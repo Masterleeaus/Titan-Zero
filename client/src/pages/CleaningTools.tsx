@@ -143,7 +143,7 @@ function ServiceWorkspace({ service }: { service: Service }) {
       <Field label="Labour cost or charge rate" value={rate} set={setRate} suffix="AUD/hour" step="0.01" />
       <Field label="Travel and access cost" value={travel} set={setTravel} suffix="AUD" step="0.01" />
       <Field label="Materials and consumables" value={materials} set={setMaterials} suffix="AUD" step="0.01" />
-      <Field label="Target gross margin" value={margin} set={setMargin} suffix="%" max={90} />
+      <Field label="Target gross margin" value={margin} set={setMargin} suffix="%" />
     </div>
     <div className="mt-6 grid gap-3 sm:grid-cols-3"><Result label="Planned labour" value={labourHours.toFixed(2) + " h"} /><Result label="Estimated cost" value={money(totalCost)} /><Result label="Indicative quote" value={money(quote)} detail="Based only on the values entered" /></div>
     <h2 className="mt-8 font-semibold">Service checklist</h2>
