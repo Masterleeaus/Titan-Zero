@@ -51,9 +51,10 @@ function UsageSummary({ usage }: { usage: MonthlyAiUsage }) {
   const audLeft=monthlyAiRemaining(usage.budget?.companyMonthlyAudMicros,usage.accountedAudMicros,unknown);
   return <section aria-label="Monthly AI ledger usage" className="space-y-2 rounded-lg border p-4">
     <h3 className="font-medium">This month · {usage.day.slice(0,7)} UTC</h3>
+    {!usage.budget&&<p role="alert" className="text-sm">Owner budget required. Hosted workforce model requests are unavailable until a monthly cap is configured.</p>}
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
-      <div><dt>Tokens accounted</dt><dd className="text-lg font-semibold">{BigInt(usage.accountedTokens).toLocaleString()}</dd><dd>{tokensLeft===null?"No token cap":tokensLeft.toLocaleString()+" remaining"}</dd></div>
-      <div><dt>{unknown?"Known AUD amount accounted":"AUD amount accounted"}</dt><dd className="text-lg font-semibold">AUD {formatAccountedAud(usage.accountedAudMicros)}</dd><dd>{unknown?"Remaining AUD unavailable":audLeft===null?"No AUD cap":"AUD "+formatAccountedAud(audLeft)+" remaining"}</dd></div>
+      <div><dt>Tokens accounted</dt><dd className="text-lg font-semibold">{BigInt(usage.accountedTokens).toLocaleString()}</dd><dd>{!usage.budget?"Budget required":tokensLeft===null?"No token cap":tokensLeft.toLocaleString()+" remaining"}</dd></div>
+      <div><dt>{unknown?"Known AUD amount accounted":"AUD amount accounted"}</dt><dd className="text-lg font-semibold">AUD {formatAccountedAud(usage.accountedAudMicros)}</dd><dd>{!usage.budget?"Budget required":unknown?"Remaining AUD unavailable":audLeft===null?"No AUD cap":"AUD "+formatAccountedAud(audLeft)+" remaining"}</dd></div>
     </dl>
     {unknown&&<p role="alert" className="text-sm">Some ledger amounts have no verified AUD currency. They are not converted or treated as zero. AUD-capped admission requires reconciliation.</p>}
     {usage.unobservedAttempts!=="0"&&<p className="text-sm">{BigInt(usage.unobservedAttempts).toLocaleString()} attempts have no observed usage, including {BigInt(usage.pendingAttempts).toLocaleString()} pending. Their conservative reservations still count against the budget.</p>}

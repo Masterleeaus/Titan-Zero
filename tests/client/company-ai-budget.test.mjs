@@ -62,3 +62,11 @@ test("monthly usage is scoped, exact and never reports remaining AUD with unreso
  for(const bad of [{...data,companyId:"b"},{...data,actorId:"foreign"},{...data,day:"2026-02-30"},{...data,accountedTokens:70},{...data,accountedAudMicros:"-1"},{...data,pendingAttempts:"3"}])
   assert.throws(()=>checkedMonthlyAiUsage(bad,"a","owner-a"));
 });
+
+test("monthly ledger uses the canonical UUID lock and explains unavailable hosted admission without a cap",()=>{
+ const store=readFileSync(new URL("../../server/workforce/runtime/company-ai-budget.ts",import.meta.url),"utf8");
+ const editor=readFileSync(new URL("../../client/src/components/settings/CompanyAiBudgetSettings.tsx",import.meta.url),"utf8");
+ assert.match(store,/hashtextextended\(\$1::uuid::text,710\)/);
+ assert.match(editor,/Owner budget required\. Hosted workforce model requests are unavailable/);
+ assert.match(editor,/!usage\.budget\?"Budget required"/);
+});

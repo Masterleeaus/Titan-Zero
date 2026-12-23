@@ -44,7 +44,7 @@ export function createCompanyAiBudgetStore(pool: TenantPool) {
       checkActor(actor);
       return withTenant(pool,companyId,async db=>{
         // Same lock as reservation, settlement and cap changes. Sample UTC after locking.
-        await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))",[companyId]);
+        await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))",[companyId]);
         const {rows:roles}=await db.query<{role:unknown}>('SELECT public.business_actor_role($1::uuid,$2) AS role',[companyId,actor]);
         if(roles.length!==1||roles[0].role!=='owner')throw Object.assign(Error('Owner required'),{code:'42501'});
         const {rows:days}=await db.query<{day:unknown}>("SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD') AS day");

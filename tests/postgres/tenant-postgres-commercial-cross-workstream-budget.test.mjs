@@ -166,6 +166,26 @@ test('commercial Assistant, Team and Smart Task compete for one owner cap across
   assert.equal(summary.pendingAttempts,'0');
   assert.equal(summary.unknownCurrencyAttempts,'0');
   assert.equal(summary.budget.revision,3);
+  // A differently cased representation of the same UUID must contend for
+  // the canonical lock used by cap writers and model reservations.
+  await db.query('BEGIN');
+  let pendingUsage;
+  try {
+   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[A]);
+   pendingUsage=budgets.readUsage(A.toUpperCase(),owner(A));
+   let waited=false;
+   for(let n=0;n<200;n++){
+    const waiters=await db.query("SELECT count(*)::int AS n FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid WHERE l.locktype='advisory' AND NOT l.granted AND a.datname=current_database() AND a.query LIKE '%hashtextextended%'");
+    if(waiters.rows[0].n>0){waited=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,25));
+   }
+   assert.ok(waited,'equivalent uppercase UUID must wait for the canonical company lock');
+   await db.query('COMMIT');
+  }catch(error){await db.query('ROLLBACK');if(pendingUsage)await pendingUsage.catch(()=>{});throw error;}
+  const upper=await pendingUsage;
+  assert.equal(upper.accountedTokens,summary.accountedTokens);
+  assert.equal(upper.accountedAudMicros,summary.accountedAudMicros);
+  assert.deepEqual(upper.budget,summary.budget);
   await assert.rejects(budgets.readUsage(A,owner(B)),{code:'42501'});
   const other=await budgets.readUsage(B,owner(B));
   assert.equal(other.accountedTokens,String(total(await ledger(B),'tokens')));
