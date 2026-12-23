@@ -124,10 +124,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   } catch {
     logger.error("[Academy] Published course content mount failed; learner routes will return unavailable");
   }
-  registerAcademyContentRoutes(app, {
-    authenticate: routeContext.authenticateToken,
-    activeUser: routeContext.checkUserActive,
-  });
 
   // Block non-admin user traffic with a 503 while a system update is in
   // progress. Admin / auth / static asset requests still pass through so the
@@ -136,6 +132,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Routes: public and auth, see server/routes/core/public-auth-routes.ts
   registerPublicAuthRoutes(app, { routeContext });
+
+  registerAcademyContentRoutes(app, {
+    authenticate: routeContext.authenticateToken,
+    activeUser: routeContext.checkUserActive,
+  });
 
   // Titan Zero Front Desk (WordPress plugin): pairing, hosted AI and the admin connection routes.
   registerFrontDeskRoutes(app);
