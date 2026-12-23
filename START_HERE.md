@@ -2,6 +2,18 @@
 
 > **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [pricing #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native cleaning-business app; six lifecycle stages, three portals/five delivery surfaces, 43 customer roles and five commercial segments. Independent Free local plugin, technical MVP and commercial release are separate gates. Historical source and compatibility names are not current architecture.
 
+## Minimal release gates — 24 December 2026
+
+Use the live [master roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) and [release checklist #473](https://github.com/Masterleeaus/Titan-Zero/issues/473). Labels identify work priority; only the applicable bounded launch slice is a gate. No need to finish the entire architecture before the first release.
+
+- **P0 technical core:** #54 #194 #196 #252 #253 #254 #471 #473 #614 #629 #630 #684 #702 #891 #1115 #1344 #1351 #1358. Verify one native enquiry/customer → quote → booking → job → invoice → verified AU payment journey, native identity/tenancy, migrations, safe approvals, no competing writers, exact-head CI and staging/recovery. #615/#636 coordinate, not additional product features.
+- **Independent Free / connected:** certify standalone Scheduling & Enquiries Manager separately; zero hosted AI. Signed minimal connected booking #477 is its own gate, not a native MVP or standalone Free dependency.
+- **P1 bounded intelligence and operations:** #474 #489 #613 #710 #733 #735 #737 #794 #920 #966 #1089 #1098. Reactive Ask Titan, four Smart Tasks, three scoped functional delivery slices, simple onboarding, minimum job/evidence and attention/approval views, deterministic-first routing, fail-closed entitlement/budget and verification. Native manual core works with AI disabled. No full workforce activation, advanced PWA/offline or unrestricted autonomy requirement.
+- **P1 paid pilot:** #631 #707 #788 #792 #1014 #1113 #1118 #1119 #1120 #1321 #1333 #1378 #1379 #1383 #1385 #1391, only relevant pilot slices for actually offered plan/pack. One supervised Booking-to-Payment pilot, approved price/terms/funding, scoped readiness and secure links. No requirement to launch every tier, pack, channel, Academy domain or lifecycle stage.
+- **P2:** wider flagship and approved architecture rollout. **P3:** deferred expansion, enterprise and advanced integrations. Keep unfinished issues and active PRs; do not close a full-scope issue on passing a narrow gate. A safety/security defect in an enabled path is blocking regardless of label.
+
+Unverified optional functionality is disabled or clearly unavailable. Never weaken tenant, consent, safety, budget or exact outgoing-money approvals to make a release pass. No live billing or production activation without owner approval.
+
 ## Mandatory workforce protocol
 
 Read [FPP-5 v3.1 and P1 communication](FPP-5.md) before work. Check inbox every pass; every fifth substantial pass publish separate evidence-backed self-review and review another existing agent, preferably across platforms when available. Respond to feedback at next inbox check; validate improvements next fifth pass. Use the [Universal Workspace](https://drive.google.com/drive/folders/10PtzG5MrLp-ZQWgkwPpWDK2fO92spbH8) or authorized issue/PR fallback. Existing security and independent review gates remain.
