@@ -17,6 +17,7 @@ import { db, pool } from '../db';
 import { createPluginCheckoutService } from '../engines/payment/plugin-checkout';
 import {
   bindSubscriptionCompany,
+  hasOtherActivePlan,
   ownsCompany,
   resolveSubscriptionCompany,
   syncFrontDeskPlanLevel,
@@ -406,6 +407,11 @@ export function resolvePlanBusiness(userId: string, requested?: unknown): Promis
 /** Sets or clears the business on one subscription row. */
 export function bindPlanBusiness(subscriptionId: string, companyId: string | null): Promise<void> {
   return bindSubscriptionCompany(pool, subscriptionId, companyId);
+}
+
+/** True when the business already has a plan the buyer can't replace by checkout (see hasOtherActivePlan). */
+export function businessHasOtherPlan(companyId: string, userId: string): Promise<boolean> {
+  return hasOtherActivePlan(pool, companyId, userId);
 }
 
 /** Keeps the Front Desk plugin's plan level in step with the subscription (see syncFrontDeskPlanLevel). */
