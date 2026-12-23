@@ -5,6 +5,17 @@ const productLinks = [
   { href: "/use-cases", label: "Use cases" },
   { href: "/pricing", label: "Plans" },
   { href: "/integrations", label: "Integrations" },
+  { href: "/plugins", label: "WordPress plugins" },
+  { href: "/plugins/scheduling-enquiries-manager", label: "Scheduling & Enquiries Manager" },
+  { href: "/plugins/scheduling-enquiries-manager/free", label: "Plugin Free" },
+  { href: "/plugins/scheduling-enquiries-manager/assistant", label: "Assistant upgrade" },
+  { href: "/plugins/scheduling-enquiries-manager/team", label: "Team upgrade" },
+  { href: "/plugins/scheduling-enquiries-manager/compatibility", label: "Compatibility" },
+  { href: "/plugins/scheduling-enquiries-manager/installation", label: "Installation" },
+  { href: "/plugins/scheduling-enquiries-manager/faq", label: "Plugin FAQ" },
+  { href: "/plugins/scheduling-enquiries-manager/billing", label: "Plugin billing" },
+  { href: "/plugins/scheduling-enquiries-manager/privacy", label: "Plugin privacy" },
+  { href: "/plugins/scheduling-enquiries-manager/terms", label: "Plugin terms" },
 ];
 
 export function Footer() {
