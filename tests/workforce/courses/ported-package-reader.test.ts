@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { attestAcademyPublication } from "../../../scripts/attest-academy-publication.ts";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -120,6 +121,27 @@ test("mounts explicit staged cohort while retaining approved queued entries", (t
   assert.equal(result.report.skippedNotStaged, 1);
 });
 
+test("release attestation fills only absent learner hashes and remains idempotent", (t) => {
+  const f = fixture(); t.after(f.close);
+  const unpinned = { ...f.manifest, lessonInventory: [{ ...f.entry, targetSha256: undefined }] };
+  f.write(OWNER_APPROVED_CURRICULUM_MANIFEST, unpinned);
+  assert.throws(() => attestAcademyPublication(f.root), /digests absent/);
+  const before = readFileSync(join(f.root, targetPath));
+  const receipt = attestAcademyPublication(f.root, true);
+  assert.equal(receipt.addedDigests, 1);
+  assert.equal(receipt.loadedLessons, 1);
+  assert.equal(receipt.assessorFilesRead, 0);
+  assert.deepEqual(readFileSync(join(f.root, targetPath)), before);
+  assert.equal(attestAcademyPublication(f.root).manifestSha256, receipt.manifestSha256);
+  assert.equal(attestAcademyPublication(f.root, true).addedDigests, 0);
+});
+test("release attestation refuses to re-sign a changed lesson", (t) => {
+  const f = fixture(); t.after(f.close);
+  const manifestBefore = readFileSync(join(f.root, OWNER_APPROVED_CURRICULUM_MANIFEST));
+  f.write(targetPath, { ...f.body, title: "Changed lesson" });
+  assert.throws(() => attestAcademyPublication(f.root, true), /SHA-256 mismatch/);
+  assert.deepEqual(readFileSync(join(f.root, OWNER_APPROVED_CURRICULUM_MANIFEST)), manifestBefore);
+});
 // Exercise the actual checked-in release package, not only green synthetic fixtures.
 test("the real owner-approved Skilled package is complete and loads through the pinned native reader", () => {
   const root = process.cwd();

@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -12,15 +13,25 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
 const SECRET_FILES = ['.appointment-webhook-secret', '.rag-webhook-secret'];
 
-function trackedFiles() {
-  try {
-    return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] })
-      .split('\n')
-      .filter(Boolean);
-  } catch {
-    return null; // not a git checkout (for example an extracted ZIP): the index check is skipped
-  }
+// Only a tree with no .git at all (for example an extracted ZIP) skips the index check. Inside a checkout,
+// any git failure fails the test, so a broken enumeration can't silently turn the check off.
+export function trackedFiles(root = ROOT, run = execFileSync) {
+  if (!fs.existsSync(path.join(root, '.git'))) return null;
+  return run('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 })
+    .split('\0')
+    .filter(Boolean);
 }
+
+test('the index check skips only outside a git checkout and fails closed inside one', () => {
+  const extracted = fs.mkdtempSync(path.join(os.tmpdir(), 'no-git-'));
+  try {
+    assert.equal(trackedFiles(extracted, () => { throw new Error('git must not run'); }), null);
+  } finally {
+    fs.rmSync(extracted, { recursive: true, force: true });
+  }
+  assert.throws(() => trackedFiles(ROOT, () => { const e = new Error('exit 7'); e.status = 7; throw e; }), /exit 7/);
+  assert.deepEqual(trackedFiles(ROOT, () => 'a.txt\0dir/.rag-webhook-secret\0'), ['a.txt', 'dir/.rag-webhook-secret']);
+});
 
 test('no webhook secret file is tracked by git', (t) => {
   const tracked = trackedFiles();
