@@ -54,7 +54,7 @@ const overview: PluginPageData = {
       title: "What the plugin does locally",
       description: "Keep the daily reception workflow inside the WordPress site that hosts your booking form.",
       cards: [
-        { title: "Bookings and calendars", description: "Set working hours, service durations and staff or resource capacity, then publish a booking form.", href: pluginRoot + "/free" },
+        { title: "Bookings and calendars", description: "Set working hours, service durations and staff or resource capacity, then publish a booking form.", image: "/images/titan-zero-domestic.webp", imageAlt: "Cleaner completing a residential cleaning service", href: pluginRoot + "/free" },
         { title: "Customers and enquiries", description: "Keep customer details, service information and requests available to the business team.", href: pluginRoot + "/free" },
         { title: "Portal and reminders", description: "Create booking and client portal pages, send configured email notices, and support customer changes to bookings.", href: pluginRoot + "/installation" },
       ],
@@ -88,7 +88,7 @@ const free: PluginPageData = {
       title: "Included local workflows",
       description: "Set up the work you accept and give customers a clear way to request or manage a booking.",
       cards: [
-        { title: "Booking forms and calendars", description: "Configure services, durations, working hours and staff or resource capacity, then publish the form on a WordPress page or post." },
+        { title: "Booking forms and calendars", description: "Configure services, durations, working hours and staff or resource capacity, then publish the form on a WordPress page or post.", image: "/images/titan-zero-deep-clean.webp", imageAlt: "Cleaning team completing a detailed clean in a bright apartment" },
         { title: "Customer records and service catalogue", description: "Keep local customer details and the services offered by your business with the booking workflow." },
         { title: "Booking page and client portal", description: "Create normal WordPress pages for booking and the client portal. Customers can use an emailed sign-in link to view or change upcoming bookings." },
         { title: "Enquiries and deterministic Smart Tasks", description: "Use local rules for enquiry triage, urgency and spam signals, approved FAQ answers and suggested staff replies." },
