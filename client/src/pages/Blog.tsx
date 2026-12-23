@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { useBranding } from "@/components/BrandingProvider";
 import { useSeoSettings } from "@/hooks/useSeoSettings";
 
-import { cleaningArticles as allArticles } from "@/lib/cleaningArticles";
+import { cleaningArticles as allArticles, type CleaningArticle as Article } from "@/lib/cleaningArticles";
 
 const categories = ["All", ...new Set(allArticles.map((article) => article.category))];
 
