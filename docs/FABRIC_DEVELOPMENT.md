@@ -7,7 +7,7 @@ This is offline development tooling for GitHub agents, not a deployed plugin ins
 1. Resume the existing package issue and reconcile donor source, current main, existing integration code and active claims. Use the canonical development registry, not a second catalogue.
 2. Run the existing Fabric registry CLI before selecting or changing a capability. Read its blockers and impact report; a missing inventory means unknown impact, not zero dependencies.
 3. Obtain an owner-reviewed source passport, exact artifact bytes and canonical capability dependency snapshot from the existing importer and package owners. Use the preparation CLI to check these inputs. Do not invent metadata to make a candidate pass.
-4. Reuse original modules and tests, connect them through canonical Supercharged services, and test real callers. The candidate result is not installation or approval evidence.
+4. Reuse original modules and tests, connect them through canonical Titan Zero services, and test real callers. The candidate result is not installation or approval evidence.
 5. Run the focused Fabric suite before opening a relevant PR. Record exact head, source identity, commands/results, remaining blockers and real workflow evidence. Hand off for independent review and keep the existing full PR gates.
 
 ## Commands available on current main
