@@ -14,7 +14,7 @@ import { createCompanySettingsStore } from "../../modules/settings/company-setti
 import { pool } from "../../db";
 import { withTenant, type TenantPool } from "../../infrastructure/database/tenant-context";
 import { customerCountDefinition, readCustomerCount } from "../../intelligence/assistant-customer-read.ts";
-import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL } from "../../intelligence/assistant-business-read.ts";
+import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL } from "../../intelligence/assistant-business-read.ts";
 import { registerAssistantReadRoutes } from "./assistant-read-routes.ts";
 import { registerAttendanceRoutes } from "./attendance-routes.ts";
 import {COMPLETION_SWEEP_JOB_ID,completionRollout} from "../../workforce/smart-tasks/completion-sweep.ts";
@@ -85,7 +85,7 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
       await client.query("SET LOCAL statement_timeout = 3000");
       return readCustomerCount(client, companyId, actorId);
     })));
-    for (const tool of [JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL] as const) {
+    for (const tool of [JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL] as const) {
       assistantRegistry.register(businessCountDefinition(tool, (companyId, actorId, capability, signal) => withTenant(pool, companyId, async client => {
         if (signal.aborted) throw new Error("Assistant read cancelled");
         await client.query("SET LOCAL statement_timeout = 3000");

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
 import { withTenant } from '../../server/infrastructure/database/tenant-context.ts';
+import { readBusinessCount, QUOTE_FOLLOW_UP_COUNT_TOOL } from '../../server/intelligence/assistant-business-read.ts';
 import { countOutstandingQuotes } from '../../server/modules/business/quote-outstanding.mjs';
 import { ensureQuoteFollowUpReviewTask, QUOTE_FOLLOW_UP_REVIEW_TITLE } from '../../server/modules/business/quote-follow-up-review-task.mjs';
 import { ensureOverdueReviewTask } from '../../server/modules/business/overdue-review-task.mjs';
@@ -77,6 +78,10 @@ test('quote follow-up review: real estimates count, one receipt-backed task per 
     await quote(B, { sentDaysAgo: 9, expiresInDays: 30 });
     assert.deepEqual(await scope(A, (db) => countOutstandingQuotes(db, A)), { count: 2 });
     assert.deepEqual(await scope(B, (db) => countOutstandingQuotes(db, B)), { count: 1 });
+    assert.equal(await scope(A, db => readBusinessCount(db, A, 'a-owner', QUOTE_FOLLOW_UP_COUNT_TOOL)), 2);
+    assert.equal(await scope(B, db => readBusinessCount(db, B, 'b-owner', QUOTE_FOLLOW_UP_COUNT_TOOL)), 1);
+    await assert.rejects(scope(A, db => readBusinessCount(db, A, 'a-member', QUOTE_FOLLOW_UP_COUNT_TOOL)), /denied/);
+    await assert.rejects(scope(B, db => readBusinessCount(db, A, 'a-owner', QUOTE_FOLLOW_UP_COUNT_TOOL)), /denied/);
     // A read pinned to another company fails closed rather than reading its quotes.
     await assert.rejects(scope(B, (db) => countOutstandingQuotes(db, A)), /tenant scope mismatch/);
 
