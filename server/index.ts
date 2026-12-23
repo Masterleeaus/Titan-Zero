@@ -21,7 +21,7 @@ import { registerRoutes } from "./routes";
 import { resolveTrustProxy } from "./middleware/trust-proxy";
 import { publicRouteRateLimit } from "./middleware/public-route-rate-limit";
 import { isChatbotWebhookPath } from "./middleware/raw-body";
-import { redactWebhookTokenPath } from "./utils/redact-webhook-path";
+import { isPrivateInvoicePage, isSensitiveInvoicePath, redactWebhookTokenPath } from "./utils/redact-webhook-path";
 import { perRouteBodyParser } from "./middleware/body-limits";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
@@ -167,7 +167,11 @@ const seoPublicPaths = ['/', '/pricing', '/features', '/use-cases', '/integratio
 app.use((req: Request, res: Response, next: NextFunction) => {
   const p = req.path.replace(/\/+$/, '') || '/';
   const isPublicPage = seoPublicPaths.includes(p) || p.startsWith('/blog/');
-  if (isPublicPage) {
+  if (isSensitiveInvoicePath(req.originalUrl || req.path)) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  } else if (isPublicPage) {
     res.setHeader('X-Robots-Tag', 'index, follow');
   }
   next();
@@ -198,11 +202,12 @@ app.get("/health/detailed", async (_req, res) => {
 app.use((req, res, next) => {
   const start = Date.now();
   const path = redactWebhookTokenPath(req.path);
+  const sensitiveInvoice = isSensitiveInvoicePath(req.originalUrl || req.path);
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
   const originalResJson = res.json;
   res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
+    if (!sensitiveInvoice) capturedJsonResponse = bodyJson;
     return originalResJson.apply(res, [bodyJson, ...args]);
   };
 
@@ -354,7 +359,8 @@ app.use((req, res, next) => {
   app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const isProduction = process.env.NODE_ENV === 'production';
-    const message = status >= 500 && isProduction
+    const sensitiveInvoice = isSensitiveInvoicePath(req.originalUrl || req.path);
+    const message = sensitiveInvoice || (status >= 500 && isProduction)
       ? "Internal Server Error"
       : (err.message || "Internal Server Error");
 
@@ -368,7 +374,7 @@ app.use((req, res, next) => {
       errorResponse.correlationId = correlationId;
     }
 
-    logger.error(`[Error Handler] ${req.method} ${req.path}:`, err.message || err);
+    logger.error(`[Error Handler] ${req.method} ${redactWebhookTokenPath(req.path)}:`, sensitiveInvoice ? 'Invoice request failed' : err.message || err);
 
     if (!res.headersSent) {
       res.setHeader('Content-Type', 'application/json');
@@ -519,7 +525,7 @@ app.use((req, res, next) => {
     const userAgent = req.headers['user-agent'];
 
     // Only intercept non-API HTML page requests from crawlers
-    if (!req.path.startsWith('/api') && !req.path.includes('.') && isCrawler(userAgent)) {
+    if (!isPrivateInvoicePage(req.originalUrl || req.path) && !req.path.startsWith('/api') && !req.path.includes('.') && isCrawler(userAgent)) {
       try {
         const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
         const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
@@ -590,7 +596,7 @@ app.use((req, res, next) => {
         const pageUrl = `${baseUrl}${req.originalUrl || req.path}`;
 
         const pagePath = req.originalUrl?.split('?')[0] || req.path;
-        html = await injectSeoMetaTags(html, baseUrl, pageUrl, pagePath);
+        if (!isPrivateInvoicePage(req.originalUrl || req.path)) html = await injectSeoMetaTags(html, baseUrl, pageUrl, pagePath);
         res.setHeader('Content-Type', 'text/html');
         res.send(html);
       } catch (error) {
