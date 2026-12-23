@@ -38,8 +38,8 @@ test('commercial provider uses explicit BYOK or managed credential and commercia
   assert.equal(funding==='byok'?f.s.managedReads:f.s.byokReads,0);
  }
 });
-test('missing cap, grant, credential, internal managed ceiling, wrong origin and wrong tier deny zero transport',async()=>{
- for(const modify of [f=>{f.s.cap=null;},f=>{f.s.grant=false;},f=>{f.s.credential=false;},f=>{f.s.funding='managed';f.s.managedCeiling=0;},f=>{f.s.origin='plugin';},f=>{f.deps.allowance='team';},f=>{f.deps.commercial.byokCredential=async()=>({companyId:B,key:'other-key'});},f=>{f.s.authorized=false;}]){
+test('missing cap, grant, credential, internal managed ceiling, plugin-bought managed plan and wrong tier deny zero transport',async()=>{
+ for(const modify of [f=>{f.s.cap=null;},f=>{f.s.grant=false;},f=>{f.s.credential=false;},f=>{f.s.funding='managed';f.s.managedCeiling=0;},f=>{f.s.origin='plugin';f.s.funding='managed';},f=>{f.s.origin='plugin';f.s.funding='managed';f.deps.origin='plugin';},f=>{f.deps.allowance='team';},f=>{f.deps.commercial.byokCredential=async()=>({companyId:B,key:'other-key'});},f=>{f.s.authorized=false;}]){
   const f=fixture();modify(f);assert.equal((await f.provider().complete(request)).ok,false);assert.equal(f.s.fetches.length,0);assert.equal(f.s.reservations.length,0);
  }
  const f=fixture();assert.equal(createTenantModelProvider(env,{...f.deps,commercial:undefined}),null);
@@ -62,4 +62,14 @@ test('per-run commercial cost cap refuses before provider transport',async()=>{
  assert.equal((await f.provider().complete(request)).ok,false);
  assert.equal(f.s.reservations.length,0);
  assert.equal(f.s.fetches.length,0);
+});
+
+test('one plan covers the app and Front Desk: grant origin need not match the request, funding follows the plan',async()=>{
+ for(const [granted,funding,asked] of [['native','managed','plugin'],['native','byok','plugin'],['plugin','byok','native'],['plugin','byok','plugin']]){
+  const f=fixture();f.s.origin=granted;f.s.funding=funding;f.deps.origin=asked;
+  const result=await f.provider().complete(request);
+  assert.equal(result.ok,true,`${granted} ${funding} plan, ${asked} request`);
+  assert.equal(f.s.fetches.length,1);assert.equal(f.s.fetches[0],funding==='byok'?'Bearer company-key':'Bearer managed-key');
+  assert.equal(f.s.reservations[0][13],funding);
+ }
 });

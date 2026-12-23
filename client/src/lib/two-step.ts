@@ -6,6 +6,7 @@
  */
 import { AuthUnavailableError, withAuthDeadline } from "./auth-transport.ts";
 import type { StoredUser } from "./auth-storage";
+import { continueFrontDeskIntent, frontDeskIntentDestination } from "./plugin-billing-intent.ts";
 
 const CHALLENGE_TTL_SECONDS = 300;
 const challengeTokenValid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
@@ -35,7 +36,7 @@ export function startTwoStep(challenge: TwoStepChallenge): void {
   } catch {
     throw new AuthUnavailableError("Your browser could not save the two-step sign-in. Enable session storage and try again.");
   }
-  window.location.href = "/two-step";
+  window.location.href = continueFrontDeskIntent("/two-step", window.location.search);
 }
 
 export function readTwoStep(): { mode: "verify" | "enrol"; challengeToken: string } | null {
@@ -68,7 +69,7 @@ export function afterSignInPath(role: string): string {
   } catch {
     /* fall through */
   }
-  return role === "admin" || role === "super_admin" ? "/admin" : "/app";
+  return frontDeskIntentDestination(typeof window === "undefined" ? "" : window.location.search) ?? (role === "admin" || role === "super_admin" ? "/admin" : "/app");
 }
 
 /** Known server codes only. Never show arbitrary error bodies or provider/proxy messages. */

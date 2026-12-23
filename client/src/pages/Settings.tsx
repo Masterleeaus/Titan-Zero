@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Save, Loader2, Trash2, AlertTriangle, LogOut, Globe, Download, Clock, ShieldCheck, Upload, FileCheck, FilePlus, X, CheckCircle2, XCircle, AlertCircle, Key, ExternalLink, Users, MapPin, RefreshCw, Plus, Mail } from "lucide-react";
 import { ApiKeysTab } from "@/components/api-keys/ApiKeysTab";
 import { FrontDeskConnections } from "@/components/settings/FrontDeskConnections";
+import { useRosterScope } from "@/pages/workforce/Roster";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useMemo, useState, useEffect, Suspense } from "react";
 import { useSearch } from "wouter";
@@ -184,9 +185,12 @@ export default function Settings() {
     queryKey: ["/api/auth/me"],
   });
 
+  // Match the native company connection API; a platform role alone is not company authority.
+  const frontDeskScope = useRosterScope();
+  const canManageFrontDesk = frontDeskScope.valid;
   const activeTab = availableSettingsTab(requestedTab, {
     developer: isRestApiPluginEnabled,
-    frontDesk: user?.role === "admin",
+    frontDesk: canManageFrontDesk,
     pluginTabs: settingsTabs.map(tab => tab.id),
   });
 
@@ -430,7 +434,7 @@ export default function Settings() {
               {tab.label}
             </TabsTrigger>
           ))}
-          {user?.role === "admin" && (
+          {canManageFrontDesk && (
             <TabsTrigger value="front-desk" data-testid="tab-front-desk">
               <Globe className="h-4 w-4 mr-2" />
               {t('settings.frontDesk.tab', 'Front Desk')}
@@ -644,7 +648,7 @@ export default function Settings() {
           </TabsContent>
         ))}
 
-        {user?.role === "admin" && (
+        {canManageFrontDesk && (
           <TabsContent value="front-desk" className="space-y-6">
             <FrontDeskConnections />
           </TabsContent>

@@ -63,8 +63,8 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     await db.query("INSERT INTO companies VALUES($1,'A'),($2,'B')", [A, B]);
     await db.query("INSERT INTO users(id) VALUES('owner-a'),('owner-b')");
     await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('owner-a',$1,'owner'),('owner-b',$2,'owner')", [A, B]);
-    await db.query("INSERT INTO plans VALUES('managed','Assistant managed',99,990,true,$1),('byok','Assistant BYOK',79,790,true,$2),('plugin','Assistant managed plugin',99,990,true,$3)",
-      [meta('managed'), meta('byok'), meta('managed', 'plugin')]);
+    await db.query("INSERT INTO plans VALUES('managed','Assistant managed',99,990,true,$1),('byok','Assistant BYOK',79,790,true,$2),('plugin','Assistant managed plugin',99,990,true,$3),('pluginbyok','Assistant BYOK plugin',79,790,true,$4)",
+      [meta('managed'), meta('byok'), meta('managed', 'plugin'), meta('byok', 'plugin')]);
     const subscribe = (id, user, plan, co) => db.query("INSERT INTO user_subscriptions VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '30 days',$4)", [id, user, plan, co]);
     const setPlan = (id, plan) => db.query('UPDATE user_subscriptions SET plan_id=$2 WHERE id=$1', [id, plan]);
 
@@ -173,15 +173,20 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     // BYOK spend still counts against the owner's own monthly cap in the same ledger.
     assert.equal((await receipts(A)).filter(r => r.outcome === 'success').length, 3);
 
-    // 5. A plugin-origin grant does not admit a native Assistant request (current rule: grant origin must match).
+    // 5. One plan covers the app and Front Desk (owner decision, 23 December 2026): a plan bought
+    // through the plugin (BYOK) answers in the app with the company's own key, from the same budget.
+    await setPlan('sub-a', 'pluginbyok');
+    assert.equal((await ask(draft)).status, 200);
+    assert.deepEqual(sent.map(s => s.key).slice(4), ['Bearer company-a-own-key']);
+    // A plugin-origin managed plan is never sold and never admits AI on any surface.
     await setPlan('sub-a', 'plugin');
     assert.equal((await ask(draft)).status, 503);
-    assert.equal(sent.length, 4);
+    assert.equal(sent.length, 5);
 
     // 6. A second company with a managed grant but no budget of its own gets nothing from A's budget.
     await subscribe('sub-b', 'owner-b', 'managed', B);
     assert.equal((await ask(draft, 'b')).status, 503);
-    assert.equal(sent.length, 4);
+    assert.equal(sent.length, 5);
     assert.deepEqual(await receipts(B), []);
     assert.equal((await ask('customer count')).status, 200);
   } finally {

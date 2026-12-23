@@ -145,6 +145,8 @@ interface CreditTransaction {
 
 export default function Billing() {
   const search = useSearch();
+  // Existing plugin-bought subscriptions retain their owner-scoped management and recovery.
+  // The separate Front Desk upgrade link shows available shared native plans.
   return new URLSearchParams(search).get("origin") === "plugin" ? <PluginBilling /> : <NativeBilling />;
 }
 

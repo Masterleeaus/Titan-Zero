@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthStorage } from "@/lib/auth-storage";
+import { continueFrontDeskIntent } from "@/lib/plugin-billing-intent";
 import { AuthUnavailableError } from "@/lib/auth-transport";
 import { afterSignInPath, clearTwoStep, persistTwoStepSession, postTwoStep, readTwoStep, twoStepFailure,
   verifiedTwoStepSession, verifiedTwoStepSetup, type TwoStepSession } from "@/lib/two-step";
@@ -51,7 +52,7 @@ export default function TwoStepSignIn() {
         <Card className="w-full max-w-md space-y-4 p-6 text-lg">
           <h1 className="text-2xl font-semibold">{t("twoStep.expiredTitle", { defaultValue: "Please sign in again" })}</h1>
           <p>{t("twoStep.expiredBody", { defaultValue: "This sign-in has expired. Signing in again takes you back here." })}</p>
-          <Button className="w-full" size="lg" onClick={() => (window.location.href = "/login")} data-testid="button-two-step-back">
+          <Button className="w-full" size="lg" onClick={() => (window.location.href = continueFrontDeskIntent("/login", window.location.search))} data-testid="button-two-step-back">
             {t("twoStep.backToSignIn", { defaultValue: "Back to sign in" })}
           </Button>
         </Card>
@@ -78,7 +79,7 @@ export default function TwoStepSignIn() {
     const failure = twoStepFailure(status, body);
     if (failure.expired) {
       clearTwoStep();
-      window.location.href = "/login";
+      window.location.href = continueFrontDeskIntent("/login", window.location.search);
       return;
     }
     setError(failure.message);
@@ -183,7 +184,7 @@ export default function TwoStepSignIn() {
         {error && (
           <>
             <p role="alert" className="text-base text-destructive" data-testid="text-two-step-error">{error}</p>
-            {!finished && <Button variant="outline" className="w-full" onClick={() => { clearTwoStep(); window.location.href = "/login"; }}>Back to sign in</Button>}
+            {!finished && <Button variant="outline" className="w-full" onClick={() => { clearTwoStep(); window.location.href = continueFrontDeskIntent("/login", window.location.search); }}>Back to sign in</Button>}
           </>
         )}
       </Card>

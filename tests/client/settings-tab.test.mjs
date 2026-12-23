@@ -43,3 +43,12 @@ test("Settings uses the available tab and mounts Developer content only when ena
   assert.match(source, /const activeTab = availableSettingsTab\(requestedTab,/);
   assert.match(source, /\{isRestApiPluginEnabled && \(\s*<TabsContent value="developer"/);
 });
+
+test('Front Desk Settings uses active company owner/admin scope, not platform role',()=>{
+  const source = readFileSync(new URL('../../client/src/pages/Settings.tsx', import.meta.url), 'utf8');
+  assert.match(source, /const frontDeskScope = useRosterScope\(\)/);
+  assert.match(source, /const canManageFrontDesk = frontDeskScope\.valid;/);
+  assert.match(source, /frontDesk: canManageFrontDesk/);
+  assert.match(source, /\{canManageFrontDesk && \(\s*<TabsTrigger value="front-desk"/);
+  assert.match(source, /\{canManageFrontDesk && \(\s*<TabsContent value="front-desk"/);
+});

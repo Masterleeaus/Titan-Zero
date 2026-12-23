@@ -34,6 +34,8 @@ import {
 } from "@/components/ui/select";
 import { SiStripe, SiRazorpay, SiPaypal } from "react-icons/si";
 import { useTranslation } from "react-i18next";
+import { Link, useSearch } from "wouter";
+import { FRONT_DESK_CONNECT_PATH, commercialPlanOf, frontDeskPlanChoice, frontDeskPlans } from "@/lib/front-desk-links";
 
 const PaystackIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -174,6 +176,8 @@ declare global {
 
 export function UpgradePlansContent() {
   const { t } = useTranslation();
+  // Opened from the Front Desk plugin (/app/front-desk/upgrade, #707): show only its paid plans.
+  const frontDesk = frontDeskPlanChoice(useSearch());
   const { toast } = useToast();
   const { branding } = useBranding();
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
@@ -581,7 +585,7 @@ export function UpgradePlansContent() {
   const currentPlanName = subscription?.plan?.name || user?.planType || "free";
   const currentPlan = subscription?.plan || plans?.find((p) => p.name === currentPlanName);
 
-  const sortedPlans = [...(plans || [])].sort((a, b) => {
+  const sortedPlans = frontDesk.forFrontDesk ? frontDeskPlans(plans || []) : [...(plans || [])].sort((a, b) => {
     if (a.name === "free") return -1;
     if (b.name === "free") return 1;
     return parseFloat(a.monthlyPrice) - parseFloat(b.monthlyPrice);
@@ -730,11 +734,39 @@ export function UpgradePlansContent() {
         )}
       </div>
 
+      {frontDesk.forFrontDesk && (
+        <div className="rounded-xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/60 dark:bg-indigo-950/20 p-4 text-sm" data-testid="front-desk-plans-note">
+          <p className="font-medium text-foreground">
+            {t('upgradePage.frontDesk.title', 'Plans for your Front Desk plugin')}
+          </p>
+          {frontDesk.trial && (
+            <p className="text-muted-foreground mt-1" data-testid="front-desk-trial-note">
+              {t('upgradePage.frontDesk.trialNotOpen', "Trials aren't open yet. You can choose a plan now, or come back to this link later.")}
+            </p>
+          )}
+          <p className="text-muted-foreground mt-1">
+            {sortedPlans.length > 0
+              ? t('upgradePage.frontDesk.next', 'After you subscribe, connect your WordPress site so it can use your plan.')
+              : t('upgradePage.frontDesk.none', 'The Front Desk plans are not on sale yet. Your plugin keeps working on Free.')}
+            {sortedPlans.length > 0 && (
+              <>
+                {' '}
+                <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">
+                  {t('upgradePage.frontDesk.connect', 'Connect your site')}
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
+      )}
+
       <div className={`grid grid-cols-1 ${sortedPlans.length === 2 ? "md:grid-cols-2" : sortedPlans.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2 lg:grid-cols-3"} gap-6`}>
         {sortedPlans.map((plan, index) => {
           const isCurrentPlan = currentPlanName === plan.name;
           const isFree = plan.name === "free";
-          const isRecommended = !isFree && index === 1;
+          const isRecommended = frontDesk.forFrontDesk
+            ? frontDesk.plan !== null && commercialPlanOf(plan.features)?.tier === frontDesk.plan
+            : !isFree && index === 1;
           const planChangeType = getPlanChangeType(currentPlanName, plan.name);
 
           const monthlyPriceInfo = getPlanPrice(plan, effectiveCurrency, "monthly");

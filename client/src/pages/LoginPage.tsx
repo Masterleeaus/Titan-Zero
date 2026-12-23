@@ -22,6 +22,7 @@ import { useBranding } from "@/components/BrandingProvider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AuthUnavailableError, withAuthDeadline } from "@/lib/auth-transport";
 import { AuthStorage } from "@/lib/auth-storage";
+import { frontDeskIntentDestination } from "@/lib/plugin-billing-intent";
 import { closedAdminMessage, isTwoStepChallenge, safeAuthErrorCode, startTwoStep } from "@/lib/two-step";
 import { AILoadingAnimation } from "@/components/landing/AILoadingAnimation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -214,7 +215,7 @@ export default function LoginPage() {
       // and never make a real dashboard wait for a cosmetic animation callback.
       queryClient.clear();
       toast({ title: t("loginPage.toasts.welcomeBack"), description: t("loginPage.toasts.loginSuccess") });
-      const roleRedirect = (result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : "/app";
+      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? ((result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : "/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
       window.location.assign(redirectPath);
     } catch (error: unknown) {
@@ -364,7 +365,7 @@ export default function LoginPage() {
       });
 
       // Show loading animation then redirect based on user role
-      const roleRedirect = result.user.role === 'admin' ? "/admin" : "/app";
+      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? (result.user.role === 'admin' ? "/admin" : "/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
       setPendingRedirect(redirectPath);
       setShowLoadingAnimation(true);

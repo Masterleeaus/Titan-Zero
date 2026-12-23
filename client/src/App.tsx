@@ -14,6 +14,9 @@ import { Switch, Route, useLocation, Redirect } from "wouter";
 import { queryClient, retryAuthRecovery } from "./lib/queryClient";
 import { AuthSessionEndedError, isAuthSessionEnded } from "./lib/auth-transport";
 import { AuthLoading, AuthRecovery } from "@/components/AuthRecovery";
+import { loginForLocation, frontDeskIntentDestination, FRONT_DESK_UPGRADE_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_CONNECT_PATH, PLUGIN_CONNECT } from "@/lib/plugin-billing-intent";
+import { afterSignInPath } from "@/lib/two-step";
+import { frontDeskUpgradeTarget } from "@/lib/front-desk-links";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,7 +30,7 @@ import { BrandingProvider, useBranding } from "@/components/BrandingProvider";
 import { DirectionProvider } from "@/components/DirectionProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import { lazy, Suspense, useEffect, useState, useCallback, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, type ComponentType } from "react";
 import { AuthStorage } from "./lib/auth-storage";
 import { TeamAuth } from "./lib/team-auth";
 import Dashboard from "@/pages/Dashboard";
@@ -181,19 +184,24 @@ function PluginConversationsPage() {
   );
 }
 
-function SessionTimeoutWrapper({ children }: { children: React.ReactNode }) {
-  const [, setLocation] = useLocation();
-  
+export function SessionTimeoutWrapper({ children }: { children: React.ReactNode }) {
+  const logoutStarted = useRef(false);
+
   const handleTimeout = useCallback(() => {
-    // Logout request sends HttpOnly cookie automatically via credentials: 'include'
+    if (logoutStarted.current) return;
+    logoutStarted.current = true;
+    const destination = loginForLocation(window.location.pathname, window.location.search);
+    // Keep the existing server-side cookie revocation request alive during navigation.
     fetch('/api/auth/logout', {
       method: 'POST',
       credentials: 'include',
+      keepalive: true,
     }).catch(() => {});
     AuthStorage.clearAuth();
     queryClient.clear();
-    setLocation('/login');
-  }, [setLocation]);
+    // A document navigation also resets the Router's stored authentication snapshot.
+    window.location.assign(destination);
+  }, []);
 
   const { isWarningVisible, remainingTime, dismissWarning } = useActivityTimeout({
     enabled: AuthStorage.isAuthenticated(),
@@ -304,6 +312,10 @@ function AdminRouter() {
 const OfflineVisitsPage=import.meta.env.VITE_OFFLINE_FIELD_OPERATIONS_ENABLED==="true"?lazy(()=>import("@/pages/BusinessOfflineVisitsPage")):null;
 function OfflineVisitsRoute(){return OfflineVisitsPage?<Suspense fallback={<p role="status">Loading field operations…</p>}><OfflineVisitsPage/></Suspense>:null;}
 
+export function FrontDeskUpgradeLink() { return <Redirect to={frontDeskUpgradeTarget(window.location.search)} />; }
+export function FrontDeskTrialLink() { return <Redirect to={frontDeskUpgradeTarget(window.location.search, true)} />; }
+export function FrontDeskConnectLink() { return <Redirect to={PLUGIN_CONNECT} />; }
+
 function UserRouter() {
   const style = {
     "--sidebar-width": "16rem",
@@ -375,6 +387,9 @@ function UserRouter() {
                 <Route path="/app/transaction-history">
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
+                <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
+                <Route path={FRONT_DESK_CONNECT_PATH} component={FrontDeskConnectLink} />
                 <Route path="/app/upgrade">
                   <Redirect to="/app/billing?tab=plans" />
                 </Route>
@@ -497,6 +512,9 @@ function TeamMemberRouter() {
                 <Route path="/app/transaction-history">
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
+                <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
+                <Route path={FRONT_DESK_CONNECT_PATH} component={FrontDeskConnectLink} />
                 <Route path="/app/upgrade">
                   <Redirect to="/app/billing?tab=plans" />
                 </Route>
@@ -596,7 +614,7 @@ function signInAgain(team: boolean, loginPath: string) {
   if (team) TeamAuth.clearAuth(); else AuthStorage.clearAuth();
   queryClient.clear();
   // Full navigation resets the Router's stored-session snapshot.
-  window.location.assign(loginPath);
+  window.location.assign(!team && loginPath === "/login" ? loginForLocation(window.location.pathname, window.location.search) : loginPath);
 }
 
 function RecoveryView({ retry, team = false, loginPath = "/login" }: { retry: () => void; team?: boolean; loginPath?: string }) {
@@ -636,7 +654,7 @@ function AdminTeamGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function UserGuard({ children }: { children: React.ReactNode }) {
+export function UserGuard({ children }: { children: React.ReactNode }) {
   const [isTeamMember] = useState(() => TeamAuth.isAuthenticated());
   const regular = useQuery<User>({ queryKey: ["/api/auth/me"], retry: false, networkMode: "always", refetchOnMount: "always", enabled: !isTeamMember });
   const team = useQuery({
@@ -731,7 +749,7 @@ function Router() {
     }
     const user = AuthStorage.getUser();
     const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
-    const redirectTo = isAdmin ? '/admin' : '/app';
+    const redirectTo = frontDeskIntentDestination(window.location.search) ? afterSignInPath(user?.role ?? '') : (isAdmin ? '/admin' : '/app');
     console.log("Router - Authenticated user on auth page, redirecting to", redirectTo);
     return <Redirect to={redirectTo} />;
   }

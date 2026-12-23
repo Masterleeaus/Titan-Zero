@@ -7,7 +7,7 @@
 import express, { Request, Response, Router } from 'express';
 import Stripe from 'stripe';
 import { authenticateToken, AuthRequest } from '../../../../middleware/auth';
-import { hasActiveMembership, ownsBusiness } from '../../../../services/membership-service';
+import { businessHasOtherPlan, hasActiveMembership, ownsBusiness, syncFrontDeskPlanFromSubscription } from '../../../../services/membership-service';
 import { queueFailedWebhook } from '../../../../services/webhook-retry-service';
 import { storage } from '../../../../storage';
 import { recordWebhookReceived } from '../../webhook-helper';
@@ -321,6 +321,11 @@ router.post('/create-checkout-session', authenticateToken, async (req: AuthReque
       if (!(await ownsBusiness(userId, companyId))) {
         return res.status(403).json({ error: 'Only the business owner can buy a plan' });
       }
+      // One active plan per business (#707): two live plans make the paid-AI check refuse both, so a business that
+      // already has another owner's plan, a plugin-bought plan or an unfinished plugin checkout can't start another.
+      if (await businessHasOtherPlan(companyId, userId)) {
+        return res.status(409).json({ error: 'This business already has a plan. Change or cancel it in Billing before buying another.' });
+      }
       sessionParams.metadata!.companyId = companyId;
 
       const plan = await storage.getPlan(planId);
@@ -471,7 +476,9 @@ router.post('/change-plan', authenticateToken, async (req: AuthRequest, res: Res
     }
 
     const newPlan = await storage.getPlan(newPlanId);
-    if (!newPlan) {
+    // A plan that isn't on sale (for example an own-key plan before key storage, #1089) can't be switched to:
+    // the customer would pay for it and the paid-AI check, which reads only active plans, would give them nothing.
+    if (!newPlan || newPlan.isActive !== true) {
       return res.status(404).json({ error: 'Plan not found' });
     }
 
@@ -512,6 +519,14 @@ router.post('/change-plan', authenticateToken, async (req: AuthRequest, res: Res
     await storage.updateUser(userId, {
       planType: newPlan.name,
     });
+
+    // The paid-AI check reads the new plan at once, so the Front Desk plugin's plan level follows now too (#707):
+    // a downgrade from Agent Teams must not leave a paired site on Agent Teams until the next renewal.
+    try {
+      await syncFrontDeskPlanFromSubscription(userSub.companyId, newPlanId, userSub.status === 'active');
+    } catch (syncError) {
+      logger.error('Change plan: could not update the Front Desk plan level; an admin can set it by hand', syncError, 'Stripe');
+    }
 
     logger.info(`User ${userId} changed plan to ${newPlan.name} (${period})`, undefined, 'Stripe');
 
