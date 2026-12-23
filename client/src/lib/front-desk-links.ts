@@ -3,14 +3,17 @@
  *
  *   /app/front-desk/upgrade[?plan=assistant|agent_team]  the paid plans for the plugin, on Billing > Plans
  *   /app/front-desk/connect                              Settings > Front Desk, to connect the site
+ *   /app/front-desk/trial[?plan=assistant|agent_team]    a paid-plan trial (#1120; trials start on Titan Zero). Until
+ *                                                        trial admission exists it opens the plans page saying so.
  *
- * The plugin links to these two paths only, so Titan Zero can move the screens behind them. A visitor who is not
- * signed in comes back to the same link after signing in or creating an account: only these two exact paths, with
+ * The plugin links to these three paths only, so Titan Zero can move the screens behind them. A visitor who is not
+ * signed in comes back to the same link after signing in or creating an account: only these exact paths, with
  * a plan from the list, are remembered, so the return can never send anyone off this site or anywhere else.
  */
 
 export const FRONT_DESK_UPGRADE_PATH = "/app/front-desk/upgrade";
 export const FRONT_DESK_CONNECT_PATH = "/app/front-desk/connect";
+export const FRONT_DESK_TRIAL_PATH = "/app/front-desk/trial";
 export const FRONT_DESK_PLANS_FLAG = "front-desk";
 
 export type FrontDeskTier = "assistant" | "agent_team";
@@ -22,11 +25,13 @@ function tierOf(value: string | null): FrontDeskTier | null {
   return value !== null && (TIERS as readonly string[]).includes(value) ? (value as FrontDeskTier) : null;
 }
 
-/** Where /app/front-desk/upgrade goes: Billing > Plans showing the plugin's plans, with the chosen plan if any. */
-export function frontDeskUpgradeTarget(search: string): string {
+/** Where /app/front-desk/upgrade goes: Billing > Plans showing the plugin's plans, with the chosen plan if any.
+ * The trial link goes to the same page marked as a trial request. */
+export function frontDeskUpgradeTarget(search: string, trial = false): string {
   const plan = tierOf(new URLSearchParams(search).get("plan"));
   const target = new URLSearchParams({ tab: "plans", for: FRONT_DESK_PLANS_FLAG });
   if (plan) target.set("plan", plan);
+  if (trial) target.set("trial", "1");
   return `/app/billing?${target.toString()}`;
 }
 
@@ -36,10 +41,10 @@ export function frontDeskConnectTarget(): string {
 }
 
 /** Whether Billing > Plans was opened for the plugin, and which plan it asked for. */
-export function frontDeskPlanChoice(search: string): { forFrontDesk: boolean; plan: FrontDeskTier | null } {
+export function frontDeskPlanChoice(search: string): { forFrontDesk: boolean; plan: FrontDeskTier | null; trial: boolean } {
   const params = new URLSearchParams(search);
   const forFrontDesk = params.get("for") === FRONT_DESK_PLANS_FLAG;
-  return { forFrontDesk, plan: forFrontDesk ? tierOf(params.get("plan")) : null };
+  return { forFrontDesk, plan: forFrontDesk ? tierOf(params.get("plan")) : null, trial: forFrontDesk && params.get("trial") === "1" };
 }
 
 type CommercialPlan = { tier: FrontDeskTier; origin: "native" | "plugin"; funding: "managed" | "byok" };
@@ -59,25 +64,22 @@ export function commercialPlanOf(features: unknown): CommercialPlan | null {
 }
 
 /**
- * The plans to show a plugin owner: only Assistant and Agent Teams plans. When plans sold for plugin sites exist,
- * only those, because today a plugin site can use only a plugin plan's AI; otherwise every Titan Zero plan (if one
- * plan is to cover both the app and the plugin, the plans are simply not split). Assistant first, then Agent Teams,
+ * The plans to show a plugin owner: the same Assistant and Agent Teams plans the app sells, because one paid plan
+ * gives AI in both the app and Front Desk (Jason, 23 December 2026). Plans marked as sold only for plugin sites are
+ * left out: this checkout refuses them (they have their own billing screen). Assistant first, then Agent Teams,
  * Titan Zero-funded AI before own-key.
  */
 export function frontDeskPlans<P extends { features: unknown }>(plans: readonly P[]): P[] {
-  const tagged = plans
+  return plans
     .map((plan) => ({ plan, meta: commercialPlanOf(plan.features) }))
-    .filter((entry): entry is { plan: P; meta: CommercialPlan } => entry.meta !== null);
-  const forPlugin = tagged.filter((entry) => entry.meta.origin === "plugin");
-  const chosen = forPlugin.length > 0 ? forPlugin : tagged;
-  return chosen
+    .filter((entry): entry is { plan: P; meta: CommercialPlan } => entry.meta !== null && entry.meta.origin === "native")
     .sort((a, b) => TIERS.indexOf(a.meta.tier) - TIERS.indexOf(b.meta.tier) ||
       (a.meta.funding === b.meta.funding ? 0 : a.meta.funding === "managed" ? -1 : 1))
     .map((entry) => entry.plan);
 }
 
 const RETURN_KEY = "tz.frontDeskReturnTo";
-const RETURNABLE = /^\/app\/front-desk\/(?:upgrade(?:\?plan=(?:assistant|agent_team))?|connect)$/;
+const RETURNABLE = /^\/app\/front-desk\/(?:(?:upgrade|trial)(?:\?plan=(?:assistant|agent_team))?|connect)$/;
 
 type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 

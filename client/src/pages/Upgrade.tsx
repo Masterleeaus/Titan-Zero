@@ -739,6 +739,11 @@ export function UpgradePlansContent() {
           <p className="font-medium text-foreground">
             {t('upgradePage.frontDesk.title', 'Plans for your Front Desk plugin')}
           </p>
+          {frontDesk.trial && (
+            <p className="text-muted-foreground mt-1" data-testid="front-desk-trial-note">
+              {t('upgradePage.frontDesk.trialNotOpen', "Trials aren't open yet. You can choose a plan now, or come back to this link later.")}
+            </p>
+          )}
           <p className="text-muted-foreground mt-1">
             {sortedPlans.length > 0
               ? t('upgradePage.frontDesk.next', 'After you subscribe, connect your WordPress site so it can use your plan.')

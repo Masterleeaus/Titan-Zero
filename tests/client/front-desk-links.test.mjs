@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  FRONT_DESK_CONNECT_PATH, FRONT_DESK_UPGRADE_PATH, commercialPlanOf, frontDeskConnectTarget, frontDeskPlanChoice, frontDeskPlans,
+  FRONT_DESK_CONNECT_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_UPGRADE_PATH, commercialPlanOf, frontDeskConnectTarget, frontDeskPlanChoice, frontDeskPlans,
   frontDeskUpgradeTarget, rememberFrontDeskReturn, returnablePath, takeFrontDeskReturn,
 } from "../../client/src/lib/front-desk-links.ts";
 
@@ -20,14 +20,21 @@ test("the plugin's upgrade link opens Billing > Plans for the plugin, keeping on
   assert.equal(frontDeskUpgradeTarget("?plan=https://evil.example"), "/app/billing?tab=plans&for=front-desk");
 });
 
+test("the plugin's trial link opens the same plans page marked as a trial", () => {
+  assert.equal(FRONT_DESK_TRIAL_PATH, "/app/front-desk/trial");
+  assert.equal(frontDeskUpgradeTarget("?plan=agent_team", true), "/app/billing?tab=plans&for=front-desk&plan=agent_team&trial=1");
+  assert.deepEqual(frontDeskPlanChoice("?tab=plans&for=front-desk&trial=1"), { forFrontDesk: true, plan: null, trial: true });
+  assert.deepEqual(frontDeskPlanChoice("?tab=plans&trial=1"), { forFrontDesk: false, plan: null, trial: false });
+});
+
 test("the plugin's connect link opens Settings > Front Desk", () => {
   assert.equal(frontDeskConnectTarget(), "/app/settings?tab=front-desk");
 });
 
 test("Billing reads whether it was opened for the plugin, and the plan only then", () => {
-  assert.deepEqual(frontDeskPlanChoice("?tab=plans&for=front-desk&plan=agent_team"), { forFrontDesk: true, plan: "agent_team" });
-  assert.deepEqual(frontDeskPlanChoice("?tab=plans&for=front-desk&plan=other"), { forFrontDesk: true, plan: null });
-  assert.deepEqual(frontDeskPlanChoice("?tab=plans&plan=assistant"), { forFrontDesk: false, plan: null });
+  assert.deepEqual(frontDeskPlanChoice("?tab=plans&for=front-desk&plan=agent_team"), { forFrontDesk: true, plan: "agent_team", trial: false });
+  assert.deepEqual(frontDeskPlanChoice("?tab=plans&for=front-desk&plan=other"), { forFrontDesk: true, plan: null, trial: false });
+  assert.deepEqual(frontDeskPlanChoice("?tab=plans&plan=assistant"), { forFrontDesk: false, plan: null, trial: false });
 });
 
 test("a plan's tier is read as strictly as the server's paid-AI check reads it", () => {
@@ -49,9 +56,10 @@ test("the plugin sees only Assistant and Agent Teams, Assistant first, Titan Zer
   assert.deepEqual(frontDeskPlans([plan("free", {})]), []);
 });
 
-test("when plans sold for plugin sites exist, only those are shown", () => {
-  const plans = [plan("app_assistant", meta("assistant")), plan("site_team", meta("agent_team", "plugin")), plan("site_assistant", meta("assistant", "plugin"))];
-  assert.deepEqual(frontDeskPlans(plans).map((p) => p.name), ["site_assistant", "site_team"]);
+test("plans sold only for plugin sites are left out: one plan covers the app and Front Desk, and this checkout refuses them", () => {
+  const plans = [plan("app_assistant", meta("assistant")), plan("site_team", meta("agent_team", "plugin", "byok")), plan("app_team", meta("agent_team"))];
+  assert.deepEqual(frontDeskPlans(plans).map((p) => p.name), ["app_assistant", "app_team"]);
+  assert.deepEqual(frontDeskPlans([plan("site_assistant", meta("assistant", "plugin", "byok"))]), []);
 });
 
 function memoryStore() {
@@ -60,7 +68,7 @@ function memoryStore() {
 }
 
 test("only the two plugin links come back after sign-in, and only once", () => {
-  for (const path of [FRONT_DESK_CONNECT_PATH, FRONT_DESK_UPGRADE_PATH, `${FRONT_DESK_UPGRADE_PATH}?plan=assistant`, `${FRONT_DESK_UPGRADE_PATH}?plan=agent_team`]) {
+  for (const path of [FRONT_DESK_CONNECT_PATH, FRONT_DESK_UPGRADE_PATH, `${FRONT_DESK_UPGRADE_PATH}?plan=assistant`, `${FRONT_DESK_UPGRADE_PATH}?plan=agent_team`, FRONT_DESK_TRIAL_PATH, `${FRONT_DESK_TRIAL_PATH}?plan=assistant`]) {
     const store = memoryStore();
     rememberFrontDeskReturn(path, store);
     assert.equal(takeFrontDeskReturn(store), path);
@@ -91,6 +99,7 @@ test("the app mounts both plugin links and returns to them after sign-in", () =>
   const app = readFileSync(new URL("../../client/src/App.tsx", import.meta.url), "utf8");
   assert.equal(app.match(/<Route path=\{FRONT_DESK_UPGRADE_PATH\} component=\{FrontDeskUpgradeLink\} \/>/g)?.length, 2);
   assert.equal(app.match(/<Route path=\{FRONT_DESK_CONNECT_PATH\}>/g)?.length, 2);
+  assert.equal(app.match(/<Route path=\{FRONT_DESK_TRIAL_PATH\} component=\{FrontDeskTrialLink\} \/>/g)?.length, 2);
   assert.ok(app.indexOf("<Route path={FRONT_DESK_UPGRADE_PATH}") < app.indexOf('<Route path="/app/upgrade">'));
   assert.match(app, /rememberFrontDeskReturn\(window\.location\.pathname \+ window\.location\.search, safeSessionStorage\(\)\);\s*window\.location\.href = "\/login";/);
   const login = readFileSync(new URL("../../client/src/pages/LoginPage.tsx", import.meta.url), "utf8");

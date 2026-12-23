@@ -27,7 +27,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { AuthStorage } from "./lib/auth-storage";
-import { FRONT_DESK_CONNECT_PATH, FRONT_DESK_UPGRADE_PATH, frontDeskConnectTarget, frontDeskUpgradeTarget, rememberFrontDeskReturn, takeFrontDeskReturn } from "./lib/front-desk-links";
+import { FRONT_DESK_CONNECT_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_UPGRADE_PATH, frontDeskConnectTarget, frontDeskUpgradeTarget, rememberFrontDeskReturn, takeFrontDeskReturn } from "./lib/front-desk-links";
 import { TeamAuth } from "./lib/team-auth";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "@/pages/Dashboard";
@@ -376,6 +376,7 @@ function UserRouter() {
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
                 <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
                 <Route path={FRONT_DESK_CONNECT_PATH}>
                   <Redirect to={frontDeskConnectTarget()} />
                 </Route>
@@ -502,6 +503,7 @@ function TeamMemberRouter() {
                   <Redirect to="/app/billing?tab=history" />
                 </Route>
                 <Route path={FRONT_DESK_UPGRADE_PATH} component={FrontDeskUpgradeLink} />
+                <Route path={FRONT_DESK_TRIAL_PATH} component={FrontDeskTrialLink} />
                 <Route path={FRONT_DESK_CONNECT_PATH}>
                   <Redirect to={frontDeskConnectTarget()} />
                 </Route>
@@ -715,6 +717,11 @@ function safeSessionStorage(): Storage | null {
 /** The Front Desk plugin's upgrade link: Billing > Plans with the plugin's plans (#707, plugin #584). */
 function FrontDeskUpgradeLink() {
   return <Redirect to={frontDeskUpgradeTarget(window.location.search)} />;
+}
+
+/** The Front Desk plugin's trial link (#1120): the same plans page, marked as a trial request. */
+function FrontDeskTrialLink() {
+  return <Redirect to={frontDeskUpgradeTarget(window.location.search, true)} />;
 }
 
 function UserGuard({ children }: { children: React.ReactNode }) {
