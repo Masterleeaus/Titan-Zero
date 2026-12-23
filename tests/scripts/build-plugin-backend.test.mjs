@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -18,13 +18,16 @@ function fixture() {
   const npx = join(bin, 'npx');
   // The actual compiler invokes this offline stand-in. It deliberately fails
   // only fail.ts and writes the expected output file for other input files.
-  writeFileSync(npx, '#!/bin/sh\n[ "$1" = esbuild ] || exit 91\ncase "$2" in */fail.ts) exit 42;; esac\ncase "$3" in --outfile=*) printf "export {};\\n" > "${3#--outfile=}";; *) exit 92;; esac\n');
+  writeFileSync(npx, '#!/bin/sh\n[ "$1" = esbuild ] || exit 91\ncase "$2" in */fail.ts) exit 42;; */no-output.ts) exit 0;; esac\ncase "$3" in --outfile=*) printf "export {};\\n" > "${3#--outfile=}";; *) exit 92;; esac\n');
   chmodSync(npx, 0o755);
   function plugin(name, files, manifest = JSON.stringify({ entryPoint: 'entry.ts', displayName: name })) {
     const dir = join(root, 'plugins', name);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'plugin.json'), manifest);
-    for (const file of files) writeFileSync(join(dir, file), 'export {};\n');
+    for (const file of files) {
+      mkdirSync(join(dir, file, '..'), { recursive: true });
+      writeFileSync(join(dir, file), 'export {};\n');
+    }
     return dir;
   }
   function run() {
@@ -81,5 +84,76 @@ test('absent plugin directory remains an intentional no-op', { skip }, () => {
     const result = f.run();
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /No plugins directory found/);
+  } finally { f.cleanup(); }
+});
+
+for (const [label, entryPoint, files] of [
+  ['missing entry', 'entry.ts', ['helper.ts']],
+  ['empty plugin', 'entry.ts', []],
+  ['excluded frontend entry', 'frontend/entry.ts', ['frontend/entry.ts', 'helper.ts']],
+  ['outside entry', '../other/entry.ts', ['helper.ts']],
+  ['declaration entry', 'entry.d.ts', ['entry.d.ts', 'helper.ts']],
+]) {
+  test('compiler refuses ' + label, { skip }, () => {
+    const f = fixture();
+    try {
+      f.plugin('other', ['entry.ts']);
+      f.plugin('invalid', files, JSON.stringify({ entryPoint, displayName: 'invalid' }));
+      const result = f.run();
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /entryPoint/);
+      assert.match(result.stdout, /Built 1 plugin\(s\)/);
+      assert.doesNotMatch(result.stdout, /invalid compiled/);
+    } finally { f.cleanup(); }
+  });
+}
+
+test('compiler refuses a symlinked TypeScript entry', { skip }, () => {
+  const f = fixture();
+  try {
+    const other = f.plugin('other', ['entry.ts']);
+    const dir = f.plugin('linked', ['helper.ts']);
+    symlinkSync(join(other, 'entry.ts'), join(dir, 'entry.ts'));
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /entryPoint/);
+    assert.equal(existsSync(join(dir, 'entry.js')), false);
+  } finally { f.cleanup(); }
+});
+
+test('nested relative entry compiles and non-TypeScript plugin remains skipped', { skip }, () => {
+  const f = fixture();
+  try {
+    const dir = f.plugin('nested', ['backend/entry.ts'], JSON.stringify({ entryPoint: './backend/entry.ts' }));
+    f.plugin('native-js', [], JSON.stringify({ entryPoint: 'entry.js' }));
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Built 1 plugin\(s\)/);
+    assert.equal(existsSync(join(dir, 'backend', 'entry.js')), true);
+  } finally { f.cleanup(); }
+});
+
+test('compiler refuses successful subprocess without a generated entry file', { skip }, () => {
+  const f = fixture();
+  try {
+    const dir = f.plugin('no-output', ['no-output.ts'], JSON.stringify({ entryPoint: 'no-output.ts' }));
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(existsSync(join(dir, 'no-output.js')), false);
+  } finally { f.cleanup(); }
+});
+
+test('compiler refuses existing output symlink without modifying its target', { skip }, () => {
+  const f = fixture();
+  try {
+    const other = f.plugin('other', [], JSON.stringify({ entryPoint: 'entry.js' }));
+    const target = join(other, 'entry.js');
+    writeFileSync(target, 'preserved');
+    const dir = f.plugin('linked-output', ['entry.ts']);
+    symlinkSync(target, join(dir, 'entry.js'));
+    const result = f.run();
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /output is a symbolic link/);
+    assert.equal(readFileSync(target, 'utf8'), 'preserved');
   } finally { f.cleanup(); }
 });
