@@ -1,0 +1,221 @@
+{
+  "id": "MP-03",
+  "title": "Referral incentives that respect consumer and spam rules",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "carpet",
+    "hardfloor",
+    "construction",
+    "postcon",
+    "strata",
+    "cardetail",
+    "medequip",
+    "healthcare",
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "pool",
+    "pond",
+    "aquarium",
+    "lawn",
+    "garden",
+    "irrigation",
+    "landscaping",
+    "handyman",
+    "locksmith",
+    "deck",
+    "flatpack",
+    "painting",
+    "plastering",
+    "tiling",
+    "portfolio",
+    "hair",
+    "beauty",
+    "massage",
+    "pt",
+    "yoga",
+    "dogwalk",
+    "petsit",
+    "groom",
+    "stone",
+    "timber",
+    "furniture",
+    "appliance"
+  ],
+  "moduleTitle": "Shared: Marketing and sales",
+  "layer": "base",
+  "lessonType": "RV",
+  "estimatedMinutes": 25,
+  "audience": "Any home-service operator who wants existing customers to refer new ones, and who must do so within consumer and messaging rules.",
+  "prerequisites": [
+    "MP-02"
+  ],
+  "learningOutcomes": [
+    "Write a referral reward with clear conditions, a cap and a payment trigger",
+    "Identify the consumer and messaging checks that apply before a referral message is sent",
+    "Calculate the cost of a referral reward per referred paying customer"
+  ],
+  "instruction": [
+    {
+      "heading": "Why referrals work and where they fail",
+      "body": "A referral incentive asks an existing customer to bring in someone they know, in return for a reward. The sample plan this lesson draws on argued that a financial reward would motivate that behaviour, and that people like to pass on a good deal to friends. That is a reasonable starting point. Referral schemes fail when the terms are vague, when the reward is paid before any real work is done, or when the business sends messages to people who never agreed to hear from it."
+    },
+    {
+      "heading": "Design the reward on paper first",
+      "body": "Write three things before the scheme is announced: the reward, the trigger and the cap. The reward is what the referrer and the new customer receive. The trigger is the event that releases the reward, and for most home services it should be a completed first paid job. The cap is the maximum reward per referrer in a set period. The sample plan proposed a free visit as the reward. That is a United States example from the early 2000s. Before offering any reward in your own business, compare its value with your cost to deliver it."
+    },
+    {
+      "heading": "Cost the reward per paying customer",
+      "body": "Divide the total reward cost in a period by the number of referred customers who completed a first paid job. The result is the cost per referred paying customer, and you can compare it with the cost per new customer from other channels in “Choosing marketing channels and measuring them”. When the reward is paid only after a paid job, and that job is profitable, the reward is a known cost rather than an open promise. The sample plan budgeted its referral incentives as a named line that rose over the period. Its amounts are removed here because they are United States figures. The principle is that a referral line should be budgeted and not left open."
+    },
+    {
+      "heading": "Consumer and messaging checks",
+      "body": "Before a referral scheme goes live, check three things. First, an electronic message that promotes a service can be a commercial electronic message under the Spam Act 2003 (Cth). Whether a message a customer forwards on the business's behalf is covered needs a legal reading before you rely on it. Second, reward terms and promotional claims should not mislead customers. Misleading-conduct rules in the Australian Consumer Law may apply, but the ACCC guide cited here does not cover reward terms, so check the current ACL text. Third, some reward or prize schemes may fall under state or territory promotion rules, which differ between states and territories. Check them against current official sources before any scheme goes live, and record the check and its date."
+    },
+    {
+      "heading": "Do not buy or harvest contacts",
+      "body": "Referral messages should only go to people who have agreed to be contacted, or to people a customer has introduced to you with that introduced person's consent. Whether that consent is enough under the Spam Act and privacy rules needs a legal check. Never import a list of contacts to send a reward offer. Buying a list does not free the sender from proving that each person agreed, so do not buy or scrape contact lists. Never create a referral that did not happen in order to claim a reward. A scheme built on harvested contacts is a compliance problem and also damages the trust that referrals depend on."
+    }
+  ],
+  "procedure": [
+    "Write the reward, the trigger, the cap and the end date on a one-page terms sheet.",
+    "Check the terms against the consumer and messaging points in this lesson, and mark each point as confirmed (with a source and date) or leave it out.",
+    "Message only people who have consented, or who were introduced with consent. Include sender details and an opt-out in any electronic message.",
+    "Log each referral, its first paid job and the reward paid.",
+    "Each quarter, divide the total reward cost by the number of referred customers who completed a first paid job.",
+    "If the cost per referred paying customer is higher than the value of that customer's first year, change or stop the scheme and record why."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A cleaning team (hypothetical figures, invented for this lesson) offers a $40 AUD credit to any customer whose referred friend completes a first paid job. Over one quarter, 12 referred friends book, 9 complete a first paid job, and the credits paid total $360 AUD.",
+      "decisionPrompt": "Is the reward working, and what should be checked before the next quarter?",
+      "reasoning": "The cost per referred paying customer is $40 AUD ($360 AUD divided by 9), which equals the reward itself because the trigger is a paid job. Confirm that the three friends who did not complete a paid job were not credited. Compare the $40 AUD figure with the cost per new customer from other channels. Do not extend the offer until the consumer and messaging checks in this lesson are complete and recorded."
+    }
+  ],
+  "equipmentAndPpe": [
+    "One-page referral terms sheet",
+    "Referral log with trigger dates"
+  ],
+  "commonErrors": [
+    {
+      "error": "Paying the reward on a mention or before any paid job",
+      "prevention": "Make the first completed paid job the payment trigger, and write it into the terms."
+    },
+    {
+      "error": "Sending referral emails or texts to contacts who never agreed",
+      "prevention": "Message only consenting people, and include sender identification and an opt-out in any electronic message."
+    },
+    {
+      "error": "Launching a scheme with vague terms",
+      "prevention": "Write the reward, trigger, cap and end date in one short sheet that customers can read before they refer."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Spam Act 2003 (Cth): the ACMA guidance summarised in the officialReferences says marketing messages need consent, correct sender details and an unsubscribe option. That guidance does not say whether one-to-one messages are covered, so check the Act for personal referral messages.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Australian Consumer Law (Competition and Consumer Act 2010 (Cth), Schedule 2): misleading or deceptive conduct rules apply to advertising. Their application to reward terms is not sourced in this lesson, so check the current ACL text before launch.",
+      "licenceNotice": false
+    },
+    {
+      "point": "State and territory promotion, lottery or prize rules may apply to some reward schemes. Check with the relevant state or territory regulator before launch.",
+      "licenceNotice": false
+    },
+    {
+      "point": "This lesson gives no legal advice and does not grant any licence, registration or authority.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Referral terms are written and dated, and the customer sees them before referring.",
+    "Each reward is paid only on the trigger stated in the terms.",
+    "No referral message is sent without a documented consent basis."
+  ],
+  "documentationEvidence": [
+    "Dated referral terms sheet",
+    "Log of referrals, first paid jobs and rewards paid",
+    "Record of each consumer and messaging check, with its status and source"
+  ],
+  "summary": [
+    "Pay a reward on a real event, such as a first completed paid job.",
+    "Put the reward, trigger, cap and end date in writing.",
+    "Check the consumer and messaging rules before launch."
+  ],
+  "businessFields": [
+    "{{business:customers.communication_policy}}",
+    "{{business:pricing.minimum_charge}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "MP-03-K01",
+      "question": "Under a sound referral design, when should the reward usually be paid?",
+      "options": [
+        "When the referrer first mentions a friend at the start of the chat",
+        "After the new customer completes a paid job, under written terms",
+        "Before any job, to secure the friend's commitment and the first bill",
+        "Once the referrer has sent the most messages to the friend"
+      ]
+    },
+    {
+      "id": "MP-03-K02",
+      "question": "A customer names a friend who might like the service. What should happen before a referral message is sent?",
+      "options": [
+        "Send it straight away to speed up sales without asking the friend first",
+        "Check the consent and sender rules for commercial electronic messages first",
+        "Add the friend's address to a purchased list and send the offer to every name",
+        "Ask the friend to pay the reward before the job starts for the friend"
+      ]
+    },
+    {
+      "id": "MP-03-K03",
+      "question": "What is a cap on a referral reward?",
+      "options": [
+        "A limit on the number of customers the business can serve each week and each month of the year",
+        "A maximum reward per referrer, or a maximum number of rewards, in a set period, written into the terms",
+        "A rating the customer gives the business after each job",
+        "A colour code used on the booking sheet for each referral"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Cleaning Service Marketing Plan (sample residential cleaning plan, US figures 2002 to 2006), sections Marketing Strategy and Expense Forecast; rights: user-held; reworded (no copying). Referral figures are US and dated; used as method illustration only.",
+    "Spam Act 2003 (Cth): summarised from ACMA guidance (officialReferences R1, checked 2026-11-04). The Act text was not read, and coverage of one-to-one messages is not confirmed.",
+    "Competition and Consumer Act 2010 (Cth), Schedule 2 (Australian Consumer Law): misleading-conduct point for advertising; reward-terms point not checked, and the ACCC guide (R2) does not cover reward terms.",
+    "State and territory promotion and prize rules: UNCONFIRMED; not researched in this pass.",
+    "localised to Australian practice; US sample-plan figures removed (see LOCALISE-LOG.md). No Australian figure is stated in this lesson.",
+    "ACMA, 'Spam Act obligations', https://www.acma.gov.au/theACMA/spam-industry-obligations, last updated 28 March 2019 (older source; check current wording). Tactic used: do not buy or harvest contact lists, and keep proof of consent."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Avoid sending spam",
+      "url": "https://www.acma.gov.au/avoid-sending-spam",
+      "pageDate": "no date shown",
+      "checked": "2026-11-04",
+      "covers": "ACMA page: marketing messages need consent from each person who will receive them before sending, need correct sender contact details, and must contain an unsubscribe option that is honoured within 5 working days. The page does not say whether one-to-one messages are covered: remains UNCONFIRMED. Publisher: ACMA."
+    },
+    {
+      "id": "R2",
+      "title": "Advertising and selling guide: A guide for business",
+      "url": "https://www.accc.gov.au/system/files/Advertising%20and%20selling%20guide%20-%20July%202021.pdf",
+      "pageDate": "July 2021 (date on the guide)",
+      "checked": "2026-11-03",
+      "covers": "Advertising guidance: a single advertised price should state the total price, including any mandatory fees and charges. Does not address reward terms or promotion rules, which remain UNCONFIRMED. Publisher: ACCC."
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

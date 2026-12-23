@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "pass": 5,
+  "status": "staged-not-mounted",
+  "ownerPublicationApproval": "approved-for-publication",
+  "source": {
+    "repository": "Masterleeaus/Skilled",
+    "ref": "Main",
+    "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
+  },
+  "lessonCount": 59,
+  "assessmentCount": 0,
+  "lessons": [
+    {
+      "lessonId": "aquarium-cleaning-L03",
+      "sourcePath": "curriculum/courses/aquarium/aquarium-cleaning-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/aquarium/aquarium-cleaning-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aquarium-cleaning-L04",
+      "sourcePath": "curriculum/courses/aquarium/aquarium-cleaning-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/aquarium/aquarium-cleaning-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aquarium-cleaning-L07",
+      "sourcePath": "curriculum/courses/aquarium/aquarium-cleaning-L07.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/aquarium/aquarium-cleaning-L07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aquarium-cleaning-L10",
+      "sourcePath": "curriculum/courses/aquarium/aquarium-cleaning-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/aquarium/aquarium-cleaning-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aquarium-cleaning-L11",
+      "sourcePath": "curriculum/courses/aquarium/aquarium-cleaning-L11.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/aquarium/aquarium-cleaning-L11.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L01",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L02",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L03",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L04",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L06",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L07",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L07.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L08",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L09",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L10",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "car-detailing-L12",
+      "sourcePath": "curriculum/courses/car-detailing/car-detailing-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/car-detailing/car-detailing-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/food-processing-sanitation-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L08",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/food-processing-sanitation-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L09",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/food-processing-sanitation-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L10",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/food-processing-sanitation-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "food-processing-sanitation-L12",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/food-processing-sanitation-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/food-processing-sanitation-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L02",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L03",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L05",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L05.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L06",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L09",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L10",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "industrial-degreasing-L12",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/industrial-degreasing-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/industrial-degreasing-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L02",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L03",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L04",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L05",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L05.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L06",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L08",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L09",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L10",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L11",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L11.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L11.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "kitchen-exhaust-L12",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/kitchen-exhaust-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/kitchen-exhaust-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L02",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L04",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L06",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L09",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L09.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L10",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L10.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "laboratory-cleaning-L12",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/laboratory-cleaning-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/laboratory-cleaning-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "warehouse-deep-cleaning-L01",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "warehouse-deep-cleaning-L02",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "warehouse-deep-cleaning-L03",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L03.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "warehouse-deep-cleaning-L04",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "warehouse-deep-cleaning-L06",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L06.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "warehouse-deep-cleaning-L08",
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/commercial-and-office-cleaning/warehouse-deep-cleaning-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "garden-cleanups-L01",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/garden-cleanups-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/garden-maintenance-and-clean-ups/garden-cleanups-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "garden-cleanups-L02",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/garden-cleanups-L02.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/garden-maintenance-and-clean-ups/garden-cleanups-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "garden-cleanups-L04",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/garden-cleanups-L04.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/garden-maintenance-and-clean-ups/garden-cleanups-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "garden-cleanups-L08",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/garden-cleanups-L08.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/garden-maintenance-and-clean-ups/garden-cleanups-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "garden-cleanups-L11",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/garden-cleanups-L11.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/garden-maintenance-and-clean-ups/garden-cleanups-L11.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "garden-cleanups-L12",
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/garden-cleanups-L12.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/garden-maintenance-and-clean-ups/garden-cleanups-L12.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    },
+    {
+      "lessonId": "aged-care-infection-control-L01",
+      "sourcePath": "curriculum/courses/healthcare-cleaning/aged-care-infection-control-L01.json",
+      "targetPath": "server/workforce/courses/curriculum-port/pass-05/courses/healthcare-cleaning/aged-care-infection-control-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": true,
+      "assessmentSourcePath": null
+    }
+  ],
+  "assessments": []
+}

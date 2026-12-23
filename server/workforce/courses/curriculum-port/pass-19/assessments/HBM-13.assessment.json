@@ -1,0 +1,42 @@
+{
+  "lessonId": "HBM-13",
+  "knowledgeAnswers": [
+    {
+      "id": "HBM-13-K01",
+      "correctIndex": 1,
+      "rationale": "Access, condition and hidden work are the usual reasons a price changes, and a site visit reveals them. The other options are not reasons to visit."
+    },
+    {
+      "id": "HBM-13-K02",
+      "correctIndex": 1,
+      "rationale": "Cleanup and waste disposal are costs of the job that are shown on their own line. A tool brand, a colour or a policy number is not an estimate cost."
+    },
+    {
+      "id": "HBM-13-K03",
+      "correctIndex": 1,
+      "rationale": "The licence and insurance for the licensed task must be checked before the subcontract is accepted. Price alone, social media or assuming no responsibility do not satisfy that."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner produces an estimate for a sample job, with labour, materials, subcontract, permit, cleanup and travel shown as separate lines.",
+    "Learner writes a scope as an ordered task list, with the expected finish for each task.",
+    "Learner lists at least two assumptions and one variation trigger for the sample job."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Sample estimate with separate lines",
+    "Scope of works in task order",
+    "Assumptions and variation list",
+    "Assessor review"
+  ],
+  "stopWorkCriteria": [
+    "Learner adds a subcontract line for licensed work without checking the subcontractor's licence and insurance."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

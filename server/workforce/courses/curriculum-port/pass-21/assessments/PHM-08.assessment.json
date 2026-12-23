@@ -1,0 +1,47 @@
+{
+  "lessonId": "PHM-08",
+  "knowledgeAnswers": [
+    {
+      "id": "PHM-08-K01",
+      "correctIndex": 3,
+      "rationale": "The handbook states that no pool cover is a complete safety control. The correct response is to explain the limit and record the advice."
+    },
+    {
+      "id": "PHM-08-K02",
+      "correctIndex": 0,
+      "rationale": "Covers must not be left rolled or folded, nor left in strong sunlight, and must be cleaned without solvents."
+    },
+    {
+      "id": "PHM-08-K03",
+      "correctIndex": 1,
+      "rationale": "The handbook warns that solvents cause a cover to shrink, so water and a suitable cleaner are used."
+    }
+  ],
+  "practicalCriteria": [
+    "Cover type, condition and lock state are recorded before the cover is handled",
+    "Debris is removed before lifting, and the cover is rolled or stored without being left folded or in sun",
+    "Cleaning uses water and a suitable cleaner only, with no solvents used",
+    "Written advice on the limits of a cover is given and recorded when the owner relies on the cover"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Visit record showing cover type and condition",
+    "Written advice sheet on cover limits",
+    "Assessor observation sign-off"
+  ],
+  "stopWorkCriteria": [
+    "Cover described as a complete safety control or certified as safe",
+    "Solvent used on a cover",
+    "Power-operated cover repaired or wired without a licensed electrician",
+    "Cover operated with a visible fault or a person in its path"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

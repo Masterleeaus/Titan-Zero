@@ -1,0 +1,40 @@
+{
+  "lessonId": "HIP-04",
+  "knowledgeAnswers": [
+    {
+      "id": "HIP-04-K01",
+      "correctIndex": 1,
+      "rationale": "Symptoms are reported before the shift and the site policy decides on attendance. The others place the risk on patients or hide symptoms."
+    },
+    {
+      "id": "HIP-04-K02",
+      "correctIndex": 0,
+      "rationale": "Immunity records show whether a worker is protected against infections relevant to their work. The other options are not the purpose."
+    },
+    {
+      "id": "HIP-04-K03",
+      "correctIndex": 0,
+      "rationale": "Covering, reporting and following the site rule protects patients and food. The other options expose patients or the worker to risk."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner states the illness reporting route and names the person who receives the report.",
+    "The learner lists the records they must keep and the records their employer must hold."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Signed statement of the reporting route",
+    "Copy of the site staff illness policy reviewed by the learner"
+  ],
+  "stopWorkCriteria": [
+    "A worker with active symptoms of an infectious illness is about to enter a care area",
+    "A worker has an open infected lesion and no cover is available"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

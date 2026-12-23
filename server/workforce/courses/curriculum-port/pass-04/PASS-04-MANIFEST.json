@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "pass": 4,
+  "status": "staged-not-mounted",
+  "source": {
+    "repository": "Masterleeaus/Skilled",
+    "ref": "Main",
+    "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
+  },
+  "lessonFiles": [
+    {
+      "lessonId": "CAR-NEW-10",
+      "title": "Headlight restoration: inspection, referral and protection",
+      "courseIds": [
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/courses/car-detailing/CAR-NEW-10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/CAR-NEW-10.assessment.json",
+      "targetPath": "courses/car-detailing/CAR-NEW-10.json"
+    },
+    {
+      "lessonId": "C13-L02",
+      "title": "Inspection and scope",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C13-L02.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/C13-L02.json"
+    },
+    {
+      "lessonId": "C13-L03",
+      "title": "Method selection",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C13-L03.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/C13-L03.json"
+    },
+    {
+      "lessonId": "C13-L04",
+      "title": "Chemical and spot testing",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C13-L04.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/C13-L04.json"
+    },
+    {
+      "lessonId": "C13-L05",
+      "title": "Machine and moisture control",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C13-L05.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/C13-L05.json"
+    },
+    {
+      "lessonId": "C13-L06",
+      "title": "Drying, inspection and handover",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/C13-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C13-L06.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/C13-L06.json"
+    },
+    {
+      "lessonId": "NEW-CPT-01",
+      "title": "Upholstery fabric identification and colourfastness",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/NEW-CPT-01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-CPT-01.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/NEW-CPT-01.json"
+    },
+    {
+      "lessonId": "NEW-CPT-02",
+      "title": "Upholstery stain treatment and soil assessment",
+      "courseIds": [
+        "carpet"
+      ],
+      "sourcePath": "curriculum/courses/carpet-and-upholstery-cleaning/NEW-CPT-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-CPT-02.assessment.json",
+      "targetPath": "courses/carpet-and-upholstery-cleaning/NEW-CPT-02.json"
+    },
+    {
+      "lessonId": "C08-L02",
+      "title": "Office access, keys, alarms and confidentiality",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C08-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C08-L02.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C08-L02.json"
+    },
+    {
+      "lessonId": "C08-L03",
+      "title": "Occupied-office cleaning, shift handover and quality verification",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C08-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C08-L03.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C08-L03.json"
+    },
+    {
+      "lessonId": "C16-L01",
+      "title": "Site contract and scope",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C16-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C16-L01.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C16-L01.json"
+    },
+    {
+      "lessonId": "C17-L04",
+      "title": "Waste and recycling",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C17-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C17-L04.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C17-L04.json"
+    },
+    {
+      "lessonId": "C18-L01",
+      "title": "Multi-site service standards",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C18-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C18-L01.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C18-L01.json"
+    },
+    {
+      "lessonId": "C18-L02",
+      "title": "Stakeholder coordination",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C18-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C18-L02.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C18-L02.json"
+    },
+    {
+      "lessonId": "C18-L06",
+      "title": "Contract improvement",
+      "courseIds": [
+        "commercial"
+      ],
+      "sourcePath": "curriculum/courses/commercial-and-office-cleaning/C18-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/C18-L06.assessment.json",
+      "targetPath": "courses/commercial-and-office-cleaning/C18-L06.json"
+    },
+    {
+      "lessonId": "NEW-GAR-02",
+      "title": "Leaf clearance and debris removal",
+      "courseIds": [
+        "garden"
+      ],
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/NEW-GAR-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-GAR-02.assessment.json",
+      "targetPath": "courses/garden-maintenance-and-clean-ups/NEW-GAR-02.json"
+    },
+    {
+      "lessonId": "NEW-GAR-03",
+      "title": "Mulching: materials, depth and sourcing",
+      "courseIds": [
+        "garden"
+      ],
+      "sourcePath": "curriculum/courses/garden-maintenance-and-clean-ups/NEW-GAR-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-GAR-03.assessment.json",
+      "targetPath": "courses/garden-maintenance-and-clean-ups/NEW-GAR-03.json"
+    },
+    {
+      "lessonId": "NEW-HFC-02",
+      "title": "Timber floor cleaning and finish limits",
+      "courseIds": [
+        "hardfloor"
+      ],
+      "sourcePath": "curriculum/courses/hard-floor-care/NEW-HFC-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-HFC-02.assessment.json",
+      "targetPath": "courses/hard-floor-care/NEW-HFC-02.json"
+    },
+    {
+      "lessonId": "NEW-HFC-03",
+      "title": "Stone, tile and grout cleaning and sealing boundaries",
+      "courseIds": [
+        "hardfloor"
+      ],
+      "sourcePath": "curriculum/courses/hard-floor-care/NEW-HFC-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-HFC-03.assessment.json",
+      "targetPath": "courses/hard-floor-care/NEW-HFC-03.json"
+    },
+    {
+      "lessonId": "NEW-HFC-04",
+      "title": "Water control and slip prevention on hard floors",
+      "courseIds": [
+        "hardfloor"
+      ],
+      "sourcePath": "curriculum/courses/hard-floor-care/NEW-HFC-04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-HFC-04.assessment.json",
+      "targetPath": "courses/hard-floor-care/NEW-HFC-04.json"
+    },
+    {
+      "lessonId": "NEW-HFC-05",
+      "title": "Floor polishing and buffing",
+      "courseIds": [
+        "hardfloor"
+      ],
+      "sourcePath": "curriculum/courses/hard-floor-care/NEW-HFC-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-HFC-05.assessment.json",
+      "targetPath": "courses/hard-floor-care/NEW-HFC-05.json"
+    },
+    {
+      "lessonId": "NEW-POND-02",
+      "title": "Pond liner and leak inspection",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-02.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-02.json"
+    },
+    {
+      "lessonId": "NEW-POND-03",
+      "title": "Wildlife, netting and protected-species boundaries",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-03.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-03.json"
+    },
+    {
+      "lessonId": "NEW-POND-04",
+      "title": "Access features: inlet, outlet, overflow, edges and depth",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-04.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-04.json"
+    },
+    {
+      "lessonId": "NEW-POND-05",
+      "title": "Debris, sludge and plant management",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-05.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-05.json"
+    },
+    {
+      "lessonId": "NEW-POND-06",
+      "title": "Pumps, UV clarifiers and filters",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-06.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-06.json"
+    },
+    {
+      "lessonId": "NEW-POND-07",
+      "title": "Water-quality checks: temperature, dissolved oxygen, pH, clarity, hardness",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-07.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-07.json"
+    },
+    {
+      "lessonId": "NEW-POND-08",
+      "title": "Seasonal care and cold-climate notes",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-08.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-08.json"
+    },
+    {
+      "lessonId": "NEW-POND-09",
+      "title": "Pond records and handover",
+      "courseIds": [
+        "pond"
+      ],
+      "sourcePath": "curriculum/courses/pond/NEW-POND-09.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-POND-09.assessment.json",
+      "targetPath": "courses/pond/NEW-POND-09.json"
+    },
+    {
+      "lessonId": "NEW-PCC-02",
+      "title": "Trade residue, adhesive and paint-overspray removal",
+      "courseIds": [
+        "postcon"
+      ],
+      "sourcePath": "curriculum/courses/post-construction-clean/NEW-PCC-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "assessmentSourcePath": "curriculum/assessments/NEW-PCC-02.assessment.json",
+      "targetPath": "courses/post-construction-clean/NEW-PCC-02.json"
+    }
+  ],
+  "assessmentFiles": [
+    {
+      "sourcePath": "curriculum/assessments/CAR-NEW-10.assessment.json",
+      "targetPath": "assessments/CAR-NEW-10.assessment.json",
+      "lessonId": "CAR-NEW-10.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C13-L02.assessment.json",
+      "targetPath": "assessments/C13-L02.assessment.json",
+      "lessonId": "C13-L02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C13-L03.assessment.json",
+      "targetPath": "assessments/C13-L03.assessment.json",
+      "lessonId": "C13-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C13-L04.assessment.json",
+      "targetPath": "assessments/C13-L04.assessment.json",
+      "lessonId": "C13-L04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C13-L05.assessment.json",
+      "targetPath": "assessments/C13-L05.assessment.json",
+      "lessonId": "C13-L05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C13-L06.assessment.json",
+      "targetPath": "assessments/C13-L06.assessment.json",
+      "lessonId": "C13-L06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-CPT-01.assessment.json",
+      "targetPath": "assessments/NEW-CPT-01.assessment.json",
+      "lessonId": "NEW-CPT-01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-CPT-02.assessment.json",
+      "targetPath": "assessments/NEW-CPT-02.assessment.json",
+      "lessonId": "NEW-CPT-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C08-L02.assessment.json",
+      "targetPath": "assessments/C08-L02.assessment.json",
+      "lessonId": "C08-L02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C08-L03.assessment.json",
+      "targetPath": "assessments/C08-L03.assessment.json",
+      "lessonId": "C08-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C16-L01.assessment.json",
+      "targetPath": "assessments/C16-L01.assessment.json",
+      "lessonId": "C16-L01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C17-L04.assessment.json",
+      "targetPath": "assessments/C17-L04.assessment.json",
+      "lessonId": "C17-L04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C18-L01.assessment.json",
+      "targetPath": "assessments/C18-L01.assessment.json",
+      "lessonId": "C18-L01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C18-L02.assessment.json",
+      "targetPath": "assessments/C18-L02.assessment.json",
+      "lessonId": "C18-L02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C18-L06.assessment.json",
+      "targetPath": "assessments/C18-L06.assessment.json",
+      "lessonId": "C18-L06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-GAR-02.assessment.json",
+      "targetPath": "assessments/NEW-GAR-02.assessment.json",
+      "lessonId": "NEW-GAR-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-GAR-03.assessment.json",
+      "targetPath": "assessments/NEW-GAR-03.assessment.json",
+      "lessonId": "NEW-GAR-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-HFC-02.assessment.json",
+      "targetPath": "assessments/NEW-HFC-02.assessment.json",
+      "lessonId": "NEW-HFC-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-HFC-03.assessment.json",
+      "targetPath": "assessments/NEW-HFC-03.assessment.json",
+      "lessonId": "NEW-HFC-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-HFC-04.assessment.json",
+      "targetPath": "assessments/NEW-HFC-04.assessment.json",
+      "lessonId": "NEW-HFC-04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-HFC-05.assessment.json",
+      "targetPath": "assessments/NEW-HFC-05.assessment.json",
+      "lessonId": "NEW-HFC-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-02.assessment.json",
+      "targetPath": "assessments/NEW-POND-02.assessment.json",
+      "lessonId": "NEW-POND-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-03.assessment.json",
+      "targetPath": "assessments/NEW-POND-03.assessment.json",
+      "lessonId": "NEW-POND-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-04.assessment.json",
+      "targetPath": "assessments/NEW-POND-04.assessment.json",
+      "lessonId": "NEW-POND-04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-05.assessment.json",
+      "targetPath": "assessments/NEW-POND-05.assessment.json",
+      "lessonId": "NEW-POND-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-06.assessment.json",
+      "targetPath": "assessments/NEW-POND-06.assessment.json",
+      "lessonId": "NEW-POND-06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-07.assessment.json",
+      "targetPath": "assessments/NEW-POND-07.assessment.json",
+      "lessonId": "NEW-POND-07.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-08.assessment.json",
+      "targetPath": "assessments/NEW-POND-08.assessment.json",
+      "lessonId": "NEW-POND-08.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-POND-09.assessment.json",
+      "targetPath": "assessments/NEW-POND-09.assessment.json",
+      "lessonId": "NEW-POND-09.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/NEW-PCC-02.assessment.json",
+      "targetPath": "assessments/NEW-PCC-02.assessment.json",
+      "lessonId": "NEW-PCC-02.assessment.json"
+    }
+  ],
+  "note": "Lesson and assessment JSON are copied verbatim; all source lesson statuses remain DRAFT. This batch is not mounted in runtime."
+}

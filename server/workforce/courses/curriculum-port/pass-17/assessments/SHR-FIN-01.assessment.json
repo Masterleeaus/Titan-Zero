@@ -1,0 +1,43 @@
+{
+  "lessonId": "SHR-FIN-01",
+  "knowledgeAnswers": [
+    {
+      "id": "SHR-FIN-01-K01",
+      "correctIndex": 1,
+      "rationale": "A client deposit is owed as work, so it is a liability until the job is completed."
+    },
+    {
+      "id": "SHR-FIN-01-K02",
+      "correctIndex": 1,
+      "rationale": "GST is kept in its own ledger account, as the ATO expects where GST credits are claimed."
+    },
+    {
+      "id": "SHR-FIN-01-K03",
+      "correctIndex": 2,
+      "rationale": "Amounts withheld from staff pay are held in PAYG withholding payable until paid to the ATO."
+    },
+    {
+      "id": "SHR-FIN-01-K04",
+      "correctIndex": 3,
+      "rationale": "The Australian terms section says to use your ABN on invoices and in the accounts set-up."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner's chart covers all six categories, each account has a number and description, and GST, PAYG and super payable accounts are present."
+  ],
+  "passRule": "80% on knowledge checks",
+  "evidenceRequired": [
+    "Completed artefact saved with date and version",
+    "Assessor record of knowledge check result"
+  ],
+  "stopWorkCriteria": [
+    "Learner treats a tax, licence or environmental point as settled without checking it"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

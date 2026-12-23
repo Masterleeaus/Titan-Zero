@@ -1,0 +1,197 @@
+{
+  "id": "WAH-01",
+  "title": "What counts as height work and how falls happen",
+  "courseSlugs": [
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "handyman",
+    "painting",
+    "plastering",
+    "deck",
+    "postcon"
+  ],
+  "moduleTitle": "Shared: Workplace safety and risk",
+  "layer": "high-risk",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Trade and exterior service workers, leading hands and supervisors who plan or do any task above ground level, including on ladders, platforms, roofs and decks.",
+  "prerequisites": [
+    "F02-L01"
+  ],
+  "learningOutcomes": [
+    "Describe which tasks count as height work on a service job, including the access route as well as the working position.",
+    "Name the main routes a worker can fall by on exterior and trade jobs.",
+    "Explain why a trigger height taken from another jurisdiction must be checked before use in Australia.",
+    "Identify the falling-object risks that apply below any elevated task and the control for each."
+  ],
+  "instruction": [
+    {
+      "heading": "Why the height is not the whole story",
+      "body": "Many serious falls on trade and exterior jobs happen at heights the worker did not think of as work at height. Someone reaching a gutter from a bench, leaning over a balcony rail to wash a window, or standing on the highest step of a stepladder to change a light fitting is doing height work, even though nothing about the job feels dangerous. The useful question is not how high the job is in general, but what would happen if the worker lost their footing from their working position, or from the route they took to get there. One source ranks falls near the top of the causes of construction deaths; that comparison relates to an overseas industry and is not used in this lesson."
+    },
+    {
+      "heading": "Where the trigger sits",
+      "body": "The sources in this pack do not agree on a trigger height. One training deck uses one fixed height figure as its trigger for height work. A contractor procedure applies fall protection from a fixed height, stated in imperial units. A third source takes a wider view and counts any position from which someone could be hurt by falling, including positions below ground level, and it treats the route up and down as part of the task. None of these figures is an Australian legal trigger. In New South Wales, a separate rule requires a construction safe work method statement where someone could fall more than two metres; that rule is confirmed in the project licence matrix, but it is not a general trigger for every service job. A business should therefore set its working rule from its own risk assessment and a checked state rule, and leave out any figure it has not checked."
+    },
+    {
+      "heading": "The routes a fall takes",
+      "body": "The sources describe five main routes. The first is falling from an edge, such as a roof, balcony, deck, platform or the open side of a structure. The second is falling through an opening, or through a surface that cannot bear weight, such as a skylight, a rotten board, a translucent roof sheet or an uncovered floor hole. The third is falling from ladders and step equipment, through overreaching, slipping, a moving base or a tipping ladder. The fourth is falling from a platform that tips, runs away or lacks guard components. The fifth is falling into an excavation or pit, or from a lower level where a worker is leaning or working off balance. Each route needs a different control, so the risk assessment in “Writing a risk assessment for height work” names the route for every position."
+    },
+    {
+      "heading": "Falling objects belong to the same plan",
+      "body": "A tool, a bucket, a length of flashing or a piece of glass that drops from height can seriously injure a person below. The controls are practical. Keep tools in pouches or on lanyards, keep materials well clear of the edge, cone or barricade the area beneath the work, and tell anyone below before anything is raised or lowered. Hand lines and purpose-built containers are safer than throwing items up or down."
+    },
+    {
+      "heading": "The route is part of the task",
+      "body": "Getting up and getting down form part of the exposure. Two of the sources mention climbing with tools. A worker should keep both hands free while climbing, and should carry tools only in a belt built for that purpose. Heavier items should be hauled up or lowered inside a proper container. The route should be walked before the first climb, checked again after any change, and kept clear of trip hazards such as cables, hoses and debris."
+    },
+    {
+      "heading": "Weather and surface change the picture",
+      "body": "Rain, ice, wind, heat and glare each change how well a person keeps their footing and how well they can see the surface. A wet roof tile or an icy deck board can turn a safe position into an unsafe one within minutes. Stop and reassess when conditions change, not only at the start of the day, and treat any weather limit the business has set as a stop condition."
+    }
+  ],
+  "procedure": [
+    "Identify every position where the worker will stand, sit, kneel or lean above ground level or close to an edge.",
+    "Record the height of each position above the lower level, and the route used to reach it.",
+    "Name the fall type for each position: edge, opening, fragile surface, ladder or platform, or excavation.",
+    "Set the working trigger rule from the business plan and a checked state rule, and leave out any unchecked figure.",
+    "List the falling-object risks below and the area each control must cover.",
+    "Check the weather and the surface at the start of the task and again after any change."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A technician cleans the gutters of a single-storey house from a ladder, then moves to a low balcony to reach the upper windows.",
+      "decisionPrompt": "Which positions count as work at height here, and what else must be checked?",
+      "reasoning": "The ladder positions and the balcony are both elevated positions with a fall exposure. The ladder route and the balcony edge are both part of the task. The area below needs control because of falling debris and water."
+    },
+    {
+      "situation": "A handyman replaces deck boards above a drop to paving, and a tool bag sits on the deck edge.",
+      "decisionPrompt": "Which fall and falling-object hazards apply, and what is the first control to set?",
+      "reasoning": "The deck edge is an open side and the drop counts as a fall hazard. The tool bag on the edge is a falling-object hazard. The first control is to move the tool bag back and to decide on an edge control before boards are removed near the edge."
+    },
+    {
+      "situation": "A worker must step onto an older tiled roof to check flashing, and some tiles look cracked.",
+      "decisionPrompt": "What must happen before the worker steps onto the roof?",
+      "reasoning": "A cracked or aged roof surface may not carry a person. Treat the surface as fragile, identify the controls in “Roof and fragile-surface work”, and do not step onto the tiles until those controls have been set up."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Ladder or access equipment checked before use (see “Choosing and using ladders for trade and exterior work”)",
+    "Tool pouches, belts and lanyards for hand tools",
+    "Hard hat with chin strap where falling objects are possible, as the business PPE rule requires",
+    "Non-slip footwear suited to the surface",
+    "Barrier tape or cones for the area below"
+  ],
+  "commonErrors": [
+    {
+      "error": "Treating a task as low risk because the working height is only slightly above the floor.",
+      "prevention": "Ask what a fall from that position would do, including from a stool or the top of a ladder, and apply the business trigger rule."
+    },
+    {
+      "error": "Assessing only the working position and ignoring the route up and down.",
+      "prevention": "Include the route in the hazard entry and check it on arrival."
+    },
+    {
+      "error": "Assuming a trigger height from a foreign training deck applies in Australia.",
+      "prevention": "Use the business rule and the checked state rule, and leave out any unchecked figure."
+    },
+    {
+      "error": "Dropping tools or materials from a ledge to the ground.",
+      "prevention": "Lower items by container or hand line, and barricade the area below before anything moves."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Warning: falls from height cause some of the most serious injuries in trade work. Where a position may allow a fall, do not start until the fall control in the job plan is in place.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Trigger heights differ between jurisdictions and between sources. Confirm the state or territory rule before relying on any trigger figure.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licence notice: this lesson does not grant a licence, certificate or authority to work at height. Some elevated work sits under high risk work licensing in some states (see “Scaffold and mobile tower checks before use” and “Elevated work platform pre-use checks”). The lesson does not state where that applies.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Stop-work rule: if a position may allow a fall and no control is in place, stop and tell the supervisor before any further climbing or stepping onto the surface.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Every elevated position and its route is listed in the job plan.",
+    "Each position has a named fall type.",
+    "The trigger rule used is written, and any unchecked state figure is left out.",
+    "Falling-object controls for the area below are recorded."
+  ],
+  "documentationEvidence": [
+    "Job plan or hazard entry listing positions, heights, routes and fall types",
+    "Note of the trigger rule applied and where it came from"
+  ],
+  "summary": [
+    "Work at height includes the position, the route to it and the surface you stand on.",
+    "Trigger heights differ between sources and states; a foreign figure is not an Australian rule.",
+    "Falling objects below an elevated task are part of the same plan.",
+    "Weather and surface conditions can turn a safe position into a stop condition."
+  ],
+  "businessFields": [
+    "{{business:safety.site_hazards}}",
+    "{{business:safety.required_ppe}}",
+    "{{business:compliance.jurisdiction}}",
+    "{{business:compliance.policy_reference}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "WAH-01-K01",
+      "question": "A worker reaches a gutter by standing on the highest step of a step ladder. Which statement is correct?",
+      "options": [
+        "The position is not work at height because the ladder is a short step ladder.",
+        "The top step and the route up the ladder are part of the height task and must be assessed.",
+        "Only the ladder rating needs checking, because the position is low.",
+        "Work at height starts only above the second storey of a building."
+      ]
+    },
+    {
+      "id": "WAH-01-K02",
+      "question": "Which of these is a fall route that must be considered on a job?",
+      "options": [
+        "Falling through a skylight or a worn board on a roof surface",
+        "Carrying a bag of tools up a driveway and then a short walk",
+        "Pressure washing a paved path at ground level in the rain",
+        "Walking across a level kitchen floor with a mop in hand"
+      ]
+    },
+    {
+      "id": "WAH-01-K03",
+      "question": "Why must an Australian business check a trigger height taken from a foreign training deck before using it?",
+      "options": [
+        "Foreign training decks give heights in imperial units only and the decks are rarely updated",
+        "Trigger rules and figures differ by jurisdiction, so the figure in the deck may not match the Australian rule.",
+        "Australian law has no trigger height for any work and the decks have no ladder rules at all",
+        "The figure in the deck is too high to matter for a short ladder and the ladder is always fixed in place"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Working at Height training presentation (HSES training centre), Introduction, and the sections titled What is Work at Height and Hazards relating to Working at Height; jurisdiction: none stated; Australia: UNCONFIRMED; rights: user-held; reworded (no copying)",
+    "Working at Heights and Harness/Lanyard Safety Awareness Course (instructor deck), Module 1 (What and Why) and the work-at-height definition slide; jurisdiction: UK and Ireland (definition wording not used as law); Australia: UNCONFIRMED; rights: user-held; reworded (no copying)",
+    "Working At Height Procedure (contractor project procedure, revision table shows A and B), sections 2.0 (Scope), 4.0 (Definitions) and 13.0 (Protection from falling objects); jurisdiction: project procedure, references Malaysian and UK rules; Australia: UNCONFIRMED. UK and Malaysian legal and standards references in sources 2 to 4 (UK work-at-height regulations, IRATA UK, Malaysian DOSH guideline): not applicable in Australia; not used; rights: user-held; reworded (no copying)",
+    "Safe Work Australia, Model Code of Practice: Managing the risk of falls at workplaces (https://safeworkaustralia.gov.au/doc/model-code-practice-managing-risk-falls-workplaces), checked 2026-11-02; title and model status read; the hierarchy and any height trigger were not confirmed from the full text (PDF blocked to the checker); jurisdiction: national model, state effect UNCONFIRMED",
+    "LICENCE-MATRIX row NSW-17 (SafeWork NSW, https://www.safework.nsw.gov.au/hazards-a-z/working-at-heights), checked 2026-11-02, CONFIRMED; NSW duty: SWMS where someone could fall more than 2 metres; construction work; jurisdiction: NSW",
+    "Cross-reference, not repeated: F14-L04 (Falls, access and mobility awareness); RAS-05 (Slips, trips and falls on floors and walkways); window course high-access-window-cleaning-L02 (Avoiding work at height)",
+    "Irish legal references in source 3 (the Irish workplace safety Act, its construction and general applications regulations, and its codes of practice): not applicable in Australia; not used",
+    "Safe Work Australia, Model WHS Laws, working at heights (construction), https://www.safeworkaustralia.gov.au/duties-tool/construction/hazards-information/working-heights, checked 2026-11-02; CONFIRMED national model: construction work with a risk of falling more than 2 metres is high-risk and needs a SWMS prepared before work begins; state adoption to be checked. rights: not held by user; reworded (no copying)",
+    "SA height threshold: PARTIAL. Register note (not read in this pass): SA uses 2 metres for high-risk work from 1 July 2026 (housing construction code, Work Health and Safety (Preventing Falls in Housing Construction) Code of Practice 2015, sections 2.1 and 8.4); no learner text in this lesson states the SA threshold. checked 2026-11-02"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

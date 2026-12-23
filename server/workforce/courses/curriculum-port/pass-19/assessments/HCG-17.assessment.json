@@ -1,0 +1,41 @@
+{
+  "lessonId": "HCG-17",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-17-K01",
+      "correctIndex": 1,
+      "rationale": "Loose sharps are lifted with forceps or a scraper into an approved container. Fingers, recapping and general rubbish are all prohibited by the guideline's rules."
+    },
+    {
+      "id": "HCG-17-K02",
+      "correctIndex": 1,
+      "rationale": "The guideline sets the ceiling at the marked three-quarter line, and the other options break it."
+    },
+    {
+      "id": "HCG-17-K03",
+      "correctIndex": 1,
+      "rationale": "First aid starts with an immediate wash in soap and water, or an alcohol rub if water is not to hand, with no squeezing. Option B gives that step."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner retrieves a simulated loose sharp using forceps or a scraper and places it in a container at the correct fill level.",
+    "Learner states the injury steps in order and completes a mock incident report with all required fields."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Completed mock incident report"
+  ],
+  "stopWorkCriteria": [
+    "A sharp is found that cannot be lifted safely with the tools provided",
+    "A sharps container is full or not secured",
+    "Any skin penetration occurs, which requires the injury steps to start at once"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

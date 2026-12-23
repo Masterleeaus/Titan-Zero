@@ -1,0 +1,42 @@
+{
+  "lessonId": "F04-L04",
+  "knowledgeAnswers": [
+    {
+      "id": "F04-L04-K01",
+      "correctIndex": 2,
+      "rationale": "The procedure says to clean and dry reusable tools, empty tanks by the authorised route, inspect filters, and record damage and outstanding faults."
+    },
+    {
+      "id": "F04-L04-K02",
+      "correctIndex": 3,
+      "rationale": "Only serviceable equipment returns to clean storage. Faults are recorded and contaminated tools are segregated for reprocessing."
+    },
+    {
+      "id": "F04-L04-K03",
+      "correctIndex": 0,
+      "rationale": "The core procedure says to return only serviceable equipment to clean storage, and to segregate contaminated tools for reprocessing."
+    }
+  ],
+  "practicalCriteria": [
+    "Equipment is clean, dry, correctly stored and traceable for maintenance.",
+    "Explains applicable scope and site procedures",
+    "Demonstrates hazard controls and safe stop-work decisions",
+    "Records results and limitations accurately"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of procedure step 5: Segregate contaminated tools for reprocessing, and keep them apart from clean equipment.",
+    "Record of procedure step 6: Record damage, service dates and outstanding faults.",
+    "Record of procedure step 7: Return only serviceable equipment to clean storage, and keep it traceable for maintenance."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 1 is not done: Remove soil from equipment safely at the end of the job."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

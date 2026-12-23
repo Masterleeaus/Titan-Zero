@@ -16,6 +16,7 @@ import { withTenant, type TenantPool } from "../../infrastructure/database/tenan
 import { customerCountDefinition, readCustomerCount } from "../../intelligence/assistant-customer-read.ts";
 import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL } from "../../intelligence/assistant-business-read.ts";
 import { registerAssistantReadRoutes } from "./assistant-read-routes.ts";
+import { getMountedAcademyContent } from "../../workforce/courses/store/academy-content-service.ts";
 import { registerAttendanceRoutes } from "./attendance-routes.ts";
 import {COMPLETION_SWEEP_JOB_ID,completionRollout} from "../../workforce/smart-tasks/completion-sweep.ts";
 import { registerOverdueSettingsRoutes } from "./overdue-settings-routes.ts";
@@ -56,6 +57,7 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
   const teamCatalogue = getActiveCatalogue();
   const teamRoster = teamCatalogue ? createPgRoster({ db:companyDb, catalogue:teamCatalogue }) : undefined;
   const workforce = await (await import("../../workforce/runtime/startup.ts")).startWorkforceRuntime({
+    ...(getMountedAcademyContent() ? { courseKnowledgeSearch: getMountedAcademyContent()!.knowledgeSearch } : {}),
     overdueSweep: { pool, companyDb, ...overdueRollout },
     quoteSweep: { pool, companyDb, ...quoteRollout },
     ...(teamRoster?{teamMorningBrief:{pool,companyDb,enabled:()=>process.env.WORKFORCE_TEAM_MORNING_BRIEF==='on',listAgents:(co:string)=>teamRoster.listAgents(co)}}:{}),

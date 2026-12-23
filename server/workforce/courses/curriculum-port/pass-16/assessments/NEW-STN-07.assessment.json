@@ -1,0 +1,53 @@
+{
+  "lessonId": "NEW-STN-07",
+  "knowledgeAnswers": [
+    {
+      "id": "NEW-STN-07-K01",
+      "correctIndex": 2,
+      "rationale": "A test patch shows how the stone responds to the proposed method before the full area is treated."
+    },
+    {
+      "id": "NEW-STN-07-K02",
+      "correctIndex": 3,
+      "rationale": "The test record needs the method, the abrasive or product, the water use, the contact time, the result and the location."
+    },
+    {
+      "id": "NEW-STN-07-K03",
+      "correctIndex": 0,
+      "rationale": "Dusting in a test means the controls are missing. Stop, add the wet method or extraction, and repeat the test."
+    },
+    {
+      "id": "NEW-STN-07-K04",
+      "correctIndex": 1,
+      "rationale": "Cracks and loose edges can break under a grinder or pad, which creates dust and a hazard."
+    },
+    {
+      "id": "NEW-STN-07-K05",
+      "correctIndex": 2,
+      "rationale": "A passing test shows the response of the surface to a method. It does not identify the material."
+    }
+  ],
+  "practicalCriteria": [
+    "Completes the assessment sheet with dated photographs",
+    "Runs the test patch with the same controls as the full job",
+    "Records the test with method, result and location",
+    "Decides to proceed, change or stop, and records the decision"
+  ],
+  "passRule": "Knowledge checks: 4 of 5 correct (80%). Practical sign-off is separate and is not granted by the knowledge check: an assessor must observe every critical practical criterion and record it.",
+  "evidenceRequired": [
+    "Assessment sheet with dated photographs",
+    "Test patch log with method, result and location"
+  ],
+  "stopWorkCriteria": [
+    "Surface that cannot be identified as natural stone or terrazzo",
+    "Test patch damages the surface beyond what the method can manage",
+    "A crack or loose edge would be affected by the method"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
