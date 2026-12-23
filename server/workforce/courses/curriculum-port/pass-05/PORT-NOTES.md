@@ -1,7 +1,8 @@
 # Skilled curriculum port — pass 05
 
-This pass stages 60 additional in-scope Skilled lesson records for Titan Zero issue #1321.
+This pass stages 59 unique in-scope lesson records approved for Titan Zero publication by the project owner.
 
-- Each target lesson is marked PUBLISHED under the owner's explicit publication approval.
-- Original Skilled status and source path remain preserved in the manifest and target lesson provenance.
-- Learner delivery, AI retrieval, and workflow availability require native mounting through #631.
+- Original Skilled DRAFT status and source path are preserved in the manifest and lesson provenance.
+- Standalone handyman content is excluded.
+- Duplicate lesson IDs across target folders were removed; each lesson is represented once.
+- Learner, AI and workflow availability requires native mounting through #631.
