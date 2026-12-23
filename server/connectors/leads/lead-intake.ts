@@ -11,7 +11,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { ConnectorDefinition } from '../sdk/contract.ts';
 
-export const LEAD_SOURCES = ['web_form', 'widget', 'google_business_profile', 'bridge'] as const;
+// crm_import: rows copied from the old desk CRM list by scripts/import-crm-leads.ts (#1358), never set by a request.
+export const LEAD_SOURCES = ['web_form', 'widget', 'google_business_profile', 'bridge', 'crm_import'] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 /**
