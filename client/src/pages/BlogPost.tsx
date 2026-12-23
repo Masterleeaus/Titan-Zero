@@ -105,9 +105,9 @@ export default function BlogPost() {
         ogImage={seoSettings?.defaultOgImage || undefined}
         keywords={[
           article.category,
-          "AI voice agents",
-          "automated calling",
-          "customer service AI",
+          "cleaning business training",
+          "cleaning business operations",
+          "cleaning service expansion",
         ]}
         ogType="article"
         ogSiteName={branding.app_name}
