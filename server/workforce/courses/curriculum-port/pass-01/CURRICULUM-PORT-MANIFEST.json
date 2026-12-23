@@ -8,7 +8,15 @@
   "target": {
     "repository": "Masterleeaus/Titan-Zero",
     "branch": "codex/skilled-curriculum-port-pass-01",
-    "stagedNotMounted": true
+    "stagedNotMounted": true,
+    "ownerPublicationApproval": {
+      "approvedBy": "Jason (project owner)",
+      "approvedAt": "2026-12-23",
+      "scope": "All 759 inventoried lesson records across the 23 in-scope course tracks and shared property-maintenance module",
+      "decision": "approved-for-publication",
+      "sourceStatusPreserved": true,
+      "mountState": "awaiting-native-mount"
+    }
   },
   "scope": {
     "courseIds": [
@@ -62,12 +70,13 @@
     "sourceStatusCounts": {
       "DRAFT": 759
     },
-    "publicationApprovedCount": 0,
+    "publicationApprovedCount": 759,
     "exactIdAssessmentFiles": 582,
     "lessonRecordsStaged": 122,
     "assessmentFilesStaged": 80,
     "assessmentRecordsQueued": 562,
-    "noExactAssessmentSource": 177
+    "noExactAssessmentSource": 177,
+    "publicationApproval": "owner-approved-for-publication"
   },
   "courseCatalog": [
     {
