@@ -83,7 +83,7 @@ for (const pluginName of plugins) {
           if (entry.name !== 'node_modules' && entry.name !== 'dist' && entry.name !== 'frontend' && entry.name !== 'ui') {
             findTsFiles(fullPath);
           }
-        } else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) {
+        } else if (entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) {
           tsFiles.push(fullPath);
         }
       }
@@ -91,9 +91,15 @@ for (const pluginName of plugins) {
     
     findTsFiles(pluginPath);
     
-    if (tsFiles.length === 0) {
-      console.log(`   No TypeScript files found`);
-      continue;
+    // A declared backend entry must be a regular file in the actual compilation set.
+    // In particular, an excluded frontend directory or an absent entry must not
+    // let a helper-only build report success. Traversal ignores symbolic links.
+    const declaredEntry = path.resolve(pluginPath, manifest.entryPoint);
+    const entryRelative = path.relative(pluginPath, declaredEntry);
+    if (path.isAbsolute(manifest.entryPoint) || !entryRelative || path.isAbsolute(entryRelative) ||
+        entryRelative === '..' || entryRelative.startsWith('..' + path.sep) ||
+        !tsFiles.includes(declaredEntry)) {
+      throw new Error('TypeScript entryPoint is not a regular backend file in the compilation set');
     }
     
     console.log(`   Found ${tsFiles.length} TypeScript file(s)`);
@@ -106,6 +112,10 @@ for (const pluginName of plugins) {
       const jsFile = tsFile.replace(/\.ts$/, '.js');
       
       try {
+        // Never follow an existing output symlink outside the plugin.
+        if (fs.lstatSync(jsFile, { throwIfNoEntry: false })?.isSymbolicLink()) {
+          throw new Error('Plugin output is a symbolic link');
+        }
         // Use esbuild for fast compilation
         execSync(`npx esbuild "${tsFile}" --outfile="${jsFile}" --format=esm --platform=node --target=node18`, {
           cwd: projectRoot,
@@ -113,6 +123,9 @@ for (const pluginName of plugins) {
         });
         
         // Post-process: Add .js extension to relative imports (required by Node.js ESM)
+        if (!fs.lstatSync(jsFile).isFile()) {
+          throw new Error('Plugin output is not a regular file');
+        }
         let content = fs.readFileSync(jsFile, 'utf-8');
         
         // Add .js extension to relative imports that don't have an extension
