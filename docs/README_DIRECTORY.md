@@ -1,10 +1,10 @@
 # README directory — Titan Zero
 
-> **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
+> **Current scope (23 December 2026):** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern Learn → Launch → Operate → Expand → Automate → Scale. One native cleaning-business platform; independent Free and technical MVP gates remain separate from the Academy/launch/expansion commercial pilot. Historical evidence is not release certification.
 
-> Repository README inventory is historical; use the current architecture and active repository tree to determine current scope. The inventory below contains 21 README-style files, including this index. For current architecture, use the [root README](../README.md), [documentation index](README.md) and [master roadmap #615](https://github.com/Masterleeaus/Supercharged/issues/615). **Do not use the retired Central platform map as an architecture authority.** Historical/vendor files are retained for provenance and source review, not as current Titan Zero installation or product instructions.
+> Repository README inventory is historical; use the current architecture and active repository tree to determine current scope. The dated inventory below is not a complete current-tree census. For current architecture, use the [root README](../README.md), [documentation index](README.md) and [master roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615). **Do not use the retired Central platform map as an architecture authority.** Historical/vendor files are retained for provenance and source review, not as current Titan Zero installation or product instructions.
 
-## First-party and working README files (13)
+## First-party and working README files
 
 - [`docs/README.md`](README.md)
 - [`docs/modes/README.md`](modes/README.md)
