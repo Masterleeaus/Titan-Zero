@@ -294,7 +294,7 @@ export default function Blog() {
 
       <Navbar />
 
-      <main className="min-h-screen pt-16" data-testid="page-blog">
+      <main className="dark min-h-screen bg-[#0B0D10] pt-16 text-[#F0F3F6]" data-testid="page-blog">
         <section
           className="py-16 md:py-24 relative overflow-hidden"
           data-testid="section-blog-hero"
