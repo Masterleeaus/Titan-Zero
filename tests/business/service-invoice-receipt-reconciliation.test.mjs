@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {recordServicePayment,listServiceInvoiceReceipts} from '../../server/modules/business/service-invoice-store.mjs';
+import {PaymentHistoryRefusal} from '../../server/modules/business/invoice-lifecycle.mjs';
 
 const companyId='11111111-1111-4111-8111-111111111111';
 const invoiceId='22222222-2222-4222-8222-222222222222';
@@ -72,7 +73,19 @@ test('a new receipt cannot cross the existing complete-history verification boun
   const {client,calls}=fixture(history(n));
   const snapshot=await listServiceInvoiceReceipts(client,companyId,invoiceId);
   assert.equal(snapshot.evidence,n===500?'recorded':'unverified');
-  await assert.rejects(recordServicePayment(client,companyId,invoiceId,payment,actor),n===500?/Receipt history verification limit reached/:/Receipt ledger requires reconciliation/);
+  await assert.rejects(recordServicePayment(client,companyId,invoiceId,payment,actor),error=>error instanceof PaymentHistoryRefusal&&error.reason===(n===500?'limit':'unverified'));
   assert.ok(calls.every(c=>!c.sql.startsWith('INSERT')));
  }
+});
+
+test('receipt history refusal is typed only after exact-key lookup, not on a conflicting existing receipt',async()=>{
+ const invalid=fixture([{...row,reference:null}]);
+ await assert.rejects(recordServicePayment(invalid.client,companyId,invoiceId,payment,actor),
+  error=>error instanceof PaymentHistoryRefusal&&error.reason==='unverified');
+ assert.ok(invalid.calls[0].sql.includes('FOR UPDATE'));
+ assert.ok(invalid.calls[1].sql.includes('idempotency_key=$3'));
+ const conflict=fixture([],{...payment,id:receiptId,companyId,invoiceId,recordedBy:actor,amountCents:2000});
+ await assert.rejects(recordServicePayment(conflict.client,companyId,invoiceId,payment,actor),
+  error=>!(error instanceof PaymentHistoryRefusal)&&error.message==='Payment idempotency conflict');
+ assert.equal(conflict.calls.length,2);
 });
