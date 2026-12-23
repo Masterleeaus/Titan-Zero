@@ -182,6 +182,8 @@ const MIGRATIONS = [
   { file: '0089_tzfd_booking_site_grants.sql', required: true },
   { file: '0090_workforce_team_morning_brief.sql', required: true },
   { file: '0091_tzfd_plugin_checkout_intents.sql', required: true },
+  // Issue #1115/#684: revocable customer view links for issued service invoices.
+  { file: '0092_service_invoice_share_links.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

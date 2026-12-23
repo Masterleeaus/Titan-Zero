@@ -15,5 +15,5 @@ test('all login, session and two-step responses—including team auth—omit bod
 
 test('mounted request logger gates response capture before JSON stringify', () => {
   const code = readFileSync(new URL('../../server/index.ts', import.meta.url), 'utf8');
-  assert.match(code, /if \(!omitAuthResponseBody\(path\)\) capturedJsonResponse = bodyJson/);
+  assert.match(code, /if \(!sensitiveInvoice && !omitAuthResponseBody\(path\)\) capturedJsonResponse = bodyJson/);
 });

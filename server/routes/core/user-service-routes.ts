@@ -5,6 +5,7 @@ import invoiceRouter from "../../routes/invoice-routes";
 import audioRoutes from "../../routes/audio-routes";
 import type { RouteContext } from "./shared";
 import { registerBusinessWorkflowRoutes } from "./business-workflow-routes";
+import { registerPublicInvoiceRoutes } from "./public-invoice-routes";
 import { registerCleaningScopeRoutes } from "./cleaning-scope-routes";
 import { registerOfflineVisitRoutes } from "./offline-visit-routes";
 import { registerAssignedVisitRoutes } from "./assigned-visit-routes";
@@ -14,6 +15,7 @@ export function registerUserServiceRoutes(app: Express, deps: { routeContext: Ro
   const { routeContext } = deps;
 
   registerBusinessWorkflowRoutes(app);
+  registerPublicInvoiceRoutes(app);
   registerCleaningScopeRoutes(app);
   registerAssignedVisitRoutes(app);
   registerOfflineVisitRoutes(app);
