@@ -2,6 +2,7 @@
 // All paths lock quote/invoice before writes; never catch SQL failures inside the transaction.
 import { invoiceRecord, planInvoiceAction, planPayment } from './invoice-lifecycle.mjs';
 import {unchangedBusinessRow} from './business-mutation-result.mjs';
+import {BusinessHttpError} from './business-http.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function ids(...values) { if(values.some(v=>typeof v!=='string'||!UUID.test(v))) throw TypeError('Invalid record identity'); }
 const columns='id,company_id AS "companyId",quote_id AS "quoteId",work_order_id AS "workOrderId",client_id AS "clientId",currency,subtotal_cents AS "subtotalCents",tax_cents AS "taxCents",total_cents AS "totalCents",paid_cents AS "paidCents",status,due_at AS "dueAt",issued_at AS "issuedAt",paid_at AS "paidAt"';
@@ -76,7 +77,10 @@ export async function recordServicePayment(client,companyId,invoiceId,payment,ac
  if(typeof actorId!=='string'||!actorId.trim()||actorId.length>255||actorId.trim()!==actorId)throw TypeError('Invalid payment actor');
  const invoice=await lockInvoice(client,companyId,invoiceId);
  if(!invoice) return null;
- const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy" FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
+ const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy",EXISTS(SELECT 1 FROM service_invoice_payment_reversals v WHERE v.company_id=p.company_id AND v.invoice_id=p.invoice_id AND v.payment_id=p.id) AS reversed FROM service_invoice_payments p WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
+ // A retry of a receipt that was later reversed must not look like a live payment.
+ if(existing?.reversed===true)
+  throw new BusinessHttpError(409,'This receipt was reversed. Record the payment again as a new receipt.','RECEIPT_REVERSED');
  const plan=planPayment(companyId,invoice,{...payment,recordedBy:actorId},existing,invoice.transactionTime);
  if(plan.action==='existing') return {created:false,paymentId:plan.paymentId};
  // Reuse the canonical receipt-history verifier under the locked invoice.
@@ -104,8 +108,11 @@ export async function readCustomerJobInvoiceEvidence(client,companyId,clientId,j
    i.work_order_id AS "workOrderId",i.status,i.currency,i.subtotal_cents AS "subtotalCents",
    i.tax_cents AS "taxCents",i.total_cents AS "totalCents",i.paid_cents AS "paidCents",
    i.issued_at AS "issuedAt",i.paid_at AS "paidAt",now() AS "assessedAt",
-   p.total AS "ledgerCents",p.count AS "receiptCount",p.invalid AS "invalidReceipt"
+   (p.total::bigint-v.total)::text AS "ledgerCents",(p.count::bigint-v.count)::text AS "receiptCount",(p.invalid OR v.invalid) AS "invalidReceipt"
  FROM public.service_invoices i
+ LEFT JOIN LATERAL (SELECT COALESCE(sum(x.amount_cents),0)::bigint AS total,count(*)::bigint AS count,
+   COALESCE(bool_or(x.currency IS DISTINCT FROM i.currency OR x.reversed_at>now()),false) AS invalid
+   FROM public.service_invoice_payment_reversals x WHERE x.company_id=i.company_id AND x.invoice_id=i.id) v ON true
  LEFT JOIN LATERAL (SELECT COALESCE(sum(r.amount_cents),0)::text AS total,count(*)::text AS count,
    COALESCE(bool_or(r.currency IS DISTINCT FROM i.currency OR r.amount_cents<=0 OR r.recorded_at IS NULL OR r.recorded_at>now()
     OR r.received_on IS NULL OR r.payment_reference IS NULL OR btrim(r.payment_reference)=''
@@ -148,9 +155,12 @@ export async function listServiceInvoiceReceipts(client,companyId,invoiceId) {
    i.subtotal_cents AS "subtotalCents",i.tax_cents AS "taxCents",i.total_cents AS "totalCents",i.paid_cents AS "paidCents",
    statement_timestamp() AS "readAt",p.id AS "receiptId",p.company_id AS "receiptCompanyId",p.invoice_id AS "receiptInvoiceId",
    p.amount_cents AS "amountCents",p.currency,p.method,p.recorded_at AS "recordedAt",p.received_on::text AS "receivedOn",
-   p.payment_reference AS reference,p.evidence_note AS "evidenceNote",p.recorded_by AS "recordedBy"
+   p.payment_reference AS reference,p.evidence_note AS "evidenceNote",p.recorded_by AS "recordedBy",
+   v.id AS "reversalId",v.amount_cents AS "reversalAmountCents",v.currency AS "reversalCurrency",v.reason AS "reversalReason",
+   v.reversed_by AS "reversedBy",v.reversed_at AS "reversedAt"
  FROM public.service_invoices i
  LEFT JOIN public.service_invoice_payments p ON p.company_id=i.company_id AND p.invoice_id=i.id
+ LEFT JOIN public.service_invoice_payment_reversals v ON v.company_id=p.company_id AND v.invoice_id=p.invoice_id AND v.payment_id=p.id
  WHERE i.company_id=$1 AND i.id=$2 ORDER BY p.recorded_at,p.id LIMIT $3`,[companyId,invoiceId,RECEIPT_LIMIT+1])).rows;
  if(!Array.isArray(rows)||rows.length===0)return null;
  const head=rows[0];
@@ -173,11 +183,20 @@ export async function listServiceInvoiceReceipts(client,companyId,invoiceId) {
     typeof r.reference!=='string'||!r.reference.trim()||r.reference.length>128||typeof r.evidenceNote!=='string'||!r.evidenceNote.trim()||r.evidenceNote.length>1000||
     typeof r.recordedBy!=='string'||!r.recordedBy.trim()||r.recordedBy.length>255||
     !(r.recordedAt instanceof Date)||!Number.isFinite(r.recordedAt.getTime())||r.recordedAt>readAt)return unverified();
-  seen.add(r.receiptId);sum+=r.amountCents;
+  // A reversal cancels its whole receipt; the receipt itself stays in the history.
+  let reversal=null;
+  if(r.reversalId!==null&&r.reversalId!==undefined){
+   if(typeof r.reversalId!=='string'||!UUID.test(r.reversalId)||r.reversalAmountCents!==r.amountCents||r.reversalCurrency!==r.currency||
+     typeof r.reversalReason!=='string'||!r.reversalReason.trim()||r.reversalReason.length>1000||
+     typeof r.reversedBy!=='string'||!r.reversedBy.trim()||r.reversedBy.length>255||
+     !(r.reversedAt instanceof Date)||!Number.isFinite(r.reversedAt.getTime())||r.reversedAt<r.recordedAt||r.reversedAt>readAt)return unverified();
+   reversal=Object.freeze({id:r.reversalId,reason:r.reversalReason,reversedBy:r.reversedBy,reversedAt:r.reversedAt});
+  }
+  seen.add(r.receiptId);if(!reversal)sum+=r.amountCents;
   receipts.push(Object.freeze({id:r.receiptId,amountCents:r.amountCents,currency:r.currency,method:r.method,recordedAt:r.recordedAt,
-    receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy}));
+    receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy,reversal}));
  }
- // The database trigger keeps paid_cents equal to the ledger; refuse any snapshot where it is not.
- if(sum!==head.paidCents||(head.paidCents===0)!==(receipts.length===0))return unverified();
+ // The database triggers keep paid_cents equal to receipts minus reversals; refuse any snapshot where it is not.
+ if(sum!==head.paidCents)return unverified();
  return Object.freeze({...base,evidence:'recorded',receiptCount:receipts.length,receipts:Object.freeze(receipts)});
 }

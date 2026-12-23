@@ -30,7 +30,7 @@ const mapSql=p=>'jsonb_build_object('+buckets.map(b=>"'"+b+"',a."+p+"_"+b+"_cent
 const summarySql=`SELECT j.id,j.company_id AS "companyId",j.client_id AS "clientId",j.currency,j.total_cents AS "totalCents",
  COALESCE((SELECT jsonb_agg(to_jsonb(q)) FROM (SELECT e.id,e.client_id AS "clientId",e.currency,e.subtotal_cents AS "subtotalCents",e.tax_cents AS "taxCents",e.total_cents AS "totalCents" FROM estimates e WHERE e.company_id=j.company_id AND e.work_order_id=j.id AND e.status='approved' ORDER BY e.id LIMIT 2) q),'[]'::jsonb) AS quotes,
  CASE WHEN i.id IS NULL THEN NULL ELSE jsonb_build_object('id',i.id,'quoteId',i.quote_id,'clientId',i.client_id,'currency',i.currency,'status',i.status,'subtotalCents',i.subtotal_cents,'taxCents',i.tax_cents,'totalCents',i.total_cents,'paidCents',i.paid_cents) END AS invoice,
- COALESCE((SELECT sum(p.amount_cents)::text FROM service_invoice_payments p WHERE p.company_id=j.company_id AND p.invoice_id=i.id),'0') AS "receiptTotal",
+ (COALESCE((SELECT sum(p.amount_cents)::bigint FROM service_invoice_payments p WHERE p.company_id=j.company_id AND p.invoice_id=i.id),0)-COALESCE((SELECT sum(v.amount_cents)::bigint FROM service_invoice_payment_reversals v WHERE v.company_id=j.company_id AND v.invoice_id=i.id),0))::text AS "receiptTotal",
  EXISTS(SELECT 1 FROM service_invoice_payments p WHERE p.company_id=j.company_id AND p.invoice_id=i.id AND (p.currency<>i.currency OR p.amount_cents<=0)) AS "badReceipt",
  CASE WHEN a.version IS NULL THEN NULL ELSE jsonb_build_object('version',a.version,'currency',a.currency,'estimated',${mapSql('estimated')},'actual',${mapSql('actual')}) END AS assessment
  FROM work_orders j LEFT JOIN service_invoices i ON i.company_id=j.company_id AND i.work_order_id=j.id

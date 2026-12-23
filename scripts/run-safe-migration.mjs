@@ -186,6 +186,8 @@ const MIGRATIONS = [
   { file: '0092_service_invoice_share_links.sql', required: true },
   // Issue #631: private versioned native Academy publication snapshots.
   { file: '0094_academy_published_curriculum.sql', required: true },
+  // Issue #1115/#684: append-only reversal of a receipt recorded in error.
+  { file: '0095_service_invoice_payment_reversals.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { canRemoveCustomer, scopedRows, customerPath, type CustomerDetail } from "@/lib/customer-directory";
 import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
-import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
+import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
 
 import { blocksNewInvoiceReceipt, INVOICE_RECEIPT_VERIFICATION_LIMIT } from "@/lib/invoice-receipt-entry-policy";
 import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
@@ -176,7 +177,33 @@ function CustomerShareLink({invoice:i,actorId,busy}:{invoice:Invoice;actorId:str
     </>}
   </section>;
 }
-function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh:()=>Promise<unknown>;busy:boolean;actorId:string}){
+// Owner-only. Cancels one whole receipt that was recorded in error; the receipt stays in the history.
+function ReceiptReversal({invoice:i,receipt:r,actorId,busy,refresh}:{invoice:Invoice;receipt:InvoiceReceipt;actorId:string;busy:boolean;refresh:()=>Promise<unknown>}){
+  const [open,setOpen]=useState(false);
+  const [reason,setReason]=useState("");
+  const [confirmed,setConfirmed]=useState(false);
+  // One key per attempt, kept across retries so a lost reply can't reverse twice.
+  const [key,setKey]=useState(()=>crypto.randomUUID());
+  const reverse=useMutation({retry:false,mutationFn:async()=>{
+    const scope={companyId:i.companyId,actorId};
+    verifyScope(scope);
+    const body=receiptReversalPayload(reason,key,confirmed);
+    const response=await(await apiRequest("POST",receiptReversalPath(i.id,r.id),body,{expectedCompanyId:i.companyId,expectedActorId:actorId})).json() as {data:unknown};
+    verifyScope(scope);
+    return verifiedReceiptReversal(response.data,i,r);
+  },onSuccess:()=>{setOpen(false);setReason("");setConfirmed(false);setKey(crypto.randomUUID());void refresh();}});
+  if(!open)return <Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>setOpen(true)}>Reverse this receipt</Button>;
+  return <div className="space-y-2 rounded bg-muted p-2">
+    <p className="text-sm">Use this when the receipt was recorded by mistake or the payment bounced. The receipt stays in the history and the invoice balance goes back up by {quoteMoney(r.amountCents,r.currency)}. No money is refunded or moved.</p>
+    <Label htmlFor={"reverse-reason-"+r.id}>Reason</Label>
+    <Textarea id={"reverse-reason-"+r.id} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} disabled={reverse.isPending}/>
+    <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} disabled={reverse.isPending}/> This receipt should no longer count as paid.</label>
+    <ErrorNotice error={reverse.error}/>
+    <div className="flex gap-2"><Button type="button" disabled={busy||reverse.isPending||!confirmed||!reason.trim()} onClick={()=>reverse.mutate()}>{reverse.isPending?"Reversing…":"Reverse receipt"}</Button>
+      <Button type="button" variant="outline" disabled={reverse.isPending} onClick={()=>{setOpen(false);reverse.reset();}}>Cancel</Button></div>
+  </div>;
+}
+function InvoiceEditor({invoice:i,refresh,busy,actorId,isOwner=false}:{invoice:Invoice;refresh:()=>Promise<unknown>;busy:boolean;actorId:string;isOwner?:boolean}){
   const [amount,setAmount]=useState("");
   const [method,setMethod]=useState<PaymentMethod>("cash");
   const localDateInput=()=>{const date=new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);};
@@ -309,6 +336,8 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId}:{invoice:Invoice;refresh
         :<ul className="space-y-2 text-sm">{receiptData.receipts.map(r=><li key={r.id} className="break-all">
           <div>{r.receivedOn} · {r.method.replaceAll("_"," ")} · {quoteMoney(r.amountCents,r.currency)} · reference {r.reference} · {r.id}{r.id===receipt?" (just recorded)":""}</div>
           <div className="text-muted-foreground">Evidence checked: {r.evidenceNote} · recorded by {r.recordedBy}</div>
+          {r.reversal&&<div className="font-medium">Reversed {localTime(r.reversal.reversedAt)} by {r.reversal.reversedBy}: {r.reversal.reason}. Not counted as paid.</div>}
+          {isOwner&&canReverseReceipt(i,r)&&<ReceiptReversal invoice={i} receipt={r} actorId={actorId} busy={busy||locked} refresh={refresh}/>}
         </li>)}</ul>)}
       {receiptData?.evidence==="recorded"&&<p className="text-xs text-muted-foreground">{receiptData.receipts.length} of {INVOICE_RECEIPT_VERIFICATION_LIMIT} verifiable receipts. This limit applies to receipt entries, not the invoice amount.</p>}
       {receiptData?.evidence==="recorded"&&receiptData.receipts.length>=INVOICE_RECEIPT_VERIFICATION_LIMIT&&<p role="alert" className="text-sm">This invoice has reached the complete-history verification limit. Contact the business owner before recording another payment. An exact saved pending receipt may still be retried.</p>}
@@ -477,7 +506,7 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
       {invoices.isPending&&<p role="status">Loading invoices…</p>}
       {invoices.isSuccess&&invoices.data.length===0&&<p>No invoices on this page.</p>}
       {invoices.isSuccess&&invoices.data.map(i=><button key={i.id} type="button" disabled={create.isPending} aria-pressed={selected===i.id} className="block w-full rounded border p-3 text-left hover:bg-muted" onClick={()=>setSelected(i.id)}><span className="block font-medium break-words">{jobs.data?.find(j=>j.id===i.workOrderId)?.title??"Invoice "+i.id.slice(0,8)}</span><span className="text-sm">{i.status==="sent"?"Issued":i.status} · {quoteMoney(i.totalCents,i.currency)}</span></button>)}
-    </Card>{chosen?<InvoiceEditor key={chosen.id} invoice={chosen} actorId={actorId} refresh={refresh} busy={busy||detail.isFetching}/>:<Card className="space-y-2 p-6"><ErrorNotice error={detail.error}/>{detail.isFetching?<p role="status">Loading invoice…</p>:<p>Select an invoice to view status and record received payments.</p>}</Card>}</div>
+    </Card>{chosen?<InvoiceEditor key={chosen.id} invoice={chosen} actorId={actorId} isOwner={isOwner} refresh={refresh} busy={busy||detail.isFetching}/>:<Card className="space-y-2 p-6"><ErrorNotice error={detail.error}/>{detail.isFetching?<p role="status">Loading invoice…</p>:<p>Select an invoice to view status and record received payments.</p>}</Card>}</div>
   </div>;
 }
 export default function BusinessInvoicesPage(){

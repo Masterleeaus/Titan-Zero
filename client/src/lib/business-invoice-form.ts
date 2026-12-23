@@ -155,8 +155,10 @@ export function verifiedInvoice(value: Invoice, companyId: string, id: string): 
   invoiceBalance(value);
   return value;
 }
+/** An owner's reversal of a whole receipt (#1115). The receipt stays in the history and no longer counts as paid. */
+export type InvoiceReceiptReversal = { id: string; reason: string; reversedBy: string; reversedAt: string };
 export type InvoiceReceipt = { id: string; amountCents: number; currency: string; method: PaymentMethod; recordedAt: string;
-  receivedOn:string;reference:string;evidenceNote:string;recordedBy:string };
+  receivedOn:string;reference:string;evidenceNote:string;recordedBy:string;reversal?:InvoiceReceiptReversal|null };
 export type InvoiceReceipts = { evidence: "recorded"; receipts: InvoiceReceipt[] } | { evidence: "unverified"; receipts: null };
 const receiptLimit = INVOICE_RECEIPT_VERIFICATION_LIMIT;
 /** Check the server's receipt history against the invoice on screen. Recorded money only, never bank settlement. */
@@ -184,9 +186,18 @@ export function verifiedInvoiceReceipts(value: unknown, invoice: Invoice): Invoi
       !validDateOnly(r.receivedOn) || !validEvidenceText(r.reference,128) || !validEvidenceText(r.evidenceNote,1000) ||
       typeof r.recordedBy !== "string" || !r.recordedBy.trim() || r.recordedBy.length > 255)
       throw new Error("Receipt history unavailable. Refresh the invoice.");
-    seen.add(r.id); sum += r.amountCents;
+    let reversal: InvoiceReceiptReversal | null = null;
+    if (r.reversal !== undefined && r.reversal !== null) {
+      const x = r.reversal as Partial<InvoiceReceiptReversal>;
+      if (!x || typeof x !== "object" || typeof x.id !== "string" || !UUID.test(x.id) || !validEvidenceText(x.reason,1000) ||
+        typeof x.reversedBy !== "string" || !x.reversedBy.trim() || x.reversedBy.length > 255 ||
+        typeof x.reversedAt !== "string" || !Number.isFinite(Date.parse(x.reversedAt)) || Date.parse(x.reversedAt) < Date.parse(r.recordedAt))
+        throw new Error("Receipt history unavailable. Refresh the invoice.");
+      reversal = { id: x.id, reason: x.reason, reversedBy: x.reversedBy, reversedAt: x.reversedAt };
+    }
+    seen.add(r.id); if (!reversal) sum += r.amountCents;
     return { id: r.id, amountCents: r.amountCents, currency: r.currency, method: r.method as PaymentMethod, recordedAt: r.recordedAt,
-      receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy };
+      receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy,reversal };
   });
   if (sum !== invoice.paidCents) return changed();
   return { evidence: "recorded", receipts };
@@ -265,7 +276,7 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
   const balance=invoiceBalance(i);
   if(receipts!==null&&(receipts.some(r=>r.currency!==i.currency||!validDateOnly(r.receivedOn)||!validEvidenceText(r.reference,128)||
     !validEvidenceText(r.evidenceNote,1000)||typeof r.recordedBy!=="string"||!r.recordedBy.trim())||
-    receipts.reduce((sum,r)=>sum+r.amountCents,0)!==i.paidCents))
+    receipts.reduce((sum,r)=>sum+(r.reversal?0:r.amountCents),0)!==i.paidCents))
     throw new Error("Receipt history does not match the invoice. Refresh before exporting.");
   const seenMethods=new Set<string>();
   if(!Array.isArray(instructions)||instructions.some(m=>m.currency!==i.currency||!directPaymentMethods.includes(m.method)||seenMethods.has(m.method)||
@@ -286,7 +297,7 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
     "Recorded payments: "+amount(i.paidCents),"Outstanding: "+(i.status==="void"?"Not payable":amount(balance)),
     "Due (UTC): "+date(i.dueAt),"Issued (UTC): "+date(i.issuedAt),"Settled (UTC): "+date(i.paidAt),
     ...(receipts===null?["Recorded receipts: not included"]:receipts.length===0?["Recorded receipts: none"]:
-      ["Recorded receipts:",...receipts.map(r=>"- "+r.receivedOn+" · "+r.method.replaceAll("_"," ")+" · "+amount(r.amountCents)+" · reference "+r.reference+" · "+r.id)]),
+      ["Recorded receipts:",...receipts.map(r=>"- "+r.receivedOn+" · "+r.method.replaceAll("_"," ")+" · "+amount(r.amountCents)+" · reference "+r.reference+" · "+r.id+(r.reversal?" · reversed, not counted as paid":""))]),
     "Payment instructions:",
     ...(i.status==="draft"?["Payment methods are captured when the invoice is issued."]:
       i.status==="void"||i.status==="paid"?["No new payment instructions are payable for this invoice."]:
@@ -372,4 +383,31 @@ export function requireFreshPaymentInvoice(previous:Invoice,current:Invoice) {
   if(previous.paidCents!==current.paidCents||previous.status!==current.status||previous.totalCents!==current.totalCents||previous.currency!==current.currency)
     throw new Error("Invoice changed. Refresh and review the outstanding balance before recording payment.");
   return current;
+}
+
+// Receipt reversal (#1115): an owner cancels one whole receipt recorded in error. Nothing is deleted or refunded.
+export function receiptReversalPath(invoiceId: string, paymentId: string) {
+  if (!UUID.test(invoiceId) || !UUID.test(paymentId)) throw new Error("Invalid receipt identifier.");
+  return invoicesPath + "/" + invoiceId + "/payments/" + paymentId + "/reverse";
+}
+/** Can this receipt be reversed now? Only a live receipt on an invoice that still counts it as paid. */
+export function canReverseReceipt(invoice: Pick<Invoice,"status"|"paidCents">, receipt: Pick<InvoiceReceipt,"amountCents"|"reversal">) {
+  return !receipt.reversal && ["partial","paid","overdue"].includes(invoice.status) && invoice.paidCents >= receipt.amountCents;
+}
+export function receiptReversalPayload(reason: string, idempotencyKey: string, confirmedReversal: boolean) {
+  const text = reason.trim();
+  if (!validEvidenceText(text, 1000)) throw new Error("Write why this receipt is being reversed (up to 1000 characters).");
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(idempotencyKey)) throw new Error("Refresh the invoice and try again.");
+  if (confirmedReversal !== true) throw new Error("Confirm that this receipt should no longer count as paid.");
+  return { idempotencyKey, reason: text, confirmedReversal: true as const };
+}
+/** Check the server's answer names this invoice and receipt, and the balance went down by the receipt. */
+export function verifiedReceiptReversal(value: unknown, invoice: Invoice, receipt: Pick<InvoiceReceipt,"id"|"amountCents">) {
+  const v = value as { created?: unknown; reversalId?: unknown; paymentId?: unknown; invoice?: { id?: unknown; companyId?: unknown; paidCents?: unknown } } | null;
+  if (!v || typeof v !== "object" || typeof v.reversalId !== "string" || !UUID.test(v.reversalId) || v.paymentId !== receipt.id ||
+    !v.invoice || v.invoice.id !== invoice.id || v.invoice.companyId !== invoice.companyId || typeof v.invoice.paidCents !== "number")
+    throw new Error("The reversal could not be confirmed. Refresh the invoice before trying again.");
+  if (v.created !== false && v.invoice.paidCents !== invoice.paidCents - receipt.amountCents)
+    throw new Error("Invoice balance changed. Refresh the invoice.");
+  return { reversalId: v.reversalId, replayed: v.created === false };
 }
