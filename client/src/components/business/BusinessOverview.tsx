@@ -31,8 +31,8 @@ async function read<T>(path: string, scope: Scope): Promise<T> {
   return body.data as T;
 }
 const options = { staleTime: 0, gcTime: 0, retry: false, refetchOnMount: "always", refetchOnWindowFocus: true } as const;
-const toneDot: Record<TodayTone, string> = { done: "bg-muted-foreground", now: "bg-emerald-500", next: "bg-sky-500", waitlisted: "bg-amber-500" };
-function Glance({ label, href, icon: Icon, loading, failed, value, detail }: { label: string; href: string; icon: typeof CalendarDays; loading: boolean; failed: boolean; value: number | undefined; detail?: ReactNode }) {
+const toneDot: Record<TodayTone, string> = { past: "bg-muted-foreground", during: "bg-emerald-500", upcoming: "bg-sky-500", waitlisted: "bg-amber-500" };
+function Glance({ label, href, icon: Icon, loading, failed, value, limited, detail }: { label: string; href: string; icon: typeof CalendarDays; loading: boolean; failed: boolean; value: number | undefined; limited: boolean; detail?: ReactNode }) {
   return <Link href={href} className="flex min-h-11 min-w-0 items-start gap-3 rounded-md p-2 hover:bg-muted/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
     <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
     <span className="min-w-0">
@@ -40,6 +40,7 @@ function Glance({ label, href, icon: Icon, loading, failed, value, detail }: { l
       {loading ? <span role="status" className="block text-sm text-muted-foreground">Checking…</span>
         : failed || value === undefined ? <span role="alert" className="block text-sm text-muted-foreground">Unavailable</span>
         : <span className="block text-2xl font-semibold tabular-nums">{value}</span>}
+      {!loading && !failed && value !== undefined && limited && <span className="block text-xs text-muted-foreground">From recent records only. More may exist.</span>}
       {!loading && !failed && detail}
     </span>
   </Link>;
@@ -80,10 +81,10 @@ export function BusinessOverview(scope: Scope) {
     <Card className="space-y-3 p-4" data-testid="command-at-a-glance">
       <h3 className="flex items-center gap-2 font-semibold"><BarChart3 className="h-5 w-5" aria-hidden="true" />At a glance</h3>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)]">
-        <Glance label="Appointments today" href="/app/bookings" icon={CalendarDays} loading={bookingsLoading} failed={bookings.isError} value={b?.todayConfirmed} detail={b && b.waitlisted > 0 ? <span className="block text-xs text-muted-foreground">{b.waitlisted} waitlisted this week</span> : undefined} />
-        <Glance label="Jobs in progress" href="/app/jobs" icon={Wrench} loading={jobs.isFetching || jobs.isPending} failed={jobs.isError} value={j?.inProgress} detail={j ? <span className="block text-xs text-muted-foreground">{j.active} scheduled or in progress</span> : undefined} />
-        <Glance label="Quotes pending" href="/app/quotes" icon={FileText} loading={quotes.isFetching || quotes.isPending} failed={quotes.isError} value={q?.sent} detail={q ? <span className="block text-xs text-muted-foreground">{q.drafts} drafts</span> : undefined} />
-        <Glance label="Invoices due" href="/app/invoices" icon={Receipt} loading={invoices.isFetching || invoices.isPending} failed={invoices.isError} value={i?.unpaid} detail={i ? <span className="block text-xs text-muted-foreground">{i.pastDue} past due{i.totals.filter(t => t.outstanding > 0).map(t => " · " + money(t.outstanding, t.currency) + " outstanding").join("")}</span> : undefined} />
+        <Glance label="Appointments today" href="/app/bookings" icon={CalendarDays} loading={bookingsLoading} failed={bookings.isError} value={b?.todayConfirmed} limited={!!b?.limited} detail={b && b.waitlisted > 0 ? <span className="block text-xs text-muted-foreground">{b.waitlisted} waitlisted this week</span> : undefined} />
+        <Glance label="Jobs in progress" href="/app/jobs" icon={Wrench} loading={jobs.isFetching || jobs.isPending} failed={jobs.isError} value={j?.inProgress} limited={!!j?.limited} detail={j ? <span className="block text-xs text-muted-foreground">{j.active} scheduled or in progress</span> : undefined} />
+        <Glance label="Quotes pending" href="/app/quotes" icon={FileText} loading={quotes.isFetching || quotes.isPending} failed={quotes.isError} value={q?.sent} limited={!!q?.limited} detail={q ? <span className="block text-xs text-muted-foreground">{q.drafts} drafts</span> : undefined} />
+        <Glance label="Invoices due" href="/app/invoices" icon={Receipt} loading={invoices.isFetching || invoices.isPending} failed={invoices.isError} value={i?.unpaid} limited={!!i?.limited} detail={i ? <span className="block text-xs text-muted-foreground">{i.pastDue} past due{i.totals.filter(t => t.outstanding > 0).map(t => " · " + money(t.outstanding, t.currency) + " outstanding").join("")}</span> : undefined} />
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-md p-2 lg:border-l lg:pl-4">
           <div className="flex min-w-0 items-start gap-3">
             <Clock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -91,8 +92,8 @@ export function BusinessOverview(scope: Scope) {
               <p className="text-sm font-semibold">Next up</p>
               {bookingsLoading ? <p role="status" className="text-sm text-muted-foreground">Checking…</p>
                 : bookings.isError ? <p role="alert" className="text-sm text-muted-foreground">Unavailable</p>
-                : upNext ? <p className="text-sm break-words">{upNext.day} {upNext.time} · {upNext.service} · {upNext.where}</p>
-                : <p className="text-sm text-muted-foreground">No confirmed bookings in the next 7 days.</p>}
+                : upNext ? <><p className="text-sm break-words">{upNext.day} {upNext.time} · {upNext.service} · {upNext.where}</p>{b?.limited && <p className="text-xs text-muted-foreground">From the records read. An earlier booking may exist.</p>}</>
+                : <p className="text-sm text-muted-foreground">{b?.limited ? "No confirmed booking found in the next 7 days in the records read. More may exist." : "No confirmed bookings in the next 7 days."}</p>}
             </div>
           </div>
           <Button asChild variant="outline" size="sm"><Link href="/app/bookings">Full schedule <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" /></Link></Button>
@@ -123,7 +124,7 @@ export function BusinessOverview(scope: Scope) {
         <h3 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5" aria-hidden="true" />Today</h3>
         {bookingsLoading ? <p role="status" className="text-sm text-muted-foreground">Checking today's bookings…</p>
           : bookings.isError ? <p role="alert" className="text-sm text-muted-foreground">Today's bookings are unavailable. Refresh or open bookings.</p>
-          : today.length === 0 ? <p className="text-sm text-muted-foreground">No bookings today in the reviewed calendars.</p>
+          : today.length === 0 ? <p className="text-sm text-muted-foreground">{b?.limited ? "No bookings today in the records read. More may exist." : "No bookings today in the reviewed calendars."}</p>
           : <ul className="divide-y">{today.map(row => <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
               <time className="w-12 shrink-0 tabular-nums">{row.time}</time>
               <span className={"h-2.5 w-2.5 shrink-0 rounded-full " + toneDot[row.tone]} aria-hidden="true" />
@@ -133,6 +134,7 @@ export function BusinessOverview(scope: Scope) {
             </li>)}</ul>}
         {b && b.limited && <p className="text-xs text-muted-foreground">More bookings may exist than the overview reads.</p>}
         {b && today.length > 0 && (services.isError || staff.isError) && <p className="text-xs text-muted-foreground">Some service or staff names could not be loaded.</p>}
+        {b && today.length > 0 && <p className="text-xs text-muted-foreground">Dots show the booked time only, not whether a clean has started or finished. Job records show that.</p>}
         {b && today.length > 0 && <p className="text-xs text-muted-foreground">Times are in each calendar's timezone ({[...new Set(today.map(row => row.timezone))].join(", ")}).</p>}
       </Card>
     </div>

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bookingOverview, bookingWindow, localDay } from "../../client/src/lib/business-overview.ts";
-import { nameMap, nextUp, timeLabel, todayRows, todayTone } from "../../client/src/lib/command-glance.ts";
+import { nameMap, nextUp, timeLabel, todayRows, todayTone, toneLabel } from "../../client/src/lib/command-glance.ts";
 
 const MEL = "Australia/Melbourne";
 // 2026-12-17 12:00Z is 23:00 on 17 Dec in Melbourne (UTC+11); Melbourne's 17 Dec runs 16 Dec 13:00Z to 17 Dec 13:00Z.
@@ -40,11 +40,15 @@ test("each calendar uses its own timezone for today", () => {
   assert.deepEqual(result.today.map((r) => r.id), ["utc-morning"]);
 });
 
-test("rows say finished, in progress, upcoming or waitlisted, and never guess names", () => {
+test("rows describe the booked time only, never completion, and never guess names", () => {
   const base = { startsAt: "2026-12-17T11:00:00Z", endsAt: "2026-12-17T12:30:00Z", status: "confirmed" };
-  assert.equal(todayTone(base, now), "now");
-  assert.equal(todayTone({ ...base, endsAt: "2026-12-17T12:00:00Z" }, now), "done");
-  assert.equal(todayTone({ ...base, startsAt: "2026-12-17T12:30:00Z", endsAt: "2026-12-17T13:00:00Z" }, now), "next");
+  assert.equal(todayTone(base, now), "during");
+  assert.equal(todayTone({ ...base, endsAt: "2026-12-17T12:00:00Z" }, now), "past");
+  assert.equal(todayTone({ ...base, startsAt: "2026-12-17T12:30:00Z", endsAt: "2026-12-17T13:00:00Z" }, now), "upcoming");
+  // A booked time that has passed says nothing about whether the clean happened.
+  for (const label of Object.values(toneLabel)) assert.doesNotMatch(label, /finished|complete|done|in progress/i);
+  assert.equal(toneLabel.past, "Scheduled time has passed");
+  assert.equal(toneLabel.during, "Within its scheduled time");
   assert.equal(todayTone({ ...base, status: "waitlisted" }, now), "waitlisted");
 
   const today = [

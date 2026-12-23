@@ -2,22 +2,29 @@
 // never from samples. A name that cannot be resolved stays unnamed rather than being guessed.
 import type { TodayBooking } from "./business-overview.ts";
 
-export type TodayTone = "done" | "now" | "next" | "waitlisted";
+// Tones describe the booked time only. Whether a clean actually started or finished comes from job and visit
+// records, never from the clock, so a missed clean is never shown as done.
+export type TodayTone = "past" | "during" | "upcoming" | "waitlisted";
 export type TodayRow = { id: string; time: string; timezone: string; tone: TodayTone; service: string; where: string; staff: string };
 
 export function timeLabel(instant: string, timezone: string) {
   return new Intl.DateTimeFormat("en-AU", { timeZone: timezone, hour: "numeric", minute: "2-digit", hour12: false }).format(new Date(instant));
 }
 
-/** Done once it has ended, now while it runs, next before it starts. A waitlisted booking is never shown as on. */
+/** Where now sits against the booked time: after it, within it or before it. A waitlisted booking has no booked time. */
 export function todayTone(row: Pick<TodayBooking, "startsAt" | "endsAt" | "status">, now: number): TodayTone {
   if (row.status === "waitlisted") return "waitlisted";
-  if (Date.parse(row.endsAt) <= now) return "done";
-  if (Date.parse(row.startsAt) <= now) return "now";
-  return "next";
+  if (Date.parse(row.endsAt) <= now) return "past";
+  if (Date.parse(row.startsAt) <= now) return "during";
+  return "upcoming";
 }
 
-export const toneLabel: Record<TodayTone, string> = { done: "Finished", now: "In progress", next: "Upcoming", waitlisted: "Waitlisted" };
+export const toneLabel: Record<TodayTone, string> = {
+  past: "Scheduled time has passed",
+  during: "Within its scheduled time",
+  upcoming: "Scheduled later today",
+  waitlisted: "Waitlisted",
+};
 
 export function todayRows(
   rows: TodayBooking[],
