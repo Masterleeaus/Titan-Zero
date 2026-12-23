@@ -43,7 +43,7 @@ import { useBranding } from "@/components/BrandingProvider";
 import { AuthStorage } from "@/lib/auth-storage";
 import { ModeNavigation } from "@/components/modes/ModeNavigation";
 import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
-import { workspaceFeatureActive } from "@/lib/workspace-navigation";
+import { groupWorkspaceFeatures, workspaceFeatureActive } from "@/lib/workspace-navigation";
 
 interface User {
   id: string;
@@ -68,10 +68,15 @@ export function AppSidebar() {
     }
   };
 
-  const topItems = workspace.features.map(feature => ({
-    title: t(feature.labelKey, { defaultValue: feature.label }),
-    url: feature.href,
-    icon: feature.icon,
+  // Six workspaces of the Command design (#1098): same features and access rules, grouped by workspace.
+  const workspaceGroups = groupWorkspaceFeatures(workspace.features).map(group => ({
+    id: group.id,
+    title: t(group.labelKey, { defaultValue: group.label }),
+    items: group.features.map(feature => ({
+      title: t(feature.labelKey, { defaultValue: feature.label }),
+      url: feature.href,
+      icon: feature.icon,
+    })),
   }));
 
   const buildItems = [
@@ -172,28 +177,30 @@ export function AppSidebar() {
 
       <SidebarContent className="group-data-[collapsible=icon]:px-0 px-2 py-1">
         {/* Business workspace first; advanced modes remain available below. */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="px-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('sidebar.businessWorkspace', { defaultValue: 'Workspace' })}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {topItems.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={workspaceFeatureActive(item.url, location, search)}
-                    tooltip={item.title}
-                    data-testid={`link-${item.title.toLowerCase()}`}
-                  >
-                    <Link href={item.url} onClick={handleNavClick}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {workspaceGroups.map(group => (
+          <SidebarGroup key={group.id} data-testid={`workspace-group-${group.id}`}>
+            <SidebarGroupLabel className="px-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">{group.title}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={workspaceFeatureActive(item.url, location, search)}
+                      tooltip={item.title}
+                      data-testid={`link-${item.title.toLowerCase()}`}
+                    >
+                      <Link href={item.url} onClick={handleNavClick}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
 
         <SidebarGroup>
           <SidebarGroupLabel className="px-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('sidebar.modes', { defaultValue: 'Modes' })}</SidebarGroupLabel>
@@ -303,7 +310,7 @@ export function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  isActive={location === "/app/settings" && !topItems.some(item => item.url.startsWith("/app/settings?") && workspaceFeatureActive(item.url, location, search))}
+                  isActive={location === "/app/settings" && !workspace.features.some(feature => feature.href.startsWith("/app/settings?") && workspaceFeatureActive(feature.href, location, search))}
                   tooltip={t('nav.settings') || 'Settings'}
                   data-testid="link-settings"
                 >
