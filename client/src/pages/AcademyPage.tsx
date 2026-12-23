@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
@@ -31,7 +32,7 @@ export default function AcademyPage() {
   const lessons = useQuery<LessonListResponse>({
     queryKey: ["/api/academy/courses", courseId, "lessons"],
     queryFn: async () => {
-      const response = await fetch(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons`, { credentials: "include", headers: { Authorization: localStorage.getItem("authToken") ? `Bearer ${localStorage.getItem("authToken")}` : "" } });
+      const response = await apiRequest("GET", `/api/academy/courses/${encodeURIComponent(courseId!)}/lessons`);
       if (!response.ok) throw new Error("Lessons unavailable");
       return response.json();
     },
@@ -40,7 +41,7 @@ export default function AcademyPage() {
   const detail = useQuery<LessonResponse>({
     queryKey: ["/api/academy/courses", courseId, "lessons", lessonId],
     queryFn: async () => {
-      const response = await fetch(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons/${encodeURIComponent(lessonId!)}`, { credentials: "include", headers: { Authorization: localStorage.getItem("authToken") ? `Bearer ${localStorage.getItem("authToken")}` : "" } });
+      const response = await apiRequest("GET", `/api/academy/courses/${encodeURIComponent(courseId!)}/lessons/${encodeURIComponent(lessonId!)}`);
       if (!response.ok) throw new Error("Lesson unavailable");
       return response.json();
     },
