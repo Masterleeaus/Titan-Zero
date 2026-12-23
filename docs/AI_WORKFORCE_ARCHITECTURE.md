@@ -20,6 +20,10 @@ L1 reactive specialists/Assistant; L2 suggestive managers; L3 automated supervis
 
 Use approved #631/#1321/#1118 knowledge and #1119 readiness; no course-completion authority, automatic market activation, invented demand or spend. Keep the three launch departments and existing scoped autonomy; no new model per role. Mentor guidance cites approved revisions and excludes assessor-only content.
 
+## Mentor response contract
+
+The reactive Assistant identifies the current authorized journey and responds with the next useful milestone, verified facts, editable assumptions, relevant approved lesson/SOP revision and a link to the native owner workflow. For feasibility, distinguish capital, fixed costs, variable costs, capacity and break-even; for specialist readiness, identify missing evidence rather than granting permission. No autonomous prospect contact, service activation, assessor decisions or guaranteed earnings. #474 owns behavior; #733/#1119 own journey state; #631/#1118 own knowledge and competency; #792 owns calculations.
+
 ## Product contract
 See [final product architecture](FINAL_PRODUCT_ARCHITECTURE.md). Zero constructs, Infinity challenges and offers an alternative, Unity synthesises both; Variation creates validated choices. These are shared reasoning orientations within operational teams, not separate products. Free is local deterministic; paid managed or BYOK with mandatory owner-set company monthly budgets and per-request limits, consent/approval and receipts. Technical MVP and flagship have separate gates.
 
