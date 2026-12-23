@@ -1,0 +1,56 @@
+{
+  "lessonId": "C15-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "C15-L01-K01",
+      "correctIndex": 1,
+      "rationale": "A visible crack and loose beading are defects. The panel is recorded as a defect, marked as held and reported in writing. Calling it safe because it is at ground level overstates what was checked."
+    },
+    {
+      "id": "C15-L01-K02",
+      "correctIndex": 2,
+      "rationale": "A possible hidden crack is an unknown. The learner records it as unknown and refers it, and does not press or tap the glass to test it."
+    },
+    {
+      "id": "C15-L01-K03",
+      "correctIndex": 3,
+      "rationale": "Sealant work is out of scope for this course. The request is recorded and referred, and a price is not quoted on the spot."
+    },
+    {
+      "id": "C15-L01-K04",
+      "correctIndex": 0,
+      "rationale": "A cavity that cannot be seen is an unknown until a competent person has assessed it. Recording it as sound, compliant or rotten claims a finding the survey did not make."
+    },
+    {
+      "id": "C15-L01-K05",
+      "correctIndex": 1,
+      "rationale": "The survey records what was visible from a safe position. It does not certify the glazing or frame, and a signature does not change that."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner numbers each pane and frame in the scope on the survey sheet or sketch.",
+    "The learner records visible defects and unknowns in separate columns.",
+    "The learner marks any cracked or unstable panel as held and does not clean it.",
+    "The learner records the survey date, surveyor, supervisor and weather, and states the survey limits in writing."
+  ],
+  "passRule": "Knowledge checks: 80% correct (4 of 5). Practical sign-off is assessed separately on a real or photographed survey sheet. The knowledge pass is not practical competence.",
+  "evidenceRequired": [
+    "Survey sheet with numbered panels, date, surveyor and weather",
+    "Defect list with photographs showing the panel number",
+    "Unknowns list with the reason each item could not be verified",
+    "Hold or referral record with the person notified"
+  ],
+  "stopWorkCriteria": [
+    "A pane is cracked through, or a panel rattles or moves in its frame.",
+    "The learner presses or leans on glass to test it.",
+    "The learner agrees to repair sealant or glazing during the survey.",
+    "The learner records a panel or frame as safe or compliant."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

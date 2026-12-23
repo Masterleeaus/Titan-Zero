@@ -1,6 +1,8 @@
-/** A known ledger mismatch blocks fresh receipt entry, not reconciliation of an existing exact journaled attempt.
- * The tenant-scoped invoice API retains authority over receipt acceptance.
+/** The UI reflects the server's complete-history bound, not a payment amount cap.
+ * The API remains authoritative; exact saved retries remain available.
  */
-export function blocksNewInvoiceReceipt(hasPendingReceipt: boolean, evidence: unknown): boolean {
-  return !hasPendingReceipt && evidence === "unverified";
+export const INVOICE_RECEIPT_VERIFICATION_LIMIT = 500;
+export function blocksNewInvoiceReceipt(hasPendingReceipt: boolean, evidence: unknown, receiptCount?: number): boolean {
+  return !hasPendingReceipt && (evidence === "unverified" ||
+    (evidence === "recorded" && typeof receiptCount === "number" && receiptCount >= INVOICE_RECEIPT_VERIFICATION_LIMIT));
 }

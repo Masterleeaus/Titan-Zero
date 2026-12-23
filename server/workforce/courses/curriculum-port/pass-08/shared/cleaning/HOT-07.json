@@ -1,0 +1,151 @@
+{
+  "id": "HOT-07",
+  "title": "Odour and temperature checks",
+  "courseSlugs": [
+    "shortstay",
+    "residential",
+    "commercial",
+    "bond",
+    "strata"
+  ],
+  "moduleTitle": "Group (Cleaning & Hygiene): Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 15,
+  "audience": "Cleaners on short-stay, hotel-style and serviced-apartment turnovers who finish rooms and sign off their air and temperature.",
+  "prerequisites": [
+    "HOT-02"
+  ],
+  "learningOutcomes": [
+    "Describe what a neutral room smells like on entry and why a fragrance is not a fix.",
+    "Find and remove a likely odour source in a fixed order of checks.",
+    "Check the room temperature against the business's target and record the reading, or report the fault."
+  ],
+  "instruction": [
+    {
+      "heading": "Why air matters",
+      "body": "Guests judge a room within moments of entering, and many notice the air before anything else. A room should smell neutral: not sharp from cleaning product, not heavy from air freshener, and free of the lingering smell of earlier occupants, cooking, smoke or pets. Air freshener does not solve an odour. It covers it for a short time, and the source remains. If a smell is still present after the room has been cleaned, it has a cause, and the cause needs to be found and dealt with."
+    },
+    {
+      "heading": "Finding the source",
+      "body": "Work from the most likely source outwards. Check the bin and the floor beneath it, the bathroom drain and floor edges, the mini-fridge (empty, clean inside, door seal included), the wardrobe, the bedding and soft furnishings, and the carpet edges. Check any vent or fan grille you can reach. Open windows where the property and the weather allow, and let the air clear before the final check. Also check the surfaces you have just treated, because a product that has not been rinsed or allowed to dry can leave its own smell."
+    },
+    {
+      "heading": "Temperature",
+      "body": "The room should feel comfortable for a guest on arrival. Check it against the single target the business sets for its rooms, using a thermometer or the property's own control, and do not rely on feel alone. The target comes from the business's written quality standard, and this lesson does not set a figure. If the room is outside the target, adjust the setting only if you are allowed to, or report it. Record the reading where the checklist asks for it."
+    },
+    {
+      "heading": "Why a fragrance is not a fix",
+      "body": "Do not use a strong air freshener, spray or candle to cover an odour unless the business's approved product list allows it. Strong fragrance can cause complaints from guests with sensitivities, and a candle is a fire risk in an occupied room. A room that smells of nothing in particular is the aim. If you cannot find or remove a source, report it rather than hiding it."
+    }
+  ],
+  "procedure": [
+    "Stand in the doorway for a moment on entry, and note the first smell.",
+    "Check the bin, the bathroom drain, the mini-fridge, the wardrobe, the bedding and the soft furnishings for a source.",
+    "Remove the source using the approved method, or report it if it cannot be removed.",
+    "Open windows where the property and the weather allow, and let the air clear.",
+    "Check the temperature against the business's target, using a thermometer or the property's control. Adjust or report.",
+    "Record the air and temperature check on the checklist, with the time and reading."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A short-stay studio smells of stale cooking oil near the kitchen end. The room has been cleaned, and an air freshener is in the bathroom.",
+      "decisionPrompt": "Should you add more air freshener to the room?",
+      "reasoning": "No. The cause is more likely to be in the bin, the drain or the kitchen surfaces. Find and clean the source, including the mini-fridge and any extractor fan. Recheck the smell after the room has aired. If the smell remains, report it, and do not use fragrance to mask it."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Room thermometer, or access to the property's temperature control",
+    "Approved cleaning and deodorising products from the business list",
+    "Gloves suited to the products in use"
+  ],
+  "commonErrors": [
+    {
+      "error": "Covering an odour with fragrance.",
+      "prevention": "Find and remove the source before doing anything else."
+    },
+    {
+      "error": "Assuming the room is neutral because you have been in it all morning.",
+      "prevention": "Check the smell on entry, as a guest would, and again at the end of the work."
+    },
+    {
+      "error": "Leaving the temperature at the previous setting without checking it.",
+      "prevention": "Check the reading against the business's target, and adjust or report."
+    },
+    {
+      "error": "Forgetting the mini-fridge when checking for a source.",
+      "prevention": "Include the mini-fridge, inside and out, on the odour source list."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Ventilate the room while disinfectant or cleaning products are in use, and follow the product label on use in an enclosed space.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Repair of heating or cooling equipment is outside this lesson. Report faults. Work on refrigerant circuits is restricted to licensed persons. This lesson does not grant any licence.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "The room smells neutral on entry, after the air has cleared.",
+    "Any odour source that is found is removed, or reported if it cannot be removed.",
+    "Temperature is checked and recorded against the business's target."
+  ],
+  "documentationEvidence": [
+    "Air and temperature check recorded with time and reading",
+    "Report of any unresolved odour source or heating or cooling fault"
+  ],
+  "summary": [
+    "A room should smell neutral. A fragrance covers a source but does not remove it.",
+    "Find and remove the source in a fixed order, including the bin, drain, mini-fridge and bedding.",
+    "Check the temperature against the business's target, then record it or report the fault."
+  ],
+  "businessFields": [
+    "{{business:procedures.quality_standard}}",
+    "{{business:quality.defect_reporting}}",
+    "{{business:materials.approved_products}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "HOT-07-K01",
+      "question": "A room smells strongly of air freshener. What does this most likely suggest?",
+      "options": [
+        "The room is ready, because a strong fragrance shows good cleaning",
+        "The smell may be hiding a source that has not been found and removed",
+        "The room should be sprayed more so that the scent lasts longer"
+      ]
+    },
+    {
+      "id": "HOT-07-K02",
+      "question": "What is a temperature check measured against?",
+      "options": [
+        "The cleaner's personal preference and mood on the day",
+        "The single target the business sets for its rooms",
+        "The previous guest's thermostat setting, left from the day"
+      ]
+    },
+    {
+      "id": "HOT-07-K03",
+      "question": "Which item should be included when checking for an odour source?",
+      "options": [
+        "The mini-fridge, inside and out, including the door seal",
+        "The ceiling light and the switch plate in the room",
+        "The guest's personal luggage and the bags on the desk"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "HOTEL-CLEANING.txt, step 9 (finishing touches: odour and temperature); rights: user-held; reworded (no copying). The source gives no temperature figure, and none is stated here.",
+    "UNCONFIRMED: Australian licence requirements for refrigerant and heating or cooling work were not sourced for this draft."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

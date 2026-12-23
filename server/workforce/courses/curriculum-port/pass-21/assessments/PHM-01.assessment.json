@@ -1,0 +1,48 @@
+{
+  "lessonId": "PHM-01",
+  "knowledgeAnswers": [
+    {
+      "id": "PHM-01-K01",
+      "correctIndex": 0,
+      "rationale": "Low water can draw air into the pump. The level is confirmed and topped up within the plan before the pump runs. Running first, removing the basket or changing the filter pressure does not address the cause."
+    },
+    {
+      "id": "PHM-01-K02",
+      "correctIndex": 1,
+      "rationale": "A reading is only meaningful with the method and timing that produced it. Recording these lets you spot readings that were taken in the wrong conditions."
+    },
+    {
+      "id": "PHM-01-K03",
+      "correctIndex": 2,
+      "rationale": "Cloudy water makes the reading unreliable, and the adjustment is outside this visit's authority. Recording and referral is the correct response."
+    }
+  ],
+  "practicalCriteria": [
+    "Water level is recorded and confirmed before the pump is run, with the decision stated",
+    "Skimmer and strainer baskets are emptied, inspected and returned with lids sealed",
+    "Chemistry readings are recorded with time, method and tester, and an out-of-plan result is referred with a reason",
+    "The visit record lists every task not completed and the reason for each"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Visit record for one supervised home pool visit",
+    "Observation or photo of the level check and basket inspection, where the owner agrees",
+    "Assessor observation sign-off",
+    "Referral note where a referral trigger applied"
+  ],
+  "stopWorkCriteria": [
+    "Pump run without checking the water level",
+    "Chemistry adjusted outside the written plan",
+    "Pool left open to bathers while the floor cannot be made out or the water is clearly unsafe",
+    "Water emptied from the pool without written professional advice"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

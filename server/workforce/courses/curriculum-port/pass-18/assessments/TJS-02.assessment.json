@@ -1,0 +1,41 @@
+{
+  "lessonId": "TJS-02",
+  "knowledgeAnswers": [
+    {
+      "id": "TJS-02-K01",
+      "correctIndex": 1,
+      "rationale": "The sequence is explain, demonstrate, let the worker perform, then review."
+    },
+    {
+      "id": "TJS-02-K02",
+      "correctIndex": 2,
+      "rationale": "Observe and note, then give specific feedback afterwards. Intervene immediately only for a safety risk."
+    },
+    {
+      "id": "TJS-02-K03",
+      "correctIndex": 0,
+      "rationale": "The record must show observed performance with date and observer. Attendance alone is not competence, and the lesson grants no certificate."
+    }
+  ],
+  "practicalCriteria": [
+    "Explains a task in four stages and demonstrates each step in order.",
+    "Observes a practice run without taking over, and intervenes only for a safety risk or a repeated error.",
+    "Gives feedback that names one strength and one specific correction, and records what was demonstrated."
+  ],
+  "passRule": "Knowledge checks: 80% pass mark, which for three questions means all three correct. Practical sign-off is separate and observed by an assessor.",
+  "evidenceRequired": [
+    "Completed observation sheet",
+    "Assessor observation of a supervised practice run"
+  ],
+  "stopWorkCriteria": [
+    "Trainer allows a practice run to continue with an unsafe chemical or equipment handling",
+    "Attendance recorded as competence"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

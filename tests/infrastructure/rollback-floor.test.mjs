@@ -85,12 +85,12 @@ test('the floor is documented and the CI job runs the check', () => {
 });
 
 
-test('0093 is the only declared retained security refusal and cannot silently weaken RLS', () => {
-  const file = '0093_approvals_tenant_authority.down.sql';
+test('0095 is the only declared retained security refusal and cannot silently weaken RLS', () => {
+  const file = '0095_approvals_tenant_authority.down.sql';
   assert.deepEqual(RETAINED_SECURITY_DOWNS, { [file]: { code: '55000', message: 'Approval tenant authority must remain enforced during application rollback' } });
   assert.ok(rollbackOrder(manifestFiles()).includes(file));
   assert.match(statements(read(file)), /^BEGIN;\s*DO \$guard\$ BEGIN\s*RAISE EXCEPTION 'Approval tenant authority must remain enforced during application rollback' USING ERRCODE='55000';\s*END \$guard\$;\s*COMMIT;$/);
   const doc = readFileSync(new URL('../../docs/MIGRATION_ROLLBACK.md', import.meta.url), 'utf8');
-  assert.match(doc, /0093[^\n]*refuses/);
+  assert.match(doc, /0095[^\n]*refuses/);
   assert.match(doc, /Never skip the refusal in an actual rollback/);
 });

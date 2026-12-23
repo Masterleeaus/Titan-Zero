@@ -1,0 +1,43 @@
+{
+  "lessonId": "F05-L02",
+  "knowledgeAnswers": [
+    {
+      "id": "F05-L02-K01",
+      "correctIndex": 3,
+      "rationale": "The lesson says cleaning physically removes soil and that disinfectant is not a substitute for removing visible dirt."
+    },
+    {
+      "id": "F05-L02-K02",
+      "correctIndex": 0,
+      "rationale": "Where an instruction is unclear, the worker follows the approved label and seeks direction. Contact times are not invented or shortened."
+    },
+    {
+      "id": "F05-L02-K03",
+      "correctIndex": 0,
+      "rationale": "The lesson says cleaning physically removes soil, and that disinfection is an additional process that does not replace removing visible dirt."
+    }
+  ],
+  "practicalCriteria": [
+    "Identifies relevant hazards, scope and site conditions",
+    "Selects and explains suitable controls and methods",
+    "Performs the sequence without unsafe contamination transfer",
+    "Verifies the outcome and documents exceptions",
+    "Escalates situations outside training or authority"
+  ],
+  "passRule": "Assessor must observe every safety-critical criterion; any failure requires remediation and reassessment.",
+  "evidenceRequired": [
+    "Record of procedure step 5: Confirm that the soil has been removed and that coverage is complete.",
+    "Record of procedure step 7: Report any situation that needs specialist infection-control guidance."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 3 is not done: Do not use the product on an incompatible finish, and do not invent a contact time.",
+    "Stop work if procedure step 7 is not done: Report any situation that needs specialist infection-control guidance."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

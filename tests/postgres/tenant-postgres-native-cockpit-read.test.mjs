@@ -40,8 +40,9 @@ test('fresh canonical migration and mounted scoped cockpit: owner/admin read, me
   unregisterTsx=registerTsx();
   const {authenticateToken,generateShortAccessToken}=await import('../../server/middleware/auth.ts');
   const db=await import('../../server/db.ts');realPool=db.pool;
+  const snapshotNow=new Date();
   const app=express();app.use(express.json());
-  app.use(createCockpitRouter({nativeRead:createNativeCockpitReader(pool)},{authenticate:authenticateToken,requireCompanyScope:requireCompanyScope(),requireApprover:customerAccess(pool,true)}));
+  app.use(createCockpitRouter({nativeRead:createNativeCockpitReader(pool,()=>snapshotNow)},{authenticate:authenticateToken,requireCompanyScope:requireCompanyScope(),requireApprover:customerAccess(pool,true)}));
   server=await new Promise(r=>{const s=app.listen(0,'127.0.0.1',()=>r(s));});
   const auth=(id,co,role='user')=>generateShortAccessToken(id,role,co);
   const owner=auth('owner-a',A),admin=auth('admin-a',A),member=auth('member-a',A,'admin'),foreign=auth('owner-b',A,'admin'),platform=auth('platform-admin',A,'super_admin');
@@ -51,7 +52,7 @@ test('fresh canonical migration and mounted scoped cockpit: owner/admin read, me
    });req.on('error',reject);req.end();
   });
   assert.equal((await request('/api/workforce/activity')).status,503,'fresh schema before correction fails closed');
-  await pool.query(readMigration('0093_approvals_tenant_authority'));await pool.query(readMigration('0093_approvals_tenant_authority'));
+  await pool.query(readMigration('0095_approvals_tenant_authority'));await pool.query(readMigration('0095_approvals_tenant_authority'));
   const mode=await request('/api/desk-mode');assert.equal(mode.status,200);assert.deepEqual(JSON.parse(mode.body),{mode:'workforce',source:'host'});
   for(const path of ['/api/workforce/activity','/api/workforce/review-inbox']){
    for(const token of [owner,admin]){
@@ -82,5 +83,34 @@ test('fresh canonical migration and mounted scoped cockpit: owner/admin read, me
   await assert.rejects(withTenant(pool,A,db=>db.query("DELETE FROM approvals WHERE id='a-pending'"),{appRole:'desk_app'}),{code:'42501'});
   const preserved=(await pool.query("SELECT id,status FROM approvals ORDER BY id")).rows;
   assert.deepEqual(preserved,[{id:'a-pending',status:'pending'},{id:'b-pending',status:'pending'}]);
+  // Review inbox is an exception queue, not the latest activity slice. A busy
+  // company must not lose an earlier failed run or a due approval behind new
+  // normal rows. A foreign exception must never enter the tenant's cap.
+  await pool.query("UPDATE workforce_runs SET updated_at=now()-interval '5 hours' WHERE id=$1",[RUN_A]);
+  await pool.query("INSERT INTO workforce_runs(company_id,status,team,limits,budget_max_tokens,budget_max_tool_calls,retry,created_at,updated_at) SELECT $1,'completed','{}','{}',0,1,'{}',now()-interval '1 minute',now()-interval '1 minute' FROM generate_series(1,101)",[A]);
+  await pool.query("INSERT INTO approvals(id,company_id,action,status,created_at,expires_at) SELECT 'young-'||n,$1,'young.action','pending',(now() AT TIME ZONE 'UTC')-interval '1 minute',(now() AT TIME ZONE 'UTC')+interval '1 day' FROM generate_series(1,101) n",[A]);
+  const foreignFailed=(await pool.query("INSERT INTO workforce_runs(company_id,status,team,limits,budget_max_tokens,budget_max_tool_calls,retry,created_at,updated_at) VALUES($1,'failed','{}','{}',0,1,'{}',now()-interval '1 day',now()-interval '1 day') RETURNING id",[B])).rows[0].id;
+  const awaitingAt=new Date(snapshotNow.getTime()-60*60*1000),pendingAt=new Date(snapshotNow.getTime()-4*60*60*1000);
+  const exactAwaiting=(await pool.query("INSERT INTO workforce_runs(company_id,status,team,limits,budget_max_tokens,budget_max_tool_calls,retry,created_at,updated_at) VALUES($1,'awaiting_approval','{}','{}',0,1,'{}',$2::timestamptz,$2::timestamptz) RETURNING id",[A,awaitingAt])).rows[0].id;
+  await pool.query("INSERT INTO approvals(id,company_id,action,status,created_at,expires_at) VALUES('exact-pending',$1,'boundary.action','pending',($2::timestamptz AT TIME ZONE 'UTC'),($3::timestamptz AT TIME ZONE 'UTC')+interval '1 day'),('exact-expiry',$1,'boundary.action','pending',($3::timestamptz AT TIME ZONE 'UTC')-interval '2 minutes',($3::timestamptz AT TIME ZONE 'UTC'))",[A,pendingAt,snapshotNow]);
+  const review=await request('/api/workforce/review-inbox',owner);
+  assert.equal(review.status,200,review.body);const firstReview=JSON.parse(review.body);
+  assert.deepEqual({oldFailed:firstReview.items.some(i=>i.runId===RUN_A),dueApproval:firstReview.items.some(i=>i.approvalId==='a-pending')},{oldFailed:true,dueApproval:true},'older failed run and due approval remain visible behind 101 normal rows');
+  assert.equal(firstReview.items.length,3);assert.equal(firstReview.truncated,false);assert.ok(!review.body.includes(foreignFailed));
+  assert.ok(!firstReview.items.some(i=>i.runId===exactAwaiting||i.approvalId==='exact-pending'));
+  assert.ok(firstReview.items.some(i=>i.approvalId==='exact-expiry'&&i.kind==='approval_expired_unhandled'));
+  const latestActivity=JSON.parse((await request('/api/workforce/activity',owner)).body);
+  assert.ok(latestActivity.items.length>0&&latestActivity.items.every(i=>i.kind==='completed'||i.kind==='needs_approval'));assert.equal(latestActivity.truncated,true);
+  // More than the source cap of eligible low-severity exceptions must not
+  // displace the high/medium ones. Both per-source bounded result sets signal
+  // that other eligible records remain; no claim of an exhaustive inbox.
+  await pool.query("INSERT INTO workforce_runs(company_id,status,team,limits,budget_max_tokens,budget_max_tool_calls,retry,created_at,updated_at) SELECT $1,'awaiting_approval','{}','{}',0,1,'{}',now()-interval '2 hours',now()-interval '2 hours' FROM generate_series(1,101)",[A]);
+  await pool.query("INSERT INTO approvals(id,company_id,action,status,created_at,expires_at) SELECT 'expired-'||n,$1,'expired.action','expired',(now() AT TIME ZONE 'UTC')-interval '2 hours',(now() AT TIME ZONE 'UTC')-interval '1 hour' FROM generate_series(1,101) n",[A]);
+  const boundedResponse=await request('/api/workforce/review-inbox',owner);assert.equal(boundedResponse.status,200,boundedResponse.body);
+  const bounded=JSON.parse(boundedResponse.body);assert.equal(bounded.truncated,true);assert.equal(bounded.items.length,200);
+  assert.equal(bounded.items[0].runId,RUN_A);assert.equal(bounded.items[0].severity,'high');
+  assert.equal(bounded.items[1].approvalId,'a-pending');assert.equal(bounded.items[1].severity,'medium');
+  assert.ok(bounded.items.slice(2).every(i=>i.severity==='low'));assert.ok(!boundedResponse.body.includes(foreignFailed));
+
  }finally{if(server)await new Promise(r=>{server.close(r);server.closeAllConnections();});await realPool?.end();await pool.end();await scratch.drop();unregisterTsx?.();}
 });

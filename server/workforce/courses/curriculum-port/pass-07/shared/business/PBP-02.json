@@ -1,0 +1,166 @@
+{
+  "id": "PBP-02",
+  "title": "Market, customers and competitors for pool services",
+  "courseSlugs": [
+    "pool",
+    "residential",
+    "commercial"
+  ],
+  "moduleTitle": "Shared: Starting a business",
+  "layer": "business",
+  "lessonType": "K",
+  "estimatedMinutes": 50,
+  "audience": "Owners and planners who need to describe the customers and competitors for pool service work with sources and dates",
+  "prerequisites": [
+    "BP-01"
+  ],
+  "learningOutcomes": [
+    "Define target customer segments by who decides, what they buy and how frequently they need the service",
+    "Size a market only from a stated source and date, and label any estimate as an assumption",
+    "Describe competitors by what can be observed, with the date of observation",
+    "Mark any market figure from a US or older source as historical and not an Australian fact"
+  ],
+  "instruction": [
+    {
+      "heading": "Segments and who decides",
+      "body": "Pool services serve different customers with different decision-makers. Home owners decide for a single private pool. Body corporate committees and strata managers decide for shared pools. Commercial operators, such as hotels, resorts and holiday parks, decide through managers and contracts. Property managers and estate agents often decide for rental and sale properties. Green-pool restoration is a separate segment, because the work is a one-off restoration before any routine service. The sample plan lists residential, commercial, green-pool and mobile services, and it names real estate agents and property managers as an audience. Use this as a structure, and write your own segments."
+    },
+    {
+      "heading": "Sizing the market",
+      "body": "A market size claim needs a source, a date and a definition. The sample plan shows available, served and target market boxes with placeholder figures, and those figures are hypothetical. In Australia, a figure for pools, pool owners or pool service spend must come from a named source with its date checked. Any US or foreign figure must be labelled historical and not used as an Australian fact. Where no source is found, write the estimate as an assumption and state how it was made."
+    },
+    {
+      "heading": "Competitors",
+      "body": "Identify direct competitors, meaning other pool services for the same customers, and indirect competitors, meaning other ways customers solve the problem, such as doing it themselves or a general handyman. For each competitor, record only what can be observed: the services listed, the public scope, the online booking, the reviews, the stated emergency offer and the date seen. Do not guess their prices, their customer counts or their staff numbers. Write strengths and weaknesses from the observations, and say where a point is your view rather than a fact."
+    },
+    {
+      "heading": "Trends and regulation",
+      "body": "Trends such as demand for eco-friendly service, automated cleaners or online booking should be written with a source and a date. Pool barrier, registration, operator and environmental rules depend on the state, territory and council, and they are covered in the pool-standards and water-conservation lessons rather than in this market analysis."
+    }
+  ],
+  "procedure": [
+    "Define each customer segment with the decision-maker and the frequency of need.",
+    "Find a source and date for each market size figure, or mark it as an assumption.",
+    "Label any US or older figure as historical and remove it from the Australian analysis.",
+    "List each competitor and the observations, each with the date seen.",
+    "Write strengths and weaknesses from the observations, and separate fact from view.",
+    "Leave any regulatory point out until it is checked."
+  ],
+  "workedExamples": [
+    {
+      "situation": "The analysis includes a market size from an older US report, and the owner says it shows the business is viable in Melbourne.",
+      "decisionPrompt": "What do you do?",
+      "reasoning": "Label the figure historical and foreign, and remove it from the Australian analysis. A local assumption, with its method and a source date, replaces it. Avoid using a foreign figure to support a local viability claim."
+    },
+    {
+      "situation": "A competitor's prices are not published, and the owner wants to write that the competitor charges too much.",
+      "decisionPrompt": "What is the correct approach?",
+      "reasoning": "Do not write a price you have not observed. Write what was observed, the date, and that the price is not published. Describe the competitor's offer and your own difference in terms of what you can show."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Source list with dates checked",
+    "Competitor observation log with dates",
+    "Customer segment worksheet",
+    "Note template for assumptions and their basis"
+  ],
+  "commonErrors": [
+    {
+      "error": "Using a foreign or historical figure as an Australian fact",
+      "prevention": "Label it historical and foreign, and replace it with an Australian source or an assumption."
+    },
+    {
+      "error": "Guessing a competitor's price or staff numbers",
+      "prevention": "Record only observations with the date seen."
+    },
+    {
+      "error": "Writing a market claim with no source",
+      "prevention": "Add a source and date, or label it as the author's observation."
+    },
+    {
+      "error": "Using the sample plan's placeholder figures",
+      "prevention": "Replace every placeholder with a sourced or labelled figure."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Check pool barrier, registration, operator and environmental rules that affect the market with the relevant regulator before relying on this point.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Market figures from the United States and older sources are historical and not Australian facts.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Competitor claims must be observed and dated. Do not publish claims about competitors that cannot be supported.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Each segment names who decides and how often they buy.",
+    "Each market size has a source and date, or is labelled an assumption with its basis.",
+    "Each competitor entry lists observations and the date seen."
+  ],
+  "documentationEvidence": [
+    "Segment worksheet",
+    "Source list with dates checked",
+    "Competitor observation log"
+  ],
+  "summary": [
+    "Name the decision-maker and the frequency of need for each segment.",
+    "Size a market only from a source and date, or label the estimate as an assumption.",
+    "Observe competitors and date every observation."
+  ],
+  "businessFields": [
+    "{{business:business.service_area}}",
+    "{{business:services.vertical}}",
+    "{{business:customers.communication_policy}}",
+    "{{business:compliance.jurisdiction}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "PBP-02-K01",
+      "question": "A market size for pool service work comes from a US report. How should it be used?",
+      "options": [
+        "Rounded and presented as a local figure for the market in the city area",
+        "As an Australian fact, because it is published online by a reputable source",
+        "Labelled historical and foreign, and not used as an Australian fact",
+        "As the main argument for the business's viability in the plan"
+      ]
+    },
+    {
+      "id": "PBP-02-K02",
+      "question": "What should a competitor entry record?",
+      "options": [
+        "The competitor's private financial results",
+        "Claims that cannot be checked",
+        "The competitor's guessed prices and staff numbers",
+        "Only observations, each with the date seen"
+      ]
+    },
+    {
+      "id": "PBP-02-K03",
+      "question": "Which customer is most likely to decide on a shared pool service?",
+      "options": [
+        "The body corporate or strata manager for a shared pool",
+        "The pool cleaner who visits the site each week",
+        "A neighbour of the pool who lives nearby the house",
+        "The chemical supplier that sells the pool products for each home"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Pool Cleaning Business Plan (sample PDF, 2023 template), section Market Analysis (target market, market size and growth potential, competitive analysis with strengths and weaknesses, market trends) used for structure only; rights: user-held; reworded (no copying); checked 2026-11-02. Sample market figures and competitor names are placeholders and are not used.",
+    "Pool Cleaning Business Plan (sample PDF, 2023 template), section Market Size (available, served and target market structure); rights: user-held; reworded (no copying); checked 2026-11-02. Hypothetical figures are not used.",
+    "UNCONFIRMED: Australian pool population, pool service market size and competitor data. Not checked in this draft. US historical market figures are not used."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

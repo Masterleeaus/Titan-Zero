@@ -1,0 +1,146 @@
+{
+  "id": "HCG-09",
+  "title": "Carpets, soft furnishings, walls and blinds",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Cleaning staff who clean carpets, upholstered items and wall or window coverings in healthcare areas.",
+  "prerequisites": [
+    "HCG-02",
+    "HCG-08"
+  ],
+  "learningOutcomes": [
+    "Describe the routine vacuuming and periodic cleaning method for carpets in patient areas.",
+    "State the method for cleaning a spill on soft furnishings.",
+    "Explain when walls and blinds are cleaned."
+  ],
+  "instruction": [
+    {
+      "heading": "Carpets",
+      "body": "Carpets in lobbies and general patient zones get a daily vacuum run by a machine whose filter traps very fine particles, so dust does not drift back out. Deep cleaning happens on the schedule the facility sets, using a technique that throws up little mist and leaves little film."
+    },
+    {
+      "heading": "Soft furnishings",
+      "body": "Upholstery that has been spilled on gets a detergent mix, never hypochlorite. Wet extraction is another option. Once treated, open up the room as much as you can so the piece is fully dry before anyone sits on it."
+    },
+    {
+      "heading": "Walls and blinds",
+      "body": "Patient-room walls and blinds get a detergent wipe-down once dust or grime appears. Window curtains are replaced on a fixed cycle, and they go to the laundry early if they pick up soil or have been near a multi-resistant organism."
+    },
+    {
+      "heading": "Why the method matters",
+      "body": "The guideline asks for carpet cleaning that produces little spray and leaves little residue, and it warns against the wrong chemical on upholstery. For soft furnishings the drying time is part of the method, not an optional extra."
+    }
+  ],
+  "procedure": [
+    "Vacuum the carpets in the assigned area using a HEPA-filtered vacuum, as facility policy requires.",
+    "For a carpet spill, first remove the solid matter as far as possible, then use the facility's extraction method.",
+    "For a soft furnishing spill, apply detergent mix with a cloth, then wipe it clean.",
+    "Wet vacuum a soft furnishing where the facility method allows it.",
+    "Ventilate the room until the furnishing is dry before reuse.",
+    "Log the method and the date for each periodic clean."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A visitor spills a cup of tea on an upholstered visitor chair in a patient room. The chair is not a clinical item.",
+      "decisionPrompt": "Which method is right, and which product is off limits?",
+      "reasoning": "Clean it with a detergent mix, then ventilate the room so the chair dries before reuse. Do not use hypochlorite on the upholstery, because the guideline advises against it for soft furnishings."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Disposable gloves",
+    "Detergent mix",
+    "Clean cloths",
+    "HEPA-filtered vacuum or wet vacuum, as the area allows"
+  ],
+  "commonErrors": [
+    {
+      "error": "Using a disinfectant on upholstery because it looks dirty.",
+      "prevention": "Use a detergent mix. Check the label before using any other product."
+    },
+    {
+      "error": "Leaving upholstery damp because the room is busy.",
+      "prevention": "Ventilate the room so the item dries before reuse."
+    },
+    {
+      "error": "Using a dry vacuum with a standard filter on carpets.",
+      "prevention": "Use a HEPA-filtered vacuum where the policy requires it."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Ventilate the room while surfaces dry, and mark wet floors so people do not slip.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Carpet machines and cleaning chemicals must follow the maker's directions and the facility's approved method.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Carpets are vacuumed on the scheduled days with the stated filter.",
+    "Soft furnishings are dry before reuse.",
+    "Walls and blinds are washed when they look soiled, and each job is logged."
+  ],
+  "documentationEvidence": [
+    "Carpet and periodic clean record with date and method",
+    "Record of a soft furnishing spill cleaned, with the drying time"
+  ],
+  "summary": [
+    "Patient-area carpets are vacuumed daily with HEPA-filtered equipment.",
+    "Soft furnishings are cleaned with detergent, not hypochlorite, and dried before reuse.",
+    "Walls and blinds are cleaned with detergent when visibly soiled."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "HCG-09-K01",
+      "question": "What type of vacuum filter does the guideline recommend for patient-area carpets?",
+      "options": [
+        "No filter at all and no bag fitted",
+        "A filter that traps very fine particles.",
+        "A paper bag only, and nothing else",
+        "A filter chosen by the cleaner each day."
+      ]
+    },
+    {
+      "id": "HCG-09-K02",
+      "question": "Which response suits a spill on an upholstered item?",
+      "options": [
+        "A hypochlorite solution applied and left overnight.",
+        "A detergent mix, then ventilation until dry.",
+        "Alcohol, applied and left to evaporate.",
+        "A dry cloth rubbed over the stain."
+      ]
+    },
+    {
+      "id": "HCG-09-K03",
+      "question": "When does a patient-room wall or blind need a detergent wash?",
+      "options": [
+        "Only when the room is painted",
+        "Once a week, as a fixed rule.",
+        "When they look dusty or dirty.",
+        "Only by the end of the year"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Australian Guidelines for Prevention and Control of Infection in Healthcare, B1.4.2 (carpet, walls, blinds and curtains); B1.4.3 (soft furnishings); rights: not held by user; reworded (no copying)",
+    "Source priority: the NHMRC guideline is an official Australian source. Where it conflicts with informal or in-house cleaning advice, the guideline governs the points this lesson relies on.",
+    "Australian Guidelines for Prevention and Control of Infection in Healthcare, edition note: the 2019 edition is the current edition (NHMRC, https://www.safetyandquality.gov.au/sites/default/files/2026-05/australian-guidelines-for-the-prevention-and-control-of-infection-in-healthcare.pdf; CONFIRMED in the figures register, checked 2026-11-02); the uploaded copy read on 2026-11-02 is the 2010 edition, so points taken from it are UNCONFIRMED against the 2019 text. The existing aged-care and medical-equipment lessons cite the 2019 edition.",
+    "UNCONFIRMED: the current edition of the Australian carpet cleaning standard named in the guideline (AS/NZS 3733). Not checked in this pass."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

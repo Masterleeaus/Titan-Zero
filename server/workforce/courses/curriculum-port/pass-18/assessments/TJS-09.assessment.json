@@ -1,0 +1,41 @@
+{
+  "lessonId": "TJS-09",
+  "knowledgeAnswers": [
+    {
+      "id": "TJS-09-K01",
+      "correctIndex": 0,
+      "rationale": "A plugged-in unit is unplugged before any cleaning or clearing. Wetting or solvents are not used."
+    },
+    {
+      "id": "TJS-09-K02",
+      "correctIndex": 0,
+      "rationale": "Dry cloths are used on the cutters. Greases and abrasives damage the mechanism and are not used."
+    },
+    {
+      "id": "TJS-09-K03",
+      "correctIndex": 1,
+      "rationale": "A jammed unit is reported to the site contact. Forcing it can break it."
+    }
+  ],
+  "practicalCriteria": [
+    "Unplugs the sharpener first, then empties the receptacle over the collection bin.",
+    "Clears lodged material from the cutters using a dry cloth and a blunt tool, and returns the unit to its place working.",
+    "Reports a unit that will not clear, with its location, instead of forcing it."
+  ],
+  "passRule": "Knowledge checks: 80% pass mark, which for three questions means all three correct. Practical sign-off is separate and observed by an assessor.",
+  "evidenceRequired": [
+    "Assessor observation of one sharpener clean",
+    "Fault report, where applicable"
+  ],
+  "stopWorkCriteria": [
+    "Equipment cleaned while plugged in",
+    "Oil, grease or abrasive used on cutters"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

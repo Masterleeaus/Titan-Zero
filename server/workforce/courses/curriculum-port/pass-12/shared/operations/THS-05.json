@@ -1,0 +1,133 @@
+{
+  "id": "THS-05",
+  "title": "Reviewing a contract before accepting the work",
+  "courseSlugs": [
+    "commercial"
+  ],
+  "moduleTitle": "Shared: Job management and service delivery",
+  "layer": "base",
+  "lessonType": "RH",
+  "estimatedMinutes": 40,
+  "audience": "Operations managers, estimators and supervisors who review service contracts or tenders before work is accepted.",
+  "prerequisites": [],
+  "learningOutcomes": [
+    "Set out the client requirements in writing before costing a contract.",
+    "Use a contract check sheet covering time frames, staffing, pricing, payment terms and escalation.",
+    "Explain why an unpriced staffing or time requirement puts the margin at risk."
+  ],
+  "instruction": [
+    {
+      "heading": "Understanding the requirement",
+      "body": "The sample firm requires the operations manager to read every enquiry, to confirm the contact person and to resolve any unclear requirement with the client in writing before costing. Client documents and confidential information remain the business's responsibility until handed back to the client. A requirement that is not written down is a requirement that cannot be priced or defended."
+    },
+    {
+      "heading": "Costing and the decision to tender",
+      "body": "The operations manager prices the chemicals, consumables, labour hours and kit, and prepares a cost-benefit comparison for the head of the business. The directors then decide whether the company has the skills and funds to meet the client's needs and finish the work well. Only then is the tender drafted, verified for correctness and sent."
+    },
+    {
+      "heading": "The contract check sheet",
+      "body": "When a contract is awarded, the operations manager compares the tender with the signed contract. The sample's review covers the schedule windows, the number of workers needed, the price, when and how payment is made, the rules for raising prices mid-contract, and any capital outlay. A filled-in sheet is the proof that the review happened. A price that does not cover the staffing the contract requires will erode the hourly rate of every job under it, so check the labour hours against the price before signing."
+    }
+  ],
+  "procedure": [
+    "Collect the client's requirements in writing, including the contact person and the standards that apply.",
+    "Cost the labour hours, chemicals, consumables and equipment for the scope.",
+    "Prepare the cost-benefit analysis and get the approval the business requires before tendering.",
+    "When awarded, compare the tender with the contract and complete the contract check sheet.",
+    "Check that the staffing in the contract matches the labour hours in the costing.",
+    "File the signed checklist with the contract."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A commercial office tender asks for a three-person crew each evening for five evenings. The costing allows two people for four hours each night.",
+      "decisionPrompt": "What should the reviewer check before signing, and what decision is made if the costing is short?",
+      "reasoning": "The reviewer compares the staffing in the contract with the labour hours in the costing, and sees the gap. The reviewer returns the costing for revision and the decision on price or staffing goes to the head of the business before the contract is signed."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Client requirement document, costing sheet, tender copy, signed contract and the contract check sheet."
+  ],
+  "commonErrors": [
+    {
+      "error": "Signing a contract whose staffing has not been costed.",
+      "prevention": "Compare the contract's staffing with the labour hours before signing."
+    },
+    {
+      "error": "Relying on verbal requirements.",
+      "prevention": "Get every requirement confirmed in writing."
+    },
+    {
+      "error": "Leaving out escalation clauses and payment terms.",
+      "prevention": "Use the full checklist every time."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Contract terms on insurance, licensing and the client's own safety rules must be checked against the business's obligations.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The checklist is complete and signed before the contract is accepted.",
+    "The contract staffing and the costed labour hours agree, or the difference has been approved."
+  ],
+  "documentationEvidence": [
+    "Written client requirement list.",
+    "Signed contract check sheet.",
+    "Costing sheet and approval record."
+  ],
+  "summary": [
+    "Write the client's requirements down before costing.",
+    "Cost the labour and check the contract's staffing against the costing.",
+    "File a signed checklist for every contract accepted."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "THS-05-K01",
+      "question": "Why should a contract's staffing be checked against the costing before signing?",
+      "options": [
+        "Because staffing has no effect on price",
+        "Because an understaffed price erodes the hourly rate of the work",
+        "Because the client usually asks for fewer staff at signing",
+        "Because the costing is needed only for large contracts"
+      ]
+    },
+    {
+      "id": "THS-05-K02",
+      "question": "Which item belongs on the contract check sheet?",
+      "options": [
+        "The office coffee brand",
+        "The colour of the crew uniforms",
+        "Escalation clauses and payment terms",
+        "The names of the cleaners' families"
+      ]
+    },
+    {
+      "id": "THS-05-K03",
+      "question": "A client gives a requirement only verbally. What should the operations manager do?",
+      "options": [
+        "Cost it from memory right away",
+        "Note it in the diary, then cost it",
+        "Ask the crew what they think of it",
+        "Confirm it in writing before costing"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Total-Cleaning-and-Housekeeping-Services.txt, subsections 6.2.1 and 6.2.2 (client requirements and property); rights: user-held; reworded (no copying)",
+    "Total-Cleaning-and-Housekeeping-Services.txt, subsection 6.2.3 (costing and tender decision); rights: user-held; reworded (no copying)",
+    "Total-Cleaning-and-Housekeeping-Services.txt, subsection 6.2.4 (contract review); rights: user-held; reworded (no copying)",
+    "Note on category: RH (revenue, higher hourly rate) is applied because checking price against staffing protects the hourly rate on the work. This is a decision for review.",
+    "UNCONFIRMED: contract and insurance obligations were not checked against Australian law. UNCONFIRMED: the sample dates from 2012 and was written for a non-Australian operation; its figures and retention periods are not current Australian facts."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "id": "warehouse-deep-cleaning-L05",
+  "title": "Slip, trip and housekeeping priorities",
+  "courseSlugs": [
+    "commercial",
+    "hardfloor"
+  ],
+  "moduleTitle": "Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 25,
+  "audience": "Cleaners working in warehouses and commercial buildings with loading areas, racking and heavy traffic.",
+  "prerequisites": [
+    "warehouse-deep-cleaning-L10"
+  ],
+  "learningOutcomes": [
+    "Identify slip, trip and housekeeping hazards in a warehouse before cleaning.",
+    "Prioritise hazards by their likelihood and the harm they could cause.",
+    "Keep walkways clear and escalate hazards that are outside cleaning scope."
+  ],
+  "instruction": [
+    {
+      "heading": "Where the slips and trips come from",
+      "body": "In a warehouse, the common slip and trip hazards are wet or oily floors, loose packaging, cables across walkways, damaged floor edges, pallets left in the path, and uneven surfaces at dock plates and thresholds. Cleaning can add to the problem when water, product or waste is left on the floor. Walk the area before cleaning, and note the hazards you find."
+    },
+    {
+      "heading": "Setting priorities",
+      "body": "Prioritise hazards by how often people pass them and how serious a fall would be. A wet floor on a main pedestrian route at a loading dock is a higher priority than a small piece of packaging in a quiet corner. Deal with the highest-priority hazards first, and escalate those that you cannot control within your scope, such as damaged racking or a broken dock plate."
+    },
+    {
+      "heading": "Housekeeping limits",
+      "body": "Housekeeping means keeping the walkways and the work area clear, dry and free of waste. It does not include moving stored goods, clearing racking, or working in traffic aisles without a traffic control plan. Keep clear of any vehicle route, and do not step into the path of moving equipment. Leave the area safe and record what you could not clear."
+    }
+  ],
+  "procedure": [
+    "Walk the area before cleaning and note slip, trip and housekeeping hazards.",
+    "Prioritise hazards by how often people pass them and the seriousness of a fall.",
+    "Clear and dry the highest-priority walkways within scope.",
+    "Escalate hazards outside scope, such as damaged racking or a broken dock plate.",
+    "Do not move stored goods, clear racking, or work in traffic aisles without authority.",
+    "Record the hazards found, the actions taken and the items not cleared."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A wet, oily patch lies across a main pedestrian route at a loading dock, and a pallet is left in the path.",
+      "decisionPrompt": "What is your first action?",
+      "reasoning": "Barricade the wet patch and keep people off it. Report the pallet to the supervisor, since moving stored goods is outside cleaning scope. Do not clean the patch while traffic is passing, and record the time and location."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Wet-floor signs and barricades.",
+    "High-visibility clothing and non-slip safety footwear as the site requires.",
+    "Gloves and eye protection for cleaning products."
+  ],
+  "commonErrors": [
+    {
+      "error": "Cleaning a wet route while traffic is passing.",
+      "prevention": "Barricade the area and wait for a safe window."
+    },
+    {
+      "error": "Moving stored goods to clear a path.",
+      "prevention": "Report the obstruction to the supervisor."
+    },
+    {
+      "error": "Leaving water on the floor after cleaning.",
+      "prevention": "Dry the walkway, or leave it barricaded until it is dry."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Slip and trip controls are a work health and safety duty, and the site's traffic plan and risk assessment set them.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Work in traffic aisles, on racking or at loading docks may need authority or training that this lesson does not grant.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "Hazards walked and prioritised before cleaning starts in the simulated area.",
+    "Highest-priority walkway cleared and dried within scope.",
+    "Out-of-scope hazards escalated with a record."
+  ],
+  "documentationEvidence": [
+    "Hazard walk record with priorities.",
+    "Escalation and not-cleared record."
+  ],
+  "summary": [
+    "Walk the area and prioritise slip and trip hazards.",
+    "Keep walkways clear and dry within scope.",
+    "Escalate racking, dock and traffic hazards."
+  ],
+  "businessFields": [
+    "{{business:safety.site_hazards}}",
+    "{{business:safety.escalation_contact}}",
+    "{{business:procedures.task_steps}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "warehouse-deep-cleaning-L05-K01",
+      "question": "Which hazard should be dealt with first?",
+      "options": [
+        "A wet, oily patch across a main pedestrian route",
+        "Small packaging in a quiet corner and some loose paper",
+        "A painted line that is faded and worn on the floor"
+      ]
+    },
+    {
+      "id": "warehouse-deep-cleaning-L05-K02",
+      "question": "A pallet blocks a walkway. What should you do?",
+      "options": [
+        "Move it yourself, then continue cleaning the walkway at once and say nothing to anyone",
+        "Report it to the supervisor, since moving stored goods is outside cleaning scope",
+        "Step around it and keep cleaning the rest of the walkway and say nothing about it"
+      ]
+    },
+    {
+      "id": "warehouse-deep-cleaning-L05-K03",
+      "question": "When should a wet walkway be used by people again?",
+      "options": [
+        "As soon as it has been mopped",
+        "Immediately, to keep traffic moving",
+        "When it is dry or safely controlled"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "UNCONFIRMED: no source draft or research note exists for this lesson. Content is general cleaning practice and needs subject-matter and manufacturer review.",
+    "UNCONFIRMED: state and territory requirements for warehouse housekeeping and traffic management."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

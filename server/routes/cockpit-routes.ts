@@ -115,10 +115,10 @@ export function createCockpitRouter(deps: CockpitDeps, guards: CockpitGuards): R
       try{
         const actor=(req as Request & {userId?:unknown}).userId;
         if(typeof actor!=='string'||!actor)return res.status(401).json({error:'Authentication required'});
-        const snapshot=await nativeRead(scopedCompanyId(res),actor);
+        const snapshot=await nativeRead(scopedCompanyId(res),actor,kind);
         if(!snapshot)return res.status(403).json({error:'Insufficient company permissions'});
         res.setHeader('Cache-Control','private, no-store');
-        return res.json({items:snapshot[kind],runsSource:'runs_table',approvalsSource:'approvals_table',truncated:snapshot.truncated,
+        return res.json({items:snapshot.items,runsSource:'runs_table',approvalsSource:'approvals_table',truncated:snapshot.truncated,
           ...(kind==='review'?{toolCallsSource:'none'}:{})});
       }catch{
         return res.status(503).json({error:'Workforce read unavailable'});

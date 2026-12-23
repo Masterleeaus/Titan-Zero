@@ -1,0 +1,43 @@
+{
+  "lessonId": "CGC-04",
+  "knowledgeAnswers": [
+    {
+      "id": "CGC-04-K01",
+      "correctIndex": 1,
+      "rationale": "Isolating the area and protecting yourself comes before any cleaning step."
+    },
+    {
+      "id": "CGC-04-K02",
+      "correctIndex": 2,
+      "rationale": "Recapping and bending cause sharps injuries. Handling by the barrel and using a container is the approach."
+    },
+    {
+      "id": "CGC-04-K03",
+      "correctIndex": 1,
+      "rationale": "The label and the organisational procedure set the dilution and contact time, not memory or appearance."
+    }
+  ],
+  "practicalCriteria": [
+    "In a scenario with a simulated spill, the learner isolates the area and puts on the full PPE set in the correct order, observed by the assessor",
+    "The learner disinfects the simulated spill using a supplied product label, and the assessor checks the contact time is met",
+    "The learner handles a simulated used sharp into a container without recapping, and completes the exposure steps for a simulated contact"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation of the spill scenario",
+    "Contact-time check against the supplied label",
+    "Sharps and exposure scenario record"
+  ],
+  "stopWorkCriteria": [
+    "Stop immediately if the spill is beyond training or the person is hurt; escalate",
+    "Stop any step that involves recapping a needle",
+    "Stop any cleaning where the product label or procedure is not available"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

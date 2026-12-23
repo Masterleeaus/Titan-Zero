@@ -1,0 +1,179 @@
+{
+  "id": "SOL-07",
+  "title": "Documenting and automating the repetitive parts of your business",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "carpet",
+    "hardfloor",
+    "construction",
+    "postcon",
+    "strata",
+    "cardetail",
+    "medequip",
+    "healthcare",
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "pool",
+    "pond",
+    "aquarium",
+    "lawn",
+    "garden",
+    "irrigation",
+    "landscaping",
+    "handyman",
+    "locksmith",
+    "deck",
+    "flatpack",
+    "painting",
+    "plastering",
+    "tiling",
+    "portfolio",
+    "hair",
+    "beauty",
+    "massage",
+    "pt",
+    "yoga",
+    "dogwalk",
+    "petsit",
+    "groom",
+    "stone",
+    "timber",
+    "furniture",
+    "appliance"
+  ],
+  "moduleTitle": "Shared: Business operations and finance",
+  "layer": "base",
+  "lessonType": "W",
+  "estimatedMinutes": 30,
+  "audience": "Any home-service operator, including solo operators, starting or growing a business.",
+  "prerequisites": [],
+  "learningOutcomes": [
+    "List the systems your business needs, from enquiry to payment",
+    "Prioritise the automation with the most time saved",
+    "Test each automated process before relying on it"
+  ],
+  "instruction": [
+    {
+      "heading": "Document everything you repeat",
+      "body": "Each time you do a task more than twice, write it down. A one-page document and a short recorded walk-through are often enough. The aim is that someone else could pick the process up."
+    },
+    {
+      "heading": "Master systems list",
+      "body": "List every process: enquiry, quote, booking, reminders, job checklist, invoicing, payment and review requests. Visibility comes first."
+    },
+    {
+      "heading": "Prioritise",
+      "body": "Automate the processes that save the most time or prevent the most errors. Leave rare or complex processes until later."
+    },
+    {
+      "heading": "Build simply",
+      "body": "Use the tools you already have, such as a calendar, a booking form, invoicing software and a shared document. A virtual assistant can run parts of the process. Keep the system simple enough to explain in a few minutes."
+    },
+    {
+      "heading": "Test before you rely on it",
+      "body": "Run a test booking or test invoice through the whole process. Check the reminders, the payment and the record. Keep manual checks until the automation has worked several times."
+    }
+  ],
+  "procedure": [
+    "Write every repeated task on one list.",
+    "Score each task for time saved and error risk.",
+    "Document the top three tasks as one-page procedures.",
+    "Automate one task at a time, starting with the highest score.",
+    "Test the process with a test booking and record the result.",
+    "Review the system every quarter."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A handyman spends an hour a week sending reminders and chasing invoices by hand.",
+      "decisionPrompt": "Which process should be automated first?",
+      "reasoning": "Invoice and reminder follow-up saves time and prevents late payment, so automate it first, then test it with a test invoice."
+    }
+  ],
+  "equipmentAndPpe": [],
+  "commonErrors": [
+    {
+      "error": "Automating before the process is clear",
+      "prevention": "Document and check the manual process first."
+    },
+    {
+      "error": "Relying on automation without checks",
+      "prevention": "Keep a periodic manual check of the records."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Business guidance only. This lesson does not grant any licence, registration or authority. Check state or territory rules before acting.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Offer and pricing decisions are written down and checked against cost and time."
+  ],
+  "documentationEvidence": [
+    "Written offer or plan, evidence collected, and the decision made."
+  ],
+  "summary": [
+    "Document, prioritise, build simply, then test.",
+    "Automation should save time without hiding errors."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "SOL-07-K01",
+      "question": "What should you do before automating a process?",
+      "options": [
+        "Buy the software with the most features, before any review",
+        "Remove all manual checks before the software is tested",
+        "Document it and check that the manual process works",
+        "Hire a new employee for the process before any review"
+      ]
+    },
+    {
+      "id": "SOL-07-K02",
+      "question": "Which process should be automated first?",
+      "options": [
+        "The rarest process, which happens only at year end",
+        "The most complex process in the whole business today",
+        "The process you enjoy most at the start of the day",
+        "One that saves the most time or prevents the most errors"
+      ]
+    },
+    {
+      "id": "SOL-07-K03",
+      "question": "How should an automated process be tested?",
+      "options": [
+        "With a test booking or test invoice through the whole process",
+        "By trusting the vendor and the vendor's promises in the brochure",
+        "By turning off the records and running it on old data",
+        "By asking a customer to test it on a busy Monday morning"
+      ]
+    },
+    {
+      "id": "SOL-07-K04",
+      "question": "Which processes does the lesson list to be included in the systems list?",
+      "options": [
+        "Only invoicing",
+        "Only the owner's holidays",
+        "None, the list is optional",
+        "Enquiry, quote, booking, reminders, job checklist, invoicing, payment and review requests"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Solopreneur Start-Up Guide, Step 7 (Tom Scourfield; distribution rights held by the user). Adapted for home-service operators; sales pitch at the end of the guide omitted."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

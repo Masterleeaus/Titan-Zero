@@ -1,0 +1,158 @@
+{
+  "id": "ADA-04",
+  "title": "Extracted teeth, amalgam and dental clinical waste",
+  "courseSlugs": [
+    "healthcare"
+  ],
+  "moduleTitle": "Safety and hazards",
+  "layer": "high-risk",
+  "lessonType": "K",
+  "estimatedMinutes": 35,
+  "audience": "Cleaners and dental assistants who handle clinical waste, extracted teeth and imaging chemicals.",
+  "prerequisites": [
+    "HCG-18",
+    "ADA-03"
+  ],
+  "learningOutcomes": [
+    "Separate medical waste from general waste at the point it is collected.",
+    "Handle a bag of clinical waste without compacting or overfilling it.",
+    "Choose the correct route for an extracted tooth, including one with a dental amalgam restoration."
+  ],
+  "instruction": [
+    {
+      "heading": "What counts as clinical waste",
+      "body": "Clinical or medical waste from a dental practice includes recognisable human tissue, with teeth treated separately, and any material or solution that carries free-flowing blood. The rules that govern disposal are the state and territory regulations and the local environment authority's guidance, not one national rule. Separate waste at its origin into medical and non-medical streams, colour code and label medical waste, and use bags that meet the applicable clinical waste bag standard."
+    },
+    {
+      "heading": "Handling bags and containers",
+      "body": "The usual barrier kit of gloves, a face mask and goggles applies whenever clinical waste is handled. Bags and boxes are not overfilled, and nothing is pressed down inside them. Clinical waste and sharps boxes wait in secure storage for a licensed contractor, who collects them for approved treatment. Chemical waste, including some dental chemicals and mercury, never goes to a landfill tip that compacts waste."
+    },
+    {
+      "heading": "Extracted teeth",
+      "body": "Once an extracted tooth has been rinsed free of visible blood, grit, soft tissue and spit, it may be given back to the patient on request. Otherwise it could be enclosed in paper, or set in plaster inside a disposable cup, then put in ordinary rubbish under the local rule. Certain states and territories restrict burning teeth that carry dental amalgam, because mercury vapour is released, so those teeth must not go into medical waste or sharps containers. Check the local rule before disposing of any tooth."
+    },
+    {
+      "heading": "Chemical waste from imaging",
+      "body": "Imaging chemicals and some disinfectants have their own disposal route. The source refers to a companion practice guide for the detail, which this lesson does not reproduce. Use the practice's documented chemical waste route, and never pour a chemical into a general drain unless the written plan allows it."
+    }
+  ],
+  "procedure": [
+    "Separate medical waste from general waste at the point where you collect it.",
+    "Before lifting a bag, put on gloves, a face mask and goggles.",
+    "Fill bags only to the marked level, and never press a bag down by hand.",
+    "Seal the bag and move it to the secured store for licensed collection.",
+    "Check the local rule before disposing of an extracted tooth, especially one with amalgam.",
+    "Keep chemical waste out of medical bins and out of general waste."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A medical waste bag is almost full, and someone is about to press it down by hand to fit one more item.",
+      "decisionPrompt": "What do you do?",
+      "reasoning": "Stop. Replace the bag or seal it as it is. Do not compact it by hand. Move it to the storage point for licensed collection."
+    },
+    {
+      "situation": "A used extracted tooth with a silver-coloured filling is in a tray, and the nearest bin is labelled as medical waste.",
+      "decisionPrompt": "Where does the tooth go?",
+      "reasoning": "Do not place a tooth with amalgam into medical waste or a sharps container. Check the local rule and the practice protocol before disposing of it, and ask the dental nurse."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Gloves, a face mask and goggles for handling waste",
+    "Leak-proof bags marked as biohazard, in the colour set by the local rule",
+    "Sharps containers held in secured storage",
+    "Collection record for the store"
+  ],
+  "commonErrors": [
+    {
+      "error": "Compacting a bag by hand to make room.",
+      "prevention": "Do not press bags down. Seal them at the marked level."
+    },
+    {
+      "error": "Putting an amalgam-restored tooth into the sharps container.",
+      "prevention": "Follow the local rule for those teeth."
+    },
+    {
+      "error": "Tipping chemical waste into the general rubbish.",
+      "prevention": "Use the documented chemical waste route."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Waste rules vary by state, territory and council. This lesson does not state a rule for any location.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licensed contractors collect and treat clinical waste. This lesson does not grant a licence to collect, carry or treat waste.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Mercury and other chemical waste must not go to refuse tips that compact open landfill.",
+      "licenceNotice": false
+    },
+    {
+      "point": "The source names Australian standards and state rules.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "No bag is compacted by hand.",
+    "No tooth or chemical is set on a route the local rule does not allow."
+  ],
+  "documentationEvidence": [
+    "Waste collection record with date, container count and collector",
+    "Note of any unusual item, such as a tooth with amalgam, and the route used"
+  ],
+  "summary": [
+    "Separate waste at source, seal bags at the marked level, and never compact by hand.",
+    "Teeth with amalgam follow the local rule and never go into medical waste or sharps containers.",
+    "Chemical waste follows the documented route, and licensed collection is not done by the cleaner."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "ADA-04-K01",
+      "question": "A medical waste bag is nearly full. What is the correct action?",
+      "options": [
+        "Compress it by hand to fit more in and tie the top very tightly.",
+        "Seal it without overfilling and move it to the store for licensed collection.",
+        "Overfill it and leave it on the floor by the door for the cleaner.",
+        "Put it in the general bin with the other waste from the room today."
+      ]
+    },
+    {
+      "id": "ADA-04-K02",
+      "question": "An extracted tooth has an amalgam filling. Which is correct?",
+      "options": [
+        "Put it into a sharps box and send it to the sharps collector with the other bins today.",
+        "Follow the local rule set by the state or territory for that tooth, and do not assume it can be incinerated.",
+        "Flush it down the sink and rinse the sink with hot water and then wipe the whole bench down.",
+        "Put it in an open general bin in the staff room next to the kettle, the milk and the cups."
+      ]
+    },
+    {
+      "id": "ADA-04-K03",
+      "question": "Where do imaging chemicals go?",
+      "options": [
+        "Into the general bin with the lid left open so the rest of the day's rubbish can go in too.",
+        "Down the drain whenever convenient and the drain is then flushed with hot water.",
+        "Through the practice's documented chemical waste route, and never to a compacting landfill tip.",
+        "Into the waste compactor at the back of the building with the general waste bag."
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "ADA Guidelines for Infection Control, 3rd ed. (Australian Dental Association, 2015), section B.5 (management of clinical waste), including the notes on extracted teeth and chemical waste; rights: user-held; reworded (no copying)",
+    "Cross-checked against HCG-18 (clinical waste, state-based rules) and the Malaysian Dental Council guideline section 8 (waste management). The Malaysian sewer route for fluid is not adopted. Source priority: the Australian NHMRC guideline, as summarised in HCG-01 to HCG-20, governs where it conflicts with this source.",
+    "UNCONFIRMED: the state and territory waste rules and the Australian clinical waste bag standard (not checked).",
+    "The source names Australian standards and state rules. Those are named only, and their current text is UNCONFIRMED here."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

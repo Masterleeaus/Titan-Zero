@@ -1,0 +1,49 @@
+{
+  "lessonId": "C13-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "C13-L01-K01",
+      "correctIndex": 2,
+      "rationale": "General practice: heat and water can cause shrinkage or felting in some protein fibres."
+    },
+    {
+      "id": "C13-L01-K02",
+      "correctIndex": 0,
+      "rationale": "A woven backing can hold water, so heavy wet cleaning carries a risk of wetting the backing."
+    },
+    {
+      "id": "C13-L01-K03",
+      "correctIndex": 1,
+      "rationale": "An unidentified fibre is treated as sensitive, with the most conservative method and a test first. Guessing or using the strongest method is not acceptable."
+    },
+    {
+      "id": "C13-L01-K04",
+      "correctIndex": 2,
+      "rationale": "Where the label and the identification conflict, the more sensitive reading is used until a test decides."
+    }
+  ],
+  "practicalCriteria": [
+    "Identifies four fibre and construction samples, with a stated reason for each identification or records one as unidentified.",
+    "Records the care label exactly as written for each sample that has one, or records that no label is present.",
+    "Chooses a conservative method for the unidentified sample and states why, without using a flame or burn test.",
+    "Photographs the pile, backing and seams of one sample with the assessor's permission."
+  ],
+  "passRule": "Four samples identified with reasons or recorded as unidentified, the conservative method chosen for the unknown, and the record complete. Observed by an assessor. A knowledge check result is not a practical pass.",
+  "evidenceRequired": [
+    "Fibre identification sheet with reasons",
+    "Photographs of the pile, backing and seams",
+    "Method selection record"
+  ],
+  "stopWorkCriteria": [
+    "Hot water or a strong alkaline product used on a suspected protein fibre without a test",
+    "Woven or flatweave backing flooded",
+    "A flame or burn test used on the sample"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

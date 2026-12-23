@@ -1,0 +1,44 @@
+{
+  "lessonId": "PBP-03",
+  "knowledgeAnswers": [
+    {
+      "id": "PBP-03-K01",
+      "correctIndex": 3,
+      "rationale": "A minimum charge comes from the business's own costs and is written in the policy."
+    },
+    {
+      "id": "PBP-03-K02",
+      "correctIndex": 0,
+      "rationale": "A package must cover its costs at the promised frequency. It is adjusted or refused, not sold at a loss."
+    },
+    {
+      "id": "PBP-03-K03",
+      "correctIndex": 1,
+      "rationale": "Extras are agreed in writing before the work, so the client knows what they pay."
+    }
+  ],
+  "practicalCriteria": [
+    "Visit price is shown built from its listed costs with the basis for each share",
+    "A minimum charge and a chemicals policy are written in the pricing terms",
+    "Each extra has a written agreement before the work, and a package is tested against the visit cost",
+    "No sample or competitor figure is used as the business's price"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Cost worksheet and pricing policy",
+    "Assessor review against the costs"
+  ],
+  "stopWorkCriteria": [
+    "Price published with no cost basis",
+    "Extra work done without a written agreement"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

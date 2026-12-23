@@ -1,0 +1,41 @@
+{
+  "lessonId": "TJS-10",
+  "knowledgeAnswers": [
+    {
+      "id": "TJS-10-K01",
+      "correctIndex": 0,
+      "rationale": "Tying the bag, tipping the bin, and bending at the knees keeps the load close and the back straight."
+    },
+    {
+      "id": "TJS-10-K02",
+      "correctIndex": 1,
+      "rationale": "Bags are placed by hand at the bin. Throwing from a distance is not permitted practice."
+    },
+    {
+      "id": "TJS-10-K03",
+      "correctIndex": 1,
+      "rationale": "Hidden sharps are a risk, so waste is not pressed down by hand or foot."
+    }
+  ],
+  "practicalCriteria": [
+    "Ties the bag, tips the bin and draws the bag out while bending at the knees.",
+    "Checks the bag weight and splits any bag that cannot be carried comfortably by one person.",
+    "Places the bag into the outside bin by hand, and does not throw or lean into the bin."
+  ],
+  "passRule": "Knowledge checks: 80% pass mark, which for three questions means all three correct. Practical sign-off is separate and observed by an assessor.",
+  "evidenceRequired": [
+    "Assessor observation of one full bag removal and disposal",
+    "Incident report, if any strain occurs"
+  ],
+  "stopWorkCriteria": [
+    "Bag thrown into an outside bin",
+    "Waste pressed down by hand or foot"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
