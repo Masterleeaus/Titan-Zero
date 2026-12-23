@@ -184,10 +184,10 @@ export default function Contact() {
     <div className="dark min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
       <SEOHead
         title={`Contact Us | ${branding.app_name}`}
-        description={`Get in touch with ${branding.app_name}. We're here to help you transform your call operations with AI voice agents. Reach out for demos, support, or partnership inquiries.`}
+        description={`Contact ${branding.app_name} for help starting, operating or expanding a cleaning business, or for platform support.`}
         canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/contact` : undefined}
         ogImage={seoSettings?.defaultOgImage || undefined}
-        keywords={["contact", "support", "AI voice agents", "demo", branding.app_name]}
+        keywords={["contact", "cleaning business", "cleaning business software", "support", branding.app_name]}
         ogSiteName={branding.app_name}
         twitterSite={seoSettings?.twitterHandle || undefined}
         twitterCreator={seoSettings?.twitterHandle || undefined}
