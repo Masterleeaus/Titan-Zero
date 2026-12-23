@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/audit-lazy-loading.ts; blob f32bac927fec292e3875d6bbcdc4b974fdedda39.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/audit-lazy-loading.mjs
 import fs from 'node:fs';
 import path from 'node:path';

@@ -696,6 +696,83 @@ test('reminder: onSent does not fire for a failed send, and a throwing hook does
   assert.equal(email.sent.length, 1);
 });
 
+// #196: a run that stops between the claim and the provider call must not lose the reminder for good, and a run
+// that stops during the provider call must never cause a second send.
+function stoppingLedger(ledger, stopAt) {
+  // Simulates a worker process dying at a step: the call throws and the run is abandoned there.
+  return { ...ledger, async markTransportStarted(...args) {
+    if (stopAt === 'before_transport') throw new Error('worker stopped');
+    return ledger.markTransportStarted(...args);
+  } };
+}
+function reminderRun(h, ledger, email) {
+  return createReminderDispatcher({
+    bookings: h.service, ledger, senders: { email }, http: fakeHttp(() => ({})).http,
+    config: { channels: ['email'], leadMinutes: 24 * 60 }, now: () => h.clock.now,
+  });
+}
+
+test('reminder: a claim left by a run that stopped before the send is taken over after the lease', async () => {
+  const h = reminderHarness('2026-11-08T11:00:00Z');
+  const calendar = await h.service.createCalendar(CO_A, { name: 'Desk', timezone: 'UTC', availability: ALL_DAYS, buffer_minutes: 0 });
+  const booking = await bookFor(h.service, CO_A, calendar.id, MON_10);
+  const email = makeSender('email');
+  await assert.rejects(reminderRun(h, stoppingLedger(h.store.ledger, 'before_transport'), email).runDue(CO_A), /worker stopped/);
+  assert.equal(email.sent.length, 0);
+  const stuck = await h.store.ledger.find(CO_A, booking.id, 'email');
+  assert.equal(stuck.status, 'sending'); assert.equal(stuck.reason, null);
+  const healthy = reminderRun(h, h.store.ledger, email);
+  // Inside the lease another run (or a slow one still working) may hold the claim, so nothing is sent yet.
+  h.clock.now = new Date(h.clock.now.getTime() + 9 * 60_000);
+  assert.deepEqual(await healthy.runDue(CO_A), { due: 1, sent: 0, failed: 0, skipped: 1, uncertain: 0 });
+  assert.equal(email.sent.length, 0);
+  h.clock.now = new Date(h.clock.now.getTime() + 60_000);
+  assert.deepEqual(await healthy.runDue(CO_A), { due: 1, sent: 1, failed: 0, skipped: 0, uncertain: 0 });
+  assert.equal(email.sent.length, 1);
+  assert.equal((await h.store.ledger.find(CO_A, booking.id, 'email')).status, 'sent');
+  assert.equal((await healthy.runDue(CO_A)).sent, 0, 'still once per booking');
+  assert.equal(email.sent.length, 1);
+});
+
+test('reminder: a send that started and never finished is reported as uncertain and never resent', async () => {
+  const h = reminderHarness('2026-11-08T11:00:00Z');
+  const calendar = await h.service.createCalendar(CO_A, { name: 'Desk', timezone: 'UTC', availability: ALL_DAYS, buffer_minutes: 0 });
+  const booking = await bookFor(h.service, CO_A, calendar.id, MON_10);
+  // The provider is called, then the worker dies before the outcome is written.
+  const dying = makeSender('email', () => new Promise(() => {}));
+  const run = reminderRun(h, h.store.ledger, dying).runDue(CO_A);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(dying.sent.length, 1);
+  void run;
+  const started = await h.store.ledger.find(CO_A, booking.id, 'email');
+  assert.equal(started.status, 'sending'); assert.equal(started.reason, 'transport_started');
+  const email = makeSender('email');
+  const later = reminderRun(h, h.store.ledger, email);
+  h.clock.now = new Date(h.clock.now.getTime() + 5 * 60_000);
+  assert.equal((await later.runDue(CO_A)).uncertain, 0, 'not reported while it may still be in flight');
+  h.clock.now = new Date(h.clock.now.getTime() + 6 * 60 * 60_000);
+  assert.deepEqual(await later.runDue(CO_A), { due: 1, sent: 0, failed: 0, skipped: 1, uncertain: 1 });
+  assert.equal(email.sent.length, 0, 'an uncertain delivery is never sent again');
+  assert.equal((await later.runDue(CO_B)).uncertain, 0, 'another company sees none of it');
+});
+
+test('reminder ledger: a taken-over claim cannot be started or released by the run that lost it', async () => {
+  const { ledger } = createMemoryProviderStore();
+  const t0 = new Date('2026-11-08T11:00:00Z'), t1 = new Date(t0.getTime() + 11 * 60_000);
+  assert.equal(await ledger.claim(CO_A, 'a1', 'email', 'k', t0), true);
+  assert.equal(await ledger.claim(CO_A, 'a1', 'email', 'k', new Date(t0.getTime() + 60_000)), false, 'inside the lease');
+  assert.equal(await ledger.claim(CO_A, 'a1', 'email', 'k', t1), true, 'stale pre-send claim taken over');
+  assert.equal(await ledger.markTransportStarted(CO_A, 'a1', 'email', t0, t1), false, 'old owner cannot send');
+  await ledger.release(CO_A, 'a1', 'email', t0);
+  assert.equal((await ledger.find(CO_A, 'a1', 'email')).status, 'sending', 'old owner cannot release');
+  assert.equal(await ledger.markTransportStarted(CO_A, 'a1', 'email', t1, t1), true);
+  assert.equal(await ledger.claim(CO_A, 'a1', 'email', 'k', new Date(t1.getTime() + 60 * 60_000)), false, 'a started send is never taken over');
+  await ledger.complete(CO_A, 'a1', 'email', { status: 'sent', externalMessageId: 'm' }, t1);
+  assert.equal(await ledger.claim(CO_A, 'a1', 'email', 'k', new Date(t1.getTime() + 60 * 60_000)), false, 'a sent row is never taken over');
+  await ledger.cancel(CO_A, 'a2', 'email', t0);
+  assert.equal(await ledger.claim(CO_A, 'a2', 'email', 'k', t1), false, 'a cancelled row is never taken over');
+});
+
 test('reminder: appointment.reminder_sent is registered in the user webhook event list', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../../server/routes/user-webhook-routes.ts', import.meta.url), 'utf8');
@@ -844,6 +921,8 @@ test('drizzle store: every query carries company_id, and the once-per-booking ke
     claimReminder: providerQueries.claimReminder(db, company, 'a1', 'email', 'k', at),
     completeReminder: providerQueries.completeReminder(db, company, 'a1', 'email', { status: 'sent', externalMessageId: 'm' }, at),
     releaseReminder: providerQueries.releaseReminder(db, company, 'a1', 'email'),
+    markReminderTransportStarted: providerQueries.markReminderTransportStarted(db, company, 'a1', 'email', at, at),
+    countUncertainReminders: providerQueries.countUncertainReminders(db, company, at, T1),
     cancelReminder: providerQueries.cancelReminder(db, company, 'a1', 'email', at),
     selectReminder: providerQueries.selectReminder(db, company, 'a1', 'email'),
   };
@@ -853,7 +932,8 @@ test('drizzle store: every query carries company_id, and the once-per-booking ke
     assert.ok(params.includes(company), `${name} must bind the company id`);
   }
   const claim = render(cases.claimReminder).sql;
-  assert.match(claim, /on conflict \("company_id",\s*"appointment_id",\s*"channel"\) do nothing/i);
+  assert.match(claim, /on conflict \("company_id",\s*"appointment_id",\s*"channel"\) do update set/i);
+  assert.match(claim, /where \(.*"status" = .*"reason" is null.*"updated_at" <= /i, 'only a stale pre-send claim is taken over');
   const link = render(cases.insertLink).sql;
   assert.match(link, /on conflict \("company_id",\s*"provider",\s*"external_booking_id"\) do nothing/i);
   assert.match(render(cases.releaseReminder).sql, /"status" = /, 'release only deletes a sending row');

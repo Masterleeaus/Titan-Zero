@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-workforce/learning/improvement-proposal-runtime.ts; blob 126dd5f1118e0a2253f88510a6ffefafbc6ae02d.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-workforce/learning/improvement-proposal-runtime.mjs
 const clean=(v,max=240)=>String(v??'').trim().slice(0,max);
 const list=v=>Array.isArray(v)?v:[];

@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-workforce/performance/performance-outcome-runtime.ts; blob a24a2328460828871c3bc2cd166abe2c0db7f10b.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-workforce/performance/performance-outcome-runtime.mjs
 const clean=(v,max=240)=>String(v??'').trim().slice(0,max);
 const list=v=>Array.isArray(v)?v:[];

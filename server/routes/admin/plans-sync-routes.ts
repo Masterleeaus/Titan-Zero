@@ -39,6 +39,7 @@ import {
   getMercadoPagoCurrency,
 } from '../../services/mercadopago-service';
 import { logger } from '../../utils/logger';
+import { commercialPlanProblem, readCommercialInput } from '../../engines/payment/commercial-catalogue';
 
 export function registerPlanSyncRoutes(router: Router, deps: { getStripeClient: () => Promise<Stripe | null>; getDefaultCurrency: () => Promise<string> }): void {
   const { getStripeClient, getDefaultCurrency } = deps;
@@ -58,6 +59,17 @@ export function registerPlanSyncRoutes(router: Router, deps: { getStripeClient: 
       }
       
       const currency = await getDefaultCurrency();
+      // A Titan Zero paid plan is only ever priced in AUD at its approved price (#707). Activation is checked on save.
+      const commercial = readCommercialInput(plan.features);
+      if (commercial) {
+        const problem = commercialPlanProblem({
+          name: plan.name, monthlyPrice: plan.monthlyPrice, yearlyPrice: plan.yearlyPrice, isActive: false,
+          otherGatewayPrices: [],
+        }, commercial, currency);
+        if (problem) {
+          return res.status(400).json({ error: problem });
+        }
+      }
       const monthlyAmount = parseFloat(plan.monthlyPrice?.toString() || '0');
       const yearlyAmount = parseFloat(plan.yearlyPrice?.toString() || '0');
       

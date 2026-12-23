@@ -75,6 +75,15 @@ async function run() {
   check(name.value===""&&!name.disabled,"confirmed registration must clear input");
   check(by("li").textContent?.includes("Synthetic cleaning van"),"saved asset not mounted");
   await change(by<HTMLSelectElement>("li select"),"fair");
+  // The condition handler awaits an asynchronous request and state update.
+  // Wait for the real rejection, never substitute a success or remove the assertion.
+  const conditionDeadline = performance.now() + 3000;
+  while (!document.querySelector("li [role=alert]") && performance.now() < conditionDeadline) {
+    await act(async () => { await new Promise<void>(resolve => setTimeout(resolve, 20)); });
+  }
+  const conditionWrites = writes.filter(write => write.path.endsWith("/condition"));
+  check(conditionWrites.length === 1 && JSON.parse(conditionWrites[0].body).conditionState === "fair",
+    "condition change must send exactly one expected request");
   check(by("li [role=alert]").textContent?.includes("did not match"),"wrong asset condition receipt must not confirm");
   await click(btn("Refresh"));
   check(by<HTMLSelectElement>("li select").value==="fair","confirmed persisted condition absent after refresh");

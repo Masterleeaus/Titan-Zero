@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/fault-injection-harness.ts; blob 67fea9aeb7a867a1fec5337079b3270ef5ba5b3b.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/fault-injection-harness.mjs
 const FORBIDDEN=new Set(['tenant_id','tenant_company_id','workspace_tenant_id']);
 const clone=value=>value==null?value:globalThis.structuredClone?structuredClone(value):JSON.parse(JSON.stringify(value));

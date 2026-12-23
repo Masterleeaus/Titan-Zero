@@ -4,7 +4,7 @@ export const id=v=>typeof v==='string'&&uuid.test(v);
 export function requireIds(...values){if(!values.every(id))throw TypeError('Invalid procurement identity');}
 export function cleanText(v,max,nullable=false){
  if(nullable&&(v===null||v===undefined||v===''))return null;
- if(typeof v!=='string'||!v.trim()||v.trim().length>max||/[\u0000-\u001f\u007f]/.test(v))throw TypeError('Invalid procurement text');
+ if(typeof v!=='string'||!v.trim()||v.trim().length>max||Array.from(v).some(char=>char.charCodeAt(0)<32||char.charCodeAt(0)===127))throw TypeError('Invalid procurement text');
  return v.trim();
 }
 export function quantity(v,positive=false){

@@ -4,7 +4,7 @@ import {createMemoryStorageAdapter,createCompanyRepository} from "../.test-dist/
 import {createFieldEvidenceSync} from "../.test-dist/offline/index.js";
 
 const ctx=(company_id="company-a")=>({company_id,actor_id:"field",operation_id:"evidence-test"});
-function setup(opts={}){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const sync=createFieldEvidenceSync({repository,clock:()=>now,chunk_size:4,max_bytes:20,...opts});return{repository,sync,setNow:v=>{now=v}};}
+function setup(opts={}){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const sync=createFieldEvidenceSync({repository,clock:()=>now,chunk_size:4,max_bytes:20,...opts});return{repository,sync,setNow:v=>{now=v;}};}
 const media=(over={})=>({evidence_id:"ev1",operation_id:"op1",idempotency_key:"idem1",media_kind:"photo",mime_type:"image/jpeg",byte_size:10,checksum:"sha256:file",local_blob_ref:"device://blob/1",metadata:{job_id:"j1"},...over});
 
 test("evidence metadata queues durably without storing media bytes",async()=>{const{sync}=setup();const r=await sync.enqueue(ctx(),media());assert.equal(r.status,"queued");assert.equal(r.item.total_chunks,3);assert.equal(r.item.local_blob_ref,"device://blob/1");assert.equal("bytes" in r.item,false);assert.equal(sync.descriptor.bytes_authority,"caller_device_storage");});

@@ -4,7 +4,7 @@ import {createMemoryStorageAdapter,createCompanyRepository} from "../.test-dist/
 import {createOfflineNetworkResilience} from "../.test-dist/offline/index.js";
 
 const ctx=(company_id="company-a")=>({company_id,actor_id:"field",operation_id:"network-test"});
-function setup(){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const resilience=createOfflineNetworkResilience({repository,clock:()=>now,max_clock_skew_ms:100});return{repository,resilience,setNow:v=>{now=v}};}
+function setup(){let now=1000;const repository=createCompanyRepository({adapter:createMemoryStorageAdapter(),clock:()=>now});const resilience=createOfflineNetworkResilience({repository,clock:()=>now,max_clock_skew_ms:100});return{repository,resilience,setNow:v=>{now=v;}};}
 
 test("network transitions persist monotonic epochs while duplicate observations are unchanged",async()=>{const{resilience}=setup();let r=await resilience.observeNetwork(ctx(),{state:"offline",observed_at:1000});assert.equal(r.status,"transition");assert.equal(r.state.epoch,1);r=await resilience.observeNetwork(ctx(),{state:"offline",observed_at:1001});assert.equal(r.status,"unchanged");assert.equal(r.state.epoch,1);r=await resilience.observeNetwork(ctx(),{state:"online",observed_at:1002});assert.equal(r.state.epoch,2);});
 test("stale network observations cannot roll back current state",async()=>{const{resilience}=setup();await resilience.observeNetwork(ctx(),{state:"online",observed_at:1000});const r=await resilience.observeNetwork(ctx(),{state:"offline",observed_at:999});assert.equal(r.status,"stale_observation");assert.equal(r.state.state,"online");});

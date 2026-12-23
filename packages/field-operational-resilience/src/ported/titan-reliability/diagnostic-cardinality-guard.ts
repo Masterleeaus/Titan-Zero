@@ -1,5 +1,4 @@
 // Donor e74cfa4523de1fc33fa7c7b867cc90accecc2923; packages/titan-platform/src/ported/titan-reliability/diagnostic-cardinality-guard.ts; blob e0dd0b4e6df0bbee9995b48b874c844bcc3cfb7a.
-// @ts-nocheck
 // Ported from Titan Zero extension (portable-core): titan-reliability/diagnostic-cardinality-guard.mjs
 const clean=v=>String(v??'').trim(); const arr=v=>Array.isArray(v)?v:[]; const freeze=v=>Object.freeze(v);
 export function planDiagnosticCardinality({company_id,max_series=100,series=[]}={}){
