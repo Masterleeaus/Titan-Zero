@@ -33,6 +33,7 @@ import { deskModeMiddleware } from "../../modules/desk-modes/index.ts";
 import { featureEnabled } from "../../lib/feature-flags";
 import { requireCompanyScope } from "../../middleware/company-scope";
 import { customerAccess } from "./customer-access.ts";
+import {createNativeCockpitReader} from "./native-cockpit-read.ts";
 import { createCockpitRouter, DEFAULT_MODE_CONFIG } from "../../routes/cockpit-routes";
 import type { CommsAuditSink } from "./shared";
 import { logger } from "../../utils/logger";
@@ -102,6 +103,9 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
   const adminCatalogue = getActiveCatalogue();
   const adminRoster = adminCatalogue ? createPgRoster({ db: adminDbPool, catalogue: adminCatalogue }) : undefined;
   const adminRunStore = createPgRunStore(adminDbPool);
+  // Native read-only activity/review paths take precedence over the legacy
+  // platform admin router. Its write guards and approval mutation routes stay untouched.
+  app.use(createCockpitRouter({nativeRead:createNativeCockpitReader(pool)}, { authenticate: authenticateToken as RequestHandler, requireCompanyScope: requireCompanyScope(), requireApprover: customerAccess(pool,true) as RequestHandler }));
   app.use(createWorkforceAdminRouter({
     controls: workforceControls,
     roster: adminRoster,
@@ -138,7 +142,7 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
   // Business owners carry the default JWT role, so a JWT role check alone would refuse them.
   app.use(createTaskBoardRouter({ store: createPgRunStore((await import("../../db")).pool as unknown as SqlExecutor) }, { authenticate: authenticateToken as unknown as import('express').RequestHandler, requireCompanyScope: requireCompanyScope(), requireAdminOrManager: customerAccess(pool, true) as RequestHandler }));
   app.use(createCompanyControlsRouter({}, { authenticate: authenticateToken as unknown as import('express').RequestHandler, requireAdmin: requireRole("admin") as unknown as import('express').RequestHandler, requireCompanyScope: requireCompanyScope() }));
-  app.use(createCockpitRouter({}, { authenticate: authenticateToken as unknown as import('express').RequestHandler, requireCompanyScope: requireCompanyScope(), requireApprover: requireRole("admin", "manager") as unknown as import('express').RequestHandler }));
+
 
   // Webhook dead-letter listing: admin or manager only, company from the verified session.
   app.use(createDeadLetterRouter({}, { authenticate: authenticateToken as unknown as import('express').RequestHandler, requireCompanyScope: requireCompanyScope(), requireApprover: requireRole("admin", "manager") as unknown as import('express').RequestHandler }));

@@ -131,7 +131,18 @@ test('wire: sourceNote captions a source field when present', () => {
 
 test('roles: only admin and manager may see workforce activity', () => {
   assert.equal(canSeeWorkforceActivity('admin'), true);
-  assert.equal(canSeeWorkforceActivity('manager'), true);
+  assert.equal(canSeeWorkforceActivity('owner'), true);
+  assert.equal(canSeeWorkforceActivity('manager'), false);
   assert.equal(canSeeWorkforceActivity('member'), false);
   assert.equal(canSeeWorkforceActivity(undefined), false);
+});
+
+test('native dashboard panels use verified company/actor query scopes and no direct approval action',async()=>{
+ const {readFileSync}=await import('node:fs');
+ for(const component of ['cockpit/DeskCockpit.tsx','activity/ActivityStreamPanel.tsx']){
+  const source=readFileSync(new URL('../../client/src/components/'+component,import.meta.url),'utf8');
+  assert.match(source,/useRosterScope\(\)/);
+  assert.match(source,/expectedCompanyId:scope.companyId,expectedActorId:scope.actorId/);
+  assert.doesNotMatch(source,/approveApproval\(|\/api\/approvals\//);
+ }
 });

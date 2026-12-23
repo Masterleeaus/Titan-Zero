@@ -147,8 +147,8 @@ export function resolveDeskMode(outcome: DeskModeOutcome): ResolvedDeskMode {
 
 // ---- wire helpers ----
 
-/** Roles that may read workforce activity. Members get a 403 from the endpoint, so the panel is hidden for them. */
-const WORKFORCE_ACTIVITY_ROLES: readonly string[] = ["admin", "manager"];
+/** Current native company membership roles, not platform/JWT roles. */
+const WORKFORCE_ACTIVITY_ROLES: readonly string[] = ["owner", "admin"];
 
 export function canSeeWorkforceActivity(role: string | null | undefined): boolean {
   return typeof role === "string" && WORKFORCE_ACTIVITY_ROLES.includes(role);
