@@ -134,16 +134,16 @@ export default function LandingPage() {
         <section className="px-5 pt-14 sm:px-8 lg:pt-18" aria-label="Cleaning services">
           <div className="mx-auto max-w-7xl">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Cleaning work, clearly represented</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">From homes to commercial sites</h2></div>
-              <Link href="/use-cases" className="inline-flex items-center text-sm font-semibold">Explore use cases <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Cleaning work, clearly represented</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">From your first service to specialist markets</h2></div>
+              <Link href="/cleaning-opportunities" className="inline-flex items-center text-sm font-semibold">Explore service opportunities <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </div>
             <div className="grid gap-3 lg:grid-cols-3">
               {[
-                { src: "/images/titan-zero-domestic.webp", alt: "Professional cleaning a sofa in a residential living room", label: "Residential services" },
-                { src: "/images/titan-zero-deep-clean.webp", alt: "Cleaning team completing a detailed clean in a bright apartment", label: "Deep and end-of-lease cleans" },
-                { src: "/images/titan-zero-commercial.webp", alt: "Cleaner maintaining a modern shared office lobby", label: "Commercial services" },
+                { src: "/images/cleaning/cleaning-residential-sofa.webp", alt: "A cleaning professional deep-cleaning a sofa in a modern living room", label: "Residential and recurring services" },
+                { src: "/images/cleaning/cleaning-commercial-office.webp", alt: "A cleaning professional maintaining a polished commercial office lobby", label: "Commercial and office services" },
+                { src: "/images/cleaning/cleaning-service-expansion.webp", alt: "A technician cleaning rooftop solar panels as a specialist service", label: "Expand into specialist services" },
               ].map((image) => <figure key={image.src} className="group relative h-56 overflow-hidden rounded-xl border border-[#232A33] bg-[#12161B]">
-                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <img src={image.src} alt={image.alt} width="1200" height="675" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-4 pb-4 pt-12 text-sm font-semibold text-white">{image.label}</figcaption>
               </figure>)}
             </div>

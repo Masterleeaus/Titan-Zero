@@ -594,6 +594,14 @@
       "approvedBy": "pending owner sign-off (Central login and Front Desk connection PR)"
     },
     {
+      "file": "server/routes/core/front-desk-site-activation-routes.ts",
+      "receiver": "app",
+      "method": "GET",
+      "path": "<TZFD_SITE_ACTIVATION_PATH>",
+      "reason": "Disabled-by-default read-only site configuration check (#1014). Requires active site HMAC of exact empty GET body, fresh timestamp, single-use nonce, and locked tenant binding; no human identity, secret, model, usage or checkout data.",
+      "approvedBy": "pending coordinated owner sign-off; disabled by default"
+    },
+    {
       "file": "server/routes/core/front-desk-routes.ts",
       "receiver": "app",
       "method": "GET",
