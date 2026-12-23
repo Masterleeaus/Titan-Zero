@@ -7,8 +7,16 @@ const dayMs = 86400000;
 export function bookingWindow(now: number) {
   if (!Number.isFinite(now)) throw Error("Invalid overview time.");
   const end = now + 7 * dayMs;
-  return { now, end, fromDay: new Date(now).toISOString().slice(0, 10), toDay: new Date(end + dayMs).toISOString().slice(0, 10) };
+  // Starts a day early so today's earlier bookings are read in every timezone, for the Today schedule (#1098).
+  return { now, end, fromDay: new Date(now - dayMs).toISOString().slice(0, 10), toDay: new Date(end + dayMs).toISOString().slice(0, 10) };
 }
+/** The calendar day of an instant in a timezone, as YYYY-MM-DD. */
+export function localDay(instant: number, timezone: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(instant));
+  const get = (type: string) => parts.find(part => part.type === type)?.value ?? "";
+  return get("year") + "-" + get("month") + "-" + get("day");
+}
+export type TodayBooking = { id: string; startsAt: string; endsAt: string; status: "confirmed" | "waitlisted"; calendar: string; timezone: string; serviceId: string | null; staffUserId: string | null };
 function scopedRecords<T>(value: unknown, companyId: string, limit: number, statuses: readonly string[]): T[] {
   if (!companyId || !Array.isArray(value) || value.length > limit || value.some(row =>
     !row || typeof row !== "object" || row.companyId !== companyId ||
@@ -53,7 +61,8 @@ export function bookingOverview(calendars: Calendar[], pages: { calendarId: numb
   const { end } = bookingWindow(now);
   if (pages.length !== chosen.length || new Set(pages.map(page => page.calendarId)).size !== pages.length || chosen.some(calendar => !pages.some(page => page.calendarId === calendar.id))) throw Error("Calendar coverage unavailable.");
   let confirmed = 0, waitlisted = 0, reviewed = 0, limited = all.length > chosen.length;
-  const next: { id: string; startsAt: string; calendar: string; timezone: string }[] = [];
+  const next: { id: string; startsAt: string; calendar: string; timezone: string; serviceId: string | null }[] = [];
+  const today: TodayBooking[] = [];
   const seenBookings = new Set<string>();
   for (const calendar of chosen) {
     const page = pages.find(item => item.calendarId === calendar.id)!;
@@ -66,14 +75,20 @@ export function bookingOverview(calendars: Calendar[], pages: { calendarId: numb
       if (seenBookings.has(row.id)) throw Error("Calendar coverage unavailable.");
       seenBookings.add(row.id);
       const start = Date.parse(row.startsAt);
+      // Today means the calendar's own day, so a Melbourne calendar shows Melbourne's today.
+      if (row.status !== "cancelled" && localDay(start, calendar.timezone) === localDay(now, calendar.timezone)) {
+        today.push({ id: row.id, startsAt: row.startsAt, endsAt: row.endsAt, status: row.status, calendar: calendar.name, timezone: calendar.timezone, serviceId: row.serviceId ?? null, staffUserId: row.staffUserId ?? null });
+      }
       if (start < now || start >= end) continue;
       if (row.status === "waitlisted") waitlisted++;
       if (row.status === "confirmed") {
         confirmed++;
-        next.push({ id: row.id, startsAt: row.startsAt, calendar: calendar.name, timezone: calendar.timezone });
+        next.push({ id: row.id, startsAt: row.startsAt, calendar: calendar.name, timezone: calendar.timezone, serviceId: row.serviceId ?? null });
       }
     }
   }
   next.sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  return { confirmed, waitlisted, reviewed, limited, calendarsReviewed: chosen.length, calendarsAvailable: all.length, next: next.slice(0, 3) };
+  today.sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id));
+  const todayConfirmed = today.filter(row => row.status === "confirmed").length;
+  return { confirmed, waitlisted, reviewed, limited, calendarsReviewed: chosen.length, calendarsAvailable: all.length, next: next.slice(0, 3), today, todayConfirmed };
 }
