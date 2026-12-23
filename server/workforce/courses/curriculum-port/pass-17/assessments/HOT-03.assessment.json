@@ -1,0 +1,42 @@
+{
+  "lessonId": "HOT-03",
+  "knowledgeAnswers": [
+    {
+      "id": "HOT-03-K01",
+      "correctIndex": 0,
+      "rationale": "Guests touch these points often, so they are disinfected as well as cleaned to look right."
+    },
+    {
+      "id": "HOT-03-K02",
+      "correctIndex": 1,
+      "rationale": "Spraying onto electrical items risks product entering the switch, and the label's contact time may not be met."
+    },
+    {
+      "id": "HOT-03-K03",
+      "correctIndex": 1,
+      "rationale": "Dusting runs from the highest points down, so that anything knocked down is caught by the next pass."
+    }
+  ],
+  "practicalCriteria": [
+    "Dusts a simulated room from the highest point to the lowest, including lampshades, frames, sills and furniture tops.",
+    "Wipes each listed high-touch surface with the approved product and leaves the label's contact time before drying, as observed.",
+    "Uses zone-coded cloths and changes a cloth after it is used on a dirty area."
+  ],
+  "passRule": "Knowledge checks: 80 percent pass mark (all three correct). Practical criteria are observed and signed off separately by an assessor. A knowledge pass is not practical competence.",
+  "evidenceRequired": [
+    "High-touch checklist completed for the simulated room",
+    "Assessor observation record"
+  ],
+  "stopWorkCriteria": [
+    "Product sprayed directly onto electrical items",
+    "Lampshade or fitting cleaned while still energised or hot",
+    "Work at height reached by improvised means"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

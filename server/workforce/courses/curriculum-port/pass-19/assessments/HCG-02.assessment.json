@@ -1,0 +1,40 @@
+{
+  "lessonId": "HCG-02",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-02-K01",
+      "correctIndex": 2,
+      "rationale": "Handled surfaces close to the patient are cleaned more often than minimal-touch ones. Option C is the only one in that group."
+    },
+    {
+      "id": "HCG-02-K02",
+      "correctIndex": 1,
+      "rationale": "Routine practice means a detergent mix at least once a day, plus a clean after any visible dirt or known contamination. Dry dusting, high-level disinfectant and alcohol across large areas are not the everyday method."
+    },
+    {
+      "id": "HCG-02-K03",
+      "correctIndex": 1,
+      "rationale": "The guideline limits wipes to single items and small areas. Option B reflects that limit; the others are not stated in the guideline."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner sorts at least six surfaces in the assigned area into the correct group.",
+    "Learner demonstrates the correct method for one high-contact surface and one minimal-touch surface, in the correct order."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Area checklist completed during the observation"
+  ],
+  "stopWorkCriteria": [
+    "Fluid from a patient is visible on a surface and the response has not yet started",
+    "Learner cannot identify the facility's surface list for the area"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

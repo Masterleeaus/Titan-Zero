@@ -1,0 +1,41 @@
+{
+  "lessonId": "C11-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "C11-L01-K01",
+      "correctIndex": 1,
+      "rationale": "Excluded rooms are added only after confirmation and pricing."
+    },
+    {
+      "id": "C11-L01-K02",
+      "correctIndex": 2,
+      "rationale": "Written scope prevents disputes."
+    },
+    {
+      "id": "C11-L01-K03",
+      "correctIndex": 0,
+      "rationale": "Access codes are kept private."
+    }
+  ],
+  "practicalCriteria": [
+    "Writes a scope and access record for a sample household booking.",
+    "Holds a simulated request for an excluded room until it is priced and approved.",
+    "Records the access arrangements without sharing them outside the approved channel."
+  ],
+  "passRule": "Scope written, access recorded, and excluded room not entered. Observed in a supervised simulation.",
+  "evidenceRequired": [
+    "Written scope and access record",
+    "Out-of-scope request record"
+  ],
+  "stopWorkCriteria": [
+    "Excluded room entered without confirmation",
+    "Access code shared outside the approved channel"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

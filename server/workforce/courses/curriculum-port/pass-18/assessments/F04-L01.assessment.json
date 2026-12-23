@@ -1,0 +1,41 @@
+{
+  "lessonId": "F04-L01",
+  "knowledgeAnswers": [
+    {
+      "id": "F04-L01-K01",
+      "correctIndex": 3,
+      "rationale": "The procedure says to choose equipment based on finish, soil type, access, contamination zone and manufacturer instructions."
+    },
+    {
+      "id": "F04-L01-K02",
+      "correctIndex": 0,
+      "rationale": "The worked scenario rejects a stiff brush on a polished stone vanity, selects a soft compatible cloth and reports the remaining deposit."
+    },
+    {
+      "id": "F04-L01-K03",
+      "correctIndex": 0,
+      "rationale": "The core procedure says to use separate tools for sanitary areas and food-contact surfaces."
+    }
+  ],
+  "practicalCriteria": [
+    "Matches tools to surfaces and prevents cross-contamination and abrasion.",
+    "Explains applicable scope and site procedures",
+    "Demonstrates hazard controls and safe stop-work decisions",
+    "Records results and limitations accurately"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record covering procedure steps 1-7"
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 3 is not done: Choose a tool that suits the surface, and do not use abrasive tools on delicate finishes such as polished stone.",
+    "Stop work if procedure step 7 is not done: If the method, product or equipment is unsafe or uncertain, pause, protect the area and seek supervisor guidance."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

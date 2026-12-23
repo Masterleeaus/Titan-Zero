@@ -1,0 +1,45 @@
+{
+  "lessonId": "PBP-06",
+  "knowledgeAnswers": [
+    {
+      "id": "PBP-06-K01",
+      "correctIndex": 2,
+      "rationale": "Profit and cash differ in timing. Client payments and supplier payments must be placed in the cash flow."
+    },
+    {
+      "id": "PBP-06-K02",
+      "correctIndex": 3,
+      "rationale": "Break-even uses the business's own fixed costs and margin per visit, with each input recorded."
+    },
+    {
+      "id": "PBP-06-K03",
+      "correctIndex": 0,
+      "rationale": "Each financing need states its basis, the source and the timing."
+    }
+  ],
+  "practicalCriteria": [
+    "Each forecast line is linked to a recorded assumption with its basis and date",
+    "Cash flow shows payment timing, and the balance sheet balances at the period end",
+    "Break-even is worked out from the business's own inputs in words and in the worksheet",
+    "Each financing need states its amount basis, source and timing"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Financial plan with assumptions register",
+    "Break-even worksheet",
+    "Assessor review"
+  ],
+  "stopWorkCriteria": [
+    "Sample plan figures used as the business's forecast",
+    "Financing presented without a stated basis"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

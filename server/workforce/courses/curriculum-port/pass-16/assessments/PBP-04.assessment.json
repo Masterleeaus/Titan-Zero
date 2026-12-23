@@ -1,0 +1,46 @@
+{
+  "lessonId": "PBP-04",
+  "knowledgeAnswers": [
+    {
+      "id": "PBP-04-K01",
+      "correctIndex": 0,
+      "rationale": "Each claim needs evidence and a check against the advertising rules before publication."
+    },
+    {
+      "id": "PBP-04-K02",
+      "correctIndex": 1,
+      "rationale": "A referral route is written with its terms and logging method, and any payment is checked before it is offered."
+    },
+    {
+      "id": "PBP-04-K03",
+      "correctIndex": 2,
+      "rationale": "Tracking shows which channels return work at an acceptable cost, so the others can be stopped or changed."
+    }
+  ],
+  "practicalCriteria": [
+    "Channel plan names the segment and reason for each channel",
+    "Each marketing claim is shown with evidence or removed",
+    "Referral route is written with terms and logging, and any payment is recorded with its source",
+    "Retention routine and review date are set"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Channel plan and enquiry log template",
+    "Claim check record",
+    "Assessor review"
+  ],
+  "stopWorkCriteria": [
+    "Claim published without evidence",
+    "Testimonial invented or used without permission",
+    "Referral payment offered before its legal check"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

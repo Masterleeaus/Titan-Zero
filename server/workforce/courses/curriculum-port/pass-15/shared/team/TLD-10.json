@@ -1,0 +1,180 @@
+{
+  "id": "TLD-10",
+  "title": "Ethical decisions and raising a concern",
+  "courseSlugs": [
+    "appliance",
+    "aquarium",
+    "beauty",
+    "bond",
+    "cardetail",
+    "carpet",
+    "commercial",
+    "construction",
+    "deck",
+    "dogwalk",
+    "flatpack",
+    "furniture",
+    "garden",
+    "groom",
+    "hair",
+    "handyman",
+    "hardfloor",
+    "healthcare",
+    "irrigation",
+    "landscaping",
+    "lawn",
+    "locksmith",
+    "massage",
+    "medequip",
+    "painting",
+    "petsit",
+    "plastering",
+    "pond",
+    "pool",
+    "portfolio",
+    "postcon",
+    "pressure",
+    "pt",
+    "residential",
+    "roof",
+    "shortstay",
+    "solar",
+    "stone",
+    "strata",
+    "tiling",
+    "timber",
+    "window",
+    "yoga"
+  ],
+  "moduleTitle": "Shared: Growing and managing a team",
+  "layer": "base",
+  "lessonType": "K",
+  "estimatedMinutes": 40,
+  "audience": "Team leaders and supervisors who must make or report decisions where honesty, fairness or client trust is at stake.",
+  "prerequisites": [
+    "TLD-01"
+  ],
+  "learningOutcomes": [
+    "Apply six basic ethical guidelines to a workplace decision.",
+    "Work through an ethical dilemma using a set sequence of steps.",
+    "Describe the internal routes available for raising a concern and the order to use them."
+  ],
+  "instruction": [
+    {
+      "heading": "Basic guidelines for a team leader",
+      "body": "Several guidelines help a leader decide well. Follow the law that applies to the work. Tell the truth in records and to clients, including about mistakes. Show respect to everyone the work touches. Deal with people in the manner you would hope to receive yourself. Avoid harm, including harm from chemicals or methods that are permitted yet still damaging. Bring affected people into decisions rather than deciding alone what helps them. These guidelines do not replace the business's code of conduct, but they help a leader apply it when a rule is unclear."
+    },
+    {
+      "heading": "Working through a dilemma",
+      "body": "A dilemma arises when two sound principles conflict, or when it is unclear what the right action is. Start by setting out the principles you hold. Gather the relevant facts, including what was done, by whom and when. Analyse which principles apply and which conflict. Rank them by the priority each should hold in this case. Talk the situation through with a trusted person, then decide on a plan and note its moral implications. Keep the record so the reasoning can be checked later."
+    },
+    {
+      "heading": "Raising a concern",
+      "body": "When a worker or client is affected by a wrong practice, the concern should be raised clearly and early. Start with the immediate supervisor, or with the person named in the business's procedure. Where the matter involves the supervisor, go to the next level. Many businesses provide an anonymous hotline or reporting channel for serious concerns. Record the facts, the date and the route used. Whether a person who raises a concern has legal protection turns on the kind of concern and the employer."
+    }
+  ],
+  "procedure": [
+    "State the principles that apply to the decision in one sentence each.",
+    "Write down the facts: what happened, who was involved, when and what evidence exists.",
+    "Identify which principles support each option and which conflict.",
+    "Rank the principles for this case and choose a course of action.",
+    "Test the choice with a trusted colleague and record their view.",
+    "If the matter is a wrongdoing, raise it through the business's route in order and keep a dated record."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A lead notices that a worker has signed the room checklist for rooms that the lead saw were not cleaned.",
+      "decisionPrompt": "Which principles apply, what facts need writing down, and which route should the concern take?",
+      "reasoning": "Truthful records and client trust apply directly. The lead records what was seen and when, speaks to the worker first to check the facts, and if the record is still false, raises it with the supervisor. The concern is about the record and the client, not the worker's character."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Notebook or form for dated facts. No specialist equipment."
+  ],
+  "commonErrors": [
+    {
+      "error": "Acting on a suspicion without recording the facts.",
+      "prevention": "Write down what you saw, when and who was involved before deciding."
+    },
+    {
+      "error": "Raising a concern informally and leaving no record.",
+      "prevention": "Use the business's route and keep a dated copy."
+    },
+    {
+      "error": "Deciding alone on a matter the procedure assigns to someone else.",
+      "prevention": "Check the route before acting."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Legal protections for people who raise concerns, and the reporting duties that apply, turn on what kind of concern is raised and who the employer is.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Where a concern involves a safety risk, the stop-work and reporting arrangements in the business's safety procedure apply.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The dilemma record lists principles, facts, the options and the chosen course with reasons.",
+    "The concern has been raised by the correct route and recorded with a date."
+  ],
+  "documentationEvidence": [
+    "Dilemma analysis note with facts and reasons.",
+    "Concern record with the route used and the dates."
+  ],
+  "summary": [
+    "Apply basic guidelines of law, honesty, respect, fairness and avoiding harm.",
+    "Work through a dilemma by stating principles, facts, conflicts, ranking and consultation.",
+    "Raise concerns through the business's route, in order, with a dated record."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "TLD-10-K01",
+      "question": "Which guideline is most directly breached when a checklist is signed for rooms that were not cleaned?",
+      "options": [
+        "Using the lowest-cost product in the room",
+        "Starting work before the client arrives",
+        "Changing the rota to fixed room blocks",
+        "Telling the truth in records and to clients"
+      ]
+    },
+    {
+      "id": "TLD-10-K02",
+      "question": "What is the first step in working through an ethical dilemma?",
+      "options": [
+        "Set out the principles that apply to the decision",
+        "Decide first, then collect the facts and then talk",
+        "Ask the client to choose from the list of options",
+        "Wait until someone complains and then respond"
+      ]
+    },
+    {
+      "id": "TLD-10-K03",
+      "question": "Where should a concern usually go first?",
+      "options": [
+        "Straight to a newspaper and then to the client by post and the local radio station",
+        "To the immediate supervisor or the person named in the business's procedure, with a dated record",
+        "To a co-worker who is not involved and then to the family of the worker and the neighbours",
+        "Nowhere; leads should not report concerns to anyone in the business at all, ever"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "How-To-Become-a-Successful-Team-Leader.txt, ethics-guidelines article, basic guidelines section; rights: user-held; reworded (no copying)",
+    "How-To-Become-a-Successful-Team-Leader.txt, ethics article, dilemma and resolution sections; rights: user-held; reworded (no copying)",
+    "How-To-Become-a-Successful-Team-Leader.txt, ethics article, reporting-channel section; rights: user-held; reworded (no copying)",
+    "Overlap note: F12-L04 touches on reporting routes for discrimination and harassment. This lesson covers general concerns only and does not repeat F12-L04.",
+    "UNCONFIRMED: legal protections for people who raise concerns and the reporting duties that apply in Australia were not checked. The source's account is generic and is not used as an Australian legal statement."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 1,
+  "pass": 2,
+  "source": {
+    "repository": "Masterleeaus/Skilled",
+    "ref": "Main",
+    "commit": "51986a98b8cc1e8bd82b098f2100274d6e80f0dc"
+  },
+  "status": "staged-not-mounted",
+  "lessons": [
+    {
+      "lessonId": "construction-site-cleaning-L01",
+      "title": "Scope, project phases and authority",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L01.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L02",
+      "title": "Construction induction and simultaneous operations",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L02.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L03",
+      "title": "Hazard recognition and unknown materials",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L03.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L04",
+      "title": "Silica dust exposure fundamentals",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L04.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L05",
+      "title": "Dust suppression and extraction",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L05.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L06",
+      "title": "Respiratory protection and fit",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L06.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L07",
+      "title": "Debris segregation and waste containment",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L07.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L07.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L08",
+      "title": "Materials and surface protection",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L08.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L08.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L10",
+      "title": "Equipment inspection and decontamination",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L10.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L10.json"
+    },
+    {
+      "lessonId": "construction-site-cleaning-L11",
+      "title": "Client handover and quality evidence",
+      "courseIds": [
+        "construction",
+        "postcon"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/construction-site-cleaning-L11.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/construction-site-cleaning-L11.json"
+    },
+    {
+      "lessonId": "C03-L01",
+      "title": "Toilet and shower detailed procedures",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "strata"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C03-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C03-L01.json"
+    },
+    {
+      "lessonId": "C03-L03",
+      "title": "Complete bathroom practical and inspection",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "strata"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C03-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C03-L03.json"
+    },
+    {
+      "lessonId": "C04-L01",
+      "title": "Food-contact cleaning and sanitising workflow",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C04-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C04-L01.json"
+    },
+    {
+      "lessonId": "C04-L03",
+      "title": "Complete kitchen practical and verification",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C04-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C04-L03.json"
+    },
+    {
+      "lessonId": "C14-L01",
+      "title": "Appliance identification",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C14-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C14-L01.json"
+    },
+    {
+      "lessonId": "C14-L02",
+      "title": "Isolation and temperature",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C14-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C14-L02.json"
+    },
+    {
+      "lessonId": "C14-L03",
+      "title": "Product and ventilation selection",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C14-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C14-L03.json"
+    },
+    {
+      "lessonId": "C14-L04",
+      "title": "Removable components",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C14-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C14-L04.json"
+    },
+    {
+      "lessonId": "C14-L05",
+      "title": "Residue removal and reassembly",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C14-L05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C14-L05.json"
+    },
+    {
+      "lessonId": "C14-L06",
+      "title": "Functional handover",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/C14-L06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/C14-L06.json"
+    },
+    {
+      "lessonId": "ECO-01",
+      "title": "Site rules: approved products, plug-in equipment and reporting",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "carpet",
+        "hardfloor",
+        "construction",
+        "postcon",
+        "strata",
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/ECO-01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/ECO-01.json"
+    },
+    {
+      "lessonId": "ECO-02",
+      "title": "Colour-coded cloths: a business-set system that keeps areas apart",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "carpet",
+        "hardfloor",
+        "construction",
+        "postcon",
+        "strata",
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/ECO-02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/ECO-02.json"
+    },
+    {
+      "lessonId": "ECO-03",
+      "title": "Dusting and damp wiping: top-down order and controlled moisture",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "carpet",
+        "hardfloor",
+        "construction",
+        "postcon",
+        "strata",
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/ECO-03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/ECO-03.json"
+    },
+    {
+      "lessonId": "ECO-04",
+      "title": "Dry sweeping and mopping: route order, bucket position and drying",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "carpet",
+        "hardfloor",
+        "construction",
+        "postcon",
+        "strata",
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/ECO-04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/ECO-04.json"
+    },
+    {
+      "lessonId": "ECO-05",
+      "title": "Vacuuming: inspect, clear, control the cord and shut down safely",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "carpet",
+        "hardfloor",
+        "construction",
+        "postcon",
+        "strata",
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/ECO-05.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/ECO-05.json"
+    },
+    {
+      "lessonId": "ECO-06",
+      "title": "Stairs, balustrades and handrails: stable stance and safe layout",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "carpet",
+        "hardfloor",
+        "construction",
+        "postcon",
+        "strata",
+        "cardetail"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/ECO-06.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/ECO-06.json"
+    },
+    {
+      "lessonId": "F06-L01",
+      "title": "Bathroom risk assessment",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "strata"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/F06-L01.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/F06-L01.json"
+    },
+    {
+      "lessonId": "F06-L02",
+      "title": "Zone and cloth segregation",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "strata"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/F06-L02.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/F06-L02.json"
+    },
+    {
+      "lessonId": "F06-L03",
+      "title": "Fixtures, soils and material compatibility",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "strata"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/F06-L03.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/F06-L03.json"
+    },
+    {
+      "lessonId": "F06-L04",
+      "title": "Sanitary cleaning sequence",
+      "courseIds": [
+        "residential",
+        "commercial",
+        "bond",
+        "shortstay",
+        "strata"
+      ],
+      "sourcePath": "curriculum/shared/cleaning/F06-L04.json",
+      "sourceStatus": "DRAFT",
+      "publicationApproved": false,
+      "targetPath": "courses/shared/F06-L04.json"
+    }
+  ],
+  "assessments": [
+    {
+      "sourcePath": "curriculum/assessments/C03-L01.assessment.json",
+      "targetPath": "assessments/C03-L01.assessment.json",
+      "lessonId": "C03-L01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C03-L03.assessment.json",
+      "targetPath": "assessments/C03-L03.assessment.json",
+      "lessonId": "C03-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C04-L01.assessment.json",
+      "targetPath": "assessments/C04-L01.assessment.json",
+      "lessonId": "C04-L01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C04-L03.assessment.json",
+      "targetPath": "assessments/C04-L03.assessment.json",
+      "lessonId": "C04-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C14-L01.assessment.json",
+      "targetPath": "assessments/C14-L01.assessment.json",
+      "lessonId": "C14-L01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C14-L02.assessment.json",
+      "targetPath": "assessments/C14-L02.assessment.json",
+      "lessonId": "C14-L02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C14-L03.assessment.json",
+      "targetPath": "assessments/C14-L03.assessment.json",
+      "lessonId": "C14-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C14-L04.assessment.json",
+      "targetPath": "assessments/C14-L04.assessment.json",
+      "lessonId": "C14-L04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C14-L05.assessment.json",
+      "targetPath": "assessments/C14-L05.assessment.json",
+      "lessonId": "C14-L05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/C14-L06.assessment.json",
+      "targetPath": "assessments/C14-L06.assessment.json",
+      "lessonId": "C14-L06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/ECO-01.assessment.json",
+      "targetPath": "assessments/ECO-01.assessment.json",
+      "lessonId": "ECO-01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/ECO-02.assessment.json",
+      "targetPath": "assessments/ECO-02.assessment.json",
+      "lessonId": "ECO-02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/ECO-03.assessment.json",
+      "targetPath": "assessments/ECO-03.assessment.json",
+      "lessonId": "ECO-03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/ECO-04.assessment.json",
+      "targetPath": "assessments/ECO-04.assessment.json",
+      "lessonId": "ECO-04.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/ECO-05.assessment.json",
+      "targetPath": "assessments/ECO-05.assessment.json",
+      "lessonId": "ECO-05.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/ECO-06.assessment.json",
+      "targetPath": "assessments/ECO-06.assessment.json",
+      "lessonId": "ECO-06.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/F06-L01.assessment.json",
+      "targetPath": "assessments/F06-L01.assessment.json",
+      "lessonId": "F06-L01.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/F06-L02.assessment.json",
+      "targetPath": "assessments/F06-L02.assessment.json",
+      "lessonId": "F06-L02.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/F06-L03.assessment.json",
+      "targetPath": "assessments/F06-L03.assessment.json",
+      "lessonId": "F06-L03.assessment.json"
+    },
+    {
+      "sourcePath": "curriculum/assessments/F06-L04.assessment.json",
+      "targetPath": "assessments/F06-L04.assessment.json",
+      "lessonId": "F06-L04.assessment.json"
+    }
+  ],
+  "constructionSpecificAssessmentFilesMissing": [
+    "construction-site-cleaning-L01",
+    "construction-site-cleaning-L02",
+    "construction-site-cleaning-L03",
+    "construction-site-cleaning-L04",
+    "construction-site-cleaning-L05",
+    "construction-site-cleaning-L06",
+    "construction-site-cleaning-L07",
+    "construction-site-cleaning-L08",
+    "construction-site-cleaning-L10",
+    "construction-site-cleaning-L11"
+  ],
+  "note": "Source JSON bodies are preserved; DRAFT records are not publishable. The construction-site clean-up course mapping is resolved through shared/cleaning, not a dedicated course folder."
+}

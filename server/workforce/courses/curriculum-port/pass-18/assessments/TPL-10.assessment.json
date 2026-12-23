@@ -1,0 +1,28 @@
+{
+  "lessonId": "TPL-10",
+  "knowledgeAnswers": [],
+  "practicalCriteria": [
+    "The complaint is logged with its date, channel and reference, and its wording is the customer's",
+    "Each fact the response relies on appears in the facts table with a source and the result of the check",
+    "The response describes the findings and does not attribute fault to the customer",
+    "The agreed outcome, follow-up with owner and date, escalation decision and closing review are recorded"
+  ],
+  "passRule": "assessor sign-off against rubric; no quiz pass",
+  "evidenceRequired": [
+    "completed template saved",
+    "assessor review",
+    "copy of the response sent"
+  ],
+  "stopWorkCriteria": [
+    "not applicable: business guidance"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "lessonId": "HOT-08",
+  "knowledgeAnswers": [
+    {
+      "id": "HOT-08-K01",
+      "correctIndex": 1,
+      "rationale": "The walk-through checks the finished room from the guest's view with a checklist, before release. It does not repeat the work."
+    },
+    {
+      "id": "HOT-08-K02",
+      "correctIndex": 0,
+      "rationale": "Unfixed faults are recorded and raised before release. They are not left or hidden."
+    },
+    {
+      "id": "HOT-08-K03",
+      "correctIndex": 2,
+      "rationale": "A fixed order with ticks as you go means no point is missed and nothing is ticked from memory."
+    }
+  ],
+  "practicalCriteria": [
+    "Walks a simulated room in the set order and ticks each checklist item as it is reached, as observed.",
+    "Finds at least two seeded faults (for example a dust mark and an open bin lid) and fixes or records each one.",
+    "Completes the checklist, initials and times it, and does not release the room while an item is unresolved."
+  ],
+  "passRule": "Knowledge checks: 80 percent pass mark (all three correct). Practical criteria are observed and signed off separately by an assessor. A knowledge pass is not practical competence.",
+  "evidenceRequired": [
+    "Walk-through checklist, initialled and timed",
+    "Photos at the points the business requires",
+    "Assessor observation record"
+  ],
+  "stopWorkCriteria": [
+    "Room released with an unresolved fault",
+    "Chemicals, tools or cloths left in the room"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
