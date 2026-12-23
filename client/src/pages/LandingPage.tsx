@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { SEOHead } from "@/components/landing/SEOHead";
 import { Navbar } from "@/components/landing/Navbar";
+import { Footer } from "@/components/landing/Footer";
 import { PLATFORM_UI_NAME } from "@shared/brand";
 import { useBranding } from "@/components/BrandingProvider";
 import { useSeoSettings } from "@/hooks/useSeoSettings";
@@ -188,6 +189,24 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="border-y border-[#232A33] bg-[#101317] px-5 py-20 sm:px-8 lg:py-24">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">WordPress plugin</p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Bring bookings and enquiries into your WordPress site.</h2>
+              <p className="mt-4 leading-7 text-[#AAB4C0]">Scheduling &amp; Enquiries Manager gives service businesses local booking forms, calendars, customer records, a client portal and deterministic Smart Tasks. It works independently, with optional connection to Titan Zero.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/plugins/scheduling-enquiries-manager" className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">Explore the plugin <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link href="/plugins/scheduling-enquiries-manager/free" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">See what is free</Link>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Local by default</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Bookings and customer records stay in WordPress unless an administrator enables a disclosed external service.</p></article>
+              <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Optional connected plans</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Assistant and Team are Titan Zero capabilities, not separate paid plugin downloads. Availability follows verified release and account status.</p></article>
+            </div>
+          </div>
+        </section>
+
         <section className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-2xl">
@@ -244,17 +263,7 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-      <footer className="border-t border-[#232A33] px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <a href="https://titanzero.io" className="text-sm font-semibold tracking-wide text-[#F0F3F6]">Titan Zero</a>
-          <p className="text-xs text-[#8B95A5]">Cleaning business operations, from enquiry to payment.</p>
-          <div className="flex gap-5 text-xs text-[#AAB4C0]">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
-            <a href="https://titanzero.io" className="hover:text-white">Marketing site</a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
