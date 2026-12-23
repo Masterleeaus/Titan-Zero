@@ -4,6 +4,8 @@
  * person goes to /two-step to enter a code (or, for a platform admin without two-step, to set it up).
  * The challenge token never goes in the address bar.
  */
+import { takeFrontDeskReturn } from "./front-desk-links";
+
 export const TWO_STEP_KEY = "twoStepChallenge";
 
 export interface TwoStepChallenge {
@@ -59,5 +61,9 @@ export function afterSignInPath(role: string): string {
   } catch {
     /* fall through */
   }
-  return role === "admin" || role === "super_admin" ? "/admin" : "/app";
+  if (role === "admin" || role === "super_admin") return "/admin";
+  // A Front Desk plugin link opened before sign-in comes back (#707).
+  let store: Storage | null = null;
+  try { store = sessionStorage; } catch { /* no storage */ }
+  return takeFrontDeskReturn(store) ?? "/app";
 }
