@@ -1,15 +1,15 @@
 # Desk modes
 
-One Desk codebase, two modes, two domains.
+One codebase, two modes, each selected by an explicit host allowlist from config.
 
-| Mode | Domain | Purpose |
+| Mode | Hosts | Purpose |
 |---|---|---|
-| workforce | SuperchargedAt.Work | AI workforce: agents, runtime, catalogue, embed |
-| comms | SyncedAt.Work | Omnichannel inbox, comms campaigns, marketing |
+| workforce | configured workforce hosts | AI workforce: agents, runtime, catalogue, embed |
+| comms | configured comms hosts | Omnichannel inbox, comms campaigns, marketing |
 
 ## Decisions (for review)
 
-1. Campaigns sit under SyncedAt.Work (comms), not SuperchargedAt.Work. This changes the earlier plan that put campaigns on SuperchargedAt.Work.
+1. Campaigns sit in comms mode, not workforce mode.
 2. Host to mode is an explicit allowlist, from config, not a pattern. Unknown hosts get no mode and no modules (fail closed).
 3. A host can't be listed for both modes. Startup throws if it is.
 4. `approvals` and `audit`, `auth`, `tenancy` are shared and mounted in both modes. Approvals are needed by campaigns too, since sending a message is an action.

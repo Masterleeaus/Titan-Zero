@@ -147,8 +147,14 @@ export function pairingAssertionBody(input: {site: string; companyId: string; no
  });
 }
 
-export function entitlementsBody(site: string, level: PlanLevel): string {
- return JSON.stringify({contract: ENTITLEMENTS_CONTRACT, site, plan_level: level});
+/** The plan reply. A paid level may carry plan details (plan-details.ts) after the three original keys; older plugins
+ * read only those three, and a Free reply never carries details. */
+export function entitlementsBody(site: string, level: PlanLevel, details?: Readonly<Record<string, unknown>> | null): string {
+ const body: Record<string, unknown> = {contract: ENTITLEMENTS_CONTRACT, site, plan_level: level};
+ if (level !== 'free' && details) {
+  for (const [key, value] of Object.entries(details)) if (!(key in body)) body[key] = value;
+ }
+ return JSON.stringify(body);
 }
 
 export function aiResponseBody(site: string, status: AiStatus, data: Record<string, unknown> = {}, usage: Usage = NO_USAGE, contract: string = AI_CONTRACT): string {

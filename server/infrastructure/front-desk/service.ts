@@ -74,7 +74,7 @@ const json = (status: number, value: unknown): HttpAnswer => ({
  status, headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}, body: JSON.stringify(value),
 });
 
-export function createFrontDeskService({store, plans = null, crypto, model, meter, featureEndpoint, clock = Date.now, allowRequest = () => true, paidAccess, paidGrant, paidDispatch}: {
+export function createFrontDeskService({store, plans = null, crypto, model, meter, featureEndpoint, clock = Date.now, allowRequest = () => true, paidAccess, paidGrant, paidDispatch, planDetails}: {
  store: FrontDeskStore;
  /** Legacy admin plan projection, not signed paid entitlement authority. */
  plans?: FrontDeskPlanStore | null;
@@ -93,6 +93,8 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
  paidGrant?: (principal: SitePrincipal, command: PaidCommand) => Promise<boolean>;
  /** Trusted shared-workforce adapter; absent until real site-scoped execution is mounted. */
  paidDispatch?: PaidDispatch;
+ /** Paid plan details for the signed plan reply (plan-details.ts). Absent: the reply carries the level only. */
+ planDetails?: (companyId: string, grant: CommercialGrant | null) => Promise<Readonly<Record<string, unknown>> | null>;
 }) {
  // Retained in the constructor for route compatibility; legacy FAQ/embed have no hosted dispatch.
  void model;
@@ -215,12 +217,17 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    if (!(await store.useNonce(site, nonce, new Date((now + 2 * SIGNATURE_WINDOW_S + 60) * 1000)))) return json(409, {error: 'replayed'});
    if (!paidAccess) return json(503, {error: 'unavailable'});
    let level: PlanLevel;
-   try { level=pluginGrantLevel(connection.companyId,await paidAccess(connection.companyId)); }
+   let grant: CommercialGrant | null;
+   try { grant=await paidAccess(connection.companyId); level=pluginGrantLevel(connection.companyId,grant); }
    catch { return json(503, {error:'unavailable'}); }
+   // Paid plan details the plugin shows (#1014): how AI is paid, renewal, add-ons, usage. Best effort: a failure
+   // leaves them out and never changes or delays the plan level.
+   let details: Readonly<Record<string, unknown>> | null = null;
+   if (level !== 'free' && planDetails) details = await planDetails(connection.companyId, grant).catch(() => null);
    await store.touch(connection.id).catch(() => undefined);
    const invalid = await liveBinding(site, connection);
    if (invalid) return invalid;
-   const body = entitlementsBody(site, level);
+   const body = entitlementsBody(site, level, details);
    return {status: 200, headers: signedHeaders(secret, nonce, body, nowSeconds(), ENTITLEMENTS_CONTRACT), body};
   },
 

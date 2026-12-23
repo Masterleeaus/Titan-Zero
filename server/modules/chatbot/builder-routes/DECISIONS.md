@@ -60,7 +60,7 @@ NODE_OPTIONS="--import /home/claude/integration-scratch/hook/register.mjs" \
 ## Not done
 
 - **No type-check.** The repo's `CLAUDE.md` forbids a full `tsc` on this 8 GB machine, and no narrow check was run.
-- **Checklist not updated.** `CLAUDE.md` asks that behaviour-changing decisions go in `/home/claude/supercharged-fixes-checklist.md`. That file is outside this agent's write scope, so the entries above need adding by the main session.
+- **Checklist not updated.** `CLAUDE.md` asks that behaviour-changing decisions go in the former fixes checklist outside the repo (now retired). That file is outside this agent's write scope, so the entries above need adding by the main session.
 - **No public widget runtime.** The embed snippet's `uuid` is returned, but nothing serves the widget script yet.
 - **Avatar `url` equals `path`** in the in-memory store. The real URL depends on the file store.
 

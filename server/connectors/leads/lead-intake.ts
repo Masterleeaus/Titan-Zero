@@ -11,7 +11,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { ConnectorDefinition } from '../sdk/contract.ts';
 
-export const LEAD_SOURCES = ['web_form', 'widget', 'google_business_profile', 'bridge'] as const;
+// call: set by server code from a qualified voice call (#1358), never taken from a request.
+export const LEAD_SOURCES = ['web_form', 'widget', 'google_business_profile', 'bridge', 'call'] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 /**
