@@ -6,6 +6,7 @@ const productLinks = [
   { href: "/pricing", label: "Plans" },
   { href: "/integrations", label: "Integrations" },
   { href: "/cleaning", label: "Cleaning guides" },
+  { href: "/cleaning/training", label: "Staff training and AI knowledge" },
 ];
 
 const pluginLinks = [
