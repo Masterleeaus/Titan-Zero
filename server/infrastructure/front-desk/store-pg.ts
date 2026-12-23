@@ -25,11 +25,21 @@ export interface PgQuery {
 export function createPostgresFrontDeskStore({pool, inTenant}: {pool: PgPool; inTenant: InTenant}): FrontDeskStore {
  return {
   async createConnection(row) {
-   await inTenant(row.companyId, (db) => db.query(
-    `INSERT INTO tzfd_site_connections (id, company_id, label, secret_ciphertext, status, pairing_code_hash, pairing_expires_at, created_by)
-     VALUES ($1, $2::uuid, $3, $4, 'pending', $5, $6, $7)`,
-    [row.id, row.companyId, row.label, row.secretCiphertext, row.pairingCodeHash, row.pairingExpiresAt, row.createdBy],
-   ));
+   return inTenant(row.companyId, async (db) => {
+    // One company at a time, so two admins adding sites together can't pass the plan's site limit (#707).
+    await db.query(`SELECT pg_advisory_xact_lock(hashtextextended($1::text, 712))`, [row.companyId]);
+    const used = await db.query(
+     `SELECT count(*)::int AS n FROM tzfd_site_connections WHERE company_id = $1::uuid AND status <> 'revoked'`,
+     [row.companyId],
+    );
+    if (Number(used.rows[0]?.n ?? Number.POSITIVE_INFINITY) >= row.maxSites) return false;
+    await db.query(
+     `INSERT INTO tzfd_site_connections (id, company_id, label, secret_ciphertext, status, pairing_code_hash, pairing_expires_at, created_by)
+      VALUES ($1, $2::uuid, $3, $4, 'pending', $5, $6, $7)`,
+     [row.id, row.companyId, row.label, row.secretCiphertext, row.pairingCodeHash, row.pairingExpiresAt, row.createdBy],
+    );
+    return true;
+   });
   },
 
   async listConnections(companyId) {

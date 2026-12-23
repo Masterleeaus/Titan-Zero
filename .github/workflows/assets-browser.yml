@@ -1,0 +1,45 @@
+name: Assets and fleet browser
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/assets-browser.yml'
+      - 'client/src/lib/asset-entry.ts'
+      - 'client/src/lib/asset-register-client.ts'
+      - 'client/src/pages/AssetsPage.tsx'
+      - 'scripts/test-assets-browser.mjs'
+      - 'tests/fixtures/assets-browser/**'
+      - 'package-lock.json'
+permissions:
+  contents: read
+jobs:
+  asset-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Provision pinned Chromium fixture browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/assets-playwright" --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/assets-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify asset register and fleet synthetic browser flow
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          export CHROMIUM_BIN="$(node -p 'require(process.env.RUNNER_TEMP + "/assets-playwright/node_modules/playwright").chromium.executablePath()')"
+          "$CHROMIUM_BIN" --version
+          # Isolated runner and synthetic responses only; no credentials or actual business data.
+          CHROMIUM_NO_SANDBOX=1 node scripts/test-assets-browser.mjs

@@ -35,10 +35,12 @@ test('company admin queries run inside that company tenant', async () => {
   await store.setPairingCode(A, A, 'b'.repeat(64), new Date());
   await store.revokeConnection(A, A);
   assert.deepEqual(tenants, [A, A, A, A]);
-  assert.equal(calls.length, 4);
+  // createConnection takes the company's site-limit lock and counts its sites before inserting (#707).
+  assert.equal(calls.length, 6);
   for (const c of calls) {
     assert.equal(c.where, `tenant:${A}`);
-    assert.match(c.text, /company_id/);
+    if (/pg_advisory_xact_lock/.test(c.text)) assert.deepEqual(c.values, [A]);
+    else assert.match(c.text, /company_id/);
   }
 });
 

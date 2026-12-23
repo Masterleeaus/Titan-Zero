@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { litresToMl, odometer, serviceTypeKey, assetPath, prepareRegistration, prepareFuel, prepareService, confirmsAttempt, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, validAttempt, runAttemptSave, runAttemptDiscard } from "../../client/src/lib/asset-entry.ts";
+import { litresToMl, odometer, serviceTypeKey, assetPath, prepareRegistration, prepareFuel, prepareService, confirmsAttempt, confirmsRegistration, confirmsFleetRecord, confirmsConditionChange, latestRequests, assetPaging, ASSET_PAGE_SIZE, attemptKey, readAttempt, writeAttempt, clearAttempt, validAttempt, runAttemptSave, runAttemptDiscard } from "../../client/src/lib/asset-entry.ts";
 
 const read = (rel) => readFileSync(new URL("../../" + rel, import.meta.url), "utf8");
 
@@ -10,10 +10,16 @@ test("fleet entry helpers only produce values the API accepts", () => {
   assert.equal(litresToMl("0"), null);
   assert.equal(litresToMl("abc"), null);
   assert.equal(litresToMl("1001"), null);
+  assert.equal(litresToMl("0.0004"), null);
+  assert.equal(litresToMl("0.001"), 1);
+  assert.equal(litresToMl("1e1"), null);
+  assert.equal(litresToMl("0x10"), null);
   assert.equal(odometer(""), null);
   assert.equal(odometer("12000"), 12000);
   assert.equal(odometer("12.5"), undefined);
   assert.equal(odometer("-1"), undefined);
+  assert.equal(odometer("0x10"), undefined);
+  assert.equal(odometer("1e3"), undefined);
   assert.equal(serviceTypeKey("Oil change"), "oil_change");
   assert.equal(serviceTypeKey("  Tyres & brakes "), "tyres_brakes");
   assert.equal(serviceTypeKey("123"), null);
@@ -68,6 +74,7 @@ test("only the matching saved record counts as a confirmed save", () => {
   assert.equal(confirmsAttempt({ id: asset, assetId: asset }, id, asset), false);
   assert.equal(confirmsAttempt({ id, assetId: id }, id, asset), false);
   assert.equal(confirmsAttempt(null, id), false);
+  assert.equal(confirmsAttempt({id}, id, asset), false);
 });
 
 test("an older list response never replaces a newer filter or page", async () => {
@@ -233,4 +240,27 @@ test("a confirmed save whose note couldn't be cleared offers Dismiss, not Retry"
   assert.match(page, /setMode\(out\.status === "saved_cleanup_failed" \? "cleanup" : "unconfirmed"\)/);
   assert.match(page, /\{pending && !cleanup \? children : null\}/);
   assert.match(page, /runAttemptDiscard\(\{ store: localStorage, key, kind, observedRaw, shown: pending, lock: browserLock \}\)/);
+});
+
+test("registration, condition and fuel/service receipts cannot confirm mismatched or partial evidence", () => {
+  const registration = prepareRegistration({assetType:"vehicle",name:"Van",serialNumber:"TZ-1",conditionState:"new"},()=>VAN);
+  const {assetId,...fields}=registration;
+  const row={...fields,id:assetId,companyId:CO,version:1,lifecycleState:"registered"};
+  assert.ok(confirmsRegistration(row,registration));
+  assert.equal(confirmsRegistration({...row,name:"Other"},registration),false);
+  assert.equal(confirmsRegistration({...row,version:2},registration),false);
+  assert.equal(confirmsRegistration({...row,lifecycleState:"available"},registration),false);
+  assert.ok(confirmsConditionChange({...row,conditionState:"damaged",lifecycleState:"damaged",version:2},row,"damaged"));
+  assert.equal(confirmsConditionChange({...row,conditionState:"damaged",lifecycleState:"damaged",version:2,id:CO},row,"damaged"),false);
+  assert.equal(confirmsConditionChange({...row,conditionState:"damaged",lifecycleState:"registered",version:2},row,"damaged"),false);
+  assert.equal(confirmsConditionChange({...row,conditionState:"damaged",lifecycleState:"damaged",version:1},row,"damaged"),false);
+  assert.equal(confirmsConditionChange({...row,conditionState:"damaged",lifecycleState:"damaged",version:2},{...row,lifecycleState:"assigned"},"damaged"),false);
+  const fuel=prepareFuel({odometerKm:42,fuelMl:25000,isFullTank:true},new Date("2026-12-20T12:00:00.000Z"),()=>CO);
+  assert.ok(confirmsFleetRecord({...fuel,assetId:VAN},VAN,fuel));
+  assert.equal(confirmsFleetRecord({id:fuel.id,assetId:VAN},VAN,fuel),false);
+  assert.equal(confirmsFleetRecord({...fuel,assetId:VAN,fuelMl:1},VAN,fuel),false);
+  assert.equal(confirmsFleetRecord({...fuel,assetId:CO},VAN,fuel),false);
+  const service=prepareService({servicedOn:"2026-12-20",serviceType:"oil_change",odometerKm:null},()=>CO);
+  assert.ok(confirmsFleetRecord({...service,assetId:VAN},VAN,service));
+  assert.equal(confirmsFleetRecord({...service,assetId:VAN,odometerKm:0},VAN,service),false);
 });

@@ -37,7 +37,9 @@ export type ConnectionSummary = {
 export type ClaimResult = {ok: true; connection: ActiveConnection} | {ok: false; reason: 'unknown_code' | 'site_in_use' | 'site_mismatch' | 'unavailable'};
 
 export interface FrontDeskStore {
- createConnection(row: {id: string; companyId: string; label: string; secretCiphertext: string; pairingCodeHash: string; pairingExpiresAt: Date; createdBy: string}): Promise<void>;
+ /** Inserts a pending connection unless the company already has maxSites that are not disconnected (counted and
+  * inserted under one company lock). False when the limit is reached. */
+ createConnection(row: {id: string; companyId: string; label: string; secretCiphertext: string; pairingCodeHash: string; pairingExpiresAt: Date; createdBy: string; maxSites: number}): Promise<boolean | void>;
  listConnections(companyId: string): Promise<ConnectionSummary[]>;
  setPairingCode(companyId: string, id: string, codeHash: string, expiresAt: Date): Promise<boolean>;
  revokeConnection(companyId: string, id: string): Promise<boolean>;
@@ -111,19 +113,23 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
 
  return {
   /** Admin: a new WordPress site connection. The secret and code are returned once and never again. */
-  async createConnection(companyId: string, createdBy: string, label: unknown) {
+  /** maxSites is the plan's connected-site limit (siteLimitFor); the route always passes it. */
+  async createConnection(companyId: string, createdBy: string, label: unknown, maxSites: number = Number.MAX_SAFE_INTEGER) {
+   if (!Number.isSafeInteger(maxSites) || maxSites < 1) return {limitReached: true as const, limit: 0};
    const id = randomUUID();
    const siteSecret = generateSiteSecret();
    const pairingCode = generatePairingCode();
    const pairingExpiresAt = new Date(clock() + PAIRING_CODE_TTL_MS);
    const cleanLabel = typeof label === 'string' ? label.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120) : '';
-   await store.createConnection({
+   const created = await store.createConnection({
     id, companyId, label: cleanLabel, createdBy,
     secretCiphertext: crypto.encrypt(siteSecret),
     pairingCodeHash: pairingCodeHash(pairingCode),
     pairingExpiresAt,
+    maxSites,
    });
-   return {id, label: cleanLabel, siteSecret, pairingCode, pairingExpiresAt: pairingExpiresAt.toISOString()};
+   if (created === false) return {limitReached: true as const, limit: maxSites};
+   return {limitReached: false as const, id, label: cleanLabel, siteSecret, pairingCode, pairingExpiresAt: pairingExpiresAt.toISOString()};
   },
 
   /** Admin: a fresh single-use code for an existing connection (same secret), for example to re-pair. */

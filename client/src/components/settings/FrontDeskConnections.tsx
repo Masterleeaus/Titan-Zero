@@ -192,7 +192,10 @@ function ScopedFrontDeskConnections({scope}:{scope:Scope}) {
   const create = useMutation({
     mutationFn: () => readJson<Shown>("POST", PATH,scope, { label: label.trim() }),
     onSuccess: (answer) => { setShown(answer); setLabel(""); refresh(); },
-    onError: failed,
+    // The plan's connected-site limit (#707): 3 on Assistant, 10 on Agent Teams, 1 before a plan is bought.
+    onError: (error: unknown) => error instanceof Error && error.message === "site_limit"
+      ? toast({ title: t("settings.frontDesk.siteLimit", "Your plan's site limit is reached"), description: t("settings.frontDesk.siteLimitBody", "Assistant connects up to 3 sites and Agent Teams up to 10. Disconnect a site you no longer use, or change your plan."), variant: "destructive" })
+      : failed(),
   });
   const newCode = useMutation({
     mutationFn: (c: Connection) =>
