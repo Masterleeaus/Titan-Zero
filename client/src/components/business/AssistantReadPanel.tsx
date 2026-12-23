@@ -43,7 +43,7 @@ function TurnResult({ result, administrator, busy, onPrepareReview }: { result: 
   if (result.kind === "reply") return <div className="text-sm"><p className="font-medium">AI answer: general guidance, it can't see your records</p><p className="whitespace-pre-wrap">{result.text}</p><AiNotice /></div>;
   if (result.kind === "limit") return <p className="text-sm">Your business has reached its AI usage limit for now. Verified counts and the business overview still work, and AI answers come back when the limit resets.</p>;
   if (result.kind === "clarify" && result.reason === "unclear_request") return <p className="text-sm">Which one do you mean? I can't act on records here. Ask a verified question such as business overview, or start with Draft to get text you can use. No records were changed.</p>;
-  if (result.kind === "clarify") return <p className="text-sm">Which count do you need? {administrator ? "Choose customer count, job count, overdue invoice count or quote follow-up count above. Total invoice count is not supported." : "Choose customer count above. Other business counts require additional access."} No records were changed.</p>;
+  if (result.kind === "clarify") return <p className="text-sm">Which count do you need? {administrator ? "Choose one of the verified business counts above. Total invoice count is not supported." : "Choose customer count above. Other business counts require additional access."} No records were changed.</p>;
   return <p className="text-sm text-muted-foreground">This question isn't covered by the verified read tools, and AI answers aren't available for your business right now (they need a paid plan with AI set up). Try one of the suggested questions.</p>;
 }
 
@@ -108,7 +108,7 @@ function ReadComposer({ companyId, actorId, administrator }: { companyId: string
   }
 
   const valid = currentScope(companyId, actorId);
-  const examples = administrator ? ["Business overview", "Customer count", "Job count", "Overdue invoice count", "Quote follow-up count"] : ["Customer count"];
+  const examples = administrator ? ["Business overview", "Customer count", "Job count", "Overdue invoice count", "Quote follow-up count", "Unassigned visit count", "Past scheduled visit count", "Completed unbilled job count"] : ["Customer count"];
   return <Card className="space-y-3 p-4 md:p-6" data-testid="workspace-assistant-read">
     <div>
       <h2 className="text-lg font-semibold">Assistant</h2>
