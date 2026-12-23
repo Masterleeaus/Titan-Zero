@@ -30,13 +30,13 @@ After the existing reviewed migration/build/deploy/health sequence succeeds, exp
     chown root:titan-diagnostics /var/lib/titan-code-diagnostics/release.json
     chmod 0640 /var/lib/titan-code-diagnostics/release.json
 
-If the actual artifact is unknown, leave the receipt absent. The recorder checks Git origin, tracked changes, HEAD, version and artifact digest. The operator receipt cannot prove the artifact was built from HEAD or that the running process uses it. Repeat after each verified deploy. No automated release or rollback action results from a mismatch. Receipt timestamps and live health observation are separate.
+If the actual artifact is unknown, leave the receipt absent. The recorder checks Git origin, tracked changes and normal index flags, HEAD, version and artifact digest, without inherited Git index/worktree overrides. This is operator evidence, not a hostile-host or runtime attestation. The operator receipt cannot prove the artifact was built from HEAD or that the running process uses it. Repeat after each verified deploy. No automated release or rollback action results from a mismatch. Receipt timestamps and live health observation are separate.
 
 ## Extension and API
 
 Titan Code v3.3.32 or compatible extension: Projects > Titan Zero > deployment evidence. Enter the diagnostic token locally and optionally an independently obtained expected full Git SHA. Token is not persisted in that extension version. Copy sanitised evidence manually to authorised development agents. No autonomous agent access yet.
 
-One authenticated GET /api/titan-code/deployment returns schema titan-zero-deployment-diagnostics/v1, repository, observedAt, health, release (null or commit/version/artifactSha256/recordedAt), releaseSource=operator-recorded and runtimeCommitVerified=false. Local fixed /health/detailed observation only. No arbitrary URLs, raw logs, customer records, database details or writes.
+One authenticated GET /api/titan-code/deployment returns schema titan-zero-deployment-diagnostics/v1, repository, observedAt, health, release (null or commit/version/artifactSha256/recordedAt), releaseSource=operator-recorded and runtimeCommitVerified=false. Direct loopback-only /health/detailed observation with a dedicated HTTP agent (no ambient proxy, redirect, or unbounded response). Symlink and non-regular receipt files are refused. No arbitrary URLs, raw logs, customer records, database details or writes.
 
 ## Test / rollback
 

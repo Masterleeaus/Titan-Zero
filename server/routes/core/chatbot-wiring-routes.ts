@@ -4,6 +4,7 @@ import type { TenantPool } from "../../infrastructure/database/tenant-context.ts
 import { createPostgresPreSendGate } from "../../modules/comms/production-presend-gate.ts";
 import { logAuditEvent } from "../../services/audit-log";
 import { authenticateToken, requireRole } from "../../middleware/auth";
+import { customerAccess } from "./customer-access.ts";
 import { registerStaffSettingsRoutes } from "./staff-settings-routes.ts";
 import { registerCalendarSettingsRoutes } from "./calendar-settings-routes.ts";
 import { registerOnboardingCalendarRoutes } from "./onboarding-calendar-routes.ts";
@@ -72,6 +73,7 @@ export function registerChatbotWiringRoutes(app: Express, deps: { routeContext: 
       requireModule('chatbot') as unknown as import('express').RequestHandler,
     ],
     requireRole: (...roles: string[]) => requireRole(...roles) as unknown as import('express').RequestHandler,
+    requireBookingOwnerAccess: customerAccess(pool, true) as RequestHandler,
     // Agent surface: identity comes from req.user, which authenticateHybrid sets from a verified token. Company and role
     // come from that user only, never from headers or body. A user with no company gets 403, no identity gets 401.
     agentAuthenticate: resolveAgentStaffIdentity,

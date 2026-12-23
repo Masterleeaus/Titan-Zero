@@ -4,16 +4,14 @@
  * domain scope, provider key, or currency conversion.
  */
 import { withTenant, isCompanyId, type TenantPool } from '../../infrastructure/database/tenant-context.ts';
-import { createPostgresConnectorStores } from '../../connectors/postgres-stores.ts';
-import { CredentialVault } from '../../connectors/vault/credential-vault.ts';
-import { createSecretBox } from '../../modules/chatbot/secrets/secret-box.ts';
+import { readEnabledByokKey } from './company-byok-key.ts';
+export { COMMERCIAL_OPENAI_CONNECTOR } from './company-byok-key.ts';
 import { resolveFieldTokenPolicy, validTokenCeiling, type TokenCeiling, type TokenScope, type TokenPolicyResolver } from './domain-token-policy.ts';
-import { siteModelRunId, SITE_DRAFT_ROLE } from './site-model-identity.ts';
+import { siteModelRunId, SITE_DRAFT_ROLE, validSitePairingRevision } from './site-model-identity.ts';
 import type { CommercialProviderConfig } from './commercial-provider-policy.ts';
 import { ASSISTANT_FIELD_SCOPES, ASSISTANT_BUSINESS_REVIEW_SCOPE, isAssistantDraftField } from './assistant-fields.ts';
 import type { CommercialGrant, CommercialTier } from './commercial-entitlement.ts';
 
-export const COMMERCIAL_OPENAI_CONNECTOR = 'workforce-openai';
 type Env = Readonly<Record<string,string|undefined>>;
 const ID=/^[A-Za-z0-9._:-]{1,128}$/;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -80,14 +78,14 @@ export function persistedCommercialField(companyId:string,runId:string,row:unkno
   const t=row.team,a=row.creation;
   if(!textId(t.id)||!textId(t.coordinator)||a.teamId!==t.id||a.coordinator!==t.coordinator)return null;
   const actor=a.modelRequestedBy,agent=a.modelRequestedAgent;
-  const connection=a.modelSiteConnectionId,request=a.modelSiteRequestId;
+  const connection=a.modelSiteConnectionId,request=a.modelSiteRequestId,pairingRevision=a.modelSitePairingRevision;
   if(t.id==='front-desk-assistant'){
     if(t.coordinator!==SITE_DRAFT_ROLE||actor!==undefined||agent!==undefined||a.modelBusinessContext!==undefined||
-      typeof connection!=='string'||typeof request!=='string'||
-      siteModelRunId(companyId,{connectionId:connection,requestId:request})!==runId)return null;
+      typeof connection!=='string'||typeof request!=='string'||!validSitePairingRevision(pairingRevision)||
+      siteModelRunId(companyId,{connectionId:connection,requestId:request,pairingRevision})!==runId)return null;
     return {domain:'front_desk',action:'draft',field:'response'};
   }
-  if(connection!==undefined||request!==undefined)return null;
+  if(connection!==undefined||request!==undefined||pairingRevision!==undefined)return null;
   if(t.id!=='reactive-assistant'&&a.modelAssistantField!==undefined)return null;
   if(t.id==='reactive-assistant'){
     const kind=a.modelAssistantField;
@@ -139,7 +137,7 @@ export function commercialDraftEnvironment(env:Env):Record<string,string|undefin
 /** Uses the pre-existing connector credential table and SecretBox. The
  * dedicated internal connector id is not a new credential store. Only the
  * live company binding and enabled setting can resolve a BYOK key.
- * Provisioning/rotation/revocation endpoints are a separate owner-authorized slice.
+ * The owner-only settings boundary controls storage, enablement, rotation and local revocation.
  */
 export function createCommercialRuntimeConfig(env:Env,pool:TenantPool):Readonly<{
   commercial:CommercialProviderConfig;resolveTokenPolicy:TokenPolicyResolver;
@@ -154,7 +152,6 @@ export function createCommercialRuntimeConfig(env:Env,pool:TenantPool):Readonly<
   const managedCeilings:Partial<Record<CommercialTier,number>>={};
   if(assistant!==undefined)managedCeilings.assistant=assistant;
   if(team!==undefined)managedCeilings.agent_team=team;
-  const stores=createPostgresConnectorStores({pool});
   const commercial:CommercialProviderConfig=Object.freeze({
     priceCurrency:'AUD',priceRevision:env.WORKFORCE_MODEL_PRICE_REVISION,
     managedCeilings:Object.freeze(managedCeilings),
@@ -165,12 +162,8 @@ export function createCommercialRuntimeConfig(env:Env,pool:TenantPool):Readonly<
     async byokCredential(grant:CommercialGrant){
       if(grant.funding!=='byok'||!isCompanyId(grant.companyId)||grant.companyId!==grant.companyId.toLowerCase())return null;
       try{
-        const settings=await stores.settings.get(grant.companyId,COMMERCIAL_OPENAI_CONNECTOR);
-        if(settings?.enabled!==true)return null;
-        const vault=new CredentialVault(createSecretBox({env}),stores.credentials);
-        const credential=await vault.load(grant.companyId,COMMERCIAL_OPENAI_CONNECTOR);
-        if(credential?.type!=='api_key')return null;
-        return {companyId:grant.companyId,key:credential.apiKey};
+        const key=await readEnabledByokKey(pool,grant.companyId,env);
+        return key?{companyId:grant.companyId,key}:null;
       }catch{return null;}
     }
   });

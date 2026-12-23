@@ -35,7 +35,8 @@ export async function resolveCommercialAdmission(db:TenantQueryClient,companyId:
     !['native','plugin'].includes(origin)||!['assistant','team','smart_task'].includes(allowance)) return null;
   const {rows}=await db.query<Record<string,unknown>>('SELECT * FROM public.company_ai_commercial_grants($1::uuid)',[companyId]);
   const grant=decodeCommercialGrant(companyId,rows);
-  if(!grant||grant.origin!==origin||(allowance==='team'&&grant.tier!=='agent_team'))return null;
+  if(!grant||grant.origin!==origin||(allowance==='team'&&grant.tier!=='agent_team')||
+    (origin==='plugin'&&grant.funding!=='byok'))return null;
   const budget=await readCompanyAiBudget(db,companyId);
   if(!budget)return null;
   const managed=managedMonthlyAllowanceAudMicros(grant,config.managedCeilings);
@@ -57,7 +58,10 @@ export async function readCommercialAdmission(pool:TenantPool,companyId:string,o
 export async function commercialCredential(grant:CommercialGrant,config:CommercialProviderConfig):Promise<string|null> {
   try{
     let key:unknown;
-    if(grant.funding==='managed')key=await config.managedCredential(grant);
+    if(grant.funding==='managed'){
+      if(grant.origin==='plugin')return null;
+      key=await config.managedCredential(grant);
+    }
     else{
       const credential=await config.byokCredential(grant);
       if(!credential||credential.companyId!==grant.companyId)return null;

@@ -295,7 +295,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
       const expectedTitle = branding.app_tagline
         ? `${branding.app_name} - ${branding.app_tagline}`
         : branding.app_name;
-      if (document.title !== expectedTitle) {
+      if (!document.documentElement.hasAttribute("data-titan-seo-title") && document.title !== expectedTitle) {
         document.title = expectedTitle;
       }
     }

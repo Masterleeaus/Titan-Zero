@@ -312,6 +312,76 @@
     {
       "file": "server/modules/chatbot/booking-routes/router.ts",
       "receiver": "router",
+      "method": "POST",
+      "guardedBy": {
+        "file": "server/modules/chatbot/wiring/mount.ts",
+        "needles": [
+          "mountAt(WIRING_PREFIXES.bookings, [deps.authenticate, deps.requireCompanyScope, router]);"
+        ]
+      },
+      "reason": "Reservation endpoints require authenticated company scope and current native owner/admin membership; a verified actor and bounded admission are checked before reserve.",
+      "approvedBy": "n/a: guarded in code",
+      "path": "/holds"
+    },
+    {
+      "file": "server/modules/chatbot/booking-routes/router.ts",
+      "receiver": "router",
+      "method": "POST",
+      "guardedBy": {
+        "file": "server/modules/chatbot/wiring/mount.ts",
+        "needles": [
+          "mountAt(WIRING_PREFIXES.bookings, [deps.authenticate, deps.requireCompanyScope, router]);"
+        ]
+      },
+      "reason": "Reservation endpoints require authenticated company scope and current native owner/admin membership; a verified actor and bounded admission are checked before reserve.",
+      "approvedBy": "n/a: guarded in code",
+      "path": "/holds/:id/release"
+    },
+    {
+      "file": "server/modules/chatbot/booking-routes/router.ts",
+      "receiver": "router",
+      "guardedBy": {
+        "file": "server/modules/chatbot/wiring/mount.ts",
+        "needles": [
+          "mountAt(WIRING_PREFIXES.bookings, [deps.authenticate, deps.requireCompanyScope, router]);"
+        ]
+      },
+      "reason": "Repeating booking routes require authenticated company scope and admin/manager role; writes additionally require a verified actor.",
+      "approvedBy": "n/a: guarded in code",
+      "method": "POST",
+      "path": "/series"
+    },
+    {
+      "file": "server/modules/chatbot/booking-routes/router.ts",
+      "receiver": "router",
+      "guardedBy": {
+        "file": "server/modules/chatbot/wiring/mount.ts",
+        "needles": [
+          "mountAt(WIRING_PREFIXES.bookings, [deps.authenticate, deps.requireCompanyScope, router]);"
+        ]
+      },
+      "reason": "Repeating booking routes require authenticated company scope and admin/manager role; writes additionally require a verified actor.",
+      "approvedBy": "n/a: guarded in code",
+      "method": "GET",
+      "path": "/series/:id"
+    },
+    {
+      "file": "server/modules/chatbot/booking-routes/router.ts",
+      "receiver": "router",
+      "guardedBy": {
+        "file": "server/modules/chatbot/wiring/mount.ts",
+        "needles": [
+          "mountAt(WIRING_PREFIXES.bookings, [deps.authenticate, deps.requireCompanyScope, router]);"
+        ]
+      },
+      "reason": "Repeating booking routes require authenticated company scope and admin/manager role; writes additionally require a verified actor.",
+      "approvedBy": "n/a: guarded in code",
+      "method": "POST",
+      "path": "/series/:id/cancel"
+    },
+    {
+      "file": "server/modules/chatbot/booking-routes/router.ts",
+      "receiver": "router",
       "method": "GET",
       "path": "/booking-settings",
       "guardedBy": {
@@ -936,6 +1006,24 @@
       "approvedBy": "n/a: guarded in code"
     },
     {
+      "file": "server/infrastructure/front-desk/booking-catalogue.ts",
+      "receiver": "app",
+      "method": "POST",
+      "path": "<TZFD_BOOKING_AVAILABILITY_PATH>",
+      "guardedBy": { "file": "server/infrastructure/front-desk/booking-catalogue.ts", "needles": ["verifyRequestSignature(secret,h,body,now)", "status = 'active' FOR UPDATE", "binding.booking_granted!==true", "ON CONFLICT (site_id, nonce) DO NOTHING", "SET LOCAL ROLE desk_app"] },
+      "reason": "Signed current site grant, rollout gates, atomic nonce, restricted tenant read of free slots only.",
+      "approvedBy": "n/a: guarded in code"
+    },
+    {
+      "file": "server/infrastructure/front-desk/booking-catalogue.ts",
+      "receiver": "app",
+      "method": "POST",
+      "path": "<TZFD_BOOKING_CATALOGUE_PATH>",
+      "guardedBy": { "file": "server/infrastructure/front-desk/booking-catalogue.ts", "needles": ["verifyRequestSignature(secret,h,body,now)", "status = 'active' FOR UPDATE", "binding.booking_granted!==true", "ON CONFLICT (site_id, nonce) DO NOTHING", "SET LOCAL ROLE desk_app"] },
+      "reason": "Signed current site grant, rollout gates, atomic nonce, restricted tenant read of calendar/service catalogue only.",
+      "approvedBy": "n/a: guarded in code"
+    },
+    {
       "file": "server/infrastructure/front-desk/booking-transaction.ts",
       "receiver": "app",
       "method": "POST",
@@ -946,12 +1034,13 @@
           "const answer = await handle(raw, req.headers",
           "decodeSignedBookingCreate(raw, headers, { site, secret }, now)",
           "status = 'active' FOR UPDATE",
+          "binding.booking_granted !== true",
           "bookingConnectionAllowed(binding.id, env)",
           "ON CONFLICT (site_id, nonce) DO NOTHING",
           "SET LOCAL ROLE desk_app"
         ]
       },
-      "reason": "Signed active site with explicit booking rollout grant, timestamp/audience/HMAC and atomic nonce and tenant-scoped canonical booking receipt; route defaults off.",
+      "reason": "Signed active site with explicit current native pairing booking grant and optional rollout filter, timestamp/audience/HMAC and atomic nonce and tenant-scoped canonical booking receipt; route defaults off.",
       "approvedBy": "n/a: guarded in code; deployment activation requires owner authorization"
     },
     {
@@ -1072,6 +1161,38 @@
         ]
       },
       "reason": "Live native owner/admin; explicit versioned paused/draft mode CAS, operator rollout and scheduler availability, no job run.",
+      "approvedBy": "n/a: guarded in code"
+    },
+    {
+      "file": "server/routes/core/front-desk-booking-grant-routes.ts",
+      "receiver": "app",
+      "method": "GET",
+      "path": "<FRONT_DESK_BOOKING_GRANT_PATH>",
+      "guardedBy": {
+        "file": "server/routes/core/front-desk-booking-grant-routes.ts",
+        "needles": [
+          "const chain=[deps.authenticate,deps.companyScope,deps.requireAdmin,apiRateLimiter]",
+          "const company=getCompanyScope(req)",
+          "auth.user?.id!==actor"
+        ]
+      },
+      "reason": "Native signed session and current owner/admin middleware, tenant-pinned grant store/SQL and pairing revision; no provider or rollout activation.",
+      "approvedBy": "n/a: guarded in code"
+    },
+    {
+      "file": "server/routes/core/front-desk-booking-grant-routes.ts",
+      "receiver": "app",
+      "method": "PUT",
+      "path": "<FRONT_DESK_BOOKING_GRANT_PATH>",
+      "guardedBy": {
+        "file": "server/routes/core/front-desk-booking-grant-routes.ts",
+        "needles": [
+          "const chain=[deps.authenticate,deps.companyScope,deps.requireAdmin,apiRateLimiter]",
+          "const company=getCompanyScope(req)",
+          "auth.user?.id!==actor"
+        ]
+      },
+      "reason": "Native signed session and current owner/admin middleware, tenant-pinned grant store/SQL and pairing revision; no provider or rollout activation.",
       "approvedBy": "n/a: guarded in code"
     }
   ]

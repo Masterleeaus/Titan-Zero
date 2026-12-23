@@ -19,6 +19,7 @@
  */
 import type { Express, Request, RequestHandler, Response } from "express";
 import { db, pool } from "../../db";
+import { registerBookingCatalogueRoute } from "../../infrastructure/front-desk/booking-catalogue.ts";
 import { registerSignedFrontDeskBookingRoute } from "../../infrastructure/front-desk/booking-transaction.ts";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
 import { requireCompanyScope, getCompanyScope } from "../../middleware/company-scope.ts";
@@ -34,8 +35,9 @@ import { createFreeAiMeter, formatAud, monthPeriod, readFreeAiConfig } from "../
 import { createPostgresFreeAiBudgetStore } from "../../infrastructure/front-desk/budget-store-pg.ts";
 import { logger } from "../../utils/logger";
 import { customerAccess } from "./customer-access.ts";
-import { createPaidPlanEntitlement } from "../../workforce/runtime/paid-plan-entitlement.ts";
+import { createPluginCommercialEntitlement } from "../../infrastructure/front-desk/plugin-commercial-entitlement.ts";
 import { createPaidSiteGrantStore, readGrantInput } from "../../infrastructure/front-desk/paid-grant-store.ts";
+import { registerBookingSiteGrantRoutes } from "./front-desk-booking-grant-routes.ts";
 import { createPaidFrontDeskDispatch } from "../../infrastructure/front-desk/paid-dispatch.ts";
 import { createPgRoster } from "../../workforce/pg-roster.ts";
 
@@ -105,9 +107,7 @@ export function registerFrontDeskRoutes(app: Express): void {
     // Site secrets use the same key as other stored credentials (CREDENTIAL_ENCRYPTION_KEY). Missing key: 503.
     crypto: { encrypt: (plain) => encryptCredentialValue(plain), decrypt: (stored) => decryptCredentialValue(stored) },
     // Paid plugin commands must also hold a current native subscription. A projection alone cannot spend.
-    paidAccess: createPaidPlanEntitlement({
-      db: { query: async (sql, values) => ({ rows: (await pool.query(sql, [...values])).rows }) },
-    }).hasPaidPlan,
+    paidAccess: createPluginCommercialEntitlement(pool as unknown as TenantPool),
     paidGrant: paidGrants.allows,
     paidDispatch: createPaidFrontDeskDispatch((companyId, runtime) =>
       withTenant(pool as unknown as TenantPool, companyId, async (client) =>
@@ -130,6 +130,8 @@ export function registerFrontDeskRoutes(app: Express): void {
   registerSignedFrontDeskBookingRoute(app, {
     db, decrypt: decryptCredentialValue, rateLimiter: aiLimiter,
   });
+
+  registerBookingCatalogueRoute(app,{db,decrypt:decryptCredentialValue,rateLimiter:aiLimiter});
 
   // Plugin-facing: no user session. Each handler passes the exact bytes to the service, which checks the
   // site HMAC or bearer secret, timestamp, single-use nonce and live binding (front-desk-plugin-handlers.ts).
@@ -227,15 +229,20 @@ export function registerFrontDeskRoutes(app: Express): void {
     }
   });
 
+  registerBookingSiteGrantRoutes(app,{pool:pool as unknown as TenantPool,authenticate:authenticateToken as RequestHandler,companyScope,requireAdmin});
+
   // Grant control belongs to the current native company owner/admin, not the WordPress credential.
   app.get(`${FRONT_DESK_CONNECTIONS_PATH}/:id/paid-grant`, authenticateToken, companyScope, requireAdmin, apiRateLimiter, async (req: Request, res: Response) => {
     try {
       if (!ID.test(req.params.id)) return res.status(404).json({ error: "not_found" });
-      const grant = await paidGrants.get(getCompanyScope(req), req.params.id);
+      const actor=(req as AuthRequest).userId;
+      if(typeof actor!=="string"||!actor||(req as AuthRequest).user?.id!==actor)return res.status(403).json({error:"forbidden"});
+      const companyId=getCompanyScope(req);
+      const grant = await paidGrants.get(companyId, req.params.id, actor);
       if (!grant) return res.status(404).json({ error: "not_found" });
       res.setHeader("Cache-Control", "no-store");
-      res.json({ grant });
-    } catch { res.status(503).json({ error: "unavailable" }); }
+      res.json({ grant, companyId, actorId:actor, connectionId:req.params.id });
+    } catch(error) { const code=(error as {code?:unknown}|null)?.code;res.status(code==="42501"?403:503).json({ error: code==="42501"?"forbidden":"unavailable" }); }
   });
 
   app.put(`${FRONT_DESK_CONNECTIONS_PATH}/:id/paid-grant`, authenticateToken, companyScope, requireAdmin, apiRateLimiter, async (req: Request, res: Response) => {
@@ -244,12 +251,13 @@ export function registerFrontDeskRoutes(app: Express): void {
       const grant = readGrantInput(req.body);
       if (!grant) return res.status(400).json({ error: "invalid_grant" });
       const actor = (req as AuthRequest).userId;
-      if (typeof actor !== "string" || !actor) return res.status(403).json({ error: "forbidden" });
-      const saved = await paidGrants.set(getCompanyScope(req), req.params.id, actor, grant);
+      if (typeof actor !== "string" || !actor || (req as AuthRequest).user?.id!==actor) return res.status(403).json({ error: "forbidden" });
+      const companyId=getCompanyScope(req);
+      const saved = await paidGrants.set(companyId, req.params.id, actor, grant);
       if (!saved) return res.status(409).json({ error: "grant_changed" });
       res.setHeader("Cache-Control", "no-store");
-      res.json({ grant: saved });
-    } catch { res.status(503).json({ error: "unavailable" }); }
+      res.json({ grant: saved, companyId, actorId:actor, connectionId:req.params.id });
+    } catch(error) { const code=(error as {code?:unknown}|null)?.code;res.status(code==="42501"?403:503).json({ error: code==="42501"?"forbidden":"unavailable" }); }
   });
 
   app.post(`${FRONT_DESK_CONNECTIONS_PATH}/:id/pairing-code`, authenticateToken, companyScope, requireAdmin, apiRateLimiter, async (req: Request, res: Response) => {

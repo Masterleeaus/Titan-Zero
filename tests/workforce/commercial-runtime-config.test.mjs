@@ -19,7 +19,8 @@ function fixture(){
   if(sql.startsWith('SELECT set_config')){company=args[1];return {rows:[]};}
   state.queries.push({company,sql,args});
   assert.equal(args[0],company);
-  if(sql.includes('connector_company_settings')){assert.equal(args[1],COMMERCIAL_OPENAI_CONNECTOR);return {rows:[{enabled:state.enabled,config:{}}]};}
+  if(sql.includes('pg_advisory_xact_lock'))return {rows:[]};
+  if(sql.includes('connector_company_settings')){assert.equal(args[1],COMMERCIAL_OPENAI_CONNECTOR);return {rows:[{enabled:state.enabled,config:{},stored:true}]};}
   if(sql.includes('connector_credentials')){assert.equal(args[1],COMMERCIAL_OPENAI_CONNECTOR);return {rows:[{sealed:state.sealed,key_version:'v1',saved_at:new Date()}]};}
   if(sql.includes('workforce_runs'))return {rows:state.rows};
   throw Error('unexpected query');
@@ -67,8 +68,8 @@ test('persisted native run and creation audit determine policy, not client hints
  assert.equal(await resolve({companyId:A,runId:RUN,callId:RUN}),null);
 });
 test('plugin scope requires exact server-derived site run and team scope requires canonical coordinator',()=>{
- const identity={connectionId:B,requestId:RUN},id=siteModelRunId(A,identity);
- const plugin={company_id:A,run_id:id,team:{id:'front-desk-assistant',coordinator:SITE_DRAFT_ROLE},creation:{teamId:'front-desk-assistant',coordinator:SITE_DRAFT_ROLE,modelSiteConnectionId:B,modelSiteRequestId:RUN}};
+ const identity={connectionId:B,requestId:RUN,pairingRevision:"1767225600.000000"},id=siteModelRunId(A,identity);
+ const plugin={company_id:A,run_id:id,team:{id:'front-desk-assistant',coordinator:SITE_DRAFT_ROLE},creation:{teamId:'front-desk-assistant',coordinator:SITE_DRAFT_ROLE,modelSiteConnectionId:B,modelSiteRequestId:RUN,modelSitePairingRevision:"1767225600.000000"}};
  assert.deepEqual(persistedCommercialField(A,id,plugin),{domain:'front_desk',action:'draft',field:'response'});
  assert.equal(persistedCommercialField(A,RUN,{...plugin,run_id:RUN}),null);
  const sales={company_id:A,run_id:RUN,team:{id:'sales',coordinator:'sales-team-lead'},creation:{teamId:'sales',coordinator:'sales-team-lead',modelRequestedBy:'owner',modelRequestedAgent:'agent'}};
@@ -97,4 +98,16 @@ test('each Assistant request kind has its own scope from the persisted audit; th
  const registry=readCommercialDomainRegistry({...env,WORKFORCE_MODEL_DOMAIN_POLICY_JSON:JSON.stringify(agreed)});
  assert.ok(registry,'the owner-agreed Assistant limits are a valid registry');
  assert.equal(registry.registry[JSON.stringify(['assistant','general_reply','follow_up'])].maxInputTokens,6000);
+});
+
+test('plugin managed credential is denied before any credential lookup', async()=>{
+ const {commercialCredential}=await import('../../server/workforce/runtime/commercial-provider-policy.ts');
+ let calls=0;
+ const config={async managedCredential(){calls++;return 'fixture-managed-key';}, async byokCredential(){calls++;return {companyId:A,key:'fixture-byok-key'};}};
+ const g={companyId:A,origin:'plugin',funding:'managed'};
+ assert.equal(await commercialCredential(g,config),null);
+ assert.equal(calls,0);
+ assert.equal(await commercialCredential({...g,origin:'native'},config),'fixture-managed-key');
+ assert.equal(await commercialCredential({...g,funding:'byok'},config),'fixture-byok-key');
+ assert.equal(calls,2);
 });

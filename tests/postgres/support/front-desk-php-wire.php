@@ -61,7 +61,8 @@ require_once $source . '/includes/class-tzsem-connected-booking.php';
 $options[ TZSEM_AI_Pairing::SITE_OPTION ] = $input['site'];
 if ( ! isset( $input['paired'] ) || true === $input['paired'] ) {
     $options[ TZSEM_Central_Tenant::OPTION ] = array( 'v' => 1, 'site_id' => $input['site'],
-        'company_uuid' => $input['company'], 'expires_at' => time() + 3600, 'operations' => array( 'hosted.request' ) );
+        'company_uuid' => $input['company'], 'expires_at' => time() + 3600, 'operations' => array( 'hosted.request' ),
+        'pairing_origin' => 'https://titanzero.pro' );
     $options[ TZSEM_Central_Tenant::SECRET_OPTION ] = $input['secret'];
 }
 $options[ TZSEM_Connected_Booking::KEY_OPTION ] = $input['identity'];

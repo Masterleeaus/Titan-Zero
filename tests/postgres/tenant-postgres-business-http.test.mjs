@@ -11,6 +11,7 @@ test('mounted business HTTP: real JWT, tenant isolation, quote to paid invoice a
  try{
   const result=await promisify(execFile)(process.execPath,['--import','tsx',scenario],{timeout:80000,maxBuffer:1024*1024});
   assert.match(result.stdout,/BUSINESS_HTTP_ACCEPTANCE_OK/);
+  assert.match(result.stdout,/SIGNED_PLUGIN_BUSINESS_HANDOFF_OK/);
   const measured=result.stdout.split('\n').find(line=>line.startsWith('ASSISTANT_MOUNTED_EVALUATION '));
   assert.ok(measured,'mounted baseline missing');
   const report=JSON.parse(measured.slice('ASSISTANT_MOUNTED_EVALUATION '.length));
