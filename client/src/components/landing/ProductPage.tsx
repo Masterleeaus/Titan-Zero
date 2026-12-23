@@ -32,7 +32,7 @@ export function ProductPage({ path, title, description, eyebrow, intro, sections
           <div className="max-w-3xl"><h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{section.title}</h2><p className="mt-4 leading-7 text-[#AAB4C0]">{section.description}</p></div>
           {section.cards && <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{section.cards.map(card => {
             const content = <>
-              {card.image && <img src={card.image} alt={card.imageAlt || ""} loading="lazy" className="h-48 w-full object-cover" />}
+              {card.image && <img src={card.image} alt={card.imageAlt || ""} width="1200" height="675" loading="lazy" decoding="async" className="aspect-[16/9] h-48 w-full object-cover" />}
               <div className="p-5"><h3 className="text-base font-semibold">{card.title}</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">{card.description}</p>
                 {card.points && <ul className="mt-4 space-y-2 border-t border-[#232A33] pt-4">{card.points.map(point => <li key={point} className="flex gap-2 text-xs leading-5 text-[#AAB4C0]"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />{point}</li>)}</ul>}
                 {card.href && <span className="mt-4 inline-flex items-center text-xs font-semibold text-[#F0F3F6]">{card.linkLabel || "Open page"}<ArrowRight className="ml-2 h-3.5 w-3.5" /></span>}
