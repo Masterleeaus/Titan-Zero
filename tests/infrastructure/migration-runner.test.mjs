@@ -9,6 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { ownerSafeBudgetPool0076 } from '../../scripts/migration-0076-force-rls.mjs';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -148,6 +150,42 @@ test('missing required file exits 1 before any database work, so later migration
     assert.match(result.stderr, /Required migration files are missing\. Nothing was applied\./);
     assert.match(result.stderr, new RegExp(missing.replace(/\./g, '\\.')));
     assert.doesNotMatch(output, /Applying:|__MIGRATION_RESULT__|ECONNREFUSED/, 'no migration was applied and no connection was tried');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Pin the reviewed pre-extraction transaction bytes, not a newly generated baseline.
+test('0076 migration support produces the exact reviewed owner-safe transaction', () => {
+  const original = readFileSync(new URL('migrations/0076_workforce_model_budget_pool.sql', ROOT), 'utf8');
+  assert.equal(createHash('sha256').update(original).digest('hex'), 'cc0f740e52ce33f500d448ff05a5631035886fe1877f8e2d5a8952ec8aaa2d35');
+  assert.equal(createHash('sha256').update(ownerSafeBudgetPool0076(original)).digest('hex'), '2974846c2a69c7e1b989517daff3535bba11c53101def4b981df2679161f2098');
+  assert.throws(() => ownerSafeBudgetPool0076(original + '\n'), /journal SQL/);
+});
+
+test('0076 migration support refuses altered or missing transaction fragments', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'migration-0076-support-'));
+  try {
+    mkdirSync(join(dir, 'scripts'));
+    mkdirSync(join(dir, 'migrations', 'support'), { recursive: true });
+    const helper = join(dir, 'scripts', 'migration-0076-force-rls.mjs');
+    copyFileSync(new URL('scripts/migration-0076-force-rls.mjs', ROOT), helper);
+    const { ownerSafeBudgetPool0076: transform } = await import(helper);
+    const original = readFileSync(new URL('migrations/0076_workforce_model_budget_pool.sql', ROOT), 'utf8');
+    const fragments = ['0076_budget_force_before.sql', '0076_budget_force_after.sql'];
+    for (const file of fragments) {
+      copyFileSync(new URL(`migrations/support/${file}`, ROOT), join(dir, 'migrations', 'support', file));
+    }
+    assert.equal(transform(original), ownerSafeBudgetPool0076(original));
+    for (const file of fragments) {
+      const path = join(dir, 'migrations', 'support', file);
+      const bytes = readFileSync(path);
+      writeFileSync(path, Buffer.concat([bytes, Buffer.from('\n')]));
+      assert.throws(() => transform(original), /migration support SQL does not match/);
+      rmSync(path);
+      assert.throws(() => transform(original), /ENOENT/);
+      writeFileSync(path, bytes);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

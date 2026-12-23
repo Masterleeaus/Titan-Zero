@@ -60,8 +60,44 @@ test('a stored reset-token hash never passes as a code', () => {
 
 test('auth routes use the helper: no Math.random codes, no plain insert, no plain compare', () => {
   const src = readFileSync(new URL('../../server/routes/auth-routes.ts', import.meta.url), 'utf8');
-  assert.ok(!/Math\.random/.test(src), 'Math.random still used in auth-routes.ts');
-  assert.ok(!/otpRecord\.otpCode\s*!==/.test(src), 'plain code comparison still present');
-  assert.equal((src.match(/otpCode: hashOtpCode\(email, otpCode\)/g) || []).length, 2);
-  assert.equal((src.match(/verifyOtpCode\(\{ email, presented: otpCode, stored: otpRecord\.otpCode \}\)/g) || []).length, 2);
+  const reset = readFileSync(new URL('../../server/routes/password-reset-request.ts', import.meta.url), 'utf8');
+  const combined = src + '\n' + reset;
+  const route = (path) => {
+    const from = src.indexOf('router.post("' + path + '"');
+    assert.ok(from >= 0, path + ' is mounted');
+    const to = src.indexOf('router.post(', from + 1);
+    return src.slice(from, to === -1 ? undefined : to);
+  };
+  const signupSend = route('/api/auth/send-otp');
+  const signupVerify = route('/api/auth/verify-otp');
+  const resetMount = route('/api/auth/forgot-password/send-otp');
+  const resetVerify = route('/api/auth/forgot-password/verify-otp');
+
+  assert.doesNotMatch(combined, /Math\.random/, 'Math.random still used by an OTP route or helper');
+  assert.doesNotMatch(combined, /otpRecord\.otpCode\s*(?:===|!==|==|!=)|(?:===|!==|==|!=)\s*otpRecord\.otpCode/, 'plain code comparison still present');
+
+  // Both code generators are mounted: signup directly, reset through its extracted handler.
+  // Check the actual write boundary, not merely the count of a helper name anywhere in the file.
+  assert.match(src, /import \{ generateOtpCode, hashOtpCode, verifyOtpCode \} from ["']\.\/otp-codes(?:\.ts)?["']/);
+  assert.match(reset, /import \{ generateOtpCode, hashOtpCode \} from ["']\.\/otp-codes(?:\.ts)?["']/);
+  assert.match(src, /import \{ createPasswordResetRequestHandler \} from ["']\.\/password-reset-request(?:\.ts)?["']/);
+  assert.match(resetMount, /createPasswordResetRequestHandler\(\{/);
+  assert.match(resetMount, /createOtp: \(input\) => credentials\.createOtp\(input\)/);
+  assert.match(reset, /export function createPasswordResetRequestHandler\(/);
+  assert.match(signupSend, /const otpCode = generateOtpCode\(\)/);
+  assert.match(reset, /const otpCode = generateOtpCode\(\)/);
+  assert.match(signupSend, /await credentials\.createOtp\(\{\s*email,\s*otpCode: hashOtpCode\(email, otpCode\),/);
+  assert.match(reset, /await deps\.createOtp\(\{\s*email,\s*otpCode: hashOtpCode\(email, otpCode\),/);
+  assert.equal((combined.match(/otpCode: hashOtpCode\(email, otpCode\)/g) || []).length, 2);
+  const writes = [...combined.matchAll(/\.createOtp\(\s*\{([^}]*)\}\s*\)/g)];
+  assert.equal(writes.length, 2, 'exactly two OTP write objects');
+  assert.equal((combined.match(/\.createOtp\(/g) || []).length, 3, 'only two hashed writes and the mounted reset dependency passthrough');
+  for (const [, write] of writes) {
+    assert.match(write, /\botpCode\s*:\s*hashOtpCode\(email, otpCode\)\s*,/, 'new OTP must be stored as a keyed hash, not raw or shorthand');
+  }
+
+  const verify = /verifyOtpCode\(\{ email, presented: otpCode, stored: otpRecord\.otpCode \}\)/g;
+  assert.equal((src.match(verify) || []).length, 2);
+  assert.match(signupVerify, new RegExp(verify.source));
+  assert.match(resetVerify, new RegExp(verify.source));
 });
