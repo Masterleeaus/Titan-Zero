@@ -1,0 +1,45 @@
+{
+  "lessonId": "THS-07",
+  "knowledgeAnswers": [
+    {
+      "id": "THS-07-K01",
+      "correctIndex": 3,
+      "rationale": "Planning a relief worker for a job that depends on one person prevents unfinished work when someone is absent."
+    },
+    {
+      "id": "THS-07-K02",
+      "correctIndex": 0,
+      "rationale": "The last-out check confirms that doors are locked and client items are accounted for before the crew leaves."
+    },
+    {
+      "id": "THS-07-K03",
+      "correctIndex": 1,
+      "rationale": "The sample requires the business to keep the client informed when a risk such as power loss affects the work."
+    },
+    {
+      "id": "THS-07-K04",
+      "correctIndex": 3,
+      "rationale": "The property security and labelling section says the control is a supervisor check after the work is finished, so workers take responsibility for locking rooms."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner completes a site risk table for a supplied site, with a control, a checker and a review date for each risk.",
+    "The learner completes a last-out check on a simulated site and records the locked rooms and returned items."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Site risk table",
+    "Last-out and item return log"
+  ],
+  "stopWorkCriteria": [
+    "Stop and refer to the supervisor any job that cannot be completed safely with the staff available.",
+    "Stop and inform the supervisor if a client's property cannot be accounted for."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}
