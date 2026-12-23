@@ -622,10 +622,17 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
     allowed:()=>Promise<boolean>,withdrawn:(run:RunRecord|null)=>Promise<null>):Promise<{staged:DutyDraft[];pending:{approvalId:string;draft:DutyDraft}|null}|null> {
     const staged:DutyDraft[]=[];
     for(const draft of drafts) {
+      if(!(await allowed())) return withdrawn(await engineCore.getRun(company,runId));
       const params=dutyDraftParams(draft);
       const key={duty:dutyId,sourceId:draft.sourceId,paramsSha256:hashToolParams(params)};
       // Another run asked about this item in the window, or is asking now: leave it out.
       if(!(await dutyClaims.claim(company,key,runId,REPEAT_DRAFT_DAYS,now))) continue;
+      // Claim acquisition can wait on the database. Recheck live authorization before
+      // staging, and release only our claim when no stage call has been attempted.
+      if(!(await allowed())) {
+        await dutyClaims.release(company,key,runId);
+        return withdrawn(await engineCore.getRun(company,runId));
+      }
       const result=await engineCore.callTool(company,runId,{toolId:DUTY_DRAFT_TOOL,params,actor});
       const effect=result.ok && (result.tool?.outcome==='staged' || result.tool?.outcome==='awaiting_approval');
       const nothingHappened=!effect && (result.tool===null || result.tool===undefined || result.tool.outcome==='refused');
@@ -696,6 +703,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       }
       const now=(deps.now??(()=>new Date()))();
       const recent=def.drafts?await dutyClaims.recent(company,dutyId,REPEAT_DRAFT_DAYS,now):new Set<string>();
+      if(!(await allowed())) return withdrawn(await engineCore.getRun(company,id));
       const itemId=(draft:DutyDraft)=>dutyItemId(draft.sourceId,hashToolParams(dutyDraftParams(draft)));
       const found=dutyOutcome(dutyId,outputs,now,draft=>recent.has(itemId(draft)));
       if(!found || found.drafts.length>def.maxDrafts) {
@@ -738,6 +746,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
       // Still waiting for a person: leave the run as it is. Asking the engine would spend a tool call for nothing.
       const decision=await gate.readApproval(company,run.pendingApproval.approvalId);
       if(!decision || decision.status==='pending') return null;
+      if(!(await allowed())) return withdrawn(await engineCore.getRun(company,runId));
       const actor={kind:'agent' as const,agentId:assignment.agentId,roleId:def.role};
       // The engine binds the resume to the waiting call: same agent, same tool, same draft text, approved by a person.
       const result=await engineCore.resumeAfterApproval(company,runId,{toolId:DUTY_DRAFT_TOOL,
