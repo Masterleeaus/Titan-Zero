@@ -189,7 +189,6 @@ const pages: Page[] = [
       },
 
     ],
-    referenceLink: { href: "https://github.com/Masterleeaus/Skilled/blob/Main/SKILLED-CLEANING-LESSONS.md", label: "View the Skilled cleaning curriculum" }
   },
 ];
 
