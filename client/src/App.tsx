@@ -92,6 +92,7 @@ import FeaturesPage from "@/pages/FeaturesPage";
 import PricingPage from "@/pages/PricingPage";
 import UseCasesPage from "@/pages/UseCasesPage";
 import IntegrationsPage from "@/pages/IntegrationsPage";
+import { PluginSuitePage, SchedulingPluginPage, SchedulingPluginFreePage, SchedulingPluginAssistantPage, SchedulingPluginTeamPage, SchedulingPluginCompatibilityPage, SchedulingPluginInstallationPage, SchedulingPluginBillingPage, SchedulingPluginFaqPage, SchedulingPluginPrivacyPage, SchedulingPluginTermsPage } from "@/pages/PluginPages";
 import Approvals from "@/pages/Approvals";
 import ConnectorsPage from "@/pages/ConnectorsPage";
 import FollowUpSchedulesPage from "@/pages/FollowUpSchedulesPage";
@@ -230,6 +231,17 @@ function PublicRouter() {
         <Route path="/pricing" component={PricingPage} />
         <Route path="/use-cases" component={UseCasesPage} />
         <Route path="/integrations" component={IntegrationsPage} />
+        <Route path="/plugins" component={PluginSuitePage} />
+        <Route path="/plugins/scheduling-enquiries-manager" component={SchedulingPluginPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/free" component={SchedulingPluginFreePage} />
+        <Route path="/plugins/scheduling-enquiries-manager/assistant" component={SchedulingPluginAssistantPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/team" component={SchedulingPluginTeamPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/compatibility" component={SchedulingPluginCompatibilityPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/installation" component={SchedulingPluginInstallationPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/billing" component={SchedulingPluginBillingPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/faq" component={SchedulingPluginFaqPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/privacy" component={SchedulingPluginPrivacyPage} />
+        <Route path="/plugins/scheduling-enquiries-manager/terms" component={SchedulingPluginTermsPage} />
         <Route path="/contact" component={Contact} />
         <Route path="/blog/:slug" component={BlogPost} />
         <Route path="/blog" component={Blog} />
