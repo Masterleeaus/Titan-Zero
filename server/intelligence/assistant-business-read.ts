@@ -13,7 +13,7 @@ export const UNBILLED_JOB_COUNT_TOOL = 'workspace.jobs.completed_unbilled_count'
 export const OPEN_JOB_NO_VISIT_COUNT_TOOL = 'workspace.jobs.no_active_visit_count';
 export const EXPIRED_QUOTE_COUNT_TOOL = 'workspace.quotes.past_expiry_count';
 export const EXPIRING_QUOTE_COUNT_TOOL = 'workspace.quotes.expiring_count';
-export const DRAFT_INVOICE_COUNT_TOOL = 'workspace.invoices.draft_count';
+export const DRAFT_INVOICE_COUNT_TOOL = 'workspace.invoices.unissued_count';
 export const BUSINESS_COUNT_TOOLS = Object.freeze([JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL, OPEN_JOB_NO_VISIT_COUNT_TOOL, EXPIRED_QUOTE_COUNT_TOOL, EXPIRING_QUOTE_COUNT_TOOL, DRAFT_INVOICE_COUNT_TOOL] as const);
 export type BusinessCountTool = typeof BUSINESS_COUNT_TOOLS[number];
 const exceptionBucket = (tool: BusinessCountTool) => {
