@@ -1,0 +1,31 @@
+name: Academy publication attestation
+on:
+  pull_request:
+    paths:
+      - 'server/workforce/courses/**'
+      - 'scripts/attest-academy-publication.ts'
+      - '.github/workflows/academy-publication-attestation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Attest reviewed checkout and verify complete cohort
+        run: |
+          node --experimental-transform-types scripts/attest-academy-publication.ts --write > academy-publication-receipt.json
+          cat academy-publication-receipt.json
+          node --experimental-transform-types scripts/attest-academy-publication.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academy-publication-attestation
+          path: |
+            academy-publication-receipt.json
+            server/workforce/courses/curriculum-port/pass-01/CURRICULUM-PORT-MANIFEST.json
+          if-no-files-found: error
+          retention-days: 7

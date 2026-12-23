@@ -246,36 +246,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Training and competency are separate",
-      "levels": {
-        "meets": "Training is listed with its evidence. Competency is listed separately with an observer and method.",
-        "does_not_meet": "Training is recorded as competency, or competency has no observer."
-      }
-    },
-    {
-      "criterion": "Authorisation matches observed competency",
-      "levels": {
-        "meets": "Each task marked as authorised has an observed competency record, and each unobserved task is shown as a restriction.",
-        "does_not_meet": "A task is authorised without observed competency, or a task is missing from the restrictions."
-      }
-    },
-    {
-      "criterion": "Licence statements are accurate",
-      "levels": {
-        "meets": "Licences are recorded only as held, with details from the document.",
-        "does_not_meet": "A licence is recorded as held without a check, or the record is treated as a grant."
-      }
-    },
-    {
-      "criterion": "Both sign-offs are present",
-      "levels": {
-        "meets": "The staff member's acknowledgement and the supervisor's sign-off are both recorded with dates.",
-        "does_not_meet": "One of the two signatures is missing."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} staff onboarding and induction record",
     "format": "form",

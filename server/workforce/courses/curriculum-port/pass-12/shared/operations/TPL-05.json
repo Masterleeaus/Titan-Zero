@@ -257,43 +257,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Purpose and scope are clear",
-      "levels": {
-        "meets": "The purpose names the task and result, and the scope states what is in and out.",
-        "does_not_meet": "The purpose is generic, or the scope is missing or open-ended."
-      }
-    },
-    {
-      "criterion": "Chemicals and equipment reference their source",
-      "levels": {
-        "meets": "Every product states its label or SDS reference, and every dilution is taken from that source. Equipment has a pre-use check.",
-        "does_not_meet": "A dilution is written without a source, or a product has no label or SDS reference."
-      }
-    },
-    {
-      "criterion": "Each step has a check and a failure response",
-      "levels": {
-        "meets": "Every step has an observable check and a stated response if the check fails.",
-        "does_not_meet": "A step has no check, or no response when a check fails."
-      }
-    },
-    {
-      "criterion": "Records and change approval are defined",
-      "levels": {
-        "meets": "Each record names when, where and how long it is kept, and one approver for changes is named.",
-        "does_not_meet": "Records or change approval are missing or unassigned."
-      }
-    },
-    {
-      "criterion": "Stop conditions are stated",
-      "levels": {
-        "meets": "The SOP states observable conditions that stop work, and who must be told.",
-        "does_not_meet": "No stop condition is stated, or the condition cannot be observed."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} standard operating procedure",
     "format": "sop",
