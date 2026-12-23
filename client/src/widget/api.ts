@@ -4,7 +4,8 @@
  */
 import type { WidgetPublicConfig } from "../../../server/modules/chatbot/contracts/widget.ts";
 
-export const WIDGET_API_PREFIX = "/api/v2/widget";
+/** Must match WIRING_PREFIXES.widget and the router in server/modules/chatbot/wiring/mount.ts. */
+export const WIDGET_API_PREFIX = "/api/public/chatbot/widget";
 export const WIDGET_REQUEST_TIMEOUT_MS = 8000;
 
 export interface WidgetApiOptions {
@@ -143,7 +144,7 @@ export function createWidgetApi(options: WidgetApiOptions): WidgetApi {
     },
 
     async sendMessage(token, text) {
-      const body = (await call("/messages", {
+      const body = (await call("/message", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: { text },
