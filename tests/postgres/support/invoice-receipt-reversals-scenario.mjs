@@ -37,9 +37,9 @@ try{
   await db.query("UPDATE work_orders SET status='completed',completed_at=now() WHERE id=$1",[j]);
   quotes.push(q);
  }
- for(const m of ['0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0078_service_payment_methods','0095_service_invoice_payment_reversals'])await db.query(readMigration(m));
+ for(const m of ['0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0078_service_payment_methods','0097_service_invoice_payment_reversals'])await db.query(readMigration(m));
  // Reapplying 0095 changes nothing.
- await db.query(readMigration('0095_service_invoice_payment_reversals'));
+ await db.query(readMigration('0097_service_invoice_payment_reversals'));
  process.env.DATABASE_URL=scratch.url;
  delete process.env.AUTH_DATABASE_URL;
  delete process.env.AUTH_SECRETS_ISOLATED;
@@ -124,7 +124,7 @@ try{
  assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.reverse' AND user_id<>'a-owner'")).rows[0].n,0);
 
  // Rollback refuses while reversals exist.
- await assert.rejects(db.query(readMigration('0095_service_invoice_payment_reversals','down')),/0095 down refused/);
+ await assert.rejects(db.query(readMigration('0097_service_invoice_payment_reversals','down')),/0097 down refused/);
  console.log('INVOICE_RECEIPT_REVERSALS_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});

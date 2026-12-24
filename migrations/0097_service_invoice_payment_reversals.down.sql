@@ -1,4 +1,4 @@
--- Rollback for 0095. A reversal is evidence that a recorded receipt was cancelled, so rollback
+-- Rollback for 0097. A reversal is evidence that a recorded receipt was cancelled, so rollback
 -- refuses while any reversal row exists and drops nothing.
 BEGIN;
 SET LOCAL row_security=off;
@@ -6,7 +6,7 @@ DO $floor$ BEGIN
  IF to_regclass('public.service_invoice_payment_reversals') IS NOT NULL THEN
   LOCK TABLE public.service_invoice_payment_reversals IN ACCESS EXCLUSIVE MODE;
   IF EXISTS (SELECT 1 FROM public.service_invoice_payment_reversals) THEN
-   RAISE EXCEPTION '0095 down refused, nothing was dropped: receipt reversals exist' USING ERRCODE='55000';
+   RAISE EXCEPTION '0097 down refused, nothing was dropped: receipt reversals exist' USING ERRCODE='55000';
   END IF;
  END IF;
 END $floor$;

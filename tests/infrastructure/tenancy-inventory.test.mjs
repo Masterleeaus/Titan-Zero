@@ -122,11 +122,11 @@ test('customer invoice links are tenant scoped, hashed and revocable only (#1115
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Customer invoice links \(#1115\)/);
 });
 test('receipt reversals are tenant scoped, append-only and the only way a balance goes down (#1115)', () => {
-  const sql = read('migrations/0095_service_invoice_payment_reversals.sql');
-  const down = read('migrations/0095_service_invoice_payment_reversals.down.sql');
+  const sql = read('migrations/0097_service_invoice_payment_reversals.sql');
+  const down = read('migrations/0097_service_invoice_payment_reversals.down.sql');
   const journal = read('migrations/meta/_journal.json');
-  assert.match(runner, /file: '0095_service_invoice_payment_reversals\.sql', required: true/);
-  assert.match(journal, /"tag":"0095_service_invoice_payment_reversals"/);
+  assert.match(runner, /file: '0097_service_invoice_payment_reversals\.sql', required: true/);
+  assert.match(journal, /"tag":"0097_service_invoice_payment_reversals"/);
   assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.service_invoice_payment_reversals \(/);
   assert.match(sql, /UNIQUE \(company_id,payment_id\)/);
   assert.match(sql, /REFERENCES public\.service_invoice_payments\(company_id,invoice_id,id\) ON DELETE RESTRICT/);
@@ -139,7 +139,7 @@ test('receipt reversals are tenant scoped, append-only and the only way a balanc
   assert.match(sql, /-COALESCE\(\(SELECT sum\(r\.amount_cents\) FROM public\.service_invoice_payment_reversals r/);
   assert.equal((sql.match(/SECURITY DEFINER/g) ?? []).length, 1);
   assert.match(sql, /WHEN 'business\.payment\.reverse' THEN 'service_invoice_payment_reversal'/);
-  assert.match(down, /0095 down refused, nothing was dropped: receipt reversals exist/);
+  assert.match(down, /0097 down refused, nothing was dropped: receipt reversals exist/);
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Receipt reversals \(#1115\)/);
 });
 test('staff recorded receipt evidence is tenant pinned and irreversible once written', () => {

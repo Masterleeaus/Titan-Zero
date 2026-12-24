@@ -238,3 +238,39 @@ test('autonomy progress and verification routes enforce trusted session scope an
   assert.equal(res.status,503);
  }finally{await new Promise(resolve=>disabled.close(resolve));}
 });
+
+// #931/#489: owner grant and revoke take the company and actor from the session, never from the body.
+test('autonomy grant and revoke routes use the session company and actor, and refuse bad input',async()=>{
+ const calls=[];
+ const app=express();app.use(express.json());
+ app.use('/api/approvals',(req,res,next)=>{res.locals.companyId=TENANT;req.userId=req.headers['x-test-anonymous']==='1'?undefined:'owner-1';next();});
+ app.use('/api/approvals',createApprovalRouter(makeService([]),{autonomyGrants:{
+  async grant(scope,owner,body){calls.push(['grant',scope,owner,body.companyId]);return body.maxActions===99?{ok:false,reason:'invalid'}:body.maxActions===7?{ok:false,reason:'not_grantable'}:{ok:true,grant:{grantId:'g1',maxActions:body.maxActions,expiresAt:'2027-01-22T00:00:00.000Z'}};},
+  async revoke(scope,owner,grantId){calls.push(['revoke',scope,owner,grantId]);return grantId==='g1';},
+ }}));
+ const srv=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
+ const base='http://127.0.0.1:'+srv.address().port+'/api/approvals';
+ const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)});
+ const scope={domain:'sales',action:'customer_messages.send',risk:'critical',policyRevision:'team-email.v1'};
+ try{
+  const ok=await post('/autonomy-grant',{...scope,companyId:ATTACKER,maxActions:50});
+  assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');
+  assert.equal((await ok.json()).grant.grantId,'g1');
+  assert.deepEqual(calls[0],['grant',{companyId:TENANT,...scope},'owner-1',ATTACKER]);
+  assert.equal((await post('/autonomy-grant',{...scope,maxActions:99})).status,400);
+  assert.equal((await post('/autonomy-grant',{...scope,maxActions:7})).status,409);
+  assert.equal((await post('/autonomy-grant',{...scope,domain:'bad domain'})).status,400);
+  assert.equal((await post('/autonomy-grant',scope,{'x-test-anonymous':'1'})).status,401);
+  assert.equal((await post('/autonomy-revoke',{...scope,grantId:'g1'})).status,200);
+  assert.equal((await post('/autonomy-revoke',{...scope,grantId:'g2'})).status,409);
+  assert.equal((await post('/autonomy-revoke',{...scope})).status,400);
+  assert.deepEqual(calls.at(-1),['revoke',{companyId:TENANT,...scope},'owner-1','g2']);
+ }finally{await new Promise(resolve=>srv.close(resolve));}
+ const bare=express();bare.use(express.json());bare.use((req,res,next)=>{res.locals.companyId=TENANT;req.userId='u1';next();});
+ bare.use('/api/approvals',createApprovalRouter(makeService([])));
+ const disabled=await new Promise(resolve=>{const s=bare.listen(0,'127.0.0.1',()=>resolve(s));});
+ try{
+  const res=await fetch('http://127.0.0.1:'+disabled.address().port+'/api/approvals/autonomy-grant',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(scope)});
+  assert.equal(res.status,503);
+ }finally{await new Promise(resolve=>disabled.close(resolve));}
+});

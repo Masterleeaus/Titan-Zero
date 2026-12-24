@@ -29,6 +29,7 @@ import { registerReadTools, type ReadStore, type TenantReadBinding } from '../to
 import type { CustomerEmailSend } from '../tools/customer-email.ts';
 import { createKnowledgeSearchTool, type KnowledgeSearchPort } from './knowledge-retrieval.ts';
 import type { TeamAutonomyEvidence } from './team-autonomy-evidence.ts';
+import type { TeamGrantConsumer } from '../../modules/approvals/earned-autonomy-team-grants.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import { createRunEngine, type RunEngine, type RunRecord, type RunResult } from './run.ts';
 import { validOptionalContext } from './question-trim.ts';
@@ -100,6 +101,11 @@ export interface WorkforceRuntimeDeps {
    * migration 0087). Absent: nothing is recorded and the owner's progress shows no team scopes.
    */
   teamAutonomyEvidence?: TeamAutonomyEvidence;
+  /**
+   * Optional: the dispatch check for an owner's autonomy grant on Agent Team customer emails (migration 0096).
+   * Absent: every team email asks for approval.
+   */
+  teamGrant?: TeamGrantConsumer;
   /** The company this process serves. Optional at compose time; health reports identity not ready when absent or invalid. */
   companyScope?: unknown;
   /** Defaults to the store's audit log. */
@@ -294,6 +300,7 @@ export function composeWorkforceRuntime(deps: WorkforceRuntimeDeps): WorkforceRu
   const registry = createToolRegistry({
     gate, redact: deps.redact, audit, now: deps.now, companyPolicy: deps.companyPolicy,
     ...(teamEvidence !== undefined ? { onApprovedTeamSend: (event) => teamEvidence.recordApprovedSend(event) } : {}),
+    ...(deps.teamGrant !== undefined ? { teamGrant: deps.teamGrant } : {}),
   });
   registerReadTools(registry, deps.readStore, undefined, deps.tenantReads, deps.availabilityReads, deps.customerEmail);
   if (deps.courseKnowledgeSearch) registry.register(createKnowledgeSearchTool(deps.courseKnowledgeSearch, 'course_knowledge.search'));
