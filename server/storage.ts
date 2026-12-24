@@ -14,6 +14,9 @@ import { logger } from './utils/logger';
 import { db } from "./db";
 import { nanoid } from "nanoid";
 import { isCompanyId } from "./infrastructure/database/tenant-context";
+import { authorizeCampaignContactsInTransaction, readCampaignContactsInTransaction, uploadCampaignContactsInTransaction, type NativeCampaignContactScope } from "./modules/campaigns/native-campaign-contacts";
+import type { ParsedContact, CreateContactsForCampaignResult } from "./services/contact-upload-service";
+
 import { lookupUserOwnerCompany } from "./infrastructure/database/user-owner-company";
 import { 
   users, agents, knowledgeBase, campaigns, contacts, calls, 
@@ -426,6 +429,21 @@ async function lockLegacyContactsManager(tx: Pick<typeof db,"execute">, userId: 
 // Read-only authorization for the quarantined legacy delete endpoint.
 export async function assertLegacyContactsManager(userId:string,companyId:string):Promise<void> {
   await db.transaction(async tx=>{await lockLegacyContactsManager(tx,userId,companyId);});
+}
+
+// The legacy campaign table does not yet have a desk_app policy/grant.
+ // Keep the narrowly scoped transactional operations in this existing storage
+ // boundary. No new direct pool imports; actual company and actor are locked
+ // before each read or atomic upload, and every campaign/contact query is scoped.
+export type ScopedCampaignContactTx=Parameters<Parameters<typeof db.transaction>[0]>[0];
+export async function authorizeNativeCampaignContacts(scope:NativeCampaignContactScope):Promise<void>{
+  await db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);await authorizeCampaignContactsInTransaction(tx,scope);});
+}
+export async function readNativeCampaignContacts(scope:NativeCampaignContactScope):Promise<Contact[]>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return readCampaignContactsInTransaction(tx,scope);});
+}
+export async function uploadNativeCampaignContacts(scope:NativeCampaignContactScope,parsed:ParsedContact[]):Promise<CreateContactsForCampaignResult>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return uploadCampaignContactsInTransaction(tx,scope,parsed);});
 }
 
 export class DbStorage implements IStorage {

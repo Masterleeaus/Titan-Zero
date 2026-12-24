@@ -27,6 +27,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
+import { campaignMatchesWorkspace } from "@/lib/scoped-campaign-contacts";
 
 interface Contact {
   id: string;
@@ -54,6 +56,8 @@ interface Call {
 }
 
 interface Campaign {
+  companyId?:string|null;
+  userId?:string|null;
   id: string;
   name: string;
   type: string;
@@ -102,6 +106,7 @@ export default function CampaignDetail() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const currentUser = AuthStorage.getUser();
+  const workspace=useWorkspaceNavigation();
   const isAdmin = currentUser?.role === 'admin';
 
   const { data: campaign, isLoading: campaignLoading } = useQuery<Campaign>({
@@ -113,13 +118,15 @@ export default function CampaignDetail() {
     },
   });
 
-  const { data: contacts = [], isLoading: contactsLoading } = useQuery<Contact[]>({
-    queryKey: [`/api/campaigns/${id}/contacts`],
-    enabled: !!id,
-    refetchInterval: (query) => {
-      return campaign?.status === 'running' || campaign?.status === 'in-progress' ? 5000 : false;
-    },
+  const canReadContacts=campaignMatchesWorkspace(workspace,campaign);
+  const contactQuery = useQuery<Contact[]>({
+    queryKey: [`/api/campaigns/${id}/contacts`,workspace.companyId,workspace.actorId],
+    queryFn:async()=> (await apiRequest("GET",`/api/campaigns/${id}/contacts`,undefined,{expectedCompanyId:workspace.companyId,expectedActorId:workspace.actorId})).json(),
+    enabled: !!id && canReadContacts,retry:false,staleTime:0,gcTime:0,
+    refetchInterval: () => campaign?.status === 'running' || campaign?.status === 'in-progress' ? 5000 : false,
   });
+  const contactsLoading=canReadContacts && contactQuery.isLoading;
+  const contacts=canReadContacts&&!contactQuery.isFetching&&!contactQuery.isError?contactQuery.data??[]:[];
 
   const { data: calls = [] } = useQuery<Call[]>({
     queryKey: [`/api/campaigns/${id}/calls`],
@@ -1020,7 +1027,7 @@ export default function CampaignDetail() {
                   {contacts.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={campaign?.retryEnabled ? 8 : 7} className="text-center text-muted-foreground py-8">
-                        {t('campaignDetail.recipients.noContacts')}
+                        {!canReadContacts ? "Native owner or administrator access in this campaign company is required to view campaign contacts." : contactQuery.isError ? "Could not load contacts for this company." : contactQuery.isFetching ? "Loading contacts..." : t('campaignDetail.recipients.noContacts')}
                       </TableCell>
                     </TableRow>
                   )}
