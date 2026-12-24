@@ -27,6 +27,13 @@ export type CallQualification = { category?: string | null; nextAction?: string 
 
 const clean = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
+export function normalizeCallDirection(value: unknown): 'incoming' | 'outgoing' | undefined {
+  const direction = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (direction === 'incoming' || direction === 'inbound') return 'incoming';
+  if (direction === 'outgoing' || direction === 'outbound') return 'outgoing';
+  return undefined;
+}
+
 /** The Lead Inbox lead for a qualified call, or null when the call can't be one. */
 export function leadFromCall(call: CallForLead, qualification: CallQualification, receivedAt: Date): CanonicalLead | null {
   if (!call || typeof call.id !== 'string' || !call.id || !clean(call.engine)) return null;
@@ -34,7 +41,8 @@ export function leadFromCall(call: CallForLead, qualification: CallQualification
   const phone = clean(call.phoneNumber);
   const email = clean(call.email);
   const name = [clean(call.firstName), clean(call.lastName)].filter(Boolean).join(' ') || clean(call.company) || phone || 'Caller';
-  const kind = call.campaignId ? 'Campaign call' : call.callDirection === 'outgoing' ? 'Outgoing call' : 'Incoming call';
+  const direction = normalizeCallDirection(call.callDirection);
+  const kind = call.campaignId ? 'Campaign call' : direction === 'outgoing' ? 'Outgoing call' : direction === 'incoming' ? 'Incoming call' : 'Call';
   const parts = [kind, clean(call.aiSummary), clean(qualification?.category) ? 'Category: ' + clean(qualification.category) : undefined,
     clean(qualification?.nextAction) ? 'Next step: ' + clean(qualification.nextAction) : undefined].filter(Boolean);
   const result = normalizeLead('call', { name: name.slice(0, 120), phone, email, message: parts.join('. ').slice(0, MAX_MESSAGE), sourceRef: ref }, receivedAt);

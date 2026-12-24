@@ -1,15 +1,14 @@
 import type { Express, RequestHandler } from "express";
 import { platformLanguagesPublicRouter } from "../../routes/platform-languages-routes";
-import crmRoutes from "../../routes/crm-routes";
+import { mountLegacyCrmHold } from "../../connectors/leads/legacy-crm-hold";
 import { publicWidgetRoutes } from "../../modules/widget";
 import type { RouteContext } from "./shared";
 
 export function registerCrmPublicRoutes(app: Express, deps: { routeContext: RouteContext }): void {
   const { routeContext } = deps;
 
-  // CRM routes - Lead Management (isolated module)
-  // Use hybrid auth to allow both users and team members
-  app.use("/api/crm", routeContext.authenticateHybrid as unknown as import('express').RequestHandler, crmRoutes);
+  // #1358: the legacy CRM routes are retired; native Lead Inbox remains authoritative.
+  mountLegacyCrmHold(app, routeContext.authenticateToken as RequestHandler);
 
   // Public Platform Languages route - for i18n dynamic loading (no auth required)
   // Must be registered BEFORE publicWidgetRoutes to ensure specific path matches first
