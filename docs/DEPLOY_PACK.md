@@ -1,3 +1,17 @@
+# Titan Zero — current installation and update entry point
+
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
+
+Use the checked-in [deployment procedure](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/DEPLOY_PROCEDURE.md), [first-admin setup](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/INSTALLER_FIRST_BOOT.md), [staging acceptance](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MVP_STAGING_ACCEPTANCE.md), [backup plan](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/BACKUP_PLAN.md) and [migration rollback](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MIGRATION_ROLLBACK.md). Inspect the actual release SHA, environment and service configuration; preserve environment secrets, persistent data and PostgreSQL. Never reinstall or apply historical ZIP/SQL instructions to a live system. #473 and #702 own verification. This is a navigation guide, not authorization to deploy.
+
+Historical package/setup record: [original file](https://github.com/Masterleeaus/Titan-Zero/blob/02ae3e10930d67cc3badad10d55147a59450030c/docs/DEPLOY_PACK.md).
+
+---
+
+## Archived pre-23 December implementation or decision record
+
+> **Historical evidence; not current instruction, product scope, pricing, migration, authority or launch certification.** Preserve the original identifiers, commands, checks and decisions for traceability. Follow current architecture and verified owning issues above; no archived command grants permission to run or deploy anything.
+
 > **Historical pack below: superseded.** The archived DirectAdmin upload/SQL steps predate the single-app architecture and are not an approved deployment path. For the current `deploy.sh` procedure, use [DEPLOY_PROCEDURE.md](DEPLOY_PROCEDURE.md). Titan Zero targets `titanzero.pro`; the separate public site is `titanzero.io`. See [deployment architecture](INTERSERVER-DEPLOYMENT.md) and [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615).
 
 ## Current deploy procedure

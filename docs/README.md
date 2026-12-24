@@ -7,11 +7,15 @@ The chatbot-derived native PWA is Titan Zero’s primary installable mobile inte
 Read the interface specification in ../Titan-Zero.md and issues #788/#733/#1098/#802 for the native PWA design and verification.
 
 
-> **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
 
-Start with [final architecture](FINAL_PRODUCT_ARCHITECTURE.md), [interface specification](../Titan-Zero.md), [technical MVP](MVP_SCOPE.md) and #615. Documents describe target scope, not production certification. Current authority: one native platform, three role profiles, local Free plugin, paid managed or BYOK AI and customer-funded communications and complete commercial lifecycle.
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [commercial catalogue #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One cleaning-business operating system, native identity and PostgreSQL authority; Learn → Launch → Operate → Expand → Automate → Scale; three scoped portals and five delivery surfaces; 43 customer business roles; five pricing segments; independent zero-hosted Free WordPress plugin. Source inventory, dated evidence and legacy identifiers never authorize current product scope.
+
+Start with [final architecture](FINAL_PRODUCT_ARCHITECTURE.md), [interface specification](../Titan-Zero.md), [technical MVP](MVP_SCOPE.md) and #615. Documents describe target scope, not production certification. Current authority: one native platform, three role profiles, local Free plugin, paid managed/BYOK AI and customer-funded communications and complete commercial lifecycle.
 
 ## Key references
+
+- [Canonical pricing and entitlements](pricing/titan-zero-five-tier-strategy.md): five business-size plans and approval gates.
+- [Master roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615): six stages, Academy compiled knowledge and 43-role hierarchy.
 
 - [AI workforce architecture](AI_WORKFORCE_ARCHITECTURE.md): agent execution policy, connectors, communications and security gates.
 
@@ -28,7 +32,7 @@ Keep operational facts in the nearest component documentation and current task s
 
 ## Current product architecture
 - [Unified Titan Zero workspace](UNIFIED_WORKSPACE_ARCHITECTURE.md) — one customer-facing application, Titan Zero-native identity/tenancy and explicit Sorted, Scheduled, Skilled and Central migration workstreams.
-- [AI workforce architecture](AI_WORKFORCE_ARCHITECTURE.md) — reactive Assistant, proactive Agent Teams, Smart Tasks, five functional teams and nine reusable capability domains.
+- [AI workforce architecture](AI_WORKFORCE_ARCHITECTURE.md) — reactive Assistant, proactive Agent Teams, Smart Tasks, 43 customer roles, 26 internal/infrastructure identities and governed Workflow Packs.
 
 
 ## Parallel AI execution

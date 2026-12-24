@@ -23,3 +23,4 @@ Link test commands/results, required CI, staging evidence and PR/commit referenc
 
 ## Definition of done
 Close when this issue's actual acceptance criteria are verified and sufficient evidence is recorded. Do not automatically reopen an issue because optional tasks are unchecked or a checklist is absent.
+Architecture check: align with #615 (six lifecycle stages), #489 (43-role workforce), #707 (five commercial segments) and `docs/FINAL_PRODUCT_ARCHITECTURE.md`. Preserve native tenant and record authority, independent Free/technical/commercial release gates; do not revive superseded product or identity models.
