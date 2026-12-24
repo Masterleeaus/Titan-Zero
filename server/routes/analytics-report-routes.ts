@@ -21,6 +21,7 @@ import { getTwilioClient } from "../services/twilio-connector";
 import { fetchElevenLabsConversation } from "./webhook-routes";
 import PDFDocument from "pdfkit";
 import { logger } from '../utils/logger';
+import { mountLegacyDashboardHold } from './core/legacy-dashboard-hold';
 
 function formatDurationPDF(seconds: number): string {
   if (!seconds) return "0:00";
@@ -287,16 +288,8 @@ export function registerAnalyticsReportRoutes(router: Router, ctx: RouteContext)
   // ElevenLabs conversation fetch
   router.post("/api/calls/:callId/fetch-conversation", authenticateToken, fetchElevenLabsConversation);
 
-  // Dashboard Data
-  router.get("/api/dashboard", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const dashboardData = await storage.getDashboardData(req.userId!);
-      res.json(dashboardData);
-    } catch (error: any) {
-      logger.error("Get dashboard data error:", error);
-      res.status(500).json({ error: "Failed to get dashboard data" });
-    }
-  });
+  // The retired user-wide dashboard cannot return cross-company history.
+  mountLegacyDashboardHold(router, authenticateToken);
   
   // Analytics
   router.get("/api/analytics", authenticateHybrid, async (req: AuthRequest, res: Response) => {

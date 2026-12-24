@@ -3,13 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiRequest, ApiError } from "@/lib/queryClient";
+import { AuthStorage } from "@/lib/auth-storage";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { useRosterScope } from "@/pages/workforce/Roster";
 import { CockpitPanel } from "./CockpitPanel";
 import {
   listFromBody,
   mapCampaignResponsesToItems,
   mapReviewInboxToItems,
-  mapThreadsToInboxItems,
   mapWorkforceActivityToItems,
   panelsForMode,
   resolveDeskMode,
@@ -21,36 +22,37 @@ import {
 } from "./cockpit-logic";
 
 const DESK_MODE_KEY = ["/api/desk-mode"] as const;
-const INBOX_THREADS_KEY = ["/api/inbox/threads", "open"] as const;
 const CAMPAIGN_RESPONSES_KEY = ["/api/campaigns/responses"] as const;
 
-/** Open threads only. The inbox module's thread route, mounted under /api/inbox. */
-const INBOX_THREADS_URL = "/api/inbox/threads?status=open";
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
 /** Fetches a cockpit endpoint. A non-OK status throws with the reason, which the panel shows. */
-async function getJson(url: string, label: string): Promise<unknown> {
-  const res = await apiRequest("GET", url);
+type CockpitScope = {companyId:string; actorId:string};
+const scopedReadOptions = {retry:false, staleTime:0, gcTime:0, refetchOnMount:"always", refetchOnWindowFocus:true} as const;
+async function getJson(url: string, label: string, scope: CockpitScope): Promise<unknown> {
+  const res = await apiRequest("GET", url, undefined, {expectedCompanyId:scope.companyId, expectedActorId:scope.actorId});
   if (!res.ok) {
     const hint = res.status === 404 ? ", the route is not mounted on this server" : "";
     throw new Error(`${label} unavailable (HTTP ${res.status}${hint}).`);
   }
-  return res.json() as Promise<unknown>;
+  const body = await res.json() as unknown;
+  checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), scope.companyId, scope.actorId);
+  return body;
 }
 
 /** Reads GET /api/desk-mode. A failed read resolves to the default mode with a notice. */
-function useDeskModeState(): { isLoading: boolean; resolved: ResolvedDeskMode } {
+function useDeskModeState(scope: CockpitScope): { isLoading: boolean; resolved: ResolvedDeskMode } {
   const query = useQuery({
-    queryKey: DESK_MODE_KEY,
-    queryFn: () => getJson("/api/desk-mode", "Desk mode"),
-    retry: false,
+    queryKey: [...DESK_MODE_KEY,scope.companyId,scope.actorId],
+    queryFn: () => getJson("/api/desk-mode", "Desk mode", scope),
+    ...scopedReadOptions,
   });
   const outcome: DeskModeOutcome | null = query.isError
     ? { ok: false, reason: errorText(query.error, "request failed") }
-    : query.isSuccess
+    : query.isSuccess && query.isFetchedAfterMount && !query.isFetching
       ? { ok: true, body: query.data }
       : null;
   return {
@@ -97,35 +99,24 @@ function useReviewCards() {
     onAction:(item:CockpitItem)=>{if(item.action?.kind==="open")setLocation(item.action.href);} };
 }
 
-/** Open conversation threads only. Calls are never read here. */
+/** The old threads endpoint is not mounted in the native app. Keep its panel
+ * truthful and do not probe an unverified communications or parent-token route. */
 function useInboxCards() {
-  const query = useQuery({
-    queryKey: INBOX_THREADS_KEY,
-    queryFn: () => getJson(INBOX_THREADS_URL, "Inbox threads"),
-    retry: false,
-  });
-  // A 404 means the thread route is not mounted yet. That is "not connected", not a failure.
-  const notConnected = query.error instanceof Error && query.error.message.includes("HTTP 404");
-  return {
-    items: mapThreadsToInboxItems(listFromBody(query.data)),
-    isLoading: query.isLoading,
-    error: query.error && !notConnected ? errorText(query.error, "Inbox threads could not be read.") : null,
-    footnote: notConnected ? "The inbox is not connected on this server yet." : null,
-  };
+  return { items: [], isLoading: false, error: null, footnote: "The inbox is not connected on this server yet." };
 }
 
 /** Campaign responses from /api/campaigns/responses. */
-function useCampaignResponses() {
+function useCampaignResponses(scope: CockpitScope) {
   const query = useQuery({
-    queryKey: CAMPAIGN_RESPONSES_KEY,
-    queryFn: () => getJson("/api/campaigns/responses", "Campaign responses"),
-    retry: false,
+    queryKey: [...CAMPAIGN_RESPONSES_KEY,scope.companyId,scope.actorId],
+    queryFn: () => getJson("/api/campaigns/responses", "Campaign responses", scope),
+    ...scopedReadOptions,
   });
   return {
-    items: mapCampaignResponsesToItems(listFromBody(query.data)),
-    isLoading: query.isLoading,
+    items: mapCampaignResponsesToItems(listFromBody(query.isSuccess && query.isFetchedAfterMount && !query.isFetching ? query.data : undefined)),
+    isLoading: query.isPending || query.isFetching || !query.isFetchedAfterMount,
     error: query.error ? errorText(query.error, "Campaign responses could not be read.") : null,
-    footnote: sourceNote(query.data, "eventsSource"),
+    footnote: sourceNote(query.isSuccess && query.isFetchedAfterMount && !query.isFetching ? query.data : undefined, "eventsSource"),
   };
 }
 
@@ -185,8 +176,8 @@ function InboxPanel() {
   );
 }
 
-function CampaignResponsesPanel() {
-  const data = useCampaignResponses();
+function CampaignResponsesPanel(scope: CockpitScope) {
+  const data = useCampaignResponses(scope);
   return (
     <CockpitPanel
       testId="cockpit-campaign-responses"
@@ -202,7 +193,7 @@ function CampaignResponsesPanel() {
   );
 }
 
-const PANEL_COMPONENTS: Record<CockpitPanelId, ComponentType> = {
+const PANEL_COMPONENTS: Record<CockpitPanelId, ComponentType<CockpitScope>> = {
   workforce_activity: WorkforceActivityPanel,
   needs_attention: NeedsAttentionPanel,
   inbox: InboxPanel,
@@ -213,8 +204,8 @@ const PANEL_COMPONENTS: Record<CockpitPanelId, ComponentType> = {
  * The cockpit. The panels come from GET /api/desk-mode: workforce shows the workforce panels,
  * comms shows the communications panels. A failed read uses workforce and shows a notice.
  */
-export function DeskCockpit() {
-  const { isLoading, resolved } = useDeskModeState();
+export function DeskCockpit(scope: CockpitScope) {
+  const { isLoading, resolved } = useDeskModeState(scope);
 
   if (isLoading) {
     return (
@@ -240,8 +231,8 @@ export function DeskCockpit() {
           {resolved.notice}
         </p>
       )}
-      <LeftPanel />
-      <RightPanel />
+      <LeftPanel {...scope} />
+      <RightPanel {...scope} />
     </section>
   );
 }

@@ -108,3 +108,72 @@ test('the backfill migration is listed, additive and journalled', () => {
   assert.ok(journal.entries.some((e) => e.tag === '0040_backfill_user_company_memberships'));
   journal.entries.forEach((e, i) => assert.equal(e.idx, i));
 });
+
+
+test('native company membership requires the same current active undeleted actor and is private/no-store before lookup', async () => {
+  const {default:ts}=await import('typescript');
+  const {runInNewContext}=await import('node:vm');
+  const source=read('server/routes/auth-company-routes.ts');
+  const parsed=ts.createSourceFile('auth-company-routes.ts',source,ts.ScriptTarget.Latest,true);
+  let handler;
+  const visit=node=>{
+    if(ts.isCallExpression(node)&&node.expression.getText(parsed)==='router.get'&&node.arguments[0]?.getText(parsed)==='"/api/auth/companies"'){
+      assert.equal(node.arguments[1].getText(parsed),'authenticateToken');
+      assert.equal(handler,undefined);handler=node.arguments[2].getText(parsed);
+    }
+    ts.forEachChild(node,visit);
+  };
+  visit(parsed);assert.ok(handler);
+  const code=ts.transpileModule('const subject='+handler+';', {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
+  for(const mode of ['active','missing','suspended','deleted','unknown-state','wrong-actor','missing-actor','error','membership-error']){
+    const headers={};let status=200,body,usersRead=0,membershipsRead=0;
+    const res={setHeader:(key,value)=>headers[key]=value,status:value=>{status=value;return res;},json:value=>{body=value;return res;}};
+    const subject=runInNewContext(code+'subject;', {
+      storage:{getUser:async actor=>{
+        usersRead++;assert.equal(actor,'synthetic');assert.equal(headers['Cache-Control'],'private, no-store');
+        if(mode==='error')throw Error('synthetic');
+        if(mode==='missing')return null;
+        return {id:mode==='wrong-actor'?'foreign':'synthetic',companyId:null,isActive:mode==='unknown-state'?undefined:mode!=='suspended',isDeleted:mode==='deleted'};
+      }},
+      db:{select:()=>({from:()=>({where:async()=>[{id:A,name:'Synthetic company'}]})})},
+      companies:{id:'id',name:'name'},inArray:()=>{},
+      loadMemberships:async(_db,actor)=>{membershipsRead++;assert.equal(actor,'synthetic');assert.equal(headers['Cache-Control'],'private, no-store');if(mode==='membership-error')throw Error('synthetic');return [{companyId:A,role:'owner'}];},
+      membershipCompanyIds,normaliseCompanyId,logger:{error(_message,error){if(mode!=='error'&&mode!=='membership-error')throw error;}},
+    },{codeGeneration:{strings:false,wasm:false},timeout:1000});
+    await subject({userId:mode==='missing-actor'?undefined:'synthetic',user:{companyId:A}},res);
+    assert.equal(headers['Cache-Control'],'private, no-store');
+    const expected=mode==='active'?200:['missing','wrong-actor','missing-actor'].includes(mode)?401:['suspended','deleted','unknown-state'].includes(mode)?403:500;
+    assert.equal(status,expected,mode);
+    assert.equal(usersRead,mode==='missing-actor'?0:1,mode);
+    assert.equal(membershipsRead,['active','membership-error'].includes(mode)?1:0,mode);
+    if(mode==='active'){assert.equal(body.activeCompanyId,A);assert.equal(body.companies.length,1);assert.equal(body.companies[0].id,A);assert.equal(body.companies[0].role,'owner');}
+    else assert.equal(Object.hasOwn(body,'companies'),false,mode);
+  }
+});
+
+test('production dashboard mode is always mounted under native auth; off, on and malformed deployment modes fail closed correctly', async () => {
+  const {default:ts}=await import('typescript');
+  const {runInNewContext}=await import('node:vm');
+  const source=read('server/routes/auth-company-routes.ts');
+  const ast=ts.createSourceFile('auth-company-routes.ts',source,ts.ScriptTarget.Latest,true);
+  let handler;
+  const visit=node=>{
+    if(ts.isCallExpression(node)&&node.expression.getText(ast)==='router.get'&&node.arguments[0]?.getText(ast)==='"/api/auth/dashboard-mode"'){
+      assert.equal(node.arguments[1].getText(ast),'authenticateToken');
+      assert.equal(handler,undefined);handler=node.arguments[2].getText(ast);
+    }
+    ts.forEachChild(node,visit);
+  };
+  visit(ast);assert.ok(handler);
+  assert.match(read('server/routes/auth-routes.ts'),/registerAuthCompanyRoutes\(router, ctx\);/);
+  assert.match(read('server/routes/core/public-auth-routes.ts'),/app.use\(authRoutes\);/);
+  assert.match(read('server/routes.ts'),/registerPublicAuthRoutes\(app, \{ routeContext \}\);/);
+  const code=ts.transpileModule('const subject='+handler+';', {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
+  for(const [config,expectedStatus,enabled] of [[undefined,200,false],['false',200,false],['true',200,true],['TRUE',503,undefined],['',503,undefined],['other',503,undefined]]){
+    const headers={};let status=200,body;
+    const res={setHeader:(key,value)=>headers[key]=value,status:value=>{status=value;return res;},json:value=>{body=value;return res;}};
+    const subject=runInNewContext(code+'subject;', {process:{env:config===undefined?{}:{DEMO_MODE:config}}},{codeGeneration:{strings:false,wasm:false},timeout:1000});
+    subject({},res);
+    assert.equal(headers['Cache-Control'],'private, no-store');assert.equal(status,expectedStatus);assert.equal(body.enabled,enabled);
+  }
+});
