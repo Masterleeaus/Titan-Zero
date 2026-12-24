@@ -126,7 +126,11 @@ jobs:
           trap 'sudo iptables -D OUTPUT -m owner --uid-owner "$TEST_UID" ! -d 127.0.0.0/8 -j REJECT; sudo ip6tables -D OUTPUT -m owner --uid-owner "$TEST_UID" ! -d ::1/128 -j REJECT || true; rm -rf "$STAGE"' EXIT
           sudo ip6tables -I OUTPUT -m owner --uid-owner "$TEST_UID" ! -d ::1/128 -j REJECT
           sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" php "$WP_CLI" --path="$WP_DIR" plugin activate titan-zero-scheduling-enquiries-manager
+          # Exercise standalone Free on the pristine unmapped form BEFORE the connected phases.
+          # Disconnect removes a credential, not the reviewed routing map; changing a mapped form
+          # must fail closed rather than offer local slots (and must not be reset to fake local success).
+          sudo -u nobody php "$WP_CLI" --path="$WP_DIR" eval 'if (null !== TZSEM_Connected_Booking::mapping(1)) { exit(1); }'
+          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" NODE_PATH=/tmp/477-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers "$NODE" "$STAGE/diagnostic-477/installed-public-browser-ready.cjs"
           sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" "$NODE" "$STAGE/diagnostic-477/installed-booking-transport.mjs"
           TENANT_PG_DISPOSABLE=true TENANT_PG_INTEGRATION_URL=postgres://postgres:ci-only-throwaway-password@127.0.0.1:5432/postgres \
             "$NODE" --experimental-transform-types tests/postgres/diagnostic-477/installed-native-booking.mjs
-          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" NODE_PATH=/tmp/477-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers "$NODE" "$STAGE/diagnostic-477/installed-public-browser-ready.cjs"
