@@ -6,7 +6,7 @@ export function createV1RateLimit(options: { perMinute: number; now?: () => numb
   if (!Number.isSafeInteger(perMinute) || perMinute < 1) throw Error('Invalid v1 rate limit');
   const windows = new Map<string, { start: number; count: number }>();
   return (req, res, next) => {
-    const user = (req as any).user;
+    const user = (req as typeof req & { user?: { id?: unknown; companyId?: unknown } }).user;
     const key = `${typeof user?.companyId === 'string' ? user.companyId : '-'}:${typeof user?.id === 'string' ? user.id : req.ip}`;
     const at = now();
     let entry = windows.get(key);

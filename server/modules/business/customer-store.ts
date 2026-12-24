@@ -27,7 +27,7 @@ export const customerRecord = z.object({ id: z.string().uuid(), companyId: z.str
 export const customerWithProperties = customerRecord.extend({ properties: z.array(propertyRecord) });
 
 type Client = Pick<TenantQueryClient, 'query'>;
-type Row = Record<string, any> & { id: string };
+type Row = Record<string, unknown> & { id: string };
 type CustomerInput = z.infer<typeof customerFields>;
 type PropertyInput = z.infer<typeof propertyFields>;
 const CUSTOMER = `id, company_id AS "companyId", name, email, phone, notes, created_at AS "createdAt", updated_at AS "updatedAt"`;
