@@ -10,8 +10,8 @@ test('exact held v1 quote paths return a generic no-store 503 before any busines
   const rate = () => {};
   mountV1QuoteHold({ all: (...args) => calls.push(args) }, {
     authenticate: auth, rateLimit: rate,
-    get transact() { assert.fail('No tenant transaction for held quotes'); },
-    get paidPlan() { assert.fail('No paid-plan work for held quotes'); },
+    get transact() { throw new Error('No tenant transaction for held quotes'); },
+    get paidPlan() { throw new Error('No paid-plan work for held quotes'); },
   });
   assert.deepEqual([...V1_QUOTE_HOLD_PATHS], [
     '/api/v1/quotes', '/api/v1/quotes/:quoteId',
