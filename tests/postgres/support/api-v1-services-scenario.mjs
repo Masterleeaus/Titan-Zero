@@ -1,6 +1,7 @@
 // Internal API v1 (#1407) mounted scenario; run by tenant-postgres-api-v1-services.test.mjs through tsx.
 // Real JWT sign-in, roles, two-business isolation, cursor lists, Idempotency-Key replay and the OpenAPI route.
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import express from 'express';
 import pg from 'pg';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './tenancy-migration-chain.mjs';
@@ -25,7 +26,7 @@ try {
   process.env.DATABASE_URL = scratch.url;
   delete process.env.AUTH_DATABASE_URL; delete process.env.AUTH_SECRETS_ISOLATED;
   process.env.NODE_ENV = 'test';
-  process.env.JWT_SECRET = 'disposable-api-v1-test-secret';
+  process.env.JWT_SECRET = randomBytes(32).toString('hex');
   process.env.DESK_APP_DB_ROLE = 'desk_app';
   const database = await import('../../../server/db.ts');
   pool = database.pool; authPool = database.authPool;
