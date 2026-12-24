@@ -330,3 +330,44 @@ test('Assistant question validation preserves standard drafting whitespace and r
   for(const text of ['draft a note.\nMention Friday.', 'draft\t a note', 'What is a deposit?', 'Draft a message for café ☕']) assert.equal(validAssistantQuestionText(text),true);
   for(const text of [undefined,42,'',' ','\u200b','What is a deposit?\u0000','What is \u202eGST?', 'draft a note\u0007','What is \ud800?', 'x'.repeat(257)]) assert.equal(validAssistantQuestionText(text),false);
 });
+
+test('every AI path answers a used-up allowance with the limit message and no-AI plans with the usual answer', async () => {
+  const { businessCountDefinition, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL } = await import('../../server/intelligence/assistant-business-read.ts');
+  const { registry } = setup();
+  for (const tool of [JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL]) registry.register(businessCountDefinition(tool, async () => 1));
+  let reason = 'budget_exhausted';
+  const refused = async () => ({ ok: false, reason, run: null });
+  setActiveWorkforceRuntime({ draftForActor: refused, draftForBusiness: refused,
+    async draftForTeam(_co, _actor, team) { return team === 'sales' ? { ok: false, reason, run: null } : { ok: false, reason: 'model_authorization_denied', run: null }; } });
+  const app = express(); app.use(express.json());
+  registerAssistantReadRoutes(app, { registry,
+    authenticate(req, _res, next) { req.userId = context.actorId; req.user = { id: context.actorId, companyId: A }; next(); },
+    requireMember(_req, _res, next) { next(); },
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/desk/assistant/read';
+  const send = async body => { const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: res.status, data: res.ok ? (await res.json()).data : null }; };
+  const requests = [
+    { text: 'Draft a thank-you note for a customer' },
+    { text: 'revise previous draft: shorter', previousDraft: 'Thanks for choosing us.' },
+    { text: 'AI business review' },
+    { text: 'How should I price a bond clean?' },
+    { text: 'Sales team: draft a quote follow-up' },
+  ];
+  try {
+    for (const body of requests) assert.deepEqual(await send(body), { status: 200, data: { kind: 'limit' } }, body.text);
+    // Free plan, revoked or no model: plain drafts, refinement and review give the usual answer, not an error.
+    for (reason of ['model_authorization_denied', 'model_not_configured']) {
+      for (const body of requests.slice(0, 4)) assert.deepEqual(await send(body), { status: 200, data: { kind: 'unsupported' } }, reason + ': ' + body.text);
+    }
+    // A team that isn't active stays a refusal, so a paying owner isn't told to upgrade.
+    assert.equal((await send({ text: 'Operations team: draft a crew brief' })).status, 403);
+    // Temporary provider trouble stays a 503 everywhere.
+    reason = 'unavailable';
+    for (const body of requests) assert.equal((await send(body)).status, 503, body.text);
+  } finally {
+    setActiveWorkforceRuntime(null);
+    await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
+  }
+});

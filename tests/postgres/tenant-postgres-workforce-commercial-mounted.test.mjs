@@ -146,7 +146,7 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     const receipts = async co => (await db.query("SELECT outcome,accounted_micros::text AS micros FROM workforce_model_budget WHERE company_id=$1 ORDER BY created_at,settled_at", [co])).rows;
 
     // 1. No subscription, then a subscription but no owner budget: refused before any transport.
-    assert.equal((await ask(draft)).status, 403);
+    assert.deepEqual((await ask(draft)).body.data, { kind: 'unsupported' }, 'no plan gives the usual paid-plan answer, not an error');
     await subscribe('sub-a', 'owner-a', 'managed', A);
     assert.equal((await ask(draft)).status, 503);
     assert.equal(sent.length, 0);
@@ -170,7 +170,7 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     const held = (await receipts(A)).find(r => r.outcome === 'unavailable');
     assert.ok(held && Number(held.micros) > 500, 'unknown usage keeps the worst-case reservation');
     mode = 'success';
-    assert.equal((await ask(draft)).status, 503);
+    assert.deepEqual((await ask(draft)).body.data, { kind: 'limit' }, 'an exhausted monthly cap shows the limit message');
     assert.equal(sent.length, 2, 'an exhausted monthly cap never reaches transport');
     // Raising the cap with the current revision lets work resume.
     await budgets.set(A, 'owner-a', { companyMonthlyTokens: null, companyMonthlyAudMicros: 10000, expectedRevision: 1 });
@@ -245,7 +245,7 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     assert.equal((await siteAsk()).body.status,'service_error');
     assert.equal(sent.length,7);
     mode='success';
-    assert.equal((await ask(draft)).status,503);
+    assert.deepEqual((await ask(draft)).body.data,{kind:'limit'});
     assert.equal(sent.length,7,'plugin reservation exhausts the native shared monthly cap');
     const refused=await siteAsk();
     assert.equal(refused.body.status,'allowance_exhausted',JSON.stringify(refused));
@@ -260,7 +260,7 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     assert.ok(prior>0);
     await db.query(`INSERT INTO workforce_model_budget(company_id,run_id,call_id,attempt,model,budget_day,max_input_tokens,max_output_tokens,input_price_micros,output_price_micros,accounted_tokens,accounted_micros,actual_input_tokens,actual_output_tokens,outcome,settled_at,pool,funding_mode,price_currency,price_revision)
      VALUES($1,'synthetic-prior-managed',gen_random_uuid(),1,'approved',(now() AT TIME ZONE 'UTC')::date,1,1,$2,$2,1,$3,1,0,'success',now(),'team','managed','AUD','synthetic-prior-price')`,[A,prior*1_000_000,prior]);
-    assert.equal((await ask(draft)).status,503);
+    assert.deepEqual((await ask(draft)).body.data,{kind:'limit'});
     assert.equal((await siteAsk()).body.status,'allowance_exhausted');
     assert.equal(sent.length,7,'internal managed ceiling is shared across app and plugin, even with a larger owner cap');
     await setPlan('sub-a','byok');
@@ -281,7 +281,7 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     assert.equal((await siteAsk()).body.data.reason,'permission_denied');
     await db.query("UPDATE user_subscriptions SET current_period_end=(clock_timestamp() AT TIME ZONE 'UTC')-interval '1 day' WHERE id='sub-a'");
     assert.equal((await siteAsk()).body.data.reason,'plan_required');
-    assert.equal((await ask(draft)).status,403);
+    assert.deepEqual((await ask(draft)).body.data,{kind:'unsupported'});
     assert.equal(sent.length,9);
   } finally {
     setActiveWorkforceRuntime(null);
