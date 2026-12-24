@@ -38,8 +38,8 @@ export type V1Route = Readonly<{
   /** Schema of one item; list routes return {data: item[], nextCursor}. */
   response: ZodType;
   list?: boolean;
-  /** Default: owner or admin of the business. */
-  requiredRole?: 'owner' | null;
+  /** Default: owner or admin of the business. 'member' admits any current member, including staff. */
+  requiredRole?: 'owner' | 'member' | null;
   audit?: Readonly<{ action: string; resource?: (data: any, input: V1Input) => string; shouldAudit?: (data: any, input: V1Input) => boolean }>;
   run: (client: TenantQueryClient, companyId: string, input: V1Input, actor: string) => Promise<unknown>;
 }>;
