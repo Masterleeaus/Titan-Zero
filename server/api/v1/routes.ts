@@ -2,5 +2,6 @@
 import type { V1Route } from './kernel.ts';
 import { customerRoutes } from './resources/customers.ts';
 import { serviceRoutes } from './resources/services.ts';
+import { smartTaskRoutes } from './resources/smart-tasks.ts';
 
-export const V1_ROUTES: readonly V1Route[] = Object.freeze([...serviceRoutes, ...customerRoutes]);
+export const V1_ROUTES: readonly V1Route[] = Object.freeze([...serviceRoutes, ...customerRoutes, ...smartTaskRoutes]);
