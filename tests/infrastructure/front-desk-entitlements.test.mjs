@@ -50,10 +50,10 @@ function memoryPlans(initial = {}) {
  };
 }
 
-async function setup({plans = memoryPlans(), now = () => Date.now(), native = new Map(), paidAccess = plans ? async c=>native.get(c)??null : undefined} = {}) {
+async function setup({plans = memoryPlans(), now = () => Date.now(), native = new Map(), paidAccess = plans ? async c=>native.get(c)??null : undefined, planDetails} = {}) {
  const store = memoryStore();
  const service = createFrontDeskService({
-  store, plans, paidAccess,
+  store, plans, paidAccess, planDetails,
   crypto: {encrypt: (x) => `enc:${x}`, decrypt: (x) => x.slice(4)},
   model: null, featureEndpoint: 'https://superchargedat.work/api/tzfd/v1/ai', clock: now,
  });
@@ -200,4 +200,76 @@ test('the plan routes are mounted: plugin check, and platform-admin read and set
  assert.match(routes, /app\.get\(TZFD_ENTITLEMENTS_PATH, plansLimiter/);
  assert.match(routes, /app\.get\(`\$\{FRONT_DESK_PLANS_PATH\}\/:companyId`, checkAdminOrTeamMember, requireAdminPermission\("billing", "plans", "read"\)/);
  assert.match(routes, /app\.put\(`\$\{FRONT_DESK_PLANS_PATH\}\/:companyId`, checkAdminOrTeamMember, requireAdminPermission\("billing", "plans", "update"\)/);
+});
+
+function deferredDetails() {
+ let entered, release;
+ const started = new Promise(resolve=>{entered=resolve;});
+ const hold = new Promise(resolve=>{release=resolve;});
+ return {started, release, read:async (_company, grant)=>{entered();await hold;return {key_mode:grant.funding==='managed'?'managed':'own_key', usage:[], addons:[], usage_period:'2026-12'};}};
+}
+function assertSignedFree(answer,request,secret) {
+ assert.equal(answer.status,200);assert.deepEqual(JSON.parse(answer.body),{contract:ENTITLEMENTS_CONTRACT,site:SITE,plan_level:'free'});
+ assert.equal(answer.headers['X-TZFD-Nonce'],request['X-TZFD-Nonce']);
+ assert.equal(answer.headers['X-TZFD-Signature'],sign(secret,answer.headers['X-TZFD-Timestamp'],request['X-TZFD-Nonce'],answer.body));
+}
+function assertRetry(answer) {
+ assert.equal(answer.status,503);assert.deepEqual(JSON.parse(answer.body),{error:'unavailable'});assert.equal(answer.headers['X-TZFD-Signature'],undefined);
+}
+
+test('confirmed grant removal racing optional details signs fresh Free with no old details; nonce remains spent', async()=>{
+ const d=deferredDetails();const s=await setup({planDetails:d.read});const c=await s.pairSite(COMPANY,SITE);
+ s.native.set(COMPANY,fakeGrant(COMPANY,'agent_team','native'));
+ const request=ask(c.siteSecret);const pending=s.service.entitlements(request);await d.started;
+ s.native.delete(COMPANY);d.release();assertSignedFree(await pending,request,c.siteSecret);
+ assert.equal((await s.service.entitlements(request)).status,409);
+});
+for (const [label,change] of [
+ ['paid downgrade',g=>({...g,tier:'assistant'})],
+ ['funding rotation',g=>({...g,funding:'managed'})],
+ ['subscription replacement',g=>({...g,subscriptionId:'new-sub'})],
+ ['plan replacement',g=>({...g,planId:'new-plan'})],
+]) test(label+' racing awaited details requires fresh signed request, never mixes old details',async()=>{
+ const d=deferredDetails();const s=await setup({planDetails:d.read});const c=await s.pairSite(COMPANY,SITE);
+ const old=fakeGrant(COMPANY,'agent_team','native');s.native.set(COMPANY,old);
+ const request=ask(c.siteSecret);const pending=s.service.entitlements(request);await d.started;
+ const updated=change(old);s.native.set(COMPANY,updated);d.release();assertRetry(await pending);
+ assert.equal((await s.service.entitlements(request)).status,409);
+ const fresh=await s.service.entitlements(ask(c.siteSecret));assert.equal(fresh.status,200);
+ assert.equal(JSON.parse(fresh.body).plan_level,updated.tier);assert.equal(JSON.parse(fresh.body).key_mode,updated.funding==='managed'?'managed':'own_key');
+});
+test('post-details commercial lookup outage never signs stale paid level',async()=>{
+ const d=deferredDetails();let access=true;const s=await setup({planDetails:d.read,paidAccess:async()=>{if(!access)throw new Error('synthetic outage');return fakeGrant(COMPANY,'assistant','native');}});const c=await s.pairSite(COMPANY,SITE);
+ const request=ask(c.siteSecret);const pending=s.service.entitlements(request);await d.started;access=false;d.release();assertRetry(await pending);
+ assert.equal((await s.service.entitlements(request)).status,409);
+});
+for (const change of ['revoke','rotate']) test('site '+change+' during details denies old binding before sign',async()=>{
+ const d=deferredDetails();const s=await setup({planDetails:d.read});const c=await s.pairSite(COMPANY,SITE);s.native.set(COMPANY,fakeGrant(COMPANY,'assistant','native'));
+ const request=ask(c.siteSecret);const pending=s.service.entitlements(request);await d.started;
+ let newSecret;
+ if(change==='revoke')assert.equal(await s.service.revokeConnection(COMPANY,c.id),true);
+ else {newSecret=hex(32);const row=s.store.rows.get(c.id);row.secretCiphertext='enc:'+newSecret;row.pairingRevision=String(Number(row.pairingRevision)+1);}
+ d.release();const denied=await pending;assert.equal(denied.status,401);assert.equal(denied.headers['X-TZFD-Signature'],undefined);
+ if(newSecret){const fresh=await s.service.entitlements(ask(newSecret));assert.equal(fresh.status,200);assert.equal(JSON.parse(fresh.body).plan_level,'assistant');}
+});
+test('Free-to-paid transition during a slow final lookup is a retry, not stale Free or unverified paid details',async()=>{
+ let reads=0,details=0;const s=await setup({planDetails:async()=>{details++;return {};},paidAccess:async()=>++reads===1?null:fakeGrant(COMPANY,'assistant','native')});const c=await s.pairSite(COMPANY,SITE);
+ assertRetry(await s.service.entitlements(ask(c.siteSecret)));assert.equal(reads,3);assert.equal(details,0);
+});
+
+test('grant revocation during awaited post-details binding recheck is observed before sign',async()=>{
+ const d=deferredDetails();const s=await setup({planDetails:d.read});const c=await s.pairSite(COMPANY,SITE);s.native.set(COMPANY,fakeGrant(COMPANY,'assistant','native'));
+ const lookup=s.store.findActiveBySite;let bindingReads=0;
+ s.store.findActiveBySite=async(site)=>{const row=await lookup(site);if(++bindingReads===2)s.native.delete(COMPANY);return row;};
+ const request=ask(c.siteSecret);const pending=s.service.entitlements(request);await d.started;d.release();
+ assertSignedFree(await pending,request,c.siteSecret);assert.equal(bindingReads,3);
+});
+test('site secret/revision rotation during last commercial recheck suppresses old signed reply',async()=>{
+ let reads=0,s,c;const paid=fakeGrant(COMPANY,'assistant','native');
+ s=await setup({paidAccess:async()=>{if(++reads===3){const row=s.store.rows.get(c.id);row.secretCiphertext='enc:'+hex(32);row.pairingRevision=String(Number(row.pairingRevision)+1);}return paid;}});c=await s.pairSite(COMPANY,SITE);
+ const answer=await s.service.entitlements(ask(c.siteSecret));assert.equal(answer.status,401);assert.equal(answer.headers['X-TZFD-Signature'],undefined);assert.equal(reads,3);
+});
+test('an observed transient paid change cannot be revived when the old grant reappears before sign',async()=>{
+ let reads=0;const paid=fakeGrant(COMPANY,'assistant','native');const s=await setup({paidAccess:async()=>++reads===2?{...paid,funding:'managed'}:paid});const c=await s.pairSite(COMPANY,SITE);
+ assertRetry(await s.service.entitlements(ask(c.siteSecret)));assert.equal(reads,3);
 });

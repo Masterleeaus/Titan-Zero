@@ -202,9 +202,10 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    if (!SITE_PATTERN.test(site) || !bearer) return json(401, {error: 'unauthorised'});
    const connection = await store.findActiveBySite(site);
    if (!connection || !validSitePairingRevision(connection.pairingRevision)) return json(401, {error: 'unauthorised'});
+   const bound = Object.freeze({...connection});
    let secret: string;
    try {
-    secret = crypto.decrypt(connection.secretCiphertext);
+    secret = crypto.decrypt(bound.secretCiphertext);
    } catch {
     return json(503, {error: 'unavailable'});
    }
@@ -218,15 +219,40 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    if (!paidAccess) return json(503, {error: 'unavailable'});
    let level: PlanLevel;
    let grant: CommercialGrant | null;
-   try { grant=await paidAccess(connection.companyId); level=pluginGrantLevel(connection.companyId,grant); }
+   try { grant=await paidAccess(bound.companyId); level=pluginGrantLevel(bound.companyId,grant); }
    catch { return json(503, {error:'unavailable'}); }
    // Paid plan details the plugin shows (#1014): how AI is paid, renewal, add-ons, usage. Best effort: a failure
    // leaves them out and never changes or delays the plan level.
    let details: Readonly<Record<string, unknown>> | null = null;
-   if (level !== 'free' && planDetails) details = await planDetails(connection.companyId, grant).catch(() => null);
-   await store.touch(connection.id).catch(() => undefined);
-   const invalid = await liveBinding(site, connection);
+   // Snapshot the original exact commercial authority before waiting on optional details or activity tracking.
+   const originalGrant = grant ? Object.freeze({...grant}) : null;
+   if (level !== 'free' && planDetails) details = await planDetails(bound.companyId, originalGrant).catch(() => null);
+   await store.touch(bound.id).catch(() => undefined);
+   // A cancellation, downgrade, term or funding change may have occurred while details were loading.
+   // Never sign a stale paid level or mix one subscription's details with another's capability.
+   let currentGrant: CommercialGrant | null;
+   let currentLevel: PlanLevel;
+   try { currentGrant=await paidAccess(bound.companyId); currentLevel=pluginGrantLevel(bound.companyId,currentGrant); }
+   catch { return json(503, {error:'unavailable'}); }
+   const observedGrant = currentGrant ? Object.freeze({...currentGrant}) : null;
+   const invalid = await liveBinding(site, bound);
    if (invalid) return invalid;
+   // The binding lookup itself awaited storage. Sample the commercial grant again after it, and then
+   // confirm the exact original binding once more. An observed changed paid grant must not be mixed/revived.
+   let finalGrant: CommercialGrant | null;
+   let finalLevel: PlanLevel;
+   try { finalGrant=await paidAccess(bound.companyId); finalLevel=pluginGrantLevel(bound.companyId,finalGrant); }
+   catch { return json(503, {error:'unavailable'}); }
+   const finalInvalid = await liveBinding(site, bound);
+   if (finalInvalid) return finalInvalid;
+   if (finalLevel==='free') { level='free'; details=null; }
+   else if (currentLevel!==level || finalLevel!==level || !originalGrant || !observedGrant || !finalGrant ||
+    !sameCommercialGrant(originalGrant,observedGrant) || !sameCommercialGrant(originalGrant,finalGrant)) {
+    // New/different paid authority needs a fresh nonce and coherent details. A temporary retry is not a site revocation.
+    return json(503, {error:'unavailable'});
+   }
+   // These are independent store samples, not an atomic cross-store transaction or a future admission grant.
+   // Hosted dispatch still verifies the live binding and commercial authority before and after execution.
    const body = entitlementsBody(site, level, details);
    return {status: 200, headers: signedHeaders(secret, nonce, body, nowSeconds(), ENTITLEMENTS_CONTRACT), body};
   },

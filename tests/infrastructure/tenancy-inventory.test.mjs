@@ -407,3 +407,23 @@ test('API v1 customer creation receipt migration is tenant-scoped and cannot era
   assert.match(down,/ACCESS EXCLUSIVE MODE[\s\S]*down refused, nothing was dropped/);
   assert.match(read('docs/TENANCY-INVENTORY.md'),/API v1 customer creation receipts \(#1407\)/);
 });
+
+test('API v1 visit creation receipt migration is tenant-scoped, immutable to desk_app and retained on deletion', () => {
+  const sql=read('migrations/0100_api_v1_visit_creation_receipts.sql');
+  const down=read('migrations/0100_api_v1_visit_creation_receipts.down.sql');
+  assert.match(runner,/file: '0100_api_v1_visit_creation_receipts\.sql', required: true/);
+  assert.match(read('migrations/meta/_journal.json'),/"idx":97[^\n]*"tag":"0100_api_v1_visit_creation_receipts"/);
+  assert.match(sql,/PRIMARY KEY\(company_id,idempotency_key\)/);
+  assert.match(sql,/UNIQUE\(company_id,visit_id\)/);
+  assert.match(sql,/company_id uuid NOT NULL REFERENCES public\.companies\(id\) ON DELETE CASCADE/);
+  assert.doesNotMatch(sql,/REFERENCES public\.(?:visits|work_orders)/);
+  assert.match(sql,/request_hash text NOT NULL CHECK\(request_hash ~ '\^\[0-9a-f\]\{64\}\$'\)/);
+  assert.match(sql,/FORCE ROW LEVEL SECURITY/);
+  assert.match(sql,/REVOKE ALL ON public\.api_v1_visit_creation_receipts FROM PUBLIC,desk_app/);
+  assert.match(sql,/GRANT SELECT,INSERT ON public\.api_v1_visit_creation_receipts TO desk_app/);
+  assert.match(sql,/FOR SELECT TO desk_app[\s\S]*current_setting/);
+  assert.match(sql,/FOR INSERT TO desk_app[\s\S]*current_setting/);
+  assert.match(sql,/Unexpected broad desk_app API visit receipt privileges/);
+  assert.match(down,/ACCESS EXCLUSIVE MODE[\s\S]*down refused: creation receipts exist/);
+  assert.match(read('docs/TENANCY-INVENTORY.md'),/API v1 visit creation receipts \(#1407\/#1424\)/);
+});

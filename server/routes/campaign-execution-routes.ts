@@ -18,12 +18,13 @@ import { campaigns, calls, agents, phoneNumbers, incomingConnections, sipPhoneNu
 import { ElevenLabsService } from "../services/elevenlabs";
 import { ElevenLabsPoolService } from "../services/elevenlabs-pool";
 import { getPluginStatus } from "../plugins/loader";
+import {holdNativeCampaignProviderAction} from "./native-campaign-dispatch-hold";
 import { logger } from '../utils/logger';
 
 export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   const router = Router();
-  const { db, storage, authenticateHybrid, campaignExecutor, webhookDeliveryService } = ctx;
-  router.get("/api/campaigns/:id/validate", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  const { db, storage, authenticateToken, campaignExecutor, webhookDeliveryService } = ctx;
+  router.get("/api/campaigns/:id/validate", authenticateToken, holdNativeCampaignProviderAction("validate"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -51,7 +52,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Execute campaign
-  router.post("/api/campaigns/:id/execute", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/execute", authenticateToken, holdNativeCampaignProviderAction("execute"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -224,7 +225,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Cancel campaign
-  router.post("/api/campaigns/:id/cancel", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/cancel", authenticateToken, holdNativeCampaignProviderAction("cancel"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -255,7 +256,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Retry campaign
-  router.post("/api/campaigns/:id/retry", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/retry", authenticateToken, holdNativeCampaignProviderAction("retry"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -286,7 +287,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Stop campaign (legacy)
-  router.post("/api/campaigns/:id/stop", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/stop", authenticateToken, holdNativeCampaignProviderAction("stop"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -313,7 +314,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Pause campaign
-  router.post("/api/campaigns/:id/pause", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/pause", authenticateToken, holdNativeCampaignProviderAction("pause"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -367,7 +368,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Resume campaign
-  router.post("/api/campaigns/:id/resume", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/resume", authenticateToken, holdNativeCampaignProviderAction("resume"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       
@@ -488,7 +489,7 @@ export function createCampaignExecutionRoutes(ctx: RouteContext): Router {
   });
 
   // Test call for campaign
-  router.post("/api/campaigns/:id/test-call", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:id/test-call", authenticateToken, holdNativeCampaignProviderAction("test-call"), async (req: AuthRequest, res: Response) => {
     try {
       const { id } = req.params;
       const { phoneNumber } = req.body;
