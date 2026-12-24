@@ -101,11 +101,25 @@ export interface ICampaignStorage {
   restoreCampaign(id: string): Promise<void>;
 }
 
+// Scoped compatibility projections returned by the legacy Contacts routes.
+export type LegacyCampaignContact = Contact & { campaign: Pick<Campaign, "id" | "name"> | null };
+export interface LegacyDeduplicatedContact {
+  id: string;
+  phone: string;
+  email: string | null;
+  names: Array<{ firstName: string; lastName: string | null }>;
+  campaigns: Array<Pick<Campaign, "id" | "name">>;
+  status: string;
+  allStatuses: string[];
+  source: "campaign" | "call";
+  callCount: number;
+}
+
 export interface IContactStorage {
   getContact(id: string): Promise<Contact | undefined>;
   getCampaignContacts(campaignId: string): Promise<Contact[]>;
-  getUserContacts(userId: string): Promise<any[]>;
-  getUserContactsDeduplicated(userId: string): Promise<any[]>;
+  getUserContacts(userId: string, companyId: string): Promise<LegacyCampaignContact[]>;
+  getUserContactsDeduplicated(userId: string, companyId: string): Promise<LegacyDeduplicatedContact[]>;
   createContact(contact: InsertContact): Promise<Contact>;
   createContacts(contacts: InsertContact[]): Promise<Contact[]>;
 }

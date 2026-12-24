@@ -42,6 +42,7 @@ import { registerPluginEngineRoutes } from "./routes/core/plugin-engine-routes";
 import { registerPluginManagementRoutes } from "./routes/core/plugin-management-routes";
 import { registerAdminUserRoutes } from "./routes/core/admin-user-routes";
 import { registerContactsToolsRoutes } from "./routes/core/contacts-tools-routes";
+import { registerContactDirectoryRoutes } from "./routes/core/contact-directory-routes";
 import { registerClientRoutes } from "./routes/core/client-routes";
 import { registerProcurementRoutes } from "./routes/core/procurement-routes";
 import { registerVisitDispatchRoutes } from "./routes/core/visit-dispatch-routes";
@@ -174,6 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Routes: contacts and tools, see server/routes/core/contacts-tools-routes.ts
   registerContactsToolsRoutes(app);
+  registerContactDirectoryRoutes(app);
 
   // Routes: company-scoped business customers and property records.
   registerClientRoutes(app);

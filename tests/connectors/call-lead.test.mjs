@@ -35,9 +35,15 @@ test('the call processor saves qualified calls to the Lead Inbox, and the old CR
   const processor = readFileSync(new URL('../../server/engines/crm/lead-processor.service.ts', import.meta.url), 'utf8');
   assert.match(processor, /await saveCallLead\(createPostgresLeadInboxStore\(\{ pool \}\), callData/);
   const app = readFileSync(new URL('../../client/src/App.tsx', import.meta.url), 'utf8');
-  assert.equal((app.match(/<Route path="\/app\/crm"><Redirect to="\/app\/lead-inbox" \/><\/Route>/g) || []).length, 2);
+  const native = app.slice(app.indexOf("function UserRouter()"), app.indexOf("function TeamMemberRouter()"));
+  const legacy = app.slice(app.indexOf("function TeamMemberRouter()"));
+  assert.match(native, /<Route path="\/app\/crm"><Redirect to=\{contactsHref\("leads",true\)\} \/><\/Route>/);
+  assert.match(native, /<Route path="\/app\/lead-inbox"><Redirect to=\{contactsHref\("leads",true\)\} \/><\/Route>/);
+  assert.match(legacy, /<Route path="\/app\/crm"><Redirect to="\/app\/lead-inbox" \/><\/Route>/);
+  const contacts = readFileSync(new URL('../../client/src/pages/ContactsPage.tsx', import.meta.url), 'utf8');
+  assert.match(contacts, /<LeadInboxPage key=\{key\}\/>/);
   assert.doesNotMatch(app, /CRMPage/);
-  assert.equal((app.match(/<Route path="\/app\/lead-inbox" component=\{LeadInboxPage\} \/>/g) || []).length, 2);
+  assert.match(legacy, /<Route path="\/app\/lead-inbox" component=\{LeadInboxPage\} \/>/);
   const tools = readFileSync(new URL('../../client/src/pages/ToolsPage.tsx', import.meta.url), 'utf8');
   assert.match(tools, /url: "\/app\/lead-inbox"/);
   assert.doesNotMatch(tools, /url: "\/app\/crm"/);

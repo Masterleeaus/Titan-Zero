@@ -47,7 +47,8 @@ import Agents from "@/pages/Agents";
 import Voices from "@/pages/Voices";
 import PhoneNumbers from "@/pages/PhoneNumbers";
 import AllContacts from "@/pages/AllContacts";
-import CustomersPage from "@/pages/CustomersPage";
+import ContactsPage from "@/pages/ContactsPage";
+import { customerContactsHref, contactsHref } from "@/lib/contact-categories";
 import BusinessServicesPage from "@/pages/BusinessServicesPage";
 import BusinessProcurementPage from "@/pages/BusinessProcurementPage";
 import BusinessQuotesPage from "@/pages/BusinessQuotesPage";
@@ -400,8 +401,8 @@ function UserRouter() {
                 <Route path="/app/campaigns" component={Campaigns} />
                 <Route path="/app/calls/:id" component={CallDetail} />
                 <Route path="/app/calls" component={Calls} />
-                <Route path="/app/contacts" component={AllContacts} />
-                <Route path="/app/customers" component={CustomersPage} />
+                <Route path="/app/contacts" component={ContactsPage} />
+                <Route path="/app/customers"><Redirect to={customerContactsHref(window.location.search)} /></Route>
                 <Route path="/app/services" component={BusinessServicesPage} />
                 {import.meta.env.VITE_PROCUREMENT_ENABLED === "true" && <Route path="/app/procurement" component={BusinessProcurementPage} />}
                 <Route path="/app/quotes" component={BusinessQuotesPage} />
@@ -417,7 +418,7 @@ function UserRouter() {
                 <Route path="/app/bookings" component={BusinessBookingsPage} />
                 <Route path="/app/invoices" component={BusinessInvoicesPage} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm"><Redirect to="/app/lead-inbox" /></Route>
+                <Route path="/app/crm"><Redirect to={contactsHref("leads",true)} /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/billing" component={Billing} />
                 <Route path="/app/payment-result" component={PaymentResult} />
@@ -455,7 +456,7 @@ function UserRouter() {
                 <Route path="/app/connectors/callback" component={ConnectorCallbackPage} />
                 <Route path="/app/connectors" component={ConnectorsPage} />
                 <Route path="/app/follow-ups" component={FollowUpSchedulesPage} />
-                <Route path="/app/lead-inbox" component={LeadInboxPage} />
+                <Route path="/app/lead-inbox"><Redirect to={contactsHref("leads",true)} /></Route>
                 <Route path="/app/modes/marketing">{() => <ModeRouteGuard mode="marketing"><MarketingHome /></ModeRouteGuard>}</Route>
                 <Route path="/app/modes/inbox">{() => <ModeRouteGuard mode="inbox"><InboxHome /></ModeRouteGuard>}</Route>
                 <Route path="/app/chatbot-builder">{() => <ModeRouteGuard mode="chatbot"><ChatbotBuilder /></ModeRouteGuard>}</Route>

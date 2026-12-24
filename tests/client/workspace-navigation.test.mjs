@@ -44,7 +44,7 @@ test("registry: home alias and workforce subpages have correct active states", (
 test("registry: owner and administrator home shortcuts link the mounted core business pages", () => {
   for (const role of ["owner", "admin"]) {
     const hrefs = workspaceFeatures(role, false).filter(feature => feature.shortcut).map(feature => feature.href);
-    for (const href of ["/app/customers", "/app/services", "/app/quotes", "/app/jobs", "/app/bookings", "/app/invoices"]) {
+    for (const href of ["/app/contacts", "/app/services", "/app/quotes", "/app/jobs", "/app/bookings", "/app/invoices"]) {
       assert.ok(hrefs.includes(href), role + " home shortcut missing " + href);
     }
   }
