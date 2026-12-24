@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { canRemoveCustomer, scopedRows, customerPath, type CustomerDetail } from "@/lib/customer-directory";
 import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
-import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod } from "@/lib/business-invoice-form";
+import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt } from "@/lib/business-invoice-form";
 
 import { blocksNewInvoiceReceipt, INVOICE_RECEIPT_VERIFICATION_LIMIT } from "@/lib/invoice-receipt-entry-policy";
 import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
@@ -246,10 +246,12 @@ function InvoiceEditor({invoice:i,refresh,busy,actorId,isOwner=false}:{invoice:I
             verifyScope({companyId:i.companyId,actorId});
             return paymentReceipt(response.data,i,p);
           } catch(e) {
-            if (!(e instanceof ApiError) || e.status!==409 || !e.data || typeof e.data!=="object" ||
-                !("code" in e.data) || e.data.code!=="PAYMENT_EXCEEDS_BALANCE") throw e;
+            if (!(e instanceof ApiError)) throw e;
+            const refusal=definitivePaymentRefusal(e.status,e.data);
+            if(!refusal)throw e;
+            // Same company/actor and exact submitted journal under the browser lock.
             checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),i.companyId,actorId);
-            return null;
+            return refusal;
           }
         });
       });

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { ApiError, apiRequest } from "@/lib/queryClient";
+import { AuthStorage } from "@/lib/auth-storage";
+import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
@@ -24,37 +26,63 @@ function BulletList({ value }: { value: unknown }) {
   return <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-200">{rows.map((row, index) => <li key={index}>{row}</li>)}</ul>;
 }
 
-export default function AcademyPage() {
+type LearnerScope = { companyId: string; actorId: string };
+
+function currentLearnerScope(user: { id?: unknown; companyId?: unknown } | undefined): LearnerScope | null {
+  if (typeof user?.id !== "string" || typeof user.companyId !== "string" || AuthStorage.isTeamMember()) return null;
+  try {
+    const actorId = workspaceActorId(AuthStorage.getAuthHeader(), user.companyId);
+    if (actorId !== user.id) return null;
+    return { companyId: user.companyId, actorId };
+  } catch { return null; }
+}
+
+async function scopedRead<T>(path: string, scope: LearnerScope): Promise<T> {
+  const response = await apiRequest("GET", path, undefined, {
+    expectedCompanyId: scope.companyId, expectedActorId: scope.actorId,
+  });
+  const result: T = await response.json();
+  // A response sent before a company/user switch must not become visible after it.
+  checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), scope.companyId, scope.actorId);
+  return result;
+}
+
+function ScopedAcademy({ scope }: { scope: LearnerScope }) {
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
-  const courses = useQuery<CourseResponse>({ queryKey: ["/api/academy/courses"] });
-  const course = courses.data?.data.courses.find((item) => item.courseId === courseId) ?? null;
+  const prefix = ["academy", scope.companyId, scope.actorId];
+  const readOptions = { staleTime: 0, gcTime: 0, refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const, refetchOnReconnect: "always" as const, retry: false };
+  const courses = useQuery<CourseResponse>({
+    ...readOptions, queryKey: [...prefix, "courses"],
+    queryFn: () => scopedRead<CourseResponse>("/api/academy/courses", scope),
+  });
+  const course = !courses.isError ? courses.data?.data.courses.find(item => item.courseId === courseId) ?? null : null;
   const lessons = useQuery<LessonListResponse>({
-    queryKey: ["/api/academy/courses", courseId, "lessons"],
-    queryFn: async () => {
-      const response = await apiRequest("GET", `/api/academy/courses/${encodeURIComponent(courseId!)}/lessons`);
-      if (!response.ok) throw new Error("Lessons unavailable");
-      return response.json();
-    },
-    enabled: !!courseId,
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons"],
+    queryFn: () => scopedRead<LessonListResponse>(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons`, scope),
+    enabled: !!course,
   });
   const detail = useQuery<LessonResponse>({
-    queryKey: ["/api/academy/courses", courseId, "lessons", lessonId],
-    queryFn: async () => {
-      const response = await apiRequest("GET", `/api/academy/courses/${encodeURIComponent(courseId!)}/lessons/${encodeURIComponent(lessonId!)}`);
-      if (!response.ok) throw new Error("Lesson unavailable");
-      return response.json();
-    },
-    enabled: !!courseId && !!lessonId,
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", lessonId],
+    queryFn: () => scopedRead<LessonResponse>(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons/${encodeURIComponent(lessonId!)}`, scope),
+    enabled: !!course && !lessons.isError && !!lessonId,
+    refetchInterval: 30000,
   });
   useEffect(() => {
-    if (!courseId && courses.data?.data.courses.length) setCourseId(courses.data.data.courses[0].courseId);
-  }, [courseId, courses.data]);
+    if (!courseId && !courses.isError && courses.data?.data.courses.length) setCourseId(courses.data.data.courses[0].courseId);
+  }, [courseId, courses.data, courses.isError]);
   useEffect(() => {
-    if (!lessonId && lessons.data?.data.lessons.length) setLessonId(lessons.data.data.lessons[0].id);
-  }, [lessonId, lessons.data]);
+    if (!lessonId && !lessons.isError && lessons.data?.data.lessons.length) setLessonId(lessons.data.data.lessons[0].id);
+  }, [lessonId, lessons.data, lessons.isError]);
 
-  const body = detail.data?.data.lesson;
+  // React Query can retain the last successful data after a 403 or while
+  // revalidating. Never render that stale body as current authorised content.
+  const stillScoped = (() => {
+    try { checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), scope.companyId, scope.actorId); return true; }
+    catch { return false; }
+  })();
+  const body = stillScoped && course && !lessons.isError && detail.isSuccess && !detail.isFetching
+    ? detail.data.data.lesson : undefined;
   const instructions = objects(body?.instruction);
   const examples = objects(body?.workedExamples);
   const safety = objects(body?.safetyAndRegulatory);
@@ -94,7 +122,7 @@ export default function AcademyPage() {
             <div className="grid gap-5 md:grid-cols-[250px_minmax(0,1fr)]">
               <nav aria-label="Course lessons" className="space-y-1 md:max-h-[70vh] md:overflow-y-auto">
                 {lessons.isLoading && <span className="text-sm text-slate-500">Loading lessons…</span>}
-                {lessons.data?.data.lessons.map((item) => (
+                {!lessons.isError && lessons.data?.data.lessons.map((item) => (
                   <button key={item.id} onClick={() => setLessonId(item.id)}
                     className={`w-full rounded-lg px-3 py-2 text-left text-sm ${lessonId === item.id ? "bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30" : "text-slate-300 hover:bg-slate-900"}`}>
                     <span className="block leading-5">{item.title}</span>
@@ -104,8 +132,11 @@ export default function AcademyPage() {
               </nav>
 
               <article className="min-w-0 space-y-5">
-                {detail.isLoading && <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson…</div>}
-                {detail.isError && <p role="alert" className="text-sm text-amber-200">This lesson could not be loaded.</p>}
+                {detail.isFetching && <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson…</div>}
+                {detail.isError && <div role="alert" className="space-y-2 text-sm text-amber-200">
+                  <p>{detail.error instanceof ApiError && detail.error.status === 403 ? "This lesson requires an active course enrolment and completed prerequisites. Ask your manager about access." : "This lesson could not be loaded."}</p>
+                  <button className="underline" onClick={() => void detail.refetch()}>Check access again</button>
+                </div>}
                 {body && <>
                   <div>
                     <div className="mb-2 flex items-center gap-2 text-xs text-slate-500"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Published lesson</div>
@@ -115,11 +146,15 @@ export default function AcademyPage() {
                   <Section title="Learning outcomes"><BulletList value={body.learningOutcomes} /></Section>
                   {instructions.length > 0 && <Section title="Lesson"><div className="space-y-4">{instructions.map((item, index) => <div key={index}><h4 className="font-medium text-slate-100">{String(item.heading || `Section ${index + 1}`)}</h4><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-300">{String(item.body || "")}</p></div>)}</div></Section>}
                   {Array.isArray(body.procedure) && <Section title="Procedure"><ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-200">{strings(body.procedure).map((row, index) => <li key={index}>{row}</li>)}</ol></Section>}
-                  {safety.length > 0 && <Section title="Safety and regulatory notes"><div className="space-y-3">{safety.map((item, index) => <p key={index} className="text-sm leading-6 text-slate-300">{String(item.point || "")}</p>)}</div></Section>}
-                  {examples.length > 0 && <Section title="Worked examples"><div className="space-y-4">{examples.map((item, index) => <div key={index} className="rounded-lg bg-slate-900 p-4 text-sm"><p className="font-medium">{String(item.situation || "")}</p><p className="mt-2 text-slate-300">{String(item.reasoning || "")}</p></div>)}</div></Section>}
+                  {strings(body.equipmentAndPpe).length > 0 && <Section title="Equipment and personal protective equipment"><BulletList value={body.equipmentAndPpe} /></Section>}
+                  {safety.length > 0 && <Section title="Safety and regulatory notes"><div className="space-y-3">{safety.map((item, index) => <div key={index} className={item.licenceNotice === true ? "rounded-lg border border-amber-500/40 bg-amber-500/10 p-3" : ""}>{item.licenceNotice === true && <p className="mb-1 text-sm font-semibold text-amber-200"><AlertTriangle className="mr-1 inline h-4 w-4" />Licence or regulatory restriction</p>}<p className="text-sm leading-6 text-slate-300">{String(item.point || "")}</p></div>)}</div></Section>}
+                  {strings(body.qualityStandard).length > 0 && <Section title="Quality standard"><BulletList value={body.qualityStandard} /></Section>}
+                  {strings(body.documentationEvidence).length > 0 && <Section title="Documentation and evidence"><BulletList value={body.documentationEvidence} /></Section>}
+                  {examples.length > 0 && <Section title="Worked examples"><div className="space-y-4">{examples.map((item, index) => <div key={index} className="rounded-lg bg-slate-900 p-4 text-sm"><p className="font-medium">{String(item.situation || "")}</p>{typeof item.decisionPrompt === "string" && <p className="mt-2 text-slate-200">{item.decisionPrompt}</p>}<p className="mt-2 text-slate-300">{String(item.reasoning || "")}</p></div>)}</div></Section>}
                   {errors.length > 0 && <Section title="Common errors"><div className="space-y-3">{errors.map((item, index) => <div key={index} className="text-sm"><p className="font-medium">{String(item.error || "")}</p><p className="mt-1 text-slate-400">{String(item.prevention || "")}</p></div>)}</div></Section>}
                   <Section title="Summary"><BulletList value={body.summary} /></Section>
                   {Array.isArray(body.prerequisites) && <Section title="Prerequisites"><BulletList value={body.prerequisites} /></Section>}
+                  {objects(body.officialReferences).length > 0 && <Section title="Official references"><div className="space-y-3">{objects(body.officialReferences).map((reference, index) => <div key={index} className="text-sm leading-6"><p className="font-medium">{String(reference.title || "Reference")}</p>{typeof reference.url === "string" && /^https?:\/\//i.test(reference.url) && <a href={reference.url} target="_blank" rel="noopener noreferrer" className="break-all text-sky-300 underline">{reference.url}</a>}{typeof reference.covers === "string" && <p className="text-slate-400">{reference.covers}</p>}{typeof reference.checked === "string" && <p className="text-xs text-slate-500">Source checked: {reference.checked}</p>}</div>)}</div></Section>}
                   <p className="border-t border-white/10 pt-4 text-xs text-slate-500">Training content does not certify practical competence or grant a licence. Verify site requirements and current rules before acting.</p>
                 </>}
               </article>
@@ -130,4 +165,23 @@ export default function AcademyPage() {
       {course && lessons.isError && <button className="text-sm text-sky-300 underline" onClick={() => void lessons.refetch()}><ArrowLeft className="mr-1 inline h-3 w-3" />Retry lesson list</button>}
     </main>
   );
+}
+
+export default function AcademyPage() {
+  const [, refreshScope] = useState(0);
+  const auth = useQuery<{ id?: unknown; companyId?: unknown }>({
+    queryKey: ["/api/auth/me"], enabled: !AuthStorage.isTeamMember(), staleTime: 0,
+    refetchOnMount: "always", refetchOnWindowFocus: "always", retry: false,
+  });
+  useEffect(() => {
+    const refresh = () => refreshScope(value => value + 1);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("focus", refresh);
+    return () => { window.removeEventListener("storage", refresh); window.removeEventListener("focus", refresh); };
+  }, []);
+  const scope = auth.isSuccess && !auth.isFetching ? currentLearnerScope(auth.data) : null;
+  if (!scope) return <main className="mx-auto max-w-7xl p-5 text-sm text-slate-300" data-testid="academy-scope-required" role="status">
+    {auth.isFetching ? "Verifying your Academy workspace…" : "Select a valid company workspace to access published learning content."}
+  </main>;
+  return <ScopedAcademy key={scope.companyId + ":" + scope.actorId} scope={scope} />;
 }

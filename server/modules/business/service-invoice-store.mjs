@@ -1,6 +1,6 @@
 // Service invoice repository; call only from an authorized withTenant transaction.
 // All paths lock quote/invoice before writes; never catch SQL failures inside the transaction.
-import { invoiceRecord, planInvoiceAction, planPayment } from './invoice-lifecycle.mjs';
+import { invoiceRecord, planInvoiceAction, planPayment, PaymentHistoryRefusal } from './invoice-lifecycle.mjs';
 import {unchangedBusinessRow} from './business-mutation-result.mjs';
 import {BusinessHttpError} from './business-http.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,10 +89,10 @@ export async function recordServicePayment(client,companyId,invoiceId,payment,ac
  const history=await listServiceInvoiceReceipts(client,companyId,invoiceId);
  if(history?.evidence!=='recorded'||history.paidCents!==invoice.paidCents||
     history.totalCents!==invoice.totalCents||history.currency!==invoice.currency)
-  throw Error('Receipt ledger requires reconciliation');
+  throw new PaymentHistoryRefusal('unverified');
  // Never create a ledger which this application's complete-history reader
  // would immediately mark unverified. Existing exact retries return above.
- if(history.receiptCount>=RECEIPT_LIMIT)throw Error('Receipt history verification limit reached');
+ if(history.receiptCount>=RECEIPT_LIMIT)throw new PaymentHistoryRefusal('limit');
  // The database trigger is the only balance writer. Receipt and balance commit together.
  const receipt=(await client.query('INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,recorded_at,received_on,payment_reference,evidence_note,recorded_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id',[companyId,invoiceId,plan.payment.amountCents,plan.payment.currency,plan.payment.method,plan.payment.idempotencyKey,plan.payment.recordedAt,plan.payment.receivedOn,plan.payment.reference,plan.payment.evidenceNote,plan.payment.recordedBy])).rows[0];
  if(!receipt) throw Error('Payment receipt failed');

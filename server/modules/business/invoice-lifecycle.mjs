@@ -66,6 +66,17 @@ export class PaymentOverBalanceError extends Error {
   constructor() { super('Payment exceeds remaining balance'); }
 }
 
+// This error is reserved for the locked invoice writer AFTER planPayment has
+// established that no matching receipt already exists. Never construct it from
+// database error text, an uncertain transport result, or an idempotency conflict.
+export class PaymentHistoryRefusal extends Error {
+  constructor(reason) {
+    if(reason!=='unverified'&&reason!=='limit')throw TypeError('Invalid receipt refusal reason');
+    super(reason==='limit'?'Receipt history verification limit reached':'Receipt ledger requires reconciliation');
+    this.reason=reason;
+  }
+}
+
 // existingPayment must be the result of a ledger lookup for this invoice and
 // key in the same locked transaction, or null when absent. Enforce a unique
 // (company_id, invoice_id, idempotency_key) constraint in persistence.
