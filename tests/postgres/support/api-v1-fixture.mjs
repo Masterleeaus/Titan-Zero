@@ -57,7 +57,7 @@ export async function startApiV1({ visitReceipts = false, bookingReads = false, 
     const token = (user, company) => generateShortAccessToken(user, 'admin', company);
     const call = async (method, path, auth, body, headers = {}) => {
       const res = await fetch(base + path, { method, headers: { ...(auth ? { authorization: 'Bearer ' + auth } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-      return { status: res.status, body: await res.json().catch(() => null) };
+      return { status: res.status, headers: res.headers, body: await res.json().catch(() => null) };
     };
     return { db, call, token, paidPlan: company => seedPaidPlan(db, company, company === A ? 'a-owner' : 'b-owner'), owner: token('a-owner', A), admin: token('a-admin', A), member: token('a-member', A), other: token('b-owner', B), key: () => crypto.randomUUID(), close };
   } catch (error) { await close(); throw error; }
