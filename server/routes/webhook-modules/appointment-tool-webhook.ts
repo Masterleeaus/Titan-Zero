@@ -15,6 +15,7 @@
  * Respect the author's rights and Envato licensing terms.
  * ============================================================
  */
+import { legacyAppointmentWritesHeld, legacyAppointmentToolUnavailable } from "../../modules/comms/legacy-appointment-hold";
 import { Request, Response } from 'express';
 import { db } from '../../db';
 import { calls, contacts, agents, appointments, appointmentSettings } from '../../../shared/schema';
@@ -85,6 +86,7 @@ export async function handleAppointmentToolWebhook(req: Request, res: Response) 
       });
     }
 
+    if (legacyAppointmentWritesHeld()) return res.status(410).json(legacyAppointmentToolUnavailable());
     logger.info(`📅 [Appointment Webhook] Authentication successful`);
     logger.info(`   Request body:`);
 

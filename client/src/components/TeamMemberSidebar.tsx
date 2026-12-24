@@ -161,7 +161,7 @@ const ADMIN_SECTION_TABS: Record<string, { tabValue: string; icon: LucideIcon; l
 
 const FLOW_AUTOMATION_ROUTES = [
   { url: "/app/flows/forms", icon: ClipboardList, label: "Forms", group: "tools", iconColor: "text-cyan-500" },
-  { url: "/app/flows/appointments", icon: Calendar, label: "Appointments", group: "tools", iconColor: "text-rose-500" },
+  { url: "/app/flows/appointments", icon: Calendar, label: "Legacy appointment history", group: "tools", iconColor: "text-rose-500" },
 ];
 
 export function TeamMemberSidebar() {

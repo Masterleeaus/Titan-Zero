@@ -417,8 +417,8 @@ export default function Dashboard() {
                 <Calendar className="h-5 w-5 text-white" />
               </div>
               <div>
-                <p className="text-sm font-medium text-muted-foreground">{t('dashboard.appointmentsBooked')}</p>
-                <span className="text-2xl font-bold tracking-tight">{dashboard?.appointmentsBooked || 0}</span>
+                <p className="text-sm font-medium text-muted-foreground">Legacy appointment history</p>
+                <span className="text-2xl font-bold tracking-tight">Read-only</span>
               </div>
             </div>
           </CardContent>
