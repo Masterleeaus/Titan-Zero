@@ -20,8 +20,6 @@ import { generateInvoiceForTransaction } from '../../invoice-service';
 import { PaymentAuditService } from '../../audit';
 import { getStripeCurrency, getStripeClient } from './service';
 import { logger } from '../../../../utils/logger';
-import { pool } from '../../../../db';
-import { recordStripeChargeback, recordStripeCreditPurchase } from './ledger';
 import {
   stripeInvoicePaymentIntentId,
   stripeInvoiceSubscriptionId,
@@ -251,7 +249,7 @@ async function handleCreditsCheckout(
   const amount = (session.amount_total || 0) / 100;
   const gatewayId = (session.payment_intent as string) || session.id;
 
-  const recorded = await recordStripeCreditPurchase(pool, {
+  const recorded = await storage.recordStripeCreditPurchase({
     userId: metadata.userId,
     gatewayId,
     packageId,
@@ -528,7 +526,7 @@ export async function handleChargeDispute(
   }
 
   // The credit reversal, chargeback record, refunded status and suspension commit together, once per dispute (#1409).
-  const recorded = await recordStripeChargeback(pool, {
+  const recorded = await storage.recordStripeChargeback({
     chargeId,
     disputeId: dispute.id,
     reason: dispute.reason || null,

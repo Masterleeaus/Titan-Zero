@@ -37,8 +37,6 @@ import {
 } from './handlers';
 import { logger } from '../../../../utils/logger';
 import { verifyStripeWebhookEvent, StripeWebhookSecretMissingError } from './webhook-verify';
-import { recordStripeCreditPurchase } from './ledger';
-import { pool } from '../../../../db';
 import { CompanyScopeError, getCompanyScope } from '../../../../middleware/company-scope';
 import { stripeSubscriptionPeriod } from '../../subscription-company';
 import { readCommercialInput } from '../../commercial-catalogue';
@@ -193,7 +191,7 @@ router.post('/confirm-payment', authenticateToken, async (req: AuthRequest, res:
     // same transaction and lock, so whichever arrives second records nothing (#1409).
     const currencyConfig = await getStripeCurrency();
     const amount = (paymentIntent.amount / 100).toFixed(2);
-    const recorded = await recordStripeCreditPurchase(pool, {
+    const recorded = await storage.recordStripeCreditPurchase({
       userId,
       gatewayId: paymentIntent.id,
       packageId,

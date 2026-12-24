@@ -11,7 +11,15 @@
  * ============================================================
  */
 import { logger } from './utils/logger';
-import { db } from "./db";
+import { db, pool } from "./db";
+import {
+  recordStripeChargeback as recordStripeChargebackInLedger,
+  recordStripeCreditPurchase as recordStripeCreditPurchaseInLedger,
+  type ChargebackInput,
+  type ChargebackResult,
+  type CreditPurchaseInput,
+  type CreditPurchaseResult,
+} from "./engines/payment/gateways/stripe/ledger";
 import { nanoid } from "nanoid";
 import { lookupUserOwnerCompany } from "./infrastructure/database/user-owner-company";
 import { 
@@ -184,6 +192,10 @@ export interface IStorage {
   getUserCreditTransactions(userId: string): Promise<CreditTransaction[]>;
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
   addCreditsAtomic(userId: string, credits: number, description: string, stripePaymentId: string): Promise<void>;
+  /** Stripe credit purchase: payment row, credit ledger row and balance in one transaction (#1409). */
+  recordStripeCreditPurchase(input: CreditPurchaseInput): Promise<CreditPurchaseResult>;
+  /** Stripe chargeback: credit reversal, chargeback record, refunded status and suspension in one transaction (#1409). */
+  recordStripeChargeback(input: ChargebackInput): Promise<ChargebackResult>;
 
   // Tools
   getTool(id: string): Promise<Tool | undefined>;
@@ -2340,6 +2352,14 @@ export class DbStorage implements IStorage {
   }
 
   // Atomic credit purchase: creates transaction + adds credits in single DB transaction
+  recordStripeCreditPurchase(input: CreditPurchaseInput): Promise<CreditPurchaseResult> {
+    return recordStripeCreditPurchaseInLedger(pool, input);
+  }
+
+  recordStripeChargeback(input: ChargebackInput): Promise<ChargebackResult> {
+    return recordStripeChargebackInLedger(pool, input);
+  }
+
   async addCreditsAtomic(userId: string, credits: number, description: string, stripePaymentId: string): Promise<void> {
     await db.transaction(async (tx) => {
       // First create transaction record (fails on duplicate stripePaymentId)

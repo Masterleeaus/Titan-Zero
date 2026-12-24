@@ -47,14 +47,14 @@ test('a subscription checkout is idempotent per payment', () => {
 test('every Stripe credit purchase is recorded through the one-transaction ledger', () => {
   const handlers = read(STRIPE_HANDLERS);
   const credits = handlers.slice(handlers.indexOf('async function handleCreditsCheckout('), handlers.indexOf('export async function handleInvoicePaymentSucceeded('));
-  assert.match(credits, /recordStripeCreditPurchase\(pool,/);
+  assert.match(credits, /storage\.recordStripeCreditPurchase\(\{/);
   assert.match(credits, /credits_already_processed/);
   for (const write of ['addCreditsAtomic(', 'createPaymentTransaction(', 'updateUserCredits(']) {
     assert.equal(credits.includes(write), false, `the webhook credit path must not call ${write} outside the ledger`);
   }
   const routes = read(STRIPE_ROUTES);
   const confirm = routes.slice(routes.indexOf("router.post('/confirm-payment'"), routes.indexOf("router.post('/create-checkout-session'"));
-  assert.match(confirm, /recordStripeCreditPurchase\(pool,/);
+  assert.match(confirm, /storage\.recordStripeCreditPurchase\(\{/);
   for (const write of ['addCreditsAtomic(', 'createPaymentTransaction(']) {
     assert.equal(confirm.includes(write), false, `the payment-result page must not call ${write} outside the ledger`);
   }
@@ -62,7 +62,7 @@ test('every Stripe credit purchase is recorded through the one-transaction ledge
 
 test('a dispute reverses credits and suspends through the one-transaction ledger, emailing only when new', () => {
   const body = handlerBody(read(STRIPE_HANDLERS), 'handleChargeDispute');
-  const ledgerCall = body.indexOf('recordStripeChargeback(pool,');
+  const ledgerCall = body.indexOf('storage.recordStripeChargeback(');
   assert.ok(ledgerCall > 0);
   const duplicate = body.indexOf("'already_recorded'");
   assert.ok(duplicate > ledgerCall, 'an already-recorded dispute returns before any follow-up');
@@ -81,6 +81,10 @@ test('the ledger commits each event in one transaction under a per-event lock', 
   assert.ok(begin > 0 && lock > begin && commit > lock && rollback > commit);
   assert.match(ledger, /`stripe-credit-purchase:\$\{input\.gatewayId\}`/);
   assert.match(ledger, /`stripe-dispute:\$\{input\.disputeId\}`/);
+  // storage hands the ledger the app's pool, so the handlers never touch the database outside it.
+  const storage = read('server/storage.ts');
+  assert.match(storage, /return recordStripeCreditPurchaseInLedger\(pool, input\)/);
+  assert.match(storage, /return recordStripeChargebackInLedger\(pool, input\)/);
 });
 
 test('a refund is recorded once per charge', () => {
