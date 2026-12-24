@@ -176,6 +176,7 @@ export function createAuthRoutes(ctx: RouteContext): Router {
   }));
 
   router.post("/api/auth/forgot-password/verify-otp", authRateLimiter, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
     try {
       const { email, otpCode } = req.body;
 
@@ -221,6 +222,7 @@ export function createAuthRoutes(ctx: RouteContext): Router {
   });
 
   router.post("/api/auth/forgot-password/reset", authRateLimiter, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
     try {
       const { email, newPassword, resetToken } = req.body;
 
