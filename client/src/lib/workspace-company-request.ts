@@ -36,3 +36,10 @@ export function checkedWorkspaceAuthorization(
   }
   throw new Error("Your company or user session changed. Reload the workspace before saving.");
 }
+
+// Non-authoritative client claim parsing for a scoped, server-verified discovery.
+export function workspaceIdentity(authorization: string | null | undefined): { companyId: string; actorId: string } | null {
+  const claims = workspaceClaims(authorization);
+  if (typeof claims?.companyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(claims.companyId) || !validWorkspaceActor(claims.userId)) return null;
+  return { companyId: claims.companyId, actorId: claims.userId };
+}
