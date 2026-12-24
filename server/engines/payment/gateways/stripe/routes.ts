@@ -221,7 +221,7 @@ router.post('/confirm-payment', authenticateToken, async (req: AuthRequest, res:
       }
       await generateInvoiceForTransaction(recorded.transactionId);
       await emailService.sendPurchaseConfirmation(recorded.transactionId);
-    } catch (followUpError: any) {
+    } catch (followUpError) {
       logger.error('Credits recorded, but the audit line, invoice or confirmation failed', followUpError, 'Stripe');
     }
 

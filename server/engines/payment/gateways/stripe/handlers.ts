@@ -272,7 +272,7 @@ async function handleCreditsCheckout(
     }
     await generateInvoiceForTransaction(recorded.transactionId);
     await emailService.sendPurchaseConfirmation(recorded.transactionId);
-  } catch (followUpError: any) {
+  } catch (followUpError) {
     logger.error(`❌ [Stripe] Credits recorded, but the audit line, invoice or confirmation failed:`, followUpError);
   }
 
@@ -553,7 +553,7 @@ export async function handleChargeDispute(
       recorded.currency,
       dispute.reason
     );
-  } catch (auditError: any) {
+  } catch (auditError) {
     logger.error(`❌ [Stripe] Chargeback recorded, but the audit line failed:`, auditError);
   }
   try {
