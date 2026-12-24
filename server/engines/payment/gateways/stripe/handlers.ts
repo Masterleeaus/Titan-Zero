@@ -68,7 +68,16 @@ export async function handleCheckoutSessionCompleted(
       return handleSubscriptionCheckout(session, metadata);
     });
   } else if (metadata.type === 'credits') {
-    return handleCreditsCheckout(session, metadata);
+    // Stripe redelivers an event when a reply is slow or fails. A copy that finds the purchase already recorded
+    // must not award the credits again (#1409): payment_transactions has no unique key on the gateway id.
+    const gatewayId = (session.payment_intent as string) || session.id;
+    return withPaymentEvent(gatewayId, async () => {
+      const existing = await storage.getPaymentTransactionByGatewayId('stripe', gatewayId);
+      if (existing) {
+        return { success: true, action: 'credits_already_processed', userId: metadata.userId, transactionId: existing.id };
+      }
+      return handleCreditsCheckout(session, metadata);
+    });
   }
 
   return { success: false, error: 'Unknown checkout type' };
@@ -540,9 +549,18 @@ export async function handleChargeDispute(
     return { success: false, error: 'No charge ID in dispute' };
   }
 
+  // A redelivered dispute must not reverse the credits, record the chargeback or email the owner twice (#1409).
+  return withPaymentEvent(`dispute:${dispute.id}`, () => applyChargeDispute(dispute, chargeId));
+}
+
+async function applyChargeDispute(dispute: Stripe.Dispute, chargeId: string): Promise<HandlerResult> {
   const transaction = await storage.getPaymentTransactionByGatewayId('stripe', chargeId);
-  
+
   if (transaction) {
+    const recorded = await storage.getTransactionRefunds(transaction.id);
+    if (recorded.some((refund) => refund.gatewayRefundId === dispute.id)) {
+      return { success: true, action: 'dispute_already_processed', userId: transaction.userId, transactionId: transaction.id };
+    }
     const userId = transaction.userId;
     const user = await storage.getUser(userId);
     

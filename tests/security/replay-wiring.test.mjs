@@ -1,5 +1,5 @@
-// Wiring regression test: the replay guard must be called by the Stripe and Plivo webhook routes,
-// and only after signature verification passes.
+// Wiring regression test: Plivo webhooks call the replay guard after signature verification; the mounted Stripe
+// webhook verifies first and its money-moving handlers are idempotent per event.
 // Static source test: no server, database or network is started.
 // Run: node --test --experimental-transform-types tests/security/replay-wiring.test.mjs
 import test from 'node:test';
@@ -8,25 +8,65 @@ import fs from 'node:fs';
 
 const read = (rel) => fs.readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 
-const STRIPE_ROUTES = 'server/routes/stripe-routes.ts';
+const STRIPE_ROUTES = 'server/engines/payment/gateways/stripe/routes.ts';
+const STRIPE_HANDLERS = 'server/engines/payment/gateways/stripe/handlers.ts';
 const PLIVO_ROUTES = 'server/engines/plivo/routes/plivo-webhooks.ts';
 
-test('stripe-routes.ts imports createReplayGuard and builds a guard', () => {
+// The mounted Stripe webhook (#1409) has no in-memory replay guard: Stripe redelivers an event after a slow or
+// failed reply, so the same event id can arrive again legitimately. Every handler that moves money or credits
+// instead takes a per-event lock and returns early when the event is already recorded.
+function handlerBody(src, name) {
+  const start = src.indexOf(`export async function ${name}(`);
+  assert.ok(start >= 0, `${name} not found`);
+  const next = src.indexOf('\nexport async function ', start + 1);
+  return src.slice(start, next === -1 ? undefined : next);
+}
+
+test('mounted Stripe webhook dispatches only after signature verification', () => {
   const src = read(STRIPE_ROUTES);
-  assert.match(src, /import\s*\{\s*createReplayGuard\s*\}\s*from\s*'\.\.\/middleware\/webhook-replay'/);
-  assert.match(src, /const\s+stripeReplayGuard\s*=\s*createReplayGuard\(/);
+  const start = src.indexOf("router.post('/webhook'");
+  assert.ok(start >= 0, "router.post('/webhook') must exist");
+  const handler = src.slice(start);
+  const verify = handler.indexOf('verifyStripeWebhookEvent(');
+  const dispatch = handler.indexOf('switch (event.type)');
+  assert.ok(verify > 0 && dispatch > verify, 'events are handled only after verification');
 });
 
-test('stripe webhook checks the replay guard after constructEvent and before event handling', () => {
-  const src = read(STRIPE_ROUTES);
-  const verify = src.indexOf('stripe.webhooks.constructEvent(');
-  const check = src.indexOf('stripeReplayGuard.check(');
-  const dispatch = src.indexOf('switch (event.type)', verify);
-  assert.ok(verify > 0, 'constructEvent call not found');
-  assert.ok(check > verify, 'replay check must come after signature verification');
-  assert.ok(dispatch > check, 'replay check must come before event dispatch');
-  assert.match(src, /eventId:\s*event\.id/);
-  assert.match(src, /if\s*\(\s*!replay\.accepted\s*\)\s*\{[\s\S]*?status\(409\)/);
+test('checkout completion is idempotent per payment for subscriptions and credits', () => {
+  const body = handlerBody(read(STRIPE_HANDLERS), 'handleCheckoutSessionCompleted');
+  assert.match(body, /subscription_already_processed/);
+  assert.match(body, /credits_already_processed/);
+  const subscription = body.indexOf('subscription_already_processed');
+  const credits = body.indexOf('credits_already_processed');
+  for (const at of [subscription, credits]) {
+    const lock = body.lastIndexOf('withPaymentEvent(gatewayId', at);
+    assert.ok(lock >= 0 && at - lock < 400, 'the check runs inside a per-event lock');
+    assert.match(body.slice(lock, at), /getPaymentTransactionByGatewayId\('stripe', gatewayId\)/);
+  }
+  // Credits are only awarded behind that check.
+  assert.ok(body.indexOf('handleCreditsCheckout(') > credits, 'credits are awarded only after the duplicate check');
+});
+
+test('a renewal is recorded once per payment', () => {
+  const body = handlerBody(read(STRIPE_HANDLERS), 'handleInvoicePaymentSucceeded');
+  assert.match(body, /withPaymentEvent\(gatewayId/);
+  assert.match(body, /renewal_already_processed/);
+});
+
+test('a dispute reverses credits and suspends once per dispute', () => {
+  const src = read(STRIPE_HANDLERS);
+  assert.match(handlerBody(src, 'handleChargeDispute'), /withPaymentEvent\(`dispute:\$\{dispute\.id\}`/);
+  const apply = src.slice(src.indexOf('async function applyChargeDispute('));
+  const check = apply.indexOf('dispute_already_processed');
+  assert.ok(check > 0, 'the dispute is checked against recorded refunds');
+  assert.match(apply.slice(0, check), /refund\.gatewayRefundId === dispute\.id/);
+  for (const effect of ['updateUserCredits(', 'createRefund(', 'sendAccountSuspended(']) {
+    assert.ok(apply.indexOf(effect) > check, `${effect} runs only after the duplicate check`);
+  }
+});
+
+test('a refund is recorded once per charge', () => {
+  assert.match(handlerBody(read(STRIPE_HANDLERS), 'handleChargeRefunded'), /refund_already_exists/);
 });
 
 test('plivo-webhooks.ts imports createReplayGuard and builds a guard', () => {
