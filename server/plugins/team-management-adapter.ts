@@ -11,6 +11,7 @@
 
 import { isRetiredCrmPath } from "../connectors/leads/legacy-crm-hold.ts";
 import { isNativeDeskCustomerPath } from "../routes/core/customer-transaction-access.ts";
+import { isNativeV1Path } from "../api/v1/native-auth.ts";
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -225,7 +226,7 @@ export function isNativeCampaignDispatchPath(method:string,path:string):boolean 
 // The retired CRM denial must also see the original bearer, never a parent token.
 export function preserveNativeContactsAuth(middleware: (req: Request, res: Response, next: NextFunction) => void) {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (isNativeContactsPath(req.path)||isNativeCampaignCorePath(req.method,req.path)||isNativeCampaignDispatchPath(req.method,req.path)||isRetiredCrmPath(req.path)||isNativeDeskCustomerPath(req.method,req.path)) return next();
+    if (isNativeContactsPath(req.path)||isNativeCampaignCorePath(req.method,req.path)||isNativeCampaignDispatchPath(req.method,req.path)||isRetiredCrmPath(req.path)||isNativeV1Path(req.path)||isNativeDeskCustomerPath(req.method,req.path)) return next();
     return middleware(req,res,next);
   };
 }
