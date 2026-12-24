@@ -9,6 +9,7 @@ import { API_V1_PREFIX, mountV1Routes, type V1Deps } from './kernel.ts';
 import { buildOpenApi } from './openapi.ts';
 import { createV1RateLimit } from './rate-limit.ts';
 import { V1_ROUTES } from './routes.ts';
+import { mountV1QuoteHold } from './quote-hold.ts';
 
 export { V1_ROUTES };
 export const API_V1_OPENAPI_PATH = `${API_V1_PREFIX}/openapi.json`;
@@ -24,5 +25,6 @@ export function registerApiV1(app: Express, overrides: Partial<V1Deps> = {}): vo
   };
   const document = buildOpenApi(V1_ROUTES);
   app.get(API_V1_OPENAPI_PATH, deps.authenticate, (_req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json(document); });
+  mountV1QuoteHold(app, deps);
   mountV1Routes(app, V1_ROUTES, deps);
 }
