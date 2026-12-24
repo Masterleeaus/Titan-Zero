@@ -2,7 +2,7 @@
  * All reads/writes use the canonical tenant transaction, never a supplied company
  * from the WordPress request. Re-pairing changes paired_at, invalidating the grant.
  */
-import type { SitePrincipal, PaidCommand } from './paid-command.ts';
+import { validPaidGrantRevision, type SitePrincipal, type PaidCommand } from './paid-command.ts';
 import type { InTenant, PgQuery } from './store-pg.ts';
 import { validSitePairingRevision } from '../../workforce/runtime/site-model-identity.ts';
 
@@ -35,7 +35,24 @@ export function createPaidSiteGrantStore(inTenant:InTenant) {
   if(typeof row.revision!=='string'||!REVISION.test(row.revision)||!(row.pairedAt instanceof Date)||!Number.isFinite(row.pairedAt.getTime()))return null;
   return {assistant:row.assistant===true,team:row.team===true,revision:row.revision,pairedAt:row.pairedAt.toISOString()};
  };
+ async function allowedGeneration(principal:SitePrincipal,command:PaidCommand):Promise<string|null> {
+  if(principal.kind!=='front_desk_site'||!validSitePairingRevision(principal.pairingRevision)||
+    !['assistant.draft','team.start','team.status','team.lookup'].includes(command.kind)) return null;
+  try {
+   const grant=await inTenant(principal.companyId,async db=>{
+    const rows=(await db.query(
+     `SELECT ${fields} FROM public.tzfd_site_connections WHERE company_id=$1::uuid AND id=$2::uuid
+      AND site_id=$3 AND status='active' AND paired_at IS NOT NULL AND extract(epoch from paired_at)::text=$4`,
+     [principal.companyId,principal.connectionId,principal.siteId,principal.pairingRevision])).rows;
+    if(rows.length!==1||typeof rows[0].assistant!=='boolean'||typeof rows[0].team!=='boolean')return null;
+    return result(rows);
+   });
+   return grant && validPaidGrantRevision(principal.pairingRevision,grant.revision) &&
+     (command.kind==='assistant.draft' ? grant.assistant : grant.team) ? grant.revision : null;
+  } catch { return null; }
+ }
  return {
+  allowedGeneration,
   async get(companyId:string,connectionId:string,actorId:string):Promise<PaidSiteGrantView|null> {
    return inTenant(companyId,async db=>{
     await requireGrantActor(db,companyId,actorId);
@@ -69,14 +86,7 @@ export function createPaidSiteGrantStore(inTenant:InTenant) {
    });
   },
   async allows(principal:SitePrincipal,command:PaidCommand):Promise<boolean> {
-   if(principal.kind!=='front_desk_site'||!validSitePairingRevision(principal.pairingRevision)) return false;
-   try {
-    const grant=await inTenant(principal.companyId,async db=>result((await db.query(
-     `SELECT ${fields} FROM public.tzfd_site_connections WHERE company_id=$1::uuid AND id=$2::uuid
-      AND site_id=$3 AND status='active' AND paired_at IS NOT NULL AND extract(epoch from paired_at)::text=$4`,
-     [principal.companyId,principal.connectionId,principal.siteId,principal.pairingRevision])).rows));
-    return !!grant && (command.kind==='assistant.draft' ? grant.assistant : grant.team);
-   } catch { return false; }
+   return (await allowedGeneration(principal,command))!==null;
   },
  };
 }

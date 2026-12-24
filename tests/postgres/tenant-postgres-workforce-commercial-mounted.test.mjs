@@ -124,7 +124,7 @@ test('production commercial Assistant: managed and BYOK reach transport with the
     const grants = createPaidSiteGrantStore(tenant);
     const siteStore = createPostgresFrontDeskStore({pool, inTenant:tenant});
     const service = createFrontDeskService({store:siteStore, crypto:{encrypt:x=>x,decrypt:x=>x}, model:null,
-      featureEndpoint:'https://example.invalid', paidAccess:createPluginCommercialEntitlement(pool), paidGrant:grants.allows, paidDispatch:dispatchPaidFrontDesk});
+      featureEndpoint:'https://example.invalid', paidAccess:createPluginCommercialEntitlement(pool), paidGrantRevision:grants.allowedGeneration, paidDispatch:dispatchPaidFrontDesk});
     const app = express();
     app.post('/api/tzfd/v1/ai', express.raw({type:'application/json'}), async (req,res)=>{
       const answer=await service.handleAi(req.body,req.headers);
