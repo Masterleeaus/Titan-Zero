@@ -277,3 +277,27 @@ test("mounted invoice payment refusal checks response type and current scope bef
  const page=readFileSync(new URL("../../client/src/pages/BusinessInvoicesPage.tsx",import.meta.url),"utf8");
  assert.match(page,/if \(!\(e instanceof ApiError\)\) throw e;\s*const refusal=definitivePaymentRefusal\(e.status,e.data\);\s*if\(!refusal\)throw e;[\s\S]*?checkedWorkspaceAuthorization\(AuthStorage.getAuthHeader\(\),i.companyId,actorId\);\s*return refusal;/);
 });
+
+test("exact recorded-then-reversed outcome clears the matching pending retry, not a no-write",async()=>{
+ const durable=memoryStore(),legacy=memoryStore(),p=makePayment(invoice,"10","cash","reversed-key"),create=async()=>p;
+ const valid={error:"Recorded then reversed",code:"RECEIPT_REVERSED",paymentOutcome:"recorded_then_reversed"};
+ assert.deepEqual(definitivePaymentRefusal(409,valid),{kind:"recorded_then_reversed"});
+ for(const body of [{error:"Reversed",code:"RECEIPT_REVERSED"},{...valid,paymentOutcome:"not_recorded"},{...valid,code:"PAYMENT_IDEMPOTENCY_CONFLICT"}])assert.equal(definitivePaymentRefusal(409,body),undefined);
+ await assert.rejects(executePaymentAttempt(invoice,actor,null,durable,legacy,create,async()=>{throw Error("lost reply");}),/lost reply/);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+ await assert.rejects(executePaymentAttempt(invoice,actor,p,durable,legacy,create,async()=>{throw Error("ambiguous reversal");}),/ambiguous reversal/);
+ await assert.rejects(executePaymentAttempt(invoice,otherActor,p,durable,legacy,create,async()=>definitivePaymentRefusal(409,valid)),/another or unverified session/);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+ const result=await executePaymentAttempt(invoice,actor,p,durable,legacy,async()=>{throw Error("must not create new key");},async sent=>{assert.deepEqual(sent,p);return definitivePaymentRefusal(409,valid);});
+ assert.equal(result.receiptId,null);assert.match(result.warning,/previously recorded receipt was reversed/i);assert.doesNotMatch(result.warning,/not recorded/);
+ assert.equal(readPaymentJournal(invoice,actor,durable,legacy),null);
+ const retry=makePayment(invoice,"10","cash","fresh-after-reversal");
+ assert.deepEqual(await executePaymentAttempt(invoice,actor,null,durable,legacy,async()=>retry,async()=>q),{receiptId:q,warning:null});
+});
+test("recorded-then-reversed terminal preserves saved retry if cleanup fails",async()=>{
+ const durable=memoryStore(),legacy=memoryStore(),p=makePayment(invoice,"10","cash","reversed-key");
+ persistPaymentJournal(invoice,actor,p,durable,legacy);durable.removeItem=()=>{};
+ const result=await executePaymentAttempt(invoice,actor,p,durable,legacy,async()=>p,async()=>({kind:"recorded_then_reversed"}));
+ assert.equal(result.receiptId,null);assert.match(result.warning,/previously recorded receipt was reversed.*saved retry could not be cleared/i);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+});

@@ -136,6 +136,7 @@ test('payments read canonical receipts with their invoice id; other states have 
   const rows = await listCanonicalPayments(db, A, { limit: 10 });
   assert.match(db.calls[0].text, /FROM public\.service_invoice_payments p/);
   assert.match(db.calls[0].text, /p\.company_id=\$1::uuid AND p\.company_id=nullif\(current_setting\('app\.company_id',true\),''\)::uuid/);
+  assert.match(db.calls[0].text, /NOT EXISTS\s*\(SELECT 1 FROM public\.service_invoice_payment_reversals r\s+WHERE r\.company_id=p\.company_id AND r\.invoice_id=p\.invoice_id AND r\.payment_id=p\.id\)/);
   assert.deepEqual(db.calls[0].values, [A, 10]);
   assert.deepEqual(rows, [{
     companyId: A, id: '44444444-4444-4444-8444-444444444444', invoiceId: INV, type: 'bank_transfer', amount: '23.45',

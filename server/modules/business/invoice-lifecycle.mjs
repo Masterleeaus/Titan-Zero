@@ -66,6 +66,9 @@ export class PaymentOverBalanceError extends Error {
   constructor() { super('Payment exceeds remaining balance'); }
 }
 
+// Exact saved receipt identity was verified; an existing reversal is not a no-write refusal.
+export class PaymentAlreadyReversed extends Error { constructor() { super('Receipt was recorded then reversed'); } }
+
 // This error is reserved for the locked invoice writer AFTER planPayment has
 // established that no matching receipt already exists. Never construct it from
 // database error text, an uncertain transport result, or an idempotency conflict.
@@ -96,6 +99,7 @@ export function planPayment(companyId, invoice, payment, existingPayment, now) {
     receivedOn: payment.receivedOn, reference: payment.reference, evidenceNote: payment.evidenceNote, recordedBy: payment.recordedBy };
   if (existingPayment !== null) {
     if (!existingPayment || !id(existingPayment.id) || Object.entries(ledger).some(([k, v]) => existingPayment[k] !== v)) throw Error('Payment idempotency conflict');
+    if (existingPayment.reversed === true) throw new PaymentAlreadyReversed();
     // An exact key proves identity, not that the locked invoice reflects the receipt.
     // Never acknowledge a replay against inconsistent canonical paid evidence.
     if (invoice.paidCents < existingPayment.amountCents) throw Error('Receipt balance mismatch');

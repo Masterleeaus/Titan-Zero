@@ -19,7 +19,7 @@ test('multi-line quote immutable exact pricing, replay, lifecycle and tenant iso
   await db.query('CREATE TABLE user_company_memberships(user_id varchar NOT NULL REFERENCES users(id),company_id uuid NOT NULL,role text NOT NULL,PRIMARY KEY(user_id,company_id))');
   await db.query("CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,company_id uuid NOT NULL,user_id varchar REFERENCES users(id),action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text)");
   await db.query("INSERT INTO companies VALUES($1,'A'),($2,'B')",[A,B]);
-  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0050_business_api_authority','0051_quote_price_snapshots','0065_multiline_quotes'])await db.query(readMigration(m));
+  for(const m of ['0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0097_service_invoice_payment_reversals','0050_business_api_authority','0051_quote_price_snapshots','0065_multiline_quotes'])await db.query(readMigration(m));
   await db.query(readMigration('0065_multiline_quotes'));
   const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer') RETURNING id",[A])).rows[0].id;
   const service=async(co,name,rate)=>(await db.query("INSERT INTO business_services(company_id,name,pricing_mode,rate_cents,currency,duration_minutes) VALUES($1,$2,'fixed',$3,'AUD',60) RETURNING id",[co,name,rate])).rows[0].id;
