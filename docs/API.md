@@ -38,5 +38,6 @@ Creates need an `Idempotency-Key` header holding a new UUID. Retrying with the s
 | Resource | Operations |
 |---|---|
 | Services | `GET /services`, `POST /services`, `GET /services/{serviceId}`, `PUT /services/{serviceId}` (archive with `active: false`; no hard delete) |
+| Smart Tasks | `GET /smart-tasks` (the four Smart Tasks an owner can turn on, with state and schedule), `GET /smart-tasks/{taskId}`, `GET /smart-tasks/{taskId}/runs` (recent runs, newest first). Read only for now: turning a task on or off and changing it stay on the Settings routes. |
 
 The next resources, in order: customers and properties, quotes, jobs and visits, invoices and payments, bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.
