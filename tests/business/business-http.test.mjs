@@ -1,4 +1,4 @@
-import {PaymentOverBalanceError} from '../../server/modules/business/invoice-lifecycle.mjs';
+import {PaymentOverBalanceError,PaymentHistoryRefusal,PaymentAlreadyReversed} from '../../server/modules/business/invoice-lifecycle.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {businessHandler,BusinessHttpError} from '../../server/modules/business/business-http.mjs';
@@ -20,7 +20,7 @@ function setup(options={}){
   transact:async(co,work)=>{calls.push(['begin',co]);try{const value=await work(client);calls.push(['commit']);return value;}catch(e){calls.push(['rollback']);throw e;}},
   parse:options.parse??(()=>({})),
   run:async(c,co,i)=>{assert.equal(c,client);calls.push(['run',co,i]);if(options.runError)throw options.runError;return options.notFound?null:options.result??{id:record};},
-  action:options.read?null:'business.job.create',resource:options.resource??(data=>data.id),shouldAudit:options.shouldAudit,requiredRole:options.requiredRole,paidPlan:options.paidPlan,log:e=>logs.push(e)
+  action:options.read?null:options.action??'business.job.create',resource:options.resource??(data=>data.id),shouldAudit:options.shouldAudit,requiredRole:options.requiredRole,paidPlan:options.paidPlan,log:e=>logs.push(e)
  });
  return {req,res,handler,calls,logs,client};
 }
@@ -128,4 +128,35 @@ test('a paid-plan action checks the plan after the role and before any work',asy
  const member=await invoke(setup({role:'member',paidPlan:async()=>{throw Error('must not be asked');}}));
  assert.equal(member.res.statusCode,403,'role is checked first, so plan status is not revealed to members');
  const none=await invoke(setup({paidPlan:null}));assert.equal(none.res.statusCode,200);
+});
+
+test('only typed payment-history refusal on the recording route attests definitive no-write',async()=>{
+ for(const [reason,code] of [['unverified','PAYMENT_LEDGER_UNVERIFIED'],['limit','PAYMENT_HISTORY_LIMIT']]){
+  const error=new PaymentHistoryRefusal(reason);
+  const refused=await invoke(setup({action:'business.payment.record',runError:error}));
+  assert.equal(refused.res.statusCode,409);
+  assert.equal(refused.res.body.code,code);
+  assert.equal(refused.res.body.paymentOutcome,'not_recorded');
+  assert.deepEqual(refused.calls.map(x=>x[0]),['begin','role','run','rollback']);
+  for(const options of [{action:'business.payment.record',runError:Error(error.message)},{runError:error}]){
+   const ambiguous=await invoke(setup(options));
+   assert.equal(ambiguous.res.statusCode,409);
+   assert.equal(ambiguous.res.body.code,code);
+   assert.equal(Object.hasOwn(ambiguous.res.body,'paymentOutcome'),false);
+  }
+ }
+ assert.throws(()=>new PaymentHistoryRefusal('unknown'),TypeError);
+});
+
+test('only the typed exact recorded-then-reversed outcome on payment recording attests reversal',async()=>{
+ const error=new PaymentAlreadyReversed();
+ const reversed=await invoke(setup({action:'business.payment.record',runError:error}));
+ assert.equal(reversed.res.statusCode,409);
+ assert.equal(reversed.res.body.code,'RECEIPT_REVERSED');
+ assert.equal(reversed.res.body.paymentOutcome,'recorded_then_reversed');
+ assert.deepEqual(reversed.calls.map(x=>x[0]),['begin','role','run','rollback']);
+ for(const options of [{action:'business.payment.record',runError:Error(error.message)},{runError:error},{action:'business.payment.record',runError:new BusinessHttpError(409,'Reversed','RECEIPT_REVERSED')}]) {
+  const ambiguous=await invoke(setup(options));
+  assert.equal(Object.hasOwn(ambiguous.res.body,'paymentOutcome'),false);
+ }
 });

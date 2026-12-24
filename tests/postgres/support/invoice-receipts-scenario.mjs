@@ -16,14 +16,14 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0097_service_invoice_payment_reversals'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member')");
  await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-member',$1,'member')",[A,B]);
  const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer A') RETURNING id",[A])).rows[0].id;
  // Completed, approved work seeded before the later visit guard; invoices are created over HTTP.
  const quotes=[];
- for(let n=0;n<4;n++){
+ for(let n=0;n<5;n++){
   const j=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,total_cents,currency) VALUES($1,$2,'Completed job','draft',16500,'AUD') RETURNING id",[A,customer])).rows[0].id;
   const q=(await db.query("INSERT INTO estimates(company_id,client_id,currency,subtotal_cents,tax_cents,total_cents) VALUES($1,$2,'AUD',15000,1500,16500) RETURNING id",[A,customer])).rows[0].id;
   await db.query("UPDATE estimates SET status='sent' WHERE id=$1",[q]);
@@ -162,7 +162,8 @@ try{
  const auditBefore=(await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record'")).rows[0].n;
  const rejected=await fetch(prefix+tp+'/payments',{method:'POST',headers:{authorization:'Bearer '+owner,'content-type':'application/json'},body:JSON.stringify({...partial,amountCents:1000,idempotencyKey:'legacy-new'})});
  assert.equal(rejected.status,409);
- assert.equal((await rejected.json()).code,'PAYMENT_LEDGER_UNVERIFIED');
+ const rejection=await rejected.json();
+ assert.equal(rejection.code,'PAYMENT_LEDGER_UNVERIFIED');assert.equal(rejection.paymentOutcome,'not_recorded');
  const savedReplay=await call('POST',tp+'/payments',owner,{...partial,idempotencyKey:'verified-before-legacy'});
  assert.equal(savedReplay.created,false);assert.equal(savedReplay.paymentId,saved.paymentId);
  assert.equal((await call('GET',tp+'/payments',owner)).paidCents,7000);
@@ -183,6 +184,38 @@ try{
  assert.equal(whitespaceRefused.status,409);
  assert.equal((await whitespaceRefused.json()).code,'PAYMENT_LEDGER_UNVERIFIED');
  assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE invoice_id=$1',[fourth.id])).rows[0].n,1);
+
+ // Seed 499 one-cent historical receipts using the real evidence/balance triggers
+ // in a disposable tenant transaction. Each statement updates the canonical
+ // balance; a bulk insert would not exercise the per-receipt trigger contract.
+ const fifth=(await call('POST','/quotes/'+quotes[4]+'/invoice',owner,{})).invoice;
+ const hp='/invoices/'+fifth.id;
+ await call('PATCH',hp+'/status',owner,{action:'issue'});
+ await db.query('BEGIN');
+ try{
+  await db.query("SELECT set_config('app.company_id',$1,true)",[A]);
+  for(let n=0;n<499;n++)await db.query(
+   "INSERT INTO service_invoice_payments(company_id,invoice_id,amount_cents,currency,method,idempotency_key,received_on,payment_reference,evidence_note,recorded_by) VALUES($1,$2,1,'AUD','cash',$3,$4,'fixture cash receipt','Synthetic accepted evidence','a-owner')",
+   [A,fifth.id,'bounded-'+n,partial.receivedOn]);
+  await db.query('COMMIT');
+ }catch(error){await db.query('ROLLBACK');throw error;}
+ const h499=await call('GET',hp+'/payments',owner);
+ assert.equal(h499.evidence,'recorded');assert.equal(h499.receiptCount,499);assert.equal(h499.paidCents,499);
+ const last={...partial,amountCents:1,idempotencyKey:'bounded-last'};
+ const accepted=await call('POST',hp+'/payments',owner,last);
+ const h500=await call('GET',hp+'/payments',owner);
+ assert.equal(h500.evidence,'recorded');assert.equal(h500.receiptCount,500);assert.equal(h500.paidCents,500);
+ const boundedAudit=(await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record'")).rows[0].n;
+ const refused=await fetch(prefix+hp+'/payments',{method:'POST',headers:{authorization:'Bearer '+owner,'content-type':'application/json'},body:JSON.stringify({...last,idempotencyKey:'bounded-next'})});
+ assert.equal(refused.status,409);
+ const refusal=await refused.json();assert.equal(refusal.code,'PAYMENT_HISTORY_LIMIT');assert.equal(refusal.paymentOutcome,'not_recorded');
+ const exact=await call('POST',hp+'/payments',owner,last);
+ assert.equal(exact.created,false);assert.equal(exact.paymentId,accepted.paymentId);
+ const conflict=await fetch(prefix+hp+'/payments',{method:'POST',headers:{authorization:'Bearer '+owner,'content-type':'application/json'},body:JSON.stringify({...last,amountCents:2})});
+ assert.equal(conflict.status,409);assert.equal(Object.hasOwn(await conflict.json(),'paymentOutcome'),false);
+ assert.equal((await call('GET',hp+'/payments',owner)).paidCents,500);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments WHERE invoice_id=$1',[fifth.id])).rows[0].n,500);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record'")).rows[0].n,boundedAudit);
 
  // A lapsed plan stops new invoices but keeps existing invoices and receipts readable.
  await db.query("UPDATE user_subscriptions SET current_period_end=now()-interval '1 minute' WHERE id=$1",[teamSubscription]);

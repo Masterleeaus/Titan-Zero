@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { verifyInvoiceCreation, readPaymentJournal, persistPaymentJournal, clearPaymentJournal, executePaymentAttempt, requireFreshPaymentInvoice, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, invoiceListPath, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, paymentMethodPath, paymentMethodSettingsPath, quoteInvoicePath, invoiceCandidates, duePayload, invoiceBalance, invoiceActions, canRecordPayment, paymentPayload, pendingPayment, paymentStorageKey, paymentReceipt } from "../../client/src/lib/business-invoice-form.ts";
+import { verifyInvoiceCreation, readPaymentJournal, persistPaymentJournal, clearPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, invoiceListPath, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, paymentMethodPath, paymentMethodSettingsPath, quoteInvoicePath, invoiceCandidates, duePayload, invoiceBalance, invoiceActions, canRecordPayment, paymentPayload, pendingPayment, paymentStorageKey, paymentReceipt } from "../../client/src/lib/business-invoice-form.ts";
 const co="10000000-0000-4000-8000-000000000001", id="10000000-0000-4000-8000-000000000002", q="10000000-0000-4000-8000-000000000003", job="10000000-0000-4000-8000-000000000004", customer="10000000-0000-4000-8000-000000000005";
 const invoice={id,companyId:co,quoteId:q,workOrderId:job,clientId:customer,status:"sent",currency:"AUD",subtotalCents:10000,taxCents:1000,totalCents:11000,paidCents:0,dueAt:null,issuedAt:null,paidAt:null};
 
@@ -234,4 +234,70 @@ test("printable export lists verified receipts only when they match the paid bal
  assert.match(invoiceExport(invoice,client,new Date("2027-01-01T00:00:00Z"),[]),/Recorded receipts: none/);
  assert.match(invoiceExport(paid,client,new Date("2027-01-01T00:00:00Z")),/Recorded receipts: not included/);
  assert.throws(()=>invoiceExport(paid,client,new Date(),[{...receipts[0],amountCents:6000}]),/does not match/);
+});
+
+test("history refusal requires exact 409 and definitive marker, never a generic conflict",()=>{
+ const valid={error:"Reconcile the recorded receipts",code:"PAYMENT_LEDGER_UNVERIFIED",paymentOutcome:"not_recorded"};
+ assert.deepEqual(definitivePaymentRefusal(409,valid),{kind:"not_recorded",reason:"unverified"});
+ assert.deepEqual(definitivePaymentRefusal(409,{...valid,code:"PAYMENT_HISTORY_LIMIT"}),{kind:"not_recorded",reason:"limit"});
+ assert.deepEqual(definitivePaymentRefusal(409,{error:"Payment exceeds balance",code:"PAYMENT_EXCEEDS_BALANCE"}),{kind:"not_recorded",reason:"balance"});
+ for(const body of [null,[],{...valid,paymentOutcome:undefined},{...valid,paymentOutcome:"unknown"},{...valid,code:"PAYMENT_IDEMPOTENCY_CONFLICT"},{...valid,error:null},{...valid,code:"PAYMENT_EXCEEDS_BALANCE"}])
+  assert.equal(definitivePaymentRefusal(409,body),undefined);
+ assert.equal(definitivePaymentRefusal(500,valid),undefined);
+});
+test("definitive history refusal clears exact journal after lost response and reports the reason",async()=>{
+ for(const [code,reason] of [["PAYMENT_LEDGER_UNVERIFIED",/reconcile/],["PAYMENT_HISTORY_LIMIT",/verification limit/]]){
+  const durable=memoryStore(),legacy=memoryStore(),p=makePayment(invoice,"10","cash","history-key");
+  let creates=0;const create=async()=>{creates++;return p;};
+  await assert.rejects(executePaymentAttempt(invoice,actor,null,durable,legacy,create,async()=>{throw Error("lost reply");}),/lost reply/);
+  assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+  const body={error:"Refused",code,paymentOutcome:"not_recorded"};
+  const result=await executePaymentAttempt(invoice,actor,p,durable,legacy,create,async sent=>{
+   assert.deepEqual(sent,p);return definitivePaymentRefusal(409,body);
+  });
+  assert.equal(result.receiptId,null);assert.match(result.warning,reason);assert.equal(readPaymentJournal(invoice,actor,durable,legacy),null);assert.equal(creates,1);
+ }
+});
+test("ambiguous history or scope change retains exact pending journal; cleanup failure warns",async()=>{
+ const durable=memoryStore(),legacy=memoryStore(),p=makePayment(invoice,"10","cash","history-key");
+ const create=async()=>p;
+ const valid={error:"Refused",code:"PAYMENT_HISTORY_LIMIT",paymentOutcome:"not_recorded"};
+ await assert.rejects(executePaymentAttempt(invoice,actor,null,durable,legacy,create,async()=>{
+  assert.equal(definitivePaymentRefusal(409,{error:"Refused",code:valid.code}),undefined);throw Error("ambiguous");
+ }),/ambiguous/);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+ await assert.rejects(executePaymentAttempt(invoice,otherActor,p,durable,legacy,create,async()=>{throw Error("unexpected request");}),/another or unverified session/);
+ await assert.rejects(executePaymentAttempt(invoice,actor,p,durable,legacy,create,async()=>{throw Error("scope changed");}),/scope changed/);
+ durable.removeItem=()=>{};
+ const refused=await executePaymentAttempt(invoice,actor,p,durable,legacy,create,async()=>definitivePaymentRefusal(409,valid));
+ assert.equal(refused.receiptId,null);assert.match(refused.warning,/not recorded.*saved retry could not be cleared/i);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+});
+test("mounted invoice payment refusal checks response type and current scope before returning to journal",()=>{
+ const page=readFileSync(new URL("../../client/src/pages/BusinessInvoicesPage.tsx",import.meta.url),"utf8");
+ assert.match(page,/if \(!\(e instanceof ApiError\)\) throw e;\s*const refusal=definitivePaymentRefusal\(e.status,e.data\);\s*if\(!refusal\)throw e;[\s\S]*?checkedWorkspaceAuthorization\(AuthStorage.getAuthHeader\(\),i.companyId,actorId\);\s*return refusal;/);
+});
+
+test("exact recorded-then-reversed outcome clears the matching pending retry, not a no-write",async()=>{
+ const durable=memoryStore(),legacy=memoryStore(),p=makePayment(invoice,"10","cash","reversed-key"),create=async()=>p;
+ const valid={error:"Recorded then reversed",code:"RECEIPT_REVERSED",paymentOutcome:"recorded_then_reversed"};
+ assert.deepEqual(definitivePaymentRefusal(409,valid),{kind:"recorded_then_reversed"});
+ for(const body of [{error:"Reversed",code:"RECEIPT_REVERSED"},{...valid,paymentOutcome:"not_recorded"},{...valid,code:"PAYMENT_IDEMPOTENCY_CONFLICT"}])assert.equal(definitivePaymentRefusal(409,body),undefined);
+ await assert.rejects(executePaymentAttempt(invoice,actor,null,durable,legacy,create,async()=>{throw Error("lost reply");}),/lost reply/);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+ await assert.rejects(executePaymentAttempt(invoice,actor,p,durable,legacy,create,async()=>{throw Error("ambiguous reversal");}),/ambiguous reversal/);
+ await assert.rejects(executePaymentAttempt(invoice,otherActor,p,durable,legacy,create,async()=>definitivePaymentRefusal(409,valid)),/another or unverified session/);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
+ const result=await executePaymentAttempt(invoice,actor,p,durable,legacy,async()=>{throw Error("must not create new key");},async sent=>{assert.deepEqual(sent,p);return definitivePaymentRefusal(409,valid);});
+ assert.equal(result.receiptId,null);assert.match(result.warning,/previously recorded receipt was reversed/i);assert.doesNotMatch(result.warning,/not recorded/);
+ assert.equal(readPaymentJournal(invoice,actor,durable,legacy),null);
+ const retry=makePayment(invoice,"10","cash","fresh-after-reversal");
+ assert.deepEqual(await executePaymentAttempt(invoice,actor,null,durable,legacy,async()=>retry,async()=>q),{receiptId:q,warning:null});
+});
+test("recorded-then-reversed terminal preserves saved retry if cleanup fails",async()=>{
+ const durable=memoryStore(),legacy=memoryStore(),p=makePayment(invoice,"10","cash","reversed-key");
+ persistPaymentJournal(invoice,actor,p,durable,legacy);durable.removeItem=()=>{};
+ const result=await executePaymentAttempt(invoice,actor,p,durable,legacy,async()=>p,async()=>({kind:"recorded_then_reversed"}));
+ assert.equal(result.receiptId,null);assert.match(result.warning,/previously recorded receipt was reversed.*saved retry could not be cleared/i);
+ assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
 });
