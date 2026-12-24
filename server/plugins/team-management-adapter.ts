@@ -199,7 +199,7 @@ export function getApplyTeamContext(): ApplyTeamContextFactory | null {
 // plugin's parent user context. Express mounts this adapter below /api.
 export function isNativeContactsPath(path: string): boolean {
   return /^(?:\/api)?\/(?:contacts|desk\/contacts)(?:\/|$)/i.test(path) ||
-    /^(?:\/api)?\/campaigns\/[^/]+\/contacts(?:\/upload)?\/?$/i.test(path);
+    /^(?:\/api)?\/campaigns\/[^/]+\/(?:contacts(?:\/upload)?|calls|export)\/?$/i.test(path);
 }
 
 export function preserveNativeContactsAuth(middleware: (req: Request, res: Response, next: NextFunction) => void) {

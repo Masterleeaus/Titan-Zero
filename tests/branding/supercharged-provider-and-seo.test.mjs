@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
-import { isFirstPartyMarketing, resolveLandingSeo } from "../../client/src/lib/landing-seo.ts";
+import { isFirstPartyMarketing, resolveLandingSeo, resolveMarketingAppLink } from "../../client/src/lib/landing-seo.ts";
 
 const provider = readFileSync(new URL("../../client/src/components/BrandingProvider.tsx", import.meta.url), "utf8");
 const landing = readFileSync(new URL("../../client/src/pages/LandingPage.tsx", import.meta.url), "utf8");
@@ -49,7 +49,8 @@ test("public marketing keeps the canonical product identity; other deployments r
   const publicSeo = resolveLandingSeo({ hostname: "titanzero.pro", origin: "https://titanzero.pro", appName: "Example Business", settings });
   assert.equal(publicSeo.title, "Titan Zero | Cleaning Business Operating System");
   assert.equal(publicSeo.ogSiteName, "Titan Zero");
-  assert.equal(publicSeo.canonicalUrl, "https://titanzero.pro");
+  assert.equal(publicSeo.canonicalUrl, "https://titanzero.io");
+  assert.equal(resolveLandingSeo({hostname: "titanzero.io",origin:"https://titanzero.io",settings}).canonicalUrl,"https://titanzero.io");
   assert.equal(publicSeo.structuredDataProduct, undefined);
   assert.equal(isFirstPartyMarketing("titanzero.pro.evil.example"), false);
   const customSeo = resolveLandingSeo({ hostname: "owner.example", origin: "https://owner.example", appName: "Example Business", settings });
@@ -69,4 +70,12 @@ test("public marketing keeps the canonical product identity; other deployments r
   assert.match(landing, /<SEOHead \{\.\.\.seo\} \/>/);
   assert.doesNotMatch(seoSeeds, /Start free with 50 credits|Start your free trial today/);
   assert.match(seoSeeds, /Explore available plans and choose the capabilities/);
+});
+
+
+test("official marketing sign-in targets the separate authenticated app without carrying marketing-local state",()=>{
+ assert.equal(resolveMarketingAppLink("titanzero.io","/admin"),"https://titanzero.pro/login");
+ assert.equal(resolveMarketingAppLink("www.titanzero.io","/app"),"https://titanzero.pro/login");
+ assert.equal(resolveMarketingAppLink("titanzero.pro","/app"),"/app");
+ assert.equal(resolveMarketingAppLink("tenant.example","/login"),"/login");
 });

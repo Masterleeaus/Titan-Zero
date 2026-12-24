@@ -15,6 +15,7 @@ import { db } from "./db";
 import { nanoid } from "nanoid";
 import { isCompanyId } from "./infrastructure/database/tenant-context";
 import { authorizeCampaignContactsInTransaction, readCampaignContactsInTransaction, uploadCampaignContactsInTransaction, type NativeCampaignContactScope } from "./modules/campaigns/native-campaign-contacts";
+import { readCampaignHistoryInTransaction, exportCampaignHistoryInTransaction, type ScopedCampaignHistoryRow } from "./modules/campaigns/native-campaign-history";
 import type { ParsedContact, CreateContactsForCampaignResult } from "./services/contact-upload-service";
 
 import { lookupUserOwnerCompany } from "./infrastructure/database/user-owner-company";
@@ -444,6 +445,14 @@ export async function readNativeCampaignContacts(scope:NativeCampaignContactScop
 }
 export async function uploadNativeCampaignContacts(scope:NativeCampaignContactScope,parsed:ParsedContact[]):Promise<CreateContactsForCampaignResult>{
   return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return uploadCampaignContactsInTransaction(tx,scope,parsed);});
+}
+
+// Read-only native history/export delegates at the same locked storage boundary.
+export async function readNativeCampaignHistory(scope:NativeCampaignContactScope):Promise<ScopedCampaignHistoryRow[]>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return readCampaignHistoryInTransaction(tx,scope);});
+}
+export async function exportNativeCampaignHistory(scope:NativeCampaignContactScope):Promise<string>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return exportCampaignHistoryInTransaction(tx,scope);});
 }
 
 export class DbStorage implements IStorage {
