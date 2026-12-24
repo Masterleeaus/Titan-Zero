@@ -1,6 +1,6 @@
 // Trusted HTTP boundary. Authentication middleware must populate req.user.
 // Every operation and its audit receipt share the restricted transaction.
-import {PaymentOverBalanceError,PaymentHistoryRefusal} from './invoice-lifecycle.mjs';
+import {PaymentOverBalanceError,PaymentHistoryRefusal,PaymentAlreadyReversed} from './invoice-lifecycle.mjs';
 import {isUnchangedBusinessRow} from './business-mutation-result.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validId=v=>typeof v==='string'&&UUID.test(v);
@@ -52,8 +52,10 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
    const input=parse(req);
    const result=await transact(companyId,async client=>{
     const role=(await client.query('SELECT public.business_actor_role($1,$2) AS role',[companyId,actor])).rows[0]?.role;
-    if(requiredRole ? role!==requiredRole : role!=='owner'&&role!=='admin')
-     throw new BusinessHttpError(403,requiredRole==='owner'?'Business owner required':'Business administrator required');
+    // requiredRole: null = owner or admin; 'owner' = owner only; 'member' = any current member (#1407).
+    const denied=requiredRole==='member'?!['owner','admin','member'].includes(role):requiredRole?role!==requiredRole:role!=='owner'&&role!=='admin';
+    if(denied)
+     throw new BusinessHttpError(403,requiredRole==='owner'?'Business owner required':requiredRole==='member'?'Business membership required':'Business administrator required');
     if(paidPlan){
      let paid=false;
      try{paid=(await paidPlan(companyId,client))===true;}catch{paid=false;}
@@ -81,6 +83,7 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
     const lifecycle=lifecycleConflicts.get(error.message);
     if(lifecycle)return res.status(409).json({error:lifecycle[1],code:lifecycle[0],paymentOutcome:'not_recorded'});
    }
+   if(error instanceof PaymentAlreadyReversed&&action==='business.payment.record')return res.status(409).json({error:'The previously recorded receipt was reversed. Review the outstanding balance before recording another.',code:'RECEIPT_REVERSED',paymentOutcome:'recorded_then_reversed'});
    const lifecycle=lifecycleConflicts.get(error?.message);
    if(lifecycle)return res.status(409).json({error:lifecycle[1],code:lifecycle[0]});
    if(conflicts.has(error?.message))return res.status(409).json({error:'Business record conflict'});

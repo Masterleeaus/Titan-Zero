@@ -1,13 +1,11 @@
 import type { ComponentType } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiRequest } from "@/lib/queryClient";
-import { approveApproval, approvalsQueryKeys } from "@/lib/approvals-api";
-import { AuthStorage } from "@/lib/auth-storage";
+import { apiRequest, ApiError } from "@/lib/queryClient";
+import { useRosterScope } from "@/pages/workforce/Roster";
 import { CockpitPanel } from "./CockpitPanel";
 import {
-  canSeeWorkforceActivity,
   listFromBody,
   mapCampaignResponsesToItems,
   mapReviewInboxToItems,
@@ -23,8 +21,6 @@ import {
 } from "./cockpit-logic";
 
 const DESK_MODE_KEY = ["/api/desk-mode"] as const;
-const WORKFORCE_ACTIVITY_KEY = ["/api/workforce/activity"] as const;
-const REVIEW_INBOX_KEY = ["/api/workforce/review-inbox"] as const;
 const INBOX_THREADS_KEY = ["/api/inbox/threads", "open"] as const;
 const CAMPAIGN_RESPONSES_KEY = ["/api/campaigns/responses"] as const;
 
@@ -63,62 +59,42 @@ function useDeskModeState(): { isLoading: boolean; resolved: ResolvedDeskMode } 
   };
 }
 
-/** Workforce activity from /api/workforce/activity: completed work and approvals. */
-function useWorkforceActivity() {
-  const queryClient = useQueryClient();
-  const allowed = canSeeWorkforceActivity(AuthStorage.getUser()?.role);
+/** Current company scope, not stored platform role. Hide cached rows while
+ * membership is being rechecked and never expose a direct approval mutation. */
+function useNativeCockpitRead(path: "/api/workforce/activity" | "/api/workforce/review-inbox") {
+  const scope = useRosterScope();
+  const allowed = scope.valid && !scope.loading;
   const query = useQuery({
-    queryKey: WORKFORCE_ACTIVITY_KEY,
-    queryFn: () => getJson("/api/workforce/activity", "Workforce activity"),
-    retry: false,
+    queryKey: [path, scope.companyId, scope.actorId],
+    queryFn: async () => (await apiRequest("GET", path, undefined, {expectedCompanyId:scope.companyId,expectedActorId:scope.actorId})).json() as Promise<unknown>,
     enabled: allowed,
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
-  const approve = useMutation({
-    mutationFn: (approvalId: string) => approveApproval(approvalId),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: WORKFORCE_ACTIVITY_KEY });
-      queryClient.invalidateQueries({ queryKey: approvalsQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: REVIEW_INBOX_KEY });
-    },
-  });
-  const onAction = (item: CockpitItem) => {
-    if (item.action?.kind === "approve") approve.mutate(item.action.approvalId);
-  };
-  return {
-    allowed,
-    forbidden: query.error instanceof Error && /HTTP 403/.test(query.error.message),
-    items: mapWorkforceActivityToItems(listFromBody(query.data)),
-    isLoading: query.isLoading,
-    error: query.error ? errorText(query.error, "Workforce activity could not be read.") : null,
-    footnote: sourceNote(query.data, "runsSource"),
-    onOpen: () => undefined,
-    onAction,
-    actionPendingId: approve.isPending ? (approve.variables ?? null) : null,
-    actionError: approve.error ? errorText(approve.error, "Approval failed.") : null,
-  };
+  const forbidden = query.error instanceof ApiError && query.error.status === 403;
+  return { allowed, forbidden, body: allowed && query.isSuccess && !query.isFetching ? query.data : undefined,
+    isLoading: allowed && query.isFetching,
+    error: allowed && query.isError && !forbidden ? "Workforce records could not be read. Try again later." : null };
 }
 
-/** Exceptions from /api/workforce/review-inbox. Only approval and run items get a button. */
+function useWorkforceActivity() {
+  const [,setLocation] = useLocation();
+  const data = useNativeCockpitRead("/api/workforce/activity");
+  const onOpen = (item: CockpitItem) => { if(item.openHref)setLocation(item.openHref); };
+  const onAction = (item: CockpitItem) => { if(item.action?.kind==="open")setLocation(item.action.href); };
+  return {...data,items:mapWorkforceActivityToItems(listFromBody(data.body)).map(item=>
+    item.kind==="needs_approval"?{...item,openHref:"/app/approvals",action:{kind:"open" as const,label:"Open approvals",href:"/app/approvals"}}:{...item,action:undefined}),
+    footnote:data.body?"Recent recorded runs and approvals only.":null,onOpen,onAction };
+}
+
 function useReviewCards() {
-  const [, setLocation] = useLocation();
-  const query = useQuery({
-    queryKey: REVIEW_INBOX_KEY,
-    queryFn: () => getJson("/api/workforce/review-inbox", "Review inbox"),
-    retry: false,
-  });
-  const onOpen = (item: CockpitItem) => {
-    if (item.openHref) setLocation(item.openHref);
-  };
-  const onAction = (item: CockpitItem) => {
-    if (item.action?.kind === "open") setLocation(item.action.href);
-  };
-  return {
-    items: mapReviewInboxToItems(listFromBody(query.data)),
-    isLoading: query.isLoading,
-    error: query.error ? errorText(query.error, "Could not load the review inbox.") : null,
-    onOpen,
-    onAction,
-  };
+  const [,setLocation] = useLocation();
+  const data = useNativeCockpitRead("/api/workforce/review-inbox");
+  return {...data,items:mapReviewInboxToItems(listFromBody(data.body)),
+    footnote:data.body?"Recent runs and approvals only; tool-call exceptions are not included.":null,
+    onOpen:(item:CockpitItem)=>{if(item.openHref)setLocation(item.openHref);},
+    onAction:(item:CockpitItem)=>{if(item.action?.kind==="open")setLocation(item.action.href);} };
 }
 
 /** Open conversation threads only. Calls are never read here. */
@@ -167,9 +143,7 @@ function WorkforceActivityPanel() {
       isLoading={data.isLoading}
       error={data.error}
       footnote={data.footnote}
-      emptyText="No workforce activity has been recorded yet."
-      actionError={data.actionError}
-      actionPendingId={data.actionPendingId}
+      emptyText="No activity in the recent records read."
       onOpen={data.onOpen}
       onAction={data.onAction}
     />
@@ -178,6 +152,7 @@ function WorkforceActivityPanel() {
 
 function NeedsAttentionPanel() {
   const data = useReviewCards();
+  if (!data.allowed || data.forbidden) return null;
   return (
     <CockpitPanel
       testId="cockpit-needs-attention"
@@ -185,7 +160,8 @@ function NeedsAttentionPanel() {
       items={data.items}
       isLoading={data.isLoading}
       error={data.error}
-      emptyText="Nothing needs attention right now."
+      emptyText="No exceptions in the recent records read."
+      footnote={data.footnote}
       onOpen={data.onOpen}
       onAction={data.onAction}
     />
