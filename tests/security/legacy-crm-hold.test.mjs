@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { mountLegacyCrmHold, legacyCrmWritesHeld, isRetiredCrmPath } from '../../server/connectors/leads/legacy-crm-hold.ts';
 import { legacyAppointmentWritesHeld } from '../../server/modules/comms/legacy-appointment-hold.ts';
+import { isNativeDeskCustomerPath } from '../../server/routes/core/customer-transaction-access.ts';
 import { saveCallLead, normalizeCallDirection } from '../../server/connectors/leads/call-lead.ts';
 import { normalizePhone as normalizeInboxPhone } from '../../server/connectors/leads/lead-intake.ts';
 import { createMemoryLeadInboxStore } from '../../server/connectors/leads/intake-lead-store.ts';
@@ -108,7 +109,7 @@ test('global legacy team adapter bypasses exactly the retired CRM prefix before 
   const source=preserved.getText(file).replace(/^export /,'');
   const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
   const preserve=runInNewContext(code+'\npreserveNativeContactsAuth;',{
-    isNativeContactsPath:()=>false,isNativeCampaignCorePath:()=>false,isNativeCampaignDispatchPath:()=>false,isRetiredCrmPath,
+    isNativeContactsPath:()=>false,isNativeCampaignCorePath:()=>false,isNativeCampaignDispatchPath:()=>false,isRetiredCrmPath,isNativeDeskCustomerPath,
   },{codeGeneration:{strings:false,wasm:false},timeout:1000});
   let pluginCalls=0;let nextCalls=0;
   const middleware=preserve((req,_res,next)=>{pluginCalls++;req.headers.authorization='Bearer legacy-parent';next();});
@@ -117,9 +118,14 @@ test('global legacy team adapter bypasses exactly the retired CRM prefix before 
     middleware(req,{},()=>nextCalls++);assert.equal(req.headers.authorization,'Bearer original-native');
   }
   assert.equal(pluginCalls,0);assert.equal(nextCalls,5);
+  for(const [method,path] of [['GET','/desk/clients'],['PATCH','/api/desk/clients/id'],['DELETE','/desk/clients/id/properties/property']]){
+    const req={path,method,headers:{authorization:'Bearer original-native'}};
+    middleware(req,{},()=>nextCalls++);assert.equal(req.headers.authorization,'Bearer original-native');
+  }
+  assert.equal(pluginCalls,0);assert.equal(nextCalls,8);
   for(const path of ['/crm-extra','/api/crm-extra','/other','/api/public/widget/session/start']){
     const req={path,method:'GET',headers:{authorization:'Bearer original-native'}};
     middleware(req,{},()=>nextCalls++);assert.equal(req.headers.authorization,'Bearer legacy-parent');
   }
-  assert.equal(pluginCalls,4);assert.equal(nextCalls,9);
+  assert.equal(pluginCalls,4);assert.equal(nextCalls,12);
 });
