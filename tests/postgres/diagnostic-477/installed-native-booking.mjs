@@ -28,12 +28,27 @@ import {registerBookingCatalogueRoute} from '../../../server/infrastructure/fron
 assert.equal(enabled,true,'Disposable native PostgreSQL is required');
 // Native diagnostic transport is loopback only; no model/provider object is constructed.
 const fetchLocal=globalThis.fetch.bind(globalThis);
+let localPhase=false;
 globalThis.fetch=(target,options)=>{
   const url=new URL(typeof target==='string'||target instanceof URL?target:target.url);
   assert.equal(url.protocol,'http:');assert.equal(url.hostname,'127.0.0.1');
   assert.ok(url.port&&!url.username&&!url.password&&!url.hash);
-  if (url.search) assert.ok(url.port==='8090'&&url.pathname==='/'&&/^\?page_id=[1-9][0-9]*$/.test(url.search));
-  return fetchLocal(target,{...options,redirect:'error'});
+  if (url.search) {
+    if (url.port==='8090'&&url.pathname==='/'&&/^\?page_id=[1-9][0-9]*$/.test(url.search)) { /* exact fixture page */ }
+    else {
+      assert.ok(localPhase&&url.port==='8090'&&url.pathname==='/wp-admin/admin-post.php');
+      const keys=['action','booking_id','form_id','version','issued','expires','token','date','start'];
+      if(url.searchParams.has('completed')){keys.push('completed');assert.equal(url.searchParams.get('completed'),'1');}
+      assert.equal([...url.searchParams.keys()].length,keys.length);
+      for(const key of keys)assert.equal(url.searchParams.getAll(key).length,1);
+      assert.equal(url.searchParams.get('action'),'tzsem_customer_reschedule');
+      for(const key of ['booking_id','form_id','issued','expires'])assert.ok(/^[1-9][0-9]*$/.test(url.searchParams.get(key)||''),'Invalid local signed numeric field');
+      for(const key of ['version','token'])assert.ok(/^[a-f0-9]{64}$/.test(url.searchParams.get(key)||''),'Invalid local signed token field');
+      assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date')||''));assert.equal(url.searchParams.get('start'),'11:00');
+    }
+  }
+  const manual=localPhase&&url.port==='8090'&&['/','/wp-admin/admin-post.php'].includes(url.pathname)&&options?.redirect==='manual';
+  return fetchLocal(target,{...options,redirect:manual?'manual':'error'});
 };
 assert.match(process.env.WP_DIR??'',/^\/tmp\/477-wp-pilot\.[A-Za-z0-9]+\/wp$/);
 const stage=dirname(process.env.WP_DIR);
@@ -165,15 +180,15 @@ try {
   const cookies=new Map();
   async function publicRequest(url,options={}){
     const parsed=new URL(url);
-    assert.equal(parsed.origin,base);assert.ok(parsed.pathname==='/'||parsed.pathname==='/wp-admin/admin-ajax.php');
+    assert.equal(parsed.origin,base);assert.ok(parsed.pathname==='/'||parsed.pathname==='/wp-admin/admin-ajax.php'||(localPhase&&parsed.pathname==='/wp-admin/admin-post.php'));
     const headers=new Headers(options.headers);
     if(cookies.size)headers.set('cookie',[...cookies].map(([k,v])=>k+'='+v).join('; '));
-    const response=await fetch(url,{...options,headers,redirect:'error',signal:AbortSignal.timeout(25000)});
+    const response=await fetch(url,{...options,headers,redirect:options.redirect==='manual'&&localPhase?'manual':'error',signal:AbortSignal.timeout(25000)});
     for(const raw of response.headers.getSetCookie()){
       const first=raw.split(';',1)[0],eq=first.indexOf('=');
       if(eq>0)cookies.set(first.slice(0,eq),first.slice(eq+1));
     }
-    return {status:response.status,body:await response.text()};
+    return {status:response.status,body:await response.text(),location:response.headers.get('location')};
   }
   let formPage;
   for(let i=0;i<40;i++){
@@ -240,6 +255,46 @@ try {
   assert.equal(events.length,1);
   assert.equal(proxyFailed,false);
   console.log('INSTALLED_WP_NATIVE_PG_PUBLIC_OK: actual owner pairing and signed Free, reviewed mapping, public POST then recovery AJAX, one scoped booking and receipt, exact retry, replay/revocation denied, zero local rows or mail attempts.');
+  const connectedCallCount=calls.length;
+  localPhase=true;
+  const local=await wp('local_before');
+  assert.equal(local.form,mapped.local_form);assert.equal(local.page,mapped.local_page);assert.equal(local.field,mapped.local_field);
+  assert.ok(Number.isSafeInteger(local.form)&&local.form>1);assert.ok(/^fieldname[0-9]+$/.test(local.field));assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(local.date));
+  cookies.clear();
+  const localPage=base+'/?page_id='+local.page;
+  const renderedLocal=await publicRequest(localPage);assert.equal(renderedLocal.status,200);
+  const localNonce=inputValue(renderedLocal.body,'anonce'),localSeq=inputValue(renderedLocal.body,'tz_sem_pform_psequence');
+  assert.ok(localNonce&&localSeq,'Local public form nonce or sequence missing');
+  const submittedLocal=await publicRequest(localPage,{method:'POST',redirect:'manual',body:new URLSearchParams({
+    tz_sem_scheduling_pform_process:'1',tz_sem_scheduling_id:String(local.form),tz_sem_pform_psequence:localSeq,anonce:localNonce,
+    [local.field+localSeq]:local.date+' 09:00/10:00 0 1',['name'+localSeq]:'Synthetic local customer',['email'+localSeq]:'local-477@example.test',
+  })});
+  if(submittedLocal.status===200){assert.ok(/Your booking is confirmed/.test(submittedLocal.body),'Local confirmation missing');}else{
+    assert.ok([302,303].includes(submittedLocal.status)&&submittedLocal.location);
+    const loc=new URL(submittedLocal.location,base);assert.equal(loc.origin,base);assert.equal(loc.pathname,'/');assert.ok(!loc.search||/^\?page_id=[1-9][0-9]*$/.test(loc.search));
+  }
+  const createdLocal=await wp('local_state');assert.equal(createdLocal.form,local.form);assert.ok(Number.isSafeInteger(createdLocal.id)&&createdLocal.id>0);
+  assert.equal(createdLocal.date,local.date);assert.equal(createdLocal.slot,'09:00/10:00');assert.equal(createdLocal.status,'confirmed');assert.equal(createdLocal.confirmed_receipts,1);assert.equal(createdLocal.reschedule_receipt,null);assert.deepEqual(createdLocal.reschedule_events,[]);assert.deepEqual([createdLocal.wp_http,createdLocal.titan_transport],[0,0]);
+  const link=await wp('local_link',{booking_id:createdLocal.id});assert.equal(link.id,createdLocal.id);assert.equal(link.form,local.form);assert.ok(/^[a-f0-9]{64}$/.test(link.version)&&/^[a-f0-9]{64}$/.test(link.token),'Local signed change link invalid');
+  const qs=new URLSearchParams({action:'tzsem_customer_reschedule',booking_id:String(link.id),form_id:String(link.form),version:link.version,issued:String(link.issued),expires:String(link.expires),token:link.token,date:local.date,start:'11:00'});
+  const rescheduleUrl=base+'/wp-admin/admin-post.php';
+  const preview=await publicRequest(rescheduleUrl+'?'+qs);assert.equal(preview.status,200);assert.ok(/Review the new appointment time/.test(preview.body),'Local reschedule review missing');
+  const localChangeNonce=inputValue(preview.body,'_wpnonce');assert.ok(localChangeNonce,'Local reschedule nonce missing');
+  assert.deepEqual(await wp('local_state',{booking_id:createdLocal.id}),createdLocal,'Preview cannot change booking');
+  const changeBody=new URLSearchParams(qs);changeBody.set('confirm_reschedule','1');changeBody.set('_wpnonce',localChangeNonce);
+  const changed=await publicRequest(rescheduleUrl,{method:'POST',redirect:'manual',body:changeBody});assert.equal(changed.status,303);assert.ok(changed.location);
+  const changedLocation=new URL(changed.location,base);assert.equal(changedLocation.origin,base);assert.equal(changedLocation.pathname,'/wp-admin/admin-post.php');assert.equal(changedLocation.searchParams.get('completed'),'1');
+  assert.equal([...changedLocation.searchParams.keys()].length,[...qs.keys()].length+1);
+  for(const [key,value] of qs)assert.ok(changedLocation.searchParams.getAll(key).length===1&&changedLocation.searchParams.get(key)===value,'Completion redirect changed signed identity');
+  const completedLocal=await publicRequest(changedLocation.href);assert.equal(completedLocal.status,200);assert.ok(/Your appointment time has changed/.test(completedLocal.body),'Local completion view missing');
+  const changedLocal=await wp('local_after',{booking_id:createdLocal.id});assert.equal(changedLocal.id,createdLocal.id);assert.equal(changedLocal.form,local.form);assert.equal(changedLocal.date,local.date);assert.equal(changedLocal.slot,'11:00/12:00');assert.equal(changedLocal.status,'confirmed');assert.equal(changedLocal.confirmed_receipts,1);assert.deepEqual(changedLocal.reschedule_receipt,{from_version:link.version,date:local.date,start:'11:00'});assert.deepEqual(changedLocal.reschedule_events,['rescheduled']);assert.deepEqual([changedLocal.wp_http,changedLocal.titan_transport],[0,0]);
+  const replayChange=await publicRequest(rescheduleUrl,{method:'POST',redirect:'manual',body:changeBody});assert.equal(replayChange.status,303);assert.ok(replayChange.location);
+  const replayLocation=new URL(replayChange.location,base);assert.equal(replayLocation.origin,base);assert.equal(replayLocation.pathname,changedLocation.pathname);assert.ok(replayLocation.searchParams.get('completed')==='1'&&[...replayLocation.searchParams.keys()].length===[...changedLocation.searchParams.keys()].length);
+  for(const [key,value] of qs)assert.ok(replayLocation.searchParams.getAll(key).length===1&&replayLocation.searchParams.get(key)===value,'Replay redirect changed signed identity');
+  assert.deepEqual(await wp('local_after',{booking_id:createdLocal.id}),changedLocal,'Local reschedule replay must not duplicate receipt');
+  assert.equal(calls.length,connectedCallCount);assert.equal(bookingCalls.length,3);assert.deepEqual(await counts(),{bookings:1,receipts:1});assert.equal(events.length,1);
+  assert.equal(proxyFailed,false);
+  console.log('INSTALLED_WP_POST_DISCONNECT_LOCAL_OK: unmapped local form created and rescheduled once; mapped form retained; zero WordPress HTTP/Titan transport attempts; native receipt unchanged.');
 } finally {
   if(publicServer?.pid){
     await new Promise(resolve=>execFile('sudo',['kill','-TERM','--','-'+publicServer.pid],()=>resolve()));

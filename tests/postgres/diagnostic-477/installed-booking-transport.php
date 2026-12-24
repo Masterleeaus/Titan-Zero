@@ -17,13 +17,13 @@ tzfd_pilot_assert( str_starts_with( (new ReflectionClass( 'TZSEM_Connected_Booki
 if ( ! function_exists( 'tzfd_pilot_transport' ) ) { require_once __DIR__ . '/installed-loopback-http.php'; }
 $count = 0;
 $seen = array();
-tzfd_pilot_transport( getenv( 'TZFD_PILOT_LOOPBACK' ), $count, $seen );
+if ( '1' !== (string) get_option( 'tzfd_pilot_local_phase', '' ) ) { tzfd_pilot_transport( getenv( 'TZFD_PILOT_LOOPBACK' ), $count, $seen ); }
 
 $mode = getenv( 'TZFD_PILOT_NATIVE' );
 $input = null;
 if ( 'joint' === $mode ) {
     $input = json_decode( stream_get_contents( STDIN ), true );
-    tzfd_pilot_assert( is_array( $input ) && in_array( $input['phase'] ?? null, array( 'pair', 'pair_replay', 'pair_wrong_company', 'map', 'lost', 'retry', 'wrong_company', 'wrong_site', 'expired', 'revoked', 'disconnect', 'local_count' ), true ) &&
+    tzfd_pilot_assert( is_array( $input ) && in_array( $input['phase'] ?? null, array( 'pair', 'pair_replay', 'pair_wrong_company', 'map', 'lost', 'retry', 'wrong_company', 'wrong_site', 'expired', 'revoked', 'disconnect', 'local_count', 'local_before', 'local_state', 'local_link', 'local_after' ), true ) &&
         'frontdesk-installed-pilot' === ( $input['site'] ?? null ) &&
         preg_match( '/^[a-f0-9]{64}$/D', $input['secret'] ?? '' ) &&
         preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/D', $input['day'] ?? '' ), 'Invalid disposable fixture input.' );
@@ -82,6 +82,35 @@ $count_rows = static function () use ( $wpdb, $table ) {
 if ( null !== $input && 'map' === $input['phase'] ) {
     $form = $wpdb->get_row( $wpdb->prepare( 'SELECT id,form_structure,cu_user_email_field FROM %i WHERE id=1 AND company_id=1', $wpdb->prefix . TZSEM_Tables::FORMS ), ARRAY_A );
     tzfd_pilot_assert( is_array( $form ) && 0 === $count_rows(), 'Disposable mapping requires an empty form.' );
+    // A separate explicitly unmapped form, cloned from the pristine synthetic fixture before mapping form 1.
+    $forms_table = $wpdb->prefix . TZSEM_Tables::FORMS;
+    $local_form = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id=1 AND company_id=1', $forms_table ), ARRAY_A );
+    tzfd_pilot_assert( is_array( $local_form ) && null === TZSEM_Connected_Booking::fresh_mapping( $wpdb, 1 ), 'Pristine local fixture template required.' );
+    unset( $local_form['id'] );
+    $local_form['form_name'] = 'Synthetic independent local pilot';
+    $local_config = json_decode( $local_form['form_structure'], true ); $local_field = '';
+    tzfd_pilot_assert( is_array( $local_config[0] ?? null ), 'Local form fixture invalid.' );
+    foreach ( $local_config[0] as &$field ) {
+        if ( 'fapp' === ( $field['ftype'] ?? null ) ) {
+            tzfd_pilot_assert( '' === $local_field, 'Expected one appointment field.' );
+            $local_field = (string) $field['name'];
+            $field['services'] = array( array( 'name'=>'Synthetic local clean', 'price'=>0, 'duration'=>60, 'capacity'=>1, 'pb'=>0, 'pa'=>0, 'ohindex'=>0, 'idx'=>'local-pilot' ) );
+        }
+    }
+    unset( $field );
+    tzfd_pilot_assert( 1 === preg_match( '/\Afieldname[0-9]+\z/', $local_field ), 'Local appointment field unavailable.' );
+    $local_form['form_structure'] = wp_json_encode( $local_config );
+    $local_form['cv_enable_captcha'] = 'false'; // Only the fresh synthetic fixture, never an existing site.
+    $local_form['cu_enable_copy_to_user'] = 'false';
+    $local_form['defaultstatus'] = ''; // This fixture exercises an immediate local confirmation.
+    $local_form['fp_return_page'] = ''; // Keep the synthetic completion response on the same local page.
+    tzfd_pilot_assert( false !== $wpdb->insert( $forms_table, $local_form ), 'Local fixture form insert failed.' );
+    $local_id = (int) $wpdb->insert_id;
+    tzfd_pilot_assert( $local_id > 1 && null === TZSEM_Connected_Booking::mapping( $local_id ) && null === TZSEM_Connected_Booking::fresh_mapping( $wpdb, $local_id ), 'Independent form is not explicitly unmapped.' );
+    update_option( 'tzsem_intake_mode_' . $local_id, 'instant', false );
+    $local_page = wp_insert_post( array( 'post_type'=>'page', 'post_status'=>'publish', 'post_title'=>'Synthetic independent local pilot', 'post_content'=>'[TZSEM_SCHEDULING id="' . $local_id . '"]' ) );
+    tzfd_pilot_assert( is_int( $local_page ) && $local_page > 0, 'Local fixture page failed.' );
+    update_option( 'tzfd_pilot_local_form', array( 'id'=>$local_id, 'page'=>$local_page, 'field'=>$local_field ), false );
     $parsed = json_decode( $form['form_structure'], true );
     tzfd_pilot_assert( is_array( $parsed[0] ?? null ), 'Missing disposable form structure.' );
     foreach ( $parsed[0] as &$field ) {
@@ -112,8 +141,9 @@ if ( null !== $input && 'map' === $input['phase'] ) {
         $map['services'] === array( 'pilot-service'=>$input['service'] ) && array( '/api/tzfd/v1/booking-catalogue' ) === $seen, 'Actual reviewed mapping failed.' );
     $page = wp_insert_post( array( 'post_type'=>'page', 'post_status'=>'publish', 'post_title'=>'Synthetic connected pilot', 'post_content'=>'[TZSEM_SCHEDULING id="1"]' ) );
     tzfd_pilot_assert( is_int( $page ) && $page > 0, 'Disposable public page could not be created.' );
+    update_option( 'tzfd_pilot_mapped_hash', hash( 'sha256', serialize( $map ) ), false );
     update_option( 'tzfd_pilot_mail_attempts', 0, false );
-    echo wp_json_encode( array( 'status'=>'mapped', 'page'=>$page ) ), PHP_EOL;
+    echo wp_json_encode( array( 'status'=>'mapped', 'page'=>$page, 'local_form'=>$local_id, 'local_page'=>$local_page, 'local_field'=>$local_field ) ), PHP_EOL;
     exit;
 }
 if ( null !== $input && 'local_count' === $input['phase'] ) {
@@ -121,10 +151,50 @@ if ( null !== $input && 'local_count' === $input['phase'] ) {
     exit;
 }
 if ( null !== $input && 'disconnect' === $input['phase'] ) {
-    tzfd_pilot_assert( TZSEM_Central_Tenant::disconnect(), 'Fixture disconnect failed.' );
-    tzfd_pilot_assert( empty( TZSEM_Central_Tenant::resolve( $site )['ok'] ) && 0 === $count, 'Disconnect must not create hosted effects.' );
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $_POST = array( '_wpnonce'=>wp_create_nonce( TZSEM_AI_Services_Page::CONNECTOR_NONCE ) ); $_REQUEST = $_POST;
+    $redirected = false;
+    add_filter( 'wp_redirect', static function () { throw new RuntimeException( 'pilot_redirect' ); } );
+    try { TZSEM_AI_Services_Page::handle_disconnect(); }
+    catch ( RuntimeException $e ) { $redirected = 'pilot_redirect' === $e->getMessage(); }
+    $connector = TZSEM_AI_Connector::status(); $plan = TZSEM_Central_Entitlements::last_check();
+    $map = TZSEM_Connected_Booking::fresh_mapping( $wpdb, 1 );
+    tzfd_pilot_assert( $redirected && empty( TZSEM_Central_Tenant::resolve( $site )['ok'] ) && null === get_option( TZSEM_Central_Tenant::SECRET_OPTION, null ) && empty( $connector['connected'] ) && empty( $connector['consent'] ) && empty( $connector['secret_set'] ) && empty( $connector['endpoint_set'] ) && empty( $connector['site_id'] ) && empty( $connector['scopes'] ) && empty( $connector['entitlements'] ) && '' === $plan['plan_level'] && '' === $plan['status'] && false === $plan['signature_verified'] && is_array( $map ) && hash( 'sha256', serialize( $map ) ) === get_option( 'tzfd_pilot_mapped_hash', '' ) && 0 === $count, 'Disconnect must preserve mapping and not create hosted effects.' );
+    update_option( 'tzfd_pilot_local_http_attempts', 0, false );
+    update_option( 'tzfd_pilot_local_transport_attempts', 0, false );
+    update_option( 'tzfd_pilot_local_phase', '1', false );
     echo wp_json_encode( array( 'status'=>'disconnected' ) ), PHP_EOL;
     exit;
+}
+if ( null !== $input && in_array( $input['phase'], array( 'local_before', 'local_state', 'local_link', 'local_after' ), true ) ) {
+    $fixture = get_option( 'tzfd_pilot_local_form', null ); $fid = (int) ( $fixture['id'] ?? 0 );
+    $map1 = TZSEM_Connected_Booking::fresh_mapping( $wpdb, 1 );
+    tzfd_pilot_assert( '1' === (string) get_option( 'tzfd_pilot_local_phase', '' ) && $fid > 1 && is_array( $map1 ) && hash( 'sha256', serialize( $map1 ) ) === get_option( 'tzfd_pilot_mapped_hash', '' ) && null === TZSEM_Connected_Booking::mapping( $fid ) && null === TZSEM_Connected_Booking::fresh_mapping( $wpdb, $fid ) && empty( TZSEM_Central_Tenant::resolve( $site )['ok'] ), 'Local authority or original reviewed mapping changed.' );
+    $rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,formid,notifyto,posted_data,data FROM %i WHERE company_id=1 AND formid=%d AND notifyto=%s', $table, $fid, 'local-477@example.test' ) );
+    tzfd_pilot_assert( is_array( $rows ) && empty( $wpdb->last_error ), 'Local booking fixture read unavailable.' );
+    $http = (int) get_option( 'tzfd_pilot_local_http_attempts', -1 ); $titan = (int) get_option( 'tzfd_pilot_local_transport_attempts', -1 );
+    tzfd_pilot_assert( 0 === $count && 0 === $http && 0 === $titan, 'Local fixture attempted hosted transport.' );
+    if ( 'local_before' === $input['phase'] ) {
+        tzfd_pilot_assert( 0 === count( $rows ) && 0 === $count_rows(), 'Local fixture was not empty.' );
+        echo wp_json_encode( array( 'form'=>$fid, 'page'=>(int) $fixture['page'], 'field'=>$fixture['field'], 'date'=>gmdate( 'Y-m-d', strtotime( '+30 days' ) ) ) ), PHP_EOL; exit;
+    }
+    tzfd_pilot_assert( 1 === count( $rows ) && 1 === $count_rows(), 'Expected exactly one local booking, no mapped copy.' );
+    $row = $rows[0]; $id = (int) $row->id;
+    if ( isset( $input['booking_id'] ) ) { tzfd_pilot_assert( is_int( $input['booking_id'] ) && $input['booking_id'] === $id, 'Local booking ID changed.' ); }
+    $data = TZSEM_Stored_Data::decode_booking( $row->posted_data ); $apps = $data['apps'] ?? array(); $status = $apps[0]['cancelled'] ?? null;
+    tzfd_pilot_assert( is_array( $apps ) && 1 === count( $apps ) && in_array( $status, array( '', 'Approved' ), true ), 'Local booking not confirmed.' );
+    $tasks = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE company_id=1 AND task_key=%s AND task_type=%s', TZSEM_Smart_Task_Outbox::table(), 'booking:confirmed:' . $id, 'booking.confirmed' ) );
+    tzfd_pilot_assert( empty( $wpdb->last_error ) && 1 === (int) $tasks, 'Missing exact local confirmation receipt.' );
+    $receipt = $data[TZSEM_Customer_Rescheduling::RECEIPT] ?? null;
+    $events = $wpdb->get_results( $wpdb->prepare( 'SELECT event_type FROM %i WHERE company_id=1 AND form_id=%d AND booking_id=%d AND event_type IN (%s,%s) ORDER BY id', $wpdb->prefix . TZSEM_Customer_Event_Outbox::TABLE, $fid, $id, 'rescheduled', 'reschedule_email' ), ARRAY_A );
+    tzfd_pilot_assert( is_array( $events ) && empty( $wpdb->last_error ), 'Local event receipt read failed.' );
+    if ( 'local_link' === $input['phase'] ) {
+        $version = TZSEM_Customer_Rescheduling::version( $row );
+        $link = TZSEM_Customer_Rescheduling::issue( $id, $fid, $row->notifyto, $version, wp_salt( 'auth' ) );
+        tzfd_pilot_assert( is_array( $link ) && null === $receipt && array() === $events, 'Local change link/initial state invalid.' );
+        echo wp_json_encode( array( 'id'=>$id, 'form'=>$fid, 'version'=>$version, 'token'=>$link['token'], 'issued'=>$link['issued'], 'expires'=>$link['expires'] ) ), PHP_EOL; exit;
+    }
+    echo wp_json_encode( array( 'id'=>$id, 'form'=>$fid, 'date'=>$apps[0]['date'], 'slot'=>$apps[0]['slot'], 'status'=>'confirmed', 'confirmed_receipts'=>(int) $tasks, 'reschedule_receipt'=>is_array( $receipt ) ? array( 'from_version'=>$receipt['from_version'], 'date'=>$receipt['date'], 'start'=>$receipt['start'] ) : null, 'reschedule_events'=>array_column( $events, 'event_type' ), 'wp_http'=>$http, 'titan_transport'=>$titan ) ), PHP_EOL; exit;
 }
 $before = $count_rows();
 $mapping = null === $input ? array(
