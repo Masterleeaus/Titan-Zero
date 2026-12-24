@@ -128,7 +128,7 @@ export function isUnapprovedPluginMarketingPath(path: string): boolean {
  * Only known same-site routes belong in this sitemap; reject external and bearer-bearing URLs.
  */
 export function normalizeMarketingSitemapUrl(value: unknown, _baseUrl: string): string | null {
-  if (typeof value !== "string" || !value || value !== value.trim() || /[?#%\\\x00-\x20]/.test(value) || /\/(?:\.{1,2})(?:\/|$)/.test(value)) return null;
+  if (typeof value !== "string" || !value || value !== value.trim() || /[?#%\\]/.test(value) || Array.from(value).some(ch => ch.charCodeAt(0) <= 32) || /\/(?:\.{1,2})(?:\/|$)/.test(value)) return null;
   // The integrated site has a single canonical origin; request headers and configured
   // arbitrary external origins cannot become approved sitemap domains.
   if (!value.startsWith("/") && !/^https?:\/\//i.test(value) || value.startsWith("//")) return null;
