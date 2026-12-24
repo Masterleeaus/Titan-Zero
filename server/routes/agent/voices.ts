@@ -23,6 +23,7 @@ import { IncomingAgentService } from "../../services/incoming-agent";
 import { FlowAgentService } from "../../services/flow-agent";
 import { setupRAGToolForAgent, isRAGEnabled } from "../../services/rag-elevenlabs-tool";
 import { logger } from "../../utils/logger";
+import { productionCommercialVoiceAccess, requireCommercialVoiceRequest, VoiceAccessError } from "../../workforce/runtime/commercial-voice-access.ts";
 
 export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
   const { storage, authenticateHybrid } = ctx;
@@ -41,9 +42,10 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
 
   router.post("/api/voices/preview", authenticateHybrid, async (req: AuthRequest, res: Response) => {
     try {
+      await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
       const { voiceId, text, voiceSettings, modelId, language } = req.body;
 
-      if (!voiceId) {
+      if (typeof voiceId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(voiceId)) {
         return res.status(400).json({ error: "Voice ID is required" });
       }
 
@@ -65,6 +67,7 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
         tr: "Merhaba! Bu sesimin bir ön izlemesidir. Tercihlerinize göre tonumu ve tarzımı ayarlayabilirim.",
         uk: "Привіт! Це попередній перегляд мого голосу. Я можу налаштувати тон і стиль відповідно до ваших уподобань.",
       };
+      if ((language !== undefined && typeof language !== "string") || (text !== undefined && typeof text !== "string")) return res.status(400).json({error:"Invalid voice preview"});
       const langKey = language ? language.substring(0, 2).toLowerCase() : "en";
       const previewText = text || defaultPreviewTexts[langKey] || defaultPreviewTexts["en"];
 
@@ -77,6 +80,7 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
         return res.status(500).json({ error: "No available ElevenLabs API keys" });
       }
 
+      await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
       const previewService = new ElevenLabsService(credential.apiKey);
 
       const audioBuffer = await previewService.generateVoicePreview({
@@ -86,13 +90,15 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
         modelId,
       });
 
+      await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
       res.setHeader('Content-Type', 'audio/mpeg');
       res.setHeader('Content-Length', audioBuffer.length);
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-store');
 
       res.send(audioBuffer);
     } catch (error: any) {
-      logger.error("Voice preview error:", error);
+      if (error instanceof VoiceAccessError) return res.status(403).json({error:"voice_plan_required"});
+      logger.warn("ElevenLabs voice preview unavailable");
       res.status(500).json({ error: "Failed to generate voice preview" });
     }
   });
@@ -103,6 +109,7 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
 
   router.post("/api/openai/voices/preview", authenticateHybrid, async (req: AuthRequest, res: Response) => {
     try {
+      await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
       const { voiceId, text, speed } = req.body;
 
       if (!voiceId) {
@@ -114,6 +121,7 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
         return res.status(400).json({ error: `Invalid voice. Must be one of: ${validVoices.join(", ")}` });
       }
 
+      if (text !== undefined && typeof text !== "string") return res.status(400).json({error:"Invalid voice preview"});
       const previewText = text || "Hello! This is a preview of how I'll sound. I can adjust my tone and style based on your preferences.";
 
       if (previewText.length > 500) {
@@ -129,7 +137,7 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
       let response;
 
       if (realtimeOnlyVoices.includes(voiceId)) {
-        logger.info(`🎙️ Voice preview: requesting ${voiceId} via Chat Completions audio endpoint`);
+        logger.info("OpenAI audio preview requested");
         
         const audioModels = [
           "gpt-4o-mini-audio-preview",
@@ -138,6 +146,7 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
         ];
 
         for (const model of audioModels) {
+          await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
           response = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",
             headers: {
@@ -165,22 +174,25 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
             const base64Audio = data.choices?.[0]?.message?.audio?.data;
             if (base64Audio) {
               const audioBuffer = Buffer.from(base64Audio, "base64");
+              await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
               res.setHeader('Content-Type', 'audio/wav');
               res.setHeader('Content-Length', audioBuffer.length);
-              res.setHeader('Cache-Control', 'no-cache');
+              res.setHeader('Cache-Control', 'no-store');
               return res.send(audioBuffer);
             }
           }
-          logger.warn(`⚠️ Audio model "${model}" failed (status: ${response.status})`);
+          logger.warn("OpenAI audio preview unavailable: HTTP " + response.status);
+          if (!response.ok) await response.body?.cancel().catch(() => {});
         }
 
-        logger.warn(`⚠️ All audio preview models failed — falling back to TTS with "alloy" voice`);
+        logger.warn("OpenAI audio preview unavailable; trying speech preview");
       }
 
       // Standard path or fallback path (if chat completion call failed for realtime-only voices)
       const finalVoiceId = realtimeOnlyVoices.includes(voiceId) ? "alloy" : voiceId;
-      logger.info(`🎙️ Voice preview: requesting ${finalVoiceId} via TTS API`);
+      logger.info("OpenAI speech preview requested");
 
+      await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
       response = await fetch("https://api.openai.com/v1/audio/speech", {
         method: "POST",
         headers: {
@@ -197,20 +209,22 @@ export function registerVoiceRoutes(router: Router, ctx: RouteContext): void {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        logger.error("OpenAI TTS error:", errorText);
+        logger.warn("OpenAI speech preview rejected: HTTP " + response.status);
+        await response.body?.cancel().catch(() => {});
         return res.status(500).json({ error: "Failed to generate voice preview" });
       }
 
       const audioBuffer = Buffer.from(await response.arrayBuffer());
 
+      await requireCommercialVoiceRequest(req, productionCommercialVoiceAccess);
       res.setHeader('Content-Type', 'audio/mpeg');
       res.setHeader('Content-Length', audioBuffer.length);
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-store');
 
       res.send(audioBuffer);
     } catch (error: any) {
-      logger.error("OpenAI voice preview error:", error);
+      if (error instanceof VoiceAccessError) return res.status(403).json({error:"voice_plan_required"});
+      logger.warn("OpenAI voice preview unavailable");
       res.status(500).json({ error: "Failed to generate voice preview" });
     }
   });

@@ -8,13 +8,15 @@ import { createPgRunStore, type SqlExecutor } from "../../workforce/runtime/pg-s
 import { createCompanyControlsRouter } from "../../workforce/runtime/company-controls-routes.ts";
 import { loadCatalogueAtStartup, getActiveCatalogue } from "../../workforce/catalogue/startup.ts";
 import { createWorkforceRosterRouter } from "../../routes/workforce-roster-routes.ts";
+import { loadAgentDetail } from "../../workforce/runtime/agent-detail.ts";
+import { getRole } from "../../workforce/catalogue/loader.ts";
 import { createDeadLetterRouter } from "../../routes/dead-letter-routes.ts";
 import { createCampaignRouterForProduction, createDrizzleCampaignStore, type ApprovalPort, type SendTransport } from "../../modules/campaigns/index.ts";
 import { createCompanySettingsStore } from "../../modules/settings/company-settings.ts";
 import { pool } from "../../db";
 import { withTenant, type TenantPool } from "../../infrastructure/database/tenant-context";
 import { customerCountDefinition, readCustomerCount } from "../../intelligence/assistant-customer-read.ts";
-import { businessCountDefinition, readBusinessCount, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL } from "../../intelligence/assistant-business-read.ts";
+import { businessCountDefinition, readBusinessCount, BUSINESS_COUNT_TOOLS } from "../../intelligence/assistant-business-read.ts";
 import { registerAssistantReadRoutes } from "./assistant-read-routes.ts";
 import { getMountedAcademyContent } from "../../workforce/courses/store/academy-content-service.ts";
 import { registerAttendanceRoutes } from "./attendance-routes.ts";
@@ -88,7 +90,7 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
       await client.query("SET LOCAL statement_timeout = 3000");
       return readCustomerCount(client, companyId, actorId);
     })));
-    for (const tool of [JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL] as const) {
+    for (const tool of BUSINESS_COUNT_TOOLS) {
       assistantRegistry.register(businessCountDefinition(tool, (companyId, actorId, capability, signal) => withTenant(pool, companyId, async client => {
         if (signal.aborted) throw new Error("Assistant read cancelled");
         await client.query("SET LOCAL statement_timeout = 3000");
@@ -163,7 +165,14 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
         if (status === 'disabled') return { ...agent, status: 'paused' as const };
         return status === 'paused' || status === 'retired' ? { ...agent, status } : agent;
       });
-    } : undefined },
+    } : undefined,
+    // Agent detail (#1344): the same roster, the persistent run store and the operator controls. Read only.
+    getAgentDetail: adminRoster && adminCatalogue ? (companyId: string, agentId: string) => loadAgentDetail({
+      getAgent: (company, agent) => adminRoster.getAgent(company, agent),
+      listRuns: (company) => adminRunStore.listRuns(company),
+      roleName: (roleId) => getRole(adminCatalogue, roleId)?.name ?? null,
+      controlState: () => workforceControls.state,
+    }, companyId, agentId) : undefined },
     { authenticate: authenticateToken as unknown as import('express').RequestHandler, requireCompanyScope: requireCompanyScope(), requireApprover: customerAccess(pool, true) as RequestHandler },
   ));
 

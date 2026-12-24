@@ -27,6 +27,7 @@ import { AuthStorage } from "@/lib/auth-storage";
 import { formatSipEndpoint } from "@/lib/formatters";
 import { useDemoMode } from "@/components/DemoModeBanner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { LoadError } from "@/components/ui/load-error";
 
 interface Call {
   id: string;
@@ -119,7 +120,7 @@ export default function Calls() {
     }
   };
 
-  const { data: paginatedData, isLoading } = useQuery<{
+  const { data: paginatedData, isLoading, isError: callsError, refetch: refetchCalls, isFetching: callsFetching } = useQuery<{
     data: Call[];
     pagination: {
       page: number;
@@ -802,6 +803,9 @@ export default function Calls() {
         </Select>
       </div>
 
+      {callsError ? (
+        <LoadError what="calls" onRetry={() => { void refetchCalls(); }} retrying={callsFetching} />
+      ) : (
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
           <TabsTrigger value="all" data-testid="tab-all">
@@ -898,6 +902,7 @@ export default function Calls() {
           )}
         </TabsContent>
       </Tabs>
+      )}
 
       {isDemoMode && (
         <Dialog open={isVideoOpen} onOpenChange={setIsVideoOpen}>

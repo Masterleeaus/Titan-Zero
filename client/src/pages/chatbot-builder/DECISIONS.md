@@ -69,7 +69,7 @@ Missing, so step agents must build or inline them (not invented here):
 
 ## Checklist entry
 
-Per CLAUDE.md, behaviour-changing decisions are logged in `/home/claude/supercharged-fixes-checklist.md`. Entries for decisions 1, 2, 3 and 6 were added there.
+Per CLAUDE.md, behaviour-changing decisions were logged in the former fixes checklist outside the repo (now retired). Entries for decisions 1, 2, 3 and 6 were added there.
 
 ## Channel step (steps/channel.tsx)
 
@@ -140,7 +140,7 @@ Owner: configure step agent. Files: `steps/configure.tsx`, `steps/configure.test
 - **C10. No remove action for the banner image.** Core has none. A new upload replaces the image. The owner may want a remove button.
 - **C11. Error text uses the shadcn `text-destructive` class,** not core's `text-red-500`. Dialogs use the shared `Dialog` component, and the switches use `Switch`. No new shared component was needed.
 - **C12. Checks not run.** No `node_modules`, so no `tsc`. CLAUDE.md forbids a full `tsc` on this machine. The file was checked with the TypeScript parser alone (`ts.createSourceFile`, syntax diagnostics only). Types are unchecked. Run a narrow type check before merging.
-- **C13. Checklist entry not written.** Repo CLAUDE.md asks behaviour-changing decisions to be logged in `/home/claude/supercharged-fixes-checklist.md`. This agent was told to edit only its DECISIONS section and test file, so the log entries (C3, C4, C5, C7, C8) are for the main session to add.
+- **C13. Checklist entry not written.** Repo CLAUDE.md asks behaviour-changing decisions to be logged in the former fixes checklist outside the repo (now retired). This agent was told to edit only its DECISIONS section and test file, so the log entries (C3, C4, C5, C7, C8) are for the main session to add.
 
 ## Customize step (steps/customize.tsx): decisions for review
 

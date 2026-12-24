@@ -34,7 +34,7 @@ export const BELOW_FLOOR = '0014_workforce_tool_tables.sql';
 /** Security rollback intentionally refuses. Only the disposable regression may continue probing historical downs
  * while retaining this migration. A real operator must stop at the refusal and assess recovery. */
 export const RETAINED_SECURITY_DOWNS = Object.freeze({
-  '0095_approvals_tenant_authority.down.sql': Object.freeze({ code: '55000', message: 'Approval tenant authority must remain enforced during application rollback' }),
+  '0098_approvals_tenant_authority.down.sql': Object.freeze({ code: '55000', message: 'Approval tenant authority must remain enforced during application rollback' }),
 });
 
 /** Manifest file names, in the order scripts/run-safe-migration.mjs applies them. */

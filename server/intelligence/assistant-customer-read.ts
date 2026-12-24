@@ -4,7 +4,7 @@ import { resolveFact } from './resolve-fact.ts';
 import { chooseBestAction } from './best-action.ts';
 import { matchExactIntent } from './exact-intent-match.ts';
 import { projectReadCatalogue } from './read-catalogue.ts';
-import { businessCountBindings, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL } from './assistant-business-read.ts';
+import { businessCountBindings, validBusinessCountTool, JOB_COUNT_TOOL, OVERDUE_COUNT_TOOL, QUOTE_FOLLOW_UP_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL, OPEN_JOB_NO_VISIT_COUNT_TOOL, EXPIRED_QUOTE_COUNT_TOOL, EXPIRING_QUOTE_COUNT_TOOL, DRAFT_INVOICE_COUNT_TOOL } from './assistant-business-read.ts';
 import type { TrustedContext } from './contracts.ts';
 import type { ToolRegistry, ToolDefinition } from '../workforce/runtime/tool-registry.ts';
 import type { TenantQueryClient } from '../infrastructure/database/tenant-context.ts';
@@ -49,7 +49,7 @@ export function customerCountDefinition(read: (companyId: string, actorId: strin
 }
 
 export type AssistantReadAnswer =
-  | { kind: 'answer'; text: string; count: number; source: 'clients' | 'work_orders' | 'service_invoices' | 'estimates' }
+  | { kind: 'answer'; text: string; count: number; source: 'clients' | 'work_orders' | 'service_invoices' | 'estimates' | 'unassigned_visits' | 'past_scheduled_visits' | 'completed_unbilled_jobs' | 'open_jobs_no_visit' | 'sent_quotes_past_expiry' | 'expiring_sent_quotes' | 'draft_service_invoices' }
   | { kind: 'clarify'; reason: 'choose_count' }
   | { kind: 'unsupported' | 'unavailable' };
 
@@ -70,11 +70,18 @@ export async function answerCustomerRead(registry: ToolRegistry | null, context:
     if (prepared.kind === 'unsupported' && matchExactIntent(text, bindings).kind === 'matched') return { kind: 'unavailable' };
     if (prepared.kind !== 'prepared' || Object.keys(prepared.intent.slots).length !== 0) return { kind: 'unsupported' };
     const toolId = prepared.intent.name;
-    if (toolId !== CUSTOMER_COUNT_TOOL && toolId !== JOB_COUNT_TOOL && toolId !== OVERDUE_COUNT_TOOL && toolId !== QUOTE_FOLLOW_UP_COUNT_TOOL) return { kind: 'unsupported' };
+    if (toolId !== CUSTOMER_COUNT_TOOL && !validBusinessCountTool(toolId)) return { kind: 'unsupported' };
     const result = await registry.invoke({ companyId: context.companyId, actor: { kind: 'human', userId: context.actorId }, toolId, params: {} });
     if (result.outcome !== 'executed' || result.toolId !== toolId || result.truncated || !validCount(result.output?.count)) return { kind: 'unavailable' };
     const count = result.output.count;
     if (toolId === QUOTE_FOLLOW_UP_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' quote' + (count === 1 ? '' : 's') + ' due for follow-up.', count, source: 'estimates' };
+    if (toolId === UNASSIGNED_VISIT_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' unassigned scheduled visit' + (count === 1 ? '.' : 's.'), count, source: 'unassigned_visits' };
+    if (toolId === PAST_VISIT_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' visit' + (count === 1 ? '' : 's') + ' still scheduled past the recorded end time.', count, source: 'past_scheduled_visits' };
+    if (toolId === UNBILLED_JOB_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' completed job' + (count === 1 ? '' : 's') + ' without a service invoice after the 60-minute review grace.', count, source: 'completed_unbilled_jobs' };
+    if (toolId === OPEN_JOB_NO_VISIT_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' scheduled or in-progress job' + (count === 1 ? '' : 's') + ' without an active or not-yet-ended scheduled visit.', count, source: 'open_jobs_no_visit' };
+    if (toolId === EXPIRED_QUOTE_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' sent quote' + (count === 1 ? '' : 's') + ' past the recorded expiry.', count, source: 'sent_quotes_past_expiry' };
+    if (toolId === EXPIRING_QUOTE_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' sent quote' + (count === 1 ? '' : 's') + ' due to expire in the next seven days.', count, source: 'expiring_sent_quotes' };
+    if (toolId === DRAFT_INVOICE_COUNT_TOOL) return { kind: 'answer', text: 'Your company has ' + count + ' draft service invoice' + (count === 1 ? '' : 's') + '.', count, source: 'draft_service_invoices' };
     const noun = toolId === CUSTOMER_COUNT_TOOL ? 'customer' : toolId === JOB_COUNT_TOOL ? 'job' : 'overdue invoice';
     const source = toolId === CUSTOMER_COUNT_TOOL ? 'clients' : toolId === JOB_COUNT_TOOL ? 'work_orders' : 'service_invoices';
     return { kind: 'answer', text: 'Your company has ' + count + ' ' + noun + (count === 1 ? '.' : 's.'), count, source };

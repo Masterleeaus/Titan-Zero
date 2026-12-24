@@ -1,7 +1,7 @@
 // Presentation registry for mounted native workspace features.
 // The API and each page retain their existing authorization checks.
 export type WorkspaceRole = "owner" | "admin" | "member" | null;
-type IconKey = "home" | "customers" | "calendar" | "quote" | "job" | "invoice" | "service" | "team" | "automation" | "intelligence" | "offline";
+type IconKey = "home" | "customers" | "calendar" | "quote" | "job" | "invoice" | "service" | "team" | "automation" | "intelligence" | "offline" | "chat";
 type Access = "all" | "membership" | "manager";
 /** The six workspaces of the Command design (#1098), in display order. */
 export const WORKSPACES = [
@@ -22,6 +22,7 @@ export const WORKSPACE_FEATURES: readonly Feature[] = [
   { id: "jobs", href: "/app/jobs", labelKey: "nav.businessJobs", label: "Jobs", icon: "job", workspace: "operations", access: "manager", shortcut: true },
   { id: "invoices", href: "/app/invoices", labelKey: "nav.businessInvoices", label: "Invoices", icon: "invoice", workspace: "finance", access: "manager", shortcut: true },
   { id: "services", href: "/app/services", labelKey: "nav.businessServices", label: "Services", icon: "service", workspace: "sales", access: "manager", shortcut: true },
+  { id: "chat-widget", href: "/app/tools/widgets", labelKey: "nav.chatWidget", label: "Chat widget", icon: "chat", workspace: "sales", access: "manager" },
   { id: "my-visits", href: "/app/my-visits", labelKey: "nav.myVisits", label: "My visits", icon: "calendar", workspace: "operations", access: "membership", shortcut: true },
   { id: "attendance", href: "/app/attendance", labelKey: "nav.attendance", label: "Staff attendance", icon: "team", workspace: "operations", access: "membership", attendance: true },
   { id: "assets", href: "/app/assets", labelKey: "nav.assets", label: "Assets", icon: "service", workspace: "operations", access: "manager", assets: true },

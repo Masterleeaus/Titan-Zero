@@ -255,36 +255,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Each cost line has a stated basis",
-      "levels": {
-        "meets": "Labour hours, material quantities and costs, travel and overhead allocation each state their basis.",
-        "does_not_meet": "A cost line has no basis, or a line is missing without a reason."
-      }
-    },
-    {
-      "criterion": "Margin type is stated and the formula matches it",
-      "levels": {
-        "meets": "One margin type is named, the price is calculated with the matching formula, and the calculation is visible.",
-        "does_not_meet": "Gross margin and markup are mixed, or the formula does not match the named type."
-      }
-    },
-    {
-      "criterion": "Minimum charge and rounding are applied and recorded",
-      "levels": {
-        "meets": "The rounding rule is stated, the minimum charge is checked, and any decision below it is recorded with its reason.",
-        "does_not_meet": "The rounding rule is missing, or a price below the minimum has no recorded decision."
-      }
-    },
-    {
-      "criterion": "Final margin is recalculated correctly",
-      "levels": {
-        "meets": "The margin on the final rounded price is calculated correctly and compared with the target.",
-        "does_not_meet": "The margin is calculated on the unrounded price, or the arithmetic is wrong."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} pricing and margin worksheet",
     "format": "form",

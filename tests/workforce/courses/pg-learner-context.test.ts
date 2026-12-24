@@ -86,6 +86,6 @@ test("manager assignment delegates to guarded SQL and cannot assign handyman", a
   const db = fakeDb();
   const input = { companyId, actorId: "owner-one", learnerId: userId, courseId: "residential", manifestSha256 };
   assert.equal(await assignPublishedCourse(db.pool, input), true);
-  assert.deepEqual(db.calls.find(c => c.sql.includes("academy_assign_course"))?.values, [companyId, "owner-one", userId, "residential", manifestSha256]);
+  assert.deepEqual(db.calls.find(c => c.sql.includes("academy_assign_course"))?.values, [companyId, "owner-one", userId, manifestSha256, "residential"]);
   await assert.rejects(assignPublishedCourse(db.pool, { ...input, courseId: "handyman" }), /Invalid Academy assignment/);
 });

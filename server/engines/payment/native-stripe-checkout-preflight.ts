@@ -24,7 +24,7 @@ export async function preflightNativeStripeCheckout(pool:Pool,co:unknown,actor:u
   try{
     await db.query('BEGIN');
     // Same locks as plugin checkout; do not hold a membership row lock while waiting for them.
-    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[companyId]);
+    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[companyId]);
     await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,711))',[actor]);
     const role=await db.query(`SELECT m.role FROM public.user_company_memberships m JOIN public.users u ON u.id=m.user_id
       WHERE m.company_id=$1::uuid AND m.user_id=$2 AND m.role='owner' AND u.is_active=true AND u.is_deleted=false FOR SHARE OF m,u`,[companyId,actor]);

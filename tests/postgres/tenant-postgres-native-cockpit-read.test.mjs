@@ -52,7 +52,7 @@ test('fresh canonical migration and mounted scoped cockpit: owner/admin read, me
    });req.on('error',reject);req.end();
   });
   assert.equal((await request('/api/workforce/activity')).status,503,'fresh schema before correction fails closed');
-  await pool.query(readMigration('0095_approvals_tenant_authority'));await pool.query(readMigration('0095_approvals_tenant_authority'));
+  await pool.query(readMigration('0098_approvals_tenant_authority'));await pool.query(readMigration('0098_approvals_tenant_authority'));
   const mode=await request('/api/desk-mode');assert.equal(mode.status,200);assert.deepEqual(JSON.parse(mode.body),{mode:'workforce',source:'host'});
   for(const path of ['/api/workforce/activity','/api/workforce/review-inbox']){
    for(const token of [owner,admin]){

@@ -13,7 +13,7 @@ Written 14 December 2026 for issue #700. This covers the `.down.sql` files in `m
 
 **The lowest supported rollback point is 0015** for the historical chain before the retained security repair. Migration 0014 and everything before it stay.
 
-`0095_approvals_tenant_authority.down.sql` deliberately refuses with SQLSTATE 55000 to retain the approval tenant boundary. **Never skip the refusal in an actual rollback.** Keep the security repair enforced and stop to verify application/schema compatibility or use a separately approved, tested recovery plan. The disposable rollback-floor regression alone probes the exact refusal and unchanged catalog, then tests older downs while retaining 0095; it is not authorization to do so on an existing database.
+`0098_approvals_tenant_authority.down.sql` deliberately refuses with SQLSTATE 55000 to retain the approval tenant boundary. **Never skip the refusal in an actual rollback.** Keep the security repair enforced and stop to verify application/schema compatibility or use a separately approved, tested recovery plan. The disposable rollback-floor regression alone probes the exact refusal and unchanged catalog, then tests older downs while retaining 0098; it is not authorization to do so on an existing database.
 
 Why: the down files for 0046, 0047 and 0048 deliberately keep the business tables, including `service_invoices` and `service_invoice_payments`, so financial history is never deleted by a rollback. After those down files have run, `service_invoices` still has foreign keys into `clients`, `work_orders` and `estimates`, which 0014 created. Dropping 0014's tables would mean deleting or breaking invoice records.
 
@@ -32,7 +32,7 @@ To go below the floor, restore a backup taken before the migrations you want to 
 ## Where it is checked
 
 - `tests/infrastructure/rollback-floor.test.mjs` (every `npm test`): every down file is wrapped in one transaction, and the 0014 check runs before its first `DROP` and covers exactly the tables it drops.
-- `scripts/check-rollback-floor.mjs` (CI job "Boot against fresh PostgreSQL"): builds the full chain on a scratch database, checks that the 0014 down refuses and changes nothing, checks the exact retained 0095 refusal and unchanged schema, tests historical downs to the floor while retaining 0095 in scratch only, checks the 0014 refusal again, re-applies, and compares the whole schema (tables, columns, indexes, constraints, policies, grants and views) with the original.
+- `scripts/check-rollback-floor.mjs` (CI job "Boot against fresh PostgreSQL"): builds the full chain on a scratch database, checks that the 0014 down refuses and changes nothing, checks the exact retained 0098 refusal and unchanged schema, tests historical downs to the floor while retaining 0098 in scratch only, checks the 0014 refusal again, re-applies, and compares the whole schema (tables, columns, indexes, constraints, policies, grants and views) with the original.
 
 Run it locally against a disposable server:
 

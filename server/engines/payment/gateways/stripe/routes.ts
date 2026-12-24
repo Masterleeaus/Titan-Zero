@@ -598,14 +598,16 @@ router.post('/webhook', async (req, res) => {
   try {
     const rawBody = rawReq.rawBody || Buffer.from(JSON.stringify(req.body));
     event = verifyStripeWebhookEvent(stripe, rawBody, sig as string, webhookSecret);
-  } catch (err: any) {
+  } catch (err: unknown) {
     if (err instanceof StripeWebhookSecretMissingError) {
       // Fail closed. 503 makes Stripe retry the event after the secret is configured.
-      logger.error('Stripe webhook rejected: no webhook secret configured', err, 'Stripe');
+      logger.error('Stripe webhook rejected: no webhook secret configured', undefined, 'Stripe');
       return res.status(503).send('Stripe webhook secret is not configured');
     }
-    logger.error('Webhook signature verification failed', err, 'Stripe');
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    // Stripe signature errors can retain the complete request payload and header.
+    // Never serialize the SDK error or expose its message to a caller.
+    logger.error('Webhook signature verification failed', undefined, 'Stripe');
+    return res.status(400).send('Webhook signature verification failed');
   }
 
   await recordWebhookReceived('stripe');

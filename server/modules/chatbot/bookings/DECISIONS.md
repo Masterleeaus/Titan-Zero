@@ -258,7 +258,7 @@ Open for review. Each was the best option I could see; say if any should change.
   priced with. A catalogue edit that lands in between gives the booking the older version, which is still the version
   that priced it.
 - SL5. **Down refuses while any booking names a service** (55000), so the link is never silently lost.
-- SL6. **Holds deferred for the first release (replaces SP10).** The Scheduled map defers holds unless Front Desk
+- SL6. **Holds deferred for the first release (replaces SP10).** The Scheduled map defers holds unless the Scheduling & Enquiries Manager plugin's
   connected mode needs them. #477 asks only for the booking handoff, not a checkout hold, and the scheduling agent is
   parked. The 0052 table stays unused until someone needs it.
 - SL7. **Test isolation.** `tenant-postgres-chatbot.test.mjs` reset its tables with `TRUNCATE ... CASCADE`, which also

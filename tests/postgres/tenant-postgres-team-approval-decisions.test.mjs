@@ -41,7 +41,7 @@ test('team requests: owner or admin decide, owner alone above the amount, one tr
     await db.query(readMigration('0010b_approvals'));
     await db.query(readMigration('0013_approvals_revoked_status'));
     // Use the registered tenant migration, not fixture-only grants.
-    await db.query(readMigration('0095_approvals_tenant_authority'));
+    await db.query(readMigration('0098_approvals_tenant_authority'));
     await db.query(readMigration('0050_business_api_authority'));
     await db.query(readMigration('0067_team_approval_authority'));
     // The stored invoice amount, as 0048 keeps it, behind the same tenant policy. Payments are left out on purpose.

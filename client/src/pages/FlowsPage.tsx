@@ -31,6 +31,7 @@ import { useDemoMode } from "@/components/DemoModeBanner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import FlowTemplatesPage from "@/pages/FlowTemplatesPage";
 import FlowExecutionLogsPage from "@/pages/FlowExecutionLogsPage";
+import { LoadError } from "@/components/ui/load-error";
 
 /** Flow row as listed by the flow automation API. */
 type FlowSummary = {
@@ -78,7 +79,7 @@ export default function FlowsPage() {
   };
 
   // Fetch all flows
-  const { data: flows, isLoading } = useQuery<FlowSummary[]>({
+  const { data: flows, isLoading, isError: flowsError, refetch: refetchFlows, isFetching: flowsFetching } = useQuery<FlowSummary[]>({
     queryKey: ["/api/flow-automation/flows"],
   });
 
@@ -416,7 +417,9 @@ export default function FlowsPage() {
 
         <TabsContent value="flows" className="space-y-4">
 
-      {!flows || flows.length === 0 ? (
+      {flowsError ? (
+        <LoadError what="flows" onRetry={() => { void refetchFlows(); }} retrying={flowsFetching} />
+      ) : !flows || flows.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
             <GitBranch className="w-16 h-16 text-muted-foreground mb-4" />

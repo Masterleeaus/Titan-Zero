@@ -1,5 +1,12 @@
 # Titan Zero — final product architecture
 
+## Native PWA direction — 23 December 2026
+
+The chatbot-derived native PWA is Titan Zero’s primary installable mobile interface, not a separate product. Desktop and PWA share React/TypeScript routes, identity, PostgreSQL authority, permissions, entitlements and intelligence. The customer embed is a restricted surface; installation is never compulsory. Learn → Launch → Operate → Expand → Automate → Scale is the commercial lifecycle. Independent technical MVP and Free WordPress release gates remain separate.
+
+Six canonical workspaces: Command, Customers, Sales, Operations, Finance, Intelligence. Academy, Launch and Expansion are goal-aware entry points. Shared graphite tokens: base #0B0D10, card #12161B, border #232A33, active #38424F, text #F0F3F6/#8B95A5/#5A6473. Mobile Home/Schedule/Inbox/More and persistent Ask Titan; separate attention/governance, actual activity and receipts.
+
+
 **Owner-directed product direction | 19 December 2026** · [Roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615)
 
 Titan Zero is one **cleaning-business operating system**, from the first enquiry to the final payment. The public site is https://titanzero.io; the application is https://titanzero.pro. Product scope is regular domestic, deep, bond/end-of-lease and commercial cleaning. Non-cleaning verticals remain donor material only. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, shared intelligence/runtime and Business, Field and Customer experiences.

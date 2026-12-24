@@ -11,6 +11,7 @@ import { Building2, Check } from "lucide-react";
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { apiRequest } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
+import { purgePwaCaches } from "@/lib/pwa";
 
 interface CompanyList {
   activeCompanyId: string | null;
@@ -32,6 +33,8 @@ export function CompanySwitcher() {
       const body = await res.json();
       AuthStorage.setToken(body.token);
       if (body.expiresIn) AuthStorage.setTokenExpiry(body.expiresIn);
+      // Start the next company from a clean app cache on this device (#788).
+      await purgePwaCaches();
       window.location.reload();
     } catch {
       setSwitching(null);
