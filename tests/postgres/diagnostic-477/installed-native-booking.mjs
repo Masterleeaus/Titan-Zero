@@ -1,7 +1,8 @@
 // Opt-in diagnostic, not a normal workflow or release gate.
 import assert from 'node:assert/strict';
 import {randomBytes, randomUUID} from 'node:crypto';
-import {execFile} from 'node:child_process';
+import {execFile,spawn} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
 import {once} from 'node:events';
 import http from 'node:http';
 import {dirname,join} from 'node:path';
@@ -17,8 +18,23 @@ import {withTenant} from '../../../server/infrastructure/database/tenant-context
 import {createBookingSiteGrantStore} from '../../../server/infrastructure/front-desk/booking-grant-store.ts';
 import {insertUsers} from '../tenant-postgres-support.mjs';
 import {bookingPath,createBookingReplyRelay} from '../support/front-desk-booking-reply-relay.mjs';
+import {createPostgresFrontDeskStore} from '../../../server/infrastructure/front-desk/store-pg.ts';
+import {createFrontDeskService} from '../../../server/infrastructure/front-desk/service.ts';
+import {createFrontDeskPluginHandlers} from '../../../server/routes/core/front-desk-plugin-handlers.ts';
+import {encryptCredentialValue,decryptCredentialValue} from '../../../server/utils/credential-crypto.ts';
+import {createPluginCommercialEntitlement} from '../../../server/infrastructure/front-desk/plugin-commercial-entitlement.ts';
+import {registerBookingCatalogueRoute} from '../../../server/infrastructure/front-desk/booking-catalogue.ts';
 
 assert.equal(enabled,true,'Disposable native PostgreSQL is required');
+// Native diagnostic transport is loopback only; no model/provider object is constructed.
+const fetchLocal=globalThis.fetch.bind(globalThis);
+globalThis.fetch=(target,options)=>{
+  const url=new URL(typeof target==='string'||target instanceof URL?target:target.url);
+  assert.equal(url.protocol,'http:');assert.equal(url.hostname,'127.0.0.1');
+  assert.ok(url.port&&!url.username&&!url.password&&!url.hash);
+  if (url.search) assert.ok(url.port==='8090'&&url.pathname==='/'&&/^\?page_id=[1-9][0-9]*$/.test(url.search));
+  return fetchLocal(target,{...options,redirect:'error'});
+};
 assert.match(process.env.WP_DIR??'',/^\/tmp\/477-wp-pilot\.[A-Za-z0-9]+\/wp$/);
 const stage=dirname(process.env.WP_DIR);
 assert.equal(process.env.WP_CLI,join(stage,'wp-cli.phar'));
@@ -26,11 +42,12 @@ const fixture=join(stage,'diagnostic-477','installed-booking-transport.php');
 const listen=async s=>{s.listen(0,'127.0.0.1');await once(s,'listening');return 'http://127.0.0.1:'+s.address().port+bookingPath;};
 const close=s=>new Promise(resolve=>{s.close(resolve);s.closeAllConnections();});
 const scope='frontdesk-installed-pilot';
-const tenant=randomUUID(),other=randomUUID(),connection=randomUUID();
-const secret=randomBytes(32).toString('hex');
+const tenant=randomUUID(),other=randomUUID();
+const cryptoEnv={CREDENTIAL_ENCRYPTION_KEY:randomBytes(32).toString('base64')};
+const crypto={encrypt:value=>encryptCredentialValue(value,cryptoEnv),decrypt:value=>decryptCredentialValue(value,cryptoEnv)};
 const scratch=await createScratchDatabase();
 const pool=new pg.Pool({connectionString:scratch.url,max:5});
-let writer, proxy;
+let writer, proxy, publicServer;
 try {
   await prepareTenantPostgres(scratch.url);
   await pool.query(readMigration('0030_tzfd_site_connections'));
@@ -40,13 +57,21 @@ try {
   await pool.query(readMigration('0050_business_api_authority'));
   await pool.query(readMigration('0089_tzfd_booking_site_grants'));
   await pool.query("INSERT INTO companies(id,name) VALUES($1,'Synthetic A'),($2,'Synthetic B')",[tenant,other]);
-  await insertUsers(pool,[{id:'pilot-owner'}]);
-  await pool.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('pilot-owner',$1,'owner')",[tenant]);
-  await pool.query("INSERT INTO tzfd_site_connections(id,company_id,site_id,secret_ciphertext,status,paired_at) VALUES($1,$2,$3,$4,'active',clock_timestamp())",[connection,tenant,scope,secret]);
+  await insertUsers(pool,[{id:'pilot-owner'},{id:'pilot-other-owner'}]);
+  await pool.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('pilot-owner',$1,'owner'),('pilot-other-owner',$2,'owner')",[tenant,other]);
+  // Empty commercial storage: actual native resolver must return signed Free, not an invented paid plan.
+  await pool.query("CREATE TABLE IF NOT EXISTS public.plans(id varchar PRIMARY KEY,name text NOT NULL,monthly_price numeric,yearly_price numeric,is_active boolean,features jsonb); CREATE TABLE IF NOT EXISTS public.user_subscriptions(id varchar PRIMARY KEY,user_id varchar,company_id uuid,plan_id varchar,status text,current_period_start timestamp,current_period_end timestamp);");
+  await pool.query(readMigration('0077_company_ai_monthly_budget'));
+  const pairingService=createFrontDeskService({
+    store:createPostgresFrontDeskStore({pool,inTenant:(co,fn)=>withTenant(pool,co,fn)}),
+    crypto,featureEndpoint:'https://titanzero.pro/api/tzfd/v1/ai',model:null,meter:null,
+    paidAccess:createPluginCommercialEntitlement(pool),
+  });
+  const created=await pairingService.createConnection(tenant,'pilot-owner','Disposable paired site');
+  const otherCreated=await pairingService.createConnection(other,'pilot-other-owner','Disposable other site');
+  assert.equal(created.limitReached,false); assert.equal(otherCreated.limitReached,false);
+  const connection=created.id,secret=created.siteSecret;
   const grantStore=createBookingSiteGrantStore((co,work)=>withTenant(pool,co,work));
-  const grant=await grantStore.get(tenant,connection,'pilot-owner');
-  assert.equal(grant.allowed,false);
-  assert.equal((await grantStore.set(tenant,connection,'pilot-owner',{allowed:true,revision:grant.revision})).allowed,true);
   const db=drizzle(pool);
   const bookingService=createBookingService({storage:createDrizzleBookingStorage({db}),enabled:true,now:()=>new Date()});
   const hours=Object.fromEntries(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map(d=>[d,{enabled:true,start:'00:00',end:'23:59'}]));
@@ -56,69 +81,169 @@ try {
   const app=express();
   app.use(express.json({verify:(req,res,buf)=>{req.rawBody=buf;}}));
   const events=[];
-  registerSignedFrontDeskBookingRoute(app,{db,decrypt:v=>v,env:{CHATBOT_BOOKINGS_ENABLED:'true',TZFD_BOOKING_ENABLED:'true',TZFD_BOOKING_CONNECTION_IDS:connection},clock:Date.now,bridgeEvent:()=>events.push(true),rateLimiter:(req,res,next)=>next()});
+  const routeEnv={CHATBOT_BOOKINGS_ENABLED:'true',TZFD_BOOKING_ENABLED:'true',TZFD_BOOKING_CONNECTION_IDS:connection};
+  const noLimit=(req,res,next)=>next();
+  registerSignedFrontDeskBookingRoute(app,{db,decrypt:crypto.decrypt,env:routeEnv,clock:Date.now,bridgeEvent:()=>events.push(true),rateLimiter:noLimit});
+  registerBookingCatalogueRoute(app,{db,decrypt:crypto.decrypt,env:routeEnv,clock:Date.now,rateLimiter:noLimit});
+  const handlers=createFrontDeskPluginHandlers(pairingService,()=>{throw new Error('Native handler unexpected failure');});
+  app.post('/api/tzfd/pair',handlers.pair);
+  app.get('/api/tzfd/entitlements',handlers.entitlements);
   writer=http.createServer(app);
-  const relay=createBookingReplyRelay(await listen(writer),{dropFirstConfirmedReply:true});
-  const calls=[];
+  const writerUrl=await listen(writer), writerOrigin=new URL(writerUrl).origin;
+  const relay=createBookingReplyRelay(writerUrl,{dropFirstConfirmedReply:true});
+  const calls=[], bookingCalls=[];
+  const paths=new Map([['/api/tzfd/pair','POST'],['/api/tzfd/entitlements','GET'],['/api/tzfd/v1/booking-catalogue','POST'],['/api/tzfd/v1/booking-availability','POST'],[bookingPath,'POST']]);
+  let lastBooking;
   let proxyFailed=false;
   proxy=http.createServer(async(req,res)=>{
     try {
-      assert.equal(req.url,bookingPath);
-      assert.equal(req.method,'POST');
+      assert.equal(paths.get(req.url),req.method);
       const chunks=[];let size=0;
-      for await(const chunk of req) {
-        size+=chunk.length;
-        assert.ok(size<=8192);
-        chunks.push(chunk);
-      }
+      for await(const chunk of req) { size+=chunk.length; assert.ok(size<=8192); chunks.push(chunk); }
       const body=Buffer.concat(chunks);
-      const decoded=JSON.parse(body);
-      assert.equal(decoded.site,scope);
-      const reply=await relay(body,req.headers);
-      calls.push({key:decoded.idempotency_key,nonce:req.headers['x-tzfd-nonce'],status:reply.status,upstream:reply.upstreamStatus});
+      const forwarded={};
+      for(const [name,value] of Object.entries(req.headers)) {
+        if(name==='content-type'||name==='authorization'||name.startsWith('x-tzfd-')) forwarded[name]=value;
+      }
+      let reply;
+      if(req.url===bookingPath){
+        const decoded=JSON.parse(body);assert.equal(decoded.site,scope);
+        reply=await relay(body,forwarded);
+        bookingCalls.push({key:decoded.idempotency_key,nonce:req.headers['x-tzfd-nonce'],status:reply.status,upstream:reply.upstreamStatus});
+        lastBooking={body,headers:forwarded};
+      } else {
+        // No redirects or arbitrary destinations; exact native response bytes and signed headers.
+        const upstream=await fetch(writerOrigin+req.url,{method:req.method,headers:forwarded,body:req.method==='POST'?body:undefined,redirect:'error',signal:AbortSignal.timeout(5000)});
+        const bytes=Buffer.from(await upstream.arrayBuffer());assert.ok(bytes.length<=65536);
+        const headers={};for(const [k,v] of upstream.headers){if(k==='content-type'||k.startsWith('x-tzfd-'))headers[k]=v;}
+        reply={status:upstream.status,headers,body:bytes,upstreamStatus:upstream.status};
+      }
+      calls.push({path:req.url,status:reply.status,upstream:reply.upstreamStatus});
       res.writeHead(reply.status,reply.headers);res.end(reply.body);
     } catch {proxyFailed=true;res.writeHead(502).end();}
   });
   const loop=await listen(proxy);
-  const wp=phase=>new Promise((resolve,reject)=>{
+  const wp=(phase,extra={})=>new Promise((resolve,reject)=>{
     const child=execFile('sudo',['-u','nobody','env','TZFD_PILOT_NATIVE=joint','TZFD_PILOT_LOOPBACK='+loop,'php',
       process.env.WP_CLI,'--path='+process.env.WP_DIR,'--user=1','eval-file',fixture],
     {timeout:30000,maxBuffer:16384},(error,stdout)=>{
       if(error){reject(new Error('Installed WordPress failed in '+phase+' phase'));return;}
       try{resolve(JSON.parse(stdout));}catch{reject(new Error('Invalid WordPress result in '+phase+' phase'));}
     });
-    child.stdin.end(JSON.stringify({phase,site:scope,company:tenant,calendar,service,secret,day}));
+    child.stdin.end(JSON.stringify({phase,site:scope,company:tenant,calendar,service,secret,day,...extra}));
   });
   const counts=async()=>({
     bookings:(await pool.query('SELECT count(*)::int AS n FROM chatbot_appointments')).rows[0].n,
     receipts:(await pool.query('SELECT count(*)::int AS n FROM chatbot_booking_requests')).rows[0].n,
   });
   assert.deepEqual(await counts(),{bookings:0,receipts:0});
-  assert.deepEqual(await wp('lost'),{status:'unconfirmed'});
-  assert.deepEqual([calls[0]?.upstream,calls[0]?.status],[200,503]);
+  assert.deepEqual(await wp('pair',{code:created.pairingCode}),{status:'pairing_checked'});
+  assert.deepEqual(calls.map(x=>[x.path,x.status]),[['/api/tzfd/pair',200],['/api/tzfd/entitlements',200]]);
+  const paired=(await pool.query('SELECT status,site_id,secret_ciphertext FROM tzfd_site_connections WHERE id=$1 AND company_id=$2',[connection,tenant])).rows[0];
+  assert.equal(paired.status,'active');assert.equal(paired.site_id,scope);assert.notEqual(paired.secret_ciphertext,secret);
+  const grant=await grantStore.get(tenant,connection,'pilot-owner');assert.equal(grant.allowed,false);
+  assert.equal((await grantStore.set(tenant,connection,'pilot-owner',{allowed:true,revision:grant.revision})).allowed,true);
+  assert.deepEqual(await wp('pair_replay',{code:created.pairingCode}),{status:'pairing_checked'});
+  assert.equal(calls.at(-1).status,404);
+  assert.deepEqual(await wp('pair_wrong_company',{code:otherCreated.pairingCode,secret:otherCreated.siteSecret}),{status:'pairing_checked'});
+  assert.equal(calls.at(-1).status,409);
+  const mapped=await wp('map');
+  assert.equal(mapped.status,'mapped');assert.ok(Number.isSafeInteger(mapped.page)&&mapped.page>0);
+  assert.deepEqual([calls.at(-1).path,calls.at(-1).status],['/api/tzfd/v1/booking-catalogue',200]);
+  const beforeNegative=calls.length;
+  assert.deepEqual(await wp('wrong_company',{company_wrong:other}),{status:'unconfirmed'});
+  assert.deepEqual(await wp('wrong_site'),{status:'unconfirmed'});
+  assert.deepEqual(await wp('expired'),{status:'unconfirmed'});
+  assert.equal(calls.length,beforeNegative,'Local scope/expiry failures must not dispatch');
+  assert.deepEqual(await counts(),{bookings:0,receipts:0});
+  // Exercise actual installed public form handler, then original-record recovery AJAX.
+  // UID firewall established by workflow before this synthetic server starts.
+  const base='http://127.0.0.1:8090';
+  const page=base+'/?page_id='+mapped.page;
+  publicServer=spawn('sudo',['-u','nobody','env','TZFD_PILOT_PUBLIC=1','TZFD_PILOT_LOOPBACK='+loop,'php','-S','127.0.0.1:8090','-t',process.env.WP_DIR],
+    {stdio:'ignore',detached:true});
+  const cookies=new Map();
+  async function publicRequest(url,options={}){
+    const parsed=new URL(url);
+    assert.equal(parsed.origin,base);assert.ok(parsed.pathname==='/'||parsed.pathname==='/wp-admin/admin-ajax.php');
+    const headers=new Headers(options.headers);
+    if(cookies.size)headers.set('cookie',[...cookies].map(([k,v])=>k+'='+v).join('; '));
+    const response=await fetch(url,{...options,headers,redirect:'error',signal:AbortSignal.timeout(25000)});
+    for(const raw of response.headers.getSetCookie()){
+      const first=raw.split(';',1)[0],eq=first.indexOf('=');
+      if(eq>0)cookies.set(first.slice(0,eq),first.slice(eq+1));
+    }
+    return {status:response.status,body:await response.text()};
+  }
+  let formPage;
+  for(let i=0;i<40;i++){
+    try{const r=await publicRequest(page);if(r.status===200){formPage=r.body;break;}}catch{}
+    await delay(250);
+  }
+  assert.ok(formPage,'Disposable public WP page did not start');
+  function inputValue(html,name){
+    const tag=(html.match(/<input\b[^>]*>/gi)||[]).find(t=>t.match(/(?:^|\s)name="([^"]*)"/)?.[1]===name);
+    return tag?.match(/\bvalue="([^"]*)"/)?.[1]||'';
+  }
+  const nonce=inputValue(formPage,'anonce'),seq=inputValue(formPage,'tz_sem_pform_psequence');
+  assert.ok(nonce&&seq,'Public form nonce or sequence missing');
+  const recoveryToken=randomBytes(32).toString('hex');
+  const payload=new URLSearchParams({
+    tz_sem_scheduling_pform_process:'1',tz_sem_scheduling_id:'1',tz_sem_pform_psequence:seq,anonce:nonce,
+    ['fieldname1'+seq]:day+' 10:00/11:00 0 1',['name'+seq]:'Synthetic customer',['email'+seq]:'wire@example.test',
+    tzsem_recovery_token:recoveryToken,
+  });
+  const lostPublic=await publicRequest(page,{method:'POST',body:payload});
+  assert.ok(lostPublic.status>=200&&lostPublic.status<300,'Public booking handler did not return a page');
+  assert.match(lostPublic.body,/The connected booking could not be confirmed/);
+  assert.doesNotMatch(lostPublic.body,/Your booking is confirmed/);
+  assert.deepEqual([bookingCalls[0]?.upstream,bookingCalls[0]?.status],[200,503]);
   assert.deepEqual(await counts(),{bookings:1,receipts:1});
+  assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
   const canonical=(await pool.query('SELECT id,company_id,price_cents,currency FROM chatbot_appointments')).rows;
   assert.equal(canonical[0]?.company_id,tenant);
   assert.equal(canonical[0]?.price_cents,12000);
   assert.equal(canonical[0]?.currency,'AUD');
-  const retry=await wp('retry');
-  assert.equal(retry.status,'confirmed');
-  assert.equal(retry.id,canonical[0]?.id);
-  assert.deepEqual([calls[1]?.upstream,calls[1]?.status],[200,200]);
-  assert.equal(calls[1]?.key,calls[0]?.key);
-  assert.notEqual(calls[1]?.nonce,calls[0]?.nonce);
+  async function recoverPublic(){
+    const rendered=await publicRequest(page);
+    assert.equal(rendered.status,200);
+    const markup=rendered.body.match(/<div[^>]*data-tzsem-recovery[^>]*>/)?.[0]||'';
+    const recoveryNonce=markup.match(/data-nonce="([^"]+)"/)?.[1]||'';
+    const recoveryUrl=markup.match(/data-url="([^"]+)"/)?.[1]||'';
+    assert.ok(recoveryNonce&&recoveryUrl,'Public recovery controls unavailable');
+    const recovered=await publicRequest(recoveryUrl,{method:'POST',body:new URLSearchParams({
+      action:'tzsem_booking_recover',nonce:recoveryNonce,form:'1',token:recoveryToken,
+    })});
+    return {status:recovered.status,data:JSON.parse(recovered.body)};
+  }
+  const retry=await recoverPublic();
+  assert.equal(retry.status,200);assert.equal(retry.data.status,'confirmed');
+  assert.equal(retry.data.id,canonical[0]?.id);
+  assert.deepEqual([bookingCalls[1]?.upstream,bookingCalls[1]?.status],[200,200]);
+  assert.equal(bookingCalls[1]?.key,bookingCalls[0]?.key);
+  assert.notEqual(bookingCalls[1]?.nonce,bookingCalls[0]?.nonce);
   assert.deepEqual(await counts(),{bookings:1,receipts:1});
-  await pool.query("UPDATE tzfd_site_connections SET status='revoked' WHERE id=$1 AND company_id=$2",[connection,tenant]);
-  assert.deepEqual(await wp('revoked'),{status:'unconfirmed'});
-  assert.deepEqual([calls[2]?.upstream,calls[2]?.status],[401,401]);
-  assert.equal(calls[2]?.key,calls[0]?.key);
-  assert.equal(new Set(calls.map(x=>x.nonce)).size,3);
-  assert.equal(calls.length,3);
+  assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
+  const replay=await fetch(writerUrl,{method:'POST',headers:lastBooking.headers,body:lastBooking.body,redirect:'error'});
+  assert.equal(replay.status,409,'Identical wire nonce cannot be replayed');await replay.arrayBuffer();
+  assert.deepEqual(await counts(),{bookings:1,receipts:1});
+  assert.equal(await pairingService.revokeConnection(tenant,connection),true);
+  const revoked=await recoverPublic();
+  assert.equal(revoked.status,503);assert.deepEqual(revoked.data,{status:'unconfirmed'});
+  assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
+  assert.deepEqual([bookingCalls[2]?.upstream,bookingCalls[2]?.status],[401,401]);
+  assert.equal(bookingCalls[2]?.key,bookingCalls[0]?.key);
+  assert.equal(new Set(bookingCalls.map(x=>x.nonce)).size,3);
+  assert.equal(bookingCalls.length,3);
+  assert.deepEqual(await wp('disconnect'),{status:'disconnected'});
   assert.deepEqual(await counts(),{bookings:1,receipts:1});
   assert.equal(events.length,1);
   assert.equal(proxyFailed,false);
-  console.log('INSTALLED_WP_NATIVE_PG_OK: one scoped booking and receipt; exact retry recovered original; revocation refused; zero local WordPress rows.');
+  console.log('INSTALLED_WP_NATIVE_PG_PUBLIC_OK: actual owner pairing and signed Free, reviewed mapping, public POST then recovery AJAX, one scoped booking and receipt, exact retry, replay/revocation denied, zero local rows or mail attempts.');
 } finally {
+  if(publicServer?.pid){
+    await new Promise(resolve=>execFile('sudo',['kill','-TERM','--','-'+publicServer.pid],()=>resolve()));
+  }
   if(proxy)await close(proxy);
   if(writer)await close(writer);
   await pool.end();await scratch.drop();
