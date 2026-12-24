@@ -25,9 +25,9 @@ test('paid site save must acknowledge both requested booleans and strictly advan
 });
 test('Front Desk upgrade discovery always offers optional local Free pairing and never claims a trial is on sale',()=>{
  const upgrade=readFileSync(new URL('../../client/src/pages/Upgrade.tsx',import.meta.url),'utf8');
- const section=upgrade.slice(upgrade.indexOf('data-testid="front-desk-plans-note"'),upgrade.indexOf('data-testid="link-front-desk-connect"')+40);
- assert.match(upgrade,/frontDesk\.forFrontDesk \? frontDeskLaunchOffers\(plans \|\| \[\]\)/);
+ const section=upgrade.slice(upgrade.indexOf('export function UpgradePlansContent()'),upgrade.indexOf('export function LegacySubscriptionOffersCandidate()'));
  assert.match(section,/Trials are not open/);assert.match(section,/Your Free plugin keeps working independently/);
  assert.match(section,/optional pairing does not require a paid subscription/);
- assert.match(section,/\{' '\}\s*<Link href=\{FRONT_DESK_CONNECT_PATH\}/);assert.doesNotMatch(section,/sortedPlans.length|After you subscribe/);
+ assert.match(section,/<Link href=\{FRONT_DESK_CONNECT_PATH\}/);assert.doesNotMatch(section,/sortedPlans|After you subscribe|apiRequest|checkout\.razorpay/);
+
 });

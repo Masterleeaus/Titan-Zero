@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BookingSitePermission, PaidSitePermissions } from "@/components/settings/FrontDeskConnections";
 import { AuthStorage } from "@/lib/auth-storage";
 import { frontDeskLaunchOffers, frontDeskPlans } from "@/lib/front-desk-links";
+import { UpgradePlansContent } from "@/pages/Upgrade";
 
 const companyId="11111111-1111-4111-8111-111111111111",actorId="synthetic-owner",id="22222222-2222-4222-8222-222222222222";
 const pairedAt="2026-12-23T00:00:00.000Z",revision="1797984000.000000:none";
@@ -76,6 +77,29 @@ async function run(){
  await wait(()=>document.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked&&document.querySelector<HTMLInputElement>('input[type=checkbox]')?.disabled,"Uncertain paid save not blocked after authoritative read");
  check(!document.body.textContent?.includes("Site permissions saved."),"Foreign receipt falsely claimed success");await click("Reload site permissions");await wait(()=>!document.querySelector<HTMLInputElement>('input[type=checkbox]')?.disabled,"Explicit paid reload unavailable");
  await toggle();await wait(()=>document.body.textContent?.includes("Site permissions saved."),"Exact paid receipt not confirmed");check(Number(paidWrites)===2&&!paid.assistant&&!paid.team,"Unexpected paid writes");
+ // The two mounted native discovery modes must ignore stale cached offers and enabled provider settings.
+ await act(async()=>root.render(null));queryClient.clear();
+ queryClient.setQueryData(["/api/plans"],[...oldCatalogue,{name:"Free",monthlyPrice:"0",razorpayMonthlyPrice:"99"}]);
+ queryClient.setQueryData(["/api/settings/payment-gateway"],{razorpayEnabled:true,stripeEnabled:true,razorpayCurrency:"INR"});
+ let networkAttempts=0,scriptAttempts=0;
+ window.fetch=async()=>{networkAttempts++;throw Error("Held discovery cannot make a request");};
+ const append=Node.prototype.appendChild;
+ Node.prototype.appendChild=function<T extends Node>(node:T):T{if(node instanceof HTMLScriptElement&&/^https?:/.test(node.src)){scriptAttempts++;return node;}return append.call(this,node) as T;};
+ const showDiscovery=async(search:string)=>{
+  const loc=new URL(window.location.href);loc.search=search;window.history.replaceState(null,"",loc.href);
+  await act(async()=>root.render(<QueryClientProvider client={queryClient}><UpgradePlansContent/></QueryClientProvider>));
+  await wait(()=>document.querySelector('[data-testid="subscription-discovery-held"]'),"Held discovery did not mount");
+  const body=container.textContent??"";
+  check(body.includes("New subscriptions and plan changes are paused")&&body.includes("Existing subscriptions")&&document.querySelector('[data-testid="link-front-desk-connect"]'),"Held discovery lacks existing billing or Free pairing");
+  check(!body.includes("79")&&!body.includes("99")&&!document.querySelector('[data-testid^="card-plan-"]')&&!document.querySelector('[data-testid="button-proceed-payment"]'),"Stale offer or checkout control exposed");
+  check(networkAttempts===0&&scriptAttempts===0,"Passive discovery attempted network or provider SDK");
+ };
+ try{
+  await showDiscovery("");check(!document.querySelector('[data-testid="front-desk-trial-note"]'),"Unexpected trial prompt");
+  await act(async()=>root.render(null));await showDiscovery("?for=front-desk&trial=1&plan=assistant");
+  check(document.querySelector('[data-testid="front-desk-trial-note"]')?.textContent?.includes("Trials are not open"),"Held trial note missing");
+  check(queryClient.getQueryData(["/api/plans"])!==undefined,"Fixture cache unexpectedly removed");
+ }finally{Node.prototype.appendChild=append;}
  await act(async()=>root.unmount());queryClient.clear();AuthStorage.clearAuth();
 }
 void run().then(()=>console.log("BOOKING_GRANT_BROWSER_PASS"),(error:unknown)=>console.error(`BOOKING_GRANT_BROWSER_FAIL: ${error instanceof Error?error.message:String(error)}`));

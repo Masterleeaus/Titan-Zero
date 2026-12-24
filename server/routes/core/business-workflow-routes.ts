@@ -74,6 +74,9 @@ const quoteId = z.object({quoteId:uuid}).strict();
 const jobId = z.object({jobId:uuid}).strict();
 const visitId = z.object({jobId:uuid,visitId:uuid}).strict();
 const invoiceId = z.object({invoiceId:uuid}).strict();
+// PostgreSQL returns canonical lowercase UUIDs. Normalize validated read references
+// before strict receipt/instruction scope checks, without changing mutation inputs.
+const invoiceReadId = z.object({invoiceId:uuid.transform(id=>id.toLowerCase())}).strict();
 const invoicePaymentId = z.object({invoiceId:uuid,paymentId:uuid}).strict();
 // Whole-receipt reversal (#1115): an owner records why a receipt was wrong; nothing is deleted or refunded.
 const paymentReversal = z.object({
@@ -254,15 +257,15 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   }).strict();
   register("get","/invoices",req=>checked(invoiceListQuery,req.query),
     async(c,co,i)=>(await c.query('SELECT '+invoiceColumns+' FROM service_invoices WHERE company_id=$1 ORDER BY updated_at DESC,id DESC LIMIT $2 OFFSET $3',[co,i.limit??100,i.offset??0])).rows);
-  register("get","/invoices/:invoiceId",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     async(c,co,i)=>(await c.query('SELECT '+invoiceColumns+' FROM service_invoices WHERE company_id=$1 AND id=$2',[co,i.invoiceId])).rows[0]??null);
   // Recorded receipts only; read-only, admin-only and company-scoped like the invoice read.
-  register("get","/invoices/:invoiceId/payments",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/payments",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
-  register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
   // Customer view link (#1115): the secret is returned once on creation; reads show status only.
-  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
   register("post","/invoices/:invoiceId/share-link",input(invoiceId),
     (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");

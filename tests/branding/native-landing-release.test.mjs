@@ -7,6 +7,15 @@ test('five planned commercial segments, one funding authority, no unapproved che
  for(const name of ['Free — Smart Tasks','Solo Operator','Small Team','Large Team','Multi-Location / Multi-Site'])assert.ok(s.includes(name),name);
  assert.match(s,/one company subscription/i);assert.match(s,/owner-approved monthly/i);assert.doesNotMatch(s,/\$\d|Buy now|Start.*Trial|\/checkout/i);
 });
+test('public connected capability pages distinguish funding and existing subscription management from any new offer',()=>{
+ const pricing=read('client/src/pages/PricingPage.tsx'),plugin=read('client/src/pages/PluginPages.tsx');
+ const assistant=plugin.slice(plugin.indexOf('const assistant:'),plugin.indexOf('const team:'));
+ const team=plugin.slice(plugin.indexOf('const team:'),plugin.indexOf('const compatibility:'));
+ const billing=plugin.slice(plugin.indexOf('const billing:'),plugin.indexOf('const faq:'));
+ for(const copy of [pricing,assistant,billing]){assert.match(copy,/managed AI uses Titan Zero’s configured provider funding/);assert.match(copy,/BYOK uses the business’s own provider key and provider billing/);assert.doesNotMatch(copy,/\$\d|Buy now|Start.*Trial|\/checkout/i);}
+ assert.match(pricing,/not purchase or trial offers/);assert.match(billing,/not a purchase or trial offer/);assert.match(billing,/Existing Titan Zero subscription access and cancellation/);assert.doesNotMatch(billing,/Paid plan checkout/);
+ assert.match(assistant,/supported availability/);assert.match(team,/supported availability must be verified/);assert.match(team,/local status alone does not establish a provider action was stopped/);
+});
 test('the Academy presents all 23 tracks with qualification and availability boundaries',()=>{
  const s=read('client/src/pages/CleaningJourneyPages.tsx');
  assert.match(s,/15 core cleaning tracks/);assert.match(s,/8 adjacent service tracks/);assert.match(s,/cleaningServices\.slice\(0, 15\)/);assert.match(s,/cleaningServices\.slice\(15\)/);
