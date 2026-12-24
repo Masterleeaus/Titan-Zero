@@ -40,13 +40,8 @@ test('team requests: owner or admin decide, owner alone above the amount, one tr
     );
     await db.query(readMigration('0010b_approvals'));
     await db.query(readMigration('0013_approvals_revoked_status'));
-    // The tenant policy 0031 puts on approvals: desk_app sees only the pinned company's rows.
-    await db.query(`
-      ALTER TABLE approvals ENABLE ROW LEVEL SECURITY;
-      CREATE POLICY approvals_tenant ON approvals FOR ALL TO desk_app
-        USING (company_id = nullif(current_setting('app.company_id', true), '')::uuid)
-        WITH CHECK (company_id = nullif(current_setting('app.company_id', true), '')::uuid);
-      GRANT SELECT, INSERT, UPDATE, DELETE ON approvals TO desk_app;`);
+    // Use the registered tenant migration, not fixture-only grants.
+    await db.query(readMigration('0098_approvals_tenant_authority'));
     await db.query(readMigration('0050_business_api_authority'));
     await db.query(readMigration('0067_team_approval_authority'));
     // The stored invoice amount, as 0048 keeps it, behind the same tenant policy. Payments are left out on purpose.

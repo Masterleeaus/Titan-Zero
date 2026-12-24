@@ -190,8 +190,10 @@ const MIGRATIONS = [
   { file: '0096_autonomy_team_grants.sql', required: true },
   // Issue #1115/#684: append-only reversal of a receipt recorded in error.
   { file: '0097_service_invoice_payment_reversals.sql', required: true },
+  // Approval tenant authority follows the registered receipt-reversal migration.
+  { file: '0098_approvals_tenant_authority.sql', required: true },
   // Issue #788: the public text chat widget's tables and the chat reply claims it needs.
-  { file: '0098_chatbot_widget_reply_tables.sql', required: true },
+  { file: '0099_chatbot_widget_reply_tables.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

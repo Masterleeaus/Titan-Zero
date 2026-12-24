@@ -43,7 +43,7 @@ function TurnResult({ result, administrator, busy, onPrepareReview }: { result: 
   if (result.kind === "reply") return <div className="text-sm"><p className="font-medium">AI answer: general guidance, it can't see your records</p><p className="whitespace-pre-wrap">{result.text}</p><AiNotice /></div>;
   if (result.kind === "limit") return <p className="text-sm">Your business has reached its AI usage limit for now. Verified counts and the business overview still work, and AI answers come back when the limit resets.</p>;
   if (result.kind === "clarify" && result.reason === "unclear_request") return <p className="text-sm">Which one do you mean? I can't act on records here. Ask a verified question such as business overview, or start with Draft to get text you can use. No records were changed.</p>;
-  if (result.kind === "clarify") return <p className="text-sm">Which count do you need? {administrator ? "Choose customer count, job count, overdue invoice count or quote follow-up count above. Total invoice count is not supported." : "Choose customer count above. Other business counts require additional access."} No records were changed.</p>;
+  if (result.kind === "clarify") return <p className="text-sm">Which count do you need? {administrator ? "Choose one of the verified business counts above. Total invoice count is not supported." : "Choose customer count above. Other business counts require additional access."} No records were changed.</p>;
   return <p className="text-sm text-muted-foreground">This question isn't covered by the verified read tools, and AI answers aren't available for your business right now (they need a paid plan with AI set up). Try one of the suggested questions.</p>;
 }
 
@@ -108,7 +108,7 @@ function ReadComposer({ companyId, actorId, administrator }: { companyId: string
   }
 
   const valid = currentScope(companyId, actorId);
-  const examples = administrator ? ["Business overview", "Customer count", "Job count", "Overdue invoice count", "Quote follow-up count"] : ["Customer count"];
+  const examples = administrator ? ["Business overview", "Customer count", "Job count", "Overdue invoice count", "Quote follow-up count", "Unassigned visit count", "Past scheduled visit count", "Completed unbilled job count"] : ["Customer count"];
   return <Card className="space-y-3 p-4 md:p-6" data-testid="workspace-assistant-read">
     <div>
       <h2 className="text-lg font-semibold">Assistant</h2>
@@ -119,6 +119,7 @@ function ReadComposer({ companyId, actorId, administrator }: { companyId: string
     <div className="flex flex-wrap gap-2">
       {examples.map(question => <Button key={question} type="button" size="sm" variant="outline" disabled={busy || !valid} onClick={() => { setText(question); setError(""); }}>{question}</Button>)}
     </div>
+    {administrator && <details className="space-y-2"><summary className="cursor-pointer text-sm font-medium">More verified operational counts</summary><div className="flex flex-wrap gap-2 pt-2">{["Open job without visit count", "Sent quote past expiry count", "Expiring quote count", "Draft invoice count"].map(question => <Button key={question} type="button" size="sm" variant="outline" disabled={busy || !valid} onClick={() => { setText(question); setError(""); }}>{question}</Button>)}</div></details>}
     {valid && turns.length > 0 && <ol className="space-y-3" aria-label="Conversation" data-testid="assistant-conversation">
       {turns.map((turn, index) => <li key={index} role={index === turns.length - 1 ? "status" : undefined} className="rounded-md border p-3 space-y-2"><p className="text-sm font-medium">{turn.question}</p><TurnResult result={turn.result} administrator={administrator} busy={busy} onPrepareReview={() => { setText("AI business review"); setError(""); }} /></li>)}
     </ol>}
