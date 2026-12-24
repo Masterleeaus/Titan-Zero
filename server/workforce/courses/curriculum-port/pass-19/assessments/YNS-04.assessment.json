@@ -1,0 +1,47 @@
+{
+  "lessonId": "YNS-04",
+  "knowledgeAnswers": [
+    {
+      "id": "YNS-04-K01",
+      "correctIndex": 0,
+      "rationale": "A working niche is provisional. It is tested and reviewed, and it can be changed on evidence."
+    },
+    {
+      "id": "YNS-04-K02",
+      "correctIndex": 1,
+      "rationale": "Weak response is evidence. The decision at the review date should use it to refine or replace the niche."
+    },
+    {
+      "id": "YNS-04-K03",
+      "correctIndex": 2,
+      "rationale": "Whether the target group can afford the price is a required check. Popularity and logo are not."
+    },
+    {
+      "id": "YNS-04-K04",
+      "correctIndex": 3,
+      "rationale": "The ten questions section says that when two or three candidates remain, the ten questions are answered for each."
+    }
+  ],
+  "practicalCriteria": [
+    "Working niche and log: the learner writes a dated working niche statement and records at least ten prospect contacts. The assessor checks the log against the learner's notes.",
+    "Decision questions: the learner answers the ten questions for two candidates. The assessor confirms the answers are specific and not generic.",
+    "Review decision: the learner records a keep, refine or replace outcome with a reason, supported by the log and the affordability check."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed practical record saved and dated",
+    "Assessor sign-off on the practical criteria",
+    "Knowledge check score recorded"
+  ],
+  "stopWorkCriteria": [
+    "A prospect is about to be sent follow-up messages without recorded consent or an unsubscribe option",
+    "A price is about to be changed for the test without a costing or evidence record"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

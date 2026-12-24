@@ -1,0 +1,42 @@
+{
+  "lessonId": "SOL-05",
+  "knowledgeAnswers": [
+    {
+      "id": "SOL-05-K01",
+      "correctIndex": 0,
+      "rationale": "A specific, no-pitch offer of help with a question is relevant and invites a reply."
+    },
+    {
+      "id": "SOL-05-K02",
+      "correctIndex": 1,
+      "rationale": "Discovery calls find the problem first, so the offer fits it."
+    },
+    {
+      "id": "SOL-05-K03",
+      "correctIndex": 2,
+      "rationale": "The Spam Act requires consent or a relationship, identification and an unsubscribe (check current ACMA guidance)."
+    },
+    {
+      "id": "SOL-05-K04",
+      "correctIndex": 3,
+      "rationale": "The consent and spam rules section says to check current ACMA guidance before any bulk messaging."
+    }
+  ],
+  "practicalCriteria": [
+    "Applies the step to a real or simulated business decision and records the outcome"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Written output of the step (plan, offer, log or record)"
+  ],
+  "stopWorkCriteria": [
+    "Not applicable: business guidance; stop if an offer would make an unsubstantiated or misleading claim"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

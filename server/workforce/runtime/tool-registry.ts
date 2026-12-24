@@ -250,6 +250,13 @@ export interface ToolRegistryOptions {
    * writer re-reads its own durable sources; nothing in the event is trusted on its own. Errors are ignored: the call's
    * outcome never depends on it. Absent: nothing is recorded.
    */
+  /**
+   * #931/#489: the dispatch check for an owner's autonomy grant on an Agent Team customer email. Asked only for an
+   * agent's customer_messages.send in a team run that would otherwise need an approval. Returns the grant id when a
+   * current grant covers the call (counted as one use), or null; an error counts as null, so the call asks as usual.
+   * Absent: every such call asks for approval.
+   */
+  teamGrant?: { consume(use: { companyId: CompanyId; teamId: string; toolId: string; risk: RiskTier; useKey: string }): Promise<string | null> };
   onApprovedTeamSend?: (event: {
     companyId: CompanyId; teamId: string; producerId: string; toolId: string; risk: RiskTier; approvedBy: string; idempotencyKey: string;
   }) => unknown | Promise<unknown>;
@@ -1067,7 +1074,28 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
 
       let approvalUsed: string | null = null;
       let approvedBy: string | null = null;
-      if (first.decision === 'require_approval' || teamNeedsApproval) {
+
+      // #931/#489: an owner's current autonomy grant can stand in for the per-email approval, only for an agent's team
+      // customer email, never for money, and only while the database confirms the grant on this exact call.
+      let grantUsed: string | null = null;
+      if (options.teamGrant !== undefined && teamId !== null && !teamNeedsApproval && first.decision === 'require_approval' &&
+          actor.kind === 'agent' && definition.category === 'customer_send' && toolId === 'customer_messages.send' &&
+          !(typeof invocation.approvalId === 'string' && invocation.approvalId !== '')) {
+        const useKey = createHash('sha256').update(stableStringify({
+          companyId, runId, callIndex: typeof invocation.callIndex === 'number' ? invocation.callIndex : null, toolId, paramsSha256,
+        })).digest('hex');
+        try {
+          const granted = await options.teamGrant.consume({ companyId, teamId, toolId, risk: definition.risk, useKey });
+          grantUsed = typeof granted === 'string' && granted !== '' ? granted : null;
+        } catch {
+          grantUsed = null;
+        }
+      }
+      if (grantUsed !== null) {
+        const granted = evaluatePolicy({ ...policyBase, approvalState: 'approved' });
+        if (granted.decision !== 'allow') return refuse(companyId, base, 'authority_denied', granted.reason);
+        approvedBy = `grant:${grantUsed}`;
+      } else if (first.decision === 'require_approval' || teamNeedsApproval) {
         let approvalId: string;
         if (typeof invocation.approvalId === 'string' && invocation.approvalId !== '') {
           approvalId = invocation.approvalId;
@@ -1125,8 +1153,9 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
         data: {
           ...auditFields(base),
           outcome: 'allowed',
-          reason: first.reason,
+          reason: grantUsed !== null ? 'autonomy_grant' : first.reason,
           autonomy: autonomy ?? null,
+          ...(grantUsed !== null ? { autonomyGrantId: grantUsed } : {}),
         },
       });
       if (!allowed) return refuse(companyId, base, 'audit_unavailable', 'Decision could not be recorded. Nothing ran.');
@@ -1216,7 +1245,7 @@ export function createToolRegistry(options: ToolRegistryOptions): ToolRegistry {
       const outcome = await execute(companyId, base, definition, params, idempotent, approvedBy);
 
       if (outcome.outcome === 'executed' && outcome.reason === undefined && options.onApprovedTeamSend !== undefined &&
-          definition.category === 'customer_send' && teamId !== null && approvedBy !== null && idempotent !== null &&
+          definition.category === 'customer_send' && teamId !== null && approvalUsed !== null && approvedBy !== null && idempotent !== null &&
           actor.kind === 'agent' && outcome.output?.sent === true) {
         try {
           await options.onApprovedTeamSend({

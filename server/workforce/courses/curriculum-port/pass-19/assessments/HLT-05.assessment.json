@@ -1,0 +1,39 @@
+{
+  "lessonId": "HLT-05",
+  "knowledgeAnswers": [
+    {
+      "id": "HLT-05-K01",
+      "correctIndex": 1,
+      "rationale": "Covering with tissue or with the crook of the elbow is the step the guide describes. The other options spread droplets to hands or surfaces."
+    },
+    {
+      "id": "HLT-05-K02",
+      "correctIndex": 1,
+      "rationale": "Tissues with a no-touch bin are listed in the guide. Shared cups and open bins work against the purpose of respiratory hygiene."
+    },
+    {
+      "id": "HLT-05-K03",
+      "correctIndex": 1,
+      "rationale": "The guide spacing rule is about reducing the reach of droplets from a cough. The other options are not infection control reasons."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a role-play of a coughing visitor, the learner demonstrates cover, bin and clean hands in order without prompts.",
+    "Given a waiting area, the learner checks each supply item and reports at least one missing item to the supervisor."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation of the role-play or workplace check",
+    "Stock top-up or fault record for the area"
+  ],
+  "stopWorkCriteria": [
+    "Supplies are missing in an area with a person who has symptoms: report it at once and do not continue to clean touched surfaces until hands are clean."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

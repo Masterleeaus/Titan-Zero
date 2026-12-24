@@ -24,3 +24,5 @@ Say "not run" with a reason for anything you skipped. -->
 ## Rollback
 
 <!-- How to undo this change: revert the commit, a feature flag, or a manual step. Name any data that cannot be rolled back. -->
+
+Architecture check: align with #615 (six lifecycle stages), #489 (43-role workforce), #707 (five commercial segments) and `docs/FINAL_PRODUCT_ARCHITECTURE.md`. Preserve native tenant and record authority, independent Free/technical/commercial release gates; do not revive superseded product or identity models.

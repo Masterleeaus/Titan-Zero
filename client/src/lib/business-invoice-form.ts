@@ -1,6 +1,7 @@
 // UI hints only; the tenant-scoped invoice API owns lifecycle and balances.
 import type { Quote } from "./business-quote-form";
 import type { Job } from "./business-job-form";
+import { INVOICE_RECEIPT_VERIFICATION_LIMIT } from "./invoice-receipt-entry-policy.ts";
 export const invoicesPath = "/api/desk/business/invoices";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX = 2147483647;
@@ -154,10 +155,12 @@ export function verifiedInvoice(value: Invoice, companyId: string, id: string): 
   invoiceBalance(value);
   return value;
 }
+/** An owner's reversal of a whole receipt (#1115). The receipt stays in the history and no longer counts as paid. */
+export type InvoiceReceiptReversal = { id: string; reason: string; reversedBy: string; reversedAt: string };
 export type InvoiceReceipt = { id: string; amountCents: number; currency: string; method: PaymentMethod; recordedAt: string;
-  receivedOn:string;reference:string;evidenceNote:string;recordedBy:string };
+  receivedOn:string;reference:string;evidenceNote:string;recordedBy:string;reversal?:InvoiceReceiptReversal|null };
 export type InvoiceReceipts = { evidence: "recorded"; receipts: InvoiceReceipt[] } | { evidence: "unverified"; receipts: null };
-const receiptLimit = 500;
+const receiptLimit = INVOICE_RECEIPT_VERIFICATION_LIMIT;
 /** Check the server's receipt history against the invoice on screen. Recorded money only, never bank settlement. */
 export function verifiedInvoiceReceipts(value: unknown, invoice: Invoice): InvoiceReceipts {
   invoiceBalance(invoice);
@@ -183,9 +186,18 @@ export function verifiedInvoiceReceipts(value: unknown, invoice: Invoice): Invoi
       !validDateOnly(r.receivedOn) || !validEvidenceText(r.reference,128) || !validEvidenceText(r.evidenceNote,1000) ||
       typeof r.recordedBy !== "string" || !r.recordedBy.trim() || r.recordedBy.length > 255)
       throw new Error("Receipt history unavailable. Refresh the invoice.");
-    seen.add(r.id); sum += r.amountCents;
+    let reversal: InvoiceReceiptReversal | null = null;
+    if (r.reversal !== undefined && r.reversal !== null) {
+      const x = r.reversal as Partial<InvoiceReceiptReversal>;
+      if (!x || typeof x !== "object" || typeof x.id !== "string" || !UUID.test(x.id) || !validEvidenceText(x.reason,1000) ||
+        typeof x.reversedBy !== "string" || !x.reversedBy.trim() || x.reversedBy.length > 255 ||
+        typeof x.reversedAt !== "string" || !Number.isFinite(Date.parse(x.reversedAt)) || Date.parse(x.reversedAt) < Date.parse(r.recordedAt))
+        throw new Error("Receipt history unavailable. Refresh the invoice.");
+      reversal = { id: x.id, reason: x.reason, reversedBy: x.reversedBy, reversedAt: x.reversedAt };
+    }
+    seen.add(r.id); if (!reversal) sum += r.amountCents;
     return { id: r.id, amountCents: r.amountCents, currency: r.currency, method: r.method as PaymentMethod, recordedAt: r.recordedAt,
-      receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy };
+      receivedOn:r.receivedOn,reference:r.reference,evidenceNote:r.evidenceNote,recordedBy:r.recordedBy,reversal };
   });
   if (sum !== invoice.paidCents) return changed();
   return { evidence: "recorded", receipts };
@@ -264,7 +276,7 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
   const balance=invoiceBalance(i);
   if(receipts!==null&&(receipts.some(r=>r.currency!==i.currency||!validDateOnly(r.receivedOn)||!validEvidenceText(r.reference,128)||
     !validEvidenceText(r.evidenceNote,1000)||typeof r.recordedBy!=="string"||!r.recordedBy.trim())||
-    receipts.reduce((sum,r)=>sum+r.amountCents,0)!==i.paidCents))
+    receipts.reduce((sum,r)=>sum+(r.reversal?0:r.amountCents),0)!==i.paidCents))
     throw new Error("Receipt history does not match the invoice. Refresh before exporting.");
   const seenMethods=new Set<string>();
   if(!Array.isArray(instructions)||instructions.some(m=>m.currency!==i.currency||!directPaymentMethods.includes(m.method)||seenMethods.has(m.method)||
@@ -285,7 +297,7 @@ export function invoiceExport(i: Invoice, customer: {id:string;companyId:string;
     "Recorded payments: "+amount(i.paidCents),"Outstanding: "+(i.status==="void"?"Not payable":amount(balance)),
     "Due (UTC): "+date(i.dueAt),"Issued (UTC): "+date(i.issuedAt),"Settled (UTC): "+date(i.paidAt),
     ...(receipts===null?["Recorded receipts: not included"]:receipts.length===0?["Recorded receipts: none"]:
-      ["Recorded receipts:",...receipts.map(r=>"- "+r.receivedOn+" · "+r.method.replaceAll("_"," ")+" · "+amount(r.amountCents)+" · reference "+r.reference+" · "+r.id)]),
+      ["Recorded receipts:",...receipts.map(r=>"- "+r.receivedOn+" · "+r.method.replaceAll("_"," ")+" · "+amount(r.amountCents)+" · reference "+r.reference+" · "+r.id+(r.reversal?" · reversed, not counted as paid":""))]),
     "Payment instructions:",
     ...(i.status==="draft"?["Payment methods are captured when the invoice is issued."]:
       i.status==="void"||i.status==="paid"?["No new payment instructions are payable for this invoice."]:
@@ -343,21 +355,49 @@ export function clearPaymentJournal(i:Invoice,actorId:string,p:Payment,durable:R
   durable.removeItem(key);
   if(durable.getItem(key)!==null)throw new Error("Saved payment could not be cleared.");
 }
+export type DefinitivePaymentRefusal = Readonly<{kind:"not_recorded";reason:"balance"|"unverified"|"limit"}>;
+export type DefinitivePaymentOutcome = DefinitivePaymentRefusal|Readonly<{kind:"recorded_then_reversed"}>;
+// A generic 409 or older history error is not proof of absence. Accept only the
+// exact new server marker on known history codes, or the existing typed balance refusal.
+export function definitivePaymentRefusal(status:unknown,data:unknown):DefinitivePaymentOutcome|undefined {
+  if(status!==409||!data||Object.getPrototypeOf(data)!==Object.prototype)return undefined;
+  const body=data as Record<string,unknown>;
+  if(typeof body.error!=="string"||!body.error.trim()||!Object.hasOwn(body,"code"))return undefined;
+  if(body.code==="RECEIPT_REVERSED"&&Object.hasOwn(body,"paymentOutcome")&&body.paymentOutcome==="recorded_then_reversed")return Object.freeze({kind:"recorded_then_reversed"});
+  if(body.code==="PAYMENT_EXCEEDS_BALANCE"&&!Object.hasOwn(body,"paymentOutcome"))
+    return Object.freeze({kind:"not_recorded",reason:"balance"});
+  if(!Object.hasOwn(body,"paymentOutcome")||body.paymentOutcome!=="not_recorded")return undefined;
+  if(body.code==="PAYMENT_LEDGER_UNVERIFIED")return Object.freeze({kind:"not_recorded",reason:"unverified"});
+  if(body.code==="PAYMENT_HISTORY_LIMIT")return Object.freeze({kind:"not_recorded",reason:"limit"});
+  return undefined;
+}
+function paymentRefusalWarning(reason:DefinitivePaymentRefusal["reason"]):string {
+  if(reason==="limit")return "Payment was not recorded. The receipt history has reached its verification limit. Contact the owner or support before another entry.";
+  if(reason==="unverified")return "Payment was not recorded. Ask the owner to reconcile the recorded receipts before another entry.";
+  return "Payment was not recorded. Review the updated balance and enter a new amount.";
+}
 // Caller holds the company/invoice-wide lock and pins the actor on each request.
 export async function executePaymentAttempt(i:Invoice,actorId:string,expected:Payment|null,durable:RetryStore,legacy:RetryStore,
-  create:()=>Promise<Payment>,send:(p:Payment)=>Promise<string|null>) {
+  create:()=>Promise<Payment>,send:(p:Payment)=>Promise<string|null|DefinitivePaymentOutcome>) {
   const pending=readPaymentJournal(i,actorId,durable,legacy);
   if(expected&&(!pending||!samePayment(expected,pending)))throw new Error("Pending receipt changed in another tab. Refresh before retrying.");
   if(!expected&&pending)throw new Error("Another payment is pending. Review its details and retry explicitly.");
   const p=pending??await create();
   persistPaymentJournal(i,actorId,p,durable,legacy);
-  // null is a definitive refusal after the server checked this exact key under lock.
-  // A transport error or any ambiguous conflict must throw and leave the journal intact.
-  const receiptId=await send(p);
-  if (receiptId===null) {
-    clearPaymentJournal(i,actorId,p,durable,legacy);
-    return {receiptId:null,warning:"Payment was not recorded. Review the updated balance and enter a new amount."};
+  // The sender classifies only an exact scoped server reply after the locked key lookup.
+  // A transport error or ambiguous conflict throws and leaves the journal intact.
+  const outcome=await send(p);
+  if (typeof outcome!=="string") {
+    const warning=outcome?.kind==="recorded_then_reversed"?"The previously recorded receipt was reversed. Review the outstanding balance before recording another.":paymentRefusalWarning(outcome===null?"balance":outcome.reason);
+    try {
+      clearPaymentJournal(i,actorId,p,durable,legacy);
+      return {receiptId:null,warning};
+    } catch {
+      // The attempt was refused, but never claim its local retry was cleared.
+      return {receiptId:null,warning:warning+" The saved retry could not be cleared. Review the saved attempt before proceeding."};
+    }
   }
+  const receiptId=outcome;
   try {
     clearPaymentJournal(i,actorId,p,durable,legacy);
     return {receiptId,warning:null};
@@ -371,4 +411,31 @@ export function requireFreshPaymentInvoice(previous:Invoice,current:Invoice) {
   if(previous.paidCents!==current.paidCents||previous.status!==current.status||previous.totalCents!==current.totalCents||previous.currency!==current.currency)
     throw new Error("Invoice changed. Refresh and review the outstanding balance before recording payment.");
   return current;
+}
+
+// Receipt reversal (#1115): an owner cancels one whole receipt recorded in error. Nothing is deleted or refunded.
+export function receiptReversalPath(invoiceId: string, paymentId: string) {
+  if (!UUID.test(invoiceId) || !UUID.test(paymentId)) throw new Error("Invalid receipt identifier.");
+  return invoicesPath + "/" + invoiceId + "/payments/" + paymentId + "/reverse";
+}
+/** Can this receipt be reversed now? Only a live receipt on an invoice that still counts it as paid. */
+export function canReverseReceipt(invoice: Pick<Invoice,"status"|"paidCents">, receipt: Pick<InvoiceReceipt,"amountCents"|"reversal">) {
+  return !receipt.reversal && ["partial","paid","overdue"].includes(invoice.status) && invoice.paidCents >= receipt.amountCents;
+}
+export function receiptReversalPayload(reason: string, idempotencyKey: string, confirmedReversal: boolean) {
+  const text = reason.trim();
+  if (!validEvidenceText(text, 1000)) throw new Error("Write why this receipt is being reversed (up to 1000 characters).");
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(idempotencyKey)) throw new Error("Refresh the invoice and try again.");
+  if (confirmedReversal !== true) throw new Error("Confirm that this receipt should no longer count as paid.");
+  return { idempotencyKey, reason: text, confirmedReversal: true as const };
+}
+/** Check the server's answer names this invoice and receipt, and the balance went down by the receipt. */
+export function verifiedReceiptReversal(value: unknown, invoice: Invoice, receipt: Pick<InvoiceReceipt,"id"|"amountCents">) {
+  const v = value as { created?: unknown; reversalId?: unknown; paymentId?: unknown; invoice?: { id?: unknown; companyId?: unknown; paidCents?: unknown } } | null;
+  if (!v || typeof v !== "object" || typeof v.reversalId !== "string" || !UUID.test(v.reversalId) || v.paymentId !== receipt.id ||
+    !v.invoice || v.invoice.id !== invoice.id || v.invoice.companyId !== invoice.companyId || typeof v.invoice.paidCents !== "number")
+    throw new Error("The reversal could not be confirmed. Refresh the invoice before trying again.");
+  if (v.created !== false && v.invoice.paidCents !== invoice.paidCents - receipt.amountCents)
+    throw new Error("Invoice balance changed. Refresh the invoice.");
+  return { reversalId: v.reversalId, replayed: v.created === false };
 }

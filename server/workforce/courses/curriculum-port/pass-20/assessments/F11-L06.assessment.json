@@ -1,0 +1,41 @@
+{
+  "lessonId": "F11-L06",
+  "knowledgeAnswers": [
+    {
+      "id": "F11-L06-K01",
+      "correctIndex": 0,
+      "rationale": "The lesson says to find the cause in the job records before changing the service, so the change addresses the real problem. Adding a new service (option 0) and ignoring the complaints (option 2) are both named errors."
+    },
+    {
+      "id": "F11-L06-K02",
+      "correctIndex": 1,
+      "rationale": "The lesson requires the scope, hazards, licence requirement and price to be checked before an add-on is offered. Customer demand alone (option 0) and a competitor offering it (option 2) do not confirm the team can deliver it safely."
+    },
+    {
+      "id": "F11-L06-K03",
+      "correctIndex": 2,
+      "rationale": "The measure section says to record the measure before and after the change, and review it after a fixed period."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner reviews a supplied set of job records and identifies a repeated failure with a cause, not a guess.",
+    "Learner writes an add-on service definition with scope, hazards, licence requirement, time and price, and marks it not offered where the team does not hold the licence.",
+    "Learner records the measure to be improved before a change and sets a review date."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Improvement log with measure, change, review date and outcome",
+    "Add-on service definition with scope, hazards, licence and price"
+  ],
+  "stopWorkCriteria": [
+    "Learner offers a licensed or restricted service the business does not hold the licence for",
+    "Learner offers an add-on whose hazards have not been assessed"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

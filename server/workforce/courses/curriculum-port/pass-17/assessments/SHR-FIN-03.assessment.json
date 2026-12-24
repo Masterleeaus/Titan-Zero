@@ -1,0 +1,40 @@
+{
+  "lessonId": "SHR-FIN-03",
+  "knowledgeAnswers": [
+    {
+      "id": "SHR-FIN-03-K01",
+      "correctIndex": 1,
+      "rationale": "A tool used for several years is a non-current asset, and its cost is spread over the years it is used."
+    },
+    {
+      "id": "SHR-FIN-03-K02",
+      "correctIndex": 1,
+      "rationale": "Accumulated depreciation is a contra-asset that reduces the carrying amount while the original cost stays visible."
+    },
+    {
+      "id": "SHR-FIN-03-K03",
+      "correctIndex": 1,
+      "rationale": "The write-off rules depend on the year, the asset and eligibility, so a registered tax agent confirms them before use."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner records three supplied items in an asset register with cost, date first used, method and expected life, and calculates the carrying amount of each after one year, agreeing it to a supplied ledger extract."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Completed asset register saved with date and version",
+    "Assessor record of knowledge check result",
+    "Tax agent's written answer for each tax point, or a note that none was obtained"
+  ],
+  "stopWorkCriteria": [
+    "Learner treats a tax treatment, such as the write-off or a depreciation rate, as settled without checking it",
+    "Learner expenses or depreciates an asset without an expected life recorded"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

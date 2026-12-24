@@ -1,5 +1,7 @@
 # auth_login role: provisioning (#648, under #471 phase 5)
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
+
 Migration `0074_auth_login_restricted_role` creates the `auth_login` role. It is NOLOGIN and holds no
 password. Nothing in the repository contains a credential for it.
 

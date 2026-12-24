@@ -1,5 +1,7 @@
 # Current deployment procedure
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
+
 This is the operator guide for [`deploy.sh`](../deploy.sh) and the documentation outcome tracked in [#1052](https://github.com/Masterleeaus/Titan-Zero/issues/1052). It describes the checked-in script; it is not a release approval or evidence that a host, backup, restore, or deployment has been verified. Read the [staging acceptance runbook](MVP_STAGING_ACCEPTANCE.md) and [environment template](../.env.example) alongside it. Use the release gates in [#473](https://github.com/Masterleeaus/Titan-Zero/issues/473) and the current [MVP scope](MVP_SCOPE.md).
 
 ## What the script deploys

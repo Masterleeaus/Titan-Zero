@@ -1,7 +1,8 @@
 /**
  * Read route for the workforce roster.
  *
- *   GET /api/workforce/agents     the caller company's roster agents
+ *   GET /api/workforce/agents            the caller company's roster agents
+ *   GET /api/workforce/agents/:agentId   one agent's detail: role, tier, permissions, state, work, results, errors
  *
  * The chain runs in this order: authenticate, requireCompanyScope, requireApprover, setScopedCompany.
  * requireApprover is passed in by the caller and must allow admin and manager only. Members are refused
@@ -18,8 +19,11 @@ import { Router, type NextFunction, type Request, type RequestHandler, type Resp
 import { getCompanyScope } from '../middleware/company-scope.ts';
 import type { AgentStatus, RosterAgent } from '../workforce/roster.ts';
 import { projectMvpDelegationPreview } from '../workforce/runtime/delegation-preview.ts';
+import type { AgentView } from '../workforce/runtime/agent-view.ts';
+import { AGENT_ID } from '../workforce/runtime/agent-detail.ts';
 
 export const WORKFORCE_AGENTS_PATH = '/api/workforce/agents';
+export const WORKFORCE_AGENT_PATH = '/api/workforce/agents/:agentId';
 
 /** A roster agent as this route reads it. `name` is optional because RosterAgent does not carry one yet. */
 export type RosterAgentLike = Pick<RosterAgent, 'agentId' | 'roleId' | 'status'> & Partial<Pick<RosterAgent, 'teamId' | 'autonomy' | 'companyId' | 'permissions'>> & { readonly name?: string | null };
@@ -30,6 +34,11 @@ export interface WorkforceRosterDeps {
    * The caller wires this to listAgents(roster, companyId) from server/workforce/roster.ts.
    */
   listAgents?: (companyId: string) => Promise<readonly RosterAgentLike[]> | readonly RosterAgentLike[];
+  /**
+   * One agent's detail in one company, or null when that company has no such agent. The caller wires this to
+   * loadAgentDetail (server/workforce/runtime/agent-detail.ts). Absent: the detail route returns 503.
+   */
+  getAgentDetail?: (companyId: string, agentId: string) => Promise<AgentView | null>;
 }
 
 export interface WorkforceRosterGuards {
@@ -85,6 +94,31 @@ export function createWorkforceRosterRouter(deps: WorkforceRosterDeps, guards: W
       const agents = await deps.listAgents(companyId);
       res.setHeader('Cache-Control', 'no-store');
       res.json({ items: (agents ?? []).map(toItem) });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Same chain as the list. The agent id is checked before any read; the company comes only from the session, so an
+  // agent of another company reads as not found.
+  router.get(WORKFORCE_AGENT_PATH, ...chain, async (req: Request, res: Response, next: NextFunction) => {
+    if (!deps.getAgentDetail) {
+      res.status(503).json({ error: 'dependency_not_configured', dependency: 'getAgentDetail' });
+      return;
+    }
+    const agentId = typeof req.params.agentId === 'string' ? req.params.agentId : '';
+    res.setHeader('Cache-Control', 'no-store');
+    if (!AGENT_ID.test(agentId)) {
+      res.status(404).json({ error: 'agent_not_found' });
+      return;
+    }
+    try {
+      const detail = await deps.getAgentDetail(res.locals.companyId as string, agentId);
+      if (detail === null) {
+        res.status(404).json({ error: 'agent_not_found' });
+        return;
+      }
+      res.json(detail);
     } catch (error) {
       next(error);
     }

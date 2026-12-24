@@ -1,6 +1,8 @@
-# Supercharged UX acceptance
+# Titan Zero UX acceptance
 
-Scope: native Supercharged MVP, one app. Front Desk connected mode remains a separate plugin acceptance surface. This is a test checklist, not a release certificate. Record exact merged main SHA, staging build, date, role, device, result and evidence for each item in #473 before launch.
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native cleaning-business operating system; six stages, three portals/five surfaces, 43 customer roles, five commercial segments. Historical source and compatibility names are not current architecture.
+
+Scope: native Titan Zero MVP, one app. Scheduling & Enquiries Manager connected mode remains a separate plugin acceptance surface. This is a test checklist, not a release certificate. Record exact merged main SHA, staging build, date, role, device, result and evidence for each item in #473 before launch.
 
 ## Integration sequence
 
@@ -38,3 +40,5 @@ Scope: native Supercharged MVP, one app. Front Desk connected mode remains a sep
 - Booking-to-quote and customer-prefill require verified booking/customer association; no inferred identity or duplicate writer.
 - Sidebar intelligence entry requires both route and registry changes to be integrated.
 - Browser and staging evidence, full merged-main CI and independent review remain release gates; source assertions and default colour calculations alone do not prove accessibility or functionality.
+
+- Verify the same permission-scoped proposals and receipts across Cockpit, role PWA, swipe/feed, inbox and verified messaging; no sensitive direct swipe or stale mutation. Verify explicit five-segment plan and pack grants under #707 and earned-autonomy gates #1381.

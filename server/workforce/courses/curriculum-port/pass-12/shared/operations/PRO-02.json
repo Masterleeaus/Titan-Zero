@@ -1,0 +1,231 @@
+{
+  "id": "PRO-02",
+  "title": "Reporting documents for a cleaning site",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "carpet",
+    "hardfloor",
+    "construction",
+    "postcon",
+    "strata",
+    "cardetail",
+    "medequip",
+    "healthcare",
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "pool",
+    "pond",
+    "aquarium",
+    "lawn",
+    "garden",
+    "irrigation",
+    "landscaping",
+    "handyman",
+    "locksmith",
+    "deck",
+    "flatpack",
+    "painting",
+    "plastering",
+    "tiling",
+    "portfolio",
+    "hair",
+    "beauty",
+    "massage",
+    "pt",
+    "yoga",
+    "dogwalk",
+    "petsit",
+    "groom",
+    "stone",
+    "timber",
+    "furniture",
+    "appliance"
+  ],
+  "moduleTitle": "Shared: Job management and service delivery",
+  "layer": "base",
+  "lessonType": "K",
+  "estimatedMinutes": 30,
+  "audience": "Supervisors and office staff who set up and run the paperwork for a cleaning site or contract.",
+  "prerequisites": [
+    "PRO-01"
+  ],
+  "learningOutcomes": [
+    "Sort site documents by purpose: supply, staffing, quality and client reporting",
+    "Design a form that records what is needed and nothing more",
+    "Set an owner, frequency and retention period for each form in a form register"
+  ],
+  "instruction": [
+    {
+      "heading": "Why site documents matter",
+      "body": "Site documents create a record that work was requested, done, checked and paid for. The sample proposal lists about a dozen reporting documents, from a material requisition to a daily housekeeping schedule. Each one answers a question a client, an insurer or a supervisor may ask later. Before you add a form, write down the question it answers. If you cannot write the question, the form should not exist."
+    },
+    {
+      "heading": "Sort the documents by purpose",
+      "body": "Group forms by what they prove. Supply forms track what was requested, bought and used: the material requisition, the supply requisition, the stock inventory and the dispenser monitoring sheet. Staffing forms record attendance and overtime: the absence report and the overtime request, plus an endorsement form where a sign-off is needed. Quality forms show the work was checked: the site inspection checklist, the daily restroom checklist and the weekly report. Incident and performance forms form a system of their own and are covered in the next lesson."
+    },
+    {
+      "heading": "Design a form people will complete",
+      "body": "A usable form has a reference number, a date, the site, the name of the person completing it, the item or task, the quantity or result, and a signature or initials. Limit each form to what its question needs. Put the most important field first. Use tick boxes for routine answers and free text only for exceptions. Avoid personal identifiers you do not need. The sample incident and appraisal forms include a personal number field. Do not copy a national identity number field into any form unless a clear legal need has been confirmed."
+    },
+    {
+      "heading": "Requisitions follow a flow",
+      "body": "A material requisition moves through a set flow: the site requests the item, a supervisor approves it, purchasing orders it, the site receives it, and the stock record is updated. Each step needs a named owner and a date. A requisition with no receipt step cannot show what was actually used. The sample requisition has numbered lines, codes, units and quantities, which is a sound basis for this flow."
+    },
+    {
+      "heading": "Daily and weekly records",
+      "body": "A daily checklist should take about a minute to complete, and be complete enough to show that the job was checked. The weekly report summarises the week: hours worked, issues, supplies used, inspection results and open actions. Build the weekly report from the daily records rather than from memory, so that the summary matches what happened on site."
+    },
+    {
+      "heading": "Control references and versions",
+      "body": "The sample uses reference codes made from an operations prefix, a form type and a number. A numbering pattern works only if one person controls it. Keep a form register with the reference, the current version, the owner, the frequency, the place where completed forms are filed and the retention period. Withdraw old versions from the site and date every new version."
+    },
+    {
+      "heading": "Paper or digital",
+      "body": "Paper or digital records both work, as long as each entry can be traced to a person, a date and a site. Where the scope requires photographs, define when they are taken, what they must show and where they are stored, using the photo requirements for your business."
+    }
+  ],
+  "procedure": [
+    "Write the question each form must answer, and delete any form that has no question.",
+    "Group the forms into supply, staffing, quality and client reporting.",
+    "Design each form with a reference, date, site, name, item, result and signature.",
+    "Remove any personal identifier that the question does not need.",
+    "Assign an owner, a frequency and a filing location to each form.",
+    "Enter each form in the register with a version number and retention period.",
+    "Review completion weekly and follow up missing entries within a set time."
+  ],
+  "workedExamples": [
+    {
+      "situation": "The dispenser monitoring sheet on a site is missing entries on most days. It has eleven columns, and the team says it takes too long to complete.",
+      "decisionPrompt": "Should the supervisor enforce the sheet as it is, or change it?",
+      "reasoning": "The problem is the design, not the team's discipline. The supervisor reduces the sheet to the four fields the question needs: date, dispenser, stock level and initials. A weekly check by the supervisor confirms completion, and missing entries are followed up the same day. The change is recorded in the register as a new version."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Form register template",
+    "Clipboard or tablet for site entries",
+    "Filing location for completed forms"
+  ],
+  "commonErrors": [
+    {
+      "error": "Creating forms with no question behind them",
+      "prevention": "Write the question for each form before designing it."
+    },
+    {
+      "error": "Forms with no owner",
+      "prevention": "Name an owner and a review frequency for every form in the register."
+    },
+    {
+      "error": "Collecting personal identifiers that are not needed",
+      "prevention": "Remove each identifier unless its purpose is written down and confirmed."
+    },
+    {
+      "error": "Using superseded versions on site",
+      "prevention": "Withdraw superseded versions and date each new version."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Forms can hold personal information, including names, contact details and health-related notes. Collect only what is needed, store it securely, and limit access.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Record-keeping and retention periods for workplace. Check with the relevant authority before setting any retention period.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Every form has a stated question, owner, frequency, reference, version and filing location.",
+    "No form collects a personal identifier without a confirmed purpose.",
+    "Completion is reviewed weekly, and missing entries are followed up within the set time.",
+    "Only current versions are kept on site."
+  ],
+  "documentationEvidence": [
+    "Form register with reference, version, owner, frequency and retention period",
+    "Completed forms, filed and retrievable",
+    "Weekly completion review record",
+    "Version change log"
+  ],
+  "summary": [
+    "Each form answers a question, so write the question first.",
+    "Group forms by supply, staffing, quality and client reporting.",
+    "Design forms for completion, and keep only the fields the question needs.",
+    "Control references, versions and retention in one register."
+  ],
+  "businessFields": [
+    "{{business:quality.evidence_requirements}}",
+    "{{business:procedures.completion_checklist}}",
+    "{{business:equipment.inspection_checklist}}",
+    "{{business:materials.approved_products}}",
+    "{{business:jobs.photo_requirements}}",
+    "{{business:jobs.time_tracking}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "PRO-02-K01",
+      "question": "What is the main purpose of a site record form?",
+      "options": [
+        "To give the client a discount on the next visit",
+        "To replace insurance cover for the whole site",
+        "To show what was requested, done, checked and paid for",
+        "To hide supply costs from the client and the labour"
+      ]
+    },
+    {
+      "id": "PRO-02-K02",
+      "question": "A form is rarely completed. What is the best first fix?",
+      "options": [
+        "Add more fields so that people write more and make every field compulsory",
+        "Shorten it to the fields the question needs, name an owner, and review completion weekly",
+        "Make it an annual form that is filled in once a year by the owner and nobody else",
+        "Ask staff to memorise its content and check them on it at the next team meeting"
+      ]
+    },
+    {
+      "id": "PRO-02-K03",
+      "question": "Why avoid collecting a national identity number on a routine supply or roster form?",
+      "options": [
+        "Because forms cannot contain numbers and the printer cannot print them",
+        "Because the number is the same for every staff member and it is easy to read",
+        "Because the number changes each financial year and it is printed on the payslip",
+        "Because it is not needed for supply or roster records and adds privacy risk"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Cleaning-Services-Proposal.txt (be2469fb-527997805), Reporting documentation (list of forms, including material requisition, supply requisition, absence report, site inspection checklist, daily checklists and weekly report); rights: user-held; reworded (no copying)",
+    "Cleaning-Services-Proposal.txt, reference code convention on the sample forms; rights: user-held; reworded (no copying)",
+    "Privacy Act 1988 applicability and record retention periods: UNCONFIRMED (not checked against a current source in this draft; no date checked)"
+  ],
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Small business (Office of the Australian Information Commissioner)",
+      "url": "https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/organisations/small-business",
+      "pageDate": "no date shown on the page body; page metadata shows published 10 March 2023 and modified 5 September 2024",
+      "checked": "2026-11-03",
+      "covers": "Read via summary tool (WebFetch). Says most small businesses with annual turnover of $3 million or less are not covered by the Privacy Act 1988, but some are covered regardless of turnover (for example health service providers and businesses trading in personal information). Does not state records retention periods. Whether the Act applies to a particular business is not settled by this page alone. Publisher: Office of the Australian Information Commissioner."
+    },
+    {
+      "id": "R2",
+      "title": "Record-keeping (Fair Work Ombudsman)",
+      "url": "https://www.fairwork.gov.au/pay-and-wages/paying-wages/record-keeping",
+      "pageDate": "no date shown",
+      "checked": "2026-11-04",
+      "covers": "Fair Work Ombudsman fact sheet 'Record-keeping and pay slips': employee records must be kept for 7 years. It does not mention tax or other payroll record periods, which remain UNCONFIRMED. The record-keeping page named in this entry could not be fetched in this pass. Publisher: Fair Work Ombudsman."
+    }
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

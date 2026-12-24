@@ -1,0 +1,40 @@
+{
+  "lessonId": "HLT-03",
+  "knowledgeAnswers": [
+    {
+      "id": "HLT-03-K01",
+      "correctIndex": 1,
+      "rationale": "Newborn babies have immune systems that are still developing. The other options describe people with intact defences or good practice, not reduced susceptibility."
+    },
+    {
+      "id": "HLT-03-K02",
+      "correctIndex": 1,
+      "rationale": "A bite that breaks the skin must be washed, covered and reported promptly. Disinfectant on the skin is not the approved first step, and delay is the wrong approach."
+    },
+    {
+      "id": "HLT-03-K03",
+      "correctIndex": 2,
+      "rationale": "Extra precautions are a clinical and infection prevention decision. The cleaner refers the question upward and carries out the agreed measures discreetly."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a room with a named susceptibility concern, the learner asks the correct person and lists the extra cleaning or waste requirement without asking for a diagnosis.",
+    "Given an animal bite or scratch scenario, the learner washes, covers, reports and records the event in the correct order."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation of the request to the nurse in charge, without a diagnosis being sought",
+    "Incident or hazard record for a simulated bite or scratch"
+  ],
+  "stopWorkCriteria": [
+    "A person asks you to judge their condition or immunity: stop and refer.",
+    "A bite or scratch breaks the skin and has not been washed and reported: stop the task and deal with the injury first."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -15,7 +15,7 @@ test('workforce competency evidence gates canonical assignment, revocation and v
   await db.query("CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false)");
   await db.query('CREATE TABLE user_company_memberships(user_id varchar NOT NULL REFERENCES users(id),company_id uuid NOT NULL,role text NOT NULL,PRIMARY KEY(user_id,company_id))');
   await db.query("CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,company_id uuid NOT NULL,user_id varchar REFERENCES users(id),action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text)");
-  for(const m of ['0014_workforce_tool_tables','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0064_job_cost_assessments','0068_workforce_competency'])await db.query(readMigration(m));
+  for(const m of ['0014_workforce_tool_tables','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0097_service_invoice_payment_reversals','0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0064_job_cost_assessments','0068_workforce_competency'])await db.query(readMigration(m));
   await db.query(readMigration('0068_workforce_competency'));
   await db.query('GRANT USAGE ON SCHEMA public TO desk_app');
   await db.query("INSERT INTO companies(id,name) VALUES($1,'A'),($2,'B')",[A,B]);

@@ -1,0 +1,41 @@
+{
+  "lessonId": "HCG-15",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-15-K01",
+      "correctIndex": 1,
+      "rationale": "Hands are cleaned prior to patient contact and again after touching anything in the surroundings. Option B names the protective moment; the others misdescribe it."
+    },
+    {
+      "id": "HCG-15-K02",
+      "correctIndex": 1,
+      "rationale": "Washing with water and soap suits grubby hands and situations involving spores or certain viruses. Option B lists those cases; the remaining options do not."
+    },
+    {
+      "id": "HCG-15-K03",
+      "correctIndex": 1,
+      "rationale": "Artificial nails have been linked to heavier organism loads, which is why the guideline discourages them. The other choices lack that support."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner performs a full alcohol hand rub, showing coverage and drying, and states which moment applies.",
+    "Learner washes a simulated soiled hand using soap plus water, dries it, and names a situation where that route is the right choice over a rub."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record",
+    "Hand hygiene self-check entry for one shift"
+  ],
+  "stopWorkCriteria": [
+    "Soiled hands and no access to soap or running water",
+    "Skin is broken and the learner has no waterproof dressing",
+    "The learner shows an allergic or irritant reaction to a product"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

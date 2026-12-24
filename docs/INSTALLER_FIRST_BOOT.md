@@ -1,5 +1,7 @@
 # Titan Zero first installation
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
+
 This is the first-admin workflow only, not a release approval or an instruction to reinstall an existing system. Verify the approved artifact, migrations, runtime settings and database before opening the installer.
 
 1. Set a long random `INSTALL_SETUP_TOKEN` in the **server-only** environment through the deployment secret mechanism; never set a `VITE_` variable, commit it, expose it in a URL, or print it in diagnostics. Also configure the required DATABASE_URL, SESSION_SECRET, JWT_SECRET and a separate CREDENTIAL_ENCRYPTION_KEY (canonical base64 of 32 random bytes). Store that encryption key securely and retain it across restarts; native admin sign-in requires mandatory authenticator setup. Start or restart the app with this environment.

@@ -18,6 +18,7 @@ test('native commercial phone gate denies plugin/free/foreign/lapsed/legacy team
  const {productionCommercialVoiceAccess}=await import('../../server/workforce/runtime/commercial-voice-access.ts');
  const {createPhoneRoutes}=await import('../../server/routes/phone-routes.ts');
  const {createUserAddressRoutes}=await import('../../server/routes/user-address-routes.ts');
+ const {registerVoiceRoutes}=await import('../../server/routes/agent/voices.ts');
  const c=new pg.default.Client({connectionString:URL_});await c.connect();
  const co=randomUUID(),foreign=randomUUID(),owner=randomUUID(),admin=randomUUID(),member=randomUUID(),other=randomUUID(),r=randomUUID().slice(0,8);
  let http;t.after(async()=>{http?.closeAllConnections();http?.close();await c.end();await pool.end();});
@@ -49,6 +50,7 @@ test('native commercial phone gate denies plugin/free/foreign/lapsed/legacy team
  const app=express();app.use(express.json());
  const ctx={db,storage,authenticateToken,authenticateHybrid,checkActiveMembership,requireRole:()=>((_q,_s,next)=>next()),twilioService};
  app.use(createPhoneRoutes(ctx,access));app.use(createUserAddressRoutes(ctx,access));
+ const voiceRouter=express.Router();registerVoiceRoutes(voiceRouter,ctx);app.use(voiceRouter);
  // Directly test legacy borrowed parent actor denial at same gate, no provider.
  const {commercialVoiceGate}=await import('../../server/workforce/runtime/commercial-voice-access.ts');
  app.get('/test-borrowed', (req,_res,next)=>{req.userId=owner;req.user={id:owner,companyId:co};req.isTeamMember=true;next();},commercialVoiceGate(access),(_q,res)=>{calls.push('BORROWED_MUST_NOT_RUN');res.sendStatus(200);});
@@ -139,5 +141,96 @@ test('native commercial phone gate denies plugin/free/foreign/lapsed/legacy team
   assert.equal(p.company_id,co);assert.equal(rental.company_id,co);assert.equal(debit.company_id,co);assert.equal(debit.amount,50);assert.equal(rental.credits_charged,50);
   assert.equal((await c.query("SELECT credits FROM users WHERE id=$1",[owner])).rows[0].credits,950);
  }finally{onBuy=undefined;ElevenLabsPoolService.getUserCredential=originalCredential;ElevenLabsService.prototype.syncPhoneNumberToElevenLabs=originalSync;}
+
+ // The mounted native preview paths must not bypass the exact same commercial
+ // authority. Only controlled stand-ins are reachable; no text leaves loopback.
+ const {OpenAIPoolService}=await import('../../server/engines/plivo/services/openai-pool.service.ts');
+ const oldOpenAI=OpenAIPoolService.getLeastLoadedCredential,oldPreview=ElevenLabsService.prototype.generateVoicePreview,guardedFetch=globalThis.fetch;
+ const previewCalls=[];let credentialHook,previewHook,openAIHook;
+ ElevenLabsPoolService.getUserCredential=async()=>{previewCalls.push('elevenCredential');if(credentialHook)await credentialHook();return {id:credential,apiKey:'synthetic-only-key'};};
+ OpenAIPoolService.getLeastLoadedCredential=async()=>{previewCalls.push('openAICredential');if(credentialHook)await credentialHook();return {apiKey:'synthetic-only-key'};};
+ ElevenLabsService.prototype.generateVoicePreview=async()=>{previewCalls.push('elevenPreview');if(previewHook)await previewHook();return Buffer.from('synthetic-audio');};
+ globalThis.fetch=async(input,...args)=>{
+  const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url);
+  if(url.hostname!=='api.openai.com')return guardedFetch(input,...args);
+  assert.ok(['/v1/audio/speech','/v1/chat/completions'].includes(url.pathname));previewCalls.push(url.pathname);
+  if(openAIHook)return openAIHook();
+  return new Response('synthetic-audio',{status:200});
+ };
+ const paths=['/api/voices/preview','/api/openai/voices/preview'],bodyFor=p=>({voiceId:p.includes('openai')?'alloy':'synthetic_voice',text:'Synthetic'});
+ try{
+  for(const plan of ['pluginByok','pluginManaged','legacy']){
+   await set(plan);for(const p of paths)assert.equal((await request(p,owner,co,bodyFor(p))).status,403);
+  }
+  await set('nativeManaged');await c.query("UPDATE user_subscriptions SET current_period_end=now()-interval '1 day' WHERE id=$1",[sub]);
+  for(const p of paths)assert.equal((await request(p,owner,co,bodyFor(p))).status,403);
+  await set('nativeManaged');
+  for(const p of paths){
+   assert.equal((await request(p,member,co,bodyFor(p))).status,403);
+   assert.equal((await request(p,owner,foreign,bodyFor(p))).status,403);
+  }
+  assert.equal(previewCalls.length,0);
+  // A valid native owner/admin may reach the synthetic preview transport.
+  for(const p of paths){
+   const audio=await request(p,admin,co,bodyFor(p));assert.equal(audio.status,200,await audio.clone().text());assert.equal(audio.headers.get('cache-control'),'no-store');
+  }
+  assert.deepEqual(previewCalls,['elevenCredential','elevenPreview','openAICredential','/v1/audio/speech']);
+  const count=previewCalls.length;
+  assert.equal((await request('/api/voices/preview',owner,co,{voiceId:'../foreign',text:'Synthetic'})).status,400);assert.equal(previewCalls.length,count);
+  // Revocation during credential await prevents any provider call.
+  for(const p of paths){
+   const before=previewCalls.length;credentialHook=revoke;
+   try{assert.equal((await request(p,owner,co,bodyFor(p))).status,403);}
+   finally{credentialHook=undefined;await restore();}
+   assert.equal(previewCalls.length,before+1);
+  }
+  // An already-attempted response is never disclosed to a revoked actor.
+  previewHook=revoke;
+  try{const denied=await request(paths[0],owner,co,bodyFor(paths[0]));assert.equal(denied.status,403);assert.match(denied.headers.get('content-type'),/json/);}
+  finally{previewHook=undefined;await restore();}
+  // The first failed synthetic audio-model attempt revokes authority;
+  // no second model request or fallback TTS is issued.
+  const before=previewCalls.length;openAIHook=async()=>{await revoke();return new Response('synthetic unavailable',{status:503});};
+  try{assert.equal((await request(paths[1],owner,co,{voiceId:'ballad',text:'Synthetic'})).status,403);}
+  finally{openAIHook=undefined;await restore();}
+  assert.deepEqual(previewCalls.slice(before),['openAICredential','/v1/chat/completions']);
+  // Exercise the actual ElevenLabs TTS method (rather than its earlier stand-in)
+  // and both mounted routes with marker text, provider body and transport error.
+  const {logger}=await import('../../server/utils/logger.ts'),savedInfo=logger.info,savedWarn=logger.warn,savedError=logger.error;
+  const captured=[],promptMarker='PRIVATE_PREVIEW_TEXT_MARKER',bodyMarker='PRIVATE_PROVIDER_BODY_MARKER',errorMarker='PRIVATE_TRANSPORT_ERROR_MARKER';
+  const capture=(...args)=>captured.push(args.map(v=>v instanceof Error?String(v.stack):typeof v==='string'?v:JSON.stringify(v)).join(' '));
+  logger.info=capture;logger.warn=capture;logger.error=capture;
+  ElevenLabsService.prototype.generateVoicePreview=oldPreview;
+  let fakeMode='rejected';
+  globalThis.fetch=async(input,...args)=>{
+   const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url);
+   if(url.hostname!=='api.openai.com'&&url.hostname!=='api.elevenlabs.io')return guardedFetch(input,...args);
+   if(fakeMode==='transport')throw Error(errorMarker);
+   if(fakeMode==='rejected')return new Response(bodyMarker,{status:429});
+   return new Response('synthetic-verified-audio',{status:200});
+  };
+  try{
+   const params={voiceId:'synthetic_voice',text:promptMarker,modelId:'synthetic_model'};
+   for(const mode of ['rejected','transport']){
+    fakeMode=mode;
+    await assert.rejects(new ElevenLabsService('synthetic-only-key').generateVoicePreview(params),error=>{
+     assert.doesNotMatch(String(error),new RegExp(promptMarker+'|'+bodyMarker+'|'+errorMarker));return true;
+    });
+    for(const p of paths){
+     const denied=await request(p,owner,co,{...bodyFor(p),text:promptMarker});
+     assert.equal(denied.status,500);assert.deepEqual(await denied.json(),{error:'Failed to generate voice preview'});
+    }
+   }
+   fakeMode='good';
+   for(const p of paths){
+    const audio=await request(p,owner,co,{...bodyFor(p),text:promptMarker});
+    assert.equal(audio.status,200);assert.equal(await audio.text(),'synthetic-verified-audio');
+   }
+   const logs=captured.join(' ');
+   assert.doesNotMatch(logs,new RegExp(promptMarker+'|'+bodyMarker+'|'+errorMarker));
+   assert.match(logs,/ElevenLabs voice preview rejected: HTTP 429/);
+   assert.match(logs,/OpenAI speech preview rejected: HTTP 429/);
+  }finally{logger.info=savedInfo;logger.warn=savedWarn;logger.error=savedError;}
+ }finally{ElevenLabsPoolService.getUserCredential=originalCredential;ElevenLabsService.prototype.generateVoicePreview=oldPreview;OpenAIPoolService.getLeastLoadedCredential=oldOpenAI;globalThis.fetch=guardedFetch;}
 
 });

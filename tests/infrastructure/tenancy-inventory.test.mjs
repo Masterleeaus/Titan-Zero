@@ -121,6 +121,27 @@ test('customer invoice links are tenant scoped, hashed and revocable only (#1115
   assert.match(down, /0092 down refused, nothing was dropped/);
   assert.match(read('docs/TENANCY-INVENTORY.md'), /Customer invoice links \(#1115\)/);
 });
+test('receipt reversals are tenant scoped, append-only and the only way a balance goes down (#1115)', () => {
+  const sql = read('migrations/0097_service_invoice_payment_reversals.sql');
+  const down = read('migrations/0097_service_invoice_payment_reversals.down.sql');
+  const journal = read('migrations/meta/_journal.json');
+  assert.match(runner, /file: '0097_service_invoice_payment_reversals\.sql', required: true/);
+  assert.match(journal, /"tag":"0097_service_invoice_payment_reversals"/);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.service_invoice_payment_reversals \(/);
+  assert.match(sql, /UNIQUE \(company_id,payment_id\)/);
+  assert.match(sql, /REFERENCES public\.service_invoice_payments\(company_id,invoice_id,id\) ON DELETE RESTRICT/);
+  assert.match(sql, /CREATE POLICY service_invoice_payment_reversals_tenant_boundary ON public\.service_invoice_payment_reversals FOR ALL TO desk_app/);
+  assert.match(sql, /GRANT SELECT,INSERT ON public\.service_invoice_payment_reversals TO desk_app/);
+  assert.doesNotMatch(sql, /GRANT [^;]*(UPDATE|DELETE)[^;]*service_invoice_payment_reversals/);
+  assert.match(sql, /Receipt reversals are append-only/);
+  assert.match(sql, /Receipt reversal company scope required/);
+  // The guard now checks receipts minus reversals; the only definer function stays the audit allowlist.
+  assert.match(sql, /-COALESCE\(\(SELECT sum\(r\.amount_cents\) FROM public\.service_invoice_payment_reversals r/);
+  assert.equal((sql.match(/SECURITY DEFINER/g) ?? []).length, 1);
+  assert.match(sql, /WHEN 'business\.payment\.reverse' THEN 'service_invoice_payment_reversal'/);
+  assert.match(down, /0097 down refused, nothing was dropped: receipt reversals exist/);
+  assert.match(read('docs/TENANCY-INVENTORY.md'), /Receipt reversals \(#1115\)/);
+});
 test('staff recorded receipt evidence is tenant pinned and irreversible once written', () => {
   const sql = read('migrations/0079_service_invoice_payment_evidence.sql');
   const down = read('migrations/0079_service_invoice_payment_evidence.down.sql');
@@ -369,4 +390,20 @@ test('workforce competency tables have active restricted tenant migration covera
   assert.match(sql, /company_id=nullif\(current_setting\(''app\.company_id'',true\),''''\)::uuid\)/);
   assert.match(sql, /REVOKE ALL ON public\.%I FROM PUBLIC,desk_app/);
   assert.match(sql, /GRANT SELECT,INSERT,UPDATE ON public\.%I TO desk_app/);
+});
+
+test('API v1 customer creation receipt migration is tenant-scoped and cannot erase existing receipts', () => {
+  const sql=read('migrations/0099_api_v1_customer_idempotency_receipts.sql');
+  const down=read('migrations/0099_api_v1_customer_idempotency_receipts.down.sql');
+  assert.match(runner,/file: '0099_api_v1_customer_idempotency_receipts\.sql', required: true/);
+  assert.match(read('migrations/meta/_journal.json'),/"tag":"0099_api_v1_customer_idempotency_receipts"/);
+  assert.match(sql,/PRIMARY KEY \(company_id, resource_type, idempotency_key\)/);
+  assert.match(sql,/FORCE ROW LEVEL SECURITY/);
+  assert.match(sql,/REVOKE ALL ON public\.api_v1_customer_creation_receipts FROM PUBLIC, desk_app/);
+  assert.match(sql,/GRANT SELECT, INSERT ON public\.api_v1_customer_creation_receipts TO desk_app/);
+  assert.match(sql,/FOR SELECT TO desk_app[\s\S]*current_setting/);
+  assert.match(sql,/FOR INSERT TO desk_app[\s\S]*current_setting/);
+  assert.match(sql,/Unexpected broad desk_app API customer receipt privileges/);
+  assert.match(down,/ACCESS EXCLUSIVE MODE[\s\S]*down refused, nothing was dropped/);
+  assert.match(read('docs/TENANCY-INVENTORY.md'),/API v1 customer creation receipts \(#1407\)/);
 });

@@ -164,10 +164,10 @@ function JobFinancialPanel({job,actorId,busy}:{job:Job;actorId:string;busy:boole
       <dl className="grid grid-cols-2 gap-3 text-sm">
         {([["Approved quote (ex tax)",s.soldExTax],["Issued invoices (ex tax)",s.billedExTax],["Recorded receipts (gross)",s.collectedGross],["Estimated costs (ex tax)",s.estimatedTotal],["Actual costs (ex tax)",s.actualTotal],["Cost variance (actual − estimate)",s.variance],["Contribution vs approved quote",s.grossContribution]] as const).map(([label,value])=><div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{jobFinancialMoney(value,s.currency)}</dd></div>)}
       </dl>
-      <table className="w-full text-sm" aria-label="Cost variance by category">
+      <div className="overflow-x-auto"><table className="w-full min-w-[32rem] text-sm" aria-label="Cost variance by category">
         <thead><tr className="text-left text-muted-foreground"><th scope="col" className="font-normal">Cost category</th><th scope="col" className="font-normal">Estimated</th><th scope="col" className="font-normal">Actual</th><th scope="col" className="font-normal">Variance (actual − estimate)</th></tr></thead>
         <tbody>{jobCostBuckets.map(bucket=><tr key={bucket}><th scope="row" className="capitalize font-normal">{bucket}</th><td>{jobFinancialMoney(s.estimated[bucket],s.currency)}</td><td>{jobFinancialMoney(s.actual[bucket],s.currency)}</td><td className="font-medium">{jobFinancialMoney(s.varianceByBucket[bucket],s.currency)}</td></tr>)}</tbody>
-      </table>
+      </table></div>
       <p className="text-xs text-muted-foreground">A category shows Unknown variance until both its estimate and actual are recorded; unknown is never counted as zero.</p>
       <p className="text-xs text-muted-foreground">Receipts are recorded payments, not independent bank settlement. Contribution uses the approved quote and all six recorded cost categories; unrecorded variations and costs are not included.</p>
       {s.billingReconciliationRequired&&<p role="alert" className="text-sm text-destructive">Invoice and receipt evidence disagree. Reconcile the canonical records before relying on billing totals.</p>}

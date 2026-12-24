@@ -1,0 +1,47 @@
+{
+  "lessonId": "PCS-02",
+  "knowledgeAnswers": [
+    {
+      "id": "PCS-02-K01",
+      "correctIndex": 2,
+      "rationale": "A service cannot guarantee water safety. The agreement describes the checks and the responsibilities, and the legal wording is checked."
+    },
+    {
+      "id": "PCS-02-K02",
+      "correctIndex": 3,
+      "rationale": "Heater and electrical work need a licensed person. They are excluded from the visit price and handled by written instruction."
+    },
+    {
+      "id": "PCS-02-K03",
+      "correctIndex": 0,
+      "rationale": "Consumer law and payment terms are Australian legal points and must be checked against Australian law before use."
+    }
+  ],
+  "practicalCriteria": [
+    "Agreement lists the services, visit detail, frequency, price, payment terms, exclusions and access arrangements",
+    "Owner and operator responsibilities are stated, with no safety guarantee written",
+    "Each legal or insurance clause is left out or checked with a source",
+    "Client copy and the signed original are both held before work starts"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Draft agreement reviewed by the assessor",
+    "Assessor observation sign-off on the client discussion",
+    "Record of legal clause check status"
+  ],
+  "stopWorkCriteria": [
+    "Agreement signed without the exclusions stated",
+    "Safety or compliance guarantee written in the agreement",
+    "Service started before a copy is given to the client",
+    "Unchecked US template used as the legal terms"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

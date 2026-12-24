@@ -1,3 +1,13 @@
+# Retired pricing proposal — superseded
+
+The historical multi-product and Free/Assistant/Team price catalogues are archived below and in Git history. Current owner-directed packaging is the [Titan Zero five-segment strategy](titan-zero-five-tier-strategy.md). Indicative pricing is not live billing authorization. #707 owns catalogue and legacy migration; #1089 owns AI admission.
+
+---
+
+## Archived pre-23 December implementation or decision record
+
+> **Historical evidence; not current instruction, product scope, pricing, migration, authority or launch certification.** Preserve the original identifiers, commands, checks and decisions for traceability. Follow current architecture and verified owning issues above; no archived command grants permission to run or deploy anything.
+
 # Retired pricing proposal — not current product policy
 
 The previous multi-product, credit-bundle and communications-markup proposal is no longer part of the product architecture. Historical evidence is retained in [Git history](https://github.com/Masterleeaus/Titan-Zero/commits/main/docs/pricing/supercharged-pricing-proposal.md).

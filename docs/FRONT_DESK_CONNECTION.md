@@ -1,11 +1,11 @@
-> **Current product authority (19 December 2026):** [Titan Zero cleaning-business architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [MVP scope](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MVP_SCOPE.md), and issues #615/#637. One native application; cleaning only; independent Free Scheduling & Enquiries Manager; governed hosted trials, paid Assistant/Team, Booking to Payment. Other verticals and superseded products are source material only. Historical technical evidence below is not a competing product roadmap. Public APIs and advanced P3 extensions are deferred.
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern: one native cleaning-business app, six lifecycle stages, 43 customer roles, five delivery surfaces and five public segments. Independent zero-hosted Free plugin and technical MVP have separate release gates. Source identifiers and dated evidence are not current product or deployment authority.
 
-# Front Desk connection
+# Scheduling & Enquiries Manager — native connection
 
-Titan Zero hosts the endpoints the Front Desk WordPress plugin calls: pairing (`central-pairing/1`) and AI
+Titan Zero hosts the endpoints the Scheduling & Enquiries Manager WordPress plugin calls: pairing (`central-pairing/1`) and AI
 answers (`tzfd-ai/1`). The contract names keep the word "central" because the plugin sends them; they are
 names only. Titan Central sign-in was removed (#471). Titan Zero's own email and password login is the only
-login, and Front Desk does not need Central or Logto.
+login, and the plugin does not need Central or Logto.
 
 ## How it works
 
@@ -19,13 +19,25 @@ login, and Front Desk does not need Central or Logto.
   the site to the company.
 - The plugin then signs each AI call to `POST /api/tzfd/v1/ai`. Titan Zero checks the signature, the
   five-minute window and the nonce, and answers a signed reply.
-- Source contains FAQ/embedding and bounded paid Assistant/Team paths; #1014/#1030 determine verified paid capability. Standalone Free must never call hosted AI or telemetry. Only advertise and enable tested paid operations; fail closed and retain local behaviour.
+- Source contains FAQ/embedding and legacy signed Assistant/Team capability paths. Five-segment company feature/pack mapping is a target under #707/#1014/#1030 and requires approved catalogue and verified implementation. Standalone Free sends no customer data to Titan for hosted processing, telemetry, remote licence checks or hosted AI. Only advertise and enable tested, separately opted-in connected operations; fail closed and retain local behaviour.
 - Other admin calls: `GET /api/front-desk/connections`, `POST /api/front-desk/connections/:id/pairing-code`
   (new code, same secret), `DELETE /api/front-desk/connections/:id` (revoke).
 
 Secrets are stored encrypted with `CREDENTIAL_ENCRYPTION_KEY`. Pairing codes are stored only as hashes.
 
-Hosted admission is limited to explicitly entitled paid Assistant/Team or approved, separately funded draft-only trials (#1120). Both managed and BYOK require an owner-configured monthly company AI cap, request/field limits and durable shared accounting; managed also has an internal ceiling. Free local use has zero hosted AI. No fixed included provider allowance is approved. See [hosted AI controls](FRONT_DESK_FREE_AI_BUDGET.md), #707/#1089/#1014. The endpoint accepts both contract names, `tzfd-ai/1` and `tzsem-ai/1`, and echoes the incoming version.
+Hosted admission uses the verified existing paid capability grants and approved, separately funded draft-only trials (#1120); the proposed five-segment feature/pack mapping must be approved and verified under #707/#1014 before migration or activation. Both managed and BYOK require an owner-configured monthly company AI cap, request/field limits and durable shared accounting; managed also has an internal ceiling. Standalone Free has zero Titan-hosted customer-data processing, telemetry, remote licence checks or hosted AI. Separately opted-in connected features require verified scope, consent, entitlement and relevant budget; they are not part of standalone Free. No fixed included provider allowance is approved. See [hosted AI controls](FRONT_DESK_FREE_AI_BUDGET.md), #707/#1089/#1014. The endpoint accepts both contract names, `tzfd-ai/1` and `tzsem-ai/1`, and echoes the incoming version.
+
+### Paid plan details in the plan reply (#1014)
+
+For a paid site, the signed `tzfd-entitlements/1` reply also carries the keys the plugin's "Your plan" card reads (plugin `includes/class-tzsem-plan-summary.php`), after the unchanged `contract`, `site` and `plan_level`, so older plugins keep working (they read only those three, and the reply stays under their 4096-byte limit):
+
+- `key_mode`: `managed` or `own_key`.
+- `renews_at`: Unix seconds, only while the subscription is active and not cancelling.
+- `addons`: always `[]` until add-ons are sold (#707).
+- `usage`: this UTC month from the priced ledger. Titan-managed AI in A$ cents against the effective managed ceiling (managed plans only), and the owner's own monthly limits (A$ cents and tokens) when set.
+- `usage_period`: `YYYY-MM`.
+
+A Free reply never carries them. If they can't be read, the reply carries the plan level only. Code: `server/infrastructure/front-desk/plan-details.ts`.
 
 ## Environment
 
@@ -43,7 +55,7 @@ TZFD_PAIRING_ENDPOINT=https://titanzero.pro/api/tzfd/pair
 
 The sole application host is `titanzero.pro`; `titanzero.io` is the public website, not a pairing or hosted API origin. Since #477 the server default in `server/routes/core/front-desk-routes.ts` advertises `https://titanzero.pro/api/tzfd/v1/ai` (pairing at `/api/tzfd/pair` on the same host). `TZFD_FEATURE_ENDPOINT` and `TZFD_PAIRING_ENDPOINT` still override both.
 
-The signed `feature_endpoint` returned by pairing must pass the plugin's exact-host check. Front Desk main (`TZSEM_AI_Pairing::feature_hosts()`, plugin test K0) allows `titanzero.pro`, `superchargedat.work` and `app.superchargedat.work`, and its pairing URL already defaults to `titanzero.pro`, so current clients accept the canonical default. A plugin build older than that allowlist rejects it: release the current plugin, or set the two endpoint settings to a legacy host for such a site until it is updated.
+The signed `feature_endpoint` returned by pairing must pass the plugin's exact-host check. Historical allowlist entries are compatibility evidence only; new deployment targets only titanzero.pro. Front Desk main (`TZSEM_AI_Pairing::feature_hosts()`, plugin test K0) allows `titanzero.pro`, `superchargedat.work` and `app.superchargedat.work`, and its pairing URL already defaults to `titanzero.pro`, so current clients accept the canonical default. A plugin build older than that allowlist rejects it: update to the compatible release before pairing. Legacy endpoint overrides are historical compatibility evidence only; do not use a retired host for new deployment or pairing.
 
 Before release:
 
