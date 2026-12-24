@@ -23,11 +23,11 @@ Stable codes so far: `INVALID_REQUEST`, `INVALID_CURSOR`, `IDEMPOTENCY_KEY_REQUI
 
 ## Lists
 
-`?limit=` from 1 to 100 (default 25), then pass the `nextCursor` you got back as `?cursor=`. The cursor is opaque, so don't read or build it. A full page means there may be more, and the last page can be empty. `nextCursor: null` means the end.
+`?limit=` from 1 to 100 (default 25), then pass the `nextCursor` you got back as `?cursor=`. The cursor is opaque, so don't read or build it. A full page means there may be more, and the last page can be empty. `nextCursor: null` means the end. Customer detail embeds at most 100 properties in `properties` and a `propertiesNextCursor`; continue with the child properties endpoint and that cursor.
 
 ## Creating records
 
-Creates need an `Idempotency-Key` header holding a new UUID. Retrying with the same key and the same body returns the first result and changes nothing. Reusing a key with a different body answers 409 `IDEMPOTENCY_KEY_REUSED`. Replacements send `expectedVersion`, and a stale version answers 409 `VERSION_CONFLICT`.
+Creates need an `Idempotency-Key` header holding a new UUID. For customer and property creation, an exact original-body retry returns the current matching, unedited live record and changes nothing. A different body, edited record or deleted record answers 409 `IDEMPOTENCY_KEY_REUSED` when using the same key. Tenant-scoped creation receipts survive resource deletion for the lifetime of the tenant. A property retry against a missing parent returns 404; the same retired property key cannot create a record under a replacement parent (409). Keys are scoped by business and resource type, but the resource UUID itself remains globally unique within its table; any conflicting existing UUID is refused generically without revealing another business. If that UUID is later freed, an independent business may use it with its own receipt; the original business still cannot resurrect its deleted record. Reconcile an uncertain request before allocating a new key; do not automatically generate one to retry a conflict. The services resource does not support hard deletion. Replacements send `expectedVersion`, and a stale version answers 409 `VERSION_CONFLICT`.
 
 ## Limits
 

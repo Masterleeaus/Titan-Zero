@@ -15,6 +15,8 @@ Written 14 December 2026 for issue #700. This covers the `.down.sql` files in `m
 
 `0098_approvals_tenant_authority.down.sql` deliberately refuses with SQLSTATE 55000 to retain the approval tenant boundary. **Never skip the refusal in an actual rollback.** Keep the security repair enforced and stop to verify application/schema compatibility or use a separately approved, tested recovery plan. The disposable rollback-floor regression alone probes the exact refusal and unchanged catalog, then tests older downs while retaining 0098; it is not authorization to do so on an existing database.
 
+`0099_api_v1_customer_idempotency_receipts.down.sql` refuses with SQLSTATE 55000 while any creation receipt exists. Disable the customer/property creation routes before any empty-only rollback, retain existing receipts, and stop on refusal; never erase tombstones that prevent duplicate or resurrected customer records.
+
 Why: the down files for 0046, 0047 and 0048 deliberately keep the business tables, including `service_invoices` and `service_invoice_payments`, so financial history is never deleted by a rollback. After those down files have run, `service_invoices` still has foreign keys into `clients`, `work_orders` and `estimates`, which 0014 created. Dropping 0014's tables would mean deleting or breaking invoice records.
 
 So `0014_workforce_tool_tables.down.sql` checks first. While any table it does not own still has a foreign key or a view on one of its tables, it stops with:
