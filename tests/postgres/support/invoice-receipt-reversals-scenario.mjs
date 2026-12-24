@@ -38,7 +38,7 @@ try{
   quotes.push(q);
  }
  for(const m of ['0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0078_service_payment_methods','0097_service_invoice_payment_reversals'])await db.query(readMigration(m));
- // Reapplying 0095 changes nothing.
+ // Reapplying 0097 changes nothing.
  await db.query(readMigration('0097_service_invoice_payment_reversals'));
  process.env.DATABASE_URL=scratch.url;
  delete process.env.AUTH_DATABASE_URL;

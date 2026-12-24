@@ -12,7 +12,9 @@ const reversible=new Set(['partial','paid','overdue']);
 export function reversalReason(value){
  if(typeof value!=='string')return null;
  const text=value.trim();
- return text.length>=1&&text.length<=1000&&!/[\u0000-\u001f\u007f]/.test(text)?text:null;
+ if(text.length<1||text.length>1000)return null;
+ for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);if(c<32||c===127)return null;}
+ return text;
 }
 
 /** Validates the request before any lock; a TypeError becomes a plain 400 at the HTTP boundary. */

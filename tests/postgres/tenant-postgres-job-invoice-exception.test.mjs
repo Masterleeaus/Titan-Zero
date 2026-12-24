@@ -15,7 +15,7 @@ test('missing invoice candidate uses committed canonical state, grace and tenant
     await ensureRestrictedRole(db);
     await db.query('CREATE TABLE companies(id uuid PRIMARY KEY,name text NOT NULL)');
     await db.query("INSERT INTO companies VALUES($1,'A'),($2,'B')",[A,B]);
-    for(const m of ['0044_clients_properties','0047_quote_job_foundation','0048_service_invoices']) await db.query(readMigration(m));
+    for(const m of ['0044_clients_properties','0047_quote_job_foundation','0048_service_invoices','0097_service_invoice_payment_reversals']) await db.query(readMigration(m));
     const c=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer') RETURNING id",[A])).rows[0].id;
     const q=(await db.query("INSERT INTO estimates(company_id,client_id,subtotal_cents,tax_cents,total_cents,currency) VALUES($1,$2,10000,1000,11000,'AUD') RETURNING id",[A,c])).rows[0].id;
     const j=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,total_cents,currency) VALUES($1,$2,'Clean','draft',11000,'AUD') RETURNING id",[A,c])).rows[0].id;
