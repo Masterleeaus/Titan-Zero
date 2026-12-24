@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, apiRequest } from "@/lib/queryClient";
+import { ApiError, apiRequest, ensureValidToken } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
-import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
+import { withAuthDeadline } from "@/lib/auth-transport";
+import { checkedWorkspaceAuthorization, workspaceIdentity } from "@/lib/workspace-company-request";
+import { type LearnerScope, verifiedAcademyScope } from "@/lib/academy-scope";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
@@ -26,15 +28,9 @@ function BulletList({ value }: { value: unknown }) {
   return <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-200">{rows.map((row, index) => <li key={index}>{row}</li>)}</ul>;
 }
 
-type LearnerScope = { companyId: string; actorId: string };
-
-function currentLearnerScope(user: { id?: unknown; companyId?: unknown } | undefined): LearnerScope | null {
-  if (typeof user?.id !== "string" || typeof user.companyId !== "string" || AuthStorage.isTeamMember()) return null;
-  try {
-    const actorId = workspaceActorId(AuthStorage.getAuthHeader(), user.companyId);
-    if (actorId !== user.id) return null;
-    return { companyId: user.companyId, actorId };
-  } catch { return null; }
+function currentNativeHeader(): string | null {
+  if (!AuthStorage.getToken() || AuthStorage.isTeamMember() || AuthStorage.isSessionTimedOut()) return null;
+  return AuthStorage.getAuthHeader();
 }
 
 async function scopedRead<T>(path: string, scope: LearnerScope): Promise<T> {
@@ -168,20 +164,48 @@ function ScopedAcademy({ scope }: { scope: LearnerScope }) {
 }
 
 export default function AcademyPage() {
-  const [, refreshScope] = useState(0);
-  const auth = useQuery<{ id?: unknown; companyId?: unknown }>({
-    queryKey: ["/api/auth/me"], enabled: !AuthStorage.isTeamMember(), staleTime: 0,
-    refetchOnMount: "always", refetchOnWindowFocus: "always", retry: false,
+  const [epoch, setEpoch] = useState(0);
+  const observed = useRef(currentNativeHeader());
+  const confirmed = useRef<{ header: string; epoch: number } | null>(null);
+  const auth = useQuery<LearnerScope>({
+    queryKey: ["/api/auth/companies", "academy-scope", epoch],
+    enabled: !!currentNativeHeader(), staleTime: 0, gcTime: 0,
+    refetchOnMount: "always", refetchOnWindowFocus: "always", refetchOnReconnect: "always", retry: false,
+    queryFn: async ({ signal }) => {
+      // Preserve native session refresh before pinning the discovery request.
+      if (!currentNativeHeader() || !await ensureValidToken()) throw new Error("Academy workspace unavailable");
+      const captured = currentNativeHeader();
+      if (!captured || captured !== observed.current || !workspaceIdentity(captured)) throw new Error("Academy workspace unavailable");
+      const body: unknown = await withAuthDeadline(async requestSignal => {
+        const response = await fetch("/api/auth/companies", { method: "GET", headers: { Authorization: captured }, credentials: "omit", cache: "no-store", signal: requestSignal });
+        if (!response.ok) throw new Error("Academy workspace unavailable");
+        return response.json();
+      }, undefined, signal);
+      const scope = verifiedAcademyScope(body, captured, currentNativeHeader());
+      if (!scope || observed.current !== captured || signal.aborted) throw new Error("Academy workspace changed");
+      confirmed.current = { header: captured, epoch };
+      return scope;
+    },
   });
   useEffect(() => {
-    const refresh = () => refreshScope(value => value + 1);
+    const refresh = () => {
+      const next = currentNativeHeader();
+      if (next !== observed.current) {
+        observed.current = next;
+        confirmed.current = null;
+        setEpoch(value => value + 1);
+      }
+    };
     window.addEventListener("storage", refresh);
     window.addEventListener("focus", refresh);
-    return () => { window.removeEventListener("storage", refresh); window.removeEventListener("focus", refresh); };
+    const interval = window.setInterval(refresh, 1000);
+    return () => { window.removeEventListener("storage", refresh); window.removeEventListener("focus", refresh); window.clearInterval(interval); };
   }, []);
-  const scope = auth.isSuccess && !auth.isFetching ? currentLearnerScope(auth.data) : null;
+  const scope = auth.isSuccess && auth.isFetchedAfterMount && !auth.isFetching && !auth.isError &&
+    confirmed.current?.header === currentNativeHeader() && confirmed.current?.epoch === epoch ? auth.data : null;
   if (!scope) return <main className="mx-auto max-w-7xl p-5 text-sm text-slate-300" data-testid="academy-scope-required" role="status">
     {auth.isFetching ? "Verifying your Academy workspace…" : "Select a valid company workspace to access published learning content."}
+    {auth.isError && currentNativeHeader() && <button type="button" className="ml-2 underline" onClick={() => void auth.refetch()}>Try again</button>}
   </main>;
   return <ScopedAcademy key={scope.companyId + ":" + scope.actorId} scope={scope} />;
 }

@@ -84,7 +84,12 @@ export function checkAppLocalDdl(repoRoot = root, baseline = APP_LOCAL_DDL_BASEL
     if (!DDL_SCAN_DIRS.some((d) => path.startsWith(d))) continue;
     seen.add(path);
     const count = countDdlLines(file);
-    if (count === 0) continue;
+    if (count === 0) {
+      if (Object.hasOwn(baseline, path)) {
+        failures.push(`${path}: no app-local DDL left; remove its APP_LOCAL_DDL_BASELINE entry (#253 ratchet)`);
+      }
+      continue;
+    }
     const max = baseline[path];
     if (max === undefined) {
       failures.push(`${path}: ${count} app-local DDL line(s) not in the baseline (#253); move them into migrations/ or get owner approval`);
