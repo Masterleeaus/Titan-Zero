@@ -180,6 +180,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -314,6 +318,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -509,6 +517,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -644,6 +656,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -872,6 +888,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -1004,6 +1024,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -1298,6 +1322,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -1431,6 +1459,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -1581,6 +1613,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -1765,6 +1801,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -1927,6 +1967,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -2168,6 +2212,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -2340,6 +2388,507 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
+          }
+        }
+      }
+    },
+    "/api/v1/smart-tasks": {
+      "get": {
+        "operationId": "listSmartTasks",
+        "summary": "List stored Smart Task configuration, not dispatch readiness",
+        "tags": [
+          "Smart Tasks"
+        ],
+        "x-titan-role": "owner or admin",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "overdue-invoice-check",
+                              "quote-follow-up",
+                              "booking-confirmation-reminder",
+                              "job-completion"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "not_configured",
+                              "draft",
+                              "active",
+                              "paused",
+                              "cancelled"
+                            ],
+                            "description": "Stored configuration state only, not verified execution or rollout readiness."
+                          },
+                          "revision": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "version": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "schedule": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "pattern": "^\\d{2}:\\d{2}$"
+                                  },
+                                  "timezone": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "timezone"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Registered schedule for this exact active definition revision; not proof of dispatch."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "state",
+                          "revision",
+                          "version",
+                          "schedule"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400",
+            "description": "The request is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401",
+            "description": "Sign-in required"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402",
+            "description": "A paid plan is required"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403",
+            "description": "Not allowed for this business or role"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404",
+            "description": "Not found in this business"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409",
+            "description": "Conflicts with the current record; reload and retry"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429",
+            "description": "Too many requests; retry after the Retry-After seconds"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500",
+            "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
+          }
+        }
+      }
+    },
+    "/api/v1/smart-tasks/{taskId}": {
+      "get": {
+        "operationId": "getSmartTask",
+        "summary": "Read one stored Smart Task configuration",
+        "tags": [
+          "Smart Tasks"
+        ],
+        "x-titan-role": "owner or admin",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "overdue-invoice-check",
+                            "quote-follow-up",
+                            "booking-confirmation-reminder",
+                            "job-completion"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "not_configured",
+                            "draft",
+                            "active",
+                            "paused",
+                            "cancelled"
+                          ],
+                          "description": "Stored configuration state only, not verified execution or rollout readiness."
+                        },
+                        "revision": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "version": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "schedule": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "string",
+                                  "pattern": "^\\d{2}:\\d{2}$"
+                                },
+                                "timezone": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "timezone"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Registered schedule for this exact active definition revision; not proof of dispatch."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "state",
+                        "revision",
+                        "version",
+                        "schedule"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400",
+            "description": "The request is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401",
+            "description": "Sign-in required"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402",
+            "description": "A paid plan is required"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403",
+            "description": "Not allowed for this business or role"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404",
+            "description": "Not found in this business"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409",
+            "description": "Conflicts with the current record; reload and retry"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429",
+            "description": "Too many requests; retry after the Retry-After seconds"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500",
+            "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
+          }
+        }
+      }
+    },
+    "/api/v1/smart-tasks/{taskId}/runs": {
+      "get": {
+        "operationId": "listSmartTaskRuns",
+        "summary": "List one Smart Task's recent runs, newest first",
+        "tags": [
+          "Smart Tasks"
+        ],
+        "x-titan-role": "owner or admin",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "runRef": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "version": {
+                            "type": "string",
+                            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "ready",
+                              "executing",
+                              "awaiting_approval",
+                              "completed",
+                              "failed",
+                              "cancelled",
+                              "uncertain"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "runRef",
+                          "version",
+                          "phase",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400",
+            "description": "The request is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401",
+            "description": "Sign-in required"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402",
+            "description": "A paid plan is required"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403",
+            "description": "Not allowed for this business or role"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404",
+            "description": "Not found in this business"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409",
+            "description": "Conflicts with the current record; reload and retry"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429",
+            "description": "Too many requests; retry after the Retry-After seconds"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500",
+            "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2564,6 +3113,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2753,6 +3306,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2942,6 +3499,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -3129,6 +3690,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -3413,6 +3978,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -3652,6 +4221,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -3901,6 +4474,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -4109,6 +4686,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -4219,6 +4800,16 @@
       },
       "E500": {
         "description": "The operation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "A current consistent record is temporarily unavailable; refresh and retry",
         "content": {
           "application/json": {
             "schema": {

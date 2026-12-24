@@ -29,6 +29,7 @@ const ERRORS: Record<string, string> = {
   '409': 'Conflicts with the current record; reload and retry',
   '429': 'Too many requests; retry after the Retry-After seconds',
   '500': 'The operation failed',
+  '503': 'A current consistent record is temporarily unavailable; refresh and retry',
 };
 
 export function buildOpenApi(routes: readonly V1Route[], info: { version: string } = { version: '1.0.0' }): Json {
