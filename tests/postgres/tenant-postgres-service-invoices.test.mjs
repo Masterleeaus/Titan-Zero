@@ -14,8 +14,9 @@ test('service invoice workflow: completed quote/job, immutable snapshot, scoped 
   await ensureRestrictedRole(db);
   await db.query('CREATE TABLE companies(id uuid PRIMARY KEY,name text NOT NULL)');
   await db.query("INSERT INTO companies VALUES($1,'A'),($2,'B')",[A,B]);
-  for(const m of ['0044_clients_properties','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence']) await db.query(readMigration(m));
+  for(const m of ['0044_clients_properties','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0097_service_invoice_payment_reversals']) await db.query(readMigration(m));
   await db.query(readMigration('0048_service_invoices'));
+  await db.query(readMigration('0097_service_invoice_payment_reversals'));
   const c=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer') RETURNING id",[A])).rows[0].id;
   const q=(await db.query("INSERT INTO estimates(company_id,client_id,subtotal_cents,tax_cents,total_cents,currency) VALUES($1,$2,10000,1000,11000,'AUD') RETURNING id",[A,c])).rows[0].id;
   const j=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,total_cents,currency) VALUES($1,$2,'Clean','draft',11000,'AUD') RETURNING id",[A,c])).rows[0].id;
@@ -54,6 +55,7 @@ test('service invoice workflow: completed quote/job, immutable snapshot, scoped 
   assert.equal((await db.query('SELECT paid_cents FROM service_invoices WHERE id=$1',[invoice])).rows[0].paid_cents,11000);
   await assert.rejects(scope(A,t=>t.query('SELECT * FROM service_invoices')),{code:'42501'});
   await db.query(readMigration('0048_service_invoices'));
+  await db.query(readMigration('0097_service_invoice_payment_reversals'));
   assert.equal((await scope(A,t=>t.query('SELECT paid_cents FROM service_invoices WHERE id=$1',[invoice]))).rows[0].paid_cents,11000);
  }finally{await pool.end();await db.end();await scratch.drop();}
 });

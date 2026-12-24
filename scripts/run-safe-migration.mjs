@@ -188,8 +188,10 @@ const MIGRATIONS = [
   { file: '0094_academy_published_curriculum.sql', required: true },
   // Issue #931/#489: owner-reviewed Agent Team autonomy grants and their use at dispatch.
   { file: '0096_autonomy_team_grants.sql', required: true },
+  // Issue #1115/#684: append-only reversal of a receipt recorded in error.
+  { file: '0097_service_invoice_payment_reversals.sql', required: true },
   // Issue #788: the public text chat widget's tables and the chat reply claims it needs.
-  { file: '0097_chatbot_widget_reply_tables.sql', required: true },
+  { file: '0098_chatbot_widget_reply_tables.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

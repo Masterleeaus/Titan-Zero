@@ -11,7 +11,7 @@
 --
 -- Row-level security follows 0031: the restricted desk_app role sees only rows whose company_id equals
 -- app.company_id. The role running this migration keeps access for the public lookup by public_id.
--- Reapplying changes nothing. Rollback: 0097_chatbot_widget_reply_tables.down.sql refuses while a widget, key or staff draft exists.
+-- Reapplying changes nothing. Rollback: 0098_chatbot_widget_reply_tables.down.sql refuses while a widget, key or staff draft exists.
 BEGIN;
 DO $guard$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='desk_app' AND NOT rolsuper AND NOT rolbypassrls)
