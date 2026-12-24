@@ -7,7 +7,7 @@ The app's own versioned API (#1407), for the Titan Zero app, the chatbot PWA and
 
 ## Sign-in and roles
 
-Send the app's sign-in token as `Authorization: Bearer <token>`. The business is always the one in the token, and nothing in the request can point a call at another business. Each operation declares its role in `x-titan-role`. Today every v1 operation needs the business's owner or an admin. Staff, service-token (#194) and customer access arrive with the resources that need them (see #1407).
+Send the app's sign-in token as `Authorization: Bearer <token>`. The business is always the one in the token, and nothing in the request can point a call at another business. Each operation declares its role in `x-titan-role`: `owner`, `owner or admin`, or `any member` (staff included). Staff, service-token (#194) and customer access arrive with the resources that need them (see #1407).
 
 ## Responses
 
@@ -19,15 +19,15 @@ Send the app's sign-in token as `Authorization: Bearer <token>`. The business is
 
 Status codes: 400 invalid request, 401 sign-in required, 402 paid plan required, 403 not allowed for this business or role, 404 not found in this business, 409 conflicts with the current record (reload and retry), 429 too many requests, 500 failed.
 
-Stable codes so far: `INVALID_REQUEST`, `INVALID_CURSOR`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_REUSED`, `VERSION_CONFLICT`, `RATE_LIMITED` and `PAID_PLAN_REQUIRED`, plus the lifecycle codes the business routes already return (for example `STAFF_VISIT_CONFLICT`).
+Stable codes so far: `INVALID_REQUEST`, `INVALID_CURSOR`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_REUSED`, `VERSION_CONFLICT`, `IN_USE`, `RATE_LIMITED` and `PAID_PLAN_REQUIRED`, plus the lifecycle codes the business routes already return (for example `STAFF_VISIT_CONFLICT`).
 
 ## Lists
 
-`?limit=` from 1 to 100 (default 25), then pass the `nextCursor` you got back as `?cursor=`. The cursor is opaque, so don't read or build it. A full page means there may be more, and the last page can be empty. `nextCursor: null` means the end.
+`?limit=` from 1 to 100 (default 25), then pass the `nextCursor` you got back as `?cursor=`. The cursor is opaque, so don't read or build it. A full page means there may be more, and the last page can be empty. `nextCursor: null` means the end. Customer detail embeds at most 100 properties in `properties` and a `propertiesNextCursor`; continue with the child properties endpoint and that cursor.
 
 ## Creating records
 
-Creates need an `Idempotency-Key` header holding a new UUID. Retrying with the same key and the same body returns the first result and changes nothing. Reusing a key with a different body answers 409 `IDEMPOTENCY_KEY_REUSED`. Replacements send `expectedVersion`, and a stale version answers 409 `VERSION_CONFLICT`.
+Creates need an `Idempotency-Key` header holding a new UUID. For customer and property creation, an exact original-body retry returns the current matching, unedited live record and changes nothing. A different body, edited record or deleted record answers 409 `IDEMPOTENCY_KEY_REUSED` when using the same key. Tenant-scoped creation receipts survive resource deletion for the lifetime of the tenant. A property retry against a missing parent returns 404; the same retired property key cannot create a record under a replacement parent (409). Keys are scoped by business and resource type, but the resource UUID itself remains globally unique within its table; any conflicting existing UUID is refused generically without revealing another business. If that UUID is later freed, an independent business may use it with its own receipt; the original business still cannot resurrect its deleted record. Reconcile an uncertain request before allocating a new key; do not automatically generate one to retry a conflict. The services resource does not support hard deletion. Replacements send `expectedVersion`, and a stale version answers 409 `VERSION_CONFLICT`.
 
 ## Limits
 
@@ -37,6 +37,8 @@ Creates need an `Idempotency-Key` header holding a new UUID. Retrying with the s
 
 | Resource | Operations |
 |---|---|
-| Services | `GET /services`, `POST /services`, `GET /services/{serviceId}`, `PUT /services/{serviceId}` (archive with `active: false`; no hard delete) |
+| Services | `GET /services`, `POST /services`, `GET /services/{serviceId}`, `PUT /services/{serviceId}` (owner or admin; archive with `active: false`; no hard delete) |
+| Customers | `GET /customers` (`?search=`), `POST /customers`, `GET /customers/{customerId}` (with properties), `PATCH /customers/{customerId}`, `DELETE /customers/{customerId}` (any member, except deletes: owner or admin; a customer or property with linked work answers 409 `IN_USE`) |
+| Properties | `GET`/`POST /customers/{customerId}/properties`, `PATCH`/`DELETE /customers/{customerId}/properties/{propertyId}` |
 
-The next resources, in order: customers and properties, quotes, jobs and visits, invoices and payments, bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.
+The next resources, in order: quotes, jobs and visits, invoices and payments, bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.

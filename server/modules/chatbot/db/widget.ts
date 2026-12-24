@@ -1,6 +1,6 @@
 /**
  * Drizzle tables for the public widget: the per-chatbot public configuration and the per-company embed
- * signing keys. Not added to shared/schema.ts. Created by migrations/0099_chatbot_widget_reply_tables.sql (#788).
+ * signing keys. Not added to shared/schema.ts. Created by migrations/0100_chatbot_widget_reply_tables.sql (#788).
  *
  * Conventions:
  * - Table names carry the widget_ prefix. Columns are snake_case.

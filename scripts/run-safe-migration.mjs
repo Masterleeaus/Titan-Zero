@@ -192,8 +192,10 @@ const MIGRATIONS = [
   { file: '0097_service_invoice_payment_reversals.sql', required: true },
   // Approval tenant authority follows the registered receipt-reversal migration.
   { file: '0098_approvals_tenant_authority.sql', required: true },
+  // Issue #1407: durable internal API customer/property creation idempotency receipts.
+  { file: '0099_api_v1_customer_idempotency_receipts.sql', required: true },
   // Issue #788: the public text chat widget's tables and the chat reply claims it needs.
-  { file: '0099_chatbot_widget_reply_tables.sql', required: true },
+  { file: '0100_chatbot_widget_reply_tables.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);
