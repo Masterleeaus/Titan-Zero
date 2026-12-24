@@ -44,7 +44,7 @@ Changes that were considered and not made: the Plivo-ElevenLabs signature (secti
 
 These files define routes, but nothing imports them, so no request reaches them. They are recorded as not applicable. Deleting them is a separate cleanup.
 
-- `server/routes/stripe-routes.ts` (the live payment routes are in `server/engines/payment/gateways/*/routes.ts`, mounted by `server/routes/core/payment-routes.ts`). The unmounted `razorpay-routes.ts`, `razorpay-checkout-routes.ts`, `paystack-routes.ts`, `paypal-routes.ts` and `mercadopago-routes.ts` were deleted under #1409.
+- The old unmounted payment route files `stripe-routes.ts`, `stripe-checkout-routes.ts`, `razorpay-routes.ts`, `razorpay-checkout-routes.ts`, `paystack-routes.ts`, `paypal-routes.ts` and `mercadopago-routes.ts` were deleted under #1409. The live payment routes are in `server/engines/payment/gateways/*/routes.ts`, mounted by `server/routes/core/payment-routes.ts`.
 - `server/routes/metrics-routes.ts` (`/metrics`)
 - `server/modules/comms/email-inbound-route.ts`, `server/modules/comms/telegram-webhook-route.ts`
 

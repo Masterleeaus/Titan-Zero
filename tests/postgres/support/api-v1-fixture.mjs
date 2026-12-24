@@ -4,9 +4,10 @@ import { randomBytes } from 'node:crypto';
 import express from 'express';
 import pg from 'pg';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './tenancy-migration-chain.mjs';
+import { ensurePlanTables, seedPaidPlan } from './paid-plan-fixture.mjs';
 
 export const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
-export async function startApiV1({ visitReceipts = false, bookings = false } = {}) {
+export async function startApiV1({ visitReceipts = false, bookingReads = false } = {}) {
   if (!enabled) throw Error('Disposable PostgreSQL opt-in required');
   const scratch = await createScratchDatabase(), db = new pg.Client({ connectionString: scratch.url });
   let server, pool, authPool;
@@ -21,8 +22,10 @@ export async function startApiV1({ visitReceipts = false, bookings = false } = {
     await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
       CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
       action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
-    for (const m of ['0010c_chatbot', '0014_workforce_tool_tables', '0017_user_company_memberships', '0030_tzfd_site_connections', '0041_company_invitations', '0041a_company_registry', '0044_clients_properties', '0044a_audit_company_scope', '0046_business_services', '0047_quote_job_foundation', '0048_service_invoices', '0079_service_invoice_payment_evidence', '0049_job_visits', '0050_business_api_authority', '0099_api_v1_customer_idempotency_receipts'])
+    await ensurePlanTables(db);
+    for (const m of ['0010c_chatbot', '0014_workforce_tool_tables', '0017_user_company_memberships', '0030_tzfd_site_connections', '0041_company_invitations', '0041a_company_registry', '0044_clients_properties', '0044a_audit_company_scope', '0046_business_services', '0047_quote_job_foundation', '0048_service_invoices', '0079_service_invoice_payment_evidence', '0049_job_visits', '0050_business_api_authority', '0077_company_ai_monthly_budget', '0051_quote_price_snapshots', '0052_chatbot_booking_tables', '0053_chatbot_booking_service_link', '0054_booking_quote_link', '0099_api_v1_customer_idempotency_receipts'])
       await db.query(readMigration(m));
+    if (bookingReads) for (const m of ['0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0056_chatbot_booking_staff_hours','0086_booking_calendar_settings','0088_booking_series']) await db.query(readMigration(m));
     if (visitReceipts) {
       await db.query(readMigration("0068_workforce_competency"));
       const receiptUp=readMigration("0100_api_v1_visit_creation_receipts");
@@ -31,10 +34,6 @@ export async function startApiV1({ visitReceipts = false, bookings = false } = {
       await db.query(receiptUp);
       await db.query(receiptUp); // idempotent safe-runner reapplication
     }
-    // Canonical booking tables in their forward order (#630): calendars and appointments, the catalogue price link,
-    // staff hours and time off, calendar settings, and repeating cleans.
-    if (bookings) for (const m of ['0052_chatbot_booking_tables', '0053_chatbot_booking_service_link', '0056_chatbot_booking_staff_hours', '0086_booking_calendar_settings', '0088_booking_series'])
-      await db.query(readMigration(m));
     await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')", [A, B]);
     await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-admin'),('a-member')");
     await db.query(`INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-admin',$1,'admin'),('a-member',$1,'member')`, [A, B]);
@@ -58,6 +57,6 @@ export async function startApiV1({ visitReceipts = false, bookings = false } = {
       const res = await fetch(base + path, { method, headers: { ...(auth ? { authorization: 'Bearer ' + auth } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       return { status: res.status, body: await res.json().catch(() => null) };
     };
-    return { db, call, token, owner: token('a-owner', A), admin: token('a-admin', A), member: token('a-member', A), other: token('b-owner', B), key: () => crypto.randomUUID(), close };
+    return { db, call, token, paidPlan: company => seedPaidPlan(db, company, company === A ? 'a-owner' : 'b-owner'), owner: token('a-owner', A), admin: token('a-admin', A), member: token('a-member', A), other: token('b-owner', B), key: () => crypto.randomUUID(), close };
   } catch (error) { await close(); throw error; }
 }
