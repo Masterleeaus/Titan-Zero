@@ -1,7 +1,8 @@
 import {and,eq,isNull,sql} from "drizzle-orm";
-import {campaigns,contacts,plans,type Contact,type InsertContact} from "@shared/schema";
+import {campaigns,contacts,type Contact,type InsertContact} from "@shared/schema";
 import type {ParsedContact,CreateContactsForCampaignResult} from "../../services/contact-upload-service";
 import type {ScopedCampaignContactTx as Tx} from "../../storage";
+import {readLockedNativeCompanyCampaignPlan} from "./native-campaign-company-plan";
 import {CONTACT_INSERT_RETAIN_RESULTS_THRESHOLD} from "../../utils/batch-utils";
 
 export type NativeCampaignContactScope={companyId:string;actorId:string;campaignId:string};
@@ -47,30 +48,8 @@ export async function uploadCampaignContactsInTransaction(tx:Tx,scope:NativeCamp
   const valid=parsed.filter(row=>isDialable(String(row.phone||"")));
   const skippedInvalid=parsed.length-valid.length;
     const campaign=await lockCampaign(tx,scope,"update");
-    // A paid grant belongs to the company, not the signed-in person's account.
-    // Match the native paid-plan authority and lock the exact current owner,
-    // subscription and plan rows. Periods are UTC wall times; recheck actual time
-    // after lock waits, matching migration 0077. Missing/ambiguous grants use active Free.
-    const paid=(await tx.execute<{limit:number;name:string;subscriptionId:string}>(sql`SELECT p.max_contacts_per_campaign AS "limit",p.display_name AS name,s.id AS "subscriptionId"
-      FROM public.user_company_memberships m
-      JOIN public.users u ON u.id=m.user_id AND u.is_active IS TRUE AND u.is_deleted IS FALSE
-      JOIN public.user_subscriptions s ON s.user_id=m.user_id AND s.company_id=m.company_id
-      JOIN public.plans p ON p.id=s.plan_id
-      WHERE m.company_id=${scope.companyId}::uuid AND m.role='owner' AND s.status='active'
-      AND s.current_period_start<=(clock_timestamp() AT TIME ZONE 'UTC')
-      AND s.current_period_end>(clock_timestamp() AT TIME ZONE 'UTC')
-      AND p.is_active IS TRUE AND lower(p.name)<>'free' AND (p.monthly_price>0 OR COALESCE(p.yearly_price,0)>0)
-      LIMIT 2 FOR SHARE OF m,u,s,p`)).rows;
-    // WHERE may be evaluated before waiting for the subscription row's lock.
-    // Recheck that exact already-locked grant against the database wall clock.
-    // The owner, account, subscription and plan remain locked for this transaction.
-    const current=paid.length===1&&(await tx.execute<{current:boolean}>(sql`SELECT
-      (current_period_start<=(clock_timestamp() AT TIME ZONE 'UTC') AND
-       current_period_end>(clock_timestamp() AT TIME ZONE 'UTC')) AS current
-      FROM public.user_subscriptions WHERE company_id=${scope.companyId}::uuid AND id=${paid[0].subscriptionId}`)).rows[0]?.current===true;
-    const plan=current?paid[0]:(await tx.select({limit:plans.maxContactsPerCampaign,name:plans.displayName})
-      .from(plans).where(and(eq(plans.name,"free"),eq(plans.isActive,true))).for("share"))[0];
-    if(!plan||!Number.isSafeInteger(plan.limit)||plan.limit<0)throw new CampaignContactRefusal(503,"Plan configuration not available");
+    const plan=await readLockedNativeCompanyCampaignPlan(tx,scope.companyId);
+    if(!plan||!Number.isSafeInteger(plan.contactsLimit)||plan.contactsLimit<0)throw new CampaignContactRefusal(503,"Plan configuration not available");
     const count=await tx.execute<{total:string;scoped:string}>(sql`SELECT count(*)::text AS total,
       count(*) FILTER (WHERE company_id=${scope.companyId}::uuid)::text AS scoped
       FROM public.contacts WHERE campaign_id=${scope.campaignId}`);
@@ -78,9 +57,9 @@ export async function uploadCampaignContactsInTransaction(tx:Tx,scope:NativeCamp
     // Do not silently adopt an unscoped/foreign row or rewrite disputed counters.
     if(!Number.isSafeInteger(total)||total!==scoped||campaign.totalContacts!==scoped)
       throw new CampaignContactRefusal(409,"Campaign contacts require count reconciliation");
-    if(scoped+parsed.length>plan.limit) {
-      const allowed=Math.max(0,plan.limit-scoped);
-      throw new CampaignContactPlanLimitRefusal(`Contact limit exceeded. Your ${plan.name} allows maximum ${plan.limit} contacts per campaign. You can only add ${allowed} more contact(s).`,scoped,plan.limit);
+    if(scoped+parsed.length>plan.contactsLimit) {
+      const allowed=Math.max(0,plan.contactsLimit-scoped);
+      throw new CampaignContactPlanLimitRefusal(`Contact limit exceeded. Your ${plan.name} allows maximum ${plan.contactsLimit} contacts per campaign. You can only add ${allowed} more contact(s).`,scoped,plan.contactsLimit);
     }
     const retain=valid.length<=CONTACT_INSERT_RETAIN_RESULTS_THRESHOLD;
     const created:Contact[]=[];

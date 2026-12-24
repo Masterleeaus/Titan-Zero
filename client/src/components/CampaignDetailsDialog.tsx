@@ -176,7 +176,7 @@ export function CampaignDetailsDialog({ campaign, open, onOpenChange }: Campaign
               Test Call
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Make a test call to verify your campaign configuration
+              Provider test calls are temporarily unavailable until scoped access and operational safety are verified.
             </p>
             <div className="flex gap-2">
               <div className="flex-1">
@@ -184,12 +184,13 @@ export function CampaignDetailsDialog({ campaign, open, onOpenChange }: Campaign
                   placeholder="+1234567890"
                   value={testPhoneNumber}
                   onChange={(e) => setTestPhoneNumber(e.target.value)}
+                  disabled
                   data-testid="input-test-phone"
                 />
               </div>
               <Button 
                 onClick={handleTestCall} 
-                disabled={testCallMutation.isPending}
+                disabled title="Provider test calls are temporarily unavailable"
                 data-testid="button-test-call"
               >
                 {testCallMutation.isPending ? (

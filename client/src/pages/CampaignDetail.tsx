@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
 import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
 import { campaignMatchesWorkspace, scopedCampaignContactAction } from "@/lib/scoped-campaign-contacts";
+import {fetchNativeCampaignMetadata} from "@/lib/native-campaign-read";
 import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 
 interface Contact {
@@ -110,15 +111,19 @@ export default function CampaignDetail() {
   const workspace=useWorkspaceNavigation();
   const isAdmin = currentUser?.role === 'admin';
 
-  const { data: campaign, isLoading: campaignLoading } = useQuery<Campaign>({
-    queryKey: [`/api/campaigns/${id}`],
-    enabled: !!id,
+  const coreReadable=workspace.manager&&!!workspace.companyId&&!!workspace.actorId;
+  const campaignQuery=useQuery<Campaign>({
+    queryKey:[`/api/campaigns/${id}`,workspace.companyId,workspace.actorId],
+    queryFn:()=>fetchNativeCampaignMetadata<Campaign>(workspace,`/api/campaigns/${id}`),
+    enabled:!!id&&coreReadable,retry:false,staleTime:0,gcTime:0,
     refetchInterval: (query) => {
       const data = query.state.data as Campaign | undefined;
       return data?.status === 'running' || data?.status === 'in-progress' ? 3000 : false;
     },
   });
 
+  const campaignLoading=coreReadable&&campaignQuery.isFetching;
+  const campaign=coreReadable&&campaignQuery.isSuccess&&!campaignQuery.isFetching?campaignQuery.data:undefined;
   const canReadContacts=campaignMatchesWorkspace(workspace,campaign);
   const contactQuery = useQuery<Contact[]>({
     queryKey: [`/api/campaigns/${id}/contacts`,workspace.companyId,workspace.actorId],
@@ -233,8 +238,8 @@ export default function CampaignDetail() {
   });
 
   const { data: batchJobData, isLoading: batchLoading } = useQuery<{ batchJob: BatchJobRecord | null; stats: BatchJobStats }>({
-    queryKey: [`/api/campaigns/${id}/batch`],
-    enabled: !!id && !!campaign,
+    queryKey: [`/api/campaigns/${id}/batch/held`,workspace.companyId,workspace.actorId],
+    enabled:false,
     refetchInterval: (query) => {
       const data = query.state.data;
       const status = data?.batchJob?.status;
@@ -281,7 +286,7 @@ export default function CampaignDetail() {
         </Button>
         <Card className="p-16 text-center">
           <h3 className="text-lg font-semibold mb-2">{t('campaignDetail.notFound')}</h3>
-          <p className="text-muted-foreground">{t('campaignDetail.notFoundDesc')}</p>
+          <p className="text-muted-foreground" role="alert">{!coreReadable?"Select a company where you are an active owner or administrator.":campaignQuery.isError?"Unable to verify this campaign in your current workspace.":t('campaignDetail.notFoundDesc')}</p>
         </Card>
       </div>
     );
@@ -372,7 +377,7 @@ export default function CampaignDetail() {
               variant="outline" 
               data-testid="button-pause"
               onClick={() => pauseMutation.mutate()}
-              disabled={pauseMutation.isPending}
+              disabled title="Provider pause is unavailable; verify actual provider status"
             >
               {pauseMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -387,7 +392,7 @@ export default function CampaignDetail() {
               variant="outline" 
               data-testid="button-resume"
               onClick={() => resumeMutation.mutate()}
-              disabled={resumeMutation.isPending}
+              disabled title="Provider activation is temporarily unavailable"
             >
               {resumeMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -402,7 +407,7 @@ export default function CampaignDetail() {
               variant="outline" 
               data-testid="button-retry"
               onClick={() => resumeMutation.mutate()}
-              disabled={resumeMutation.isPending}
+              disabled title="Provider activation is temporarily unavailable"
             >
               {resumeMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -417,7 +422,7 @@ export default function CampaignDetail() {
               variant="destructive" 
               data-testid="button-stop"
               onClick={() => stopMutation.mutate()}
-              disabled={stopMutation.isPending}
+              disabled title="Provider stop is unavailable; verify actual provider status"
             >
               {stopMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -434,6 +439,7 @@ export default function CampaignDetail() {
         </div>
       </div>
 
+      <p className="rounded border p-3" role="status">Campaign dispatch, test calls, pause and cancellation are held. No stop request is sent by this screen. If a campaign may be running, verify its actual provider status immediately.</p>
       <div>
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-3xl font-semibold text-foreground">{campaign.name}</h1>
@@ -597,7 +603,7 @@ export default function CampaignDetail() {
                       variant="outline"
                       size="sm"
                       onClick={() => cancelBatchMutation.mutate()}
-                      disabled={cancelBatchMutation.isPending}
+                      disabled title="Provider cancellation is unavailable; verify actual provider status"
                       data-testid="button-cancel-batch"
                     >
                       {cancelBatchMutation.isPending ? (
@@ -613,7 +619,7 @@ export default function CampaignDetail() {
                       variant="outline"
                       size="sm"
                       onClick={() => retryBatchMutation.mutate()}
-                      disabled={retryBatchMutation.isPending}
+                      disabled title="Provider retry is temporarily unavailable"
                       data-testid="button-retry-batch"
                     >
                       {retryBatchMutation.isPending ? (
@@ -736,8 +742,8 @@ export default function CampaignDetail() {
                 </div>
               ) : (
                 <div className="text-center py-4 text-muted-foreground">
-                  <p>{t('campaignDetail.batch.unavailable')}</p>
-                  <p className="text-xs mt-1">{t('campaignDetail.batch.jobId')}: {campaign.batchJobId}</p>
+                  <p role="status">Provider batch details are temporarily unavailable until scoped access is verified.</p>
+
                 </div>
               )}
             </Card>

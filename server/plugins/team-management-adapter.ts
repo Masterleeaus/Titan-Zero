@@ -202,9 +202,27 @@ export function isNativeContactsPath(path: string): boolean {
     /^(?:\/api)?\/campaigns\/[^/]+\/(?:contacts(?:\/upload)?|calls|export)\/?$/i.test(path);
 }
 
+// Exact core reads and quarantined changes use the original native JWT too.
+// Other campaign actions retain their independent route authority during repair.
+export function isNativeCampaignCorePath(method:string,path:string):boolean {
+  const base=/^(?:\/api)?\/campaigns\/?$/i;
+  const item=/^(?:\/api)?\/campaigns\/[^/]+\/?$/i;
+  if(method==="GET"||method==="HEAD")return base.test(path)||item.test(path)||/^(?:\/api)?\/campaigns\/[^/]+\/batch\/?$/i.test(path);
+  if(method==="POST")return base.test(path);
+  if(method==="PATCH")return item.test(path)||/^(?:\/api)?\/campaigns\/[^/]+\/restore\/?$/i.test(path);
+  return method==="DELETE"&&item.test(path);
+}
+
+// These provider actions are held, not granted to the optional legacy
+// parent-user adapter. Match only the actual mounted paths and methods.
+export function isNativeCampaignDispatchPath(method:string,path:string):boolean {
+  if(method==="GET"||method==="HEAD")return /^(?:\/api)?\/campaigns\/[^/]+\/validate\/?$/i.test(path);
+  return method==="POST"&&/^(?:\/api)?\/campaigns\/[^/]+\/(?:execute|cancel|retry|stop|pause|resume|test-call|batch\/(?:cancel|retry))\/?$/i.test(path);
+}
+
 export function preserveNativeContactsAuth(middleware: (req: Request, res: Response, next: NextFunction) => void) {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (isNativeContactsPath(req.path)) return next();
+    if (isNativeContactsPath(req.path)||isNativeCampaignCorePath(req.method,req.path)||isNativeCampaignDispatchPath(req.method,req.path)) return next();
     return middleware(req,res,next);
   };
 }

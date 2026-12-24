@@ -18,6 +18,8 @@ import { ElevenLabsPoolService } from "../services/elevenlabs-pool";
 import { BatchCallingService } from "../services/batch-calling";
 import { logger } from '../utils/logger';
 import { StrictContactCsvError } from "../services/contact-upload-service";
+import {holdNativeCampaignProviderAction} from "./native-campaign-dispatch-hold";
+import {holdNativeCampaignOperation} from "./native-campaign-core-guard";
 import { nativeCampaignHistoryScope } from "./native-campaign-history-scope";
 import { canAccessCampaign } from "./campaign-routes-shared";
 import { getCompanyScope, CompanyScopeError } from "../middleware/company-scope";
@@ -76,7 +78,7 @@ const checkedCsvUpload:RequestHandler=(req,res,next)=>{
 
 export function createCampaignContactRoutes(ctx: RouteContext): Router {
   const router = Router();
-  const { storage, authenticateToken, authenticateHybrid, campaignExecutor, contactUploadService } = ctx;
+  const { storage, authenticateToken, campaignExecutor, contactUploadService } = ctx;
   router.get("/api/campaigns/:campaignId/contacts", authenticateToken, noStore, async (req: AuthRequest, res: Response) => {
     try {return res.json(await readNativeCampaignContacts(scopeFor(req)));}
     catch(error){return contactFailure(error,res);}
@@ -106,7 +108,7 @@ export function createCampaignContactRoutes(ctx: RouteContext): Router {
   });
 
   // Get campaign batch job (campaignId param version)
-  router.get("/api/campaigns/:campaignId/batch", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.get("/api/campaigns/:campaignId/batch", authenticateToken, holdNativeCampaignOperation("batch"), async (req: AuthRequest, res: Response) => {
     try {
       const campaign = await storage.getCampaign(req.params.campaignId);
       if (!canAccessCampaign(campaign, req)) {
@@ -129,7 +131,7 @@ export function createCampaignContactRoutes(ctx: RouteContext): Router {
   });
 
   // Cancel campaign batch job
-  router.post("/api/campaigns/:campaignId/batch/cancel", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:campaignId/batch/cancel", authenticateToken, holdNativeCampaignProviderAction("batch/cancel"), async (req: AuthRequest, res: Response) => {
     try {
       const campaign = await storage.getCampaign(req.params.campaignId);
       if (!campaign || campaign.userId !== req.userId) {
@@ -170,7 +172,7 @@ export function createCampaignContactRoutes(ctx: RouteContext): Router {
   });
 
   // Retry campaign batch job
-  router.post("/api/campaigns/:campaignId/batch/retry", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns/:campaignId/batch/retry", authenticateToken, holdNativeCampaignProviderAction("batch/retry"), async (req: AuthRequest, res: Response) => {
     try {
       const campaign = await storage.getCampaign(req.params.campaignId);
       if (!campaign || campaign.userId !== req.userId) {

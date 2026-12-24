@@ -15,6 +15,8 @@ import { db } from "./db";
 import { nanoid } from "nanoid";
 import { isCompanyId } from "./infrastructure/database/tenant-context";
 import { authorizeCampaignContactsInTransaction, readCampaignContactsInTransaction, uploadCampaignContactsInTransaction, type NativeCampaignContactScope } from "./modules/campaigns/native-campaign-contacts";
+import {createNativeDraftInTransaction,updateNativeDraftInTransaction} from "./modules/campaigns/native-campaign-draft-write";
+import { readNativeCampaignListInTransaction, readNativeCampaignDetailInTransaction, type NativeCampaignActorScope } from "./modules/campaigns/native-campaign-core-read";
 import { readCampaignHistoryInTransaction, exportCampaignHistoryInTransaction, type ScopedCampaignHistoryRow } from "./modules/campaigns/native-campaign-history";
 import type { ParsedContact, CreateContactsForCampaignResult } from "./services/contact-upload-service";
 
@@ -453,6 +455,22 @@ export async function readNativeCampaignHistory(scope:NativeCampaignContactScope
 }
 export async function exportNativeCampaignHistory(scope:NativeCampaignContactScope):Promise<string>{
   return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return exportCampaignHistoryInTransaction(tx,scope);});
+}
+
+// Native campaign metadata is returned only after locking the current actor's
+// company membership. These delegates never call a provider or mutate rows.
+export async function readNativeCampaignList(scope:NativeCampaignActorScope,archived=false){
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return readNativeCampaignListInTransaction(tx,scope,archived);});
+}
+export async function readNativeCampaignDetail(scope:NativeCampaignContactScope,archived=false){
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return readNativeCampaignDetailInTransaction(tx,scope,archived);});
+}
+
+export async function createNativeCampaignDraft(scope:NativeCampaignActorScope,metadata:unknown){
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return createNativeDraftInTransaction(tx,scope,metadata);});
+}
+export async function changeNativeCampaignDraft(scope:NativeCampaignContactScope,kind:"edit"|"archive"|"restore",metadata?:unknown){
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return updateNativeDraftInTransaction(tx,scope,kind,metadata);});
 }
 
 export class DbStorage implements IStorage {

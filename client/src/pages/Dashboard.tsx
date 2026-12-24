@@ -44,10 +44,10 @@ import {
   Webhook,
   Play
 } from "lucide-react";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useDemoMode } from "@/components/DemoModeBanner";
-import { CreateCampaignDialog } from "@/components/CreateCampaignDialog";
+import {CampaignDraftDialog} from "@/components/CampaignDraftDialog";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
@@ -150,6 +150,8 @@ export default function Dashboard() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [showLegacyStats, setShowLegacyStats] = useState(false);
   const workspace = useWorkspaceNavigation();
+  const canCreateDraft=workspace.manager&&!!workspace.companyId&&!!workspace.actorId&&!isDemoMode;
+  useEffect(()=>setCreateDialogOpen(false),[workspace.companyId,workspace.actorId,workspace.manager,isDemoMode]);
   const businessHome = workspace.role !== null && !isDemoMode;
   const [chartView, setChartView] = useState<'all' | 'incoming' | 'outgoing'>('all');
   const [, setLocation] = useLocation();
@@ -260,7 +262,7 @@ export default function Dashboard() {
               <span>Watch Demo Video</span>
             </Button>
           )}
-          {!businessHome && <DropdownMenu>
+          {(!businessHome||canCreateDraft) && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90" data-testid="button-quick-actions">
                 <Plus className="h-4 w-4 mr-2" />
@@ -268,10 +270,11 @@ export default function Dashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => setCreateDialogOpen(true)} data-testid="menu-create-campaign">
+              {canCreateDraft&&<DropdownMenuItem onClick={()=>setCreateDialogOpen(true)} data-testid="menu-create-campaign">
                 <Megaphone className="h-4 w-4 mr-2" />
-                {t('dashboard.createCampaign')}
-              </DropdownMenuItem>
+                Create campaign draft
+              </DropdownMenuItem>}
+              {!businessHome&&<>
               <DropdownMenuItem onClick={() => setLocation('/app/agents')} data-testid="menu-create-agent">
                 <Bot className="h-4 w-4 mr-2" />
                 {t('dashboard.createAgent')}
@@ -280,6 +283,7 @@ export default function Dashboard() {
                 <Workflow className="h-4 w-4 mr-2" />
                 {t('dashboard.flowBuilder')}
               </DropdownMenuItem>
+              </>}
             </DropdownMenuContent>
           </DropdownMenu>}
         </div>
@@ -985,7 +989,7 @@ export default function Dashboard() {
       </>}
       </section>}
 
-      <CreateCampaignDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
+      {createDialogOpen&&canCreateDraft&&<CampaignDraftDialog key={`${workspace.companyId}:${workspace.actorId}`} workspace={workspace} onClose={()=>setCreateDialogOpen(false)}/>}
 
       {isDemoMode && (
         <Dialog open={isVideoOpen} onOpenChange={setIsVideoOpen}>
