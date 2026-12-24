@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { reverseServicePayment, reversalRequest, reversalReason } from '../../server/modules/business/service-invoice-reversal-store.mjs';
 import { listServiceInvoiceReceipts } from '../../server/modules/business/service-invoice-store.mjs';
 import { BusinessHttpError } from '../../server/modules/business/business-http.mjs';
+import { PaymentAlreadyReversed } from '../../server/modules/business/invoice-lifecycle.mjs';
 
 // Receipt reversal (#1115, #684) with a query double. The database triggers that lower the balance
 // and refuse a second reversal are covered in tests/postgres/tenant-postgres-invoice-receipt-reversals.test.mjs.
@@ -127,7 +128,13 @@ test('retrying the key of a reversed receipt is refused instead of reported as a
     reference: 'bank-entry-1', evidenceNote: 'Matched cleared funds', recordedBy: 'owner-1', reversed: true };
   const db = scripted([() => [invoice], () => [existing]]);
   const payment = { amountCents: 5000, currency: 'AUD', method: 'payid', idempotencyKey: 'pay-1', receivedOn: '2026-12-17', reference: 'bank-entry-1', evidenceNote: 'Matched cleared funds', confirmedReceived: true };
-  await assert.rejects(recordServicePayment(db, companyId, invoiceId, payment, 'owner-1'), (e) => e instanceof BusinessHttpError && e.status === 409 && e.code === 'RECEIPT_REVERSED');
+  await assert.rejects(recordServicePayment(db, companyId, invoiceId, payment, 'owner-1'), PaymentAlreadyReversed);
   assert.match(db.calls[1].sql, /service_invoice_payment_reversals/);
   assert.equal(db.calls.length, 2);
+  const mismatch=scripted([() => [invoice], () => [existing]]);
+  await assert.rejects(recordServicePayment(mismatch,companyId,invoiceId,{...payment,amountCents:4999},'owner-1'),e=>!(e instanceof PaymentAlreadyReversed)&&/idempotency conflict/.test(e.message));
+  assert.equal(mismatch.calls.length,2);
+  const wrongActor=scripted([() => [invoice], () => [existing]]);
+  await assert.rejects(recordServicePayment(wrongActor,companyId,invoiceId,payment,'other-actor'),e=>!(e instanceof PaymentAlreadyReversed)&&/idempotency conflict/.test(e.message));
+  assert.equal(wrongActor.calls.length,2);
 });

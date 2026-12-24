@@ -356,12 +356,14 @@ export function clearPaymentJournal(i:Invoice,actorId:string,p:Payment,durable:R
   if(durable.getItem(key)!==null)throw new Error("Saved payment could not be cleared.");
 }
 export type DefinitivePaymentRefusal = Readonly<{kind:"not_recorded";reason:"balance"|"unverified"|"limit"}>;
+export type DefinitivePaymentOutcome = DefinitivePaymentRefusal|Readonly<{kind:"recorded_then_reversed"}>;
 // A generic 409 or older history error is not proof of absence. Accept only the
 // exact new server marker on known history codes, or the existing typed balance refusal.
-export function definitivePaymentRefusal(status:unknown,data:unknown):DefinitivePaymentRefusal|undefined {
+export function definitivePaymentRefusal(status:unknown,data:unknown):DefinitivePaymentOutcome|undefined {
   if(status!==409||!data||Object.getPrototypeOf(data)!==Object.prototype)return undefined;
   const body=data as Record<string,unknown>;
   if(typeof body.error!=="string"||!body.error.trim()||!Object.hasOwn(body,"code"))return undefined;
+  if(body.code==="RECEIPT_REVERSED"&&Object.hasOwn(body,"paymentOutcome")&&body.paymentOutcome==="recorded_then_reversed")return Object.freeze({kind:"recorded_then_reversed"});
   if(body.code==="PAYMENT_EXCEEDS_BALANCE"&&!Object.hasOwn(body,"paymentOutcome"))
     return Object.freeze({kind:"not_recorded",reason:"balance"});
   if(!Object.hasOwn(body,"paymentOutcome")||body.paymentOutcome!=="not_recorded")return undefined;
@@ -376,7 +378,7 @@ function paymentRefusalWarning(reason:DefinitivePaymentRefusal["reason"]):string
 }
 // Caller holds the company/invoice-wide lock and pins the actor on each request.
 export async function executePaymentAttempt(i:Invoice,actorId:string,expected:Payment|null,durable:RetryStore,legacy:RetryStore,
-  create:()=>Promise<Payment>,send:(p:Payment)=>Promise<string|null|DefinitivePaymentRefusal>) {
+  create:()=>Promise<Payment>,send:(p:Payment)=>Promise<string|null|DefinitivePaymentOutcome>) {
   const pending=readPaymentJournal(i,actorId,durable,legacy);
   if(expected&&(!pending||!samePayment(expected,pending)))throw new Error("Pending receipt changed in another tab. Refresh before retrying.");
   if(!expected&&pending)throw new Error("Another payment is pending. Review its details and retry explicitly.");
@@ -386,7 +388,7 @@ export async function executePaymentAttempt(i:Invoice,actorId:string,expected:Pa
   // A transport error or ambiguous conflict throws and leaves the journal intact.
   const outcome=await send(p);
   if (typeof outcome!=="string") {
-    const warning=paymentRefusalWarning(outcome===null?"balance":outcome.reason);
+    const warning=outcome?.kind==="recorded_then_reversed"?"The previously recorded receipt was reversed. Review the outstanding balance before recording another.":paymentRefusalWarning(outcome===null?"balance":outcome.reason);
     try {
       clearPaymentJournal(i,actorId,p,durable,legacy);
       return {receiptId:null,warning};

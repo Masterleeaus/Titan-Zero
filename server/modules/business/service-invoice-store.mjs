@@ -2,7 +2,6 @@
 // All paths lock quote/invoice before writes; never catch SQL failures inside the transaction.
 import { invoiceRecord, planInvoiceAction, planPayment, PaymentHistoryRefusal } from './invoice-lifecycle.mjs';
 import {unchangedBusinessRow} from './business-mutation-result.mjs';
-import {BusinessHttpError} from './business-http.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function ids(...values) { if(values.some(v=>typeof v!=='string'||!UUID.test(v))) throw TypeError('Invalid record identity'); }
 const columns='id,company_id AS "companyId",quote_id AS "quoteId",work_order_id AS "workOrderId",client_id AS "clientId",currency,subtotal_cents AS "subtotalCents",tax_cents AS "taxCents",total_cents AS "totalCents",paid_cents AS "paidCents",status,due_at AS "dueAt",issued_at AS "issuedAt",paid_at AS "paidAt"';
@@ -78,9 +77,6 @@ export async function recordServicePayment(client,companyId,invoiceId,payment,ac
  const invoice=await lockInvoice(client,companyId,invoiceId);
  if(!invoice) return null;
  const existing=(await client.query('SELECT id,company_id AS "companyId",invoice_id AS "invoiceId",amount_cents AS "amountCents",currency,method,idempotency_key AS "idempotencyKey",received_on::text AS "receivedOn",payment_reference AS reference,evidence_note AS "evidenceNote",recorded_by AS "recordedBy",EXISTS(SELECT 1 FROM service_invoice_payment_reversals v WHERE v.company_id=service_invoice_payments.company_id AND v.invoice_id=service_invoice_payments.invoice_id AND v.payment_id=service_invoice_payments.id) AS reversed FROM service_invoice_payments WHERE company_id=$1 AND invoice_id=$2 AND idempotency_key=$3',[companyId,invoiceId,payment?.idempotencyKey??null])).rows[0]??null;
- // A retry of a receipt that was later reversed must not look like a live payment.
- if(existing?.reversed===true)
-  throw new BusinessHttpError(409,'This receipt was reversed. Record the payment again as a new receipt.','RECEIPT_REVERSED');
  const plan=planPayment(companyId,invoice,{...payment,recordedBy:actorId},existing,invoice.transactionTime);
  if(plan.action==='existing') return {created:false,paymentId:plan.paymentId};
  // Reuse the canonical receipt-history verifier under the locked invoice.

@@ -1,4 +1,4 @@
-import {PaymentOverBalanceError,PaymentHistoryRefusal} from '../../server/modules/business/invoice-lifecycle.mjs';
+import {PaymentOverBalanceError,PaymentHistoryRefusal,PaymentAlreadyReversed} from '../../server/modules/business/invoice-lifecycle.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {businessHandler,BusinessHttpError} from '../../server/modules/business/business-http.mjs';
@@ -146,4 +146,17 @@ test('only typed payment-history refusal on the recording route attests definiti
   }
  }
  assert.throws(()=>new PaymentHistoryRefusal('unknown'),TypeError);
+});
+
+test('only the typed exact recorded-then-reversed outcome on payment recording attests reversal',async()=>{
+ const error=new PaymentAlreadyReversed();
+ const reversed=await invoke(setup({action:'business.payment.record',runError:error}));
+ assert.equal(reversed.res.statusCode,409);
+ assert.equal(reversed.res.body.code,'RECEIPT_REVERSED');
+ assert.equal(reversed.res.body.paymentOutcome,'recorded_then_reversed');
+ assert.deepEqual(reversed.calls.map(x=>x[0]),['begin','role','run','rollback']);
+ for(const options of [{action:'business.payment.record',runError:Error(error.message)},{runError:error},{action:'business.payment.record',runError:new BusinessHttpError(409,'Reversed','RECEIPT_REVERSED')}]) {
+  const ambiguous=await invoke(setup(options));
+  assert.equal(Object.hasOwn(ambiguous.res.body,'paymentOutcome'),false);
+ }
 });

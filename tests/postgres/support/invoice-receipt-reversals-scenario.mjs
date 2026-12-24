@@ -48,6 +48,10 @@ try{
  process.env.DESK_APP_DB_ROLE='desk_app';
  const database=await import('../../../server/db.ts');
  pool=database.pool;authPool=database.authPool;
+ const {createCanonicalFinanceReadStore}=await import('../../../server/workforce/tools/canonical-finance-read-store.ts');
+ const {createReadToolSpecs}=await import('../../../server/workforce/tools/read-handlers.ts');
+ const finance=createCanonicalFinanceReadStore({pool,bookings:{async listBookings(){throw Error('unused');},async getBooking(){throw Error('unused');}},appRole:'desk_app'});
+ const financeRead=Object.fromEntries(createReadToolSpecs(finance).map(s=>[s.id,s.run]));
  const {generateShortAccessToken}=await import('../../../server/middleware/auth.ts');
  const {registerBusinessWorkflowRoutes}=await import('../../../server/routes/core/business-workflow-routes.ts');
  const app=express();app.use(express.json());registerBusinessWorkflowRoutes(app);
@@ -69,6 +73,8 @@ try{
  const first=await call('POST',ip+'/payments',owner,pay('pay-1',6000));
  const second=await call('POST',ip+'/payments',owner,pay('pay-2',10500));
  assert.equal(second.invoice.status,'paid');
+ assert.deepEqual((await financeRead['payments.list'](A,{status:'completed'})).rows.map(r=>r.id).sort(),[first.paymentId,second.paymentId].sort());
+ assert.deepEqual((await financeRead['payments.list'](B,{})).rows,[]);
  const rp=id=>ip+'/payments/'+id+'/reverse';
 
  // Only the owner reverses; other companies and roles cannot, and a bad request writes nothing.
@@ -91,21 +97,40 @@ try{
  assert.equal((await call('POST',rp(first.paymentId),owner,reverse('rev-1'),409)).code,'REVERSAL_KEY_CONFLICT');
  assert.equal((await call('POST',rp(second.paymentId),owner,reverse('rev-2'),409)).code,'RECEIPT_ALREADY_REVERSED');
  // Retrying the reversed receipt's own key does not bring it back.
- assert.equal((await call('POST',ip+'/payments',owner,pay('pay-2',10500),409)).code,'RECEIPT_REVERSED');
+ const reversedRetry=await call('POST',ip+'/payments',owner,pay('pay-2',10500),409);
+ assert.equal(reversedRetry.code,'RECEIPT_REVERSED');assert.equal(reversedRetry.paymentOutcome,'recorded_then_reversed');
+ const mismatchedRetry=await call('POST',ip+'/payments',owner,pay('pay-2',10499),409);
+ assert.equal(mismatchedRetry.error,'Business record conflict');assert.equal(Object.hasOwn(mismatchedRetry,'paymentOutcome'),false);
+ const actorRetry=await call('POST',ip+'/payments',admin,pay('pay-2',10500),409);
+ assert.equal(actorRetry.error,'Business record conflict');assert.equal(Object.hasOwn(actorRetry,'paymentOutcome'),false);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments')).rows[0].n,2);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record' AND company_id=$1",[A])).rows[0].n,2);
 
  const history=await call('GET',ip+'/payments',owner);
  assert.equal(history.evidence,'recorded');assert.equal(history.paidCents,6000);assert.equal(history.receiptCount,2);
  const shown=history.receipts.find(r=>r.id===second.paymentId);
  assert.equal(shown.reversal.reason,'Transfer bounced');assert.equal(shown.reversal.reversedBy,'a-owner');
  assert.equal(history.receipts.find(r=>r.id===first.paymentId).reversal,null);
+ const effective=(await financeRead['payments.list'](A,{})).rows;
+ assert.deepEqual(effective.map(r=>r.id),[first.paymentId]);assert.equal(effective[0].amount,'60.00');
+ assert.deepEqual((await financeRead['payments.list'](A,{status:'completed'})).rows.map(r=>r.id),[first.paymentId]);
+ assert.deepEqual((await financeRead['payments.list'](A,{status:'refunded'})).rows,[]);
+ assert.equal((await financeRead['invoices.get'](A,{id:invoice.id})).row.outstanding,'105.00');
 
  // A new receipt can be recorded against the reopened balance; then the others are reversed too.
  const third=await call('POST',ip+'/payments',owner,pay('pay-3',5000));
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoice_payments')).rows[0].n,3);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='business.payment.record' AND company_id=$1",[A])).rows[0].n,3);
  assert.equal(third.invoice.paidCents,11000);
  const both=await call('POST',rp(first.paymentId),owner,reverse('rev-3','Entered against the wrong invoice'));
  assert.equal(both.invoice.paidCents,5000);assert.equal(both.invoice.status,'partial');
  const last=await call('POST',rp(third.paymentId),owner,reverse('rev-4','Duplicate entry'));
  assert.equal(last.invoice.paidCents,0);assert.equal(last.invoice.status,'sent');
+ assert.deepEqual((await financeRead['payments.list'](A,{})).rows,[]);
+ assert.deepEqual((await financeRead['payments.list'](A,{status:'completed'})).rows,[]);
+ const finalHistory=await call('GET',ip+'/payments',owner);
+ assert.equal(finalHistory.receiptCount,3);assert.equal(finalHistory.paidCents,0);
+ assert.equal(finalHistory.receipts.filter(r=>r.reversal!==null).length,3);
  // With nothing counted as paid, the invoice can be voided.
  assert.equal((await call('PATCH',ip+'/status',owner,{action:'void'})).status,'void');
 
