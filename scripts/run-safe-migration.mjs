@@ -186,6 +186,8 @@ const MIGRATIONS = [
   { file: '0092_service_invoice_share_links.sql', required: true },
   // Issue #631: private versioned native Academy publication snapshots.
   { file: '0094_academy_published_curriculum.sql', required: true },
+  // Issue #788: the public text chat widget's tables and the chat reply claims it needs.
+  { file: '0097_chatbot_widget_reply_tables.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);

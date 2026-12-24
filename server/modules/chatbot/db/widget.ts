@@ -1,6 +1,6 @@
 /**
  * Drizzle tables for the public widget: the per-chatbot public configuration and the per-company embed
- * signing keys. Not added to shared/schema.ts and not applied by any migration (see db/migrations-draft/0201_widget.sql).
+ * signing keys. Not added to shared/schema.ts. Created by migrations/0097_chatbot_widget_reply_tables.sql (#788).
  *
  * Conventions:
  * - Table names carry the widget_ prefix. Columns are snake_case.
@@ -24,9 +24,9 @@ export const widgetChatbotConfigs = pgTable(
   {
     id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
     companyId: uuid("company_id").notNull(),
-    /** Internal chatbot id. Never sent to the browser. */
-    chatbotId: uuid("chatbot_id").notNull(),
-    /** Public id shown in the embed snippet. Random, so it is hard to guess. */
+    /** Internal chatbot id (chatbots.id, same company: a composite foreign key). Never sent to the browser. */
+    chatbotId: varchar("chatbot_id").notNull(),
+    /** Public id shown in the embed snippet. Random, so it is hard to guess, and unique across all businesses. */
     publicId: uuid("public_id").notNull(),
     title: varchar("title", { length: 200 }).notNull(),
     welcomeMessage: text("welcome_message").notNull().default(""),
@@ -42,7 +42,8 @@ export const widgetChatbotConfigs = pgTable(
   },
   (table) => [
     uniqueIndex(WIDGET_CONSTRAINTS.configPerCompanyPublicId).on(table.companyId, table.publicId),
-    index(WIDGET_CONSTRAINTS.configPublicIdLookup).on(table.publicId),
+    uniqueIndex(WIDGET_CONSTRAINTS.configPublicIdLookup).on(table.publicId),
+    uniqueIndex("widget_chatbot_configs_company_chatbot_uidx").on(table.companyId, table.chatbotId),
     index("widget_chatbot_configs_company_idx").on(table.companyId),
     check("widget_chatbot_configs_position_chk", sql`${table.launcherPosition} in ('bottom-left', 'bottom-right')`),
   ],
