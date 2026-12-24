@@ -208,6 +208,30 @@ export function coveredByWindows(windows: Interval[], start: Date, end: Date): b
 }
 
 /**
+ * A temporary reservation or its conversion still has to obey the same working
+ * hours and minimum notice as a new booking. Storage calls this after acquiring
+ * the calendar/staff locks. Invalid or absent calendar hours fail closed.
+ */
+export function reservationEligible(
+  calendar: Pick<CalendarRecord, "availability" | "timezone" | "minNoticeMinutes">,
+  staff: Pick<CalendarRecord, "availability" | "timezone"> | null,
+  startsAt: Date,
+  endsAt: Date,
+  at: Date,
+): boolean {
+  const start = startsAt.getTime(), end = endsAt.getTime(), now = at.getTime();
+  if (![start, end, now].every(Number.isFinite) || end <= start ||
+      !Number.isSafeInteger(calendar.minNoticeMinutes) || calendar.minNoticeMinutes < 0 ||
+      start < now + calendar.minNoticeMinutes * MINUTE_MS) return false;
+  try {
+    const windows = workingWindows(calendar, startsAt, endsAt);
+    return coveredByWindows(staff ? intersectWindows(windows, workingWindows(staff, startsAt, endsAt)) : windows, startsAt, endsAt);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Splits each window into slots of durationMs, skipping slots that start before now and slots that conflict with a
  * busy interval under the calendar buffer. Start times step by stepMs from the window start (#630, Scheduled slot
  * interval); without a step they are back to back, stepping by the duration.

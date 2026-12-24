@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  FRONT_DESK_CONNECT_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_UPGRADE_PATH, commercialPlanOf, frontDeskConnectTarget, frontDeskPlanChoice, frontDeskPlans,
+  FRONT_DESK_CONNECT_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_UPGRADE_PATH, commercialPlanOf, frontDeskConnectTarget, frontDeskPlanChoice, frontDeskPlans, frontDeskLaunchOffers,
   frontDeskUpgradeTarget, rememberFrontDeskReturn, returnablePath, takeFrontDeskReturn,
 } from "../../client/src/lib/front-desk-links.ts";
 
@@ -54,6 +54,13 @@ test("the plugin sees only Assistant and Agent Teams, Assistant first, Titan Zer
   ];
   assert.deepEqual(frontDeskPlans(plans).map((p) => p.name), ["assistant", "assistant_byok", "team"]);
   assert.deepEqual(frontDeskPlans([plan("free", {})]), []);
+});
+
+test("unapproved Front Desk discovery refuses even a cached valid paid catalogue and leaves original contracts untouched",()=>{
+ const cached=[plan("assistant",meta("assistant")),plan("team",meta("agent_team")),plan("free",{})];
+ assert.equal(frontDeskPlans(cached).length,2,"old valid catalogue fixture");
+ assert.deepEqual(frontDeskLaunchOffers(cached),[]);assert.equal(cached.length,3);
+ assert.deepEqual(frontDeskLaunchOffers([]),[]);
 });
 
 test("plans sold only for plugin sites are left out: one plan covers the app and Front Desk, and this checkout refuses them", () => {
@@ -108,7 +115,7 @@ test("the app mounts both plugin links and returns to them after sign-in", () =>
   assert.match(twoStep, /continueFrontDeskIntent\("\/two-step", window\.location\.search\)/);
   assert.match(twoStep, /return frontDeskIntentDestination/);
   const upgrade = readFileSync(new URL("../../client/src/pages/Upgrade.tsx", import.meta.url), "utf8");
-  assert.match(upgrade, /frontDesk\.forFrontDesk \? frontDeskPlans\(plans \|\| \[\]\)/);
+  assert.match(upgrade, /frontDesk\.forFrontDesk \? frontDeskLaunchOffers\(plans \|\| \[\]\)/);
 });
 
 test("a business owner or admin sees Settings > Front Desk, not only a platform admin", () => {
