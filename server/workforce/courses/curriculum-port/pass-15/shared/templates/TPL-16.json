@@ -312,43 +312,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Sections agree with each other",
-      "levels": {
-        "meets": "Mission, services, customers, pricing and targets use the same definitions and do not contradict each other.",
-        "does_not_meet": "A figure or definition in one section contradicts another section, with no explanation."
-      }
-    },
-    {
-      "criterion": "Targets are built and assumed",
-      "levels": {
-        "meets": "Each revenue target equals jobs multiplied by average job value, and each assumption has a check date.",
-        "does_not_meet": "A target has no jobs, no average value, or an assumption with no date."
-      }
-    },
-    {
-      "criterion": "Customers are defined by decision",
-      "levels": {
-        "meets": "Each segment names who decides, what they buy and how often.",
-        "does_not_meet": "A segment is described only by a demographic label or an income band."
-      }
-    },
-    {
-      "criterion": "Executive summary matches the body",
-      "levels": {
-        "meets": "Every statement in the summary traces to a section of the plan.",
-        "does_not_meet": "The summary makes a claim that does not appear in the body."
-      }
-    },
-    {
-      "criterion": "Statements still to be checked are owned",
-      "levels": {
-        "meets": "Each legal, tax, registration or regulatory statement is either checked and sourced, or left out with a named owner.",
-        "does_not_meet": "A legal, tax or registration statement is presented as settled without a source."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.display_name}} business plan",

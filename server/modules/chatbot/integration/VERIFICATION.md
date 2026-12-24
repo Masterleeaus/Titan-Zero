@@ -244,7 +244,7 @@ Not re-run: the report says four files fail without the hook because of missing 
 
 ## Fix pass (2026-11-08)
 
-Fixer: fix agent, working from this report. Only H1, H2, H3, M5 and M6 were changed. Each decision that changes behaviour is logged in `/home/claude/supercharged-fixes-checklist.md` (section "Added 2026-11-08 (chatbot verification fix pass)"). No question was asked. `desk-review/CLAUDE.md` was followed. `/home/claude/CLAUDE.md` does not exist.
+Fixer: fix agent, working from this report. Only H1, H2, H3, M5 and M6 were changed. Each decision that changes behaviour was logged in the former fixes checklist outside the repo (now retired) (section "Added 2026-11-08 (chatbot verification fix pass)"). No question was asked. `desk-review/CLAUDE.md` was followed. `/home/claude/CLAUDE.md` does not exist.
 
 ### Test totals
 

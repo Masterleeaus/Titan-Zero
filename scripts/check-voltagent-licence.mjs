@@ -27,7 +27,7 @@ const REQUIRED_LICENCE = 'Apache-2.0';
 
 /** Lists every tracked file in the repo, relative to the repo root. */
 export function listTrackedFiles(repoRoot) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8' });
+  const out = execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return out.split('\0').filter(Boolean);
 }
 
