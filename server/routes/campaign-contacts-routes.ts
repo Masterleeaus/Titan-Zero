@@ -18,10 +18,11 @@ import { ElevenLabsPoolService } from "../services/elevenlabs-pool";
 import { BatchCallingService } from "../services/batch-calling";
 import { logger } from '../utils/logger';
 import { StrictContactCsvError } from "../services/contact-upload-service";
+import { nativeCampaignHistoryScope } from "./native-campaign-history-scope";
 import { canAccessCampaign } from "./campaign-routes-shared";
 import { getCompanyScope, CompanyScopeError } from "../middleware/company-scope";
 import { validCampaignContactId, CampaignContactRefusal, CampaignContactPlanLimitRefusal } from "../modules/campaigns/native-campaign-contacts";
-import { authorizeNativeCampaignContacts, readNativeCampaignContacts, uploadNativeCampaignContacts, LegacyContactsAccessDenied } from "../storage";
+import { authorizeNativeCampaignContacts, readNativeCampaignContacts, uploadNativeCampaignContacts, LegacyContactsAccessDenied, readNativeCampaignHistory } from "../storage";
 
 
 /** Large CSV campaigns (100k rows); separate from global 20MB upload limit. */
@@ -98,19 +99,10 @@ export function createCampaignContactRoutes(ctx: RouteContext): Router {
   });
 
   // Get campaign calls
-  router.get("/api/campaigns/:campaignId/calls", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const campaign = await storage.getCampaign(req.params.campaignId);
-      if (!canAccessCampaign(campaign, req)) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      const callsList = await storage.getCampaignCalls(req.params.campaignId);
-      res.json(callsList);
-    } catch (error: any) {
-      logger.error("Get campaign calls error:", error);
-      res.status(500).json({ error: "Failed to get campaign calls" });
-    }
+  // Read-only native history: no legacy parent impersonation or raw transcript.
+  router.get("/api/campaigns/:campaignId/calls", authenticateToken, noStore, async (req: AuthRequest, res: Response) => {
+    try{return res.json(await readNativeCampaignHistory(nativeCampaignHistoryScope(req,req.params.campaignId)));}
+    catch(error){return contactFailure(error,res);}
   });
 
   // Get campaign batch job (campaignId param version)

@@ -28,7 +28,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
 import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
-import { campaignMatchesWorkspace } from "@/lib/scoped-campaign-contacts";
+import { campaignMatchesWorkspace, scopedCampaignContactAction } from "@/lib/scoped-campaign-contacts";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 
 interface Contact {
   id: string;
@@ -128,13 +129,16 @@ export default function CampaignDetail() {
   const contactsLoading=canReadContacts && contactQuery.isLoading;
   const contacts=canReadContacts&&!contactQuery.isFetching&&!contactQuery.isError?contactQuery.data??[]:[];
 
-  const { data: calls = [] } = useQuery<Call[]>({
-    queryKey: [`/api/campaigns/${id}/calls`],
-    enabled: !!id,
-    refetchInterval: (query) => {
-      return campaign?.status === 'running' || campaign?.status === 'in-progress' ? 3000 : false;
-    },
+  const historyQuery=useQuery<Call[]>({
+    queryKey:[`/api/campaigns/${id}/calls`,workspace.companyId,workspace.actorId],
+    queryFn:async()=> (await apiRequest("GET",`/api/campaigns/${id}/calls`,undefined,scopedCampaignContactAction(workspace,campaign))).json(),
+    enabled:!!id&&canReadContacts,retry:false,staleTime:0,gcTime:0,
+    refetchInterval:()=>campaign?.status==="running"||campaign?.status==="in-progress"?3000:false,
   });
+  const historyAvailable=canReadContacts&&historyQuery.isSuccess&&!historyQuery.isFetching;
+  const calls=historyAvailable?historyQuery.data??[]:[];
+  const historyMessage=!canReadContacts?"Open this campaign in its native company and account to view call history.":
+    historyQuery.isError?(historyQuery.error instanceof Error?historyQuery.error.message:"Could not load campaign history."):"Loading scoped call history...";
 
   const pauseMutation = useMutation({
     mutationFn: async () => apiRequest("POST", `/api/campaigns/${id}/pause`),
@@ -238,53 +242,27 @@ export default function CampaignDetail() {
     },
   });
 
-  const handleExportCSV = async () => {
-    try {
-      const headers: Record<string, string> = {};
-      const authHeader = AuthStorage.getAuthHeader();
-      if (authHeader) {
-        headers['Authorization'] = authHeader;
-      }
-      
-      const response = await fetch(`/api/campaigns/${id}/export`, {
-        headers
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to export campaign");
-      }
-
-      const contentDisposition = response.headers.get('Content-Disposition');
-      let filename = `campaign-export-${new Date().toISOString().split('T')[0]}.csv`;
-      if (contentDisposition) {
-        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
-        if (filenameMatch) {
-          filename = filenameMatch[1];
-        }
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      toast({
-        title: t('campaignDetail.toast.exportSuccess'),
-        description: t('campaignDetail.toast.exportSuccessDesc'),
-      });
-    } catch (error) {
-      toast({
-        title: t('campaignDetail.toast.exportFailed'),
-        description: t('campaignDetail.toast.exportFailedDesc'),
-        variant: "destructive",
-      });
+  const handleExportCSV=async()=>{
+    try{
+      if(!campaign||!canReadContacts)throw new Error("Open the campaign in its native company and account before exporting.");
+      const scope=scopedCampaignContactAction(workspace,campaign);
+      const response=await apiRequest("GET",`/api/campaigns/${id}/export`,undefined,scope);
+      const blob=await response.blob();
+      // Do not deliver a delayed download after a company/account switch.
+      checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),scope.expectedCompanyId,scope.expectedActorId);
+      const disposition=response.headers.get("Content-Disposition");
+      const match=disposition?.match(/filename="(campaign-[A-Za-z0-9_-]{1,128}-\d{4}-\d{2}-\d{2}\.csv)"/);
+      const filename=match?.[1]??`campaign-history-${new Date().toISOString().slice(0,10)}.csv`;
+      const url=window.URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      try{link.href=url;link.download=filename;document.body.appendChild(link);link.click();}
+      finally{link.remove();window.URL.revokeObjectURL(url);}
+      toast({title:"Scoped campaign history exported",description:"Raw transcripts, summaries and recording URLs are not included."});
+    }catch(error){
+      toast({title:t("campaignDetail.toast.exportFailed"),description:error instanceof Error?error.message:"Could not export campaign history.",variant:"destructive"});
     }
   };
+
 
   if (campaignLoading || contactsLoading) {
     return (
@@ -449,7 +427,7 @@ export default function CampaignDetail() {
               {t('campaignDetail.actions.stopCampaign')}
             </Button>
           )}
-          <Button variant="outline" onClick={handleExportCSV} data-testid="button-export">
+          <Button variant="outline" onClick={handleExportCSV} disabled={!canReadContacts} data-testid="button-export">
             <Download className="h-4 w-4 mr-2" />
             {t('campaignDetail.actions.exportCSV')}
           </Button>
@@ -858,6 +836,7 @@ export default function CampaignDetail() {
             </Card>
           </div>
 
+          {historyAvailable?
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-6" data-testid="card-lead-quality-distribution">
               <h3 className="text-lg font-semibold mb-4">{t('campaignDetail.analytics.leadQualityDistribution')}</h3>
@@ -937,6 +916,7 @@ export default function CampaignDetail() {
               </div>
             </Card>
           </div>
+          :<Card className="p-4"><p role={historyQuery.isError?"alert":"status"}>{historyMessage}</p></Card>}
         </TabsContent>
 
         <TabsContent value="recipients">
@@ -991,8 +971,8 @@ export default function CampaignDetail() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            {getCallStatusIcon(contact.id)}
-                            <span className="text-sm">{getCallStatus(contact.id)}</span>
+                            {historyAvailable?getCallStatusIcon(contact.id):null}
+                            <span className="text-sm">{historyAvailable?getCallStatus(contact.id):"History unavailable"}</span>
                           </div>
                         </TableCell>
                         {campaign?.retryEnabled && (
@@ -1009,17 +989,7 @@ export default function CampaignDetail() {
                           </TableCell>
                         )}
                         <TableCell>
-                          {call && (
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => setLocation(`/app/calls/${call.id}`)}
-                              data-testid={`button-view-call-${contact.id}`}
-                            >
-                              <PhoneCall className="h-4 w-4 mr-2" />
-                              {t('common.view')}
-                            </Button>
-                          )}
+                          {call&&<span className="text-sm text-muted-foreground">Detailed call view held</span>}
                         </TableCell>
                       </TableRow>
                     );
@@ -1038,6 +1008,7 @@ export default function CampaignDetail() {
         </TabsContent>
 
         <TabsContent value="lead-quality" className="space-y-4">
+          {historyAvailable?<>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="p-6" data-testid="card-hot-leads">
               <div className="flex items-center gap-4">
@@ -1151,15 +1122,7 @@ export default function CampaignDetail() {
                             {call.duration ? `${Math.floor(call.duration / 60)}:${(call.duration % 60).toString().padStart(2, '0')}` : "—"}
                           </TableCell>
                           <TableCell>
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => setLocation(`/app/calls/${call.id}`)}
-                              data-testid={`button-view-lead-call-${call.id}`}
-                            >
-                              <PhoneCall className="h-4 w-4 mr-2" />
-                              {t('campaignDetail.leads.viewCall')}
-                            </Button>
+                            <span className="text-sm text-muted-foreground">Detailed call view held</span>
                           </TableCell>
                         </TableRow>
                       );
@@ -1175,6 +1138,7 @@ export default function CampaignDetail() {
               </Table>
             </div>
           </Card>
+          </>:<Card className="p-4"><p role={historyQuery.isError?"alert":"status"}>{historyMessage}</p></Card>}
         </TabsContent>
       </Tabs>
     </div>
