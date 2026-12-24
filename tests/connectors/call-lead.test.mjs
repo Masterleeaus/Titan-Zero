@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { leadFromCall, saveCallLead } from '../../server/connectors/leads/call-lead.ts';
+import { leadFromCall, saveCallLead, normalizeCallDirection } from '../../server/connectors/leads/call-lead.ts';
 import { LEAD_SOURCES } from '../../server/connectors/leads/lead-intake.ts';
 
 const A = '00000000-0000-4000-8000-00000000000a';
@@ -15,6 +15,12 @@ test('a qualified call becomes a Lead Inbox lead with a stable call reference', 
     message: 'Incoming call. Wants a bond clean. Category: hot. Next step: Book a site visit', receivedAt: '2026-12-23T00:00:00.000Z',
   });
   assert.match(leadFromCall(call({ campaignId: 'c1' }), {}, at).message, /^Campaign call/);
+  assert.equal(normalizeCallDirection(' INBOUND '), 'incoming');
+  assert.equal(normalizeCallDirection('OUTBOUND'), 'outgoing');
+  assert.equal(normalizeCallDirection('unknown'), undefined);
+  assert.match(leadFromCall(call({callDirection:'inbound'}), {}, at).message, /^Incoming call/);
+  assert.match(leadFromCall(call({callDirection:'outbound'}), {}, at).message, /^Outgoing call/);
+  assert.match(leadFromCall(call({callDirection:'unknown'}), {}, at).message, /^Call\./);
   assert.equal(leadFromCall(call({ firstName: null, lastName: null, company: 'Acme' }), {}, at).name, 'Acme');
   assert.equal(leadFromCall(call({ engine: 'custom voice/engine' }), {}, at).sourceRef, 'call:custom_voice_engine:abc-123');
 });
@@ -33,7 +39,7 @@ test('calls with no usable contact, no id or no company are not saved', async ()
 
 test('the call processor saves qualified calls to the Lead Inbox, and the old CRM page redirects there', () => {
   const processor = readFileSync(new URL('../../server/engines/crm/lead-processor.service.ts', import.meta.url), 'utf8');
-  assert.match(processor, /await saveCallLead\(createPostgresLeadInboxStore\(\{ pool \}\), callData/);
+  assert.match(processor, /await saveCallLead\(createPostgresLeadInboxStore\(\{ pool \}\), \{ \.\.\.callData, phoneNumber: resolvedPhone === 'Unknown' \? null : resolvedPhone, callDirection: normalizeCallDirection\(callData.callDirection\) \?\? null \}/);
   const app = readFileSync(new URL('../../client/src/App.tsx', import.meta.url), 'utf8');
   const native = app.slice(app.indexOf("function UserRouter()"), app.indexOf("function TeamMemberRouter()"));
   const legacy = app.slice(app.indexOf("function TeamMemberRouter()"));
