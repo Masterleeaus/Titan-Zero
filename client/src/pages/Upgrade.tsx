@@ -35,7 +35,7 @@ import {
 import { SiStripe, SiRazorpay, SiPaypal } from "react-icons/si";
 import { useTranslation } from "react-i18next";
 import { Link, useSearch } from "wouter";
-import { FRONT_DESK_CONNECT_PATH, commercialPlanOf, frontDeskPlanChoice, frontDeskPlans } from "@/lib/front-desk-links";
+import { FRONT_DESK_CONNECT_PATH, commercialPlanOf, frontDeskPlanChoice, frontDeskLaunchOffers } from "@/lib/front-desk-links";
 
 const PaystackIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -585,7 +585,7 @@ export function UpgradePlansContent() {
   const currentPlanName = subscription?.plan?.name || user?.planType || "free";
   const currentPlan = subscription?.plan || plans?.find((p) => p.name === currentPlanName);
 
-  const sortedPlans = frontDesk.forFrontDesk ? frontDeskPlans(plans || []) : [...(plans || [])].sort((a, b) => {
+  const sortedPlans = frontDesk.forFrontDesk ? frontDeskLaunchOffers(plans || []) : [...(plans || [])].sort((a, b) => {
     if (a.name === "free") return -1;
     if (b.name === "free") return 1;
     return parseFloat(a.monthlyPrice) - parseFloat(b.monthlyPrice);
@@ -741,21 +741,15 @@ export function UpgradePlansContent() {
           </p>
           {frontDesk.trial && (
             <p className="text-muted-foreground mt-1" data-testid="front-desk-trial-note">
-              {t('upgradePage.frontDesk.trialNotOpen', "Trials aren't open yet. You can choose a plan now, or come back to this link later.")}
+              {t('upgradePage.frontDesk.trialNotOpen', "Trials are not open. Your Free plugin keeps working independently.")}
             </p>
           )}
           <p className="text-muted-foreground mt-1">
-            {sortedPlans.length > 0
-              ? t('upgradePage.frontDesk.next', 'After you subscribe, connect your WordPress site so it can use your plan.')
-              : t('upgradePage.frontDesk.none', 'The Front Desk plans are not on sale yet. Your plugin keeps working on Free.')}
-            {sortedPlans.length > 0 && (
-              <>
-                {' '}
-                <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">
-                  {t('upgradePage.frontDesk.connect', 'Connect your site')}
-                </Link>
-              </>
-            )}
+            {t('upgradePage.frontDesk.none', 'New paid subscriptions are not on sale. Your Free plugin keeps working independently; optional pairing does not require a paid subscription. Connected booking still requires verified permission and availability.')}
+            {' '}
+            <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">
+              {t('upgradePage.frontDesk.connect', 'Connect your site')}
+            </Link>
           </p>
         </div>
       )}

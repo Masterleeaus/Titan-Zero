@@ -360,6 +360,10 @@ Replaces SL6 now that the first-release booking list is done and holds are next 
   locks; conversion checks expiry after locking the hold row, not at request arrival. New holds also acquire a
   company hold lock before calendar/staff locks, enforcing at most 100 live holds across processes. This is temporary
   calendar-resource protection, not a subscription cap.
+- HO8. **Current eligibility under lock.** New reservations and their confirmation recheck calendar and staff working hours,
+  minimum notice and the start time using the storage clock under the calendar/staff locks. Staff-hours saves/deletes take
+  the same staff lock. This preserves the existing notice rule at confirmation; a hold never bypasses a changed policy.
+  A conflict leaves the hold untouched; a previously committed exact booking retry still returns its original receipt.
 
 ## Repeating cleans (#706 booking side, #630 after-release, 22 Dec 2026)
 

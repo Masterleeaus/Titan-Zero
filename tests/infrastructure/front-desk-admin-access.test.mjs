@@ -29,7 +29,12 @@ test('paid grant writes use observed revision and scoped fresh client evidence',
  assert.ok(store.includes('paid_grant_updated_at+interval'));
  assert.ok(routes.includes('res.status(409).json({ error: "grant_changed" })'));
  assert.ok(ui.includes('expectedCompanyId:scope.companyId,expectedActorId:scope.actorId'));
- assert.ok(ui.includes('value.pairedAt!==connection.pairedAt'));
+ assert.ok(ui.includes('scope.companyId,scope.actorId,connection.id,connection.pairedAt'));
+ const receipt=readFileSync(new URL('../../client/src/lib/front-desk-paid-grant.ts',import.meta.url),'utf8');
+ assert.ok(receipt.includes('grant.pairedAt!==pairedAt'));
+ assert.ok(receipt.includes('value.companyId!==companyId||value.actorId!==actorId||value.connectionId!==connectionId'));
+ assert.ok(ui.includes('verifyPaidGrantSave'));
+ assert.ok(ui.includes('reloadRequired'));
  assert.ok(ui.includes('grant.isFetchedAfterMount'));
  assert.ok(ui.includes('revision:value.revision'));
 });
