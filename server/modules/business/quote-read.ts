@@ -39,4 +39,4 @@ export const quoteRecord = z.object({
   multilineSnapshot: z.unknown().nullable(),
   bookingId: z.string().nullable(), bookingVersion: z.number().int().nullable(), bookingStartsAt: at, bookingEndsAt: at,
   bookingStaffUserId: z.string().nullable(), bookingVisitId: z.string().nullable(), supersedesQuoteId: z.string().nullable(),
-});
+}).strict();
