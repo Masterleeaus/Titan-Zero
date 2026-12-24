@@ -19,7 +19,7 @@ Send the app's sign-in token as `Authorization: Bearer <token>`. The business is
 
 Status codes: 400 invalid request, 401 sign-in required, 402 paid plan required, 403 not allowed for this business or role, 404 not found in this business, 409 conflicts with the current record (reload and retry), 429 too many requests, 500 failed.
 
-Stable codes so far: `INVALID_REQUEST`, `INVALID_CURSOR`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_REUSED`, `VERSION_CONFLICT`, `RATE_LIMITED` and `PAID_PLAN_REQUIRED`, plus the lifecycle codes the business routes already return (for example `STAFF_VISIT_CONFLICT`).
+Stable codes so far: `INVALID_REQUEST`, `INVALID_CURSOR`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_REUSED`, `VERSION_CONFLICT`, `RATE_LIMITED` and `PAID_PLAN_REQUIRED`, plus the lifecycle codes the business routes already return (for example `STAFF_VISIT_CONFLICT`, `PAYMENT_EXCEEDS_BALANCE`, `PAYMENT_LEDGER_UNVERIFIED`, `RECEIPT_REVERSED` and `RECEIPT_ALREADY_REVERSED`).
 
 ## Lists
 
@@ -38,5 +38,7 @@ Creates need an `Idempotency-Key` header holding a new UUID. Retrying with the s
 | Resource | Operations |
 |---|---|
 | Services | `GET /services`, `POST /services`, `GET /services/{serviceId}`, `PUT /services/{serviceId}` (archive with `active: false`; no hard delete) |
+| Invoices | `GET /invoices` (optional `?status=`), `GET /invoices/{invoiceId}`, `PATCH /invoices/{invoiceId}/status` (`issue`, `mark_overdue`, `void`), `GET /invoices/{invoiceId}/payment-instructions`. Creating an invoice (paid plan) comes next. |
+| Payments | `GET /invoices/{invoiceId}/payments` (complete receipt history with reversals), `POST /invoices/{invoiceId}/payments` (record money the team received; the `Idempotency-Key` is the receipt key), `POST /invoices/{invoiceId}/payments/{paymentId}/reversal` (owner only; reverses one whole receipt recorded in error, nothing is deleted or refunded), `GET /payments` (receipts across the business, newest first, reversed ones marked). A recorded receipt is never a bank or card settlement. |
 
-The next resources, in order: customers and properties, quotes, jobs and visits, invoices and payments, bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.
+The next resources, in order: customers and properties, quotes, jobs and visits, bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.
