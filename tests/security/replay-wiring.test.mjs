@@ -14,7 +14,7 @@ const PLIVO_ROUTES = 'server/engines/plivo/routes/plivo-webhooks.ts';
 
 // The mounted Stripe webhook (#1409) has no in-memory replay guard: Stripe redelivers an event after a slow or
 // failed reply, so the same event id can arrive again legitimately. Every handler that moves money or credits
-// instead takes a per-event lock and returns early when the event is already recorded.
+// instead records the event once: under a per-event lock, or for credits and chargebacks in one transaction.
 function handlerBody(src, name) {
   const start = src.indexOf(`export async function ${name}(`);
   assert.ok(start >= 0, `${name} not found`);
@@ -32,37 +32,55 @@ test('mounted Stripe webhook dispatches only after signature verification', () =
   assert.ok(verify > 0 && dispatch > verify, 'events are handled only after verification');
 });
 
-test('checkout completion is idempotent per payment for subscriptions and credits', () => {
+test('a subscription checkout is idempotent per payment', () => {
   const body = handlerBody(read(STRIPE_HANDLERS), 'handleCheckoutSessionCompleted');
-  assert.match(body, /subscription_already_processed/);
-  assert.match(body, /credits_already_processed/);
   const subscription = body.indexOf('subscription_already_processed');
-  const credits = body.indexOf('credits_already_processed');
-  for (const at of [subscription, credits]) {
-    const lock = body.lastIndexOf('withPaymentEvent(gatewayId', at);
-    assert.ok(lock >= 0 && at - lock < 400, 'the check runs inside a per-event lock');
-    assert.match(body.slice(lock, at), /getPaymentTransactionByGatewayId\('stripe', gatewayId\)/);
-  }
-  // Credits are only awarded behind that check.
-  assert.ok(body.indexOf('handleCreditsCheckout(') > credits, 'credits are awarded only after the duplicate check');
+  assert.ok(subscription > 0);
+  const lock = body.lastIndexOf('withPaymentEvent(gatewayId', subscription);
+  assert.ok(lock >= 0 && subscription - lock < 400, 'the check runs inside a per-event lock');
+  assert.match(body.slice(lock, subscription), /getPaymentTransactionByGatewayId\('stripe', gatewayId\)/);
 });
 
-test('a renewal is recorded once per payment', () => {
-  const body = handlerBody(read(STRIPE_HANDLERS), 'handleInvoicePaymentSucceeded');
-  assert.match(body, /withPaymentEvent\(gatewayId/);
-  assert.match(body, /renewal_already_processed/);
+// Credit purchases and chargebacks go through the one-transaction ledger (PR 1421). Its rollback, retry and
+// concurrency behaviour is proven on PostgreSQL in tests/postgres/tenant-postgres-stripe-ledger.test.mjs; this only
+// checks that every writer uses it and that nothing writes the ledger outside it.
+test('every Stripe credit purchase is recorded through the one-transaction ledger', () => {
+  const handlers = read(STRIPE_HANDLERS);
+  const credits = handlers.slice(handlers.indexOf('async function handleCreditsCheckout('), handlers.indexOf('export async function handleInvoicePaymentSucceeded('));
+  assert.match(credits, /recordStripeCreditPurchase\(pool,/);
+  assert.match(credits, /credits_already_processed/);
+  for (const write of ['addCreditsAtomic(', 'createPaymentTransaction(', 'updateUserCredits(']) {
+    assert.equal(credits.includes(write), false, `the webhook credit path must not call ${write} outside the ledger`);
+  }
+  const routes = read(STRIPE_ROUTES);
+  const confirm = routes.slice(routes.indexOf("router.post('/confirm-payment'"), routes.indexOf("router.post('/create-checkout-session'"));
+  assert.match(confirm, /recordStripeCreditPurchase\(pool,/);
+  for (const write of ['addCreditsAtomic(', 'createPaymentTransaction(']) {
+    assert.equal(confirm.includes(write), false, `the payment-result page must not call ${write} outside the ledger`);
+  }
 });
 
-test('a dispute reverses credits and suspends once per dispute', () => {
-  const src = read(STRIPE_HANDLERS);
-  assert.match(handlerBody(src, 'handleChargeDispute'), /withPaymentEvent\(`dispute:\$\{dispute\.id\}`/);
-  const apply = src.slice(src.indexOf('async function applyChargeDispute('));
-  const check = apply.indexOf('dispute_already_processed');
-  assert.ok(check > 0, 'the dispute is checked against recorded refunds');
-  assert.match(apply.slice(0, check), /refund\.gatewayRefundId === dispute\.id/);
-  for (const effect of ['updateUserCredits(', 'createRefund(', 'sendAccountSuspended(']) {
-    assert.ok(apply.indexOf(effect) > check, `${effect} runs only after the duplicate check`);
+test('a dispute reverses credits and suspends through the one-transaction ledger, emailing only when new', () => {
+  const body = handlerBody(read(STRIPE_HANDLERS), 'handleChargeDispute');
+  const ledgerCall = body.indexOf('recordStripeChargeback(pool,');
+  assert.ok(ledgerCall > 0);
+  const duplicate = body.indexOf("'already_recorded'");
+  assert.ok(duplicate > ledgerCall, 'an already-recorded dispute returns before any follow-up');
+  assert.ok(body.indexOf('sendAccountSuspended(') > duplicate, 'the suspension email follows the duplicate check');
+  for (const write of ['updateUserCredits(', 'createRefund(', 'updatePaymentTransaction(', 'updateUser(']) {
+    assert.equal(body.includes(write), false, `the dispute path must not call ${write} outside the ledger`);
   }
+});
+
+test('the ledger commits each event in one transaction under a per-event lock', () => {
+  const ledger = read('server/engines/payment/gateways/stripe/ledger.ts');
+  const begin = ledger.indexOf("client.query('BEGIN')");
+  const lock = ledger.indexOf('pg_advisory_xact_lock(hashtext($1))');
+  const commit = ledger.indexOf("client.query('COMMIT')");
+  const rollback = ledger.indexOf("client.query('ROLLBACK')");
+  assert.ok(begin > 0 && lock > begin && commit > lock && rollback > commit);
+  assert.match(ledger, /`stripe-credit-purchase:\$\{input\.gatewayId\}`/);
+  assert.match(ledger, /`stripe-dispute:\$\{input\.disputeId\}`/);
 });
 
 test('a refund is recorded once per charge', () => {

@@ -20,6 +20,8 @@ import { generateInvoiceForTransaction } from '../../invoice-service';
 import { PaymentAuditService } from '../../audit';
 import { getStripeCurrency, getStripeClient } from './service';
 import { logger } from '../../../../utils/logger';
+import { pool } from '../../../../db';
+import { recordStripeChargeback, recordStripeCreditPurchase } from './ledger';
 import {
   stripeInvoicePaymentIntentId,
   stripeInvoiceSubscriptionId,
@@ -68,16 +70,9 @@ export async function handleCheckoutSessionCompleted(
       return handleSubscriptionCheckout(session, metadata);
     });
   } else if (metadata.type === 'credits') {
-    // Stripe redelivers an event when a reply is slow or fails. A copy that finds the purchase already recorded
-    // must not award the credits again (#1409): payment_transactions has no unique key on the gateway id.
-    const gatewayId = (session.payment_intent as string) || session.id;
-    return withPaymentEvent(gatewayId, async () => {
-      const existing = await storage.getPaymentTransactionByGatewayId('stripe', gatewayId);
-      if (existing) {
-        return { success: true, action: 'credits_already_processed', userId: metadata.userId, transactionId: existing.id };
-      }
-      return handleCreditsCheckout(session, metadata);
-    });
+    // Stripe redelivers an event when a reply is slow or fails, and the server can stop between two writes. The
+    // payment row, credit ledger row and balance commit together in one transaction keyed on the payment (#1409).
+    return handleCreditsCheckout(session, metadata);
   }
 
   return { success: false, error: 'Unknown checkout type' };
@@ -254,56 +249,39 @@ async function handleCreditsCheckout(
 
   const currencyConfig = await getStripeCurrency();
   const amount = (session.amount_total || 0) / 100;
-  
-  try {
-    const newTransaction = await storage.createPaymentTransaction({
-      userId: metadata.userId,
-      type: 'credits',
-      gateway: 'stripe',
-      gatewayTransactionId: session.payment_intent as string || session.id,
-      amount: amount.toFixed(2),
-      currency: currencyConfig.currency.toUpperCase(),
-      creditPackageId: packageId,
-      creditsAwarded: credits,
-      description: `${pkg.name} Credit Purchase`,
-      status: 'completed',
-      completedAt: new Date(),
-    });
+  const gatewayId = (session.payment_intent as string) || session.id;
 
-    await storage.addCreditsAtomic(
-      metadata.userId,
-      credits,
-      `Purchased ${pkg.name}`,
-      session.payment_intent as string || session.id
-    );
-
-    await PaymentAuditService.logCreditsAwarded(
-      'stripe',
-      metadata.userId,
-      newTransaction.id,
-      credits,
-      { packageName: pkg.name, amount }
-    );
-
-    try {
-      await generateInvoiceForTransaction(newTransaction.id);
-      await emailService.sendPurchaseConfirmation(newTransaction.id);
-    } catch (emailError: any) {
-      logger.error(`❌ [Stripe] Failed to send purchase confirmation:`);
-    }
-
-    return { 
-      success: true, 
-      action: 'credits_awarded',
-      userId: metadata.userId,
-      transactionId: newTransaction.id,
-    };
-  } catch (error: any) {
-    if (error.message?.includes('unique') || error.message?.includes('duplicate')) {
-      return { success: true, action: 'credits_already_processed', userId: metadata.userId };
-    }
-    throw error;
+  const recorded = await recordStripeCreditPurchase(pool, {
+    userId: metadata.userId,
+    gatewayId,
+    packageId,
+    credits,
+    amount: amount.toFixed(2),
+    currency: currencyConfig.currency.toUpperCase(),
+    paymentDescription: `${pkg.name} Credit Purchase`,
+    creditDescription: `Purchased ${pkg.name}`,
+  });
+  if (!recorded.created) {
+    return { success: true, action: 'credits_already_processed', userId: metadata.userId, transactionId: recorded.transactionId };
   }
+
+  // Audit, invoice and email follow the commit and never undo it; a redelivery that finds the payment sends none.
+  try {
+    if (recorded.creditsAdded) {
+      await PaymentAuditService.logCreditsAwarded('stripe', metadata.userId, recorded.transactionId, credits, { packageName: pkg.name, amount });
+    }
+    await generateInvoiceForTransaction(recorded.transactionId);
+    await emailService.sendPurchaseConfirmation(recorded.transactionId);
+  } catch (followUpError: any) {
+    logger.error(`❌ [Stripe] Credits recorded, but the audit line, invoice or confirmation failed:`, followUpError);
+  }
+
+  return { 
+    success: true, 
+    action: 'credits_awarded',
+    userId: metadata.userId,
+    transactionId: recorded.transactionId,
+  };
 }
 
 export async function handleInvoicePaymentSucceeded(
@@ -549,75 +527,47 @@ export async function handleChargeDispute(
     return { success: false, error: 'No charge ID in dispute' };
   }
 
-  // A redelivered dispute must not reverse the credits, record the chargeback or email the owner twice (#1409).
-  return withPaymentEvent(`dispute:${dispute.id}`, () => applyChargeDispute(dispute, chargeId));
-}
-
-async function applyChargeDispute(dispute: Stripe.Dispute, chargeId: string): Promise<HandlerResult> {
-  const transaction = await storage.getPaymentTransactionByGatewayId('stripe', chargeId);
-
-  if (transaction) {
-    const recorded = await storage.getTransactionRefunds(transaction.id);
-    if (recorded.some((refund) => refund.gatewayRefundId === dispute.id)) {
-      return { success: true, action: 'dispute_already_processed', userId: transaction.userId, transactionId: transaction.id };
-    }
-    const userId = transaction.userId;
-    const user = await storage.getUser(userId);
-    
-    let creditsReversed = 0;
-    if (transaction.type === 'credits' && transaction.creditsAwarded && user) {
-      creditsReversed = transaction.creditsAwarded;
-      const newCredits = Math.max(0, user.credits - creditsReversed);
-      await storage.updateUserCredits(userId, newCredits);
-    }
-    
-    await storage.createRefund({
-      transactionId: transaction.id,
-      userId,
-      amount: transaction.amount,
-      currency: transaction.currency,
-      gateway: 'stripe',
-      gatewayRefundId: dispute.id,
-      reason: 'chargeback',
-      initiatedBy: 'gateway',
-      status: 'completed',
-      creditsReversed: creditsReversed > 0 ? creditsReversed : undefined,
-      metadata: {
-        userSuspended: true,
-        disputeReason: dispute.reason || 'unknown',
-        disputeStatus: dispute.status,
-        disputeAmount: dispute.amount,
-      },
-    });
-    
-    await storage.updatePaymentTransaction(transaction.id, { status: 'refunded' });
-    await storage.updateUser(userId, { isActive: false });
-
-    await PaymentAuditService.logDisputeOpened(
-      'stripe',
-      userId,
-      transaction.id,
-      dispute.id,
-      dispute.amount / 100,
-      transaction.currency,
-      dispute.reason
-    );
-    
-    try {
-      await emailService.sendAccountSuspended(userId, `Chargeback dispute: ${dispute.reason || 'Unknown reason'}`);
-    } catch (emailError: any) {
-      logger.error(`❌ [Stripe] Failed to send account suspended email:`);
-    }
-
-    return { 
-      success: true, 
-      action: 'user_suspended_chargeback',
-      userId,
-      transactionId: transaction.id,
-    };
+  // The credit reversal, chargeback record, refunded status and suspension commit together, once per dispute (#1409).
+  const recorded = await recordStripeChargeback(pool, {
+    chargeId,
+    disputeId: dispute.id,
+    reason: dispute.reason || null,
+    status: dispute.status || null,
+    disputeAmount: dispute.amount,
+  });
+  if (recorded.outcome === 'no_transaction') {
+    return { success: false, error: 'Transaction not found for dispute' };
+  }
+  if (recorded.outcome === 'already_recorded') {
+    return { success: true, action: 'dispute_already_processed', userId: recorded.userId, transactionId: recorded.transactionId };
   }
 
-  return { success: false, error: 'Transaction not found for dispute' };
+  // The audit line and email follow the commit and never undo it; a redelivered dispute sends neither.
+  try {
+    await PaymentAuditService.logDisputeOpened(
+      'stripe',
+      recorded.userId,
+      recorded.transactionId,
+      dispute.id,
+      dispute.amount / 100,
+      recorded.currency,
+      dispute.reason
+    );
+  } catch (auditError: any) {
+    logger.error(`❌ [Stripe] Chargeback recorded, but the audit line failed:`, auditError);
+  }
+  try {
+    await emailService.sendAccountSuspended(recorded.userId, `Chargeback dispute: ${dispute.reason || 'Unknown reason'}`);
+  } catch (emailError: any) {
+    logger.error(`❌ [Stripe] Failed to send account suspended email:`);
+  }
+
+  return { 
+    success: true, 
+    action: 'user_suspended_chargeback',
+    userId: recorded.userId,
+    transactionId: recorded.transactionId,
+  };
 }
 
 export async function handleChargeRefunded(
