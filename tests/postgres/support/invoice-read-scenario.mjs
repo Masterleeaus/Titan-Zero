@@ -16,7 +16,7 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0097_service_invoice_payment_reversals'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0097_service_invoice_payment_reversals'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member'),('suspended'),('revoked'),($1),($2)",[U,X]);
  await db.query("UPDATE users SET is_active=false WHERE id='suspended'");
@@ -32,6 +32,7 @@ try{
  // Populate historical invoices before the later visit completion guard is installed.
  // All quote and invoice constraints remain enabled; this is a disposable DB only.
  const ids=[];
+ const exactInvoiceId='abcdefab-cdef-4abc-8def-abcdefabcdef';
  for(let n=0;n<101;n++){
   const j=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,total_cents,currency) VALUES($1,$2,'Historical job','draft',11000,'AUD') RETURNING id",[A,customer])).rows[0].id;
   const q=(await db.query("INSERT INTO estimates(company_id,client_id,currency,subtotal_cents,tax_cents,total_cents) VALUES($1,$2,'AUD',10000,1000,11000) RETURNING id",[A,customer])).rows[0].id;
@@ -39,10 +40,10 @@ try{
   await db.query("UPDATE estimates SET status='approved' WHERE id=$1",[q]);
   await db.query("UPDATE estimates SET work_order_id=$2 WHERE id=$1",[q,j]);
   await db.query("UPDATE work_orders SET status='completed',completed_at=now() WHERE id=$1",[j]);
-  const row=(await db.query("INSERT INTO service_invoices(company_id,quote_id,work_order_id,client_id,currency,subtotal_cents,tax_cents,total_cents,updated_at) VALUES($1,$2,$3,$4,'AUD',10000,1000,11000,$5) RETURNING id",[A,q,j,customer,new Date(Date.UTC(2026,0,1,0,n))])).rows[0];
+  const row=(await db.query("INSERT INTO service_invoices(company_id,quote_id,work_order_id,client_id,currency,subtotal_cents,tax_cents,total_cents,updated_at,id) VALUES($1,$2,$3,$4,'AUD',10000,1000,11000,$5,COALESCE($6::uuid,gen_random_uuid())) RETURNING id",[A,q,j,customer,new Date(Date.UTC(2026,0,1,0,n)),n===0?exactInvoiceId:null])).rows[0];
   ids.push(row.id);
  }
- for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0086_booking_calendar_settings','0088_booking_series'])await db.query(readMigration(m));
+ for(const m of ['0049_job_visits','0050_business_api_authority','0051_quote_price_snapshots','0078_service_payment_methods','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0086_booking_calendar_settings','0088_booking_series','0092_service_invoice_share_links'])await db.query(readMigration(m));
  process.env.DATABASE_URL=scratch.url;
  delete process.env.AUTH_DATABASE_URL;
  delete process.env.AUTH_SECRETS_ISOLATED;
@@ -89,6 +90,17 @@ try{
  const found=await call('GET','/invoices/'+ids[0],owner);
  assert.equal(found.id,ids[0]);assert.equal(found.companyId,A);assert.equal(found.clientId,customer);
  assert.equal(found.totalCents,11000);
+ assert.equal(ids[0],exactInvoiceId);
+ const upper='/invoices/'+exactInvoiceId.toUpperCase();
+ const lower='/invoices/'+exactInvoiceId;
+ const before=(await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n;
+ for(const action of ['', '/payments', '/payment-instructions', '/share-link']){
+  const expected=await call('GET',lower+action,owner);
+  assert.deepEqual(await call('GET',upper+action,owner),expected);
+  await call('GET',upper+action,other,undefined,404);
+  await call('GET',upper+action,member,undefined,403);
+ }
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM audit_logs')).rows[0].n,before);
  assert.deepEqual(await call('GET','/invoices?limit=50&offset=100',other),[]);
  await call('GET','/invoices/'+ids[0],other,undefined,404);
  await call('GET','/invoices/'+ids[0],member,undefined,403);

@@ -137,8 +137,8 @@ export default function ToolsPage() {
     },
     {
       id: "appointments",
-      title: t('toolsPage.tools.appointments.title', 'Appointments'),
-      description: t('toolsPage.tools.appointments.description', 'Manage appointment bookings from your AI agents and forms.'),
+      title: "Legacy appointment history",
+      description: "Review historical flow appointments. Current bookings belong in native Bookings.",
       icon: Calendar,
       iconColor: "text-rose-600 dark:text-rose-400",
       iconBg: "bg-rose-500/10 dark:bg-rose-500/20",

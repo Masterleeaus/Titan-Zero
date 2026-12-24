@@ -35,7 +35,7 @@ import {
 import { SiStripe, SiRazorpay, SiPaypal } from "react-icons/si";
 import { useTranslation } from "react-i18next";
 import { Link, useSearch } from "wouter";
-import { FRONT_DESK_CONNECT_PATH, commercialPlanOf, frontDeskPlanChoice, frontDeskPlans } from "@/lib/front-desk-links";
+import { FRONT_DESK_CONNECT_PATH, commercialPlanOf, frontDeskPlanChoice, frontDeskLaunchOffers } from "@/lib/front-desk-links";
 
 const PaystackIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -174,7 +174,29 @@ declare global {
   }
 }
 
+/** Sale discovery is held until a separately reviewed versioned commercial policy exists.
+ * Do not mount the legacy provider/checkout component from this route while the hold is active.
+ * Billing owns existing subscription status, cancellation, receipts and explicit credit purchases.
+ */
 export function UpgradePlansContent() {
+  const frontDesk = frontDeskPlanChoice(useSearch());
+  return (
+    <Card className="p-6 space-y-3" data-testid="subscription-discovery-held">
+      <h2 className="text-xl font-semibold">{frontDesk.forFrontDesk ? "Plans for your Front Desk plugin" : "Company subscription"}</h2>
+      <p>New subscriptions and plan changes are paused. Existing subscriptions and their cancellation remain in Billing.</p>
+      {frontDesk.trial && <p className="text-muted-foreground" data-testid="front-desk-trial-note">Trials are not open. Your Free plugin keeps working independently.</p>}
+      <div className="space-y-2" data-testid="front-desk-plans-note">
+        <p>Your Free WordPress scheduling and enquiry plugin keeps working independently; optional pairing does not require a paid subscription. Connected booking still requires verified permission and availability.</p>
+        <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">Connect your site</Link>
+      </div>
+    </Card>
+  );
+}
+
+/** Unmounted legacy subscription UI: retained as historical source for a future approved catalogue.
+ * No route or billing surface may call this candidate until the sale policy is separately reviewed.
+ */
+export function LegacySubscriptionOffersCandidate() {
   const { t } = useTranslation();
   // Opened from the Front Desk plugin (/app/front-desk/upgrade, #707): show only its paid plans.
   const frontDesk = frontDeskPlanChoice(useSearch());
@@ -585,7 +607,7 @@ export function UpgradePlansContent() {
   const currentPlanName = subscription?.plan?.name || user?.planType || "free";
   const currentPlan = subscription?.plan || plans?.find((p) => p.name === currentPlanName);
 
-  const sortedPlans = frontDesk.forFrontDesk ? frontDeskPlans(plans || []) : [...(plans || [])].sort((a, b) => {
+  const sortedPlans = frontDesk.forFrontDesk ? frontDeskLaunchOffers(plans || []) : [...(plans || [])].sort((a, b) => {
     if (a.name === "free") return -1;
     if (b.name === "free") return 1;
     return parseFloat(a.monthlyPrice) - parseFloat(b.monthlyPrice);
@@ -741,21 +763,15 @@ export function UpgradePlansContent() {
           </p>
           {frontDesk.trial && (
             <p className="text-muted-foreground mt-1" data-testid="front-desk-trial-note">
-              {t('upgradePage.frontDesk.trialNotOpen', "Trials aren't open yet. You can choose a plan now, or come back to this link later.")}
+              {t('upgradePage.frontDesk.trialNotOpen', "Trials are not open. Your Free plugin keeps working independently.")}
             </p>
           )}
           <p className="text-muted-foreground mt-1">
-            {sortedPlans.length > 0
-              ? t('upgradePage.frontDesk.next', 'After you subscribe, connect your WordPress site so it can use your plan.')
-              : t('upgradePage.frontDesk.none', 'The Front Desk plans are not on sale yet. Your plugin keeps working on Free.')}
-            {sortedPlans.length > 0 && (
-              <>
-                {' '}
-                <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">
-                  {t('upgradePage.frontDesk.connect', 'Connect your site')}
-                </Link>
-              </>
-            )}
+            {t('upgradePage.frontDesk.none', 'New paid subscriptions are not on sale. Your Free plugin keeps working independently; optional pairing does not require a paid subscription. Connected booking still requires verified permission and availability.')}
+            {' '}
+            <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">
+              {t('upgradePage.frontDesk.connect', 'Connect your site')}
+            </Link>
           </p>
         </div>
       )}

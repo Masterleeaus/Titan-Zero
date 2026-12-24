@@ -22,6 +22,7 @@ import { eq, and, or, sql } from 'drizzle-orm';
 import { ElevenLabsService } from '../../services/elevenlabs';
 import { ElevenLabsPoolService } from '../../services/elevenlabs-pool';
 import { logger } from '../../utils/logger';
+import { legacyAppointmentWritesHeld } from '../../modules/comms/legacy-appointment-hold';
 import { recordWebhookReceived } from '../../engines/payment/webhook-helper';
 import { deductCallCreditsForElevenLabs, triggerCallCompletedWebhook } from '../webhooks/helpers';
 import { resyncSinglePhoneCredentials } from '../../services/elevenlabs-phone-resync';
@@ -221,6 +222,8 @@ export async function processPostCallTranscription(res: Response, ctx: ElevenLab
         }
       }
 
+      // #1351: retired calendar records cannot be relinked or mark a new call booked.
+      if (!legacyAppointmentWritesHeld()) {
       // Check if any appointments were booked during this call and link them
       // This handles the case where appointment is booked during call but call record
       // doesn't exist yet when the appointment webhook fires
@@ -329,9 +332,11 @@ export async function processPostCallTranscription(res: Response, ctx: ElevenLab
         // Don't fail the webhook - this is a non-critical enhancement
       }
 
+      }
+
       // Refresh appointment tool date context for incoming agents (background, non-blocking)
       // This ensures the tool has the current date for "tomorrow" calculations on the next call
-      if (callRecord.callDirection === 'incoming' && agent_id) {
+      if (!legacyAppointmentWritesHeld() && callRecord.callDirection === 'incoming' && agent_id) {
         import('../../services/elevenlabs').then(({ ElevenLabsService }) => {
           // Find the agent's credential to create the service
           import('../../services/elevenlabs-pool').then(({ ElevenLabsPoolService }) => {

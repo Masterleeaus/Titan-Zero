@@ -17,63 +17,41 @@ import { eq, and, sql } from "drizzle-orm";
 import { agents, incomingConnections, sipPhoneNumbers, plivoPhoneNumbers } from "@shared/schema";
 import { getPluginStatus } from "../plugins/loader";
 import { logger } from '../utils/logger';
-import { canAccessCampaign } from "./campaign-routes-shared";
+import { nativeCampaignActorScope,nativeCampaignHistoryScope } from "./native-campaign-history-scope";
+import { exportNativeCampaignHistory, LegacyContactsAccessDenied,readNativeCampaignList,readNativeCampaignDetail } from "../storage";
+import { CampaignContactRefusal } from "../modules/campaigns/native-campaign-contacts";
+import { CompanyScopeError } from "../middleware/company-scope";
+import {nativeDraftOperation,nativeCampaignCoreFailure} from "./native-campaign-core-guard";
 
 export function createCampaignCoreRoutes(ctx: RouteContext): Router {
   const router = Router();
-  const { db, storage, authenticateHybrid, escapeCSV } = ctx;
-  // Get all campaigns
-  router.get("/api/campaigns", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const allCampaigns = await storage.getUserCampaigns(req.userId!);
-      const deletedCampaigns = await storage.getUserDeletedCampaigns(req.userId!);
-      
-      const activeCount = allCampaigns.length;
-      const deletedCount = deletedCampaigns.length;
-
-      const requestsPagination = req.query.page !== undefined || req.query.pageSize !== undefined;
-      
-      if (requestsPagination) {
-        const page = parseInt(req.query.page as string, 10) || 1;
-        const pageSize = parseInt(req.query.pageSize as string, 10) || 25;
-        const offset = (page - 1) * pageSize;
-
-        const totalItems = allCampaigns.length;
-        const totalPages = Math.ceil(totalItems / pageSize);
-
-        const paginatedCampaigns = allCampaigns.slice(offset, offset + pageSize);
-
-        res.json({
-          data: paginatedCampaigns,
-          pagination: {
-            page,
-            pageSize,
-            totalItems,
-            totalPages
-          }
-        });
-      } else {
-        res.json(allCampaigns);
-      }
-    } catch (error: any) {
-      logger.error("Get campaigns error:", error);
-      res.status(500).json({ error: "Failed to get campaigns" });
-    }
+  const { db, storage, authenticateToken } = ctx;
+  // Native exact actor/company lists, no unscoped fallback.
+  router.get("/api/campaigns", authenticateToken, async (req:AuthRequest,res:Response)=>{
+    res.setHeader("Cache-Control","private, no-store");
+    try{
+      const scope=nativeCampaignActorScope(req);
+      const parse=(value:unknown,fallback:number,max:number)=>{
+        if(value===undefined)return fallback;
+        if(typeof value!=="string"||!/^\d{1,6}$/.test(value)||Number(value)<1||Number(value)>max)
+          throw new CampaignContactRefusal(400,"Invalid campaign pagination");
+        return Number(value);
+      };
+      const requested=req.query.page!==undefined||req.query.pageSize!==undefined;
+      const page=parse(req.query.page,1,10000),pageSize=parse(req.query.pageSize,25,100);
+      const rows=await readNativeCampaignList(scope);
+      if(!requested)return res.json(rows);
+      return res.json({data:rows.slice((page-1)*pageSize,page*pageSize),pagination:{page,pageSize,totalItems:rows.length,totalPages:Math.ceil(rows.length/pageSize)}});
+    }catch(error){return nativeCampaignCoreFailure(error,res);}
   });
-
-  // Get deleted campaigns
-  router.get("/api/campaigns/deleted", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const deletedCampaigns = await storage.getUserDeletedCampaigns(req.userId!);
-      res.json(deletedCampaigns);
-    } catch (error: any) {
-      logger.error("Get deleted campaigns error:", error);
-      res.status(500).json({ error: "Failed to get deleted campaigns" });
-    }
+  router.get("/api/campaigns/deleted", authenticateToken, async (req:AuthRequest,res:Response)=>{
+    res.setHeader("Cache-Control","private, no-store");
+    try{return res.json(await readNativeCampaignList(nativeCampaignActorScope(req),true));}
+    catch(error){return nativeCampaignCoreFailure(error,res);}
   });
 
   // Restore a deleted campaign
-  router.patch("/api/campaigns/:id/restore", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.patch("/api/campaigns/:id/restore", authenticateToken, nativeDraftOperation("restore"), async (req: AuthRequest, res: Response) => {
     try {
       const campaign = await storage.getCampaignIncludingDeleted(req.params.id);
       
@@ -100,7 +78,7 @@ export function createCampaignCoreRoutes(ctx: RouteContext): Router {
   });
 
   // Create campaign
-  router.post("/api/campaigns", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.post("/api/campaigns", authenticateToken, nativeDraftOperation("create"), async (req: AuthRequest, res: Response) => {
     try {
       const { name, type, goal, script, flowId, agentId, voiceId, phoneNumberId, sipPhoneNumberId, plivoPhoneNumberId, scheduledFor,
         retryEnabled, retryMaxAttempts, retryIntervalMinutes, retryOnNoAnswer, retryOnBusy, retryOnFailed,
@@ -308,94 +286,34 @@ export function createCampaignCoreRoutes(ctx: RouteContext): Router {
     }
   });
 
-  // Get single campaign
-  router.get("/api/campaigns/:id", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const campaign = await storage.getCampaign(req.params.id);
-      if (!canAccessCampaign(campaign, req)) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      res.json(campaign);
-    } catch (error: any) {
-      logger.error("Get campaign error:", error);
-      res.status(500).json({ error: "Failed to get campaign" });
-    }
+  // Native metadata detail, exact active campaign and current manager.
+  router.get("/api/campaigns/:id",authenticateToken,async(req:AuthRequest,res:Response)=>{
+    res.setHeader("Cache-Control","private, no-store");
+    try{return res.json(await readNativeCampaignDetail(nativeCampaignHistoryScope(req,req.params.id)));}
+    catch(error){return nativeCampaignCoreFailure(error,res);}
   });
 
-  // Export campaign data
-  router.get("/api/campaigns/:id/export", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const campaign = await storage.getCampaign(req.params.id);
-      if (!campaign || !canAccessCampaign(campaign, req)) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      const callsList = await storage.getCampaignCalls(campaign.id);
-      
-      const contactIds = callsList.map(c => c.contactId).filter(Boolean) as string[];
-      const uniqueContactIds = Array.from(new Set(contactIds));
-      const contactsArray = await Promise.all(
-        uniqueContactIds.map(id => storage.getContact(id))
-      );
-      
-      const contactMap = new Map(
-        contactsArray.filter(Boolean).map(c => [c!.id, c])
-      );
-      
-      const headers = [
-        "Contact Name",
-        "Phone Number",
-        "Email",
-        "Call Status",
-        "Lead Classification",
-        "Duration (seconds)",
-        "Call Started",
-        "Call Ended",
-        "Transcript",
-        "AI Summary",
-        "Error Message"
-      ];
-
-      const csvRows = [headers.join(",")];
-
-      for (const call of callsList) {
-        const contact = call.contactId ? contactMap.get(call.contactId) : undefined;
-        const fullName = contact ? `${contact.firstName} ${contact.lastName || ""}`.trim() : "";
-        const phone = contact?.phone || "";
-        const email = contact?.email || "";
-        
-        const row = [
-          escapeCSV(fullName),
-          escapeCSV(phone),
-          escapeCSV(email),
-          escapeCSV(call.status || ""),
-          escapeCSV(call.classification || ""),
-          call.duration || 0,
-          escapeCSV(call.startedAt ? new Date(call.startedAt).toISOString() : ""),
-          escapeCSV(call.endedAt ? new Date(call.endedAt).toISOString() : ""),
-          escapeCSV(call.transcript || ""),
-          escapeCSV(call.aiSummary || ""),
-          ""
-        ];
-        
-        csvRows.push(row.join(","));
-      }
-
-      const csv = csvRows.join("\n");
-      const filename = `campaign-${campaign.name.replace(/[^a-z0-9]/gi, '-')}-${new Date().toISOString().split('T')[0]}.csv`;
-      
-      res.setHeader("Content-Type", "text/csv");
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      res.send(csv);
-    } catch (error: any) {
-      logger.error("Export campaign error:", error);
-      res.status(500).json({ error: "Failed to export campaign" });
+  // Scoped, read-only campaign summary export. Transcript/recording export
+  // remains held until its separate consent and retention policy is verified.
+  router.get("/api/campaigns/:id/export", authenticateToken, async (req:AuthRequest,res:Response)=>{
+    res.setHeader("Cache-Control","private, no-store");
+    try{
+      const scope=nativeCampaignHistoryScope(req,req.params.id);
+      const csv=await exportNativeCampaignHistory(scope);
+      const filename=`campaign-${scope.campaignId}-${new Date().toISOString().slice(0,10)}.csv`;
+      res.setHeader("Content-Type","text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition",`attachment; filename="${filename}"`);
+      return res.send(csv);
+    }catch(error){
+      if(error instanceof LegacyContactsAccessDenied||error instanceof CompanyScopeError)return res.status(403).json({error:"Native company membership required"});
+      if(error instanceof CampaignContactRefusal)return res.status(error.status).json({error:error.message});
+      logger.error("Scoped campaign history export failed",error);
+      return res.status(500).json({error:"Could not export campaign history"});
     }
   });
 
   // Update campaign
-  router.patch("/api/campaigns/:id", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.patch("/api/campaigns/:id", authenticateToken, nativeDraftOperation("edit"), async (req: AuthRequest, res: Response) => {
     try {
       const campaign = await storage.getCampaign(req.params.id);
       if (!campaign || campaign.userId !== req.userId) {
@@ -501,7 +419,7 @@ export function createCampaignCoreRoutes(ctx: RouteContext): Router {
   });
 
   // Delete campaign
-  router.delete("/api/campaigns/:id", authenticateHybrid, async (req: AuthRequest, res: Response) => {
+  router.delete("/api/campaigns/:id", authenticateToken, nativeDraftOperation("archive"), async (req: AuthRequest, res: Response) => {
     try {
       const campaign = await storage.getCampaign(req.params.id);
       if (!campaign || campaign.userId !== req.userId) {

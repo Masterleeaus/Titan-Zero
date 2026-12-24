@@ -11,6 +11,7 @@
  * ============================================================
  */
 
+import { publicSubscriptionCatalogue } from "../engines/payment/subscription-sale-hold";
 import { Router, Request, Response } from "express";
 import { RouteContext, AuthRequest, escapeCSV } from "./common";
 import { logger } from '../utils/logger.ts';
@@ -27,7 +28,7 @@ export function createSubscriptionRoutes(ctx: RouteContext): Router {
   router.get("/api/plans", async (req: Request, res: Response) => {
     try {
       const plans = await storage.getAllPlans();
-      res.json(plans);
+      res.json(publicSubscriptionCatalogue(plans));
     } catch (error: any) {
       logger.error("Get plans error:", error);
       res.status(500).json({ error: "Failed to get plans" });
@@ -38,7 +39,7 @@ export function createSubscriptionRoutes(ctx: RouteContext): Router {
   router.get("/api/subscriptions/plans", authenticateHybrid, async (req: AuthRequest, res: Response) => {
     try {
       const plans = await storage.getAllPlans();
-      res.json(plans);
+      res.json(publicSubscriptionCatalogue(plans));
     } catch (error: any) {
       logger.error("Get subscription plans error:", error);
       res.status(500).json({ error: "Failed to get subscription plans" });

@@ -27,6 +27,10 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
+import { campaignMatchesWorkspace, scopedCampaignContactAction } from "@/lib/scoped-campaign-contacts";
+import {fetchNativeCampaignMetadata} from "@/lib/native-campaign-read";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 
 interface Contact {
   id: string;
@@ -54,6 +58,8 @@ interface Call {
 }
 
 interface Campaign {
+  companyId?:string|null;
+  userId?:string|null;
   id: string;
   name: string;
   type: string;
@@ -102,32 +108,42 @@ export default function CampaignDetail() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const currentUser = AuthStorage.getUser();
+  const workspace=useWorkspaceNavigation();
   const isAdmin = currentUser?.role === 'admin';
 
-  const { data: campaign, isLoading: campaignLoading } = useQuery<Campaign>({
-    queryKey: [`/api/campaigns/${id}`],
-    enabled: !!id,
+  const coreReadable=workspace.manager&&!!workspace.companyId&&!!workspace.actorId;
+  const campaignQuery=useQuery<Campaign>({
+    queryKey:[`/api/campaigns/${id}`,workspace.companyId,workspace.actorId],
+    queryFn:()=>fetchNativeCampaignMetadata<Campaign>(workspace,`/api/campaigns/${id}`),
+    enabled:!!id&&coreReadable,retry:false,staleTime:0,gcTime:0,
     refetchInterval: (query) => {
       const data = query.state.data as Campaign | undefined;
       return data?.status === 'running' || data?.status === 'in-progress' ? 3000 : false;
     },
   });
 
-  const { data: contacts = [], isLoading: contactsLoading } = useQuery<Contact[]>({
-    queryKey: [`/api/campaigns/${id}/contacts`],
-    enabled: !!id,
-    refetchInterval: (query) => {
-      return campaign?.status === 'running' || campaign?.status === 'in-progress' ? 5000 : false;
-    },
+  const campaignLoading=coreReadable&&campaignQuery.isFetching;
+  const campaign=coreReadable&&campaignQuery.isSuccess&&!campaignQuery.isFetching?campaignQuery.data:undefined;
+  const canReadContacts=campaignMatchesWorkspace(workspace,campaign);
+  const contactQuery = useQuery<Contact[]>({
+    queryKey: [`/api/campaigns/${id}/contacts`,workspace.companyId,workspace.actorId],
+    queryFn:async()=> (await apiRequest("GET",`/api/campaigns/${id}/contacts`,undefined,{expectedCompanyId:workspace.companyId,expectedActorId:workspace.actorId})).json(),
+    enabled: !!id && canReadContacts,retry:false,staleTime:0,gcTime:0,
+    refetchInterval: () => campaign?.status === 'running' || campaign?.status === 'in-progress' ? 5000 : false,
   });
+  const contactsLoading=canReadContacts && contactQuery.isLoading;
+  const contacts=canReadContacts&&!contactQuery.isFetching&&!contactQuery.isError?contactQuery.data??[]:[];
 
-  const { data: calls = [] } = useQuery<Call[]>({
-    queryKey: [`/api/campaigns/${id}/calls`],
-    enabled: !!id,
-    refetchInterval: (query) => {
-      return campaign?.status === 'running' || campaign?.status === 'in-progress' ? 3000 : false;
-    },
+  const historyQuery=useQuery<Call[]>({
+    queryKey:[`/api/campaigns/${id}/calls`,workspace.companyId,workspace.actorId],
+    queryFn:async()=> (await apiRequest("GET",`/api/campaigns/${id}/calls`,undefined,scopedCampaignContactAction(workspace,campaign))).json(),
+    enabled:!!id&&canReadContacts,retry:false,staleTime:0,gcTime:0,
+    refetchInterval:()=>campaign?.status==="running"||campaign?.status==="in-progress"?3000:false,
   });
+  const historyAvailable=canReadContacts&&historyQuery.isSuccess&&!historyQuery.isFetching;
+  const calls=historyAvailable?historyQuery.data??[]:[];
+  const historyMessage=!canReadContacts?"Open this campaign in its native company and account to view call history.":
+    historyQuery.isError?(historyQuery.error instanceof Error?historyQuery.error.message:"Could not load campaign history."):"Loading scoped call history...";
 
   const pauseMutation = useMutation({
     mutationFn: async () => apiRequest("POST", `/api/campaigns/${id}/pause`),
@@ -222,8 +238,8 @@ export default function CampaignDetail() {
   });
 
   const { data: batchJobData, isLoading: batchLoading } = useQuery<{ batchJob: BatchJobRecord | null; stats: BatchJobStats }>({
-    queryKey: [`/api/campaigns/${id}/batch`],
-    enabled: !!id && !!campaign,
+    queryKey: [`/api/campaigns/${id}/batch/held`,workspace.companyId,workspace.actorId],
+    enabled:false,
     refetchInterval: (query) => {
       const data = query.state.data;
       const status = data?.batchJob?.status;
@@ -231,53 +247,27 @@ export default function CampaignDetail() {
     },
   });
 
-  const handleExportCSV = async () => {
-    try {
-      const headers: Record<string, string> = {};
-      const authHeader = AuthStorage.getAuthHeader();
-      if (authHeader) {
-        headers['Authorization'] = authHeader;
-      }
-      
-      const response = await fetch(`/api/campaigns/${id}/export`, {
-        headers
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to export campaign");
-      }
-
-      const contentDisposition = response.headers.get('Content-Disposition');
-      let filename = `campaign-export-${new Date().toISOString().split('T')[0]}.csv`;
-      if (contentDisposition) {
-        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
-        if (filenameMatch) {
-          filename = filenameMatch[1];
-        }
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      toast({
-        title: t('campaignDetail.toast.exportSuccess'),
-        description: t('campaignDetail.toast.exportSuccessDesc'),
-      });
-    } catch (error) {
-      toast({
-        title: t('campaignDetail.toast.exportFailed'),
-        description: t('campaignDetail.toast.exportFailedDesc'),
-        variant: "destructive",
-      });
+  const handleExportCSV=async()=>{
+    try{
+      if(!campaign||!canReadContacts)throw new Error("Open the campaign in its native company and account before exporting.");
+      const scope=scopedCampaignContactAction(workspace,campaign);
+      const response=await apiRequest("GET",`/api/campaigns/${id}/export`,undefined,scope);
+      const blob=await response.blob();
+      // Do not deliver a delayed download after a company/account switch.
+      checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(),scope.expectedCompanyId,scope.expectedActorId);
+      const disposition=response.headers.get("Content-Disposition");
+      const match=disposition?.match(/filename="(campaign-[A-Za-z0-9_-]{1,128}-\d{4}-\d{2}-\d{2}\.csv)"/);
+      const filename=match?.[1]??`campaign-history-${new Date().toISOString().slice(0,10)}.csv`;
+      const url=window.URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      try{link.href=url;link.download=filename;document.body.appendChild(link);link.click();}
+      finally{link.remove();window.URL.revokeObjectURL(url);}
+      toast({title:"Scoped campaign history exported",description:"Raw transcripts, summaries and recording URLs are not included."});
+    }catch(error){
+      toast({title:t("campaignDetail.toast.exportFailed"),description:error instanceof Error?error.message:"Could not export campaign history.",variant:"destructive"});
     }
   };
+
 
   if (campaignLoading || contactsLoading) {
     return (
@@ -296,7 +286,7 @@ export default function CampaignDetail() {
         </Button>
         <Card className="p-16 text-center">
           <h3 className="text-lg font-semibold mb-2">{t('campaignDetail.notFound')}</h3>
-          <p className="text-muted-foreground">{t('campaignDetail.notFoundDesc')}</p>
+          <p className="text-muted-foreground" role="alert">{!coreReadable?"Select a company where you are an active owner or administrator.":campaignQuery.isError?"Unable to verify this campaign in your current workspace.":t('campaignDetail.notFoundDesc')}</p>
         </Card>
       </div>
     );
@@ -387,7 +377,7 @@ export default function CampaignDetail() {
               variant="outline" 
               data-testid="button-pause"
               onClick={() => pauseMutation.mutate()}
-              disabled={pauseMutation.isPending}
+              disabled title="Provider pause is unavailable; verify actual provider status"
             >
               {pauseMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -402,7 +392,7 @@ export default function CampaignDetail() {
               variant="outline" 
               data-testid="button-resume"
               onClick={() => resumeMutation.mutate()}
-              disabled={resumeMutation.isPending}
+              disabled title="Provider activation is temporarily unavailable"
             >
               {resumeMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -417,7 +407,7 @@ export default function CampaignDetail() {
               variant="outline" 
               data-testid="button-retry"
               onClick={() => resumeMutation.mutate()}
-              disabled={resumeMutation.isPending}
+              disabled title="Provider activation is temporarily unavailable"
             >
               {resumeMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -432,7 +422,7 @@ export default function CampaignDetail() {
               variant="destructive" 
               data-testid="button-stop"
               onClick={() => stopMutation.mutate()}
-              disabled={stopMutation.isPending}
+              disabled title="Provider stop is unavailable; verify actual provider status"
             >
               {stopMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -442,13 +432,14 @@ export default function CampaignDetail() {
               {t('campaignDetail.actions.stopCampaign')}
             </Button>
           )}
-          <Button variant="outline" onClick={handleExportCSV} data-testid="button-export">
+          <Button variant="outline" onClick={handleExportCSV} disabled={!canReadContacts} data-testid="button-export">
             <Download className="h-4 w-4 mr-2" />
             {t('campaignDetail.actions.exportCSV')}
           </Button>
         </div>
       </div>
 
+      <p className="rounded border p-3" role="status">Campaign dispatch, test calls, pause and cancellation are held. No stop request is sent by this screen. If a campaign may be running, verify its actual provider status immediately.</p>
       <div>
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-3xl font-semibold text-foreground">{campaign.name}</h1>
@@ -612,7 +603,7 @@ export default function CampaignDetail() {
                       variant="outline"
                       size="sm"
                       onClick={() => cancelBatchMutation.mutate()}
-                      disabled={cancelBatchMutation.isPending}
+                      disabled title="Provider cancellation is unavailable; verify actual provider status"
                       data-testid="button-cancel-batch"
                     >
                       {cancelBatchMutation.isPending ? (
@@ -628,7 +619,7 @@ export default function CampaignDetail() {
                       variant="outline"
                       size="sm"
                       onClick={() => retryBatchMutation.mutate()}
-                      disabled={retryBatchMutation.isPending}
+                      disabled title="Provider retry is temporarily unavailable"
                       data-testid="button-retry-batch"
                     >
                       {retryBatchMutation.isPending ? (
@@ -751,8 +742,8 @@ export default function CampaignDetail() {
                 </div>
               ) : (
                 <div className="text-center py-4 text-muted-foreground">
-                  <p>{t('campaignDetail.batch.unavailable')}</p>
-                  <p className="text-xs mt-1">{t('campaignDetail.batch.jobId')}: {campaign.batchJobId}</p>
+                  <p role="status">Provider batch details are temporarily unavailable until scoped access is verified.</p>
+
                 </div>
               )}
             </Card>
@@ -851,6 +842,7 @@ export default function CampaignDetail() {
             </Card>
           </div>
 
+          {historyAvailable?
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-6" data-testid="card-lead-quality-distribution">
               <h3 className="text-lg font-semibold mb-4">{t('campaignDetail.analytics.leadQualityDistribution')}</h3>
@@ -930,6 +922,7 @@ export default function CampaignDetail() {
               </div>
             </Card>
           </div>
+          :<Card className="p-4"><p role={historyQuery.isError?"alert":"status"}>{historyMessage}</p></Card>}
         </TabsContent>
 
         <TabsContent value="recipients">
@@ -984,8 +977,8 @@ export default function CampaignDetail() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            {getCallStatusIcon(contact.id)}
-                            <span className="text-sm">{getCallStatus(contact.id)}</span>
+                            {historyAvailable?getCallStatusIcon(contact.id):null}
+                            <span className="text-sm">{historyAvailable?getCallStatus(contact.id):"History unavailable"}</span>
                           </div>
                         </TableCell>
                         {campaign?.retryEnabled && (
@@ -1002,17 +995,7 @@ export default function CampaignDetail() {
                           </TableCell>
                         )}
                         <TableCell>
-                          {call && (
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => setLocation(`/app/calls/${call.id}`)}
-                              data-testid={`button-view-call-${contact.id}`}
-                            >
-                              <PhoneCall className="h-4 w-4 mr-2" />
-                              {t('common.view')}
-                            </Button>
-                          )}
+                          {call&&<span className="text-sm text-muted-foreground">Detailed call view held</span>}
                         </TableCell>
                       </TableRow>
                     );
@@ -1020,7 +1003,7 @@ export default function CampaignDetail() {
                   {contacts.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={campaign?.retryEnabled ? 8 : 7} className="text-center text-muted-foreground py-8">
-                        {t('campaignDetail.recipients.noContacts')}
+                        {!canReadContacts ? "Native owner or administrator access in this campaign company is required to view campaign contacts." : contactQuery.isError ? "Could not load contacts for this company." : contactQuery.isFetching ? "Loading contacts..." : t('campaignDetail.recipients.noContacts')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -1031,6 +1014,7 @@ export default function CampaignDetail() {
         </TabsContent>
 
         <TabsContent value="lead-quality" className="space-y-4">
+          {historyAvailable?<>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="p-6" data-testid="card-hot-leads">
               <div className="flex items-center gap-4">
@@ -1144,15 +1128,7 @@ export default function CampaignDetail() {
                             {call.duration ? `${Math.floor(call.duration / 60)}:${(call.duration % 60).toString().padStart(2, '0')}` : "—"}
                           </TableCell>
                           <TableCell>
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => setLocation(`/app/calls/${call.id}`)}
-                              data-testid={`button-view-lead-call-${call.id}`}
-                            >
-                              <PhoneCall className="h-4 w-4 mr-2" />
-                              {t('campaignDetail.leads.viewCall')}
-                            </Button>
+                            <span className="text-sm text-muted-foreground">Detailed call view held</span>
                           </TableCell>
                         </TableRow>
                       );
@@ -1168,6 +1144,7 @@ export default function CampaignDetail() {
               </Table>
             </div>
           </Card>
+          </>:<Card className="p-4"><p role={historyQuery.isError?"alert":"status"}>{historyMessage}</p></Card>}
         </TabsContent>
       </Tabs>
     </div>

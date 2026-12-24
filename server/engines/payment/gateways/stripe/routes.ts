@@ -187,64 +187,43 @@ router.post('/confirm-payment', authenticateToken, async (req: AuthRequest, res:
       return res.status(404).json({ error: 'Package not found' });
     }
 
-    // Check if payment was already processed (prevent duplicates)
-    const existingTx = await storage.getPaymentTransactionByGatewayId('stripe', paymentIntent.id);
-    if (existingTx) {
+    // The payment row, credit ledger row and balance commit together; the webhook for the same payment uses the
+    // same transaction and lock, so whichever arrives second records nothing (#1409).
+    const currencyConfig = await getStripeCurrency();
+    const amount = (paymentIntent.amount / 100).toFixed(2);
+    const recorded = await storage.recordStripeCreditPurchase({
+      userId,
+      gatewayId: paymentIntent.id,
+      packageId,
+      credits,
+      amount,
+      currency: currencyConfig.currency.toUpperCase(),
+      paymentDescription: `${pkg.name} - ${credits} Credits`,
+      creditDescription: `Purchased ${pkg.name}`,
+    });
+    if (!recorded.created) {
+      const existingTx = await storage.getPaymentTransactionByGatewayId('stripe', paymentIntent.id);
       return res.json({
         success: true,
         status: 'already_processed',
-        transactionId: existingTx.id,
-        type: existingTx.type,
-        credits: existingTx.creditsAwarded,
+        transactionId: recorded.transactionId,
+        type: existingTx?.type ?? 'credits',
+        credits: existingTx?.creditsAwarded ?? credits,
       });
     }
 
+    // Audit, invoice and email follow the commit and never undo it.
     try {
-      await storage.addCreditsAtomic(userId, credits, `Purchased ${pkg.name}`, paymentIntent.id);
-
-      // Get currency config for transaction record
-      const currencyConfig = await getStripeCurrency();
-      const amount = (paymentIntent.amount / 100).toFixed(2);
-
-      // Create payment transaction record
-      const creditTransaction = await storage.createPaymentTransaction({
-        userId,
-        type: 'credits',
-        gateway: 'stripe',
-        gatewayTransactionId: paymentIntent.id,
-        amount,
-        currency: currencyConfig.currency.toUpperCase(),
-        creditPackageId: packageId,
-        description: `${pkg.name} - ${credits} Credits`,
-        creditsAwarded: credits,
-        status: 'completed',
-        completedAt: new Date(),
-      });
-
-      await PaymentAuditService.logCreditsAwarded(
-        'stripe',
-        userId,
-        creditTransaction.id,
-        credits,
-        { packageName: pkg.name, amount: parseFloat(amount) }
-      );
-
-      // Generate invoice and send email
-      try {
-        await generateInvoiceForTransaction(creditTransaction.id);
-        await emailService.sendPurchaseConfirmation(creditTransaction.id);
-      } catch (emailError: any) {
-        logger.error('Failed to send credits purchase confirmation email', emailError, 'Stripe');
+      if (recorded.creditsAdded) {
+        await PaymentAuditService.logCreditsAwarded('stripe', userId, recorded.transactionId, credits, { packageName: pkg.name, amount: parseFloat(amount) });
       }
-
-      res.json({ success: true, credits });
-    } catch (error: any) {
-      if (error.message?.includes('unique') || error.message?.includes('duplicate')) {
-        res.json({ success: true, alreadyProcessed: true });
-      } else {
-        throw error;
-      }
+      await generateInvoiceForTransaction(recorded.transactionId);
+      await emailService.sendPurchaseConfirmation(recorded.transactionId);
+    } catch (followUpError) {
+      logger.error('Credits recorded, but the audit line, invoice or confirmation failed', followUpError, 'Stripe');
     }
+
+    res.json({ success: true, credits });
   } catch (error: any) {
     logger.error('Confirm payment error', error, 'Stripe');
     res.status(500).json({ error: 'Failed to confirm payment' });

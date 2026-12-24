@@ -10,6 +10,7 @@
  * ============================================================
  */
 
+import { legacyAppointmentWritesHeld, legacyAppointmentToolUnavailable } from "../../../modules/comms/legacy-appointment-hold";
 import type { 
   OpenAIVoice, 
   OpenAIRealtimeModel, 
@@ -268,6 +269,7 @@ export class OpenAIAgentFactory {
         required: ['contactName', 'contactPhone', 'appointmentDate', 'appointmentTime'],
       },
       handler: async (params: Record<string, unknown>) => {
+        if (legacyAppointmentWritesHeld()) return legacyAppointmentToolUnavailable();
         try {
           // Auto-fill caller phone if AI didn't provide one or sent a placeholder
           if (callerPhone && (!params.contactPhone || params.contactPhone === 'USE_CALLER_NUMBER' || params.contactPhone === 'same')) {
@@ -1157,6 +1159,7 @@ LANGUAGE DETECTION: You have automatic language detection enabled. Listen carefu
         case 'book_appointment':
           // Use the full appointment handler - delegate to addAppointmentTool's handler logic
           handler = async (params: Record<string, unknown>) => {
+            if (legacyAppointmentWritesHeld()) return legacyAppointmentToolUnavailable();
             try {
               logger.info(`[Appointment Tool] Booking via hydrated tool`);
               

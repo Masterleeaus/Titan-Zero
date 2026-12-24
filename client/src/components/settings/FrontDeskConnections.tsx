@@ -14,6 +14,7 @@ import { Copy, Loader2, Plus, RefreshCw, Unplug } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { verifyBookingGrant, verifyBookingGrantSave, type BookingGrant, type BookingGrantChange } from "@/lib/front-desk-booking-grant";
+import { verifyPaidGrant, verifyPaidGrantSave, type PaidGrant, type PaidGrantChange } from "@/lib/front-desk-paid-grant";
 
 /**
  * Settings > Front Desk: connect Titan Zero Front Desk WordPress sites to this company.
@@ -72,55 +73,48 @@ function CopyBlock({ text, testId }: { text: string; testId: string }) {
   );
 }
 
-type PaidGrant = { assistant: boolean; team: boolean; revision:string;pairedAt:string };
-type GrantChange = Omit<PaidGrant,"pairedAt">;
-function verifyGrant(value:PaidGrant,connection:Connection):PaidGrant {
-  if(!value || typeof value.assistant!=="boolean" || typeof value.team!=="boolean" ||
-    typeof value.revision!=="string" || !/^-?\d{1,16}(?:\.\d{1,6})?:(?:none|-?\d{1,16}(?:\.\d{1,6})?)$/.test(value.revision) ||
-    !connection.pairedAt || value.pairedAt!==connection.pairedAt) throw new Error("Site pairing changed. Refresh the connected sites.");
-  return value;
-}
-function PaidSitePermissions({ connection,scope }: { connection: Connection;scope:Scope }) {
+export function PaidSitePermissions({ connection,scope }: { connection: Connection;scope:Scope }) {
   const { t } = useTranslation();
-  const { toast } = useToast();
+  const client=useQueryClient();
+  const [reloadRequired,setReloadRequired]=useState(false);
+  const [notice,setNotice]=useState("");
   const url = `${PATH}/${connection.id}/paid-grant`;
   const key=[PATH,scope.companyId,scope.actorId,connection.id,"paid-grant",connection.pairedAt];
   const grant = useQuery<PaidGrant>({
-    queryKey: key, queryFn: async () => verifyGrant((await readJson<{ grant: PaidGrant }>("GET", url,scope)).grant,connection),
+    queryKey: key, queryFn: async () => verifyPaidGrant(await readJson<unknown>("GET", url,scope),scope.companyId,scope.actorId,connection.id,connection.pairedAt),
     staleTime:0,gcTime:0,retry:false,refetchOnMount:"always",refetchOnWindowFocus:true,
   });
   const save = useMutation({
-    mutationFn: async (value: GrantChange) => verifyGrant((await readJson<{grant:PaidGrant}>("PUT",url,scope,value)).grant,connection),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: [PATH,scope.companyId,scope.actorId] });
-      toast({ title: t("settings.frontDesk.grantSaved", "Site permissions saved") });
-    },
-    onError: () => {
-      void queryClient.invalidateQueries({ queryKey: [PATH,scope.companyId,scope.actorId] });
-      toast({ title: t("settings.frontDesk.grantFailed", "Could not save site permissions"), variant: "destructive" });
-    },
+    mutationFn: async ({previous,change}:{previous:PaidGrant;change:PaidGrantChange}) => verifyPaidGrantSave(await readJson<unknown>("PUT",url,scope,change),previous,change),
+    onSuccess: saved => { client.setQueryData(key,saved);setNotice("Site permissions saved."); },
+    onError: () => { setNotice("Site permission save could not be confirmed. Reload before trying again.");setReloadRequired(true);void grant.refetch(); },
+    retry:false,
   });
   const value = grant.isFetchedAfterMount && !grant.isError ? grant.data : undefined;
+  const blocked=save.isPending||grant.isFetching||reloadRequired||!value;
+  const reload=async()=>{const refreshed=await grant.refetch();if(refreshed.isSuccess){setReloadRequired(false);setNotice("");}};
   return (
     <div className="basis-full rounded-md bg-muted/40 p-3 space-y-2" data-testid={`front-desk-paid-grant-${connection.id}`}>
       <div className="text-sm font-medium">{t("settings.frontDesk.paidGrant", "Hosted AI permissions")}</div>
-      <p className="text-xs text-muted-foreground">{t("settings.frontDesk.paidGrantDescription", "Authorise this site separately for Assistant drafts and Team runs. A paid plan, site consent and available hosted runtime are still required. Re-pairing clears these permissions.")}</p>
+      <p className="text-xs text-muted-foreground">{t("settings.frontDesk.paidGrantDescription", "Site permissions are separate from paid access. A verified existing company subscription, site consent and available hosted runtime are still required. Re-pairing clears these permissions.")}</p>
       {grant.isLoading && <p className="text-xs text-muted-foreground">{t("settings.frontDesk.grantLoading", "Checking permissions…")}</p>}
-      {grant.isError && <p className="text-xs text-destructive">{t("settings.frontDesk.grantUnavailable", "Permissions unavailable. No grant is assumed.")}</p>}
+      {grant.isError && <p role="alert" className="text-xs text-destructive">{t("settings.frontDesk.grantUnavailable", "Permissions unavailable. No grant is assumed.")}</p>}
       {value && !grant.isError && (
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={value.assistant} disabled={save.isPending || grant.isFetching}
-              onChange={(e) => save.mutate({ revision:value.revision,team:value.team,assistant:e.target.checked })} />
+            <input type="checkbox" checked={value.assistant} disabled={blocked}
+              onChange={(e) => {if(!blocked){setNotice("");save.mutate({previous:value,change:{revision:value.revision,team:value.team,assistant:e.target.checked}});}}} />
             {t("settings.frontDesk.assistantGrant", "Assistant")}
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={value.team} disabled={save.isPending || grant.isFetching}
-              onChange={(e) => save.mutate({ revision:value.revision,assistant:value.assistant,team:e.target.checked })} />
+            <input type="checkbox" checked={value.team} disabled={blocked}
+              onChange={(e) => {if(!blocked){setNotice("");save.mutate({previous:value,change:{revision:value.revision,assistant:value.assistant,team:e.target.checked}});}}} />
             {t("settings.frontDesk.teamGrant", "Agent Teams")}
           </label>
         </div>
       )}
+      {(reloadRequired||grant.isError)&&<Button size="sm" variant="outline" disabled={grant.isFetching||save.isPending} onClick={()=>void reload()}>Reload site permissions</Button>}
+      {notice&&<p role={reloadRequired?"alert":"status"}>{notice}</p>}
     </div>
   );
 }
@@ -194,7 +188,7 @@ function ScopedFrontDeskConnections({scope}:{scope:Scope}) {
     onSuccess: (answer) => { setShown(answer); setLabel(""); refresh(); },
     // The plan's connected-site limit (#707): 3 on Assistant, 10 on Agent Teams, 1 before a plan is bought.
     onError: (error: unknown) => error instanceof Error && error.message === "site_limit"
-      ? toast({ title: t("settings.frontDesk.siteLimit", "Your plan's site limit is reached"), description: t("settings.frontDesk.siteLimitBody", "Assistant connects up to 3 sites and Agent Teams up to 10. Disconnect a site you no longer use, or change your plan."), variant: "destructive" })
+      ? toast({ title: t("settings.frontDesk.siteLimit", "Your plan's site limit is reached"), description: t("settings.frontDesk.siteLimitBody", "Disconnect a site you no longer use, or review your existing company subscription. New subscription sales are currently paused."), variant: "destructive" })
       : failed(),
   });
   const newCode = useMutation({
@@ -218,7 +212,7 @@ function ScopedFrontDeskConnections({scope}:{scope:Scope}) {
         <div>
           <h3 className="text-lg font-semibold">{t("settings.frontDesk.title", "Titan Zero Front Desk")}</h3>
           <p className="text-sm text-muted-foreground">
-            {t("settings.frontDesk.description", "Connect a WordPress site running the Front Desk plugin so it can use Titan Zero for its AI answers.")}
+            {t("settings.frontDesk.description", "Optionally pair your WordPress site for verified connected booking or existing entitled hosted features. Your standalone Free plugin does not require a Titan Zero connection.")}
           </p>
         </div>
         <form

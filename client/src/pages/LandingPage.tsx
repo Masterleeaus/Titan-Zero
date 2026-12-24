@@ -8,6 +8,7 @@ import { PLATFORM_UI_NAME } from "@shared/brand";
 import { useBranding } from "@/components/BrandingProvider";
 import { useSeoSettings } from "@/hooks/useSeoSettings";
 import { isFirstPartyMarketing, resolveLandingSeo } from "@/lib/landing-seo";
+import { marketingPlans } from "@/lib/marketing-plans";
 
 const workflow = [
   { label: "Enquiry", icon: MessageSquareText },
@@ -34,29 +35,13 @@ const smartTasks = [
   "Job completion checks and invoice preparation",
 ];
 
-const plans = [
-  {
-    name: "Free",
-    label: "Local-first",
-    detail: "Smart Tasks for dependable routine work, with no Titan-hosted AI processing.",
-  },
-  {
-    name: "Assistant",
-    label: "Reactive support",
-    detail: "An on-demand assistant for questions, drafts and work you choose to confirm.",
-  },
-  {
-    name: "Team",
-    label: "Proactive workforce",
-    detail: "A governed team of Sales, Operations and Finance agents with approvals and oversight.",
-  },
-];
 
 export default function LandingPage() {
   const { branding } = useBranding();
   const { hostname, origin } = window.location;
   const { data: seoSettings } = useSeoSettings(!isFirstPartyMarketing(hostname));
-  const seo = resolveLandingSeo({ hostname, origin, appName: branding.app_name || PLATFORM_UI_NAME, settings: seoSettings });
+  const marketingSeo = resolveLandingSeo({ hostname, origin, appName: branding.app_name || PLATFORM_UI_NAME, settings: seoSettings });
+  const seo = window.location.pathname === "/" ? marketingSeo : { ...marketingSeo, canonicalUrl: undefined, noIndex: true, noFollow: true, structuredDataProduct: undefined };
 
   return (
     <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]" data-testid="landing-page">
@@ -220,7 +205,7 @@ export default function LandingPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Local by default</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Bookings and customer records stay in WordPress unless an administrator enables a disclosed external service.</p></article>
-              <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Optional connected plans</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Assistant and Team are Titan Zero capabilities, not separate paid plugin downloads. One Titan Zero subscription connects managed AI across the native platform and your connected WordPress workflow.</p></article>
+              <article className="rounded-xl border border-[#232A33] bg-[#12161B] p-5"><h3 className="font-semibold">Optional connected plans</h3><p className="mt-2 text-sm leading-6 text-[#AAB4C0]">Assistant and Team are Titan Zero capabilities, not separate paid plugin downloads. One company subscription is the commercial authority for connected native and WordPress workflows, subject to verified setup and approved budgets.</p></article>
             </div>
           </div>
         </section>
@@ -228,12 +213,12 @@ export default function LandingPage() {
         <section className="px-5 py-20 sm:px-8 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Choose how much assistance you want</p>
-              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">A clear path from helpful tasks to a governed AI team.</h2>
-              <p className="mt-4 leading-7 text-[#AAB4C0]">Free stays useful on its own. Paid tiers add assistance and proactive coordination, with business-level budgets and limits.</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8B95A5]">Commercial segments</p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">A plan for each stage of your business.</h2>
+              <p className="mt-4 leading-7 text-[#AAB4C0]">Free stays useful on its own. The five business segments define operating scope; Assistant and Team are capabilities governed by verified entitlement, owner budgets and limits.</p>
             </div>
-            <div className="mt-10 grid gap-4 lg:grid-cols-3">
-              {plans.map((plan) => (
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {marketingPlans.map((plan) => (
                 <article key={plan.name} className="rounded-xl border border-[#232A33] bg-[#12161B] p-6">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8B95A5]">{plan.label}</p>
                   <h3 className="mt-3 text-2xl font-semibold">{plan.name}</h3>

@@ -3,19 +3,19 @@ import { z } from "zod";
 import { pool } from "../../db";
 import { authenticateToken, type AuthRequest } from "../../middleware/auth";
 import { withTenant, type TenantPool, type TenantQueryClient } from "../../infrastructure/database/tenant-context";
-import { decodeCommercialGrant, usableCommercialGrant } from "../../workforce/runtime/commercial-entitlement.ts";
 import { getTenantJobCompletionReview, changeTenantJobCompletionReview, JobCompletionReviewError } from "../../workforce/smart-tasks/job-completion-runner.ts";
 import { logger } from "../../utils/logger";
 import { businessHandler, BusinessHttpError } from "../../modules/business/business-http.mjs";
-import { unchangedBusinessRow } from "../../modules/business/business-mutation-result.mjs";
 import { listServices, createService, createServiceOnce, readService, replaceService } from "../../modules/business/service-catalogue.mjs";
 import { isServiceLabel } from "../../modules/business/service-label.mjs";
 import { suggestStarter } from "../../modules/business/onboarding-starter.mjs";
-import { planQuoteTransition } from "../../modules/business/quote-lifecycle.mjs";
-import { createCatalogueQuote, quoteProjection } from "../../modules/business/quote-create-store.mjs";
+import { createCatalogueQuote } from "../../modules/business/quote-create-store.mjs";
+import { QUOTE_COLUMNS, transitionQuote } from "../../modules/business/quote-read.ts";
+import { businessHasPaidPlan } from "../../modules/business/paid-plan.ts";
 import { createMultilineQuote } from "../../modules/business/multiline-quote-store.mjs";
-import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
+import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
+import { JOB_COLUMNS, VISIT_COLUMNS } from "../../modules/business/job-read.ts";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
 import { reverseServicePayment } from "../../modules/business/service-invoice-reversal-store.mjs";
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
@@ -73,6 +73,9 @@ const quoteId = z.object({quoteId:uuid}).strict();
 const jobId = z.object({jobId:uuid}).strict();
 const visitId = z.object({jobId:uuid,visitId:uuid}).strict();
 const invoiceId = z.object({invoiceId:uuid}).strict();
+// PostgreSQL returns canonical lowercase UUIDs. Normalize validated read references
+// before strict receipt/instruction scope checks, without changing mutation inputs.
+const invoiceReadId = z.object({invoiceId:uuid.transform(id=>id.toLowerCase())}).strict();
 const invoicePaymentId = z.object({invoiceId:uuid,paymentId:uuid}).strict();
 // Whole-receipt reversal (#1115): an owner records why a receipt was wrong; nothing is deleted or refunded.
 const paymentReversal = z.object({
@@ -80,9 +83,9 @@ const paymentReversal = z.object({
   reason: z.string().trim().min(1).max(1000),
   confirmedReversal: z.literal(true),
 }).strict();
-const quoteColumns = quoteProjection + ',booking_id AS "bookingId",booking_version AS "bookingVersion",booking_starts_at AS "bookingStartsAt",booking_ends_at AS "bookingEndsAt",booking_staff_user_id AS "bookingStaffUserId",booking_visit_id AS "bookingVisitId",to_jsonb(estimates)->>\'supersedes_quote_id\' AS "supersedesQuoteId"';
-const jobColumns = 'id,company_id AS "companyId",client_id AS "clientId",property_id AS "propertyId",title,status,total_cents AS "totalCents",currency,completed_at AS "completedAt"';
-const visitColumns = 'id,company_id AS "companyId",work_order_id AS "workOrderId",assigned_user_id AS "assignedUserId",status,scheduled_start AS "scheduledStart",scheduled_end AS "scheduledEnd",arrived_at AS "arrivedAt",completed_at AS "completedAt",tech_notes AS "techNotes"';
+const quoteColumns = QUOTE_COLUMNS;
+const jobColumns = JOB_COLUMNS;
+const visitColumns = VISIT_COLUMNS;
 const invoiceColumns = 'id,company_id AS "companyId",quote_id AS "quoteId",work_order_id AS "workOrderId",client_id AS "clientId",status,currency,subtotal_cents AS "subtotalCents",tax_cents AS "taxCents",total_cents AS "totalCents",paid_cents AS "paidCents",due_at AS "dueAt",issued_at AS "issuedAt",paid_at AS "paidAt"';
 
 export function registerBusinessWorkflowRoutes(app: Express): void {
@@ -98,10 +101,7 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   // These are non-AI business actions: no provider credential, AI budget or dispatch is required.
   // The security-definer reader checks the scoped tenant and locks the commercial
   // admission key on this same connection. Never borrow a second pool connection.
-  const paidPlan = async (companyId: string, client: TenantQueryClient) => {
-    const result = await client.query("SELECT * FROM public.company_ai_commercial_grants($1::uuid)", [companyId]);
-    return usableCommercialGrant(decodeCommercialGrant(companyId, result.rows));
-  };
+  const paidPlan = (companyId: string, client: TenantQueryClient) => businessHasPaidPlan(companyId, client);
   const paidActions = new Set(["business.quote.create","business.invoice.create"]);
   const register = (method: "get"|"post"|"patch"|"put", path: string, parse, run, action: string|null = null, resource = (data,input)=>data.id, shouldAudit = (data,input)=>true, requiredRole: "owner"|"admin"|null = null) => {
     const handler = businessHandler({transact,parse,run,action,resource,shouldAudit,requiredRole,paidPlan:action&&paidActions.has(action)?paidPlan:null,log:error=>logger.error("[Business workflow] request failed",error)});
@@ -181,14 +181,7 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
     (c,co,i)=>inspectBookingQuoteReissue(c,co,i.quoteId));
   register("post","/quotes/:quoteId/reissue",input(quoteId,z.object({expectedVersion:z.number().int().min(1).max(2147483647),confirmed:z.literal(true)}).strict()),
     (c,co,i)=>reissueBookingQuote(c,co,i.quoteId,i.expectedVersion),"business.quote.create",data=>data.quote.id,data=>data.created !== false);
-  register("patch","/quotes/:quoteId/status",input(quoteId,z.object({status:quoteStatus}).strict()),async(c,co,i)=>{
-    const q=await lockQuoteForTransition(c,co,i.quoteId,i.status);
-    if(!q)return null;
-    const plan=planQuoteTransition(co,q,i.status,q.transactionTime);
-    if(!plan){const {transactionTime,...row}=q;return unchangedBusinessRow(row);}
-    // 0047 owns sent_at; do not round-trip PostgreSQL microseconds through JS Date.
-    return (await c.query('UPDATE estimates SET status=$3,updated_at=now() WHERE company_id=$1 AND id=$2 RETURNING '+quoteColumns,[co,i.quoteId,plan.status])).rows[0]??null;
-  },"business.quote.transition");
+  register("patch","/quotes/:quoteId/status",input(quoteId,z.object({status:quoteStatus}).strict()),(c,co,i)=>transitionQuote(c,co,i.quoteId,i.status),"business.quote.transition");
   register("post","/quotes/:quoteId/job",input(quoteId,z.object({title:z.string().trim().min(1).max(200)}).strict()),(c,co,i)=>createJobWithBookingVisit(c,co,i.quoteId,i.title),"business.job.create",data=>data.id,data=>data.created !== false);
   register("get","/jobs",input(empty),async(c,co)=>(await c.query('SELECT '+jobColumns+' FROM work_orders WHERE company_id=$1 ORDER BY updated_at DESC,id DESC LIMIT 100',[co])).rows);
   register("get","/jobs/:jobId",req=>({...checked(jobId,req.params),...checked(empty,req.query)}),
@@ -253,15 +246,15 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   }).strict();
   register("get","/invoices",req=>checked(invoiceListQuery,req.query),
     async(c,co,i)=>(await c.query('SELECT '+invoiceColumns+' FROM service_invoices WHERE company_id=$1 ORDER BY updated_at DESC,id DESC LIMIT $2 OFFSET $3',[co,i.limit??100,i.offset??0])).rows);
-  register("get","/invoices/:invoiceId",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     async(c,co,i)=>(await c.query('SELECT '+invoiceColumns+' FROM service_invoices WHERE company_id=$1 AND id=$2',[co,i.invoiceId])).rows[0]??null);
   // Recorded receipts only; read-only, admin-only and company-scoped like the invoice read.
-  register("get","/invoices/:invoiceId/payments",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/payments",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
-  register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
   // Customer view link (#1115): the secret is returned once on creation; reads show status only.
-  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
   register("post","/invoices/:invoiceId/share-link",input(invoiceId),
     (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");

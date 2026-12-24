@@ -38,8 +38,12 @@ export type V1Route = Readonly<{
   /** Schema of one item; list routes return {data: item[], nextCursor}. */
   response: ZodType;
   list?: boolean;
+  /** Needs a current paid plan (Assistant or Agent Teams); 402 PAID_PLAN_REQUIRED otherwise. */
+  paidPlan?: boolean;
   /** Default: owner or admin of the business. 'member' admits any current member, including staff. */
   requiredRole?: 'owner' | 'member' | null;
+  /** Sends Cache-Control: no-store, as the desk routes do for personal staff and settings reads. */
+  noStore?: boolean;
   audit?: Readonly<{ action: string; resource?: (data: Record<string, unknown>, input: V1Input) => string; shouldAudit?: (data: Record<string, unknown>, input: V1Input) => boolean }>;
   run: (client: TenantQueryClient, companyId: string, input: V1Input, actor: string) => Promise<unknown>;
 }>;
@@ -81,6 +85,8 @@ export type V1Deps = Readonly<{
   transact: <T>(companyId: string, work: (client: TenantQueryClient) => Promise<T>) => Promise<T>;
   authenticate: RequestHandler;
   rateLimit: RequestHandler;
+  /** Checked on the same tenant connection after the role check, before any work. Must fail closed. */
+  paidPlan?: (companyId: string, client: TenantQueryClient) => Promise<boolean>;
   log?: (error: unknown) => void;
 }>;
 
@@ -99,6 +105,7 @@ export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
   const handler = businessHandler({
     transact: deps.transact,
     requiredRole: route.requiredRole ?? null,
+    paidPlan: route.paidPlan ? (deps.paidPlan ?? (async () => false)) : null,
     action: route.audit?.action ?? null,
     resource: route.audit ? (route.audit.resource ?? ((data: Record<string, unknown>) => data.id as string)) : null,
     shouldAudit: route.audit?.shouldAudit ?? (() => true),
@@ -116,7 +123,10 @@ export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
   });
   const run = handler as unknown as (req: Request, res: MinimalResponse) => Promise<unknown>;
   // The promise is returned so callers and tests can await the response; Express ignores it.
-  return ((req: Request, res: Response) => run(req, adapter(res, route.list === true))) as RequestHandler;
+  return ((req: Request, res: Response) => {
+    if (route.noStore) res.setHeader('Cache-Control', 'no-store');
+    return run(req, adapter(res, route.list === true));
+  }) as RequestHandler;
 }
 
 export function mountV1Routes(app: Express, routes: readonly V1Route[], deps: V1Deps): void {

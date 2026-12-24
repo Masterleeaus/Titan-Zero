@@ -25,7 +25,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, Loader2, Clock, Calendar, CheckCircle2, Target, RotateCcw } from "lucide-react";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
-import { AuthStorage } from "@/lib/auth-storage";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
+import { scopedCampaignContactAction, uploadScopedCampaignContacts, type CampaignContactActionScope } from "@/lib/scoped-campaign-contacts";
 import { TimezoneEnforcementModal } from "@/components/TimezoneEnforcementModal";
 import { PhoneConflictDialog, PhoneConflictState, initialPhoneConflictState } from "./PhoneConflictDialog";
 import { usePluginStatus } from "@/hooks/use-plugin-status";
@@ -96,6 +97,9 @@ interface SipPhoneNumber {
 export function CreateCampaignDialog({ open, onOpenChange }: CreateCampaignDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const workspace=useWorkspaceNavigation();
+  const scopeKey=`${workspace.companyId}:${workspace.actorId}`;
+  const [csvScope,setCsvScope]=useState("");
   const { isSipPluginEnabled } = usePluginStatus();
   const [animationState, setAnimationState] = useState<'idle' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
@@ -189,47 +193,24 @@ export function CreateCampaignDialog({ open, onOpenChange }: CreateCampaignDialo
   });
 
   const createMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({scope}:{scope:CampaignContactActionScope;file:File|null}) => {
       const payload = { ...formData };
       if (payload.flowId) {
         payload.script = "";
       }
-      const res = await apiRequest("POST", "/api/campaigns", payload);
+      const res = await apiRequest("POST", "/api/campaigns", payload,scope);
       return res.json();
     },
-    onSuccess: async (campaign) => {
-      if (csvFile) {
-        const formDataUpload = new FormData();
-        formDataUpload.append("file", csvFile);
-
-        try {
-          const uploadHeaders: Record<string, string> = {};
-          const authHeader = AuthStorage.getAuthHeader();
-          if (authHeader) {
-            uploadHeaders["Authorization"] = authHeader;
-          }
-
-          const res = await fetch(`/api/campaigns/${campaign.id}/contacts/upload`, {
-            method: "POST",
-            headers: uploadHeaders,
-            body: formDataUpload,
-          });
-
-          if (!res.ok) {
-            throw new Error("Failed to upload CSV contacts");
-          }
-        } catch (error) {
-          toast({
-            title: t("campaigns.toast.csvUploadFailed"),
-            description: t("campaigns.toast.csvUploadFailedDesc"),
-            variant: "destructive",
-          });
-        }
+    onSuccess: async (campaign,variables) => {
+      let uploadFailed=false;
+      if(variables.file){
+        try{await uploadScopedCampaignContacts(campaign,variables.file,variables.scope);}
+        catch(error){uploadFailed=true;toast({title:"Campaign created; CSV contacts were not uploaded",description:error instanceof Error?error.message:"Open the campaign to retry.",variant:"destructive"});}
       }
 
       queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
       setAnimationState('success');
-      toast({ title: t("campaigns.toast.createdSuccess") });
+      if(!uploadFailed)toast({ title: t("campaigns.toast.createdSuccess") });
       setTimeout(() => {
         setAnimationState('idle');
         handleClose();
@@ -338,7 +319,11 @@ export function CreateCampaignDialog({ open, onOpenChange }: CreateCampaignDialo
       toast({ title: t("campaigns.toast.pleaseSelectAgent"), variant: "destructive" });
       return;
     }
-    createMutation.mutate();
+    try{
+      if(csvFile&&csvScope!==scopeKey)throw new Error("Your workspace changed. Select the CSV again.");
+      createMutation.mutate({scope:scopedCampaignContactAction(workspace),file:csvFile});
+    }catch(error){toast({title:"Campaign action refused",description:error instanceof Error?error.message:"Check your company session.",variant:"destructive"});}
+
   };
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -364,6 +349,7 @@ export function CreateCampaignDialog({ open, onOpenChange }: CreateCampaignDialo
       />
       <Dialog open={open && !showTimezoneModal} onOpenChange={handleOpenChange}>
         <DialogContent className={`max-w-2xl flex flex-col max-h-[85vh] p-0 gap-0 overflow-hidden ${animationState === 'error' ? 'animate-shake' : ''}`}>
+        {!workspace.manager&&<p role="alert">Select the correct native company and account to manage this campaign.</p>}
           {animationState === 'success' && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-background/90 backdrop-blur-sm">
               <div className="flex flex-col items-center gap-4 animate-in zoom-in-50 fade-in duration-300">
@@ -921,7 +907,8 @@ export function CreateCampaignDialog({ open, onOpenChange }: CreateCampaignDialo
                           id="contacts-csv"
                           type="file"
                           accept=".csv"
-                          onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
+                          onChange={(e)=>{setCsvFile(e.target.files?.[0]||null);setCsvScope(scopeKey);}}
+                          disabled={!workspace.manager}
                           className="hidden"
                           data-testid="input-csv-file"
                         />
@@ -989,7 +976,7 @@ export function CreateCampaignDialog({ open, onOpenChange }: CreateCampaignDialo
               ) : (
                 <Button
                   onClick={handleSubmit}
-                  disabled={createMutation.isPending || !formData.agentId || 
+                  disabled={!workspace.manager || createMutation.isPending || !formData.agentId ||
                     (isElevenLabsSipAgent ? (!isSipPluginEnabled || !formData.sipPhoneNumberId) 
                      : isPlivoAgent ? !formData.plivoPhoneNumberId 
                      : selectedAgent?.telephonyProvider === 'custom-voice-engine' ? false 

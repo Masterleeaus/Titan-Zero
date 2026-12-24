@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Masterleeaus/Scheduling-Enquiries-Manager
-          ref: d3575b67234e8b2187bb34b9fea7db7dab82f6a8
+          ref: 8ff33bf4734b13c65b2e83940f77ca86b6d68a80
           path: pinned-scheduling
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -57,9 +57,9 @@ jobs:
           set -euo pipefail
           export WP_CLI="$RUNNER_TEMP/477-wp-cli.phar" WP_DIR="$RUNNER_TEMP/477-wp" PILOT_ZIP="$RUNNER_TEMP/477-scheduling.zip"
           printf 'WP_CLI=%s\nWP_DIR=%s\nPILOT_ZIP=%s\n' "$WP_CLI" "$WP_DIR" "$PILOT_ZIP" >> "$GITHUB_ENV"
-          test "$(git -C pinned-scheduling rev-parse HEAD)" = d3575b67234e8b2187bb34b9fea7db7dab82f6a8
+          test "$(git -C pinned-scheduling rev-parse HEAD)" = 8ff33bf4734b13c65b2e83940f77ca86b6d68a80
           bash pinned-scheduling/tools/release/build-zip.sh pinned-scheduling/titan-zero-scheduling-enquiries-manager "$PILOT_ZIP"
-          NATIVE_PRODUCTION_BASE=43be8fb34c7e1e486336253d4632ca91d3339e42
+          NATIVE_PRODUCTION_BASE=5390aac563831475b65c6ecffa83a4ef0a3989b3
           git merge-base --is-ancestor "$NATIVE_PRODUCTION_BASE" HEAD
           # The diagnostic may change exactly these four test/workflow files, never native production source.
           diff -u <(printf '%s\n' \
@@ -70,7 +70,7 @@ jobs:
             <(git diff --name-only "$NATIVE_PRODUCTION_BASE" HEAD | sort)
           echo "NATIVE_TEST_HEAD=$(git rev-parse HEAD) NATIVE_PRODUCTION_BASE=$NATIVE_PRODUCTION_BASE"
           # This pin includes the paid-copy update; this diagnostic exercises signed Free only.
-          echo "PLUGIN_PIN=d3575b67234e8b2187bb34b9fea7db7dab82f6a8 ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
+          echo "PLUGIN_PIN=8ff33bf4734b13c65b2e83940f77ca86b6d68a80 ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
           curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$WP_CLI" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
           curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$RUNNER_TEMP/477-wp.zip" https://wordpress.org/latest.zip
           unzip -q "$RUNNER_TEMP/477-wp.zip" -d "$RUNNER_TEMP"

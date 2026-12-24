@@ -1,13 +1,14 @@
 import { normalizePlatformAppName, PLATFORM_UI_NAME } from "../../../shared/brand.ts";
 import type { PublicSeoSettings } from "../hooks/useSeoSettings.ts";
 
-const PUBLIC_HOST = "titanzero.pro";
-const PUBLIC_ORIGIN = "https://titanzero.pro";
+import { PUBLIC_MARKETING_ORIGIN } from "../../../shared/public-plugin-pages.ts";
+const PUBLIC_HOSTS = ["titanzero.io", "www.titanzero.io", "titanzero.pro", "www.titanzero.pro"];
+const PUBLIC_ORIGIN = PUBLIC_MARKETING_ORIGIN;
 const DESCRIPTION = "Run a cleaning business from one connected workspace for enquiries, quotes, bookings, jobs, invoices and payments.";
 const KEYWORDS = ["cleaning business software", "cleaning business management", "cleaning scheduling", "cleaning quotes and jobs"];
 
 export function isFirstPartyMarketing(hostname: string): boolean {
-  return hostname.toLowerCase() === PUBLIC_HOST;
+  return PUBLIC_HOSTS.includes(hostname.toLowerCase());
 }
 
 /** First-party public marketing is product identity; other deployments retain configured branding.
@@ -24,6 +25,7 @@ export function resolveLandingSeo(input: {
       description: DESCRIPTION,
       canonicalUrl: PUBLIC_ORIGIN,
       ogSiteName: PLATFORM_UI_NAME,
+      ogImage: "https://titanzero.io/images/titan-zero-commercial.webp",
       keywords: KEYWORDS,
     };
   }
@@ -45,4 +47,9 @@ export function resolveLandingSeo(input: {
     structuredDataFaq: settings?.structuredDataFaq,
     structuredDataProduct: settings?.structuredDataProduct,
   };
+}
+
+/** Marketing and app origins may share code, but not browser auth state. */
+export function resolveMarketingAppLink(hostname: string, path: "/login" | "/app" | "/admin"): string {
+  return ["titanzero.io", "www.titanzero.io"].includes(hostname.toLowerCase()) ? "https://titanzero.pro/login" : path;
 }
