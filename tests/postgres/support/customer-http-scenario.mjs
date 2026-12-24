@@ -14,7 +14,7 @@ try {
   await setup.connect();
   await ensureRestrictedRole(setup);
   await setup.query(`CREATE TABLE users (
-    id varchar PRIMARY KEY, is_active boolean NOT NULL DEFAULT true, is_deleted boolean NOT NULL DEFAULT false
+    id varchar PRIMARY KEY, name text NOT NULL DEFAULT '', is_active boolean NOT NULL DEFAULT true, is_deleted boolean NOT NULL DEFAULT false
   );
   CREATE TABLE companies (
     id uuid PRIMARY KEY, name text NOT NULL, created_at timestamp NOT NULL DEFAULT now(),
@@ -30,13 +30,14 @@ try {
   await setup.query(readMigration('0041a_company_registry'));
   await setup.query(readMigration('0044_clients_properties'));
   await setup.query(readMigration('0044a_audit_company_scope'));
+  await setup.query(readMigration('0050_business_api_authority'));
   await setup.query("INSERT INTO companies(id,name) VALUES ($1,'Alpha'),($2,'Beta')", [A,B]);
-  await setup.query("INSERT INTO users(id) VALUES ('a-owner'),('a-member'),('b-owner'),('revoked'),('suspended'),('deleted')");
+  await setup.query("INSERT INTO users(id) VALUES ('a-owner'),('a-member'),('b-owner'),('revoked'),('suspended'),('deleted'),('race-read'),('race-write'),('race-delete')");
   await setup.query("UPDATE users SET is_active=false WHERE id='suspended'");
   await setup.query("UPDATE users SET is_deleted=true WHERE id='deleted'");
   await setup.query(`INSERT INTO user_company_memberships(user_id, company_id, role) VALUES
     ('a-owner',$1,'owner'),('a-member',$1,'member'),('b-owner',$2,'owner'),
-    ('revoked',$1,'member'),('suspended',$1,'owner'),('deleted',$1,'owner')`, [A,B]);
+    ('revoked',$1,'member'),('suspended',$1,'owner'),('deleted',$1,'owner'),('race-read',$1,'member'),('race-write',$1,'member'),('race-delete',$1,'admin')`, [A,B]);
 
   // The child is isolated from any deployment connection configuration.
   process.env.DATABASE_URL = scratch.url;
@@ -49,8 +50,18 @@ try {
   authPool = database.authPool;
   const { generateShortAccessToken } = await import('../../../server/middleware/auth.ts');
   const { registerClientRoutes } = await import('../../../server/routes/core/client-routes.ts');
+  const { preserveNativeContactsAuth } = await import('../../../server/plugins/team-management-adapter.ts');
   const app = express();
   app.use(express.json());
+  let legacyAdapterCalls = 0;
+  // If native CRUD ever runs through the optional legacy adapter, this fake
+  // substitutes an invalid parent token and the real native auth must fail.
+  app.use('/api', preserveNativeContactsAuth((req, _res, next) => {
+    legacyAdapterCalls++;
+    req.headers.authorization = 'Bearer synthetic-invalid-parent';
+    next();
+  }));
+  app.get('/api/synthetic-adapter-probe', (_req, res) => res.json({ok:true}));
   registerClientRoutes(app);
   server = await new Promise((resolve,reject) => {
     const s = app.listen(0,'127.0.0.1',()=>resolve(s));
@@ -67,8 +78,12 @@ try {
     });
     const data = await response.json();
     assert.equal(response.status,expected,method+' '+path+' '+JSON.stringify(data));
+    assert.equal(response.headers.get('cache-control'),'no-store',method+' '+path+' must not be cached');
     return data;
   }
+  const probe = await fetch(base+'/api/synthetic-adapter-probe');
+  assert.equal(probe.status,200);
+  assert.equal(legacyAdapterCalls,1,'fake adapter installed on a non-customer path');
   const clients = '/api/desk/clients';
   await call('GET',clients,null,undefined,401);
   await call('GET',clients,'invalid-token',undefined,403);
@@ -90,6 +105,30 @@ try {
   await call('PATCH',path,other,{name:'Cross-company'},404);
   await call('DELETE',path,other,undefined,404);
   await call('PATCH',path,member,{name:'Alpha edited'},200);
+  // Simulate a committed revocation/downgrade after the separate middleware
+  // membership query has returned, but before the real record transaction.
+  const originalQuery = pool.query;
+  async function raceMembership(actor, change, request) {
+    let intercepted = false;
+    pool.query = async function (...args) {
+      const result = await originalQuery.apply(this,args);
+      if (!intercepted && typeof args[0] === 'string' && args[0].includes('FROM public.user_company_memberships m') && args[1]?.[0] === actor) {
+        intercepted = true;
+        await setup.query(change,[actor,A]);
+      }
+      return result;
+    };
+    try { await request(); assert.equal(intercepted,true); }
+    finally { pool.query = originalQuery; }
+  }
+  await raceMembership('race-read',"DELETE FROM user_company_memberships WHERE user_id=$1 AND company_id=$2",
+    () => call('GET',path,token('race-read',A),undefined,403));
+  await raceMembership('race-write',"DELETE FROM user_company_memberships WHERE user_id=$1 AND company_id=$2",
+    () => call('POST',clients,token('race-write',A),{name:'Must not be created'},403));
+  await raceMembership('race-delete',"UPDATE user_company_memberships SET role='member' WHERE user_id=$1 AND company_id=$2",
+    () => call('DELETE',path,token('race-delete',A),undefined,403));
+  assert.equal((await setup.query("SELECT count(*)::int AS n FROM clients WHERE company_id=$1",[A])).rows[0].n,1);
+
   await call('POST',props,other,{address:'Cross-company'},404);
   const property=(await call('POST',props,member,{address:'1 Test Street'},201)).data;
   const propertyPath=props+'/'+property.id;
@@ -112,6 +151,7 @@ try {
     'client.create','client.delete','client.update','property.create','property.delete','property.update',
   ]);
   assert.deepEqual(logs.filter(row=>row.company===B),[{company:B,action:'client.create',resource_id:b.id}]);
+  assert.equal(legacyAdapterCalls,1,'all native customer calls bypass the parent-token adapter');
   console.log('CUSTOMER_HTTP_ACCEPTANCE_OK');
 } finally {
   if (server) await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
