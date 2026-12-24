@@ -49,7 +49,7 @@ try {
     browser.kill();
     await closed.catch(() => {});
   }
-  console.log("Owner booking and paid grant browser: explicit review, foreign/stale receipt reconciliation and confirmed removal passed.");
+  console.log("Owner booking and paid grant browser: explicit review, foreign/stale receipt reconciliation, confirmed removal and held discovery passed.");
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

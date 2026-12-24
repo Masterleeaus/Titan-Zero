@@ -115,7 +115,9 @@ test("the app mounts both plugin links and returns to them after sign-in", () =>
   assert.match(twoStep, /continueFrontDeskIntent\("\/two-step", window\.location\.search\)/);
   assert.match(twoStep, /return frontDeskIntentDestination/);
   const upgrade = readFileSync(new URL("../../client/src/pages/Upgrade.tsx", import.meta.url), "utf8");
-  assert.match(upgrade, /frontDesk\.forFrontDesk \? frontDeskLaunchOffers\(plans \|\| \[\]\)/);
+  const active=upgrade.slice(upgrade.indexOf('export function UpgradePlansContent()'),upgrade.indexOf('export function LegacySubscriptionOffersCandidate()'));
+  assert.match(active,/data-testid="subscription-discovery-held"/);assert.match(active,/href=\{FRONT_DESK_CONNECT_PATH\}/);assert.doesNotMatch(active,/LegacySubscriptionOffersCandidate|useQuery|useMutation|checkout\.razorpay|apiRequest\(/);
+
 });
 
 test("a business owner or admin sees Settings > Front Desk, not only a platform admin", () => {

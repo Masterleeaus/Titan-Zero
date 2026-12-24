@@ -174,7 +174,29 @@ declare global {
   }
 }
 
+/** Sale discovery is held until a separately reviewed versioned commercial policy exists.
+ * Do not mount the legacy provider/checkout component from this route while the hold is active.
+ * Billing owns existing subscription status, cancellation, receipts and explicit credit purchases.
+ */
 export function UpgradePlansContent() {
+  const frontDesk = frontDeskPlanChoice(useSearch());
+  return (
+    <Card className="p-6 space-y-3" data-testid="subscription-discovery-held">
+      <h2 className="text-xl font-semibold">{frontDesk.forFrontDesk ? "Plans for your Front Desk plugin" : "Company subscription"}</h2>
+      <p>New subscriptions and plan changes are paused. Existing subscriptions and their cancellation remain in Billing.</p>
+      {frontDesk.trial && <p className="text-muted-foreground" data-testid="front-desk-trial-note">Trials are not open. Your Free plugin keeps working independently.</p>}
+      <div className="space-y-2" data-testid="front-desk-plans-note">
+        <p>Your Free WordPress scheduling and enquiry plugin keeps working independently; optional pairing does not require a paid subscription. Connected booking still requires verified permission and availability.</p>
+        <Link href={FRONT_DESK_CONNECT_PATH} className="text-indigo-700 dark:text-indigo-300 underline" data-testid="link-front-desk-connect">Connect your site</Link>
+      </div>
+    </Card>
+  );
+}
+
+/** Unmounted legacy subscription UI: retained as historical source for a future approved catalogue.
+ * No route or billing surface may call this candidate until the sale policy is separately reviewed.
+ */
+export function LegacySubscriptionOffersCandidate() {
   const { t } = useTranslation();
   // Opened from the Front Desk plugin (/app/front-desk/upgrade, #707): show only its paid plans.
   const frontDesk = frontDeskPlanChoice(useSearch());

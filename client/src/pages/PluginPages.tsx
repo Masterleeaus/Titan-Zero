@@ -108,7 +108,7 @@ const assistant: PluginPageData = {
   eyebrow: "Titan Zero connected capability",
   title: "Assistant: reactive help for the work you choose to do.",
   description: "The Assistant is a Titan Zero capability for questions, guidance and drafts across the authorised cleaning-business workflow.",
-  intro: "Assistant is a reactive capability within the company subscription, with verified entitlement, site pairing and business permissions.",
+  intro: "Assistant describes a reactive capability within the company subscription. Connected use requires verified entitlement, site pairing, business permissions and supported availability.",
   actionLabel: "View Titan Zero plan details",
   actionHref: "/pricing",
   referenceLink: { href: pluginReadme, label: "Read the plugin's connected-service boundaries" },
@@ -120,8 +120,8 @@ const assistant: PluginPageData = {
     },
     {
       title: "Connection and funding",
-      description: "A site administrator authorises the WordPress connection; Titan Zero manages AI processing under the shared subscription and business controls.",
-      points: ["Pair the WordPress site with its Titan Zero company to share authorised work and customer context.", "Business-level monthly budgets and per-request or domain limits apply to AI processing.", "The business sets a monthly AI budget and per-request, domain and action limits.", "AI activity follows company permissions, budget controls, approval rules and an auditable history."],
+      description: "A site administrator authorises the optional WordPress connection. Eligible managed AI uses Titan Zero’s configured provider funding; explicitly selected BYOK uses the business’s own provider key and provider billing. Both follow one company subscription and owner-approved limits.",
+      points: ["Pair the WordPress site with its Titan Zero company to share authorised work and customer context.", "AI processing follows the same company budget and per-request or domain limits across eligible connected experiences.", "The business owner sets the monthly AI budget and per-request, domain and action limits.", "AI activity follows company permissions, budget controls, approval rules and an auditable history."],
     },
   ],
 };
@@ -130,15 +130,15 @@ const team: PluginPageData = {
   path: pluginRoot + "/team",
   eyebrow: "Titan Zero connected capability",
   title: "Team: governed proactive support for business workflows.",
-  description: "The Team capability describes proactive Sales, Operations and Finance roles to the reactive Assistant capabilities, with human oversight and clear operating limits.",
-  intro: "Agent Teams run within Titan Zero's company identity, permissions, budgets and receipts. They are not additional WordPress plugins or independent subscriptions outside the Titan Zero plan.",
+  description: "Team describes proactive Sales, Operations and Finance roles alongside reactive Assistant capabilities, with human oversight and clear operating limits.",
+  intro: "Eligible Agent Team workflows follow Titan Zero's company identity, permissions, budgets and receipts. They are not additional WordPress plugins or independent subscriptions outside the Titan Zero plan.",
   actionLabel: "View Titan Zero plan details",
   actionHref: "/pricing",
   referenceLink: { href: pluginReadme, label: "Review connected-service details" },
   sections: [
     {
       title: "Proactive work with oversight",
-      description: "Teams can prepare and coordinate routine work inside approved boundaries; humans retain the decisions that require them.",
+      description: "The intended Team scope is to prepare and coordinate routine work inside approved boundaries; humans retain consequential decisions and supported availability must be verified.",
       cards: [
         { title: "Sales", description: "Help qualify enquiries, prepare follow-up and support quote workflow decisions." },
         { title: "Operations", description: "Help coordinate bookings, jobs, staff and completion checks." },
@@ -148,7 +148,7 @@ const team: PluginPageData = {
     {
       title: "Controls and limits",
       description: "Proactive work stays visible and bounded by the business configuration.",
-      points: ["Review approvals, activity and receipts in Titan Zero.", "Pause, stop, escalate and recover work through governed controls.", "AI use follows owner-set budgets and request limits across connected workflows.", "Team activity, approvals and outcomes stay visible in the Titan Zero business workspace."],
+      points: ["Review approvals, activity and receipts in Titan Zero.", "Review available escalation and recovery controls; a local status alone does not establish a provider action was stopped.", "AI use follows owner-set budgets and request limits across connected workflows.", "Team activity, approvals and outcomes stay visible in the Titan Zero business workspace."],
     },
   ],
 };
@@ -204,7 +204,7 @@ const billing: PluginPageData = {
   eyebrow: "One subscription across the platform",
   title: "The local plugin is free. Connected plans belong to Titan Zero.",
   description: "Scheduling & Enquiries Manager has no separate paid plugin download or local feature lock. Assistant and Team are Titan Zero plan capabilities.",
-  intro: "The WordPress plugin remains useful on its own. One company subscription is the commercial authority across app and paired site; connected features follow verified entitlements and owner-approved AI budgets.",
+  intro: "The WordPress plugin remains useful on its own. One company subscription is the commercial authority across app and paired site; connected features follow verified entitlements and owner-approved AI budgets. This page explains capability scope, not a purchase or trial offer.",
   actionLabel: "View Titan Zero plans",
   actionHref: "/pricing",
   sections: [
@@ -216,7 +216,7 @@ const billing: PluginPageData = {
     {
       title: "Connected Assistant and Team",
       description: "Assistant and Team capabilities follow verified native plan entitlements across the app and paired site; they are not separate plan purchases.",
-      points: ["Paid plan checkout, access and cancellation are handled by Titan Zero.", "AI processing is bounded by owner-set monthly business budgets and request or domain limits.", "Managed AI or explicitly selected BYOK uses one approved company budget and request limits across connected experiences.", "Communications provider accounts are customer-funded and billed directly by the selected provider."],
+      points: ["Existing Titan Zero subscription access and cancellation are handled through the business account.", "AI processing is bounded by owner-set monthly business budgets and request or domain limits.", "Eligible managed AI uses Titan Zero’s configured provider funding; explicitly selected BYOK uses the business’s own provider key and provider billing. Both follow one owner-approved company budget and request limits across connected experiences.", "Communications provider accounts are customer-funded and billed directly by the selected provider."],
     },
   ],
 };

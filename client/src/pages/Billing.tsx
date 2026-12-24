@@ -146,7 +146,7 @@ interface CreditTransaction {
 export default function Billing() {
   const search = useSearch();
   // Existing plugin-bought subscriptions retain their owner-scoped management and recovery.
-  // The separate Front Desk upgrade link shows available shared native plans.
+  // The separate Front Desk upgrade link shows held discovery and optional Free pairing.
   return new URLSearchParams(search).get("origin") === "plugin" ? <PluginBilling /> : <NativeBilling />;
 }
 
@@ -221,10 +221,6 @@ function NativeBilling() {
 
   const { data: paymentGateway, isLoading: gatewayLoading } = useQuery<PaymentGatewayConfig>({
     queryKey: ["/api/settings/payment-gateway"],
-  });
-
-  const { data: plans, isLoading: plansLoading } = useQuery<Plan[]>({
-    queryKey: ["/api/plans"],
   });
 
   const { data: subscription, isLoading: subscriptionLoading } = useQuery<UserSubscription | null>({
@@ -539,7 +535,7 @@ function NativeBilling() {
     }
   };
 
-  if (userLoading || plansLoading || subscriptionLoading || packagesLoading || transactionsLoading || gatewayLoading) {
+  if (userLoading || subscriptionLoading || packagesLoading || transactionsLoading || gatewayLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
