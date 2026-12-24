@@ -157,7 +157,9 @@ app.use('/widget', async (req, res, next) => {
     return res.sendStatus(200);
   }
   next();
-}, express.static(path.join(process.cwd(), 'public', 'widget')));
+}, express.static(path.join(process.cwd(), 'public', 'widget')),
+  // The text chat widget (client/src/widget), built by npm run build:widget to dist/widget/titan-chat.js.
+  express.static(path.join(process.cwd(), 'dist', 'widget')));
 
 // Security headers via helmet
 app.use(helmet({

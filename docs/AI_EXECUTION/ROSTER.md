@@ -1,8 +1,8 @@
-> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
+> **Current architecture:** [master roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) and [final product architecture](../FINAL_PRODUCT_ARCHITECTURE.md). Titan Zero is the cleaning-industry business operating system (Learn, Launch, Operate, Expand, Automate, Scale): one native app, one company, records and AI workforce runtime, three portals (Business, Field, Customer), the independent Free Scheduling & Enquiries Manager plugin, and the five public segments in #707.
 
 # Issue and PR claims
 
-Use [START_HERE.md](../../START_HERE.md) for the workflow. The owning issue or PR is the live claim record. [Roster #654](https://github.com/Masterleeaus/Titan-Zero/issues/654) is optional visibility, not an assignment system, source of permission or approval gate. There are no fixed provider/account lanes.
+Use [START_HERE.md](../../START_HERE.md) for the workflow. The owning issue or PR is the live claim record. The [claims snapshot in #636](https://github.com/Masterleeaus/Titan-Zero/issues/636) is optional visibility, not an assignment system, source of permission or approval gate. There are no fixed provider/account lanes.
 
 Post one claim where the work lives:
 

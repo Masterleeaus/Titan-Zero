@@ -1,6 +1,6 @@
 # Shadow writes: design (DECIDED, not yet built)
 
-Status: decided by Jason on 2026-11-03. Build status is in /home/claude/supercharged-fixes-checklist.md.
+Status: decided by Jason on 2026-11-03. Build status is tracked on the owning GitHub issue.
 
 ## Decisions
 1. Agent writes go to shadow copies in the SAME database, not a second database.

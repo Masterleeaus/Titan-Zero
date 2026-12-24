@@ -97,6 +97,6 @@ Each builder's final report is under 150 words and lists:
 2. Tests run, with pass and fail counts, using the hook command above.
 3. Scoped type-check result: passed or failed, with the file list used.
 4. Change requests against `contracts/`, if any. One line each: which file, which name, and why.
-5. Decisions that change behaviour, one line each, so they can be logged in `/home/claude/supercharged-fixes-checklist.md` with the date.
+5. Decisions that change behaviour, one line each, so they can be recorded, with the date, on the owning GitHub issue.
 
 Do not write report files. Put the report in the final message.

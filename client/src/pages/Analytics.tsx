@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
 import { useDemoMode } from "@/components/DemoModeBanner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { LoadError } from "@/components/ui/load-error";
 
 interface TypeBreakdown {
   incoming: number;
@@ -59,7 +60,7 @@ function CallAnalytics() {
   const currentUser = AuthStorage.getUser();
   const isAdmin = currentUser?.role === 'admin';
 
-  const { data: analytics, isLoading, error } = useQuery<AnalyticsData>({
+  const { data: analytics, isLoading, isError, refetch, isFetching } = useQuery<AnalyticsData>({
     queryKey: ['/api/analytics', timeRange, callType],
     queryFn: async () => {
       const headers: Record<string, string> = {};
@@ -141,6 +142,10 @@ function CallAnalytics() {
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
+  }
+
+  if (isError) {
+    return <LoadError what="call analytics" onRetry={() => { void refetch(); }} retrying={isFetching} />;
   }
 
   const {

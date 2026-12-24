@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertInvoiceEditable, planInvoiceAction, planPayment, PaymentOverBalanceError } from '../../server/modules/business/invoice-lifecycle.mjs';
+import { assertInvoiceEditable, planInvoiceAction, planPayment, PaymentOverBalanceError, PaymentAlreadyReversed } from '../../server/modules/business/invoice-lifecycle.mjs';
 const uuid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const A = uuid(1), B = uuid(2), I = uuid(3), P = uuid(4);
 const now = new Date('2026-12-14T07:26:47Z');
@@ -61,4 +61,14 @@ test('tenant mismatch, inconsistent totals, corrupted balance or invalid time fa
   assert.throws(() => planPayment(A, invoice('sent', { paidCents: 1 }), payment(), null, now), /state/);
   assert.throws(() => planPayment(A, invoice('partial', { paidCents: 12000 }), payment(), null, now), /balance/);
   assert.throws(() => planPayment(A, invoice('sent'), payment(), null, new Date(NaN)), /timestamp/);
+});
+
+test('an exact recorded and reversed receipt is a distinct terminal outcome, not a no-write or mismatched key', () => {
+  const row=invoice('sent',{paidCents:0});
+  assert.throws(()=>planPayment(A,row,payment(),existing({reversed:true}),now),PaymentAlreadyReversed);
+  for(const more of [{amountCents:4999},{method:'cash'},{invoiceId:uuid(9)},{companyId:B},{idempotencyKey:'other'},{recordedBy:'another-actor'},{reference:'different'}]) {
+    assert.throws(()=>planPayment(A,row,payment(),existing({...more,reversed:true}),now),error=>!(error instanceof PaymentAlreadyReversed)&&/idempotency conflict/.test(error.message));
+  }
+  assert.throws(()=>planPayment(A,row,payment(),existing({reversed:false}),now),/Receipt balance mismatch/);
+  assert.equal(planPayment(A,row,payment({idempotencyKey:'fresh-after-reversal'}),null,now).action,'record');
 });

@@ -2,16 +2,16 @@
 
 > **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
 
-**Decision date:** 23 December 2026  
-**Only customer-facing business application:** Titan Zero.  
+**Original decision:** 14 December 2026; **target revised:** 23 December 2026
+**Only customer-facing business application:** Titan Zero.
 **Public website:** https://titanzero.io  
 **Application / login / workspace:** https://titanzero.pro
 
 ## Deployment target
 
-Titan Zero is deployed as one application at `titanzero.pro`. Integrated public landing pages in this repository serve the marketing target titanzero.io; verify routing and public access in staging. The separate website repository is content/image donor only. Scheduling & Enquiries Manager remains the independent WordPress plugin and distribution channel, with standalone Free local booking.
+Titan Zero targets deployment as one application at `titanzero.pro`. Integrated public landing pages in this repository serve the marketing target titanzero.io; verify routing and public access in staging. The separate website repository is content/image donor only. Scheduling & Enquiries Manager remains the independent WordPress plugin and distribution channel, with standalone Free local booking.
 
-Sorted, Scheduled and Skilled are donor repositories only. Their required capabilities are modules inside Titan Zero; they are not independent app deployments, login domains or permanent data authorities. Synced, Solo, Agent Teams and Smart Tasks are capabilities/configurations within Titan Zero, not separate applications. Central and Logto are retired from the target architecture.
+Sorted, Scheduled and Skilled are donor repositories only. Their required capabilities are modules inside Titan Zero; they are not independent app deployments, login domains or permanent data authorities. Historical Synced and Agent Teams names, Solo commercial packaging and Smart Tasks capabilities do not establish separate applications. Central and Logto are retired from the target architecture.
 
 ## Prohibited target assumptions
 

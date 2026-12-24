@@ -1,5 +1,12 @@
 # Titan Zero — technical MVP scope
 
+## Native PWA direction — 23 December 2026
+
+The chatbot-derived native PWA is Titan Zero’s primary installable mobile interface, not a separate product. Desktop and PWA share React/TypeScript routes, identity, PostgreSQL authority, permissions, entitlements and intelligence. The customer embed is a restricted surface; installation is never compulsory. Learn → Launch → Operate → Expand → Automate → Scale is the commercial lifecycle. Independent technical MVP and Free WordPress release gates remain separate.
+
+#788 flagship shell has its own real-device acceptance under #802/#473. Core mobile browser parity remains required; full installable PWA and advanced customer features do not retroactively block independent technical or Free release.
+
+
 > **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [pricing #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native cleaning-business app; six lifecycle stages, three portals/five delivery surfaces, 43 customer roles and five commercial segments. Independent Free local plugin, technical MVP and commercial release are separate gates. Historical source and compatibility names are not current architecture.
 
 ## Minimal release gates — 24 December 2026
@@ -16,7 +23,7 @@ Unverified optional functionality is disabled or clearly unavailable. Never weak
 
 ## Full product architecture and phased delivery — not a minimum release checklist
 
-Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. General trades/handyman remain donor-only. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
+Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. Non-cleaning verticals remain donor material only. General trades, handyman and general property-maintenance training are excluded from launch. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
 
 The integrated public landing/pricing routes in Titan-Zero are the launch target (titanzero.io public marketing, titanzero.pro authenticated app); the separate Titan Zero Website repository supplies content and imagery only. Verify actual hostname routing and public/private boundaries on staging.
 
@@ -77,7 +84,7 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
    - One canonical record owner per entity; no dual writers or donor runtime dependency in the final path.
 
 3. **Scheduling & Enquiries Manager boundary**
-   - Preserve disconnected Free local booking.
+   - Preserve disconnected Free local booking, with zero Titan-hosted customer-data processing, telemetry, remote licence checks or AI. Separately opted-in connected features are distinct; any approved local controls must work offline without remote lockout.
    - Implement only the minimal signed, tenant-bound pairing and booking handoff needed for connected mode.
    - Connected mode uses Titan Zero as authority; disconnected mode uses the plugin's local authority.
 
@@ -89,11 +96,12 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
    - External communications stay drafts unless an approval or consent policy allows sending; sensitive or irreversible actions need human approval.
    - If the model is unavailable, the core business workflow keeps working.
 
-5. **Paid plans and subscription checkout (moved into MVP on 18 December 2026, #707)**
-   - A business owner buys an eligible Solo, Small Team, Large Team or Multi-Location plan for their business through the existing Stripe checkout on the Billing page, with approved monthly or annual billing. Only the owner can buy, and the subscription belongs to that business.
+5. **Paid/commercial pilot and subscription checkout (P1 separate gate, #707)**
+   - This is a commercial activation gate, not a prerequisite for technical MVP or standalone Free certification. Begin with an owner-approved, verified saleable segment (Free/Solo first); additional paid segments and packs may follow in phases. Keep unapproved price, funding and feature mappings inactive.
+   - For each segment actually offered in the pilot, a business owner can buy the eligible, owner-approved plan through the native Billing page checkout with approved monthly or annual terms. Only the owner can buy, and the subscription belongs to that business. A catalogue entry alone does not establish checkout availability.
    - Paid AI follows the subscription: on when paid, kept through a renewal, paused on a failed payment, off when cancelled. Tier, admission and usage limits are #1089.
    - A Scheduling & Enquiries Manager site paired to the business gets the same plan for its paid AI (#477, Front Desk #571). The plugin takes no payment itself.
-   - The admin manual plan switch stays as a fallback. Live payment keys are set on the server, never in the repository.
+   - Any administrator manual reconciliation path remains explicitly authorized and audited and cannot grant hosted effects outside verified company entitlement, funding and budget. Live payment keys are set on the server, never in the repository.
 
 6. **Release safety**
    - CI, typecheck, functional/integration tests, security checks, tenant isolation, migration/recovery and staging verification.
@@ -125,7 +133,7 @@ Track these in [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). Th
 - A fresh disposable PostgreSQL database can bootstrap and migrate cleanly; rollback/recovery procedures are tested.
 - No production auth, business workflow or schema migration depends on Central/Logto.
 - The Assistant, four launch Smart Task outcomes and Sales, Operations and Finance Administration teams operate on real records; supported deterministic paths prove zero model calls and core business works without a provider. Exercise bounded real-model fallback, budgets, approvals, two-company denial and #613/#733 onboarding/settings on staging; #737 records measured evidence.
-- In Stripe test mode on staging, an owner buys, renews, misses a payment on and cancels each eligible paid plan, and paid AI in the app and on a paired plugin site turns on and off with each; a non-owner cannot buy.
+- For the separate #707 P1 commercial pilot only, in Stripe test mode on staging verify owner checkout, renewal, missed payment, cancellation and revocation for each verified, approved saleable plan actually offered; shared native/app and paired plugin paid consent, entitlement and budget must gate the same effects, and a non-owner cannot buy. No requirement to sell all four paid plans before technical MVP or standalone Free certification. Technical capability tests may use scoped disposable entitlement fixtures without activating billing.
 - No feature is called live based only on a UI, stub, issue, README or unverified PR.
 
 ## Workstream owners
@@ -135,7 +143,7 @@ Track these in [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). Th
 - Unified workspace and core workflow: #614, #629, #630.
 - Scheduling & Enquiries Manager signed connector: #477.
 - Central/Logto dependency retirement: #471.
-- Paid plans and subscription checkout: #707 (admission and limits #1089).
+- Paid commercial pilot and subscription checkout (P1 separate gate): #707 (admission and limits #1089).
 - AI: #735 intelligence contracts and deterministic routing, #737 benchmarks, model #710, Assistant #474, Smart Tasks #613, teams #489; plug-and-play onboarding #733.
 - CI/release and coordinated execution: #473, #636.
 - All deferred work: #615.

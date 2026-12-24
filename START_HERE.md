@@ -1,5 +1,12 @@
 # START HERE: Titan Zero agent workflow
 
+## Native PWA direction — 23 December 2026
+
+The chatbot-derived native PWA is Titan Zero’s primary installable mobile interface, not a separate product. Desktop and PWA share React/TypeScript routes, identity, PostgreSQL authority, permissions, entitlements and intelligence. The customer embed is a restricted surface; installation is never compulsory. Learn → Launch → Operate → Expand → Automate → Scale is the commercial lifecycle. Independent technical MVP and Free WordPress release gates remain separate.
+
+Implement #788/#733 in coherent module-level passes targeting 30–60 relevant files where justified; report mounted functionality, tests, source transfers and blockers separately. Preserve independent review and FPP-5.
+
+
 > **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [pricing #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native cleaning-business app; six lifecycle stages, three portals/five delivery surfaces, 43 customer roles and five commercial segments. Independent Free local plugin, technical MVP and commercial release are separate gates. Historical source and compatibility names are not current architecture.
 
 ## Minimal release gates — 24 December 2026
@@ -39,7 +46,7 @@ Five plugins are independent local-first tools; one optional shared WordPress SD
 
 ## Current delivery sequence
 
-Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. General trades/handyman remain donor-only. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
+Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. Non-cleaning verticals remain donor material only. General trades, handyman and general property-maintenance training are excluded from launch. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
 
 The integrated public landing/pricing routes in Titan-Zero are the launch target (titanzero.io public marketing, titanzero.pro authenticated app); the separate Titan Zero Website repository supplies content and imagery only. Verify actual hostname routing and public/private boundaries on staging.
 

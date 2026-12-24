@@ -151,7 +151,7 @@ test('mounted Assistant uses real persisted runs, native paid entitlement and te
   const ask=(text,token='a')=>fetch('http://127.0.0.1:'+server.address().port+'/api/desk/assistant/read',{method:'POST',headers:{authorization:token,'content-type':'application/json'},body:JSON.stringify({text})});
   assert.equal((await ask('customer count')).status,200);assert.equal(calls,0);
   assert.equal((await ask('draft a secret reply','foreign')).status,403);
-  for (let i=0;i<3;i++) assert.equal((await ask('draft a secret reply','b')).status,403);
+  for (let i=0;i<3;i++) assert.deepEqual((await (await ask('draft a secret reply','b')).json()).data,{kind:'unsupported'});
   assert.equal(calls,0);
   assert.deepEqual(await store.listRuns(B),[]);
   assert.deepEqual(await store.listAudit(B),[]);
@@ -167,7 +167,7 @@ test('mounted Assistant uses real persisted runs, native paid entitlement and te
   assert.equal((await ask('draft a secret reply')).status,403);assert.equal(calls,2);
   await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('owner-a',$1,'owner')",[A]);
   mode='outage';assert.equal((await ask('draft a secret reply')).status,503);assert.equal(calls,3);
-  mode='success';assert.equal((await ask('draft a secret reply')).status,503);assert.equal(calls,3);
+  mode='success';assert.deepEqual((await (await ask('draft a secret reply')).json()).data,{kind:'limit'});assert.equal(calls,3);
   setActiveWorkforceRuntime(null);assert.equal((await ask('draft a secret reply')).status,503);assert.equal(calls,3);
   assert.equal((await ask('customer count')).status,200);
   const final=(await db.query('SELECT outcome,actual_input_tokens,accounted_tokens::text AS tokens FROM workforce_model_budget WHERE company_id=$1 ORDER BY settled_at',[A])).rows;

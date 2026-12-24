@@ -2,8 +2,8 @@
 
 > **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
 
-**Decision date:** 23 December 2026  
-**Application:** Titan Zero is the only Titan Zero business application.  
+**Original decision:** 14 December 2026; **target revised:** 23 December 2026
+**Application:** Titan Zero is the only Titan Zero business application.
 **Public site:** https://titanzero.io — integrated public landing pages in Titan Zero; website repository is content/image donor.
 **Application origin:** https://titanzero.pro (registration, login, recovery and authenticated workspace).
 
