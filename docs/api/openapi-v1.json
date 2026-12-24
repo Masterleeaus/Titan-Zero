@@ -9150,6 +9150,734 @@
           }
         }
       }
+    },
+    "/api/v1/staff": {
+      "get": {
+        "operationId": "listStaff",
+        "summary": "List the business's current staff by name (owner or admin)",
+        "tags": [
+          "Staff"
+        ],
+        "x-titan-no-store": true,
+        "x-titan-role": "owner or admin",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "companyId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "admin",
+                              "member"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "companyId",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400",
+            "description": "The request is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401",
+            "description": "Sign-in required"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402",
+            "description": "A paid plan is required"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403",
+            "description": "Not allowed for this business or role"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404",
+            "description": "Not found in this business"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409",
+            "description": "Conflicts with the current record; reload and retry"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429",
+            "description": "Too many requests; retry after the Retry-After seconds"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500",
+            "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
+          }
+        }
+      }
+    },
+    "/api/v1/staff/{staffUserId}/hours": {
+      "get": {
+        "operationId": "getStaffHours",
+        "summary": "A staff member's own weekly hours, or null when only the calendar's hours apply (owner or admin)",
+        "tags": [
+          "Staff"
+        ],
+        "x-titan-no-store": true,
+        "x-titan-role": "owner or admin",
+        "parameters": [
+          {
+            "name": "staffUserId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "staffUserId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "hours": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "timezone": {
+                                  "type": "string"
+                                },
+                                "weekly": {
+                                  "type": "object",
+                                  "properties": {
+                                    "sunday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "monday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "tuesday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "wednesday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "thursday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "friday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "saturday": {
+                                      "type": "object",
+                                      "properties": {
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "start": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "end": {
+                                          "type": "string",
+                                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                        },
+                                        "breaks": {
+                                          "maxItems": 4,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "start": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              },
+                                              "end": {
+                                                "type": "string",
+                                                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                                              }
+                                            },
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "enabled",
+                                        "start",
+                                        "end"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "generation": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "timezone",
+                                "weekly",
+                                "version",
+                                "generation"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "staffUserId",
+                        "hours"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400",
+            "description": "The request is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401",
+            "description": "Sign-in required"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402",
+            "description": "A paid plan is required"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403",
+            "description": "Not allowed for this business or role"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404",
+            "description": "Not found in this business"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409",
+            "description": "Conflicts with the current record; reload and retry"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429",
+            "description": "Too many requests; retry after the Retry-After seconds"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500",
+            "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
+          }
+        }
+      }
+    },
+    "/api/v1/staff/{staffUserId}/time-off": {
+      "get": {
+        "operationId": "listStaffTimeOff",
+        "summary": "A staff member's time off overlapping from to to (at most 366 days), earliest first (owner or admin)",
+        "tags": [
+          "Staff"
+        ],
+        "x-titan-no-store": true,
+        "x-titan-role": "owner or admin",
+        "parameters": [
+          {
+            "name": "staffUserId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "staffUserId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "endsAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "staffUserId",
+                          "startsAt",
+                          "endsAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400",
+            "description": "The request is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401",
+            "description": "Sign-in required"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402",
+            "description": "A paid plan is required"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403",
+            "description": "Not allowed for this business or role"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404",
+            "description": "Not found in this business"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409",
+            "description": "Conflicts with the current record; reload and retry"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429",
+            "description": "Too many requests; retry after the Retry-After seconds"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500",
+            "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
+          }
+        }
+      }
     }
   },
   "components": {

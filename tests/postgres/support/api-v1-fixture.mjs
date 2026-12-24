@@ -7,7 +7,7 @@ import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } f
 import { ensurePlanTables, seedPaidPlan } from './paid-plan-fixture.mjs';
 
 export const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
-export async function startApiV1({ visitReceipts = false, bookingReads = false } = {}) {
+export async function startApiV1({ visitReceipts = false, bookingReads = false, staffHours = false } = {}) {
   if (!enabled) throw Error('Disposable PostgreSQL opt-in required');
   const scratch = await createScratchDatabase(), db = new pg.Client({ connectionString: scratch.url });
   let server, pool, authPool;
@@ -25,7 +25,9 @@ export async function startApiV1({ visitReceipts = false, bookingReads = false }
     await ensurePlanTables(db);
     for (const m of ['0010c_chatbot', '0014_workforce_tool_tables', '0017_user_company_memberships', '0030_tzfd_site_connections', '0041_company_invitations', '0041a_company_registry', '0044_clients_properties', '0044a_audit_company_scope', '0046_business_services', '0047_quote_job_foundation', '0048_service_invoices', '0079_service_invoice_payment_evidence', '0049_job_visits', '0050_business_api_authority', '0077_company_ai_monthly_budget', '0051_quote_price_snapshots', '0052_chatbot_booking_tables', '0053_chatbot_booking_service_link', '0054_booking_quote_link', '0099_api_v1_customer_idempotency_receipts'])
       await db.query(readMigration(m));
-    if (bookingReads) for (const m of ['0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0056_chatbot_booking_staff_hours','0086_booking_calendar_settings','0088_booking_series']) await db.query(readMigration(m));
+    if (bookingReads || staffHours) for (const m of ['0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0056_chatbot_booking_staff_hours','0086_booking_calendar_settings','0088_booking_series']) await db.query(readMigration(m));
+    // Staff hours carry an immutable generation for safe owner edits (#630).
+    if (staffHours) await db.query(readMigration('0063_staff_hours_generation'));
     if (visitReceipts) {
       await db.query(readMigration("0068_workforce_competency"));
       const receiptUp=readMigration("0100_api_v1_visit_creation_receipts");
@@ -55,7 +57,7 @@ export async function startApiV1({ visitReceipts = false, bookingReads = false }
     const token = (user, company) => generateShortAccessToken(user, 'admin', company);
     const call = async (method, path, auth, body, headers = {}) => {
       const res = await fetch(base + path, { method, headers: { ...(auth ? { authorization: 'Bearer ' + auth } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-      return { status: res.status, body: await res.json().catch(() => null) };
+      return { status: res.status, headers: res.headers, body: await res.json().catch(() => null) };
     };
     return { db, call, token, paidPlan: company => seedPaidPlan(db, company, company === A ? 'a-owner' : 'b-owner'), owner: token('a-owner', A), admin: token('a-admin', A), member: token('a-member', A), other: token('b-owner', B), key: () => crypto.randomUUID(), close };
   } catch (error) { await close(); throw error; }
