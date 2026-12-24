@@ -26,6 +26,7 @@ import { loadCredentialKey } from '../utils/credential-crypto';
 import { normalizePlatformAppName, PLATFORM_UI_NAME, PRODUCT_NAME } from '../../shared/brand.ts';
 import { createPublicSystemRoutes } from './public-system-routes';
 import { createPublicMarketingRoutes } from './public-marketing-routes';
+import { PUBLIC_MARKETING_ORIGIN, PUBLIC_MARKETING_PATHS, normalizeMarketingSitemapUrl } from '../../shared/public-plugin-pages';
 
 /**
  * Creates public routes for unauthenticated endpoints.
@@ -366,18 +367,8 @@ export function createPublicRoutes(ctx: RouteContext): Router {
   // SEO ROUTES
   // ============================================
 
-  const SEO_DEFAULT_URLS: Array<{ url: string; changefreq: string; priority: number; lastmod?: string }> = [
-    { url: '/', changefreq: 'weekly', priority: 1.0 },
-    { url: '/pricing', changefreq: 'weekly', priority: 0.9 },
-    { url: '/features', changefreq: 'weekly', priority: 0.9 },
-    { url: '/use-cases', changefreq: 'weekly', priority: 0.8 },
-    { url: '/integrations', changefreq: 'weekly', priority: 0.8 },
-    { url: '/blog', changefreq: 'daily', priority: 0.7 },
-    { url: '/contact', changefreq: 'monthly', priority: 0.6 },
-    { url: '/about', changefreq: 'monthly', priority: 0.5 },
-    { url: '/privacy', changefreq: 'yearly', priority: 0.2 },
-    { url: '/terms', changefreq: 'yearly', priority: 0.2 },
-  ];
+  const SEO_DEFAULT_URLS: Array<{ url: string; changefreq: string; priority: number; lastmod?: string }> =
+    PUBLIC_MARKETING_PATHS.map(url => ({ url, changefreq: url === '/blog' ? 'daily' : 'weekly', priority: url === '/' ? 1.0 : 0.7 }));
 
   function escapeXml(str: string): string {
     return str
@@ -388,27 +379,13 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       .replace(/'/g, '&apos;');
   }
 
-  function getCanonicalBaseUrl(seoSettings: any, req?: Request): string {
-    const canonicalUrl = seoSettings?.canonicalBaseUrl
-      || process.env.CANONICAL_BASE_URL
-      || '';
+  // Published plugin readme legacy terms URL: fixed same-product redirect, no query propagation.
+  router.get("/scheduling-enquiries-terms", (_req: Request, res: Response) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.redirect(308, `${PUBLIC_MARKETING_ORIGIN}/plugins/scheduling-enquiries-manager/terms`);
+  });
 
-    if (canonicalUrl) {
-      return canonicalUrl.replace(/\/+$/, '');
-    }
-
-    if (req) {
-      const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-      const host = req.get('host');
-      if (host) {
-        return `${proto}://${host}`.replace(/\/+$/, '');
-      }
-    }
-
-    return '';
-  }
-
-  router.get("/sitemap.xml", async (req: Request, res: Response) => {
+  router.get("/sitemap.xml", async (_req: Request, res: Response) => {
     try {
       const seoSettings = await storage.getSeoSettings();
 
@@ -416,9 +393,9 @@ export function createPublicRoutes(ctx: RouteContext): Router {
         return res.status(404).send('Not Found');
       }
 
-      const baseUrl = getCanonicalBaseUrl(seoSettings, req);
+      const baseUrl = PUBLIC_MARKETING_ORIGIN;
 
-      const rawCustomUrls = (seoSettings?.sitemapUrls as any[]) || [];
+      const rawCustomUrls = Array.isArray(seoSettings?.sitemapUrls) ? seoSettings.sitemapUrls : [];
       const customUrls = rawCustomUrls.map((item: any) => {
         if (typeof item === 'string') {
           return { url: item, changefreq: 'weekly', priority: 0.5 };
@@ -428,11 +405,14 @@ export function createPublicRoutes(ctx: RouteContext): Router {
 
       const allUrls = [...SEO_DEFAULT_URLS];
       for (const customUrl of customUrls) {
-        const existingIndex = allUrls.findIndex(u => u.url === customUrl.url);
+        const url = normalizeMarketingSitemapUrl(customUrl?.url, baseUrl);
+        if (!url) continue;
+        const entry = { ...customUrl, url };
+        const existingIndex = allUrls.findIndex(u => u.url === url);
         if (existingIndex >= 0) {
-          allUrls[existingIndex] = customUrl;
+          allUrls[existingIndex] = entry;
         } else {
-          allUrls.push(customUrl);
+          allUrls.push(entry);
         }
       }
 
@@ -440,13 +420,13 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allUrls.map(u => {
-        const changefreq = u.changefreq || 'weekly';
-        const priority = typeof u.priority === 'number' ? u.priority.toFixed(1) : '0.5';
-        const fullUrl = u.url.startsWith('http') ? u.url : `${baseUrl}${u.url}`;
+        const changefreq = ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'].includes(u.changefreq) ? u.changefreq : 'weekly';
+        const priority = typeof u.priority === 'number' && Number.isFinite(u.priority) && u.priority >= 0 && u.priority <= 1 ? u.priority.toFixed(1) : '0.5';
+        const fullUrl = `${baseUrl}${u.url}`;
         return `  <url>
     <loc>${escapeXml(fullUrl)}</loc>
-    <lastmod>${u.lastmod || today}</lastmod>
-    <changefreq>${changefreq}</changefreq>
+    <lastmod>${escapeXml(typeof u.lastmod === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(u.lastmod) ? u.lastmod : today)}</lastmod>
+    <changefreq>${escapeXml(changefreq)}</changefreq>
     <priority>${priority}</priority>
   </url>`;
       }).join('\n')}
@@ -461,7 +441,7 @@ ${allUrls.map(u => {
     }
   });
 
-  router.get("/robots.txt", async (req: Request, res: Response) => {
+  router.get("/robots.txt", async (_req: Request, res: Response) => {
     try {
       const seoSettings = await storage.getSeoSettings();
 
@@ -469,18 +449,19 @@ ${allUrls.map(u => {
         return res.status(404).send('Not Found');
       }
 
-      const baseUrl = getCanonicalBaseUrl(seoSettings, req);
+      const baseUrl = PUBLIC_MARKETING_ORIGIN;
 
       const defaultRules = [
         {
           userAgent: '*',
-          allow: ['/', '/pricing', '/features', '/use-cases', '/integrations', '/blog', '/contact', '/about', '/privacy', '/terms'],
-          disallow: ['/app/', '/admin/', '/api/']
+          allow: PUBLIC_MARKETING_PATHS,
+          disallow: ['/app/', '/admin/', '/api/', '/invoice-view/']
         }
       ];
 
-      const rules = (seoSettings?.robotsRules as any[]) || defaultRules;
-      const crawlDelay = seoSettings?.robotsCrawlDelay || 0;
+      const rules = defaultRules;
+      const rawDelay = seoSettings?.robotsCrawlDelay;
+      const crawlDelay = typeof rawDelay === 'number' && Number.isFinite(rawDelay) && rawDelay >= 0 && rawDelay <= 60 ? rawDelay : 0;
 
       let content = '';
       for (const rule of rules) {
@@ -504,9 +485,9 @@ ${allUrls.map(u => {
       res.send(content);
     } catch (error) {
       logger.error('Error generating robots.txt:', error);
-      const fallbackBaseUrl = getCanonicalBaseUrl(null, req);
+      const fallbackBaseUrl = PUBLIC_MARKETING_ORIGIN;
       res.setHeader('Content-Type', 'text/plain');
-      res.send(`User-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${fallbackBaseUrl}/sitemap.xml\n`);
+      res.send(`User-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /invoice-view/\n\nSitemap: ${fallbackBaseUrl}/sitemap.xml\n`);
     }
   });
 

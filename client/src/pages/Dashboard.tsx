@@ -44,15 +44,16 @@ import {
   Webhook,
   Play
 } from "lucide-react";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useDemoMode } from "@/components/DemoModeBanner";
-import { CreateCampaignDialog } from "@/components/CreateCampaignDialog";
+import {CampaignDraftDialog} from "@/components/CampaignDraftDialog";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
+import { apiRequest } from "@/lib/queryClient";
 import { DeskCockpit } from "@/components/cockpit/DeskCockpit";
 import { AssistantReadPanel } from "@/components/business/AssistantReadPanel";
 import { BusinessSetupEntry } from "@/components/business/BusinessSetupEntry";
@@ -149,6 +150,8 @@ export default function Dashboard() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [showLegacyStats, setShowLegacyStats] = useState(false);
   const workspace = useWorkspaceNavigation();
+  const canCreateDraft=workspace.manager&&!!workspace.companyId&&!!workspace.actorId&&!isDemoMode;
+  useEffect(()=>setCreateDialogOpen(false),[workspace.companyId,workspace.actorId,workspace.manager,isDemoMode]);
   const businessHome = workspace.role !== null && !isDemoMode;
   const [chartView, setChartView] = useState<'all' | 'incoming' | 'outgoing'>('all');
   const [, setLocation] = useLocation();
@@ -170,22 +173,12 @@ export default function Dashboard() {
     }
   });
 
-  const { data: contacts = [] } = useQuery<Array<{ source: 'campaign' | 'call'; callCount: number }>>({
-    queryKey: ["/api/contacts/deduplicated"],
-    queryFn: async () => {
-      const headers: Record<string, string> = {};
-      const authHeader = AuthStorage.getAuthHeader();
-      if (authHeader) {
-        headers['Authorization'] = authHeader;
-      }
-      const response = await fetch("/api/contacts/deduplicated", {
-        credentials: 'include',
-        headers
-      });
-      if (!response.ok) throw new Error('Failed to fetch contacts');
-      return response.json();
-    }
+  const legacyContacts = useQuery<Array<{ source: 'campaign' | 'call'; callCount: number }>>({
+    queryKey: ["legacy-contacts",workspace.companyId,workspace.actorId],
+    queryFn: async ()=> (await apiRequest("GET","/api/contacts/deduplicated",undefined,{expectedCompanyId:workspace.companyId,expectedActorId:workspace.actorId})).json(),
+    enabled: workspace.manager && (!businessHome || showLegacyStats),retry:false,staleTime:0,gcTime:0,
   });
+  const contacts=legacyContacts.isFetching||legacyContacts.isError?[]:legacyContacts.data??[];
 
   const contactsCount = contacts.length;
   const campaignContactsCount = contacts.filter(c => c.source === 'campaign').length;
@@ -269,7 +262,7 @@ export default function Dashboard() {
               <span>Watch Demo Video</span>
             </Button>
           )}
-          {!businessHome && <DropdownMenu>
+          {(!businessHome||canCreateDraft) && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button className="bg-primary hover:bg-primary/90" data-testid="button-quick-actions">
                 <Plus className="h-4 w-4 mr-2" />
@@ -277,10 +270,11 @@ export default function Dashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => setCreateDialogOpen(true)} data-testid="menu-create-campaign">
+              {canCreateDraft&&<DropdownMenuItem onClick={()=>setCreateDialogOpen(true)} data-testid="menu-create-campaign">
                 <Megaphone className="h-4 w-4 mr-2" />
-                {t('dashboard.createCampaign')}
-              </DropdownMenuItem>
+                Create campaign draft
+              </DropdownMenuItem>}
+              {!businessHome&&<>
               <DropdownMenuItem onClick={() => setLocation('/app/agents')} data-testid="menu-create-agent">
                 <Bot className="h-4 w-4 mr-2" />
                 {t('dashboard.createAgent')}
@@ -289,6 +283,7 @@ export default function Dashboard() {
                 <Workflow className="h-4 w-4 mr-2" />
                 {t('dashboard.flowBuilder')}
               </DropdownMenuItem>
+              </>}
             </DropdownMenuContent>
           </DropdownMenu>}
         </div>
@@ -360,8 +355,8 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Contacts Card - Teal tint */}
-        <Card 
+        {/* Scoped, read-only communication contacts are manager-only. */}
+        {workspace.manager && (legacyContacts.isSuccess && !legacyContacts.isFetching ? <Card
           className="bg-gradient-to-br from-brand/5 to-brand/5 dark:from-brand/10 dark:to-brand/10 border-brand/20 dark:border-brand/20 cursor-pointer hover-elevate" 
           data-testid="card-contacts"
           onClick={() => setLocation('/app/contacts')}
@@ -384,6 +379,7 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+        : <Card className="p-4"><p role={legacyContacts.isError?"alert":"status"}>{legacyContacts.isError?"Could not load communication contacts for this company.":"Loading communication contacts..."}</p></Card>)}
 
         {/* Campaigns Card - Purple/violet tint */}
         <Card className="bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30 border-violet-100 dark:border-violet-900/50" data-testid="card-campaigns">
@@ -993,7 +989,7 @@ export default function Dashboard() {
       </>}
       </section>}
 
-      <CreateCampaignDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
+      {createDialogOpen&&canCreateDraft&&<CampaignDraftDialog key={`${workspace.companyId}:${workspace.actorId}`} workspace={workspace} onClose={()=>setCreateDialogOpen(false)}/>}
 
       {isDemoMode && (
         <Dialog open={isVideoOpen} onOpenChange={setIsVideoOpen}>

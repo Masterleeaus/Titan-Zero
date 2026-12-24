@@ -195,11 +195,43 @@ export function getApplyTeamContext(): ApplyTeamContextFactory | null {
   return cachedServices.applyTeamContext || null;
 }
 
+// Native Contacts requires the actual signed-in member, never an optional
+// plugin's parent user context. Express mounts this adapter below /api.
+export function isNativeContactsPath(path: string): boolean {
+  return /^(?:\/api)?\/(?:contacts|desk\/contacts)(?:\/|$)/i.test(path) ||
+    /^(?:\/api)?\/campaigns\/[^/]+\/(?:contacts(?:\/upload)?|calls|export)\/?$/i.test(path);
+}
+
+// Exact core reads and quarantined changes use the original native JWT too.
+// Other campaign actions retain their independent route authority during repair.
+export function isNativeCampaignCorePath(method:string,path:string):boolean {
+  const base=/^(?:\/api)?\/campaigns\/?$/i;
+  const item=/^(?:\/api)?\/campaigns\/[^/]+\/?$/i;
+  if(method==="GET"||method==="HEAD")return base.test(path)||item.test(path)||/^(?:\/api)?\/campaigns\/[^/]+\/batch\/?$/i.test(path);
+  if(method==="POST")return base.test(path);
+  if(method==="PATCH")return item.test(path)||/^(?:\/api)?\/campaigns\/[^/]+\/restore\/?$/i.test(path);
+  return method==="DELETE"&&item.test(path);
+}
+
+// These provider actions are held, not granted to the optional legacy
+// parent-user adapter. Match only the actual mounted paths and methods.
+export function isNativeCampaignDispatchPath(method:string,path:string):boolean {
+  if(method==="GET"||method==="HEAD")return /^(?:\/api)?\/campaigns\/[^/]+\/validate\/?$/i.test(path);
+  return method==="POST"&&/^(?:\/api)?\/campaigns\/[^/]+\/(?:execute|cancel|retry|stop|pause|resume|test-call|batch\/(?:cancel|retry))\/?$/i.test(path);
+}
+
+export function preserveNativeContactsAuth(middleware: (req: Request, res: Response, next: NextFunction) => void) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (isNativeContactsPath(req.path)||isNativeCampaignCorePath(req.method,req.path)||isNativeCampaignDispatchPath(req.method,req.path)) return next();
+    return middleware(req,res,next);
+  };
+}
+
 export function getTeamContextMiddleware(): (req: Request, res: Response, next: NextFunction) => void {
   const applyTeamContext = getApplyTeamContext();
   
   if (applyTeamContext) {
-    return applyTeamContext() as unknown as (req: Request, res: Response, next: NextFunction) => void;
+    return preserveNativeContactsAuth(applyTeamContext() as (req: Request, res: Response, next: NextFunction) => void);
   }
   
   return (_req: Request, _res: Response, next: NextFunction) => {

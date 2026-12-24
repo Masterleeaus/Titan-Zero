@@ -25,7 +25,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { Upload, ChevronDown, ChevronUp, Clock, Calendar, Pencil, RotateCcw } from "lucide-react";
-import { AuthStorage } from "@/lib/auth-storage";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
+import { campaignMatchesWorkspace, scopedCampaignContactAction, uploadScopedCampaignContacts, type CampaignContactActionScope } from "@/lib/scoped-campaign-contacts";
 
 interface Agent {
   id: string;
@@ -68,6 +69,8 @@ interface PhoneNumber {
 }
 
 interface Campaign {
+  companyId?:string|null;
+  userId?:string|null;
   id: string;
   name: string;
   type: string;
@@ -99,6 +102,10 @@ interface EditCampaignDialogProps {
 export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaignDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const workspace=useWorkspaceNavigation();
+  const canEditCampaign=campaignMatchesWorkspace(workspace,campaign);
+  const scopeKey=`${workspace.companyId}:${workspace.actorId}:${campaign?.id??""}`;
+  const [csvScope,setCsvScope]=useState("");
   const [showContactsSection, setShowContactsSection] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -177,8 +184,7 @@ export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaig
   const isPlivoAgent = selectedAgent?.telephonyProvider === 'plivo' || selectedAgent?.telephonyProvider === 'plivo_openai';
 
   const updateMutation = useMutation({
-    mutationFn: async () => {
-      if (!campaign) return;
+    mutationFn: async ({scope,target}:{scope:CampaignContactActionScope;target:Campaign;file:File|null}) => {
       // Send null instead of empty string for phone number fields to avoid FK constraint errors
       const payload = {
         ...formData,
@@ -186,43 +192,18 @@ export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaig
         plivoPhoneNumberId: formData.plivoPhoneNumberId || null,
         sipPhoneNumberId: formData.sipPhoneNumberId || null,
       };
-      const res = await apiRequest("PATCH", `/api/campaigns/${campaign.id}`, payload);
+      const res = await apiRequest("PATCH", `/api/campaigns/${target.id}`, payload,scope);
       return res.json();
     },
-    onSuccess: async () => {
-      if (csvFile && campaign) {
-        const formDataUpload = new FormData();
-        formDataUpload.append("file", csvFile);
-
-        try {
-          const uploadHeaders: Record<string, string> = {};
-          const authHeader = AuthStorage.getAuthHeader();
-          if (authHeader) {
-            uploadHeaders["Authorization"] = authHeader;
-          }
-          
-          const res = await fetch(`/api/campaigns/${campaign.id}/contacts/upload`, {
-            method: "POST",
-            headers: uploadHeaders,
-            body: formDataUpload,
-          });
-
-          if (!res.ok) {
-            throw new Error("Failed to upload CSV contacts");
-          }
-          
-          toast({ title: t("campaigns.toast.csvUploadSuccess") });
-        } catch (error) {
-          toast({
-            title: t("campaigns.toast.csvUploadFailed"),
-            description: t("campaigns.toast.csvCheckFormat"),
-            variant: "destructive",
-          });
-        }
+    onSuccess: async (_result,variables) => {
+      let uploadFailed=false;
+      if(variables.file){
+        try{await uploadScopedCampaignContacts(variables.target,variables.file,variables.scope);toast({title:t("campaigns.toast.csvUploadSuccess")});}
+        catch(error){uploadFailed=true;toast({title:"Campaign settings saved; CSV contacts were not uploaded",description:error instanceof Error?error.message:"Open the campaign to retry.",variant:"destructive"});}
       }
 
       queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
-      toast({ title: t("campaigns.toast.updatedSuccess") });
+      if(!uploadFailed)toast({ title: t("campaigns.toast.updatedSuccess") });
       onOpenChange(false);
     },
     onError: (raw_error: Error) => {
@@ -252,7 +233,11 @@ export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaig
       toast({ title: t("campaigns.toast.missingRequired"), description: t("campaigns.toast.selectAgentAndPhone"), variant: "destructive" });
       return;
     }
-    updateMutation.mutate();
+    try{
+      if(!campaign||csvFile&&csvScope!==scopeKey)throw new Error("The campaign workspace changed. Select the CSV again.");
+      updateMutation.mutate({scope:scopedCampaignContactAction(workspace,campaign),target:campaign,file:csvFile});
+    }catch(error){toast({title:"Campaign action refused",description:error instanceof Error?error.message:"Check your company session.",variant:"destructive"});}
+
   };
 
   const dayKeys = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
@@ -260,6 +245,7 @@ export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaig
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        {!canEditCampaign&&<p role="alert">Select the correct native company and account to manage this campaign.</p>}
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-md">
@@ -723,7 +709,8 @@ export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaig
                     id="edit-contacts-csv"
                     type="file"
                     accept=".csv"
-                    onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
+                    onChange={(e)=>{setCsvFile(e.target.files?.[0]||null);setCsvScope(scopeKey);}}
+                    disabled={!canEditCampaign}
                     className="hidden"
                     data-testid="input-edit-csv-file"
                   />
@@ -769,7 +756,7 @@ export function EditCampaignDialog({ open, onOpenChange, campaign }: EditCampaig
           <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="button-cancel-edit">
             {t("common.cancel")}
           </Button>
-          <Button onClick={handleSubmit} disabled={updateMutation.isPending} data-testid="button-save-campaign-edit">
+          <Button onClick={handleSubmit} disabled={!canEditCampaign||updateMutation.isPending} data-testid="button-save-campaign-edit">
             {updateMutation.isPending ? t("campaigns.actions.saving") : t("campaigns.actions.saveChanges")}
           </Button>
         </div>

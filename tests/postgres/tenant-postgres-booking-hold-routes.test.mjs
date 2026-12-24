@@ -38,7 +38,7 @@ test("held slot capacity and expiry are checked under database locks; mounted ro
     let clock=START;
     const now=()=>new Date(clock);
     const storage=createDrizzleBookingStorage({db:drizzle(pool),now});
-    const service=createBookingService({storage,now,enabled:true});
+    const service=createBookingService({storage,now,enabled:true,bridgeEvent:()=>{}});
     const calendar=await service.createCalendar(A,{name:"A",timezone:"Australia/Melbourne",availability:everyDay,buffer_minutes:0});
     const other=await service.createCalendar(B,{name:"B",timezone:"Australia/Melbourne",availability:everyDay,buffer_minutes:0});
     const number=await storage.calendarNumberOf(A,calendar.id);
@@ -91,6 +91,60 @@ test("held slot capacity and expiry are checked under database locks; mounted ro
     assert.equal(await service.releaseHold(A,liveRelease.id),true);
     assert.equal((await storage.findHold(A,liveRelease.id)).releasedAt.getTime(),clock);
     assert.equal(await service.releaseHold(A,liveRelease.id),false);
+
+    // Calendar hours can change after the service precheck but before the calendar row is acquired.
+    await blocker.query("BEGIN");
+    await blocker.query("UPDATE chatbot_booking_calendars SET availability='{}'::jsonb,version=version+1 WHERE id=$1",[calendar.id]);
+    pending=service.holdSlot(A,holdBody).then(value=>({value}),error=>({error}));
+    await waitForBlock();await blocker.query("COMMIT");
+    const closedCalendar=await pending;pending=undefined;
+    assert.equal(closedCalendar.error?.status,409);
+    await pool.query("UPDATE chatbot_booking_calendars SET availability=$2::jsonb,version=version+1 WHERE id=$1",[calendar.id,JSON.stringify(everyDay)]);
+
+    // Current minimum notice is re-evaluated; an existing hold is not consumed on refusal.
+    const noticeHold=await service.holdSlot(A,holdBody);
+    await blocker.query("BEGIN");
+    await blocker.query("UPDATE chatbot_booking_calendars SET min_notice_minutes=3000,version=version+1 WHERE id=$1",[calendar.id]);
+    pending=service.book(A,{...createBody,hold_id:noticeHold.id}).then(value=>({value}),error=>({error}));
+    await waitForBlock();await blocker.query("COMMIT");
+    const noticeRefusal=await pending;pending=undefined;
+    assert.equal(noticeRefusal.error?.status,409);
+    assert.equal((await storage.findHold(A,noticeHold.id)).releasedAt,null);
+    await pool.query("UPDATE chatbot_booking_calendars SET min_notice_minutes=0,version=version+1 WHERE id=$1",[calendar.id]);
+    await service.releaseHold(A,noticeHold.id);
+
+    // Staff-hours updates serialize on the same staff lock. A conversion queued
+    // on its calendar sees the hours that committed before it acquired staff.
+    const staff="synthetic-member", staffHold=await service.holdSlot(A,{...holdBody,staff_user_id:staff});
+    await blocker.query("BEGIN");
+    await blocker.query("SELECT id FROM chatbot_booking_calendars WHERE id=$1 FOR UPDATE",[calendar.id]);
+    pending=service.book(A,{...createBody,hold_id:staffHold.id,staff_user_id:staff}).then(value=>({value}),error=>({error}));
+    await waitForBlock();
+    await service.setStaffHours(A,staff,{timezone:"Australia/Melbourne",availability:{tuesday:{enabled:true,start:"13:00",end:"17:00"}}});
+    await blocker.query("COMMIT");
+    const staffRefusal=await pending;pending=undefined;
+    assert.equal(staffRefusal.error?.status,409);
+    assert.equal((await storage.findHold(A,staffHold.id)).releasedAt,null);
+    await service.releaseHold(A,staffHold.id);
+    await blocker.query("BEGIN");
+    await blocker.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[`chatbot_booking_staff:${A}:${staff}`]);
+    pending=service.clearStaffHours(A,staff);
+    await waitForBlock();await blocker.query("COMMIT");
+    assert.equal(await pending,true);pending=undefined;
+
+    // A hold can remain live after its scheduled start. A queued conversion
+    // cannot create a booking that is already in the past.
+    const savedClock=clock;clock=Date.parse(T1)-30_000;
+    const late=await service.holdSlot(A,{...holdBody,ttl_seconds:60});
+    await blocker.query("BEGIN");
+    await blocker.query("SELECT id FROM chatbot_booking_calendars WHERE id=$1 FOR UPDATE",[calendar.id]);
+    pending=service.book(A,{...createBody,hold_id:late.id}).then(value=>({value}),error=>({error}));
+    await waitForBlock();clock+=31_000;await blocker.query("COMMIT");
+    const lateRefusal=await pending;pending=undefined;
+    assert.equal(lateRefusal.error?.status,409);
+    assert.equal((await storage.findHold(A,late.id)).releasedAt,null);
+    await service.releaseHold(A,late.id);clock=savedClock;
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM chatbot_appointments WHERE company_id=$1",[A])).rows[0].n,0);
 
     // Seed the per-company maximum with unrelated reservations using the real schema; other tenants stay independent.
     await pool.query(`INSERT INTO chatbot_booking_holds(company_id,calendar_id,starts_at,ends_at,created_at,expires_at)

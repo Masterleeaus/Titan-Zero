@@ -78,6 +78,12 @@ export function frontDeskPlans<P extends { features: unknown }>(plans: readonly 
     .map((entry) => entry.plan);
 }
 
+/** The owner has not approved a saleable catalogue. Old QueryClient data is not approval.
+ * This private discovery surface is deliberately held until a separately reviewed versioned policy replaces it.
+ * Existing contract management and generic owner billing are independent of this list.
+ */
+export function frontDeskLaunchOffers<P>(_cached: readonly P[]): P[] { return []; }
+
 const RETURN_KEY = "tz.frontDeskReturnTo";
 const RETURNABLE = /^\/app\/front-desk\/(?:(?:upgrade|trial)(?:\?plan=(?:assistant|agent_team))?|connect)$/;
 

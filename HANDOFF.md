@@ -1,3 +1,15 @@
+# Titan Zero — current handoff
+
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [pricing #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native cleaning-business app; six lifecycle stages, three portals/five delivery surfaces, 43 customer roles and five commercial segments. Independent Free local plugin, technical MVP and commercial release are separate gates. Historical source and compatibility names are not current architecture.
+
+Use [START_HERE](START_HERE.md), [technical MVP](docs/MVP_SCOPE.md), [release #473](https://github.com/Masterleeaus/Titan-Zero/issues/473) and the live GitHub issue/PR queue for current work. Read [deployment procedure](docs/DEPLOY_PROCEDURE.md), [staging acceptance](docs/MVP_STAGING_ACCEPTANCE.md), [backup](docs/BACKUP_PLAN.md) and [migration rollback](docs/MIGRATION_ROLLBACK.md) before deployment. No status or readiness inferred from old test counts, flags, routes or packages. Dated technical observations and original package records: [historical evidence](https://github.com/Masterleeaus/Titan-Zero/blob/9a8e9fe1bd51adf3dc0b3c51a0e2f7028352f340/HANDOFF.md); preserved unchanged in Git history.
+
+---
+
+## Archived pre-23 December implementation or decision record
+
+> **Historical evidence; not current instruction, product scope, pricing, migration, authority or launch certification.** Preserve the original identifiers, commands, checks and decisions for traceability. Follow current architecture and verified owning issues above; no archived command grants permission to run or deploy anything.
+
 # Desk chatbot port: COMPLETE package (2026-11-09-r3)
 
 > **Historical source/evidence only.** This file records a prior implementation or package; it does not authorize deployment or revive the previous product. Current product scope is [here](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md); use START_HERE and #473 for current release work.

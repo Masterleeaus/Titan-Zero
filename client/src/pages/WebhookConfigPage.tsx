@@ -9,7 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,9 +31,13 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { format } from "date-fns";
+import {useWorkspaceNavigation} from "@/hooks/useWorkspaceNavigation";
+import {fetchNativeCampaignMetadata} from "@/lib/native-campaign-read";
+import {scopedCampaignContactAction} from "@/lib/scoped-campaign-contacts";
 import { DataPagination, usePagination } from "@/components/ui/data-pagination";
 
 interface Campaign {
+  companyId?:string|null;userId?:string|null;nativeMetadataDraft?:boolean;
   id: string;
   name: string;
   status: string;
@@ -82,6 +86,8 @@ interface WebhookLimits {
 export default function WebhookConfigPage() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const workspace=useWorkspaceNavigation();
+  const campaignReadable=workspace.manager&&!!workspace.companyId&&!!workspace.actorId;
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [logsDialogOpen, setLogsDialogOpen] = useState(false);
   const [selectedWebhook, setSelectedWebhook] = useState<Webhook | null>(null);
@@ -183,9 +189,14 @@ export default function WebhookConfigPage() {
     queryKey: ["/api/webhooks"],
   });
 
-  const { data: campaigns = [] } = useQuery<Campaign[]>({
-    queryKey: ["/api/campaigns"],
+  const campaignQuery=useQuery<Campaign[]>({
+    queryKey:["/api/campaigns",workspace.companyId,workspace.actorId],
+    queryFn:()=>fetchNativeCampaignMetadata<Campaign[]>(workspace,"/api/campaigns"),
+    enabled:campaignReadable,retry:false,staleTime:0,gcTime:0,
   });
+  const campaigns=campaignReadable&&campaignQuery.isSuccess&&!campaignQuery.isFetching?campaignQuery.data.filter(row=>row.nativeMetadataDraft!==true):[];
+  useEffect(()=>{setFormData(current=>({...current,selectedCampaigns:[]}));},[workspace.companyId,workspace.actorId,workspace.manager]);
+  const campaignFilterValid=!formData.filterByCampaign||(campaignReadable&&campaignQuery.isSuccess&&!campaignQuery.isFetching&&formData.selectedCampaigns.length>0&&formData.selectedCampaigns.every(id=>campaigns.some(row=>row.id===id)));
 
   const { data: limits } = useQuery<WebhookLimits>({
     queryKey: ["/api/webhooks/limits"],
@@ -208,6 +219,8 @@ export default function WebhookConfigPage() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
+      if(!campaignFilterValid)throw new Error("Choose verified campaigns in your current company before saving a filtered webhook.");
+      const campaignScope=formData.filterByCampaign?scopedCampaignContactAction(workspace):undefined;
       let authCredentials: Record<string, unknown> | null = null;
       let authType: string | null = null;
       
@@ -244,7 +257,7 @@ export default function WebhookConfigPage() {
         payload.authCredentials = authCredentials;
       }
 
-      const res = await apiRequest("POST", "/api/webhooks", payload);
+      const res = await apiRequest("POST", "/api/webhooks", payload,campaignScope);
       return res.json();
     },
     onSuccess: () => {
@@ -759,7 +772,9 @@ export default function WebhookConfigPage() {
                     {formData.filterByCampaign && (
                       <div className="space-y-2">
                         <Label>{t('webhooks.labels.selectCampaigns')}</Label>
-                        {campaigns.length === 0 ? (
+                        {!campaignReadable||campaignQuery.isError||campaignQuery.isFetching ? (
+                          <p role="status" className="text-sm text-muted-foreground py-2">Scoped campaign options are unavailable while access is being verified.</p>
+                        ) : campaigns.length === 0 ? (
                           <p className="text-sm text-muted-foreground py-2">{t('webhooks.labels.noCampaigns')}</p>
                         ) : (
                           <div className="grid gap-2 max-h-48 overflow-y-auto">
@@ -914,7 +929,7 @@ export default function WebhookConfigPage() {
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
-              disabled={!formData.name || !formData.url || formData.events.length === 0 || createMutation.isPending}
+              disabled={!formData.name || !formData.url || formData.events.length === 0 || createMutation.isPending || !campaignFilterValid}
               data-testid="button-submit-create"
             >
               {t('webhooks.createWebhook')}

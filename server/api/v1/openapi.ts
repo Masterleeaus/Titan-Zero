@@ -29,6 +29,7 @@ const ERRORS: Record<string, string> = {
   '409': 'Conflicts with the current record; reload and retry',
   '429': 'Too many requests; retry after the Retry-After seconds',
   '500': 'The operation failed',
+  '503': 'A current consistent record is temporarily unavailable; refresh and retry',
 };
 
 export function buildOpenApi(routes: readonly V1Route[], info: { version: string } = { version: '1.0.0' }): Json {
@@ -64,7 +65,7 @@ export function buildOpenApi(routes: readonly V1Route[], info: { version: string
     paths,
     components: {
       securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
-      schemas: { Error: { type: 'object', properties: { error: { type: 'string' }, code: { type: 'string' } }, required: ['error'] } },
+      schemas: { Error: { type: 'object', properties: { error: { type: 'string' }, code: { type: 'string' }, paymentOutcome: { type: 'string', enum: ['not_recorded', 'recorded_then_reversed'], description: 'Present only for typed payment-record outcomes verified by the canonical locked writer; absent on ambiguous errors.' } }, required: ['error'] } },
       responses: Object.fromEntries(Object.entries(ERRORS).map(([code, description]) => [`E${code}`, { description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } }])),
     },
   };

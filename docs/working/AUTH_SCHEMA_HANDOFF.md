@@ -1,5 +1,7 @@
 # Login secrets: handoff for the `auth` schema migration (#471 phase 5)
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
+
 Status: this PR is a refactor in the legacy layout only. It is not credential isolation, and #471 stays
 open. It routes every login secret through one module so the move can be done in one place later. The
 database side (schema, role, tables, copy, drop) is for the migration owner (ChatGPT account, per

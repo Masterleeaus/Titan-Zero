@@ -47,6 +47,9 @@ export interface CreateContactsForCampaignResult {
   resultsTruncated: boolean;
 }
 
+export const SCOPED_CAMPAIGN_CSV_MAX_ROWS=100000;
+export class StrictContactCsvError extends Error {}
+
 export class PlanLimitExceededError extends Error {
   public upgradeRequired: boolean;
   public currentContacts: number;
@@ -118,6 +121,20 @@ export class ContactUploadService {
     return (parsed.data as CsvRow[]).map((row) => {
       return this.parseContactRow(row, campaignId);
     });
+  }
+
+  /** Strict bounded parser for the native campaign-contact route only.
+   * The old parser remains unchanged for legacy/internal callers. */
+  parseScopedContactsFromCSV(fileContent:string,campaignId:string):ParsedContact[] {
+    const header=fileContent.split(/\r?\n/,1)[0]??"";
+    const delimiter=[",",";","\t","|"].some(mark=>header.includes(mark))?"":",";
+    const parsed=Papa.parse<CsvRow>(fileContent,{header:true,skipEmptyLines:"greedy",delimiter,preview:SCOPED_CAMPAIGN_CSV_MAX_ROWS+1});
+    const fields=parsed.meta.fields??[];
+    if(parsed.errors.length||parsed.meta.truncated||parsed.data.length>SCOPED_CAMPAIGN_CSV_MAX_ROWS||
+       (parsed.meta.renamedHeaders && Object.keys(parsed.meta.renamedHeaders).length>0)||
+       !["phone","Phone","phone_number"].some(field=>fields.includes(field)))
+      throw new StrictContactCsvError("Invalid CSV or too many contact rows");
+    return parsed.data.map(row=>this.parseContactRow(row,campaignId));
   }
 
   /**

@@ -18,17 +18,17 @@ import { Button } from "@/components/ui/button";
 import { useBranding } from "@/components/BrandingProvider";
 import { AuthStorage } from "@/lib/auth-storage";
 import { LandingLanguageSelector } from "@/components/LandingLanguageSelector";
-import { CveTestCallDialog } from "@/components/CveTestCallDialog";
+import { resolveMarketingAppLink } from "@/lib/landing-seo";
 
 // Route theme map: determines if page hero is dark or light background
 const routeThemeMap: Record<string, "dark" | "light"> = {
-  "/": "light",
-  "/features": "light",
-  "/use-cases": "light", 
-  "/pricing": "light",
-  "/integrations": "light",
-  "/blog": "light",
-  "/contact": "light",
+  "/": "dark",
+  "/features": "dark",
+  "/use-cases": "dark",
+  "/pricing": "dark",
+  "/integrations": "dark",
+  "/blog": "dark",
+  "/contact": "dark",
 };
 
 export function Navbar() {
@@ -52,7 +52,12 @@ export function Navbar() {
   ];
   
   // Determine page theme based on route
-  const pageTheme = routeThemeMap[location] || "light";
+  const isGraphiteRoute =
+    location.startsWith("/cleaning") ||
+    location.startsWith("/plugins") ||
+    location.startsWith("/blog") ||
+    ["/start-cleaning-business", "/expand-cleaning-business", "/ai-for-cleaning-businesses"].includes(location);
+  const pageTheme = routeThemeMap[location] || (isGraphiteRoute ? "dark" : "light");
   
   // Resolve logo based on background:
   // logo_url_dark = logo FOR dark backgrounds (white/light colored logo)
@@ -76,7 +81,7 @@ export function Navbar() {
     }
   };
   
-  const currentLogo = "/uploads/logo-1769082641733-518344877.png";
+  const currentLogo = resolveLogo() || "/uploads/logo-1769082641733-518344877.png";
   const needsLightText = isScrolled || pageTheme === "dark";
   const isAuthenticated = AuthStorage.isAuthenticated();
   const isAdmin = AuthStorage.isAdmin();
@@ -162,27 +167,18 @@ export function Navbar() {
 
   const handleSignIn = () => {
     setIsMobileMenuOpen(false);
-    if (isAuthenticated) {
-      window.location.href = isAdmin ? "/admin" : "/app";
-    } else {
-      setLocation("/login");
-    }
+    const destination = resolveMarketingAppLink(window.location.hostname, isAuthenticated ? (isAdmin ? "/admin" : "/app") : "/login");
+    if (destination.startsWith("https://") || isAuthenticated) window.location.href = destination;
+    else setLocation(destination);
   };
 
-  const handleGetStarted = () => {
-    setIsMobileMenuOpen(false);
-    if (isAuthenticated) {
-      window.location.href = isAdmin ? "/admin" : "/app";
-    } else {
-      setLocation("/login");
-    }
-  };
+  const handleGetStarted = handleSignIn;
 
   return (
     <nav
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${
         isScrolled 
-          ? "bg-navy-900/90 backdrop-blur-xl shadow-lg border-b border-brand/10" 
+          ? "bg-[#0B0D10]/95 backdrop-blur-xl shadow-lg border-b border-[#232A33]"
           : "bg-transparent"
       }`}
       data-testid="navbar"
@@ -191,7 +187,8 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16">
           <motion.a
             href="/"
-            className="flex items-center gap-2.5"
+            aria-label="Titan Zero home"
+            className="flex items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 400 }}
             data-testid="link-logo"
@@ -237,10 +234,6 @@ export function Navbar() {
 
           <div className="hidden lg:flex items-center gap-2">
             <LandingLanguageSelector needsLightText={needsLightText} />
-            <CveTestCallDialog
-              buttonClassName="h-9 px-5 text-sm"
-              buttonText="Test Call"
-            />
             <Button
               onClick={handleSignIn}
               data-testid="button-nav-signin"
@@ -332,11 +325,7 @@ export function Navbar() {
                     <span className="text-sm text-gray-400">{t('common.language')}</span>
                     <LandingLanguageSelector needsLightText={true} />
                   </div>
-                  <CveTestCallDialog
-                    buttonClassName="w-full justify-center h-10 text-sm"
-                    buttonText="Test Call"
-                  />
-                  <Button
+            <Button
                     className="w-full justify-center h-10 bg-brand text-brand-foreground font-medium rounded-full"
                     onClick={handleSignIn}
                     data-testid="button-mobile-signin"

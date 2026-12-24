@@ -1,4 +1,4 @@
-// #788 step 2b: migration 0100 creates the public chat widget's tables and the reply claims it needs.
+// #788 step 2b: migration 0101 creates the public chat widget's tables and the reply claims it needs.
 // Runs on a disposable database only (TENANT_PG_DISPOSABLE=true): fresh, repeat, two-business isolation,
 // the widget-to-chatbot link, the public lookup, and rollback.
 import test from 'node:test';
@@ -27,13 +27,13 @@ async function refused(promise, pattern) {
   await assert.rejects(promise, pattern);
 }
 
-test('0100 chat widget tables: fresh, repeat, isolation, chatbot link, public lookup and rollback', {skip: !enabled, timeout: 60000}, async () => {
+test('0101 chat widget tables: fresh, repeat, isolation, chatbot link, public lookup and rollback', {skip: !enabled, timeout: 60000}, async () => {
   const scratch = await createScratchDatabase();
   const client = new pg.Client({connectionString: scratch.url});
   await client.connect();
   try {
     await buildChain(client);
-    const up = readMigration('0100_chatbot_widget_reply_tables');
+    const up = readMigration('0101_chatbot_widget_reply_tables');
     await client.query(up);
     await client.query(up); // reapplying changes nothing
     for (const t of TABLES) {
@@ -81,8 +81,8 @@ test('0100 chat widget tables: fresh, repeat, isolation, chatbot link, public lo
     });
 
     // Rollback refuses while a widget, key or staff draft exists, and drops nothing.
-    const down = readMigration('0100_chatbot_widget_reply_tables', 'down');
-    await refused(client.query(down), /0100 down refused/);
+    const down = readMigration('0101_chatbot_widget_reply_tables', 'down');
+    await refused(client.query(down), /0101 down refused/);
     await client.query('ROLLBACK').catch(() => {});
     assert.ok((await client.query("SELECT to_regclass('public.widget_chatbot_configs') AS t")).rows[0].t);
     await client.query('DELETE FROM widget_chatbot_configs');

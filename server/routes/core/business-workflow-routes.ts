@@ -16,6 +16,7 @@ import { createCatalogueQuote, quoteProjection } from "../../modules/business/qu
 import { createMultilineQuote } from "../../modules/business/multiline-quote-store.mjs";
 import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
+import { JOB_COLUMNS, VISIT_COLUMNS } from "../../modules/business/job-read.ts";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
 import { reverseServicePayment } from "../../modules/business/service-invoice-reversal-store.mjs";
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
@@ -73,6 +74,9 @@ const quoteId = z.object({quoteId:uuid}).strict();
 const jobId = z.object({jobId:uuid}).strict();
 const visitId = z.object({jobId:uuid,visitId:uuid}).strict();
 const invoiceId = z.object({invoiceId:uuid}).strict();
+// PostgreSQL returns canonical lowercase UUIDs. Normalize validated read references
+// before strict receipt/instruction scope checks, without changing mutation inputs.
+const invoiceReadId = z.object({invoiceId:uuid.transform(id=>id.toLowerCase())}).strict();
 const invoicePaymentId = z.object({invoiceId:uuid,paymentId:uuid}).strict();
 // Whole-receipt reversal (#1115): an owner records why a receipt was wrong; nothing is deleted or refunded.
 const paymentReversal = z.object({
@@ -81,8 +85,8 @@ const paymentReversal = z.object({
   confirmedReversal: z.literal(true),
 }).strict();
 const quoteColumns = quoteProjection + ',booking_id AS "bookingId",booking_version AS "bookingVersion",booking_starts_at AS "bookingStartsAt",booking_ends_at AS "bookingEndsAt",booking_staff_user_id AS "bookingStaffUserId",booking_visit_id AS "bookingVisitId",to_jsonb(estimates)->>\'supersedes_quote_id\' AS "supersedesQuoteId"';
-const jobColumns = 'id,company_id AS "companyId",client_id AS "clientId",property_id AS "propertyId",title,status,total_cents AS "totalCents",currency,completed_at AS "completedAt"';
-const visitColumns = 'id,company_id AS "companyId",work_order_id AS "workOrderId",assigned_user_id AS "assignedUserId",status,scheduled_start AS "scheduledStart",scheduled_end AS "scheduledEnd",arrived_at AS "arrivedAt",completed_at AS "completedAt",tech_notes AS "techNotes"';
+const jobColumns = JOB_COLUMNS;
+const visitColumns = VISIT_COLUMNS;
 const invoiceColumns = 'id,company_id AS "companyId",quote_id AS "quoteId",work_order_id AS "workOrderId",client_id AS "clientId",status,currency,subtotal_cents AS "subtotalCents",tax_cents AS "taxCents",total_cents AS "totalCents",paid_cents AS "paidCents",due_at AS "dueAt",issued_at AS "issuedAt",paid_at AS "paidAt"';
 
 export function registerBusinessWorkflowRoutes(app: Express): void {
@@ -253,15 +257,15 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   }).strict();
   register("get","/invoices",req=>checked(invoiceListQuery,req.query),
     async(c,co,i)=>(await c.query('SELECT '+invoiceColumns+' FROM service_invoices WHERE company_id=$1 ORDER BY updated_at DESC,id DESC LIMIT $2 OFFSET $3',[co,i.limit??100,i.offset??0])).rows);
-  register("get","/invoices/:invoiceId",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     async(c,co,i)=>(await c.query('SELECT '+invoiceColumns+' FROM service_invoices WHERE company_id=$1 AND id=$2',[co,i.invoiceId])).rows[0]??null);
   // Recorded receipts only; read-only, admin-only and company-scoped like the invoice read.
-  register("get","/invoices/:invoiceId/payments",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/payments",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>listServiceInvoiceReceipts(c,co,i.invoiceId));
-  register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/payment-instructions",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoicePaymentInstructions(c,co,i.invoiceId));
   // Customer view link (#1115): the secret is returned once on creation; reads show status only.
-  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceId,req.params),...checked(empty,req.query)}),
+  register("get","/invoices/:invoiceId/share-link",req=>({...checked(invoiceReadId,req.params),...checked(empty,req.query)}),
     (c,co,i)=>readServiceInvoiceShareLink(c,co,i.invoiceId));
   register("post","/invoices/:invoiceId/share-link",input(invoiceId),
     (c,co,i,actor)=>createServiceInvoiceShareLink(c,co,i.invoiceId,actor),"business.invoice.share");

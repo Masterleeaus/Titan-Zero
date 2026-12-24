@@ -16,6 +16,7 @@
 import { and, asc, eq, getTableColumns, gt, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { requireCompanyId } from "../chatbot-scope.ts";
+import { reservationEligible } from "./availability.ts";
 import {
   chatbotAppointments as appointments,
   chatbotBookingCalendars as calendars,
@@ -152,7 +153,7 @@ export const bookingQueries = {
   /** Row lock on the calendar. Run it first, inside a transaction, before any overlap check on that calendar. */
   lockCalendar(db: Executor, companyId: string, id: string) {
     return db
-      .select({ id: calendars.id, bufferMinutes: calendars.bufferMinutes })
+      .select()
       .from(calendars)
       .where(and(eq(calendars.companyId, companyId), eq(calendars.id, id)))
       .limit(1)
@@ -973,6 +974,21 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
     return rows.length > 0;
   };
 
+  const lockedReservationEligible = async (
+    tx: Executor,
+    scope: string,
+    calendar: typeof calendars.$inferSelect,
+    staffUserId: string | null | undefined,
+    startsAt: Date,
+    endsAt: Date,
+    at: Date,
+  ): Promise<boolean> => {
+    // The caller holds the calendar lock and, for assigned staff, the same
+    // advisory lock used by staff-hours writes. No stale service precheck.
+    const hours = staffUserId ? (await bookingQueries.staffHoursRow(tx, scope, staffUserId))[0] : null;
+    return reservationEligible(toCalendar(calendar), hours ? toStaffHours(hours) : null, startsAt, endsAt, at);
+  };
+
   return {
     async insertCalendar(companyId, input, at) {
       const scope = requireCompanyId(companyId);
@@ -1008,7 +1024,9 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
           return { ok: false, reason: "overlap" };
         }
         const lockAt = now();
-        if (input.startsAt.getTime() < lockAt.getTime()) return { ok: false, reason: "overlap" };
+        if (!(await lockedReservationEligible(tx, scope, calendar, input.staffUserId, input.startsAt, input.endsAt, lockAt))) {
+          return { ok: false, reason: "overlap" };
+        }
         if ((await bookingQueries.companyLiveHoldIds(tx, scope, lockAt)).length >= MAX_COMPANY_LIVE_HOLDS) {
           return { ok: false, reason: "hold_capacity" };
         }
@@ -1086,6 +1104,11 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
             ) {
               return { ok: false, reason: "hold_invalid" };
             }
+          }
+          // A live hold is not a permission to bypass present calendar/staff
+          // eligibility. Keep the original receipt untouched on conflict.
+          if (holdId && !(await lockedReservationEligible(tx, scope, calendar, input.staffUserId, input.startsAt, input.endsAt, holdAt))) {
+            return { ok: false, reason: "overlap" };
           }
           if (
             guard &&
@@ -1308,6 +1331,7 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
       // The 0055 trigger checks the staff member against app.company_id, so the write carries it.
       return db.transaction(async (tx): Promise<SaveStaffHoursResult> => {
         await bookingQueries.scopeIfUnset(tx, scope);
+        await bookingQueries.lockStaff(tx, scope, staffUserId);
         const rows =
           expectedVersion === undefined
             ? await bookingQueries.upsertStaffHours(tx, scope, staffUserId, input, at)
@@ -1317,8 +1341,12 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
     },
 
     async deleteStaffHours(companyId, staffUserId) {
-      const rows = await bookingQueries.deleteStaffHours(db, requireCompanyId(companyId), staffUserId);
-      return rows.length > 0;
+      const scope = requireCompanyId(companyId);
+      return db.transaction(async (tx) => {
+        await bookingQueries.scopeIfUnset(tx, scope);
+        await bookingQueries.lockStaff(tx, scope, staffUserId);
+        return (await bookingQueries.deleteStaffHours(tx, scope, staffUserId)).length > 0;
+      });
     },
 
     async listTimeOff(companyId, staffUserId, range) {
