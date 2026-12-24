@@ -96,14 +96,7 @@ case "$DEPLOY_ENV" in
       exit 1
     fi
     source ./scripts/staging-deployment-env.sh
-    STAGING_PM2_CWD="$(pwd -P)"
-    require_staging_config "$STAGING_PM2_CWD"
-    STAGING_PM2_NPM="$(command -v npm || true)"
-    STAGING_PM2_NODE="$(node -p 'require("node:fs").realpathSync(process.execPath)')"
-    if [[ "$STAGING_PM2_NPM" != /* || "$STAGING_PM2_NODE" != /* ]]; then
-      echo "Stopped: cannot resolve staging npm and Node executable paths." >&2
-      exit 1
-    fi
+    require_staging_config "$(pwd -P)"
     APP_PORT="$STAGING_PORT"
     ;;
   *) echo "Stopped: DEPLOY_ENV must be 'production' or 'staging'." >&2; exit 1 ;;
@@ -114,17 +107,26 @@ echo "Deploying the code already in $(pwd) as PM2 app \"$APP_NAME\". This script
 echo "Checking Node version (Node 22.13+ required)..."
 node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major !== 22 || minor < 13) { console.error("Node 22.13+ is required, found " + process.versions.node); process.exit(1); }'
 
-# Inspect PM2 locally without logging environment variables. A staging name alone
-# does not establish that the registered process belongs to the staging checkout.
+# Pin the same physical checkout and executable identity for both deployment modes.
+PM2_CWD="$(pwd -P)"
+PM2_NPM="$(command -v npm || true)"
+PM2_NODE="$(node -p 'require("node:fs").realpathSync(process.execPath)')"
+if [[ "$PM2_NPM" != /* || "$PM2_NODE" != /* ]]; then
+  echo "Stopped: cannot resolve npm and Node executable paths for deployment." >&2
+  exit 1
+fi
+
+# Inspect PM2 locally without logging environment variables. The app name alone
+# does not establish that the registered process belongs to this checkout/runtime.
 pm2_presence() {
-  pm2 jlist | APP_NAME="$APP_NAME" TARGET_ENV="$DEPLOY_ENV" EXPECTED_CWD="$(pwd -P)" EXPECTED_NPM="${STAGING_PM2_NPM:-$(command -v npm || true)}" node -e '
+  pm2 jlist | APP_NAME="$APP_NAME" EXPECTED_CWD="$PM2_CWD" EXPECTED_NPM="$PM2_NPM" node -e '
     try {
       const fs = require("fs"), path = require("path");
       const rows = JSON.parse(fs.readFileSync(0, "utf8"));
       if (!Array.isArray(rows) || rows.some(row => !row || typeof row.name !== "string")) process.exit(1);
       const matches = rows.filter(row => row.name === process.env.APP_NAME);
       if (matches.length > 1) process.exit(1);
-      if (matches.length === 1 && process.env.TARGET_ENV === "staging") {
+      if (matches.length === 1) {
         const config = matches[0].pm2_env;
         const cwd = config?.pm_cwd, executable = config?.pm_exec_path;
         const expected = process.env.EXPECTED_CWD;
@@ -253,7 +255,7 @@ if ! BACKUP_TARGET_TO_CHECK="$BACKUP_TARGET" DATABASE_URL_TO_CHECK="$DATABASE_UR
   exit 1
 fi
 
-if ! pm2_presence >/dev/null; then
+if ! initial_presence="$(pm2_presence)"; then
   echo "Stopped: cannot verify a unique PM2 application registration. Check PM2 before migrating." >&2
   exit 1
 fi
@@ -305,6 +307,10 @@ if ! presence="$(pm2_presence)"; then
   echo "Stopped: cannot verify PM2 registration after migration. Do not start a second process; inspect PM2 and the backup." >&2
   exit 1
 fi
+if [ "$presence" != "$initial_presence" ]; then
+  echo "Stopped: PM2 registration appeared or disappeared after migration. Do not restart or start a replacement; inspect PM2 and the backup." >&2
+  exit 1
+fi
 if [ "$presence" = "present" ]; then
   restart_args=()
   if [ "$DEPLOY_ENV" = staging ]; then restart_args=(--update-env); fi
@@ -313,15 +319,9 @@ if [ "$presence" = "present" ]; then
     exit 1
   fi
 else
-  started=false
-  if [ "$DEPLOY_ENV" = staging ]; then
-    # Pin the same fork configuration that every subsequent staging inspection verifies.
-    if pm2 start "$STAGING_PM2_NPM" --name "$APP_NAME" --cwd "$STAGING_PM2_CWD" \
-      --execute-command --interpreter "$STAGING_PM2_NODE" --node-args "" -- run start; then started=true; fi
-  elif pm2 start npm --name "$APP_NAME" -- run start; then
-    started=true
-  fi
-  if [ "$started" != true ]; then
+  # Pin the same fork configuration that every subsequent inspection verifies.
+  if ! pm2 start "$PM2_NPM" --name "$APP_NAME" --cwd "$PM2_CWD" \
+    --execute-command --interpreter "$PM2_NODE" --node-args "" -- run start; then
     echo "Stopped: PM2 initial start failed. Inspect PM2 and the backup." >&2
     exit 1
   fi
