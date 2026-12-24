@@ -1,6 +1,6 @@
 # Internal service tokens (#194)
 
-How one Supercharged service proves who it is to another. For example, a background worker
+How one Titan Zero service proves who it is to another. For example, a background worker
 calling the app, a module calling another module over HTTP, or the Front Desk connected service.
 Central is not part of this and never will be. Provider sign-in (Google, Xero and the rest) is a
 separate thing, handled per company by #476.

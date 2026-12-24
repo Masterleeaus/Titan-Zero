@@ -1,3 +1,15 @@
+# Historical identity decision and migration reference
+
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native identity, PostgreSQL, six-stage cleaning lifecycle, 43 customer runtime roles and five commercial segments; no parallel app or identity. Historical source/compatibility details are not active instructions.
+
+Native Titan Zero identity, membership and tenancy under #471 are authoritative. No Central or Logto login, separate control plane or legacy hostname. Preserve evidence and compatibility only. [Original note](https://github.com/Masterleeaus/Titan-Zero/blob/ac4d29ac59ecf444041ae74461dc956fa35ee12e/docs/working/LOGTO_CENTRAL_INVENTORY.md) contains prior investigation; use current #471 and #473 acceptance for any changes.
+
+---
+
+## Archived pre-23 December implementation or decision record
+
+> **Historical evidence; not current instruction, product scope, pricing, migration, authority or launch certification.** Preserve the original identifiers, commands, checks and decisions for traceability. Follow current architecture and verified owning issues above; no archived command grants permission to run or deploy anything.
+
 # Logto and Central inventory (#471, #615)
 
 Written 14 December 2026, from `main` at the time. Read-only: this list changes nothing in the app. It is the first
