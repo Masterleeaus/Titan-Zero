@@ -48,7 +48,7 @@ test('real restricted signed site activation read: same-company grants, tier lap
   const grants=createPaidSiteGrantStore(inTenant),g=await grants.get(A,C,'owner-a');
   await grants.set(A,C,'owner-a',{assistant:true,team:true,revision:g.revision});
   // Real canonical owner budget and config rows, synthetic sealed marker deliberately NOT decryptable.
-  await inTenant(A,db=>db.query('SELECT * FROM public.set_company_ai_monthly_budget($1::uuid,$2,$3::bigint,$4::bigint,$5::integer)',[A,'owner-a',1000,null,null]));
+  await inTenant(A,db=>db.query('SELECT * FROM public.set_company_ai_monthly_budget($1::uuid,$2,$3::bigint,$4::bigint,$5::integer)',[A,'owner-a',1000,1000000,null]));
   await inTenant(A,async db=>{await db.query('INSERT INTO connector_company_settings(company_id,connector_id,enabled,config) VALUES($1,$2,true,$3)',[A,connector,{revision:1}]);await db.query('INSERT INTO connector_credentials(company_id,connector_id,sealed,key_version) VALUES($1,$2,$3,$4)',[A,connector,sealedFixture,'not-a-key']);});
   // Assert *actual* transaction role at every relevant SQL read and record exact query shape.
   const statements=[];
