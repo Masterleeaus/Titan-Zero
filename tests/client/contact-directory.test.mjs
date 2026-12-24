@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { contactCategories, mayReadContactCategory } from "../../shared/contact-directory.ts";
+import { contactCategory, customerContactsHref, contactsHref } from "../../client/src/lib/contact-categories.ts";
+import { linkedRecord } from "../../client/src/lib/business-record-links.ts";
+const text = path => readFileSync(new URL("../../"+path, import.meta.url),"utf8");
+test("native directory role policy limits members to customers and fails closed",()=>{
+  for (const role of ["owner","admin"]) assert.deepEqual(contactCategories(role),["customers","staff","leads","campaigns"]);
+  assert.deepEqual(contactCategories("member"),["customers"]);
+  assert.deepEqual(contactCategories("platform_admin"),[]);
+  assert.equal(mayReadContactCategory("member","staff"),false);
+});
+test("customer record redirects retain canonical workspace validation",()=>{
+  const id="a1111111-1111-4111-8111-111111111111",company="b2222222-2222-4222-8222-222222222222";
+  const url=new URL(customerContactsHref("?record="+id+"&workspace="+company+"&category=staff"),"https://local.test");
+  assert.equal(url.pathname,"/app/contacts");
+  assert.equal(url.searchParams.get("category"),"customers");
+  assert.equal(url.searchParams.get("mode"),"manage");
+  assert.equal(linkedRecord(url.search,company),id);
+  assert.equal(linkedRecord(url.search,"c3333333-3333-4333-8333-333333333333"),null);
+  assert.equal(linkedRecord(new URL(customerContactsHref(url.search+"&record="+id),"https://local.test").search,company),null);
+  assert.equal(contactCategory("staff","member"),"customers");
+  assert.equal(contactCategory("staff",null),null);
+  assert.equal(contactsHref("leads",true),"/app/contacts?category=leads&mode=manage");
+});
+test("one native contacts entry preserves customer record/workspace redirect and operational views",()=>{
+  const app=text("client/src/App.tsx");
+  const native=app.slice(app.indexOf("function UserRouter()"),app.indexOf("function TeamMemberRouter()"));
+  assert.match(native,/<Route path="\/app\/contacts" component=\{ContactsPage\}/);
+  assert.match(native,/customerContactsHref\(window.location.search\)/);
+  assert.equal((native.match(/contactsHref\("leads",true\)/g)||[]).length,2);
+  const page=text("client/src/pages/ContactsPage.tsx");
+  assert.match(page,/\["native-contacts",companyId,actorId,category,cursor,search\]/);
+  assert.match(page,/expectedCompanyId:companyId,expectedActorId:actorId/);
+  assert.match(page,/data.companyId!==companyId \|\| data.actorId!==actorId \|\| data.category!==category/);
+  assert.match(page,/recordHref\("customer",row.id,companyId\)/);
+  assert.match(page,/<CustomersPage/);
+  assert.match(page,/<LeadInboxPage/);
+  assert.doesNotMatch(page,/AllContacts|contacts\/deduplicated|DELETE/);
+  const helper=text("client/src/lib/contact-categories.ts");
+  assert.match(helper,/new URLSearchParams\(search\)/);
+  assert.match(helper,/query.set\("category","customers"\)/);
+});

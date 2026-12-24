@@ -1,6 +1,6 @@
-// Desk runs as one codebase with two modes, each served on its own domain:
-//   - "workforce": the AI workforce, served on SuperchargedAt.Work
-//   - "comms":     omnichannel inbox, comms campaigns and marketing, on SyncedAt.Work
+// One codebase with two modes, each chosen by an explicit host allowlist from config:
+//   - "workforce": the AI workforce
+//   - "comms":     omnichannel inbox, comms campaigns and marketing
 //
 // Pure functions only: no Express, no database, no environment reads. The caller
 // passes the host header and the mode config in. Fails closed: an unknown host

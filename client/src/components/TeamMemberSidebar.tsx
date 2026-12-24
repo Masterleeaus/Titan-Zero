@@ -93,10 +93,10 @@ const USER_SECTION_ROUTES: Record<string, { url: string; icon: LucideIcon; label
     { url: "/app/flows", icon: Workflow, label: "Flow Builder", group: "build", iconColor: "text-indigo-500" },
   ],
   contacts: [
-    { url: "/app/contacts", icon: UserCheck, label: "Contacts", group: "telephony", iconColor: "text-brand" },
+    { url: "/app/contacts", icon: UserCheck, label: "All Contacts", group: "telephony", iconColor: "text-brand" },
   ],
   crm: [
-    { url: "/app/crm", icon: ContactRound, label: "Quick CRM", group: "tools", iconColor: "text-cyan-500" },
+    { url: "/app/lead-inbox", icon: ContactRound, label: "Lead Inbox", group: "tools", iconColor: "text-cyan-500" },
   ],
   calls: [
     { url: "/app/calls", icon: Phone, label: "Calls", group: "monitor", iconColor: "text-blue-500" },

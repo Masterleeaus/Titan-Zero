@@ -109,7 +109,7 @@ The script matches any line of 50 or more characters (whitespace trimmed). It is
 2. Keep the original copyright and licence header in each copied file. Mark the change in the file header.
 3. Add the copied file to `server/integrations/voltagent/NOTICE.md` with its upstream path and commit.
 4. Run `scripts/check-voltagent-provenance.mjs` against the upstream checkout. It must report 0 lines for files that claim to be original.
-5. Record the decision in `/home/claude/supercharged-fixes-checklist.md`.
+5. Record the decision on the owning GitHub issue.
 
 ### Attribution text
 

@@ -1,13 +1,22 @@
 # Titan Zero — shared AI workforce architecture
 
-> **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
+## Native PWA direction — 23 December 2026
+
+The chatbot-derived native PWA is Titan Zero’s primary installable mobile interface, not a separate product. Desktop and PWA share React/TypeScript routes, identity, PostgreSQL authority, permissions, entitlements and intelligence. The customer embed is a restricted surface; installation is never compulsory. Learn → Launch → Operate → Expand → Automate → Scale is the commercial lifecycle. Independent technical MVP and Free WordPress release gates remain separate.
+
+Ask Titan is reactive; proactive Sales/Operations/Finance teams retain separate scheduling, approvals and entitlement. Show current actual activity and receipts, not invented progress percentages.
+
+
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [commercial catalogue #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One cleaning-business operating system, native identity and PostgreSQL authority; Learn → Launch → Operate → Expand → Automate → Scale; three scoped portals and five delivery surfaces; 43 customer business roles; five pricing segments; independent zero-hosted Free WordPress plugin. Source inventory, dated evidence and legacy identifiers never authorize current product scope.
 
 ## Four workforce levels
 
-L1 reactive specialists/Assistant; L2 suggestive managers; L3 automated supervisors; L4 predictive orchestrators. Separate reporting rank from autonomy, capabilities, tenant permissions, entitlement, budget and verified evidence. The retained 146-agent catalogue is source material, not a launch gate. One runtime serves scoped Sales, Operations and Finance Administration. Other departments are post-MVP cleaning only. Governed autonomy requires 20 distinct independently verified correct outcomes and 30 supervised days, then explicit owner grant; fresh exact-transfer approval always required. #489/#958/#931/#966/#920; #1113 workflow instances. #1120 draft trials are separate and never grant action authority.
+Exactly **43 customer business runtime roles**: 6 L4 lifecycle orchestrators (#1373), 9 L3 cross-stage managers (#1374), 15 L2 specialists (#1375), 13 L1 deterministic workers (#1376). The 15 internal platform identities (#1372) and 11 shared infrastructure identities (#1387) are outside the customer roster. The legacy 146-role / 900-capability / 2,932-binding source registry is migration evidence (#1377), not a launch roster. Service DNA is the shared dynamic technical advisor, not a 44th role. Sales, Operations and Finance are delivery slices, not a parallel department hierarchy. Finance & Cash Control and Governance & Safety have cross-stage vetoes. Assist → Suggest → Automate → Predict is earned independently of rank, plan and permissions; 20 independently verified distinct correct outcomes, at least 30 supervised days, explicit owner grant; regression revokes/pauses; outgoing transfers/refunds always require fresh exact owner approval.
+
+Five public segments: Free — Smart Tasks, Solo Operator, Small Team, Large Team, Multi-Location / Multi-Site. Assistant and Team are runtime capability labels, not subscriptions. Solo reactive/assistive; Small one selected Booking-to-Payment or Lead-to-Booked pack; Large all three core packs including Retention & Gap-Fill; Multi branch-aware orchestration subject to readiness. All paid segments include native quotes and invoices. Managed/BYOK require explicit monthly business budget and request caps, managed also approved internal ceiling. No included credits implied; Free zero hosted inference; no surprise charges. [Pricing strategy](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/pricing/titan-zero-five-tier-strategy.md) and #707 govern indicative prices and approval.
 
 
-**Current target architecture — 19 December 2026.** This document is governed by the root [README](../README.md) and master roadmap [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). It defines intended architecture, not a claim that every route, handler, provider or workflow is deployed and live.
+**Current target architecture — 23 December 2026.** This document is governed by the root [README](../README.md) and master roadmap [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). It defines intended architecture, not a claim that every route, handler, provider or workflow is deployed and live.
 
 ## Product contract
 See [final product architecture](FINAL_PRODUCT_ARCHITECTURE.md). Zero constructs, Infinity challenges and offers an alternative, Unity synthesises both; Variation creates validated choices. These are shared reasoning orientations within operational teams, not separate products. Free is local deterministic; paid managed or BYOK with mandatory owner-set company monthly budgets and per-request limits, consent/approval and receipts. Technical MVP and flagship have separate gates.
@@ -36,15 +45,12 @@ During staged migration, donor APIs may exist as temporary adapters only. They a
 
 All modes share one runtime, context/knowledge layer, policy engine, permissioned tool registry, connectors, usage budgets, approvals, audit and execution pipeline.
 
-### Three launch teams and deferred cleaning teams
+### Canonical workforce delivery slices
 
-1. Sales — enquiry qualification, lead follow-up, quote preparation and pipeline support.
-2. Customer Service (post-MVP) — customer questions, booking assistance, status updates and escalation.
-3. Growth (post-MVP) — consent-safe campaigns, reviews, reputation and retention workflows.
-4. Operations — scheduling, dispatch, job coordination, staff workflows and exceptions.
-5. Finance Administration — invoice preparation, payment-status monitoring, reconciliation support and approval-routed finance administration.
+Customer workforce: 43 roles (6 L4 lifecycle orchestrators, 9 L3 cross-stage managers, 15 L2 specialists and 13 L1 deterministic workers); 15 internal platform and 11 infrastructure identities outside the customer roster. Sales, Operations and Finance are functional delivery slices. Rank, commercial entitlement, competence and autonomy are independent. #489/#1372–#1377/#1387.
 
-The nine reusable capability domains are shared skill/tool packs used by these teams. They are not nine separate products, agents or runtimes. Keep the exact catalogue aligned with approved product scope and verified release state.
+Technical MVP acceptance proves Sales quote-follow-up, Operations job/assignment exception and Finance overdue review within the canonical hierarchy. Other approved customer, growth, supply and assurance workflows activate only through verified capabilities, gates and pack entitlements, never additional teams or schedulers.
+
 
 ## Agent execution contract
 
@@ -87,7 +93,7 @@ Prefer deterministic rules, event handlers and templates. Invoke AI only where r
 ## Delivery records
 
 - [#474 shared AI runtime](https://github.com/Masterleeaus/Titan-Zero/issues/474)
-- [#489 five Agent Teams and nine capability domains](https://github.com/Masterleeaus/Titan-Zero/issues/489)
+- [#489 canonical 43-role workforce](https://github.com/Masterleeaus/Titan-Zero/issues/489)
 - [#613 Smart Tasks](https://github.com/Masterleeaus/Titan-Zero/issues/613)
 - [#364 real permissioned tool handlers](https://github.com/Masterleeaus/Titan-Zero/issues/364)
 - [#365 platform epic](https://github.com/Masterleeaus/Titan-Zero/issues/365)

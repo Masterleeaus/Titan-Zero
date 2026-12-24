@@ -1,13 +1,16 @@
 /**
  * Agent detail. Shows one agent's role, tier, permissions, state, assigned work, recent results and errors.
  *
- * Reads GET /api/workforce/agents/:agentId through apiRequest, expecting the AgentView shape from
- * server/workforce/runtime/agent-view.ts. That route is not mounted yet, so until it is the screen shows
- * the load error message. Read only.
+ * Reads GET /api/workforce/agents/:agentId (server/routes/workforce-roster-routes.ts, AgentView shape from
+ * server/workforce/runtime/agent-view.ts) for the owner or administrator company session the roster uses. The read
+ * is tied to that company and actor; if the session changes while it loads, the answer is dropped. Read only.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { AuthStorage } from "@/lib/auth-storage";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
+import { useRosterScope } from "./Roster";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -21,15 +24,22 @@ import {
   type AgentDetailData,
 } from "./workforce-screen-logic";
 
-async function fetchAgentDetail(agentId: string): Promise<AgentDetailData> {
-  const res = await apiRequest("GET", `/api/workforce/agents/${encodeURIComponent(agentId)}`);
+function sameScope(companyId: string, actorId: string): boolean {
+  try { checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), companyId, actorId); return true; }
+  catch { return false; }
+}
+
+async function fetchAgentDetail(agentId: string, companyId: string, actorId: string): Promise<AgentDetailData> {
+  const res = await apiRequest("GET", `/api/workforce/agents/${encodeURIComponent(agentId)}`, undefined, { expectedCompanyId: companyId, expectedActorId: actorId });
   if (!res.ok) {
-    const error = new Error(loadErrorMessage(res.status)) as Error & { status?: number };
+    const error = new Error(res.status === 404 ? "This agent isn't in your business." : loadErrorMessage(res.status)) as Error & { status?: number };
     error.status = res.status;
     throw error;
   }
-  const detail = parseAgentDetail(await res.json());
-  if (detail === null) throw new Error(loadErrorMessage(null));
+  const body = await res.json();
+  if (!sameScope(companyId, actorId)) throw new Error("Your session changed. Reload the workspace.");
+  const detail = parseAgentDetail(body);
+  if (detail === null || detail.agentId !== agentId) throw new Error(loadErrorMessage(null));
   return detail;
 }
 
@@ -60,12 +70,14 @@ export default function AgentDetail() {
   const params = useParams<{ agentId: string }>();
   const agentId = params.agentId ?? "";
 
+  const scope = useRosterScope();
   const query = useQuery({
-    queryKey: ["/api/workforce/agents", agentId],
-    queryFn: () => fetchAgentDetail(agentId),
-    enabled: agentId !== "",
-    retry: false,
+    queryKey: ["/api/workforce/agents", agentId, scope.companyId, scope.actorId],
+    queryFn: () => fetchAgentDetail(agentId, scope.companyId, scope.actorId),
+    enabled: agentId !== "" && scope.valid,
+    staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true, retry: false,
   });
+  const showData = scope.valid && !scope.loading && !query.error && query.data;
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
@@ -75,19 +87,20 @@ export default function AgentDetail() {
         </Link>
       </nav>
 
-      {query.isLoading && (
+      {!scope.valid && !scope.loading && <p role="alert" className="text-lg">{scope.scopeError ? "Could not verify company access." : "Select an owner or administrator company session."}</p>}
+      {(scope.loading || (scope.valid && query.isLoading)) && (
         <p role="status" className="text-lg text-muted-foreground">
           Loading agent...
         </p>
       )}
 
-      {query.error && (
+      {scope.valid && query.error && (
         <p role="alert" className="text-lg text-destructive">
           {query.error instanceof Error ? query.error.message : loadErrorMessage(null)}
         </p>
       )}
 
-      {query.data && <AgentBody agent={query.data} />}
+      {showData && <AgentBody agent={query.data} />}
     </main>
   );
 }

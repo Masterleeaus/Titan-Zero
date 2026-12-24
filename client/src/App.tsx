@@ -46,7 +46,9 @@ import KnowledgeBase from "@/pages/KnowledgeBase";
 import Agents from "@/pages/Agents";
 import Voices from "@/pages/Voices";
 import PhoneNumbers from "@/pages/PhoneNumbers";
+import AllContacts from "@/pages/AllContacts";
 import ContactsPage from "@/pages/ContactsPage";
+import { customerContactsHref, contactsHref } from "@/lib/contact-categories";
 import BusinessServicesPage from "@/pages/BusinessServicesPage";
 import BusinessProcurementPage from "@/pages/BusinessProcurementPage";
 import BusinessQuotesPage from "@/pages/BusinessQuotesPage";
@@ -60,6 +62,7 @@ import Settings from "@/pages/Settings";
 import WorkforceRoster from "@/pages/workforce/Roster";
 import WorkforceHierarchy from "@/pages/workforce/Hierarchy";
 import WorkforceTasks from "@/pages/workforce/Tasks";
+import WorkforceAgentDetail from "@/pages/workforce/AgentDetail";
 import Login from "@/pages/Login";
 import LandingPage from "@/pages/LandingPage";
 import AdminDashboard from "@/pages/AdminDashboard";
@@ -70,7 +73,6 @@ import CookiePolicy from "@/pages/policies/CookiePolicy";
 import InstallWizard from "@/pages/InstallWizard";
 import NotFound from "@/pages/not-found";
 import FlowsPage from "@/pages/FlowsPage";
-import CRMPage from "@/pages/CRMPage";
 import WidgetsPage from "@/pages/WidgetsPage";
 import FlowBuilderPage from "@/pages/FlowBuilderPage";
 import FlowExecutionLogsPage from "@/pages/FlowExecutionLogsPage";
@@ -400,7 +402,7 @@ function UserRouter() {
                 <Route path="/app/calls/:id" component={CallDetail} />
                 <Route path="/app/calls" component={Calls} />
                 <Route path="/app/contacts" component={ContactsPage} />
-                <Route path="/app/customers"><Redirect to="/app/contacts?category=customers" /></Route>
+                <Route path="/app/customers"><Redirect to={customerContactsHref(window.location.search)} /></Route>
                 <Route path="/app/services" component={BusinessServicesPage} />
                 {import.meta.env.VITE_PROCUREMENT_ENABLED === "true" && <Route path="/app/procurement" component={BusinessProcurementPage} />}
                 <Route path="/app/quotes" component={BusinessQuotesPage} />
@@ -411,11 +413,12 @@ function UserRouter() {
                 <Route path="/app/workforce/roster" component={WorkforceRoster} />
                 <Route path="/app/workforce/hierarchy" component={WorkforceHierarchy} />
                 <Route path="/app/workforce/tasks" component={WorkforceTasks} />
+                <Route path="/app/workforce/agents/:agentId" component={WorkforceAgentDetail} />
                 {OfflineVisitsPage&&<Route path="/app/offline-visits" component={OfflineVisitsRoute} />}
                 <Route path="/app/bookings" component={BusinessBookingsPage} />
                 <Route path="/app/invoices" component={BusinessInvoicesPage} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm" component={CRMPage} />
+                <Route path="/app/crm"><Redirect to={contactsHref("leads",true)} /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/billing" component={Billing} />
                 <Route path="/app/payment-result" component={PaymentResult} />
@@ -453,7 +456,7 @@ function UserRouter() {
                 <Route path="/app/connectors/callback" component={ConnectorCallbackPage} />
                 <Route path="/app/connectors" component={ConnectorsPage} />
                 <Route path="/app/follow-ups" component={FollowUpSchedulesPage} />
-                <Route path="/app/lead-inbox" component={LeadInboxPage} />
+                <Route path="/app/lead-inbox"><Redirect to={contactsHref("leads",true)} /></Route>
                 <Route path="/app/modes/marketing">{() => <ModeRouteGuard mode="marketing"><MarketingHome /></ModeRouteGuard>}</Route>
                 <Route path="/app/modes/inbox">{() => <ModeRouteGuard mode="inbox"><InboxHome /></ModeRouteGuard>}</Route>
                 <Route path="/app/chatbot-builder">{() => <ModeRouteGuard mode="chatbot"><ChatbotBuilder /></ModeRouteGuard>}</Route>
@@ -538,9 +541,10 @@ function TeamMemberRouter() {
                 <Route path="/app/campaigns" component={Campaigns} />
                 <Route path="/app/calls/:id" component={CallDetail} />
                 <Route path="/app/calls" component={Calls} />
-                <Route path="/app/contacts" component={ContactsPage} />
+                <Route path="/app/contacts" component={AllContacts} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm" component={CRMPage} />
+                <Route path="/app/lead-inbox" component={LeadInboxPage} />
+                <Route path="/app/crm"><Redirect to="/app/lead-inbox" /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/tools" component={ToolsPage} />
                 <Route path="/app/billing" component={Billing} />

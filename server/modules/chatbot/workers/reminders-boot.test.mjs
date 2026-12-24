@@ -48,13 +48,15 @@ test("reminders flag must be exactly the string true", () => {
   }
 });
 
-test("reminders flag on with workers on and a gate: the reminders job is built without a db query", () => {
+test("reminders flag on with workers on, a gate and the owner switch: the reminders job is built without a db query", () => {
   const db = silentDb();
   const services = buildChatbotWorkerServices({
     db,
     env: { ...WORKERS_ON, CHATBOT_REMINDERS_ENABLED: "true" },
     logger: quietLogger,
     reminderGate:{async check(){return {allowed:false,reason:"gate_error"};},async recordBlock(){}},
+    // #613: reminders also need the owner's per-company switch.
+    reminderActivation: async () => false,
   });
   assert.equal(typeof services.reminders?.runDue, "function");
   assert.equal(db.calls.length, 0);

@@ -5,7 +5,7 @@ import { WORKSPACE_FEATURES, WORKSPACES, groupWorkspaceFeatures, workspaceRole, 
 
 const ids = (role, offline = false) => workspaceFeatures(role, offline).map(feature => feature.id);
 test("registry: owner and administrator share the complete core navigation", () => {
-  const expected = ["home", "customers", "bookings", "quotes", "jobs", "invoices", "services", "my-visits", "intelligence", "smart-tasks", "team", "workforce"];
+  const expected = ["home", "customers", "bookings", "quotes", "jobs", "invoices", "services", "chat-widget", "my-visits", "intelligence", "smart-tasks", "team", "workforce"];
   assert.deepEqual(ids("owner"), expected);
   assert.deepEqual(ids("admin"), expected);
 });
@@ -88,7 +88,7 @@ test("six workspaces: grouping keeps each role's features and access unchanged",
     assert.ok(grouped.every(g => g.features.length > 0), "no empty workspace heading");
   }
   assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures("owner", false)).map(g => [g.id, g.features.map(f => f.id)]), [
-    ["command", ["home"]], ["customers", ["customers"]], ["sales", ["quotes", "services"]],
+    ["command", ["home"]], ["customers", ["customers"]], ["sales", ["quotes", "services", "chat-widget"]],
     ["operations", ["bookings", "jobs", "my-visits", "team"]], ["finance", ["invoices"]],
     ["intelligence", ["intelligence", "smart-tasks", "workforce"]],
   ]);
@@ -96,16 +96,15 @@ test("six workspaces: grouping keeps each role's features and access unchanged",
   assert.deepEqual(groupWorkspaceFeatures(workspaceFeatures(null, false)).map(g => g.id), ["command"]);
 });
 
-test("one contacts system: owners reach every category from Contacts, and old addresses lead there (#1358)", async () => {
-  const { CONTACT_CATEGORIES, contactCategory } = await import("../../client/src/lib/contact-categories.ts");
-  assert.deepEqual(CONTACT_CATEGORIES.map(c => c.id), ["customers", "staff", "leads", "campaigns"]);
-  assert.equal(contactCategory("leads"), "leads");
-  assert.equal(contactCategory("nope"), "customers");
-  assert.equal(contactCategory(null), "customers");
-  assert.equal(workspaceFeatures("owner", false).find(f => f.id === "customers").href, "/app/contacts");
+test("chat widget: owners and administrators reach the mounted widget page from Sales (#1346)", () => {
+  for (const role of ["owner", "admin"]) {
+    const widget = workspaceFeatures(role, false).find(feature => feature.id === "chat-widget");
+    assert.equal(widget?.href, "/app/tools/widgets");
+    assert.equal(widget?.workspace, "sales");
+  }
+  assert.ok(!ids("member", true).includes("chat-widget"));
+  assert.ok(!ids(null, true).includes("chat-widget"));
+  assert.equal(workspaceFeatureActive("/app/tools/widgets", "/app/tools/widgets", ""), true);
   const app = readFileSync(new URL("../../client/src/App.tsx", import.meta.url), "utf8");
-  assert.equal((app.match(/<Route path="\/app\/contacts" component=\{ContactsPage\} \/>/g) || []).length, 2);
-  assert.match(app, /<Route path="\/app\/customers"><Redirect to="\/app\/contacts\?category=customers" \/><\/Route>/);
-  const page = readFileSync(new URL("../../client/src/pages/ContactsPage.tsx", import.meta.url), "utf8");
-  for (const part of ["<CustomersPage />", "<TeamInvitations />", "<LeadInboxPage />", "<AllContacts />"]) assert.ok(page.includes(part), part);
+  assert.match(app, /<Route path="\/app\/tools\/widgets" component=\{WidgetsPage\} \/>/);
 });

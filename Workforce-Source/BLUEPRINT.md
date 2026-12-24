@@ -98,4 +98,4 @@ every tool is now bound to its canonical table. What is left is running them end
 - No donor holds a Payroll Specialist or Refund Processor; both are post-MVP and agents never move money.
 - The canonical PASS4 of the Echo Assist modules was not in the upload; PASS3 is the newest copy here.
 - Messaging and inbox connectors (needed by Growth and Customer Service) were third-party based and are not
-  kept. Those teams stay post-MVP (#637).
+  kept. Those teams stay post-MVP (#615).

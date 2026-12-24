@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { DataPagination, usePagination } from "@/components/ui/data-pagination";
 import { useDemoMode } from "@/components/DemoModeBanner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { LoadError } from "@/components/ui/load-error";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -140,7 +141,7 @@ export default function Campaigns() {
     queryKey: ["/api/auth/me"],
   });
 
-  const { data: campaigns = [], isLoading } = useQuery<Campaign[]>({
+  const { data: campaigns = [], isLoading, isError: campaignsError, refetch: refetchCampaigns, isFetching: campaignsFetching } = useQuery<Campaign[]>({
     queryKey: ["/api/campaigns"],
   });
 
@@ -382,6 +383,8 @@ export default function Campaigns() {
                 </Card>
               ))}
             </div>
+          ) : campaignsError ? (
+            <LoadError what="campaigns" onRetry={() => { void refetchCampaigns(); }} retrying={campaignsFetching} />
           ) : campaigns.length === 0 ? (
             <div className="relative overflow-hidden rounded-2xl border border-dashed border-muted-foreground/25 p-12 text-center">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-amber-500/5" />
