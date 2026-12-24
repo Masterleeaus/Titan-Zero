@@ -11,7 +11,7 @@ export function createCommercialVoiceAccess(pool:TenantPool):CommercialVoiceAcce
   if(!isCompanyId(company)||typeof actor!=='string'||!actor)return false;
   try{return await withTenant(pool,company,async db=>{
    // Canonical commercial lock precedes membership row pin.
-   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[company]);
+   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[company]);
    const role=(await db.query<{role:unknown}>('SELECT public.business_actor_role($1::uuid,$2) AS role',[company,actor])).rows[0]?.role;
    if(role!=='owner'&&role!=='admin')return false;
    const {rows}=await db.query('SELECT * FROM public.company_ai_commercial_grants($1::uuid)',[company]);

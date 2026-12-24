@@ -106,3 +106,28 @@ test('quote follow-up counts are rendered from verified count, not server prose'
     assert.deepEqual(parseAssistantRead({data:{kind:'answer',source:'estimates',count,text:'untrusted'}}), {kind:'answer',source:'estimates',text});
   }
 });
+
+test('operational counts display only verified numbers and distinguish overdue scheduled visits from completed unbilled jobs', () => {
+  const cases = [
+    ['unassigned_visits', 1, 'Your company has 1 unassigned scheduled visit.'],
+    ['unassigned_visits', 0, 'Your company has 0 unassigned scheduled visits.'],
+    ['past_scheduled_visits', 2, 'Your company has 2 visits still scheduled past the recorded end time.'],
+    ['completed_unbilled_jobs', 1, 'Your company has 1 completed job without a service invoice after the 60-minute review grace.'],
+    ['open_jobs_no_visit', 0, 'Your company has 0 scheduled or in-progress jobs without an active or not-yet-ended scheduled visit.'],
+    ['open_jobs_no_visit', 1, 'Your company has 1 scheduled or in-progress job without an active or not-yet-ended scheduled visit.'],
+    ['open_jobs_no_visit', 2, 'Your company has 2 scheduled or in-progress jobs without an active or not-yet-ended scheduled visit.'],
+    ['sent_quotes_past_expiry', 0, 'Your company has 0 sent quotes past the recorded expiry.'],
+    ['sent_quotes_past_expiry', 1, 'Your company has 1 sent quote past the recorded expiry.'],
+    ['sent_quotes_past_expiry', 2, 'Your company has 2 sent quotes past the recorded expiry.'],
+    ['expiring_sent_quotes', 0, 'Your company has 0 sent quotes due to expire in the next seven days.'],
+    ['expiring_sent_quotes', 1, 'Your company has 1 sent quote due to expire in the next seven days.'],
+    ['expiring_sent_quotes', 2, 'Your company has 2 sent quotes due to expire in the next seven days.'],
+    ['draft_service_invoices', 0, 'Your company has 0 draft service invoices.'],
+    ['draft_service_invoices', 1, 'Your company has 1 draft service invoice.'],
+    ['draft_service_invoices', 2, 'Your company has 2 draft service invoices.'],
+  ];
+  for(const [source,count,text] of cases) {
+    assert.deepEqual(parseAssistantRead({data:{kind:'answer',source,count,text:'untrusted'}}),{kind:'answer',source,text});
+    assert.throws(()=>parseAssistantRead({data:{kind:'answer',source,count:-1,text:'x'}}),/unavailable/);
+  }
+});

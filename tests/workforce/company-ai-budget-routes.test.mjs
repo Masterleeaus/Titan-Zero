@@ -14,6 +14,8 @@ function fixture(){
   return {release(){},async query(sql,args=[]){
    if(sql.includes("set_config")){company=args[1];return {rows:[]};}
    if(sql.includes("business_actor_role")){assert.equal(company,args[0]);return {rows:[{role:args[1]===`owner-${company}`?"owner":"admin"}]};}
+   if(sql.includes("clock_timestamp()"))return {rows:[{day:"2026-12-23"}]};
+   if(sql.includes("FROM public.workforce_model_budget")){assert.equal(company,args[0]);assert.deepEqual(args.slice(1),["2026-12-01","2026-12-23"]);return {rows:[{tokens:"70",aud_micros:"125",unknown_currency:"1",unobserved:"2",pending:"1"}]};}
    if(sql.includes("FROM public.company_ai_monthly_budgets")){assert.equal(company,args[0]);return {rows:rows.has(company)?[rows.get(company)]:[]};}
    if(sql.includes("set_company_ai_monthly_budget")){
     assert.equal(company,args[0]);calls.push(args);
@@ -83,4 +85,17 @@ test("database failure denies both reads and writes with no internal detail",asy
 test("native production registration mounts this exact budget route",()=>{
  const source=readFileSync(new URL("../../server/routes/core/workforce-comms-routes.ts",import.meta.url),"utf8");
  assert.match(source,/registerCompanyAiBudgetRoutes\(app, \{ pool, authenticate: authenticateToken as RequestHandler \}\)/);
+});
+
+test("owner-only usage snapshot is scoped, uncached and refuses query overrides",async()=>{
+ const f=fixture(),api=await mount(f.pool);
+ try{
+  assert.equal((await api.call("GET",null,undefined,"/usage")).status,401);
+  assert.equal((await api.call("GET",{actor:"admin",company:A},undefined,"/usage")).status,403);
+  assert.equal((await api.call("GET",owner(A),undefined,"/usage?companyId="+B)).status,400);
+  const usage=await api.call("GET",owner(A),undefined,"/usage");
+  assert.deepEqual(usage,{status:200,cache:"no-store",body:{companyId:A,actorId:owner(A).actor,budget:null,day:"2026-12-23",accountedTokens:"70",accountedAudMicros:"125",unknownCurrencyAttempts:"1",unobservedAttempts:"2",pendingAttempts:"1"}});
+  assert.equal((await api.call("GET",owner(B),undefined,"/usage")).body.companyId,B);
+  assert.equal(f.calls.length,0);
+ }finally{await api.close();}
 });

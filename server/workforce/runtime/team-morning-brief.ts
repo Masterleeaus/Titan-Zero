@@ -50,7 +50,7 @@ export function createTeamMorningBriefStore(pool:TenantPool){
   read:(co:string,actor:string)=>tenant(co,async db=>{if(!await owner(db,co,actor))throw fail('42501');return select(db,co);}),
   set:(co:string,actor:string,input:{enabled:boolean;timezone:string;expectedRevision:number|null})=>tenant(co,async db=>{
    if(!input||typeof input.enabled!=='boolean'||!isKnownTimeZone(input.timezone)||(input.expectedRevision!==null&&(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<1||input.expectedRevision>=2147483647)))throw fail('22023');
-   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[co]);
+   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[co]);
    // business_actor_role takes FOR SHARE on membership/users. Never hold it
    // while waiting for the canonical commercial lock.
    if(!await owner(db,co,actor))throw fail('42501');
@@ -64,7 +64,7 @@ export function createTeamMorningBriefStore(pool:TenantPool){
    await db.query(`INSERT INTO public.audit_logs(company_id,user_id,action,resource_type,resource_id,metadata,severity) VALUES($1::uuid,$2,'team.morning_brief.set','team_schedule',$1,$3::jsonb,'info')`,[co,actor,JSON.stringify({enabled:saved.enabled,timezone:saved.timezone,revision})]);return saved;
   }),
   async claim(co:string,now:Date){return tenant(co,async db=>{
-   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[co]);
+   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[co]);
    const s=await select(db,co,true);if(!s?.enabled||!await owner(db,co,s.actorId))return null;
    const grant=await entitlement(db,co),day=morningSlot(s.timezone,now);if(!grant||!day)return null;
    const r=await db.query(`INSERT INTO public.workforce_team_morning_brief_slots(company_id,local_day,revision) VALUES($1::uuid,$2::date,$3) ON CONFLICT DO NOTHING RETURNING 1`,[co,day,s.revision]);
@@ -73,7 +73,7 @@ export function createTeamMorningBriefStore(pool:TenantPool){
   async authorized(co:string,expected:BriefSetting,grant:CommercialGrant){return tenant(co,async db=>{
    // Lock before reading current setting/owner, not only inside entitlement:
    // a pause or revision change while waiting must be visible to this check.
-   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[co]);
+   await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[co]);
    const s=await select(db,co);if(!s?.enabled||s.revision!==expected.revision||s.actorId!==expected.actorId||s.timezone!==expected.timezone)return false;
    const current=await entitlement(db,co);return !!current&&sameCommercialGrant(current,grant)&&await owner(db,co,s.actorId);
   });},

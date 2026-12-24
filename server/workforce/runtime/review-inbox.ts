@@ -88,8 +88,8 @@ export interface ReviewInboxOptions {
   runAwaitingAfterMs?: number;
 }
 
-const DEFAULT_APPROVAL_PENDING_AFTER_MS = 4 * 60 * 60 * 1000;
-const DEFAULT_RUN_AWAITING_AFTER_MS = 60 * 60 * 1000;
+export const DEFAULT_APPROVAL_PENDING_AFTER_MS = 4 * 60 * 60 * 1000;
+export const DEFAULT_RUN_AWAITING_AFTER_MS = 60 * 60 * 1000;
 
 const SEVERITY_RANK: Readonly<Record<ReviewSeverity, number>> = { high: 0, medium: 1, low: 2 };
 

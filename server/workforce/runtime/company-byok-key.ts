@@ -42,7 +42,7 @@ export function parseByokChange(value: unknown): ByokChange | null {
 }
 
 async function locked(db: TenantQueryClient, companyId: string) {
-  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))", [companyId]);
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))", [companyId]);
 }
 async function owner(db: TenantQueryClient, companyId: string, actor: string) {
   if (typeof actor !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.@:-]{0,254}$/.test(actor)) throw new ByokError("owner_required");

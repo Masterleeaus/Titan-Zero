@@ -1,5 +1,5 @@
 export const assistantReadPath = "/api/desk/assistant/read";
-const nouns = { clients: "customer", work_orders: "job", service_invoices: "overdue invoice", estimates: "quote" } as const;
+const nouns = { clients: "customer", work_orders: "job", service_invoices: "overdue invoice", estimates: "quote", unassigned_visits: "unassigned scheduled visit", past_scheduled_visits: "past scheduled visit", completed_unbilled_jobs: "completed unbilled job", open_jobs_no_visit: "scheduled or in-progress job", sent_quotes_past_expiry: "sent quote", expiring_sent_quotes: "sent quote", draft_service_invoices: "draft service invoice" } as const;
 type Source = keyof typeof nouns;
 export type AssistantOverview = {kind:'overview'; customers:number; jobs:number; overdueInvoices:number; recommendation:'review_overdue'|'none'};
 export type AssistantReadResult = AssistantOverview | {kind:'review'; overview:AssistantOverview; text:string} | { kind: "answer"; text: string; source: Source } | { kind: "unsupported" } | {kind:"clarify"; reason:"choose_count"|"unclear_request"} | { kind: "draft"; text: string } | { kind: "reply"; text: string } | { kind: "limit" };
@@ -72,6 +72,12 @@ export function parseAssistantRead(body: unknown): AssistantReadResult {
   }
   const source = result.source as Source;
   if (source === "estimates") return { kind: "answer", text: "Your company has " + result.count + " quote" + (result.count === 1 ? "" : "s") + " due for follow-up.", source };
+  if (source === "past_scheduled_visits") return { kind: "answer", text: "Your company has " + result.count + " visit" + (result.count === 1 ? "" : "s") + " still scheduled past the recorded end time.", source };
+  if (source === "completed_unbilled_jobs") return { kind: "answer", text: "Your company has " + result.count + " completed job" + (result.count === 1 ? "" : "s") + " without a service invoice after the 60-minute review grace.", source };
+  if (source === "open_jobs_no_visit") return { kind: "answer", text: "Your company has " + result.count + " scheduled or in-progress job" + (result.count === 1 ? "" : "s") + " without an active or not-yet-ended scheduled visit.", source };
+  if (source === "sent_quotes_past_expiry") return { kind: "answer", text: "Your company has " + result.count + " sent quote" + (result.count === 1 ? "" : "s") + " past the recorded expiry.", source };
+  if (source === "expiring_sent_quotes") return { kind: "answer", text: "Your company has " + result.count + " sent quote" + (result.count === 1 ? "" : "s") + " due to expire in the next seven days.", source };
+  if (source === "draft_service_invoices") return { kind: "answer", text: "Your company has " + result.count + " draft service invoice" + (result.count === 1 ? "" : "s") + ".", source };
   const noun = nouns[source];
   return { kind: "answer", text: "Your company has " + result.count + " " + noun + (result.count === 1 ? "." : "s."), source };
 }

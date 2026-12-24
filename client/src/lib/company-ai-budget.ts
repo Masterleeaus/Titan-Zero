@@ -53,3 +53,37 @@ export function checkedBudgetSave(
   }
   return budget;
 }
+
+/** Accounted amounts are not a provider bill; retain exact decimal sums. */
+export type MonthlyAiUsage = {
+  day: string; budget: MonthlyAiBudget | null;
+  accountedTokens: string; accountedAudMicros: string;
+  unknownCurrencyAttempts: string; unobservedAttempts: string; pendingAttempts: string;
+};
+export function checkedMonthlyAiUsage(payload: unknown, companyId: string, actorId: string): MonthlyAiUsage {
+  const budget = checkedBudget(payload, companyId, actorId);
+  const data = payload as Record<string, unknown>;
+  const day = data.day;
+  if(typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+    !Number.isFinite(Date.parse(day+"T00:00:00Z")) || new Date(day+"T00:00:00Z").toISOString().slice(0,10)!==day)
+    throw new Error("Invalid usage date.");
+  const decimal=(field:string):string=>{
+    const value=data[field];
+    if(typeof value!=="string" || !/^(0|[1-9][0-9]{0,79})$/.test(value))throw new Error("Invalid usage total.");
+    return value;
+  };
+  const accountedTokens=decimal("accountedTokens"),accountedAudMicros=decimal("accountedAudMicros"),
+    unknownCurrencyAttempts=decimal("unknownCurrencyAttempts"),unobservedAttempts=decimal("unobservedAttempts"),pendingAttempts=decimal("pendingAttempts");
+  if(BigInt(pendingAttempts)>BigInt(unobservedAttempts))throw new Error("Invalid reservation summary.");
+  return {day,budget,accountedTokens,accountedAudMicros,unknownCurrencyAttempts,unobservedAttempts,pendingAttempts};
+}
+export function monthlyAiRemaining(cap:number|undefined, accounted:string, unresolved=false):bigint|null {
+  if(cap===undefined || unresolved)return null;
+  const balance=BigInt(cap)-BigInt(accounted);
+  return balance>0n?balance:0n;
+}
+export function formatAccountedAud(micros:string|bigint):string {
+  const n=BigInt(micros);
+  if(n<0n)throw new Error("Invalid usage amount.");
+  return `${(n/1000000n).toString()}.${String(n%1000000n).padStart(6,"0")}`;
+}
