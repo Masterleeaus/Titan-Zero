@@ -9,6 +9,7 @@ import { legacyAppointmentWritesHeld } from '../../server/modules/comms/legacy-a
 import { isNativeDeskCustomerPath } from '../../server/routes/core/customer-transaction-access.ts';
 import { isRetiredDashboardPath } from '../../server/routes/core/legacy-dashboard-hold.ts';
 import { isNativeV1Path } from '../../server/api/v1/native-auth.ts';
+import { isRetiredAnalyticsPath } from '../../server/routes/core/legacy-analytics-hold.ts';
 import { saveCallLead, normalizeCallDirection } from '../../server/connectors/leads/call-lead.ts';
 import { normalizePhone as normalizeInboxPhone } from '../../server/connectors/leads/lead-intake.ts';
 import { createMemoryLeadInboxStore } from '../../server/connectors/leads/intake-lead-store.ts';
@@ -111,7 +112,7 @@ test('global legacy team adapter bypasses exactly the retired CRM prefix before 
   const source=preserved.getText(file).replace(/^export /,'');
   const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
   const preserve=runInNewContext(code+'\npreserveNativeContactsAuth;',{
-    isNativeContactsPath:()=>false,isNativeCampaignCorePath:()=>false,isNativeCampaignDispatchPath:()=>false,isRetiredCrmPath,isNativeDeskCustomerPath,isNativeV1Path,isRetiredDashboardPath,
+    isNativeContactsPath:()=>false,isNativeCampaignCorePath:()=>false,isNativeCampaignDispatchPath:()=>false,isRetiredCrmPath,isNativeDeskCustomerPath,isNativeV1Path,isRetiredDashboardPath,isRetiredAnalyticsPath,
   },{codeGeneration:{strings:false,wasm:false},timeout:1000});
   let pluginCalls=0;let nextCalls=0;
   const middleware=preserve((req,_res,next)=>{pluginCalls++;req.headers.authorization='Bearer legacy-parent';next();});
