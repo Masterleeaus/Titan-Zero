@@ -195,11 +195,24 @@ export function getApplyTeamContext(): ApplyTeamContextFactory | null {
   return cachedServices.applyTeamContext || null;
 }
 
+// Native Contacts requires the actual signed-in member, never an optional
+// plugin's parent user context. Express mounts this adapter below /api.
+export function isNativeContactsPath(path: string): boolean {
+  return /^(?:\/api)?\/(?:contacts|desk\/contacts)(?:\/|$)/i.test(path);
+}
+
+export function preserveNativeContactsAuth(middleware: (req: Request, res: Response, next: NextFunction) => void) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (isNativeContactsPath(req.path)) return next();
+    return middleware(req,res,next);
+  };
+}
+
 export function getTeamContextMiddleware(): (req: Request, res: Response, next: NextFunction) => void {
   const applyTeamContext = getApplyTeamContext();
   
   if (applyTeamContext) {
-    return applyTeamContext() as unknown as (req: Request, res: Response, next: NextFunction) => void;
+    return preserveNativeContactsAuth(applyTeamContext() as (req: Request, res: Response, next: NextFunction) => void);
   }
   
   return (_req: Request, _res: Response, next: NextFunction) => {

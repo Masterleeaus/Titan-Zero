@@ -9,14 +9,14 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from 'react-i18next';
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataPagination, usePagination } from "@/components/ui/data-pagination";
-import { Search, Users, Trash2, Phone, PhoneIncoming, PhoneOutgoing, Upload, Download, Target } from "lucide-react";
+import { Search, Users, Phone, PhoneIncoming, PhoneOutgoing, Upload, Target } from "lucide-react";
 import { useState } from "react";
 import {
   Table,
@@ -26,18 +26,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
 
 interface DeduplicatedContact {
   id: string;
@@ -51,73 +41,21 @@ interface DeduplicatedContact {
 }
 
 export default function AllContacts() {
+  const workspace = useWorkspaceNavigation();
+  if (!workspace.manager) return <p role="alert">Legacy contacts require an active native owner or administrator session. Sign in to the business workspace to view contacts.</p>;
+  return <LegacyContactList key={workspace.companyId+":"+workspace.actorId} companyId={workspace.companyId} actorId={workspace.actorId}/>;
+}
+
+function LegacyContactList({companyId,actorId}:{companyId:string;actorId:string}) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [deletingContact, setDeletingContact] = useState<DeduplicatedContact | null>(null);
-  const { toast } = useToast();
-
-  const { data: contacts = [], isLoading } = useQuery<DeduplicatedContact[]>({
-    queryKey: ["/api/contacts/deduplicated"],
+  const directory = useQuery<DeduplicatedContact[]>({
+    queryKey: ["legacy-contacts",companyId,actorId],
+    queryFn: async ()=> (await apiRequest("GET","/api/contacts/deduplicated",undefined,{expectedCompanyId:companyId,expectedActorId:actorId})).json(),
+    retry:false,staleTime:0,gcTime:0,
   });
-
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await apiRequest("DELETE", `/api/contacts/${id}`);
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/contacts/deduplicated"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/contacts"] });
-      setDeletingContact(null);
-      toast({ title: "Contact deleted successfully" });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Failed to delete contact",
-        description: error.message || "Please try again",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const exportToCSV = () => {
-    if (contacts.length === 0) {
-      toast({
-        title: "No contacts to export",
-        description: "Add some contacts before exporting",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const headers = ["Phone", "Names", "Email", "Source", "Status", "Campaigns", "Call Count"];
-    const rows = contacts.map(contact => [
-      contact.phone,
-      contact.names.map(n => `${n.firstName} ${n.lastName || ""}`).join("; "),
-      contact.email || "",
-      contact.source,
-      contact.status,
-      contact.campaigns.map(c => c.name).join("; "),
-      String(contact.callCount || 0)
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `contacts_export_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    toast({ title: `Exported ${contacts.length} contacts to CSV` });
-  };
+  const contacts=directory.isFetching||directory.isError?[]:directory.data??[];
+  const isLoading=directory.isPending||directory.isFetching;
 
   const filteredContacts = contacts.filter((contact) => {
     const searchLower = searchQuery.toLowerCase();
@@ -144,6 +82,7 @@ export default function AllContacts() {
   const totalCallCount = contacts.reduce((sum, c) => sum + (c.callCount || 0), 0);
   const campaignCount = new Set(contacts.flatMap(c => c.campaigns.map(camp => camp.id))).size;
 
+  if (directory.isError) return <p role="alert">Could not load contacts for this company. <Button variant="outline" onClick={()=>void directory.refetch()}>Try again</Button></p>;
   return (
     <div className="space-y-6">
       {/* Page Header with Light Gradient */}
@@ -159,15 +98,7 @@ export default function AllContacts() {
               <p className="text-muted-foreground mt-0.5">{t('contacts.description')}</p>
             </div>
           </div>
-          <Button 
-            onClick={exportToCSV}
-            disabled={contacts.length === 0}
-            className="bg-brand text-brand-foreground"
-            data-testid="button-export-contacts"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            {t('contacts.exportContacts')}
-          </Button>
+          <p className="text-sm text-muted-foreground">Read-only legacy communications contacts. Export and deletion are disabled.</p>
         </div>
         
         {/* Stats Row */}
@@ -259,19 +190,18 @@ export default function AllContacts() {
                 <TableHead className="hidden md:table-cell">{t('contacts.fields.email')}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t('contacts.fields.campaigns')}</TableHead>
                 <TableHead>{t('contacts.fields.status')}</TableHead>
-                <TableHead className="w-[80px]">{t('contacts.fields.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center text-muted-foreground">
                     {t('contacts.loading')}
                   </TableCell>
                 </TableRow>
               ) : paginatedItems.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center text-muted-foreground">
                     {searchQuery ? t('contacts.noMatchingSearch') : t('contacts.noContacts')}
                   </TableCell>
                 </TableRow>
@@ -343,20 +273,6 @@ export default function AllContacts() {
                          contact.status === 'outgoing_call' ? t('calls.filters.outgoing') : contact.status}
                       </span>
                     </TableCell>
-                    <TableCell>
-                      {contact.source === 'campaign' ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeletingContact(contact)}
-                          data-testid={`button-delete-contact-${contact.id}`}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      ) : (
-                        <span className="text-muted-foreground text-xs">-</span>
-                      )}
-                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -375,27 +291,6 @@ export default function AllContacts() {
         showItemsPerPage={true}
       />
 
-      <AlertDialog open={!!deletingContact} onOpenChange={() => setDeletingContact(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('contacts.deleteDialog.title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('contacts.deleteDialog.description', { name: deletingContact?.names.map(n => `${n.firstName} ${n.lastName || ""}`).join(", "), phone: deletingContact?.phone })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel data-testid="button-cancel-delete">{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => deletingContact && deleteMutation.mutate(deletingContact.id)}
-              disabled={deleteMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              data-testid="button-confirm-delete"
-            >
-              {deleteMutation.isPending ? t('common.deleting') : t('common.delete')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
