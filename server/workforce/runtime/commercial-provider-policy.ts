@@ -52,7 +52,7 @@ export async function resolveCommercialAdmission(db:TenantQueryClient,companyId:
 export async function readCommercialAdmission(pool:TenantPool,companyId:string,origin:CommercialOrigin,
   allowance:'assistant'|'team'|'smart_task',config:CommercialProviderConfig):Promise<CommercialAdmission|null> {
   try{return await withTenant(pool,companyId,async db=>{
-    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))',[companyId]);
+    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))',[companyId]);
     return resolveCommercialAdmission(db,companyId,origin,allowance,config);
   },{appRole:'desk_app'});}catch{return null;}
 }
