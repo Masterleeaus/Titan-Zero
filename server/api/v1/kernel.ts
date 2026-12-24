@@ -40,7 +40,7 @@ export type V1Route = Readonly<{
   list?: boolean;
   /** Default: owner or admin of the business. */
   requiredRole?: 'owner' | null;
-  audit?: Readonly<{ action: string; resource?: (data: any, input: V1Input) => string; shouldAudit?: (data: any, input: V1Input) => boolean }>;
+  audit?: Readonly<{ action: string; resource?: (data: Record<string, unknown>, input: V1Input) => string; shouldAudit?: (data: Record<string, unknown>, input: V1Input) => boolean }>;
   run: (client: TenantQueryClient, companyId: string, input: V1Input, actor: string) => Promise<unknown>;
 }>;
 
@@ -84,13 +84,15 @@ export type V1Deps = Readonly<{
   log?: (error: unknown) => void;
 }>;
 
-function adapter(res: Response, list: boolean): Response {
+type JsonBody = { data?: { items?: unknown; nextCursor?: unknown } } & Record<string, unknown>;
+type MinimalResponse = { status(code: number): { json(body: JsonBody): unknown } };
+function adapter(res: Response, list: boolean): MinimalResponse {
   // businessHandler only calls res.status(code).json(body).
-  return { status(code: number) { return { json(body: any) {
-    if (list && code === 200 && body && body.data && Array.isArray(body.data.items))
+  return { status: (code: number) => ({ json: (body: JsonBody) => {
+    if (list && code === 200 && body?.data && Array.isArray(body.data.items))
       return res.status(200).json({ data: body.data.items, nextCursor: body.data.nextCursor ?? null });
     return res.status(code).json(body);
-  } } as any; } } as unknown as Response;
+  } }) };
 }
 
 export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
@@ -98,7 +100,7 @@ export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
     transact: deps.transact,
     requiredRole: route.requiredRole ?? null,
     action: route.audit?.action ?? null,
-    resource: route.audit ? (route.audit.resource ?? ((data: any) => data.id)) : null,
+    resource: route.audit ? (route.audit.resource ?? ((data: Record<string, unknown>) => data.id as string)) : null,
     shouldAudit: route.audit?.shouldAudit ?? (() => true),
     log: deps.log ?? (() => {}),
     parse: (req: Request) => {
@@ -112,7 +114,9 @@ export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
     },
     run: route.run,
   });
-  return (req, res) => (handler as any)(req, adapter(res, route.list === true));
+  const run = handler as unknown as (req: Request, res: MinimalResponse) => Promise<unknown>;
+  // The promise is returned so callers and tests can await the response; Express ignores it.
+  return ((req: Request, res: Response) => run(req, adapter(res, route.list === true))) as RequestHandler;
 }
 
 export function mountV1Routes(app: Express, routes: readonly V1Route[], deps: V1Deps): void {

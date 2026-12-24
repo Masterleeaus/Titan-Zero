@@ -2,7 +2,8 @@
 import { z, type ZodType } from 'zod';
 import { API_V1_PREFIX, IDEMPOTENCY_HEADER, type V1Route } from './kernel.ts';
 
-type Json = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- JSON Schema documents are open-ended. ratchet-allow-any
+type Json = Record<string, any>; // ratchet-allow-any
 function schema(s: ZodType): Json {
   const out = z.toJSONSchema(s, { io: 'input', unrepresentable: 'any' }) as Json;
   delete out.$schema;
