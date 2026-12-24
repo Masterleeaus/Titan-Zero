@@ -42,6 +42,8 @@ export type V1Route = Readonly<{
   paidPlan?: boolean;
   /** Default: owner or admin of the business. 'member' admits any current member, including staff. */
   requiredRole?: 'owner' | 'member' | null;
+  /** Sends Cache-Control: no-store, as the desk routes do for personal staff and settings reads. */
+  noStore?: boolean;
   audit?: Readonly<{ action: string; resource?: (data: Record<string, unknown>, input: V1Input) => string; shouldAudit?: (data: Record<string, unknown>, input: V1Input) => boolean }>;
   run: (client: TenantQueryClient, companyId: string, input: V1Input, actor: string) => Promise<unknown>;
 }>;
@@ -121,7 +123,10 @@ export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
   });
   const run = handler as unknown as (req: Request, res: MinimalResponse) => Promise<unknown>;
   // The promise is returned so callers and tests can await the response; Express ignores it.
-  return ((req: Request, res: Response) => run(req, adapter(res, route.list === true))) as RequestHandler;
+  return ((req: Request, res: Response) => {
+    if (route.noStore) res.setHeader('Cache-Control', 'no-store');
+    return run(req, adapter(res, route.list === true));
+  }) as RequestHandler;
 }
 
 export function mountV1Routes(app: Express, routes: readonly V1Route[], deps: V1Deps): void {
