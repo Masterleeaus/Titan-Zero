@@ -1,5 +1,7 @@
 # Widget tenancy decision (issue #127)
 
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native cleaning-business operating system; six stages, three portals/five surfaces, 43 customer roles, five commercial segments. Historical source and compatibility names are not current architecture.
+
 Status: decision brief for the owner. No code changed.
 
 ## The question

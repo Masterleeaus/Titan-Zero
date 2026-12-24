@@ -1,6 +1,7 @@
 /**
  * /api/v1/smart-tasks (#1407 plan item 8, first slice): read the business's Smart Tasks and their recent runs.
- * Owner or admin. Read only: enabling, pausing and changing a Smart Task stay on the Settings routes
+ * Owner or admin. Stored configuration and run history only, not proof of rollout or dispatch readiness.
+ * Read only: enabling, pausing and changing a Smart Task stay on the Settings routes
  * (/api/desk/business/smart-tasks/*) until a later slice moves them over on the same settings services.
  *
  * Every read goes through the kernel's single tenant transaction, so the company comes only from the
@@ -15,7 +16,7 @@ import { createCalendarCursorStore } from '../../../workforce/smart-tasks/calend
 import { getTemplate } from '../../../workforce/smart-tasks/templates.ts';
 import { listQuery, pageOf, readPage, type V1Route } from '../kernel.ts';
 
-/** The Smart Tasks an owner can turn on today, in the order the Settings tab shows them. */
+/** The four supported configuration records, in Settings order; not a claim of rollout readiness. */
 export const OWNER_SMART_TASKS = Object.freeze(['overdue-invoice-check', 'quote-follow-up', 'booking-confirmation-reminder', 'job-completion'] as const);
 type OwnerTaskId = (typeof OWNER_SMART_TASKS)[number];
 const RUN_PHASES = ['ready', 'executing', 'awaiting_approval', 'completed', 'failed', 'cancelled', 'uncertain'] as const;
@@ -23,11 +24,11 @@ const RUN_PHASES = ['ready', 'executing', 'awaiting_approval', 'completed', 'fai
 export const smartTaskRecord = z.object({
   id: z.enum(OWNER_SMART_TASKS),
   name: z.string().min(1).max(120),
-  state: z.enum(['not_configured', 'draft', 'active', 'paused', 'cancelled']),
+  state: z.enum(['not_configured', 'draft', 'active', 'paused', 'cancelled']).describe('Stored configuration state only, not verified execution or rollout readiness.'),
   revision: z.number().int().min(1).nullable(),
   version: z.string().regex(/^\d+\.\d+\.\d+$/).nullable(),
   /** Set for a daily task while its schedule is registered: the local time and the business timezone. */
-  schedule: z.object({ at: z.string().regex(/^\d{2}:\d{2}$/), timezone: z.string().min(1).max(64) }).strict().nullable(),
+  schedule: z.object({ at: z.string().regex(/^\d{2}:\d{2}$/), timezone: z.string().min(1).max(64) }).strict().nullable().describe('Registered schedule for this exact active definition revision; not proof of dispatch.'),
 }).strict();
 export const smartTaskRun = z.object({
   runRef: z.string().regex(/^[0-9a-f]{64}$/),
@@ -47,18 +48,32 @@ function taskName(id: OwnerTaskId): string {
 /** One Smart Task as the business has it, or not_configured when it was never set up. */
 export async function readSmartTask(client: TenantQueryClient, companyId: string, id: OwnerTaskId): Promise<z.infer<typeof smartTaskRecord>> {
   const db = executor(client);
-  const current = await createDefinitionStore(db).current(companyId, id);
+  const definitions = createDefinitionStore(db);
+  const current = await definitions.current(companyId, id);
   const head = current?.head ?? null;
   const cursor = head?.state === 'active' ? await createCalendarCursorStore(db).current(companyId, id) : null;
-  return {
+  if (head?.state === 'active') {
+    // The pinned transaction is READ COMMITTED. A pause/reconfigure/resume can change the head
+    // between these SELECTs; never attach a different activation's schedule or report an old
+    // active head with no cursor when the current head changed. Revisions are monotonic.
+    const fresh = (await definitions.current(companyId, id))?.head;
+    if (!fresh || fresh.revision !== head.revision || fresh.currentVersion !== head.currentVersion ||
+        fresh.state !== head.state || fresh.ownerUserId !== head.ownerUserId ||
+        (cursor && (cursor.headRevision !== head.revision || cursor.version !== head.currentVersion))) {
+      throw new BusinessHttpError(503, 'Smart Task configuration changed while it was being read. Refresh and try again.', 'SMART_TASK_SNAPSHOT_UNAVAILABLE');
+    }
+  }
+  return smartTaskRecord.parse({
     id, name: taskName(id), state: head?.state ?? 'not_configured', revision: head?.revision ?? null, version: head?.currentVersion ?? null,
     schedule: cursor ? { at: cursor.schedule.at, timezone: cursor.schedule.timezone } : null,
-  };
+  });
 }
 
 function instant(value: unknown): string {
   if (!(value instanceof Date) && typeof value !== 'string') throw new Error('Invalid stored run timestamp');
-  return new Date(value).toISOString();
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) throw new Error('Invalid stored run timestamp');
+  return parsed.toISOString();
 }
 /** Recent runs, newest first. Stored rows that fail the checks are an internal error, never passed on. */
 export async function listSmartTaskRuns(client: TenantQueryClient, companyId: string, id: OwnerTaskId, limit: number, offset: number) {
@@ -76,7 +91,7 @@ function ownerTask(taskId: unknown): OwnerTaskId {
 
 export const smartTaskRoutes: readonly V1Route[] = Object.freeze([
   {
-    method: 'get', path: '/smart-tasks', operationId: 'listSmartTasks', tag: 'Smart Tasks', summary: 'List the Smart Tasks an owner can turn on, with their state',
+    method: 'get', path: '/smart-tasks', operationId: 'listSmartTasks', tag: 'Smart Tasks', summary: 'List stored Smart Task configuration, not dispatch readiness',
     query: listQuery, response: smartTaskRecord, list: true,
     run: async (client, companyId, input) => {
       const { limit, offset } = readPage(input.query);
@@ -87,7 +102,7 @@ export const smartTaskRoutes: readonly V1Route[] = Object.freeze([
     },
   },
   {
-    method: 'get', path: '/smart-tasks/:taskId', operationId: 'getSmartTask', tag: 'Smart Tasks', summary: 'Read one Smart Task',
+    method: 'get', path: '/smart-tasks/:taskId', operationId: 'getSmartTask', tag: 'Smart Tasks', summary: 'Read one stored Smart Task configuration',
     params: taskParams, response: smartTaskRecord,
     run: (client, companyId, input) => readSmartTask(client, companyId, ownerTask(input.params.taskId)),
   },

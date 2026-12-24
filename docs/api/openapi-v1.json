@@ -180,6 +180,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -314,6 +318,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -509,6 +517,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -644,6 +656,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -872,6 +888,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -1004,6 +1024,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -1298,6 +1322,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -1431,6 +1459,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -1581,6 +1613,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -1765,6 +1801,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       },
@@ -1927,6 +1967,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -2168,6 +2212,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         },
         "requestBody": {
@@ -2340,6 +2388,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2347,7 +2399,7 @@
     "/api/v1/smart-tasks": {
       "get": {
         "operationId": "listSmartTasks",
-        "summary": "List the Smart Tasks an owner can turn on, with their state",
+        "summary": "List stored Smart Task configuration, not dispatch readiness",
         "tags": [
           "Smart Tasks"
         ],
@@ -2408,7 +2460,8 @@
                               "active",
                               "paused",
                               "cancelled"
-                            ]
+                            ],
+                            "description": "Stored configuration state only, not verified execution or rollout readiness."
                           },
                           "revision": {
                             "anyOf": [
@@ -2457,7 +2510,8 @@
                               {
                                 "type": "null"
                               }
-                            ]
+                            ],
+                            "description": "Registered schedule for this exact active definition revision; not proof of dispatch."
                           }
                         },
                         "required": [
@@ -2518,6 +2572,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2525,7 +2583,7 @@
     "/api/v1/smart-tasks/{taskId}": {
       "get": {
         "operationId": "getSmartTask",
-        "summary": "Read one Smart Task",
+        "summary": "Read one stored Smart Task configuration",
         "tags": [
           "Smart Tasks"
         ],
@@ -2575,7 +2633,8 @@
                             "active",
                             "paused",
                             "cancelled"
-                          ]
+                          ],
+                          "description": "Stored configuration state only, not verified execution or rollout readiness."
                         },
                         "revision": {
                           "anyOf": [
@@ -2624,7 +2683,8 @@
                             {
                               "type": "null"
                             }
-                          ]
+                          ],
+                          "description": "Registered schedule for this exact active definition revision; not proof of dispatch."
                         }
                       },
                       "required": [
@@ -2677,6 +2737,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2821,6 +2885,10 @@
           "500": {
             "$ref": "#/components/responses/E500",
             "description": "The operation failed"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503",
+            "description": "A current consistent record is temporarily unavailable; refresh and retry"
           }
         }
       }
@@ -2923,6 +2991,16 @@
       },
       "E500": {
         "description": "The operation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "A current consistent record is temporarily unavailable; refresh and retry",
         "content": {
           "application/json": {
             "schema": {

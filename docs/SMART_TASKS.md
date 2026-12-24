@@ -1,6 +1,6 @@
 # Smart Tasks (#613)
 
-> **Current architecture (19 December 2026):** [Cleaning-only Titan Zero](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. One native company/data/runtime; independent Free Scheduling and technical MVP first, opt-in draft trials and approved cleaning Service DNA, paid Booking to Payment, staged cleaning packs and five-plugin suite; public API and advanced P3 last. No old app, industry, entitlement or deployment direction below authorizes current work.
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern: one native cleaning-business app, six lifecycle stages, 43 customer roles, five delivery surfaces and five public segments. Independent zero-hosted Free plugin and technical MVP have separate release gates. Source identifiers and dated evidence are not current product or deployment authority.
 
 Smart Tasks are the third way Titan Zero's intelligence works, beside the Assistant you ask and the three launch Agent Teams
 (#489). A Smart Task is a small rule a business owner turns on: "when this happens, check these things, then do
@@ -28,7 +28,7 @@ AI model or a queue directly, and nothing is mounted on a route yet.
 
 - Actions come only from a fixed allowlist. Each has a risk: read, write, or **approval**. An approval action
   pauses the run until a person approves it, then the run resumes where it stopped.
-- Every action names the Supercharged module whose records it touches: platform, business management, scheduling
+- Every action names the canonical Titan Zero module whose records it touches: platform, business management, scheduling
   or workforce capability (#615). A Smart Task goes through that module, never another module's tables.
 - The company comes from the task, never from the trigger's data. Conditions cannot read `companyId`, and the
   path reader refuses `__proto__`, `prototype` and `constructor`.

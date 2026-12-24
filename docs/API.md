@@ -17,7 +17,7 @@ Send the app's sign-in token as `Authorization: Bearer <token>`. The business is
 | A list | `{ "data": [ … ], "nextCursor": "…" or null }` |
 | An error | `{ "error": "plain message", "code": "STABLE_CODE" }` (`code` may be absent on older generic errors) |
 
-Status codes: 400 invalid request, 401 sign-in required, 402 paid plan required, 403 not allowed for this business or role, 404 not found in this business, 409 conflicts with the current record (reload and retry), 429 too many requests, 500 failed.
+Status codes: 400 invalid request, 401 sign-in required, 402 paid plan required, 403 not allowed for this business or role, 404 not found in this business, 409 conflicts with the current record (reload and retry), 429 too many requests, 500 failed, 503 a consistent current record is temporarily unavailable.
 
 Stable codes so far: `INVALID_REQUEST`, `INVALID_CURSOR`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_REUSED`, `VERSION_CONFLICT`, `IN_USE`, `RATE_LIMITED` and `PAID_PLAN_REQUIRED`, plus the lifecycle codes the business routes already return (for example `STAFF_VISIT_CONFLICT`).
 
@@ -40,6 +40,6 @@ Creates need an `Idempotency-Key` header holding a new UUID. For customer and pr
 | Services | `GET /services`, `POST /services`, `GET /services/{serviceId}`, `PUT /services/{serviceId}` (owner or admin; archive with `active: false`; no hard delete) |
 | Customers | `GET /customers` (`?search=`), `POST /customers`, `GET /customers/{customerId}` (with properties), `PATCH /customers/{customerId}`, `DELETE /customers/{customerId}` (any member, except deletes: owner or admin; a customer or property with linked work answers 409 `IN_USE`) |
 | Properties | `GET`/`POST /customers/{customerId}/properties`, `PATCH`/`DELETE /customers/{customerId}/properties/{propertyId}` |
-| Smart Tasks | `GET /smart-tasks` (the four Smart Tasks an owner can turn on, with state and schedule), `GET /smart-tasks/{taskId}`, `GET /smart-tasks/{taskId}/runs` (recent runs, newest first). Owner or admin. Read only for now: turning a task on or off and changing it stay on the Settings routes. |
+| Smart Tasks | `GET /smart-tasks` (four stored Smart Task configuration records, state and current registered schedule only), `GET /smart-tasks/{taskId}`, `GET /smart-tasks/{taskId}/runs` (recent runs, newest first). Owner or admin. Read only: configuration state, including active, does not prove rollout, owner eligibility, dispatch or provider readiness. A concurrent activation change may answer 503 `SMART_TASK_SNAPSHOT_UNAVAILABLE`; refresh and retry. Turning a task on or off and changing it stay on the Settings routes. |
 
 The next resources, in order: quotes, jobs and visits, invoices and payments, bookings, staff and time off, Smart Task changes, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.

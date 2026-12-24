@@ -1,10 +1,12 @@
 # Workforce model provider (MVP #710)
 
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern: one native cleaning-business app, six lifecycle stages, 43 customer roles, five delivery surfaces and five public segments. Independent zero-hosted Free plugin and technical MVP have separate release gates. Source identifiers and dated evidence are not current product or deployment authority.
+
 The native runtime mounts the authenticated reactive Assistant and explicit Sales, Operations and Finance Administration team drafts. Hosted Smart Task setup uses the shared tenant model provider and ledger and requires a paid plan; deterministic setup remains available without inference. These are integrated code paths, not proof of live provider configuration or autonomous team duty acceptance. No direct provider transport from consumer modules.
 
 ## Current commercial gate — draft implementation, not release-ready
 
-#707/#1089 require explicit owner-configured monthly company caps for both funding modes plus an approved internal managed ceiling. No default amounts are approved. All hosted work must share the business ledger across funding switches and pools. Free has no hosted inference. Legacy policy must not be used for commercial activation.
+#707/#1089 require explicit owner-configured monthly company caps for both funding modes plus an approved internal managed ceiling. No default amounts or five-segment managed credit/ceiling mapping are approved. Legacy ceilings are historical contract parameters; admission must use explicit versioned feature/pack grants, not old SKU names. All hosted work must share the business ledger across funding switches and pools. Free has no hosted inference. Legacy policy must not be used for commercial activation.
 
 ## Configuration (disabled unless explicitly configured)
 

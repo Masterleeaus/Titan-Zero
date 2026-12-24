@@ -1,4 +1,4 @@
-> **Current scope:** [Titan Zero cleaning-business architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [MVP scope](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MVP_SCOPE.md) govern all new work. One native application, tenant and runtime; cleaning vertical only. Independent Free local plugin, approved draft-only trials, paid Assistant/Team and Booking to Payment. Historical names, donor capabilities and old proposals below are reference material, not separate products, deployment targets or authority to expand scope. Preserve technical evidence and compatibility contracts.
+> **Current architecture:** [Titan Zero](../../FINAL_PRODUCT_ARCHITECTURE.md), #615/#489/#707. Independent local Free acquisition plugin; paid company feature/pack grants across five segments. No hosted Free inference, duplicate billing or runtime.
 
 # Plugin template
 

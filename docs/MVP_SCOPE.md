@@ -7,25 +7,43 @@ The chatbot-derived native PWA is Titan Zero’s primary installable mobile inte
 #788 flagship shell has its own real-device acceptance under #802/#473. Core mobile browser parity remains required; full installable PWA and advanced customer features do not retroactively block independent technical or Free release.
 
 
-> **Current scope (19 December 2026):** [Cleaning-only product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern. Independent Free Scheduling and technical MVP first; draft trials/cleaning Service DNA, paid Booking to Payment, then cleaning packs and staged plugins; external API and advanced P3 last. Technical evidence and historical names below do not authorize superseded products.
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [workforce #489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [pricing #707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native cleaning-business app; six lifecycle stages, three portals/five delivery surfaces, 43 customer roles and five commercial segments. Independent Free local plugin, technical MVP and commercial release are separate gates. Historical source and compatibility names are not current architecture.
 
-## Current architecture and release priorities — 19 December 2026
+## Minimal release gates — 24 December 2026
 
-Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope is regular domestic, deep, bond/end-of-lease and commercial cleaning. Non-cleaning verticals remain donor material only. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
+Use the live [master roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) and [release checklist #473](https://github.com/Masterleeaus/Titan-Zero/issues/473). Labels identify work priority; only the applicable bounded launch slice is a gate. No need to finish the entire architecture before the first release.
+
+- **P0 technical core:** #54 #194 #196 #252 #253 #254 #471 #473 #614 #629 #630 #684 #702 #891 #1115 #1344 #1351 #1358. Verify one native enquiry/customer → quote → booking → job → invoice → verified AU payment journey, native identity/tenancy, migrations, safe approvals, no competing writers, exact-head CI and staging/recovery. #615/#636 coordinate, not additional product features.
+- **Independent Free / connected:** certify standalone Scheduling & Enquiries Manager separately; zero hosted AI. Signed minimal connected booking #477 is its own gate, not a native MVP or standalone Free dependency.
+- **P1 bounded intelligence and operations:** #474 #489 #613 #710 #733 #735 #737 #794 #920 #966 #1089 #1098. Reactive Ask Titan, four Smart Tasks, three scoped functional delivery slices, simple onboarding, minimum job/evidence and attention/approval views, deterministic-first routing, fail-closed entitlement/budget and verification. Native manual core works with AI disabled. No full workforce activation, advanced PWA/offline or unrestricted autonomy requirement.
+- **P1 paid pilot:** #631 #707 #788 #792 #1014 #1113 #1118 #1119 #1120 #1321 #1333 #1378 #1379 #1383 #1385 #1391, only relevant pilot slices for actually offered plan/pack. One supervised Booking-to-Payment pilot, approved price/terms/funding, scoped readiness and secure links. No requirement to launch every tier, pack, channel, Academy domain or lifecycle stage.
+- **P2:** wider flagship and approved architecture rollout. **P3:** deferred expansion, enterprise and advanced integrations. Keep unfinished issues and active PRs; do not close a full-scope issue on passing a narrow gate. A safety/security defect in an enabled path is blocking regardless of label.
+
+Unverified optional functionality is disabled or clearly unavailable. Never weaken tenant, consent, safety, budget or exact outgoing-money approvals to make a release pass. No live billing or production activation without owner approval.
+
+## Full product architecture and phased delivery — not a minimum release checklist
+
+Titan Zero is one **cleaning-business operating system**, at [titanzero.pro](https://titanzero.pro), with [titanzero.io](https://titanzero.io) as the marketing site. Scope includes core domestic, deep, bond/end-of-lease and commercial cleaning plus reviewed specialist cleaning expansion candidates. Non-cleaning verticals remain donor material only. General trades, handyman and general property-maintenance training are excluded from launch. Service activation requires verified competence, Service DNA and readiness gates. One native tenant identity, PostgreSQL record authority, typed workflow/event contracts, intelligence/runtime and Business, Field and Customer experiences.
+
+The integrated public landing/pricing routes in Titan-Zero are the launch target (titanzero.io public marketing, titanzero.pro authenticated app); the separate Titan Zero Website repository supplies content and imagery only. Verify actual hostname routing and public/private boundaries on staging.
+
+Learn → Launch → Operate → Expand → Automate → Scale; existing businesses may fast-track into Operate, and Expand/Automate can progress in parallel under gates #1378–#1384. Three scoped portals (Business, Field, Customer); five delivery surfaces (Cockpit, role PWA, decision-typed Swipe/Activity Feed, Omnichannel Inbox, verified Messaging Bots). Academy is approved learning and compiled Service DNA operational knowledge, not a second runtime; #631/#1321/#1118.
+
+Customer workforce: 43 roles (6 L4 lifecycle orchestrators, 9 L3 cross-stage managers, 15 L2 specialists and 13 L1 deterministic workers); 15 internal platform and 11 infrastructure identities outside the customer roster. Sales, Operations and Finance are functional delivery slices. Rank, commercial entitlement, competence and autonomy are independent. #489/#1372–#1377/#1387.
 
 1. **Immediate:** independent local Free Scheduling & Enquiries Manager directory release and technical MVP/security/CI/staging; keep native deterministic and manual lifecycle usable. Complete shared AI admission/runtime, reactive Assistant, four Smart Tasks and Sales/Operations/Finance workforce.
 2. **Flagship acquisition (P1):** thin approved cleaning Service DNA (#1118) and three opt-in hosted draft-only trials (#1120): enquiry/photo to three-tier quote, unanswered enquiry to follow-up draft, completion evidence to QA/invoice draft. Proposed 10 successful runs per workflow (10–15 only after cost review); approved funding and hard cost cap, explicit consent and one ledger required. No send, binding quote/booking, invoice issue, transfer, autonomy grant, automatic billing or conversion. Free local functionality is permanent and makes zero Titan-hosted AI calls. Report measured or explicitly estimated time savings; drafts are not collected revenue.
-3. **Commercial flagship:** explicit conversion to Assistant or Team, and verified Booking to Payment (#1113), including enquiry, qualification, quote, booking, assignment, service, completion evidence, invoice, verified inbound payment/reconciliation and retention. Australian direct PayID/bank transfer/cash (#1115 P0), no Titan processing surcharge; bank/provider fees may apply. Cards optional.
+3. **Commercial flagship:** explicit conversion to an eligible paid Solo, Small Team, Large Team or Multi-Location plan, and verified Booking to Payment (#1113), including enquiry, qualification, quote, booking, assignment, service, completion evidence, invoice, verified inbound payment/reconciliation and retention. Australian direct PayID/bank transfer/cash (#1115 P0), no Titan processing surcharge; bank/provider fees may apply. Cards optional.
 4. **Post-MVP cleaning depth:** approved cleaning knowledge, competency, training and dispatch (#631/#1118), quality (#800), reusable cleaning workflow packs (#1119); staged independent plugins (#1121): Scheduling first, Titan Quotes second, Titan Checklists third, Titan Money fourth, conditional Titan Safety fifth. Additional plugins do not block the first release or technical MVP; Safety requires owner approval and qualified content review. International direct-payment methods (post-MVP P1, #356) after domestic foundation.
 5. **LAST / P3:** public capability/workflow API commercialisation and agent-readable storefront/protocols (#1117, SaaS/WaaS/CaaS), hands-free field evidence (#800), on-site variation UX (#878), shadow/replay and signed portability bundle (#932), partner overflow (#706). No implementation or launch of these deferred products before earlier priorities are verified and owner authorizes the phase. Native internal typed APIs, existing core variation, evaluation/security, ordinary exports/privacy and signed WordPress bridge remain current work.
 
-Three tiers: permanent local Free Smart Tasks (no hosted AI), paid reactive Assistant L1, paid Team with L2 suggestive managers, L3 automated supervisors and L4 predictive orchestrators. A role's rank, specialty, permitted capabilities, tenant permissions, autonomy, entitlement, budget and evidence are independent. One runtime; only scoped launch roles, no model per agent. Deterministic first, selective model reasoning where justified. Mandatory owner-set monthly company AI budget for both managed and BYOK funding, plus per-request/domain/field caps; managed additionally has Titan's approved internal ceiling. All calls, retries, embeddings and fan-out share atomic reserve/settle accounting. No fixed included managed AI allowance/default is approved; #707/#1089 govern. Communications customer-funded/direct billed; plugin-origin voice/missed-call excluded. No new single-workflow tier or pricing approved.
+Five commercial segments: Free — Smart Tasks, Solo Operator, Small Team, Large Team, Multi-Location / Multi-Site. Assistant (reactive/assistive) and Team (governed proactive capabilities) are internal capability levels, not public plan names. See the [five-tier pricing strategy](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/pricing/titan-zero-five-tier-strategy.md) and #707. Pricing placeholders, limits and funding mappings require owner approval before public billing. Free remains zero hosted inference; both paid AI funding modes require explicit monthly company budgets, per-request limits and managed internal ceilings where applicable. One atomic ledger, no automatic overage or hidden funding fallback. Communications customer-funded/direct billed; plugin-origin voice/missed-call excluded. Rank, permissions, entitlement, autonomy and evidence remain independent.
 
 Twenty independently verified distinct correct outcomes and 30 supervised days per company/domain/action/risk are review evidence, never an automatic grant. Before any grant, require the persisted supervision interval (start, current status, continuity/interruptions and policy revision), independently verified scoped evidence, current effect classification, current owner approval and revocation/expiry checks. AI operational output requiring viewing or staff confirmation remains qualified; no self-approval. Every outgoing business-money transfer requires fresh exact-transaction authenticated owner approval, regardless of amount, rank or mandate. No automatic payout/refund.
 
 [Unified roadmap and delivery register #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) · [Release #473](https://github.com/Masterleeaus/Titan-Zero/issues/473). Technical MVP, standalone Free and paid flagship are separate acceptance gates. Scope is not production certification.
 
-**Decision date:** 19 December 2026
+**Decision date:** 23 December 2026
 **Authority:** Master roadmap [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615)
 **Deferred work register:** [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615)
 
@@ -66,7 +84,7 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
    - One canonical record owner per entity; no dual writers or donor runtime dependency in the final path.
 
 3. **Scheduling & Enquiries Manager boundary**
-   - Preserve disconnected Free local booking.
+   - Preserve disconnected Free local booking, with zero Titan-hosted customer-data processing, telemetry, remote licence checks or AI. Separately opted-in connected features are distinct; any approved local controls must work offline without remote lockout.
    - Implement only the minimal signed, tenant-bound pairing and booking handoff needed for connected mode.
    - Connected mode uses Titan Zero as authority; disconnected mode uses the plugin's local authority.
 
@@ -74,15 +92,16 @@ A cleaning business can sign in to Titan Zero, manage its customers and services
    - One shared paid managed or BYOK model behind the shared workforce runtime, with paid entitlement, per-company budgets, redaction and graceful unavailability (#710).
    - A reactive, user-directed Assistant that helps, drafts and summarises within the user's existing permissions (#474).
    - Smart Tasks with shared storage, approvals, simple outcome settings and AI-assisted free-text additions (#613): booking reminder, quote follow-up, overdue invoice reminder and safe Job Completion; optional missing dependencies remain disabled. No visual workflow editor.
-   - Three Agent Teams working on core workflow records: Sales, Operations and Finance Administration (#489); scoped L2 suggestive/L3 automated/L4 predictive roles, separate authorization and earned autonomy. Assistant is L1 reactive; no promotion by rank.
+   - Three functional delivery slices (Sales, Operations, Finance) within #489's canonical 43-role hierarchy; Assistant reactive capability is not a rank. Separate authorization, earned autonomy and plan entitlements.
    - External communications stay drafts unless an approval or consent policy allows sending; sensitive or irreversible actions need human approval.
    - If the model is unavailable, the core business workflow keeps working.
 
-5. **Paid plans and subscription checkout (moved into MVP on 18 December 2026, #707)**
-   - A business owner buys the Assistant or Agent Teams plan for their business through the existing Stripe checkout on the Billing page, renewing monthly. Only the owner can buy, and the subscription belongs to that business.
+5. **Paid/commercial pilot and subscription checkout (P1 separate gate, #707)**
+   - This is a commercial activation gate, not a prerequisite for technical MVP or standalone Free certification. Begin with an owner-approved, verified saleable segment (Free/Solo first); additional paid segments and packs may follow in phases. Keep unapproved price, funding and feature mappings inactive.
+   - For each segment actually offered in the pilot, a business owner can buy the eligible, owner-approved plan through the native Billing page checkout with approved monthly or annual terms. Only the owner can buy, and the subscription belongs to that business. A catalogue entry alone does not establish checkout availability.
    - Paid AI follows the subscription: on when paid, kept through a renewal, paused on a failed payment, off when cancelled. Tier, admission and usage limits are #1089.
    - A Scheduling & Enquiries Manager site paired to the business gets the same plan for its paid AI (#477, Front Desk #571). The plugin takes no payment itself.
-   - The admin manual plan switch stays as a fallback. Live payment keys are set on the server, never in the repository.
+   - Any administrator manual reconciliation path remains explicitly authorized and audited and cannot grant hosted effects outside verified company entitlement, funding and budget. Live payment keys are set on the server, never in the repository.
 
 6. **Release safety**
    - CI, typecheck, functional/integration tests, security checks, tenant isolation, migration/recovery and staging verification.
@@ -114,7 +133,7 @@ Track these in [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). Th
 - A fresh disposable PostgreSQL database can bootstrap and migrate cleanly; rollback/recovery procedures are tested.
 - No production auth, business workflow or schema migration depends on Central/Logto.
 - The Assistant, four launch Smart Task outcomes and Sales, Operations and Finance Administration teams operate on real records; supported deterministic paths prove zero model calls and core business works without a provider. Exercise bounded real-model fallback, budgets, approvals, two-company denial and #613/#733 onboarding/settings on staging; #737 records measured evidence.
-- In Stripe test mode on staging, an owner buys, renews, misses a payment on and cancels the Assistant and Agent Teams plans, and paid AI in the app and on a paired plugin site turns on and off with each; a non-owner cannot buy.
+- For the separate #707 P1 commercial pilot only, in Stripe test mode on staging verify owner checkout, renewal, missed payment, cancellation and revocation for each verified, approved saleable plan actually offered; shared native/app and paired plugin paid consent, entitlement and budget must gate the same effects, and a non-owner cannot buy. No requirement to sell all four paid plans before technical MVP or standalone Free certification. Technical capability tests may use scoped disposable entitlement fixtures without activating billing.
 - No feature is called live based only on a UI, stub, issue, README or unverified PR.
 
 ## Workstream owners
@@ -124,7 +143,7 @@ Track these in [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615). Th
 - Unified workspace and core workflow: #614, #629, #630.
 - Scheduling & Enquiries Manager signed connector: #477.
 - Central/Logto dependency retirement: #471.
-- Paid plans and subscription checkout: #707 (admission and limits #1089).
+- Paid commercial pilot and subscription checkout (P1 separate gate): #707 (admission and limits #1089).
 - AI: #735 intelligence contracts and deterministic routing, #737 benchmarks, model #710, Assistant #474, Smart Tasks #613, teams #489; plug-and-play onboarding #733.
 - CI/release and coordinated execution: #473, #636.
 - All deferred work: #615.
