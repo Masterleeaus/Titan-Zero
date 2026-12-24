@@ -5,7 +5,7 @@
  */
 import { withTenant, isCompanyId, type TenantPool, type TenantQueryClient } from '../../infrastructure/database/tenant-context.ts';
 import { decodeCommercialGrant, managedMonthlyAllowanceAudMicros, usableCommercialGrant, type CommercialGrant, type CommercialOrigin, type CommercialTier } from './commercial-entitlement.ts';
-import { readCompanyAiBudget } from './company-ai-budget.ts';
+import { hasMandatoryMonthlyAud, readCompanyAiBudget } from './company-ai-budget.ts';
 import type { CommercialBudgetPolicy } from './model-budget.mjs';
 
 export interface CommercialProviderConfig {
@@ -39,13 +39,13 @@ export async function resolveCommercialAdmission(db:TenantQueryClient,companyId:
   // origin no longer has to match where the plan was bought, and funding follows the plan.
   if(!usableCommercialGrant(grant)||(allowance==='team'&&grant.tier!=='agent_team'))return null;
   const budget=await readCompanyAiBudget(db,companyId);
-  if(!budget)return null;
+  if(!hasMandatoryMonthlyAud(budget))return null;
   const managed=managedMonthlyAllowanceAudMicros(grant,config.managedCeilings);
   if(grant.funding==='managed'&&managed===0)return null;
   return Object.freeze({grant,revision:budget.revision,policy:Object.freeze({
     tier:grant.tier,funding:grant.funding,priceCurrency:config.priceCurrency,priceRevision:config.priceRevision,
     ...(budget.companyMonthlyTokens===undefined?{}:{companyMonthlyTokens:budget.companyMonthlyTokens}),
-    ...(budget.companyMonthlyAudMicros===undefined?{}:{companyMonthlyAudMicros:budget.companyMonthlyAudMicros}),
+    companyMonthlyAudMicros:budget.companyMonthlyAudMicros,
     ...(grant.funding==='managed'?{managedMonthlyAudMicros:managed}:{})
   })});
 }

@@ -64,7 +64,10 @@ test("all ten routes check current membership and use a pinned tenant transactio
     assert.equal(guard, method === "delete" || rebooking ? "requireManager" : "requireMember");
     const segment = source.slice(route.index, routes[index + 1]?.index ?? source.length);
     assert.equal((segment.match(/withTenant\(pool, companyId/g) || []).length, 1, path);
-    if (rebooking) {
+    if (!rebooking) {
+      assert.match(segment, /await requireCustomerTransactionAccess\(client, companyId, req\.userId, (?:true|false)\);/);
+      assert.match(segment, /if \(error instanceof CustomerTransactionAccessDenied\) return res\.status\(403\)/);
+    } else {
       assert.match(segment, /business_actor_role\(\$1,\$2\)/);
       assert.ok(segment.indexOf('role !== "owner" && role !== "admin"') > segment.indexOf("business_actor_role"));
       assert.ok(segment.indexOf('role !== "owner" && role !== "admin"') < segment.indexOf("await readRebookingOpportunities"));

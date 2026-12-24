@@ -3,7 +3,7 @@
 import {withTenant,type TenantPool,type TenantQueryClient,isCompanyId} from '../../infrastructure/database/tenant-context.ts';
 import {decodeCommercialGrant,usableCommercialGrant,type CommercialGrant} from './commercial-entitlement.ts';
 import {sameCommercialGrant} from './commercial-provider-policy.ts';
-import {readCompanyAiBudget} from './company-ai-budget.ts';
+import {hasMandatoryMonthlyAud,readCompanyAiBudget} from './company-ai-budget.ts';
 import {isKnownTimeZone} from './local-schedule.ts';
 import {dutyAgent} from '../capabilities/mvp-duty-runs.ts';
 import type {RosterAgent} from '../roster.ts';
@@ -29,7 +29,7 @@ async function entitlement(db:TenantQueryClient,company:string):Promise<Commerci
  const {rows}=await db.query<Record<string,unknown>>('SELECT * FROM public.company_ai_commercial_grants($1::uuid)',[company]);
  const g=decodeCommercialGrant(company,rows);
  // Any usable Agent Teams plan, bought in the app or the plugin (one plan covers both).
- return usableCommercialGrant(g)&&g.tier==='agent_team'&&await readCompanyAiBudget(db,company)?g:null;
+ return usableCommercialGrant(g)&&g.tier==='agent_team'&&hasMandatoryMonthlyAud(await readCompanyAiBudget(db,company))?g:null;
 }
 export function morningSlot(timezone:string,now:Date):string|null{
  if(!isKnownTimeZone(timezone)||!Number.isFinite(now.getTime()))return null;

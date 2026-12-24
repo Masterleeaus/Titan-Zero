@@ -7,6 +7,7 @@ import { withTenant } from "../../infrastructure/database/tenant-context";
 import { recordCustomerMutation } from "./customer-audit";
 import { logger } from "../../utils/logger";
 import { customerAccess } from "./customer-access";
+import { CustomerTransactionAccessDenied, requireCustomerTransactionAccess, nativeDeskCustomerRequest } from "./customer-transaction-access.ts";
 import { registerSiteHistoryRoutes } from "./site-history-routes";
 import { readRebookingOpportunities } from "../../modules/business/rebooking-opportunity.mjs";
 
@@ -117,6 +118,7 @@ function patchAssignments<T extends object>(data: T, columns: Record<keyof T, st
 }
 
 export function registerClientRoutes(app: Express): void {
+  app.use(nativeDeskCustomerRequest);
   registerSiteHistoryRoutes(app);
   const accessError = (error: unknown) => logger.error("[Desk Clients] Access verification failed:", error);
   const requireMember = customerAccess(pool, false, accessError);
@@ -131,6 +133,7 @@ export function registerClientRoutes(app: Express): void {
     if (term.length > 120) return res.status(400).json({ error: "Search term is too long" });
     try {
       const rows = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const values: unknown[] = [companyId];
         let search = "";
         if (term) {
@@ -150,6 +153,7 @@ export function registerClientRoutes(app: Express): void {
       });
       res.json({ data: rows });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to list clients:", error);
       res.status(500).json({ error: "Failed to list clients" });
     }
@@ -187,6 +191,7 @@ export function registerClientRoutes(app: Express): void {
     if (!parsed.success) return res.status(400).json({ error: "Invalid client", details: parsed.error.issues });
     try {
       const created = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const result = await client.query<ClientRow>(
           `INSERT INTO clients (company_id, name, email, phone, notes)
            VALUES ($1, $2, $3, $4, $5)
@@ -199,6 +204,7 @@ export function registerClientRoutes(app: Express): void {
 
       res.status(201).json({ data: created });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to create client:", error);
       res.status(500).json({ error: "Failed to create client" });
     }
@@ -211,6 +217,7 @@ export function registerClientRoutes(app: Express): void {
     if (!clientId) return;
     try {
       const data = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const found = await client.query<ClientRow>(
           `SELECT id, company_id AS "companyId", name, email, phone, notes,
                   created_at AS "createdAt", updated_at AS "updatedAt"
@@ -230,6 +237,7 @@ export function registerClientRoutes(app: Express): void {
       if (!data) return res.status(404).json({ error: "Client not found" });
       res.json({ data });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to fetch client:", error);
       res.status(500).json({ error: "Failed to fetch client" });
     }
@@ -244,6 +252,7 @@ export function registerClientRoutes(app: Express): void {
     if (!parsed.success) return res.status(400).json({ error: "Invalid client update", details: parsed.error.issues });
     try {
       const updated = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const values: unknown[] = [clientId, companyId];
         const assignments = patchAssignments(parsed.data, clientColumns, values);
         const result = await client.query<ClientRow>(
@@ -259,6 +268,7 @@ export function registerClientRoutes(app: Express): void {
 
       res.json({ data: updated });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to update client:", error);
       res.status(500).json({ error: "Failed to update client" });
     }
@@ -271,6 +281,7 @@ export function registerClientRoutes(app: Express): void {
     if (!clientId) return;
     try {
       const deleted = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, true);
         const result = await client.query<{ id: string }>(
           "DELETE FROM clients WHERE id = $1 AND company_id = $2 RETURNING id",
           [clientId, companyId],
@@ -281,6 +292,7 @@ export function registerClientRoutes(app: Express): void {
 
       res.json({ success: true });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       if (isForeignKeyViolation(error)) return res.status(409).json({ error: "Client is in use and cannot be deleted" });
       logger.error("[Desk Clients] Failed to delete client:", error);
       res.status(500).json({ error: "Failed to delete client" });
@@ -294,6 +306,7 @@ export function registerClientRoutes(app: Express): void {
     if (!clientId) return;
     try {
       const rows = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const parent = await client.query<{ id: string }>(
           "SELECT id FROM clients WHERE id = $1 AND company_id = $2 LIMIT 1",
           [clientId, companyId],
@@ -311,6 +324,7 @@ export function registerClientRoutes(app: Express): void {
       if (!rows) return res.status(404).json({ error: "Client not found" });
       res.json({ data: rows });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to list properties:", error);
       res.status(500).json({ error: "Failed to list properties" });
     }
@@ -325,6 +339,7 @@ export function registerClientRoutes(app: Express): void {
     if (!parsed.success) return res.status(400).json({ error: "Invalid property", details: parsed.error.issues });
     try {
       const created = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const parent = await client.query<{ id: string }>(
           "SELECT id FROM clients WHERE id = $1 AND company_id = $2 LIMIT 1",
           [clientId, companyId],
@@ -344,6 +359,7 @@ export function registerClientRoutes(app: Express): void {
 
       res.status(201).json({ data: created });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to create property:", error);
       res.status(500).json({ error: "Failed to create property" });
     }
@@ -360,6 +376,7 @@ export function registerClientRoutes(app: Express): void {
     if (!parsed.success) return res.status(400).json({ error: "Invalid property update", details: parsed.error.issues });
     try {
       const updated = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, false);
         const values: unknown[] = [propertyId, clientId, companyId];
         const assignments = patchAssignments(parsed.data, propertyColumns, values);
         const result = await client.query<PropertyRow>(
@@ -375,6 +392,7 @@ export function registerClientRoutes(app: Express): void {
 
       res.json({ data: updated });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       logger.error("[Desk Clients] Failed to update property:", error);
       res.status(500).json({ error: "Failed to update property" });
     }
@@ -389,6 +407,7 @@ export function registerClientRoutes(app: Express): void {
     if (!propertyId) return;
     try {
       const deleted = await withTenant(pool, companyId, async (client) => {
+        await requireCustomerTransactionAccess(client, companyId, req.userId, true);
         const result = await client.query<{ id: string }>(
           "DELETE FROM properties WHERE id = $1 AND client_id = $2 AND company_id = $3 RETURNING id",
           [propertyId, clientId, companyId],
@@ -399,6 +418,7 @@ export function registerClientRoutes(app: Express): void {
 
       res.json({ success: true });
     } catch (error) {
+      if (error instanceof CustomerTransactionAccessDenied) return res.status(403).json({ error: "Insufficient company permissions" });
       if (isForeignKeyViolation(error)) return res.status(409).json({ error: "Property is in use and cannot be deleted" });
       logger.error("[Desk Clients] Failed to delete property:", error);
       res.status(500).json({ error: "Failed to delete property" });

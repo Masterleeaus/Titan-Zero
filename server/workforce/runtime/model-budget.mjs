@@ -18,10 +18,8 @@ export function createModelBudgetPort(companyId, transact, policy) {
     (commercial.funding === "managed" || commercial.funding === "byok") &&
     (commercial.tier === "assistant" || commercial.tier === "agent_team") &&
     (commercial.tier === "agent_team" || policy.pool !== "team") &&
-    typeof commercial.priceCurrency === "string" && /^[A-Z]{3}$/.test(commercial.priceCurrency) &&
-    optionalCap(commercial.companyMonthlyTokens) && optionalCap(commercial.companyMonthlyAudMicros) &&
-    (commercial.companyMonthlyTokens !== undefined || commercial.companyMonthlyAudMicros !== undefined) &&
-    (commercial.companyMonthlyAudMicros === undefined || commercial.priceCurrency === "AUD") &&
+    commercial.priceCurrency === "AUD" &&
+    optionalCap(commercial.companyMonthlyTokens) && integer(commercial.companyMonthlyAudMicros,1) &&
     (commercial.funding === "managed" ? integer(commercial.managedMonthlyAudMicros,1) && commercial.priceCurrency === "AUD" : commercial.managedMonthlyAudMicros === undefined) &&
     typeof commercial.priceRevision === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(commercial.priceRevision));
   const commercialValid = !hasCommercial || (validCommercial(commercial) && typeof policy.resolveCommercialUnderLock === "function");
@@ -90,8 +88,8 @@ export function createModelBudgetPort(companyId, transact, policy) {
           if (decode(totals.unresolved_run) !== 0n || decode(totals.run_micros)+micros > BigInt(cfg.maxRunMicros)) return false;
           if (live.companyMonthlyTokens !== undefined &&
               decode(totals.month_tokens)+tokens > BigInt(live.companyMonthlyTokens)) return false;
-          if (live.companyMonthlyAudMicros !== undefined &&
-              (decode(totals.unresolved_company) !== 0n || decode(totals.month_aud_micros)+micros > BigInt(live.companyMonthlyAudMicros))) return false;
+          if (decode(totals.unresolved_company) !== 0n ||
+              decode(totals.month_aud_micros)+micros > BigInt(live.companyMonthlyAudMicros)) return false;
           if (funding === "managed" && (decode(totals.unresolved) !== 0n ||
               decode(totals.managed_micros)+micros > BigInt(live.managedMonthlyAudMicros))) return false;
           result = await db.query("INSERT INTO public.workforce_model_budget(company_id,run_id,call_id,attempt,model,max_input_tokens,max_output_tokens,input_price_micros,output_price_micros,accounted_tokens,accounted_micros,budget_day,pool,funding_mode,price_currency,price_revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::date,$13,$14,$15,$16) ON CONFLICT(company_id,run_id,call_id,attempt) DO NOTHING RETURNING call_id",[...key,cfg.model,maxInputTokens,maxOutputTokens,String(cfg.inputMicrosPerMillion),String(cfg.outputMicrosPerMillion),String(tokens),String(micros),day,cfg.pool,funding,cfg.commercial.priceCurrency,cfg.commercial.priceRevision]);

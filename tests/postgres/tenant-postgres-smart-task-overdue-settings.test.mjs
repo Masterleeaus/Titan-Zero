@@ -114,7 +114,7 @@ test('owner settings activate and pause atomically with canonical calendar and l
   await admin.query("INSERT INTO plans VALUES('paid','paid',99,990,true,$1),('free','free',0,0,true,NULL)",[paidMetadata]);
   await admin.query("INSERT INTO user_subscriptions(user_id,plan_id,status,current_period_start,current_period_end,company_id) VALUES('b-owner','free','active',now()-interval '1 day',now()+interval '1 day',$1)",[B]);
   const budgetStore=createCompanyAiBudgetStore(pool);
-  const setBudget=(tokens,rev)=>budgetStore.set(B,'b-owner',{companyMonthlyTokens:tokens,companyMonthlyAudMicros:null,expectedRevision:rev});
+  const setBudget=(tokens,rev)=>budgetStore.set(B,'b-owner',{companyMonthlyTokens:tokens,companyMonthlyAudMicros:1000000,expectedRevision:rev});
   const env={SMART_TASK_OVERDUE_ENABLED:'true',SMART_TASK_OVERDUE_COMPANY_IDS:B};
   // All numeric limits below are synthetic acceptance-fixture values, not production defaults.
   const setupScope={domain:'smart_task',action:'setup',field:'overdue_minimum',maxInputTokens:1500,maxOutputTokens:48,maxTotalTokens:1548};

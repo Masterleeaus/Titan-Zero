@@ -39,7 +39,7 @@ function refusal(failure:unknown) {
   if (failure instanceof ApiError) {
     const reason=(failure.data as {error?:unknown}|undefined)?.error;
     if(reason==="entitlement_required")return "An active paid BYOK plan is required before enabling this key.";
-    if(reason==="budget_required")return "Set a monthly AI budget before enabling your key.";
+    if(reason==="budget_required")return "Set a positive monthly AUD ceiling before enabling your key.";
     if(reason==="key_required")return "Save a usable key before enabling it.";
     if(failure.status===409)return "The provider key settings changed. Reload and review before trying again.";
   }
