@@ -33,6 +33,7 @@ const STORAGE_KEYS = {
 const ACTIVITY_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 
 import type { TeamMemberData } from './team-auth';
+import { purgePwaCaches } from './pwa';
 
 export interface StoredUser {
   id: number;
@@ -354,6 +355,7 @@ export const AuthStorage = {
    * @returns true if all removal operations were successful.
    */
   clearAuth(): boolean {
+    void purgePwaCaches();
     const tokenRemoved = this.removeToken();
     const userRemoved = this.removeUser();
     safeRemoveItem(STORAGE_KEYS.TOKEN_EXPIRY);

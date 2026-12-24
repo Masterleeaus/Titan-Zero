@@ -497,7 +497,7 @@ test("the browser client sends no cookies and calls only the configured origin",
     },
   });
   await api.createSession(VISITOR);
-  assert.equal(calls[0].url, `https://chat.example.com/api/v2/widget/${PUBLIC_ID}/session`);
+  assert.equal(calls[0].url, `https://chat.example.com/api/public/chatbot/widget/${PUBLIC_ID}/session`);
   assert.equal(calls[0].init.credentials, "omit");
   assert.equal(calls[0].init.method, "POST");
 });

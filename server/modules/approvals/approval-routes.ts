@@ -1,6 +1,7 @@
 import { Router, type RequestHandler, type Response } from 'express';
 import type { AutonomyDashboardReader } from './earned-autonomy-dashboard.ts';
 import type { AutonomyVerificationService } from './earned-autonomy-verification.ts';
+import type { TeamGrantDecisions } from './earned-autonomy-team-grants.ts';
 import { requireRole, type AuthRequest } from '../../middleware/auth';
 import { ApprovalService, parseRuleInput, type ApprovalStatus } from './approval-service';
 import { applyApprovalDecision, type AppliedDecision, type TransactionRunner } from './apply-atomic';
@@ -20,6 +21,8 @@ export interface ApprovalRouteDecisionDeps {
   teamApprovals?: TeamApprovalRouteDeps;
   autonomyDashboard?: AutonomyDashboardReader;
   autonomyVerification?: AutonomyVerificationService;
+  /** #931/#489: owner grants for qualified Agent Team email scopes. Absent: the grant routes return 503. */
+  autonomyGrants?: TeamGrantDecisions;
 }
 
 /** Result of deciding a team request. Mirrors workforce/capabilities/team-approval-decisions.ts. */
@@ -61,6 +64,8 @@ export const APPROVAL_ROUTES: readonly ApprovalRouteDef[] = [
   { method: 'GET', path: '/team-limit' },
   { method: 'GET', path: '/autonomy-progress' },
   { method: 'POST', path: '/autonomy-verify' },
+  { method: 'POST', path: '/autonomy-grant' },
+  { method: 'POST', path: '/autonomy-revoke' },
   { method: 'PUT', path: '/team-limit' },
   { method: 'GET', path: '/rules' },
   { method: 'POST', path: '/rules' },
@@ -208,6 +213,38 @@ export function createApprovalRouter(service: ApprovalService, decisionDeps: App
     if(result.kind==='recorded'){res.json(result);return;}
     const status=result.kind==='invalid'?400:result.kind==='forbidden'?403:409;
     res.status(status).json({code:result.kind});
+  }));
+
+  // #931/#489: the owner grants a qualified Agent Team email scope more independence (at most 30 days or 50 emails,
+  // owner decision 23 December 2026), or revokes it. The scope and the evidence digest come from the owner's card; the
+  // service rechecks the live owner, the evidence and the ceiling in one transaction. Money is never grantable here.
+  const grantScope = (companyId: string, body: unknown) => {
+    const b = (body !== null && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const text = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(v) ? v : null);
+    const domain = text(b.domain), action = text(b.action), risk = text(b.risk), policyRevision = text(b.policyRevision);
+    return domain && action && risk && policyRevision ? { companyId, domain, action, risk, policyRevision } : null;
+  };
+  router.post('/autonomy-grant', scoped(async (req, res, companyId) => {
+    res.set('Cache-Control', 'no-store');
+    if (!req.userId) { res.status(401).json({ error: 'Authentication required' }); return; }
+    if (!decisionDeps.autonomyGrants) { res.status(503).json({ error: 'Autonomy grants unavailable' }); return; }
+    const scope = grantScope(companyId, req.body);
+    if (!scope) { res.status(400).json({ code: 'invalid' }); return; }
+    const result = await decisionDeps.autonomyGrants.grant(scope, req.userId, req.body);
+    if (result.ok === true) { res.json({ grant: result.grant }); return; }
+    const reason = result.reason;
+    res.status(reason === 'invalid' ? 400 : 409).json({ code: reason });
+  }));
+  router.post('/autonomy-revoke', scoped(async (req, res, companyId) => {
+    res.set('Cache-Control', 'no-store');
+    if (!req.userId) { res.status(401).json({ error: 'Authentication required' }); return; }
+    if (!decisionDeps.autonomyGrants) { res.status(503).json({ error: 'Autonomy grants unavailable' }); return; }
+    const scope = grantScope(companyId, req.body);
+    const grantId = (req.body as Record<string, unknown> | undefined)?.grantId;
+    if (!scope || typeof grantId !== 'string') { res.status(400).json({ code: 'invalid' }); return; }
+    const revoked = await decisionDeps.autonomyGrants.revoke(scope, req.userId, grantId);
+    if (revoked) { res.json({ revoked: true }); return; }
+    res.status(409).json({ code: 'not_revoked' });
   }));
 
   router.get('/team-limit', scoped(async (req, res, companyId) => {
