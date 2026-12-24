@@ -1,8 +1,8 @@
-> **Current scope:** [Titan Zero cleaning-business architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [MVP scope](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MVP_SCOPE.md) govern all new work. One native application, tenant and runtime; cleaning vertical only. Independent Free local plugin, approved draft-only trials, paid Assistant/Team and Booking to Payment. Historical names, donor capabilities and old proposals below are reference material, not separate products, deployment targets or authority to expand scope. Preserve technical evidence and compatibility contracts.
+> **Current scope (23 December 2026):** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) govern Learn → Launch → Operate → Expand → Automate → Scale. One native cleaning-business platform; independent Free and technical MVP gates remain separate from the Academy/launch/expansion commercial pilot. Historical evidence is not release certification.
 
 # Source snapshots
 
-Reference copies of third-party source. Used for reading and for copying permitted code. Not built or run by the app.
+Reference copies of third-party source. Skilled curriculum integration is governed separately by #1321/#631: preserve provenance, review and stable lesson IDs; distinguish imported content from approved operational knowledge and mounted functionality. Used for reading and for copying permitted code. Not built or run by the app.
 
 ## voltagent-main.zip
 

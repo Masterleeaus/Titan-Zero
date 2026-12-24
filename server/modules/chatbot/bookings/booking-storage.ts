@@ -11,7 +11,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { requireCompanyId } from "../chatbot-scope.ts";
-import { intervalsConflict } from "./availability.ts";
+import { intervalsConflict, reservationEligible } from "./availability.ts";
 import type { IdempotentOperation } from "./idempotency.ts";
 import type {
   AppointmentRecord,
@@ -263,6 +263,8 @@ function copy<T>(value: T): T {
 export interface MemoryBookingSeed {
   services?: CatalogueService[];
   staff?: Array<{ companyId: string; userId: string }>;
+  /** Optional lock-time clock for deterministic storage tests. Defaults to the supplied request time. */
+  now?: () => Date;
 }
 
 /**
@@ -440,15 +442,17 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
 
     async insertAppointment(companyId, input, guard, now, request) {
       const scope = requireCompanyId(companyId);
-      if (!readBucket(calendars, scope).has(input.calendarId)) {
+      const calendar = readBucket(calendars, scope).get(input.calendarId);
+      if (!calendar) {
         return { ok: false, reason: "calendar_not_found" };
       }
       if (!requestIsNew(scope, request)) return { ok: false, reason: "duplicate_request" };
+      const holdAt = guard?.holdId ? seed.now?.() ?? now : now;
       const held = guard?.holdId ? readBucket(holds, scope).get(guard.holdId) : undefined;
       if (
         guard?.holdId &&
         (!held ||
-          !holdIsLive(held, now) ||
+          !holdIsLive(held, holdAt) ||
           held.calendarId !== input.calendarId ||
           held.staffUserId !== (input.staffUserId ?? null) ||
           held.startsAt.getTime() !== input.startsAt.getTime() ||
@@ -456,10 +460,14 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
       ) {
         return { ok: false, reason: "hold_invalid" };
       }
-      if (guard && conflictsWithConfirmed(scope, guard, null, now)) {
+      if (held && !reservationEligible(calendar, input.staffUserId ? readBucket(staffHours, scope).get(input.staffUserId) ?? null : null, input.startsAt, input.endsAt, holdAt)) {
         return { ok: false, reason: "overlap" };
       }
-      if (held) held.releasedAt = now;
+      const currentGuard = held && guard ? { ...guard, bufferMs: calendar.bufferMinutes * 60_000 } : guard;
+      if (currentGuard && conflictsWithConfirmed(scope, currentGuard, null, holdAt)) {
+        return { ok: false, reason: "overlap" };
+      }
+      if (held) held.releasedAt = holdAt;
       const record = newRecord(scope, input, now);
       bucket(appointments, scope).set(record.id, record);
       recordRequest(scope, request, record.id);
@@ -623,11 +631,14 @@ export function createMemoryBookingStorage(seed: MemoryBookingSeed = {}): Bookin
         bufferMs: calendar.bufferMinutes * 60_000,
         staffUserId: input.staffUserId,
       };
-      if ([...readBucket(holds, scope).values()].filter(h => holdIsLive(h, now)).length >= MAX_COMPANY_LIVE_HOLDS) {
+      const holdAt = seed.now?.() ?? now;
+      if (!reservationEligible(calendar, input.staffUserId ? readBucket(staffHours, scope).get(input.staffUserId) ?? null : null, input.startsAt, input.endsAt, holdAt)) return { ok: false, reason: "overlap" };
+      if ([...readBucket(holds, scope).values()].filter(h => holdIsLive(h, holdAt)).length >= MAX_COMPANY_LIVE_HOLDS) {
         return { ok: false, reason: "hold_capacity" };
       }
-      if (conflictsWithConfirmed(scope, guard, null, now)) return { ok: false, reason: "overlap" };
-      const hold: HoldRecord = { id: randomUUID(), companyId: scope, ...input, releasedAt: null, createdAt: now };
+      if (conflictsWithConfirmed(scope, guard, null, holdAt)) return { ok: false, reason: "overlap" };
+      const ttlMs = input.expiresAt.getTime() - now.getTime();
+      const hold: HoldRecord = { id: randomUUID(), companyId: scope, ...input, expiresAt: new Date(holdAt.getTime() + ttlMs), releasedAt: null, createdAt: holdAt };
       bucket(holds, scope).set(hold.id, hold);
       return { ok: true, hold: copy(hold) };
     },

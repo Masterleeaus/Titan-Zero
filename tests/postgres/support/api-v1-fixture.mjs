@@ -7,7 +7,7 @@ import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } f
 import { ensurePlanTables, seedPaidPlan } from './paid-plan-fixture.mjs';
 
 export const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
-export async function startApiV1() {
+export async function startApiV1({ visitReceipts = false } = {}) {
   if (!enabled) throw Error('Disposable PostgreSQL opt-in required');
   const scratch = await createScratchDatabase(), db = new pg.Client({ connectionString: scratch.url });
   let server, pool, authPool;
@@ -25,6 +25,14 @@ export async function startApiV1() {
     await ensurePlanTables(db);
     for (const m of ['0010c_chatbot', '0014_workforce_tool_tables', '0017_user_company_memberships', '0030_tzfd_site_connections', '0041_company_invitations', '0041a_company_registry', '0044_clients_properties', '0044a_audit_company_scope', '0046_business_services', '0047_quote_job_foundation', '0048_service_invoices', '0079_service_invoice_payment_evidence', '0049_job_visits', '0050_business_api_authority', '0077_company_ai_monthly_budget', '0051_quote_price_snapshots', '0052_chatbot_booking_tables', '0053_chatbot_booking_service_link', '0054_booking_quote_link', '0099_api_v1_customer_idempotency_receipts'])
       await db.query(readMigration(m));
+    if (visitReceipts) {
+      await db.query(readMigration("0068_workforce_competency"));
+      const receiptUp=readMigration("0100_api_v1_visit_creation_receipts");
+      await db.query(receiptUp);
+      await db.query(readMigration("0100_api_v1_visit_creation_receipts","down"));
+      await db.query(receiptUp);
+      await db.query(receiptUp); // idempotent safe-runner reapplication
+    }
     await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')", [A, B]);
     await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-admin'),('a-member')");
     await db.query(`INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-admin',$1,'admin'),('a-member',$1,'member')`, [A, B]);

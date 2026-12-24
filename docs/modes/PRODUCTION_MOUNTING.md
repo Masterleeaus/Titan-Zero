@@ -1,3 +1,15 @@
+# Historical rollout reference — not a current product or deployment mode
+
+Titan Zero is one native cleaning-business application. [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [native deployment](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/DEPLOY_PROCEDURE.md), and [release #473](https://github.com/Masterleeaus/Titan-Zero/issues/473) govern. Feature flags and legacy mode contracts are implementation details only; no separate customer app, host or identity. The integrated public landing/pricing routes in Titan-Zero are the launch target (titanzero.io public marketing, titanzero.pro authenticated app); the separate Titan Zero Website repository supplies content and imagery only. Verify actual hostname routing and public/private boundaries on staging.
+
+Retained implementation, security and test evidence: [original note](https://github.com/Masterleeaus/Titan-Zero/blob/e9edefe0bfab89bc661058f30da8b70449772ac6/docs/modes/PRODUCTION_MOUNTING.md). Verify actual current route/flag/tenant contracts before any activation. This note grants no deployment authority.
+
+---
+
+## Archived pre-23 December implementation or decision record
+
+> **Historical evidence; not current instruction, product scope, pricing, migration, authority or launch certification.** Preserve the original identifiers, commands, checks and decisions for traceability. Follow current architecture and verified owning issues above; no archived command grants permission to run or deploy anything.
+
 # Inbox and Marketing: production integration contract
 
 The first-class Inbox and Marketing Express adapters reuse existing business services and **never** instantiate in-memory stores in production. Their common adapter reads verified company and actor data exclusively from `res.locals`, after authentication and company-scope middleware.

@@ -60,7 +60,7 @@ export const quoteRoutes: readonly V1Route[] = Object.freeze([
   },
   {
     method: 'post', path: '/quotes/:quoteId/reissue', operationId: 'reissueQuote', tag: 'Quotes', summary: 'Reissue a booking quote at the booking\'s current version',
-    params: quoteId, body: z.object({ expectedVersion: z.number().int().min(1).max(2147483647), confirmed: z.literal(true) }).strict(), response: quoteRecord,
+    params: quoteId, body: z.object({ expectedVersion: z.number().int().min(1).max(2147483647), confirmed: z.literal(true) }).strict(), response: quoteRecord, paidPlan: true,
     audit: { action: 'business.quote.create' },
     run: async (db, co, input) => {
       const result = await reissueBookingQuote(db, co, id(input.params.quoteId), input.body.expectedVersion as number) as Created<Record<string, unknown>> | null;

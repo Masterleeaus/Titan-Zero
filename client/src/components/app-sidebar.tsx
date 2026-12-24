@@ -9,7 +9,7 @@
  * Copyright (c) Titan Zero.
  * ============================================================
  */
-import { GraduationCap, BookOpen, Mic, Link as LinkIcon, Phone, Settings, ChevronsUpDown, Plus, BarChart3, Target, LogOut, Coins, Shield, CreditCard, TrendingUp, UserCheck, Workflow, Webhook, ClipboardList, ClipboardCheck, Layout, Wrench, Globe, Bot, ContactRound, MessageSquare, Plug, Clock, Inbox } from "lucide-react";
+import { GraduationCap, BookOpen, Mic, Link as LinkIcon, Phone, Settings, ChevronsUpDown, Plus, BarChart3, Target, LogOut, Coins, Shield, CreditCard, TrendingUp, Workflow, Webhook, ClipboardList, ClipboardCheck, Layout, Wrench, Globe, Bot, ContactRound, MessageSquare, Plug, Clock } from "lucide-react";
 import { usePluginStatus } from "@/hooks/use-plugin-status";
 import {
   Sidebar,
@@ -90,7 +90,6 @@ export function AppSidebar() {
   ];
 
   const telephonyItems = [
-    { title: t('nav.allContacts'), url: "/app/contacts", icon: UserCheck, iconColor: "text-brand" },
     { title: t('nav.phoneNumbers'), url: "/app/phone-numbers", icon: Phone, iconColor: "text-emerald-500" },
   ];
 
@@ -380,19 +379,6 @@ export function AppSidebar() {
                     <Link href="/app/follow-ups" onClick={handleNavClick}>
                       <Clock className="h-4 w-4" />
                       <span>{t('nav.followUps', 'Follow-ups')}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location === "/app/lead-inbox"}
-                    tooltip={t('nav.leadInbox', 'Lead inbox')}
-                    data-testid="link-lead-inbox"
-                  >
-                    <Link href="/app/lead-inbox" onClick={handleNavClick}>
-                      <Inbox className="h-4 w-4" />
-                      <span>{t('nav.leadInbox', 'Lead inbox')}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

@@ -16,7 +16,7 @@ export type WorkspaceId = (typeof WORKSPACES)[number]["id"];
 type Feature = { id: string; href: string; labelKey: string; label: string; icon: IconKey; access: Access; workspace: WorkspaceId; shortcut?: boolean; offline?: boolean; attendance?: boolean; assets?: boolean };
 export const WORKSPACE_FEATURES: readonly Feature[] = [
   { id: "home", href: "/app", labelKey: "nav.command", label: "Command", icon: "home", workspace: "command", access: "all" },
-  { id: "customers", href: "/app/customers", labelKey: "nav.customers", label: "Customers", icon: "customers", workspace: "customers", access: "membership", shortcut: true },
+  { id: "customers", href: "/app/contacts", labelKey: "nav.contacts", label: "Contacts", icon: "customers", workspace: "customers", access: "membership", shortcut: true },
   { id: "bookings", href: "/app/bookings", labelKey: "nav.businessBookings", label: "Bookings", icon: "calendar", workspace: "operations", access: "manager", shortcut: true },
   { id: "quotes", href: "/app/quotes", labelKey: "nav.businessQuotes", label: "Quotes", icon: "quote", workspace: "sales", access: "manager", shortcut: true },
   { id: "jobs", href: "/app/jobs", labelKey: "nav.businessJobs", label: "Jobs", icon: "job", workspace: "operations", access: "manager", shortcut: true },

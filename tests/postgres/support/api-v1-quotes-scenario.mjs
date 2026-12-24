@@ -15,6 +15,9 @@ try {
   const k = key();
   const unpaid = await call('POST', '/quotes', owner, body, { 'Idempotency-Key': k });
   assert.deepEqual([unpaid.status, unpaid.body.code], [402, 'PAID_PLAN_REQUIRED']);
+  // Reissuing also creates a quote, so it needs a paid plan too.
+  const unpaidReissue = await call('POST', `/quotes/${key()}/reissue`, owner, { expectedVersion: 1, confirmed: true });
+  assert.deepEqual([unpaidReissue.status, unpaidReissue.body.code], [402, 'PAID_PLAN_REQUIRED']);
   await paidPlan(A); await paidPlan(B);
   assert.equal((await call('POST', '/quotes', member, body, { 'Idempotency-Key': k })).status, 403);
 

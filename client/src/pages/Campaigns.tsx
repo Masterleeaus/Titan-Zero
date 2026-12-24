@@ -15,8 +15,7 @@ import { useLocation } from "wouter";
 import { useTranslation } from 'react-i18next';
 import { CampaignCard } from "@/components/CampaignCard";
 import { Status } from "@/components/StatusBadge";
-import { CreateCampaignDialog } from "@/components/CreateCampaignDialog";
-import { EditCampaignDialog } from "@/components/EditCampaignDialog";
+import {CampaignDraftDialog} from "@/components/CampaignDraftDialog";
 import { CampaignDetailsDialog } from "@/components/CampaignDetailsDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +28,9 @@ import { useToast } from "@/hooks/use-toast";
 import { DataPagination, usePagination } from "@/components/ui/data-pagination";
 import { useDemoMode } from "@/components/DemoModeBanner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {useWorkspaceNavigation} from "@/hooks/useWorkspaceNavigation";
+import {fetchNativeCampaignMetadata} from "@/lib/native-campaign-read";
+import {campaignMatchesWorkspace,scopedCampaignContactAction} from "@/lib/scoped-campaign-contacts";
 import { LoadError } from "@/components/ui/load-error";
 import {
   AlertDialog,
@@ -42,6 +44,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface Campaign {
+  companyId?:string|null;userId?:string|null;
+  canManageDraft?:boolean;nativeMetadataDraft?:boolean;goal?:string|null;
   id: string;
   name: string;
   type: string;
@@ -127,9 +131,11 @@ export default function Campaigns() {
   const { toast } = useToast();
   const { t } = useTranslation();
   const { isDemoMode } = useDemoMode();
+  const workspace=useWorkspaceNavigation();
+  const readable=workspace.manager&&!!workspace.companyId&&!!workspace.actorId;
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
+  const [editingDraft,setEditingDraft]=useState<Campaign|undefined>();
   const [viewingCampaign, setViewingCampaign] = useState<Campaign | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -141,11 +147,17 @@ export default function Campaigns() {
     queryKey: ["/api/auth/me"],
   });
 
-  const { data: campaigns = [], isLoading, isError: campaignsError, refetch: refetchCampaigns, isFetching: campaignsFetching } = useQuery<Campaign[]>({
-    queryKey: ["/api/campaigns"],
+  const activeQuery=useQuery<Campaign[]>({
+    queryKey:["/api/campaigns",workspace.companyId,workspace.actorId],
+    queryFn:()=>fetchNativeCampaignMetadata<Campaign[]>(workspace,"/api/campaigns"),
+    enabled:readable,retry:false,staleTime:0,gcTime:0,
   });
+  const isLoading=readable&&activeQuery.isFetching;
+  const campaignsError=activeQuery.isError,refetchCampaigns=activeQuery.refetch,campaignsFetching=activeQuery.isFetching;
+  const campaigns=readable&&activeQuery.isSuccess&&!activeQuery.isFetching?activeQuery.data:[];
 
-  const isPro = user?.planType === "pro";
+  // Company-bound phone assignments and billing are not verified in this read-only view.
+  const isPro = false;
   const campaignsWithoutPhoneNumber = campaigns.filter(c => !c.phoneNumberId && !c.sipPhoneNumberId && !c.plivoPhoneNumberId && c.status !== 'completed');
   const unassignedIds = campaignsWithoutPhoneNumber.map(c => c.id);
 
@@ -182,14 +194,20 @@ export default function Campaigns() {
     setShowPhoneNumberAlert(false);
   };
 
-  const { data: deletedCampaigns = [], isLoading: deletedLoading } = useQuery<Campaign[]>({
-    queryKey: ["/api/campaigns/deleted"],
+  const deletedQuery=useQuery<Campaign[]>({
+    queryKey:["/api/campaigns/deleted",workspace.companyId,workspace.actorId],
+    queryFn:()=>fetchNativeCampaignMetadata<Campaign[]>(workspace,"/api/campaigns/deleted"),
+    enabled:readable,retry:false,staleTime:0,gcTime:0,
   });
+  const deletedLoading=readable&&deletedQuery.isFetching;
+  const deletedCampaigns=readable&&deletedQuery.isSuccess&&!deletedQuery.isFetching?deletedQuery.data:[];
+  useEffect(()=>{setViewingCampaign(null);setCreateDialogOpen(false);setEditingDraft(undefined);setShowPhoneNumberAlert(false);},[workspace.companyId,workspace.actorId,workspace.manager]);
 
   const restoreMutation = useMutation({
-    mutationFn: async (campaignId: string) => {
-      setRestoringCampaignId(campaignId);
-      const res = await apiRequest("PATCH", `/api/campaigns/${campaignId}/restore`);
+    mutationFn: async (campaign: Campaign) => {
+      if(!campaign.canManageDraft||!campaignMatchesWorkspace(workspace,campaign))throw new Error("Only a verified inert draft can be restored.");
+      setRestoringCampaignId(campaign.id);
+      const res = await apiRequest("PATCH", `/api/campaigns/${campaign.id}/restore`,undefined,scopedCampaignContactAction(workspace,campaign));
       return res.json();
     },
     onSuccess: () => {
@@ -227,8 +245,10 @@ export default function Campaigns() {
   const pendingCount = campaigns.filter(c => c.status === 'pending' || c.status === 'scheduled').length;
   const deletedCount = deletedCampaigns.length;
 
+  if(!readable)return <Card className="p-6" role="status">Select a company where you are an active owner or administrator to view campaigns.</Card>;
   return (
     <div className="space-y-6">
+      <p role="status" className="rounded border p-3">Inert campaign drafts can be created, edited, archived and restored. Configured campaigns, schedules and provider activation remain unavailable until separately verified.</p>
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-50 via-orange-100/50 to-amber-50 dark:from-orange-950/40 dark:via-orange-900/30 dark:to-amber-950/40 border border-orange-100 dark:border-orange-900/50 p-6 md:p-8">
         <div className="absolute inset-0 bg-grid-slate-200/50 dark:bg-grid-slate-700/20 [mask-image:linear-gradient(0deg,transparent,rgba(255,255,255,0.5))]" />
         <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -254,7 +274,7 @@ export default function Campaigns() {
               </Button>
             )}
             <Button 
-              onClick={() => setCreateDialogOpen(true)} 
+              onClick={()=>{setEditingDraft(undefined);setCreateDialogOpen(true);}}
               className="bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-lg"
               data-testid="button-create-campaign"
             >
@@ -397,7 +417,7 @@ export default function Campaigns() {
                   {t('campaigns.getStartedCreate')}
                 </p>
                 <Button 
-                  onClick={() => setCreateDialogOpen(true)}
+                  onClick={()=>{setEditingDraft(undefined);setCreateDialogOpen(true);}}
                   className="bg-gradient-to-r from-orange-600 to-amber-600 text-white"
                 >
                   <Plus className="h-4 w-4 mr-2" />
@@ -436,7 +456,13 @@ export default function Campaigns() {
                       currentRetryPass={campaign.currentRetryPass}
                       retryMaxAttempts={campaign.retryMaxAttempts}
                       onView={() => setLocation(`/app/campaigns/${campaign.id}`)}
-                      onEdit={() => setEditingCampaign(campaign)}
+                      coreChangesHeld={!campaign.canManageDraft}
+                      draftMetadataOnly={campaign.nativeMetadataDraft===true}
+                      onEdit={campaign.canManageDraft?()=>{setEditingDraft(campaign);setCreateDialogOpen(true);}:undefined}
+                      onArchive={campaign.canManageDraft?async()=>{
+                        await apiRequest("DELETE",`/api/campaigns/${campaign.id}`,undefined,scopedCampaignContactAction(workspace,campaign));
+                        await queryClient.invalidateQueries({queryKey:["/api/campaigns/deleted",workspace.companyId,workspace.actorId]});
+                      }:undefined}
                     />
                   );
                 })}
@@ -466,6 +492,8 @@ export default function Campaigns() {
                 </Card>
               ))}
             </div>
+          ) : deletedQuery.isError ? (
+            <LoadError what="archived campaigns" onRetry={()=>{void deletedQuery.refetch();}} retrying={deletedQuery.isFetching}/>
           ) : deletedCampaigns.length === 0 ? (
             <div className="relative overflow-hidden rounded-2xl border border-dashed border-muted-foreground/25 p-12 text-center">
               <div className="absolute inset-0 bg-gradient-to-br from-gray-500/5 via-transparent to-gray-500/5" />
@@ -507,8 +535,8 @@ export default function Campaigns() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => restoreMutation.mutate(campaign.id)}
-                        disabled={restoringCampaignId === campaign.id}
+                        onClick={() => restoreMutation.mutate(campaign)}
+                        disabled={!campaign.canManageDraft||restoringCampaignId===campaign.id} title={!campaign.canManageDraft?"Only inert drafts can be restored":undefined}
                         data-testid={`button-restore-campaign-${campaign.id}`}
                       >
                         <RotateCcw className={`h-4 w-4 mr-1 ${restoringCampaignId === campaign.id ? 'animate-spin' : ''}`} />
@@ -544,15 +572,11 @@ export default function Campaigns() {
         </TabsContent>
       </Tabs>
 
-      <CreateCampaignDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
-      <EditCampaignDialog 
-        campaign={editingCampaign as any} 
-        open={!!editingCampaign} 
-        onOpenChange={(open: boolean) => !open && setEditingCampaign(null)} 
-      />
+      {createDialogOpen&&(!editingDraft||campaignMatchesWorkspace(workspace,editingDraft))&&
+        <CampaignDraftDialog key={`${workspace.companyId}:${workspace.actorId}:${editingDraft?.id??"new"}`} workspace={workspace} draft={editingDraft} onClose={()=>{setCreateDialogOpen(false);setEditingDraft(undefined);}}/>}
       <CampaignDetailsDialog 
-        campaign={viewingCampaign} 
-        open={!!viewingCampaign} 
+        campaign={campaignMatchesWorkspace(workspace,viewingCampaign)?viewingCampaign:null}
+        open={campaignMatchesWorkspace(workspace,viewingCampaign)}
         onOpenChange={(open: boolean) => !open && setViewingCampaign(null)} 
       />
 

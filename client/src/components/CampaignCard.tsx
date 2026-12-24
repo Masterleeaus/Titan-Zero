@@ -52,6 +52,9 @@ interface CampaignCardProps {
   retryEnabled?: boolean;
   currentRetryPass?: number;
   retryMaxAttempts?: number;
+  coreChangesHeld?:boolean;
+  draftMetadataOnly?:boolean;
+  onArchive?:()=>Promise<void>;
   onView?: () => void;
   onEdit?: () => void;
 }
@@ -70,6 +73,9 @@ export function CampaignCard({
   retryEnabled,
   currentRetryPass,
   retryMaxAttempts,
+  coreChangesHeld=false,
+  draftMetadataOnly=false,
+  onArchive,
   onView,
   onEdit,
 }: CampaignCardProps) {
@@ -150,13 +156,15 @@ export function CampaignCard({
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
+      if(coreChangesHeld)throw new Error("Campaign changes are held.");
+      if(draftMetadataOnly){if(!onArchive)throw new Error("Scoped draft archive is unavailable.");await onArchive();return {success:true};}
       const res = await apiRequest("DELETE", `/api/campaigns/${id}`);
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
       setDeleteDialogOpen(false);
-      toast({ title: "Campaign deleted successfully" });
+      toast({ title: draftMetadataOnly?"Campaign draft archived":"Campaign deleted successfully" });
     },
     onError: (raw_error: Error) => {
       const error = raw_error as AppError;
@@ -205,36 +213,36 @@ export function CampaignCard({
               <BarChart3 className="mr-2 h-4 w-4" />
               View Details
             </DropdownMenuItem>
-            {onEdit && status !== "running" && status !== "completed" && status !== "in_progress" && (
+            {!coreChangesHeld && onEdit && status !== "running" && status !== "completed" && status !== "in_progress" && (
               <DropdownMenuItem onClick={onEdit} data-testid="button-edit-campaign">
                 <Edit className="mr-2 h-4 w-4" />
                 Edit Campaign
               </DropdownMenuItem>
             )}
-            {status === "running" && (
+            {!draftMetadataOnly && status === "running" && (
               <DropdownMenuItem 
                 onClick={() => stopMutation.mutate()}
-                disabled={stopMutation.isPending}
+                disabled title="Provider stop is unavailable; verify actual provider status"
                 data-testid="button-pause-campaign"
               >
                 <Pause className="mr-2 h-4 w-4" />
                 {stopMutation.isPending ? "Stopping..." : "Stop Campaign"}
               </DropdownMenuItem>
             )}
-            {(status === "pending" || status === "draft" || status === "scheduled") && (
+            {!draftMetadataOnly && (status === "pending" || status === "draft" || status === "scheduled") && (
               <DropdownMenuItem 
                 onClick={() => executeMutation.mutate()}
-                disabled={executeMutation.isPending}
+                disabled title="Provider activation is temporarily unavailable"
                 data-testid="button-start-campaign"
               >
                 <Play className="mr-2 h-4 w-4" />
                 {executeMutation.isPending ? "Starting..." : "Start Campaign"}
               </DropdownMenuItem>
             )}
-            {(status === "failed" || status === "paused") && (
+            {!draftMetadataOnly && (status === "failed" || status === "paused") && (
               <DropdownMenuItem 
                 onClick={() => retryMutation.mutate()}
-                disabled={retryMutation.isPending}
+                disabled title="Provider retry is temporarily unavailable"
                 data-testid="button-retry-campaign"
               >
                 <RotateCcw className={`mr-2 h-4 w-4 ${retryMutation.isPending ? 'animate-spin' : ''}`} />
@@ -242,12 +250,13 @@ export function CampaignCard({
               </DropdownMenuItem>
             )}
             <DropdownMenuItem 
+              disabled={coreChangesHeld}
               onClick={() => setDeleteDialogOpen(true)}
               data-testid="button-delete-campaign"
               className="text-destructive focus:text-destructive"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete Campaign
+              {draftMetadataOnly?"Archive Draft":"Delete Campaign"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -294,12 +303,13 @@ export function CampaignCard({
         )}
       </div>
 
+      <p className="text-xs text-muted-foreground" role="status">Provider actions are held. If a campaign may be running, verify its actual provider status; no stop request is sent by this screen.</p>
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Campaign?</AlertDialogTitle>
+            <AlertDialogTitle>{draftMetadataOnly?"Archive Draft?":"Delete Campaign?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{name}"? This action cannot be undone. All campaign data, calls, and contacts will be preserved for historical access.
+              {draftMetadataOnly?`Archive "${name}"? You can restore it later subject to company capacity.`:`Are you sure you want to delete "${name}"? All campaign data, calls, and contacts will be preserved for historical access.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -310,7 +320,7 @@ export function CampaignCard({
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               data-testid="button-confirm-delete"
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+              {deleteMutation.isPending ? (draftMetadataOnly?"Archiving...":"Deleting...") : (draftMetadataOnly?"Archive":"Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

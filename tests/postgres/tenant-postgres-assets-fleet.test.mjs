@@ -46,6 +46,17 @@ test('0082 asset register and fleet logs: restricted writes, audit allowlist, ve
   await assert.rejects(scope(A,c=>c.query("INSERT INTO public.business_vehicle_fuel(company_id,asset_id,id,filled_at,fuel_ml,full_tank,odometer_suspect) VALUES($1,$2,$3,now(),10,false,false)",[A,drill,randomUUID()])),{code:'23514'});
   await assert.rejects(scope(A,c=>c.query('DELETE FROM public.business_vehicle_fuel')),{code:'42501'});
   assert.ok(await scope(A,c=>readFleetOverview(c,A,van,new Date().toISOString().slice(0,10))));
+  // Verified service evidence agrees at first, then a second non-suspect
+  // service reading on the same day invalidates the distance baseline.
+  const serviceDay=svc.servicedOn;
+  await db.query("INSERT INTO public.business_vehicle_schedules(company_id,asset_id,service_type,interval_km,active) VALUES($1,$2,'oil_change',10000,true)",[A,van]);
+  const known=await scope(A,c=>readFleetOverview(c,A,van,serviceDay));
+  assert.equal(known.serviceDues[0].dueOdometerKm,11200);
+  assert.ok(await scope(A,c=>recordService(c,A,van,randomUUID(),{servicedOn:serviceDay,serviceType:'oil_change',odometerKm:1300,odometerSuspect:false})));
+  const conflicted=await scope(A,c=>readFleetOverview(c,A,van,serviceDay));
+  assert.equal(conflicted.currentOdometerKm,null);
+  assert.equal(conflicted.serviceDues[0].dueOdometerKm,null);
+  assert.equal(conflicted.serviceDues[0].status,'unknown');
   for(const table of ['business_assets','business_vehicle_fuel','business_vehicle_service'])assert.equal((await scope(B,c=>c.query('SELECT * FROM public.'+table))).rows.length,0);
   assert.equal((await scope(B,c=>listAssets(c,B,{}))).length,0);
   await assert.rejects(scope(B,c=>c.query("INSERT INTO public.business_assets(company_id,id,asset_type,name,condition_state,lifecycle_state) VALUES($1,$2,'tool','x','unknown','registered')",[A,randomUUID()])),{code:'42501'});

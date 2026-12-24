@@ -20,7 +20,7 @@ function stub(bin, name, body) {
   chmodSync(path, 0o755);
 }
 
-function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', envFile = null, fail = {}, repeat = 1, pm2Count = 1, pm2Name = 'agentlabs', trackRegistration = false, extraEnv = {}, backupFolder = 'supercharged-backups' } = {}) {
+function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', envFile = null, fail = {}, repeat = 1, pm2Count = 1, pm2Name = 'agentlabs', trackRegistration = false, extraEnv = {}, backupFolder = 'supercharged-backups', registration = 'valid', postRegistration = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'deploy-sh-'));
   try {
     const app = join(dir, 'app');
@@ -42,13 +42,25 @@ function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', env
   "run db:migrate") echo "migrate-url $DATABASE_URL" >> "$DEPLOY_TEST_LOG"; if [ -n "\${BACKUP_DATABASE_URL:-}\${STAGING_BACKUP_DATABASE_URL:-}" ]; then exit 91; fi; ${failIf('migrate')} ;;
 esac
 exit 0`);
+    mkdirSync(join(app,'dist'));
+    writeFileSync(join(app,'dist','index.js'),'// synthetic entry');
+    const pm2Row = mode => ({name:pm2Name,pm2_env:{
+      pm_cwd: mode === 'cwd' ? dir : app,
+      pm_exec_path: mode === 'entry' ? join(bin,'pm2') : mode === 'direct' ? join(app,'dist','index.js') : join(bin,'npm'),
+      args: mode === 'args' ? ['run','build'] : mode === 'direct' ? [] : ['run','start'],
+      exec_mode: mode === 'mode' ? 'cluster_mode' : 'fork_mode',
+      exec_interpreter: mode === 'interpreter' ? join(bin,'npm') : mode === 'relative' ? 'node' : process.execPath,
+      node_args: mode === 'node-args' ? ['--no-warnings'] : [],
+      ...(mode === 'alias-args' ? {interpreter_args:['--no-warnings']} : {}),
+    }});
     stub(bin, 'pm2', `case "$1" in
   jlist)
     ${trackRegistration ? 'if [ -f "$DEPLOY_TEST_LOG.pm2" ]; then cat "$DEPLOY_TEST_LOG.pm2"; exit 0; fi' : ''}
     ${fail.pm2Registry ? 'exit 1' : ''}
     ${fail.pm2PostRegistry ? `if [ "$(grep -c '^pm2 jlist$' "$DEPLOY_TEST_LOG")" -gt 1 ]; then exit 1; fi` : ''}
     ${fail.pm2Malformed ? "echo invalid-json; exit 0" : ''}
-    echo '${JSON.stringify(Array.from({length:pm2Count},()=>({name:pm2Name,pm2_env:{pm_cwd:app,pm_exec_path:join(bin,'npm'),args:['run','start'],exec_mode:'fork_mode',exec_interpreter:process.execPath,node_args:[]}})))}' ;;
+    ${postRegistration ? `if [ "$(grep -c '^pm2 jlist$' "$DEPLOY_TEST_LOG")" -gt 1 ]; then echo '${JSON.stringify(postRegistration==='absent'?[]:[pm2Row(postRegistration)])}'; exit 0; fi` : ''}
+    echo '${JSON.stringify(Array.from({length:pm2Count},()=>pm2Row(registration)))}' ;;
   restart) ${failIf('restart')} ;;
   start) ${trackRegistration ? `node -e '
     const fs = require("node:fs");
@@ -184,6 +196,43 @@ test('deploy.sh: failed or ambiguous PM2 inspection stops before backup or migra
   }
 });
 
+test('deploy.sh: production refuses unrelated or ambiguous process identity before backup or migration', { skip }, () => {
+  for (const registration of ['cwd','entry','args','mode','interpreter','relative','node-args','alias-args']) {
+    const r = run({registration});
+    assert.notEqual(r.status,0,registration);
+    assert.match(r.stderr,/cannot verify a unique PM2/);
+    assert.ok(!r.calls.some(c => c.startsWith('pg_dump') || c.includes('db:migrate') || /^pm2 (start|restart)/.test(c)));
+  }
+});
+test('deploy.sh: production accepts exact native dist entry and refuses identity changes after migration', { skip }, () => {
+  const direct=run({registration:'direct'});
+  assert.equal(direct.status,0,direct.stderr);
+  assert.equal(direct.calls.at(-1),'pm2 restart agentlabs');
+  const changed=run({postRegistration:'cwd'});
+  assert.notEqual(changed.status,0);
+  assert.match(changed.stderr,/cannot verify PM2 registration after migration/);
+  assert.equal(changed.files.length,1);
+  assert.ok(changed.calls.includes('npm run db:migrate'));
+  assert.ok(!changed.calls.some(c => /^pm2 (start|restart)/.test(c)));
+});
+test('deploy.sh: refuses a process appearing or disappearing between preflight and post-migration check', { skip }, () => {
+  for (const options of [{postRegistration:'absent'},{pm2Count:0,postRegistration:'valid'}]) {
+    const r=run(options);
+    assert.notEqual(r.status,0);
+    assert.match(r.stderr,/PM2 registration appeared or disappeared after migration/);
+    assert.equal(r.files.length,1);
+    assert.ok(r.calls.includes('npm run db:migrate'));
+    assert.ok(!r.calls.some(c => /^pm2 (start|restart)/.test(c)));
+  }
+});
+test('deploy.sh: confirmed first production registration passes the next exact restart without updating environment', { skip }, () => {
+  const r=run({pm2Count:0,trackRegistration:true,repeat:2});
+  assert.equal(r.status,0,r.stderr);
+  assert.equal(r.calls.filter(c=>c.startsWith('pm2 start')).length,1);
+  assert.equal(r.calls.filter(c=>c==='pm2 restart agentlabs').length,1);
+  assert.ok(!r.calls.some(c=>c.includes('--update-env')));
+});
+
 test('deploy.sh: a failed restart never attempts a second start and retains backup', { skip }, () => {
   const r = run({fail:{restart:true}});
   assert.notEqual(r.status,0);
@@ -196,7 +245,7 @@ test('deploy.sh: a failed restart never attempts a second start and retains back
 test('deploy.sh: a confirmed absent app starts once; initial start failure remains failure', { skip }, () => {
   const r = run({pm2Count:0});
   assert.equal(r.status,0,r.stderr);
-  assert.equal(r.calls.filter(c => c === 'pm2 start npm --name agentlabs -- run start').length,1);
+  assert.equal(r.calls.filter(c => /^pm2 start \/.+\/npm --name agentlabs --cwd \/.+ --execute-command --interpreter \/.+ --node-args {2}-- run start$/.test(c)).length,1);
   assert.ok(!r.calls.some(c => c.startsWith('pm2 restart')));
   const failed = run({pm2Count:0,fail:{start:true}});
   assert.notEqual(failed.status,0);

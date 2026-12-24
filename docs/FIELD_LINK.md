@@ -1,5 +1,7 @@
 # Desk to Titan Zero Field link
 
+> **Current architecture — 23 December 2026:** [Final product architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern: one native cleaning-business app, six lifecycle stages, 43 customer roles, five delivery surfaces and five public segments. Independent zero-hosted Free plugin and technical MVP have separate release gates. Source identifiers and dated evidence are not current product or deployment authority.
+
 Status: scaffold. Field does not yet expose the endpoints below or verify the signature scheme. Until it does, the client cannot succeed against a real Field. Every endpoint path is **ASSUMED**.
 
 ## What it is

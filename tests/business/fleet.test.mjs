@@ -67,3 +67,33 @@ test('overview queries tenant and asset; no independent dispatch authority',asyn
  assert.equal(result.dispatchAuthority,false);assert.equal(result.currentOdometerKm,null);assert.equal(result.fuel.latest,null);assert.equal(calls.length,5);
  for(const call of calls)assert.deepEqual(call.args.slice(0,2),[C,A]);
 });
+
+
+test('maintenance retains calendar evidence but never selects a disputed distance baseline',()=>{
+ const base={schedule,records:[service,{...service,odometerKm:81000}],currentOdometerKm:82000,today:'2026-02-01'};
+ const result=serviceDue(base);
+ assert.equal(result.dueOdometerKm,null);assert.equal(result.kmRemaining,null);assert.equal(result.dueDate,'2026-02-28');assert.equal(result.status,'unknown');
+ const distanceOnly={...base,schedule:{...schedule,intervalMonths:null}};
+ assert.equal(serviceDue(distanceOnly).status,'unknown');
+ for(const extra of [{...service},{...service,odometerKm:null},{...service,odometerKm:81000,odometerSuspect:true},{...service,servicedOn:'2026-01-30',odometerKm:79000}]){
+  assert.equal(serviceDue({...distanceOnly,records:[service,extra]}).dueOdometerKm,90000);
+ }
+ assert.equal(serviceDue({...distanceOnly,records:[{...service,odometerKm:null,odometerConflict:true},service]}).dueOdometerKm,null);
+});
+test('fleet overview propagates a grouped latest-service-day conflict without inventing current distance',async()=>{
+ for(const [filledAt,expected] of [['2026-01-31T10:00:00.000Z',null],['2026-02-01T10:00:00.000Z',82000]]){
+  const calls=[];
+  const client={query:async(sql,args)=>{
+   calls.push({sql,args});
+   if(sql.includes('FROM public.business_assets'))return {rows:[car]};
+   if(sql.includes('FROM public.business_vehicle_fuel'))return {rows:[{...fill('31',82000,10000),filledAt}]};
+   if(sql.includes('FROM public.business_vehicle_schedules'))return {rows:[{...schedule,intervalMonths:null}]};
+   if(sql.includes('FROM public.business_vehicle_service'))return {rows:sql.includes('count(DISTINCT odometer_km)>1')?[{...service,odometerKm:null,odometerConflict:true}]:[{...service,odometerKm:81000}]};
+   return {rows:[]};
+  }};
+  const result=await readFleetOverview(client,C,A,'2026-02-01');
+  assert.equal(result.currentOdometerKm,expected);assert.equal(result.serviceDues[0].dueOdometerKm,null);assert.equal(result.serviceDues[0].status,'unknown');assert.equal(result.dispatchAuthority,false);
+  assert.match(calls[3].sql,/GROUP BY service_type,serviced_on/);
+  assert.deepEqual(calls[3].args,[C,A,'2026-02-01']);
+ }
+});

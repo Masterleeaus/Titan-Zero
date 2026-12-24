@@ -305,9 +305,12 @@ export function SEOHead({
     
     createOrUpdateMetaTag("property", "og:locale", "en_US");
     
-    if (canonicalUrl) {
+    if (canonicalUrl && !noIndex) {
       createOrUpdateMetaTag("property", "og:url", canonicalUrl);
       createOrUpdateLinkTag("canonical", canonicalUrl);
+    } else {
+      removeMetaTag("property", "og:url");
+      removeLinkTag("canonical");
     }
 
     createOrUpdateMetaTag("name", "twitter:card", twitterCard);
@@ -469,7 +472,7 @@ export function SEOHead({
 
       removeMetaTag("name", "description");
       removeMetaTag("name", "keywords");
-      removeMetaTag("name", "robots");
+      createOrUpdateMetaTag("name", "robots", "noindex, nofollow");
       removeMetaTag("name", "google-site-verification");
       removeMetaTag("name", "msvalidate.01");
       removeMetaTag("property", "fb:app_id");

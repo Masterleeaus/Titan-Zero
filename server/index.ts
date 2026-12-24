@@ -24,6 +24,7 @@ import { isChatbotWebhookPath } from "./middleware/raw-body";
 import { isPrivateInvoicePage, isSensitiveInvoicePath, redactWebhookTokenPath } from "./utils/redact-webhook-path";
 import { omitAuthResponseBody } from "./utils/auth-response-log";
 import { PRIVATE_INVOICE_CSP, privateInvoiceDocument } from "./utils/private-invoice-document";
+import { PUBLIC_MARKETING_ORIGIN, PUBLIC_MARKETING_PATHS, isIndexableMarketingPath, resolvePublicPluginMarketingSeo } from "../shared/public-plugin-pages";
 import { credentialKeyStatus } from "./utils/credential-crypto";
 import { perRouteBodyParser } from "./middleware/body-limits";
 import { db } from "./db";
@@ -172,16 +173,17 @@ app.use(helmet({
 
 app.disable('x-powered-by');
 
-const seoPublicPaths = ['/', '/pricing', '/features', '/use-cases', '/integrations', '/blog', '/contact', '/about', '/privacy', '/terms', '/sitemap.xml', '/robots.txt'];
+const seoPublicPaths = [...PUBLIC_MARKETING_PATHS, '/sitemap.xml', '/robots.txt'];
 app.use((req: Request, res: Response, next: NextFunction) => {
   const p = req.path.replace(/\/+$/, '') || '/';
-  const isPublicPage = seoPublicPaths.includes(p) || p.startsWith('/blog/');
+  const isPublicPage = seoPublicPaths.includes(p) || isIndexableMarketingPath(p);
   if (isSensitiveInvoicePath(req.originalUrl || req.path)) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  } else if (isPublicPage) {
-    res.setHeader('X-Robots-Tag', 'index, follow');
+  } else {
+    // Only the exact marketing allowlist can be indexed, independent of storage or Host.
+    res.setHeader('X-Robots-Tag', isPublicPage ? 'index, follow' : 'noindex, nofollow');
   }
   next();
 });
@@ -412,16 +414,30 @@ app.use((req, res, next) => {
   // This injects og:image and other meta tags server-side since crawlers don't execute JavaScript
   const isPublicRoute = (pagePath: string): boolean => {
     const normalized = pagePath.replace(/\/+$/, '') || '/';
-    return seoPublicPaths.includes(normalized) || normalized.startsWith('/blog/');
+    return seoPublicPaths.includes(normalized) || isIndexableMarketingPath(normalized);
   };
 
-  const injectSeoMetaTags = async (html: string, baseUrl: string, pageUrl: string, pagePath: string): Promise<string> => {
+  const injectSeoMetaTags = async (html: string, pagePath: string): Promise<string> => {
+    // The raw SPA template is noindex. Remove any stale metadata before emitting the
+    // exact route policy. Unknown/private/held routes need no settings or DB lookup.
+    const cleanHtml = html.replace(/<meta\s+name="robots"[^>]*>/gi, "")
+      .replace(/<link\s+rel="canonical"[^>]*>/gi, "")
+      .replace(/<meta\s+property="og:url"[^>]*>/gi, "");
+    const noIndexHtml = cleanHtml.replace('</head>', '<meta name="robots" content="noindex, nofollow" />\n</head>');
+    if (!isPublicRoute(pagePath)) return noIndexHtml;
+    html = cleanHtml;
     try {
-      const [seoSettings, appNameSetting, appTaglineSetting] = await Promise.all([
+      const pluginSeo = resolvePublicPluginMarketingSeo(pagePath, PUBLIC_MARKETING_ORIGIN);
+      const settings = Promise.all([
         storage.getSeoSettings(),
         storage.getGlobalSetting('app_name'),
         storage.getGlobalSetting('app_tagline')
       ]);
+      // Public factual plugin metadata must survive absent/unavailable legacy SEO settings.
+      // Other tenant deployments keep their existing branding/settings behavior.
+      const [seoSettings, appNameSetting, appTaglineSetting] = pluginSeo
+        ? await settings.catch(() => [null, null, null] as const)
+        : await settings;
 
       const escapeHtml = (str: string): string => {
         return str
@@ -432,11 +448,11 @@ app.use((req, res, next) => {
           .replace(/'/g, '&#039;');
       };
 
-      const siteName: string = String(appNameSetting?.value || 'AI Platform');
+      const siteName: string = pluginSeo ? 'Titan Zero' : String(appNameSetting?.value || 'AI Platform');
       const tagline: string = String(appTaglineSetting?.value || '');
       const title: string = String(seoSettings?.defaultTitle || siteName);
-      const fullTitle = tagline ? `${title} - ${tagline}` : title;
-      const description: string = String(seoSettings?.defaultDescription || tagline || 'AI-powered voice agents for automated calling');
+      const fullTitle = pluginSeo?.title ?? (tagline ? `${title} - ${tagline}` : title);
+      const description: string = pluginSeo?.description ?? String(seoSettings?.defaultDescription || tagline || 'Titan Zero cleaning business workspace');
 
       const isPublic = isPublicRoute(pagePath);
 
@@ -445,10 +461,7 @@ app.use((req, res, next) => {
         html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapeHtml(description)}" />`);
       }
 
-      let ogImageUrl: string = String(seoSettings?.defaultOgImage || '/og-image.png');
-      if (!ogImageUrl.startsWith('http')) {
-        ogImageUrl = `${baseUrl}${ogImageUrl}`;
-      }
+      const ogImageUrl = `${PUBLIC_MARKETING_ORIGIN}/images/titan-zero-commercial.webp`;
 
       const ogImageExt = ogImageUrl.toLowerCase().split('.').pop()?.split('?')[0] || 'png';
       const ogImageType = ['jpg', 'jpeg'].includes(ogImageExt) ? 'image/jpeg'
@@ -464,7 +477,7 @@ app.use((req, res, next) => {
 
       if (isPublic) {
         robotsTag = `\n    <meta name="robots" content="index, follow" />`;
-        const canonicalUrl = pageUrl.split('?')[0].split('#')[0];
+        const canonicalUrl = pluginSeo?.canonicalUrl ?? `${PUBLIC_MARKETING_ORIGIN}${pagePath}`;
         canonicalTag = `\n    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`;
 
         const googleVerification = seoSettings?.googleVerification;
@@ -483,7 +496,7 @@ app.use((req, res, next) => {
     <!-- Server-side SEO meta tags -->${robotsTag}${canonicalTag}${verificationTags}
     <meta property="og:title" content="${escapeHtml(fullTitle)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    ${isPublic && pluginSeo ? `<meta property="og:url" content="${escapeHtml(pluginSeo.canonicalUrl)}" />` : ""}
     <meta property="og:image" content="${escapeHtml(ogImageUrl)}" />
     <meta property="og:image:secure_url" content="${escapeHtml(secureImageUrl)}" />
     <meta property="og:image:width" content="1200" />
@@ -501,7 +514,7 @@ app.use((req, res, next) => {
       return html.replace('</head>', `${seoMetaTags}\n  </head>`);
     } catch (error) {
       logger.error('Error injecting SEO meta tags:', error);
-      return html;
+      return noIndexHtml;
     }
   };
 
@@ -536,10 +549,6 @@ app.use((req, res, next) => {
     // Only intercept non-API HTML page requests from crawlers
     if (!isPrivateInvoicePage(req.originalUrl || req.path) && !req.path.startsWith('/api') && !req.path.includes('.') && isCrawler(userAgent)) {
       try {
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-        const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
-        const baseUrl = `${protocol}://${host}`;
-        const pageUrl = `${baseUrl}${req.originalUrl || req.path}`;
 
         // Read the appropriate HTML template based on environment
         const fs = await import('fs').then(m => m.promises);
@@ -559,7 +568,7 @@ app.use((req, res, next) => {
 
         let html = await fs.readFile(indexPath, 'utf-8');
 
-        html = await injectSeoMetaTags(html, baseUrl, pageUrl, req.path);
+        html = await injectSeoMetaTags(html, req.path);
 
         res.setHeader('Content-Type', 'text/html');
         res.send(html);
@@ -616,13 +625,9 @@ app.use((req, res, next) => {
         const indexPath = path.resolve(distPath, "index.html");
         let html = await fs.promises.readFile(indexPath, 'utf-8');
 
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-        const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
-        const baseUrl = `${protocol}://${host}`;
-        const pageUrl = `${baseUrl}${req.originalUrl || req.path}`;
 
         const pagePath = req.originalUrl?.split('?')[0] || req.path;
-        if (!isPrivateInvoicePage(req.originalUrl || req.path)) html = await injectSeoMetaTags(html, baseUrl, pageUrl, pagePath);
+        if (!isPrivateInvoicePage(req.originalUrl || req.path)) html = await injectSeoMetaTags(html, pagePath);
         res.setHeader('Content-Type', 'text/html');
         res.send(html);
       } catch (error) {

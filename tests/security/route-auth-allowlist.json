@@ -117,6 +117,14 @@
       "file": "server/routes/public-routes.ts",
       "receiver": "router",
       "method": "GET",
+      "path": "/scheduling-enquiries-terms",
+      "reason": "Public compatibility redirect for the packaged plugin terms URL to the fixed same-product HTTPS terms page. No query forwarding, account data, token handling, mutation or protected route.",
+      "approvedBy": "Owner-directed public plugin terms compatibility; final release approval pending (#473)"
+    },
+    {
+      "file": "server/routes/public-routes.ts",
+      "receiver": "router",
+      "method": "GET",
       "path": "/sitemap.xml",
       "reason": "Public pre-login bootstrap data (installer status, branding, sitemap or robots).",
       "approvedBy": "owner approved 2026-11-18 (issue #320)"
