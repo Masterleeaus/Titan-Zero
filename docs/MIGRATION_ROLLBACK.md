@@ -19,6 +19,8 @@ Written 14 December 2026 for issue #700. This covers the `.down.sql` files in `m
 
 `0100_api_v1_visit_creation_receipts.down.sql` refuses with SQLSTATE 55000 while any visit creation receipt exists. Disable v1 visit creation before an empty-only rollback and stop on a retained receipt refusal; deleting the tombstones would permit duplicate or resurrected visits.
 
+`0101_asset_fleet_native_integration.down.sql` takes exclusive locks and refuses with SQLSTATE 55000 if any custody, schedule, renewal or associated audit evidence exists. Disable the extension routes before an empty-only rollback and stop on refusal; preserve all historical asset evidence (including configuration that existed before 0101).
+
 Why: the down files for 0046, 0047 and 0048 deliberately keep the business tables, including `service_invoices` and `service_invoice_payments`, so financial history is never deleted by a rollback. After those down files have run, `service_invoices` still has foreign keys into `clients`, `work_orders` and `estimates`, which 0014 created. Dropping 0014's tables would mean deleting or breaking invoice records.
 
 So `0014_workforce_tool_tables.down.sql` checks first. While any table it does not own still has a foreign key or a view on one of its tables, it stops with:

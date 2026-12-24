@@ -7,6 +7,7 @@ import { authenticateToken } from '../../middleware/auth';
 import { withTenant } from '../../infrastructure/database/tenant-context';
 import { businessHandler, BusinessHttpError } from '../../modules/business/business-http.mjs';
 import { listAssets, readAsset, registerAsset, changeAssetCondition } from '../../modules/business/asset-register.mjs';
+import { issueEquipment, returnEquipment, listEquipmentCustody } from '../../modules/business/asset-custody-store.mjs';
 import { logger } from '../../utils/logger';
 
 const empty=z.object({}).strict();
@@ -41,4 +42,18 @@ export function registerAssetRegisterRoutes(app:Express):void {
  if(!result)throw new BusinessHttpError(409,'Asset unavailable or version/condition requires review');
  return result;
  },action:'business.asset.condition',resource:data=>data.id}) as RequestHandler);
+ // Separate default-off gate: register only after custody migration is verified.
+ if(process.env.BUSINESS_ASSET_CUSTODY_ENABLED==='true'){
+  const issue=z.object({id:z.string().uuid(),jobId:z.string().uuid(),visitId:z.string().uuid().nullable().optional(),expectedVersion:z.number().int().min(1).max(2147483646)}).strict();
+  const returned=z.object({id:z.string().uuid(),commandId:z.string().uuid(),expectedVersion:z.number().int().min(1).max(2147483646),conditionState:condition}).strict();
+  const history=z.object({offset:z.string().regex(/^(?:0|[1-9][0-9]{0,4}|100000)$/).transform(Number).optional()}).strict();
+  app.get(prefix+'/:assetId/custody',auth,noStore,businessHandler({...common,parse:req=>({...checked(assetId,req.params),...checked(history,req.query)}),run:(c,co,i)=>listEquipmentCustody(c,co,i.assetId,i.offset??0)}) as RequestHandler);
+  app.post(prefix+'/:assetId/custody/issue',auth,noStore,businessHandler({...common,parse:req=>{checked(empty,req.query);return {...checked(assetId,req.params),...checked(issue,req.body)};},run:async(c,co,{assetId,...fields})=>{
+   const result=await issueEquipment(c,co,assetId,fields);if(!result)throw new BusinessHttpError(409,'Equipment custody requires reconciliation');return result;
+  },action:'business.asset.custody.issue',resource:data=>data.id}) as RequestHandler);
+  app.post(prefix+'/:assetId/custody/return',auth,noStore,businessHandler({...common,parse:req=>{checked(empty,req.query);return {...checked(assetId,req.params),...checked(returned,req.body)};},run:async(c,co,{assetId,...fields})=>{
+   const result=await returnEquipment(c,co,assetId,fields);if(!result)throw new BusinessHttpError(409,'Equipment return requires reconciliation');return result;
+  },action:'business.asset.custody.return',resource:data=>data.id}) as RequestHandler);
+ }
+
 }

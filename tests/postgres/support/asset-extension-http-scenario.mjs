@@ -1,0 +1,83 @@
+// Actual mounted native asset routes, on disposable full-chain PostgreSQL only.
+// Feature flags are enabled only in this synthetic process, never in a deploy.
+import assert from 'node:assert/strict';
+import {randomUUID,randomBytes} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import express from 'express';
+import pg from 'pg';
+import {createScratchDatabase,enabled,readMigration} from './tenancy-migration-chain.mjs';
+assert.ok(enabled);
+const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222';
+const scratch=await createScratchDatabase(), db=new pg.Client({connectionString:scratch.url});
+let server, offServer, pool, authPool;
+const flags=['BUSINESS_ASSETS_ENABLED','BUSINESS_FLEET_ENABLED','BUSINESS_ASSET_CUSTODY_ENABLED','BUSINESS_FLEET_MAINTENANCE_CONFIG_ENABLED'];
+const listen=app=>new Promise((resolve,reject)=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));s.once('error',reject);});
+const close=s=>s?new Promise(resolve=>{s.close(resolve);s.closeAllConnections?.();}):Promise.resolve();
+try{
+ await db.connect();
+ await db.query(readMigration('0000_damp_spectrum'));
+ await promisify(execFile)(process.execPath,[fileURLToPath(new URL('../../../scripts/run-safe-migration.mjs',import.meta.url))],{env:{...process.env,DATABASE_URL:scratch.url},timeout:80000,maxBuffer:2*1024*1024});
+ await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha synthetic'),($2,'Beta synthetic')",[A,B]);
+ for(const id of ['a-owner','a-admin','a-member','b-owner'])await db.query("INSERT INTO users(id,name,email,password,plan_type) VALUES($1::varchar,$1::varchar,$1::varchar||'@example.test','fixture-only','free')",[id]);
+ await db.query("INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('a-admin',$1,'admin'),('a-member',$1,'member'),('b-owner',$2,'owner')",[A,B]);
+ const tool=randomUUID(),vehicle=randomUUID();
+ await db.query("INSERT INTO business_assets(company_id,id,asset_type,name,condition_state,lifecycle_state) VALUES($1,$2,'equipment','Synthetic extractor','good','registered'),($1,$3,'vehicle','Synthetic van','good','registered')",[A,tool,vehicle]);
+ const client=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Synthetic customer') RETURNING id",[A])).rows[0].id;
+ const job=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,currency,total_cents) VALUES($1,$2,'Synthetic clean','scheduled','AUD',100) RETURNING id",[A,client])).rows[0].id;
+ const visit=(await db.query("INSERT INTO visits(company_id,work_order_id,scheduled_start,scheduled_end) VALUES($1,$2,now(),now()+interval '1 hour') RETURNING id",[A,job])).rows[0].id;
+ process.env.DATABASE_URL=scratch.url;delete process.env.AUTH_DATABASE_URL;delete process.env.AUTH_SECRETS_ISOLATED;
+ process.env.NODE_ENV='test';process.env.JWT_SECRET=randomBytes(32).toString('hex');process.env.DESK_APP_DB_ROLE='desk_app';
+ for(const flag of flags)delete process.env[flag];
+ ({pool,authPool}=await import('../../../server/db.ts'));
+ const {generateShortAccessToken}=await import('../../../server/middleware/auth.ts');
+ const {registerAssetRegisterRoutes}=await import('../../../server/routes/core/asset-register-routes.ts');
+ const {registerFleetRoutes}=await import('../../../server/routes/core/fleet-routes.ts');
+ const prefix='/api/desk/business/assets';
+ const off=express();registerAssetRegisterRoutes(off);registerFleetRoutes(off);offServer=await listen(off);
+ assert.equal((await fetch('http://127.0.0.1:'+offServer.address().port+prefix+'/'+tool+'/custody')).status,404);
+ assert.equal((await fetch('http://127.0.0.1:'+offServer.address().port+prefix+'/'+vehicle+'/fleet/maintenance')).status,404);
+ for(const flag of flags)process.env[flag]='true';
+ const app=express();app.use(express.json());registerAssetRegisterRoutes(app);registerFleetRoutes(app);server=await listen(app);
+ const token=(id,co)=>generateShortAccessToken(id,'admin',co);
+ const owner=token('a-owner',A),admin=token('a-admin',A),member=token('a-member',A),foreign=token('b-owner',B);
+ const url='http://127.0.0.1:'+server.address().port+prefix;
+ async function call(method,path,auth,body,status){
+  const response=await fetch(url+path,{method,headers:{...(auth?{authorization:'Bearer '+auth}:{}),...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const json=await response.json().catch(()=>null);assert.equal(response.status,status,method+' '+path+' '+JSON.stringify(json));return json?.data;
+ }
+ const custody='/'+tool+'/custody',fleet='/'+vehicle+'/fleet/maintenance';
+ const issue={id:randomUUID(),jobId:job,visitId:visit,expectedVersion:1};
+ await call('POST',custody+'/issue',null,issue,401);
+ await call('POST',custody+'/issue',member,issue,403);
+ await call('POST',custody+'/issue',foreign,issue,409);
+ const saved=await call('POST',custody+'/issue',owner,issue,200);
+ assert.equal(saved.id,issue.id);assert.equal(saved.companyId,A);assert.equal(saved.assetId,tool);
+ assert.deepEqual(await call('POST',custody+'/issue',owner,issue,200),saved);
+ await call('POST',custody+'/issue',owner,{...issue,id:randomUUID()},409);
+ await call('PATCH','/'+tool+'/condition',owner,{expectedVersion:2,conditionState:'fair'},409);
+ const foreignHistory=await call('GET',custody,foreign,undefined,200);assert.equal(foreignHistory.companyId,B);assert.deepEqual(foreignHistory.rows,[]);
+ const returned={id:issue.id,commandId:randomUUID(),expectedVersion:2,conditionState:'damaged'};
+ const receipt=await call('POST',custody+'/return',admin,returned,200);assert.equal(receipt.returnCondition,'damaged');
+ assert.deepEqual(await call('POST',custody+'/return',admin,returned,200),receipt);
+ const history=await call('GET',custody,owner,undefined,200);assert.equal(history.rows.length,1);assert.deepEqual(history.rows[0],receipt);
+ const schedule={serviceType:'oil_change',intervalKm:10000,intervalMonths:6,isActive:true,expectedVersion:0,commandId:randomUUID()};
+ await call('POST',fleet+'/schedules',member,schedule,403);
+ await call('POST',fleet+'/schedules',foreign,schedule,409);
+ const plan=await call('POST',fleet+'/schedules',owner,schedule,200);assert.equal(plan.version,1);assert.equal(plan.assetId,vehicle);
+ assert.deepEqual(await call('POST',fleet+'/schedules',owner,schedule,200),plan);
+ await call('POST',fleet+'/schedules',owner,{...schedule,intervalKm:20000},409);
+ const renewal={renewalType:'registration',dueOn:'2028-02-29',isActive:true,expectedVersion:0,commandId:randomUUID()};
+ await call('POST',fleet+'/renewals',admin,renewal,200);
+ await call('GET',fleet,foreign,undefined,404);
+ const read=await call('GET',fleet,owner,undefined,200);assert.equal(read.dispatchAuthority,false);assert.equal(read.schedules.length,1);assert.equal(read.renewals.length,1);
+ const audit=(await db.query("SELECT action,count(*)::int AS n FROM audit_logs WHERE company_id=$1 AND action IN ('business.asset.custody.issue','business.asset.custody.return','business.fleet.schedule.configure','business.fleet.renewal.configure') GROUP BY action ORDER BY action",[A])).rows;
+ assert.deepEqual(audit.map(r=>[r.action,r.n]),[['business.asset.custody.issue',1],['business.asset.custody.return',1],['business.fleet.renewal.configure',1],['business.fleet.schedule.configure',1]]);
+ await assert.rejects(db.query(readMigration('0101_asset_fleet_native_integration','down')),e=>e.code==='55000');await db.query('ROLLBACK');
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM business_asset_custody WHERE company_id=$1',[A])).rows[0].n,1);
+ console.log('ASSET_EXTENSION_HTTP_ACCEPTANCE_OK');
+}finally{
+ for(const flag of flags)delete process.env[flag];
+ await close(server);await close(offServer);if(authPool&&authPool!==pool)await authPool.end();if(pool)await pool.end();await db.end();await scratch.drop();
+}

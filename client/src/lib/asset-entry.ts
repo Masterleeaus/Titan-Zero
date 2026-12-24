@@ -1,4 +1,5 @@
-// #1153/#1154: pure input helpers for the assets workspace (no imports, so tests load them directly).
+// #1153/#1154: pure input helpers and validated extension journals.
+import { validExtensionAttempt } from "./asset-extension-contract.ts";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function assetPath(id: string, suffix = "") {
   if (!UUID.test(id)) throw new Error("Invalid asset identifier.");
@@ -87,7 +88,7 @@ export function assetPaging(offset: number, rowsOnPage: number) {
 // Unconfirmed attempts outlive the row or form that made them (hide/show, filter or page change, leaving the page),
 // so re-entering can only retry the same record. Scoped to company, actor, action and asset.
 type AttemptStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-export type AttemptKind = "register" | "fuel" | "service";
+export type AttemptKind = "register" | "fuel" | "service" | "custody" | "maintenance";
 export function attemptKey(companyId: string, actorId: string, kind: AttemptKind, assetId?: string): string {
   if (!UUID.test(companyId) || typeof actorId !== "string" || !actorId || actorId.length > 255 || (assetId !== undefined && !UUID.test(assetId))) throw new Error("Invalid asset attempt scope.");
   return ["asset-attempt", "v1", companyId.toLowerCase(), actorId, kind, assetId?.toLowerCase() ?? "-"].join(":");
@@ -96,6 +97,7 @@ const str = (v: unknown, max: number) => typeof v === "string" && v.length > 0 &
 const km = (v: unknown) => v === null || (Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= 10000000);
 const exactKeys = (v: Record<string, unknown>, keys: string[]) => Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
 export function validAttempt(kind: AttemptKind, v: unknown): boolean {
+  if (kind === "custody" || kind === "maintenance") return validExtensionAttempt(kind, v);
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
   const a = v as Record<string, unknown>;
   if (kind === "register") return exactKeys(a, ["assetId", "assetType", "name", "serialNumber", "conditionState"]) && UUID.test(String(a.assetId)) && str(a.assetType, 40) && str(a.name, 200) && (a.serialNumber === null || str(a.serialNumber, 128)) && str(a.conditionState, 40);

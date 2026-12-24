@@ -9,6 +9,7 @@ const prefix = "/api/desk/business/assets";
 const data = (value: unknown) => Response.json({data:value});
 const writes: {path:string;body:string}[] = [];
 let asset: Record<string, unknown> | null = null;
+const equipment = {id:"22222222-2222-4222-8222-222222222222",companyId:co,assetType:"equipment",name:"Synthetic extractor",serialNumber:null,conditionState:"good",lifecycleState:"registered",version:1};
 function check(condition: unknown, label: string): asserts condition {
   if (!condition) throw new Error(label);
 }
@@ -40,7 +41,7 @@ async function run() {
     const path=String(url),method=init?.method;
     check(path.startsWith(prefix),`unexpected outbound request ${path}`);
     if(method==="GET"){
-      if(path.startsWith(`${prefix}?`))return data(asset?[asset]:[]);
+      if(path.startsWith(`${prefix}?`))return data(asset?[asset,equipment]:[equipment]);
       check(asset&&path.startsWith(`${prefix}/${asset.id}/fleet?`),"unexpected fleet read");
       const asOf=new URLSearchParams(path.split("?")[1]).get("asOf");
       return data({asset,asOf,currentOdometerKm:null,fuel:{rolling:null},serviceDues:[],renewalDues:[]});
@@ -63,6 +64,10 @@ async function run() {
   };
   const root=createRoot(by("#assets-test"));
   await act(async()=>{root.render(<AssetsPage/>);await new Promise<void>(r=>setTimeout(r,30));});
+  const initialDeadline=performance.now()+3000;
+  while (!document.querySelector("li") && performance.now()<initialDeadline) { await act(async()=>{await new Promise<void>(r=>setTimeout(r,20));}); }
+  check(document.querySelector("li")?.textContent?.includes("Synthetic extractor"),"equipment fixture not mounted");
+  check(!Array.from(document.querySelectorAll("button")).some(x=>x.textContent?.trim()==="Equipment custody"),"custody must stay hidden when its flag is absent");
   const register=by<HTMLFormElement>('form[aria-label="Register an asset"]');
   await change(by<HTMLSelectElement>("select", register),"vehicle");
   const name=by<HTMLInputElement>("input", register);
@@ -88,6 +93,7 @@ async function run() {
   await click(btn("Refresh"));
   check(by<HTMLSelectElement>("li select").value==="fair","confirmed persisted condition absent after refresh");
   await click(btn("Fleet log"));
+  check(!document.querySelector('section[aria-label="Vehicle maintenance configuration"]'),"maintenance must stay hidden when its flag is absent");
   const fuel=by<HTMLFormElement>('form[aria-label="Record fuel"]');
   const litres=by<HTMLInputElement>("input", fuel);
   await change(litres,"1e1");
