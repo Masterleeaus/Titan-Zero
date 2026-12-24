@@ -1,5 +1,6 @@
 // Shared mounted fixture for the internal API v1 scenarios (#1407): disposable database, two businesses
 // (Alpha with owner, admin and member; Beta with owner), real JWTs and the real v1 mount.
+import { randomBytes } from 'node:crypto';
 import express from 'express';
 import pg from 'pg';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './tenancy-migration-chain.mjs';
@@ -28,7 +29,7 @@ export async function startApiV1() {
     process.env.DATABASE_URL = scratch.url;
     delete process.env.AUTH_DATABASE_URL; delete process.env.AUTH_SECRETS_ISOLATED;
     process.env.NODE_ENV = 'test';
-    process.env.JWT_SECRET = 'disposable-api-v1-test-secret';
+    process.env.JWT_SECRET = randomBytes(32).toString('hex');
     process.env.DESK_APP_DB_ROLE = 'desk_app';
     const database = await import('../../../server/db.ts');
     pool = database.pool; authPool = database.authPool;
