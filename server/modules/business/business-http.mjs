@@ -1,6 +1,6 @@
 // Trusted HTTP boundary. Authentication middleware must populate req.user.
 // Every operation and its audit receipt share the restricted transaction.
-import {PaymentOverBalanceError,PaymentHistoryRefusal} from './invoice-lifecycle.mjs';
+import {PaymentOverBalanceError,PaymentHistoryRefusal,PaymentAlreadyReversed} from './invoice-lifecycle.mjs';
 import {isUnchangedBusinessRow} from './business-mutation-result.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validId=v=>typeof v==='string'&&UUID.test(v);
@@ -81,6 +81,7 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
     const lifecycle=lifecycleConflicts.get(error.message);
     if(lifecycle)return res.status(409).json({error:lifecycle[1],code:lifecycle[0],paymentOutcome:'not_recorded'});
    }
+   if(error instanceof PaymentAlreadyReversed&&action==='business.payment.record')return res.status(409).json({error:'The previously recorded receipt was reversed. Review the outstanding balance before recording another.',code:'RECEIPT_REVERSED',paymentOutcome:'recorded_then_reversed'});
    const lifecycle=lifecycleConflicts.get(error?.message);
    if(lifecycle)return res.status(409).json({error:lifecycle[1],code:lifecycle[0]});
    if(conflicts.has(error?.message))return res.status(409).json({error:'Business record conflict'});

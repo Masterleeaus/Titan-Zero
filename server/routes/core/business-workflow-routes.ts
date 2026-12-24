@@ -17,6 +17,7 @@ import { createMultilineQuote } from "../../modules/business/multiline-quote-sto
 import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, lockQuoteForTransition, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
+import { reverseServicePayment } from "../../modules/business/service-invoice-reversal-store.mjs";
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
 import { getJobFinancialSummary, saveJobCosts } from "../../modules/business/job-financial-summary.mjs";
 import { registerNativeReportingRoutes } from "./native-reporting-routes";
@@ -72,6 +73,13 @@ const quoteId = z.object({quoteId:uuid}).strict();
 const jobId = z.object({jobId:uuid}).strict();
 const visitId = z.object({jobId:uuid,visitId:uuid}).strict();
 const invoiceId = z.object({invoiceId:uuid}).strict();
+const invoicePaymentId = z.object({invoiceId:uuid,paymentId:uuid}).strict();
+// Whole-receipt reversal (#1115): an owner records why a receipt was wrong; nothing is deleted or refunded.
+const paymentReversal = z.object({
+  idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+  reason: z.string().trim().min(1).max(1000),
+  confirmedReversal: z.literal(true),
+}).strict();
 const quoteColumns = quoteProjection + ',booking_id AS "bookingId",booking_version AS "bookingVersion",booking_starts_at AS "bookingStartsAt",booking_ends_at AS "bookingEndsAt",booking_staff_user_id AS "bookingStaffUserId",booking_visit_id AS "bookingVisitId",to_jsonb(estimates)->>\'supersedes_quote_id\' AS "supersedesQuoteId"';
 const jobColumns = 'id,company_id AS "companyId",client_id AS "clientId",property_id AS "propertyId",title,status,total_cents AS "totalCents",currency,completed_at AS "completedAt"';
 const visitColumns = 'id,company_id AS "companyId",work_order_id AS "workOrderId",assigned_user_id AS "assignedUserId",status,scheduled_start AS "scheduledStart",scheduled_end AS "scheduledEnd",arrived_at AS "arrivedAt",completed_at AS "completedAt",tech_notes AS "techNotes"';
@@ -265,4 +273,7 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   register("post","/quotes/:quoteId/invoice",input(quoteId,z.object({dueAt:date.nullable().optional()}).strict()),(c,co,i)=>createServiceInvoice(c,co,i.quoteId,i.dueAt??null),"business.invoice.create",data=>data.invoice.id,data=>data.created !== false);
   register("patch","/invoices/:invoiceId/status",input(invoiceId,z.object({action:z.enum(["issue","mark_overdue","void"])}).strict()),(c,co,i)=>changeServiceInvoice(c,co,i.invoiceId,i.action),"business.invoice.transition");
   register("post","/invoices/:invoiceId/payments",input(invoiceId,payment),(c,co,{invoiceId,...p},actor)=>recordServicePayment(c,co,invoiceId,p,actor),"business.payment.record",data=>data.paymentId,data=>data.created !== false);
+  register("post","/invoices/:invoiceId/payments/:paymentId/reverse",input(invoicePaymentId,paymentReversal),
+    (c,co,{invoiceId,paymentId,...r},actor)=>reverseServicePayment(c,co,invoiceId,paymentId,r,actor),
+    "business.payment.reverse",data=>data.reversalId,data=>data.created !== false,"owner");
 }
