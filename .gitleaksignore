@@ -95,3 +95,4 @@ Workforce-Source/port/teams/workforce-runtime-v0.97.0/extension.json:generic-api
 # Throwaway JWT signing value for a disposable test database, in an earlier commit of PR 1415 (#1407); now generated at random. Checked by hand, 2026-12-24.
 2b99df6c3f2abafbccf6527fdd14ca5a6aeb6774:tests/postgres/support/api-v1-services-scenario.mjs:generic-api-key:28
 b2a2abafc0a59e5c77243a0657616d82c2d714a9:tests/postgres/support/api-v1-fixture.mjs:generic-api-key:31
+99d5d22a31351c457e50879dac7a5d3275b8bf4f:tests/postgres/support/api-v1-fixture.mjs:generic-api-key:31
