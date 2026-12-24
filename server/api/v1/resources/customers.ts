@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { BusinessHttpError } from '../../../modules/business/business-http.mjs';
 import {
-  createCustomerOnce, createPropertyOnce, customerFields, customerPatch, customerRecord, customerWithProperties,
+  CUSTOMER_DETAIL_PROPERTY_LIMIT, createCustomerOnce, createPropertyOnce, customerFields, customerPatch, customerRecord, customerWithProperties,
   deleteCustomer, deleteProperty, listCustomers, listProperties, propertyFields, propertyPatch, propertyRecord,
   readCustomer, updateCustomer, updateProperty,
 } from '../../../modules/business/customer-store.ts';
@@ -12,7 +12,7 @@ import { listQuery, pageOf, readPage, uuid, type V1Route } from '../kernel.ts';
 const customerId = z.object({ customerId: uuid }).strict();
 const propertyId = z.object({ customerId: uuid, propertyId: uuid }).strict();
 const deleted = z.object({ id: z.string().uuid(), deleted: z.literal(true) });
-const reused = () => new BusinessHttpError(409, 'This Idempotency-Key was already used for a different record.', 'IDEMPOTENCY_KEY_REUSED');
+const reused = () => new BusinessHttpError(409, 'This Idempotency-Key was already used for a different, changed or deleted record. Reconcile the original request before creating anything new.', 'IDEMPOTENCY_KEY_REUSED');
 async function inUse<T>(work: () => Promise<T>, message: string): Promise<T> {
   try { return await work(); } catch (error) {
     if ((error as { code?: unknown })?.code === '23503') throw new BusinessHttpError(409, message, 'IN_USE');
@@ -34,7 +34,11 @@ export const customerRoutes: readonly V1Route[] = Object.freeze([
   {
     method: 'get', path: '/customers/:customerId', operationId: 'getCustomer', tag: 'Customers', summary: 'Read a customer with their properties',
     requiredRole: 'member', params: customerId, response: customerWithProperties,
-    run: (db, co, input) => readCustomer(db, co, id(input.params.customerId)),
+    run: async (db, co, input) => {
+      const row = await readCustomer(db, co, id(input.params.customerId));
+      if (!row) return null;
+      return { ...row, propertiesNextCursor: pageOf(row.properties, CUSTOMER_DETAIL_PROPERTY_LIMIT, 0).nextCursor };
+    },
   },
   {
     method: 'post', path: '/customers', operationId: 'createCustomer', tag: 'Customers', summary: 'Create a customer',
@@ -63,8 +67,8 @@ export const customerRoutes: readonly V1Route[] = Object.freeze([
     requiredRole: 'member', params: customerId, query: listQuery, response: propertyRecord, list: true,
     run: async (db, co, input) => {
       const { limit, offset } = readPage(input.query);
-      const rows = await listProperties(db, co, id(input.params.customerId));
-      return rows ? pageOf(rows.slice(offset, offset + limit), limit, offset) : null;
+      const rows = await listProperties(db, co, id(input.params.customerId), { limit, offset });
+      return rows ? pageOf(rows, limit, offset) : null;
     },
   },
   {

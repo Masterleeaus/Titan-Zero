@@ -1,6 +1,6 @@
 // Trusted HTTP boundary. Authentication middleware must populate req.user.
 // Every operation and its audit receipt share the restricted transaction.
-import {PaymentOverBalanceError} from './invoice-lifecycle.mjs';
+import {PaymentOverBalanceError,PaymentHistoryRefusal,PaymentAlreadyReversed} from './invoice-lifecycle.mjs';
 import {isUnchangedBusinessRow} from './business-mutation-result.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validId=v=>typeof v==='string'&&UUID.test(v);
@@ -76,6 +76,14 @@ export function businessHandler({transact,parse,run,action=null,resource=null,sh
    if(error instanceof BusinessHttpError)return res.status(error.status).json(error.code?{error:error.message,code:error.code}:{error:error.message});
    if(error instanceof TypeError||error instanceof RangeError)return res.status(400).json({error:'Invalid business request'});
    if(error instanceof PaymentOverBalanceError)return res.status(409).json({error:'Payment was not recorded because it exceeds the remaining balance.',code:'PAYMENT_EXCEEDS_BALANCE'});
+   // Only the typed locked receipt refusal, on the payment-recording action,
+   // can attest that this exact attempt did not record a payment. The enclosing
+   // transaction has unwound. Text-matched conflicts remain ambiguous.
+   if(error instanceof PaymentHistoryRefusal&&action==='business.payment.record'){
+    const lifecycle=lifecycleConflicts.get(error.message);
+    if(lifecycle)return res.status(409).json({error:lifecycle[1],code:lifecycle[0],paymentOutcome:'not_recorded'});
+   }
+   if(error instanceof PaymentAlreadyReversed&&action==='business.payment.record')return res.status(409).json({error:'The previously recorded receipt was reversed. Review the outstanding balance before recording another.',code:'RECEIPT_REVERSED',paymentOutcome:'recorded_then_reversed'});
    const lifecycle=lifecycleConflicts.get(error?.message);
    if(lifecycle)return res.status(409).json({error:lifecycle[1],code:lifecycle[0]});
    if(conflicts.has(error?.message))return res.status(409).json({error:'Business record conflict'});

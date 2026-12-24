@@ -108,7 +108,7 @@ function paymentRow(companyId: string, row: PaymentDbRow): PaymentRow {
     type: row.method,
     amount: centsToAmount(row.amount_cents),
     currency: row.currency,
-    // A canonical payment row is a recorded receipt; there is no pending or failed state.
+    // Only effective receipts are listed here. Reversed receipts and reversal evidence remain in canonical invoice history; reversal is not a refund.
     status: 'completed',
     description: 'Recorded payment',
     createdAt: recorded,
@@ -160,6 +160,8 @@ export async function listCanonicalPayments(db: Pick<TenantQueryClient, 'query'>
             p.invoice_id::text AS invoice_id, p.amount_cents, p.currency, p.method, p.recorded_at
        FROM public.service_invoice_payments p
       WHERE p.company_id=$1::uuid AND p.company_id=nullif(current_setting('app.company_id',true),'')::uuid
+        AND NOT EXISTS (SELECT 1 FROM public.service_invoice_payment_reversals r
+                         WHERE r.company_id=p.company_id AND r.invoice_id=p.invoice_id AND r.payment_id=p.id)
       ORDER BY p.recorded_at DESC, p.id
       LIMIT $2`,
     [companyId, limit],

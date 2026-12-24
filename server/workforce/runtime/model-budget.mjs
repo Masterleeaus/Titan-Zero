@@ -43,7 +43,7 @@ export function createModelBudgetPort(companyId, transact, policy) {
   const lock = async db => {
     const result = await db.query("SELECT current_setting('app.company_id',true) AS company_id,current_setting('transaction_isolation') AS isolation",[]);
     if (result.rows.length !== 1 || result.rows[0].company_id !== companyId || result.rows[0].isolation !== "read committed") throw new Error("tenant-pinned read committed transaction required");
-    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::text,710))",[companyId]);
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))",[companyId]);
   };
   return Object.freeze({
     async reserve(request) {

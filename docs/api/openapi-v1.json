@@ -1151,6 +1151,7 @@
                           ]
                         },
                         "properties": {
+                          "maxItems": 100,
                           "type": "array",
                           "items": {
                             "type": "object",
@@ -1235,6 +1236,12 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "propertiesNextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -1246,7 +1253,8 @@
                         "notes",
                         "createdAt",
                         "updatedAt",
-                        "properties"
+                        "properties",
+                        "propertiesNextCursor"
                       ],
                       "additionalProperties": false
                     }
