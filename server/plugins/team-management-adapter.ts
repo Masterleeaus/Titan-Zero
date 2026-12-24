@@ -9,6 +9,7 @@
  * Supports both .ts (development) and .js (production) files.
  */
 
+import { isRetiredCrmPath } from "../connectors/leads/legacy-crm-hold.ts";
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -220,9 +221,10 @@ export function isNativeCampaignDispatchPath(method:string,path:string):boolean 
   return method==="POST"&&/^(?:\/api)?\/campaigns\/[^/]+\/(?:execute|cancel|retry|stop|pause|resume|test-call|batch\/(?:cancel|retry))\/?$/i.test(path);
 }
 
+// The retired CRM denial must also see the original bearer, never a parent token.
 export function preserveNativeContactsAuth(middleware: (req: Request, res: Response, next: NextFunction) => void) {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (isNativeContactsPath(req.path)||isNativeCampaignCorePath(req.method,req.path)||isNativeCampaignDispatchPath(req.method,req.path)) return next();
+    if (isNativeContactsPath(req.path)||isNativeCampaignCorePath(req.method,req.path)||isNativeCampaignDispatchPath(req.method,req.path)||isRetiredCrmPath(req.path)) return next();
     return middleware(req,res,next);
   };
 }
