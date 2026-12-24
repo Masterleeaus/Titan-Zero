@@ -18,3 +18,8 @@ These files are copied unchanged from `Clean-Hub/public/chatbot-pwa/` (Clean-Hub
   That breaks the rule that provider calls stay on the server, so it was excluded.
 - The other 52 files in `resources/pwa/chatbot-pwa/`. They are outside the scope of this copy. None of them
   contains a provider host, but they were not reviewed for anything else.
+
+
+## Native PWA integration direction — 23 December 2026
+
+#788 owns the unified native mobile shell and shared renderer. Retained assets are donor evidence, not production acceptance. Retire legacy product switching and misleading local KPI fallbacks while preserving required migration aliases. Verify actual mounted callers, manifest, service worker, scope, update, offline and role isolation. #1349 is partial preview cleanup only.

@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { SEOHead } from "@/components/landing/SEOHead";
+import { isUnapprovedPluginMarketingPath } from "@shared/public-plugin-pages";
+import { resolveMarketingAppLink } from "@/lib/landing-seo";
 
 type Card = { title: string; description: string; points?: string[]; image?: string; imageAlt?: string; href?: string; external?: boolean; linkLabel?: string };
 type Section = { title: string; description: string; cards?: Card[]; points?: string[] };
@@ -10,8 +12,10 @@ type ReferenceLink = { href: string; label: string };
 type Props = { path: string; title: string; description: string; eyebrow: string; intro: string; sections: Section[]; actionLabel?: string; actionHref?: string; referenceLink?: ReferenceLink };
 
 export function ProductPage({ path, title, description, eyebrow, intro, sections, actionLabel = "Get started", actionHref = "/login", referenceLink }: Props) {
+  const unapprovedPluginPage = isUnapprovedPluginMarketingPath(path);
+  const appAction = actionHref === "/login" ? resolveMarketingAppLink(window.location.hostname, "/login") : actionHref;
   return <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
-    <SEOHead title={title + " | Titan Zero"} description={description} canonicalUrl={"https://titanzero.pro" + path} ogSiteName="Titan Zero" keywords={["cleaning business software", "cleaning business management", "Titan Zero"]} />
+    <SEOHead title={title + " | Titan Zero"} description={description} canonicalUrl={unapprovedPluginPage ? undefined : "https://titanzero.io" + path} ogImage="https://titanzero.io/images/titan-zero-commercial.webp" ogSiteName="Titan Zero" noIndex={unapprovedPluginPage} noFollow={unapprovedPluginPage} keywords={["cleaning business software", "cleaning business management", "Titan Zero"]} />
     <Navbar />
     <main>
       <section className="border-b border-[#232A33] px-5 pb-16 pt-32 sm:px-8 sm:pt-40 lg:pb-20">
@@ -21,7 +25,7 @@ export function ProductPage({ path, title, description, eyebrow, intro, sections
           <p className="mt-5 max-w-3xl text-lg leading-8 text-[#AAB4C0]">{description}</p>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-[#8B95A5]">{intro}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={actionHref} className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">{actionLabel}<ArrowRight className="ml-2 h-4 w-4" /></Link>
+            {appAction.startsWith("https://") ? <a href={appAction} className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">{actionLabel}<ArrowRight className="ml-2 h-4 w-4" /></a> : <Link href={appAction} className="inline-flex h-11 items-center rounded-lg bg-[#F0F3F6] px-4 text-sm font-semibold text-[#0B0D10] hover:bg-white">{actionLabel}<ArrowRight className="ml-2 h-4 w-4" /></Link>}
             <Link href="/contact" className="inline-flex h-11 items-center rounded-lg border border-[#38424F] px-4 text-sm font-semibold hover:bg-[#171C22]">Talk to Titan Zero</Link>
             {referenceLink && <a href={referenceLink.href} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-lg px-2 text-sm font-semibold text-[#C1CAD4] hover:text-white">{referenceLink.label}<ArrowRight className="ml-2 h-4 w-4" /></a>}
           </div>

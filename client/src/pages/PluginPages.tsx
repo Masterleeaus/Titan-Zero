@@ -34,7 +34,7 @@ const suite: PluginPageData = {
     {
       title: "One native business workflow",
       description: "The WordPress plugin is independently useful for local bookings. Connected work follows the same Titan Zero business record and subscription.",
-      points: ["No other plugin is required to use Scheduling & Enquiries Manager locally.", "A Scheduling customer can access eligible native quotes, invoices and payments without installing sibling plugins.", "One Titan Zero subscription connects managed AI and native business workflows across Titan Zero and the paired WordPress site."],
+      points: ["No other plugin is required to use Scheduling & Enquiries Manager locally.", "A Scheduling customer can access eligible native quotes, invoices and payments without installing sibling plugins.", "One company subscription is intended to govern eligible connected workflows across Titan Zero and the paired WordPress site."],
     },
   ],
 };
@@ -60,7 +60,7 @@ const overview: PluginPageData = {
     },
     {
       title: "Choose the right detail page",
-      description: "Read the standalone Free scope, connected Assistant and Team plan boundaries, or the practical support pages.",
+      description: "Read the standalone Free scope, connected Assistant and Team capability boundaries, or the practical support pages.",
       cards: [
         { title: "Free plugin", description: "Local bookings, customers, enquiries, portal and deterministic Smart Tasks.", href: pluginRoot + "/free" },
         { title: "Assistant upgrade", description: "Reactive help and authorised native business workflows in Titan Zero, where enabled.", href: pluginRoot + "/assistant" },
@@ -105,10 +105,10 @@ const free: PluginPageData = {
 
 const assistant: PluginPageData = {
   path: pluginRoot + "/assistant",
-  eyebrow: "Titan Zero paid plan",
+  eyebrow: "Titan Zero connected capability",
   title: "Assistant: reactive help for the work you choose to do.",
   description: "The Assistant is a Titan Zero capability for questions, guidance and drafts across the authorised cleaning-business workflow.",
-  intro: "Assistant works across the Titan Zero platform and paired WordPress workflow under one subscription and the business permissions you set.",
+  intro: "Assistant is a reactive capability within the company subscription, with verified entitlement, site pairing and business permissions.",
   actionLabel: "View Titan Zero plan details",
   actionHref: "/pricing",
   referenceLink: { href: pluginReadme, label: "Read the plugin's connected-service boundaries" },
@@ -128,9 +128,9 @@ const assistant: PluginPageData = {
 
 const team: PluginPageData = {
   path: pluginRoot + "/team",
-  eyebrow: "Titan Zero paid plan",
+  eyebrow: "Titan Zero connected capability",
   title: "Team: governed proactive support for business workflows.",
-  description: "The Team plan adds proactive Sales, Operations and Finance roles to the reactive Assistant capabilities, with human oversight and clear operating limits.",
+  description: "The Team capability describes proactive Sales, Operations and Finance roles to the reactive Assistant capabilities, with human oversight and clear operating limits.",
   intro: "Agent Teams run within Titan Zero's company identity, permissions, budgets and receipts. They are not additional WordPress plugins or independent subscriptions outside the Titan Zero plan.",
   actionLabel: "View Titan Zero plan details",
   actionHref: "/pricing",
@@ -204,7 +204,7 @@ const billing: PluginPageData = {
   eyebrow: "One subscription across the platform",
   title: "The local plugin is free. Connected plans belong to Titan Zero.",
   description: "Scheduling & Enquiries Manager has no separate paid plugin download or local feature lock. Assistant and Team are Titan Zero plan capabilities.",
-  intro: "The WordPress plugin remains useful on its own. A single Titan Zero subscription connects managed AI and paid native workflows across the app and paired site.",
+  intro: "The WordPress plugin remains useful on its own. One company subscription is the commercial authority across app and paired site; connected features follow verified entitlements and owner-approved AI budgets.",
   actionLabel: "View Titan Zero plans",
   actionHref: "/pricing",
   sections: [
@@ -215,8 +215,8 @@ const billing: PluginPageData = {
     },
     {
       title: "Connected Assistant and Team",
-      description: "One Titan Zero subscription carries Assistant or Team capabilities between the native platform and the connected WordPress workflow.",
-      points: ["Paid plan checkout, access and cancellation are handled by Titan Zero.", "AI processing is bounded by owner-set monthly business budgets and request or domain limits.", "Titan Zero manages AI processing across connected experiences, bounded by owner-set monthly business budgets and request limits.", "Communications provider accounts are customer-funded and billed directly by the selected provider."],
+      description: "Assistant and Team capabilities follow verified native plan entitlements across the app and paired site; they are not separate plan purchases.",
+      points: ["Paid plan checkout, access and cancellation are handled by Titan Zero.", "AI processing is bounded by owner-set monthly business budgets and request or domain limits.", "Managed AI or explicitly selected BYOK uses one approved company budget and request limits across connected experiences.", "Communications provider accounts are customer-funded and billed directly by the selected provider."],
     },
   ],
 };
@@ -240,7 +240,7 @@ const faq: PluginPageData = {
         { title: "Does Free send data to hosted AI?", description: "No. Free uses local deterministic Smart Tasks and approved knowledge rules. Optional external services require administrator setup and consent." },
         { title: "Can it import another booking plugin?", description: "Not in the current release. There is no automatic import for earlier bookings, customers or settings." },
         { title: "Are the example service prices in presets real?", description: "No. Preset prices are examples. Review and set your business rates before you publish a booking form." },
-        { title: "Where does my subscription work?", description: "Assistant and Team are Titan Zero capabilities. One subscription connects the native platform and paired Scheduling & Enquiries Manager site." },
+        { title: "Where does my subscription work?", description: "Assistant and Team are Titan Zero capabilities. Eligible connected capabilities follow one company subscription, verified entitlement and approved site pairing." },
       ],
     },
   ],

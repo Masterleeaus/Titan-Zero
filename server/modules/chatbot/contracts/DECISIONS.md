@@ -62,4 +62,4 @@ flag name or union member was renamed or removed. Required members were not adde
   - `chatbot-channels-telegram-messenger.test.mjs` fails to load. It imports `db/channels-telegram-messenger.ts`, which is not in `db/` now. The channels agent appears to have moved it while the run was going.
   - `chatbot-bookings-drizzle.test.mjs` 59/60. Item 4 checks a doc sentence. It also failed in the baseline run before the change.
 - Full chatbot run after the change: 1079 tests, 1076 pass, 3 fail (the two above, plus the bookings doc item). Baseline run before the change: 1141 tests, 1140 pass, 1 fail (the bookings doc item). The totals differ because test files are being added and moved by other agents during the run.
-- The checklist file `/home/claude/supercharged-fixes-checklist.md` was not updated. It is outside this folder. These changes add optional types and flags only, so no behaviour changes yet.
+- The former fixes checklist outside the repo (now retired) was not updated. It is outside this folder. These changes add optional types and flags only, so no behaviour changes yet.

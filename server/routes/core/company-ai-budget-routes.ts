@@ -28,7 +28,7 @@ function parseChange(value: unknown): BudgetChange | null {
 
 export function registerCompanyAiBudgetRoutes(app: Express, deps: { pool: TenantPool; authenticate: RequestHandler }) {
   const store = createCompanyAiBudgetStore(deps.pool);
-  const handler = (write: boolean): RequestHandler => async (req: AuthRequest, res: Response) => {
+  const handler = (write: boolean, usage = false): RequestHandler => async (req: AuthRequest, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
     const actor = req.userId;
     if (typeof actor !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.@:-]{0,254}$/.test(actor) || req.user?.id !== actor) {
@@ -46,7 +46,8 @@ export function registerCompanyAiBudgetRoutes(app: Express, deps: { pool: Tenant
           res.status(400).json({ error: "invalid_request" });
           return;
         }
-        res.json({ companyId, actorId: actor, budget: await store.read(companyId, actor) });
+        if (usage) res.json({ companyId, actorId: actor, ...await store.readUsage(companyId, actor) });
+        else res.json({ companyId, actorId: actor, budget: await store.read(companyId, actor) });
         return;
       }
       const change = parseChange(req.body);
@@ -67,6 +68,7 @@ export function registerCompanyAiBudgetRoutes(app: Express, deps: { pool: Tenant
       }
     }
   };
+  app.get(COMPANY_AI_BUDGET_PATH + "/usage", deps.authenticate, apiRateLimiter, handler(false, true));
   app.get(COMPANY_AI_BUDGET_PATH, deps.authenticate, apiRateLimiter, handler(false));
   app.put(COMPANY_AI_BUDGET_PATH, deps.authenticate, apiRateLimiter, handler(true));
 }

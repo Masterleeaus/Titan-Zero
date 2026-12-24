@@ -19,7 +19,7 @@ const C1 = '33333333-3333-4333-8333-333333333333';
 const AGENT = { kind: 'agent', agentId: 'quotes', roleId: 'quote-follow-up', autonomy: 'auto' };
 const PARAMS = { clientId: C1, channel: 'email', subject: 'Following up on your quote', body: 'Hi' };
 
-function harness({ sendResult = { status: 'sent', messageId: 'msg-1' }, throwing = false } = {}) {
+function harness({ sendResult = { status: 'sent', messageId: 'msg-1' }, throwing = false, teamGrant } = {}) {
   const approvals = new Map();
   const gate = {
     async gateAction(req) {
@@ -40,10 +40,12 @@ function harness({ sendResult = { status: 'sent', messageId: 'msg-1' }, throwing
   const registry = createToolRegistry({
     gate, redact: (v) => v, audit: { record: async () => {} }, idempotencyStore: createIdempotencyStore(),
     onApprovedTeamSend: async (event) => { events.push(event); if (throwing) throw new Error('evidence store down'); },
+    ...(teamGrant ? { teamGrant } : {}),
   });
+  const sends = [];
   const transport = {
     async readReceipt() { return { status: 'absent' }; },
-    async sendOnce() { return sendResult; },
+    async sendOnce(message) { sends.push(message); return sendResult; },
   };
   const db = { async query() { return { rows: [{ email: 'pat@example.test' }] }; } };
   const gateCheck = { async check() { return { allowed: true }; }, async recordBlock() {} };
@@ -53,7 +55,7 @@ function harness({ sendResult = { status: 'sent', messageId: 'msg-1' }, throwing
     const a = approvals.get(id);
     a.status = 'approved'; a.decidedBy = decidedBy; a.teamApproved = a.teamId !== null;
   };
-  return { registry, approvals, approve, events };
+  return { registry, approvals, approve, events, sends };
 }
 
 async function approvedSend(h, { teamId = 'sales', actor = AGENT, decidedBy, runId = 'run-1' } = {}) {
@@ -124,4 +126,50 @@ test('team email scopes are non-transfer on the owner progress card; other scope
     assert.equal(projectAutonomyProgress(other, { evidence: [], epoch: null }, new Date()).status, 'unclassified');
   }
   assert.equal(projectAutonomyProgress(scope, { evidence: [], epoch: null }, new Date()).status, 'not_active');
+});
+
+function grantFake(answer = 'team-grant-1') {
+  const uses = [];
+  return { uses, async consume(use) { uses.push(use); if (answer instanceof Error) throw answer; return answer; } };
+}
+
+test('a current owner grant lets an agent team email go without a per-email approval, and names the grant', async () => {
+  const grant = grantFake();
+  const h = harness({ teamGrant: grant });
+  const input = { companyId: A, toolId: 'customer_messages.send', params: PARAMS, actor: AGENT, runId: 'run-1', callIndex: 0, teamId: 'sales' };
+  const result = await h.registry.invoke(input);
+  assert.equal(result.outcome, 'executed');
+  assert.equal(h.approvals.size, 0, 'no approval was asked for');
+  assert.equal(h.sends[0].approvedBy, 'grant:team-grant-1');
+  assert.equal(h.events.length, 0, 'a granted send is not counted as approved evidence');
+  assert.deepEqual(Object.keys(grant.uses[0]).sort(), ['companyId', 'risk', 'teamId', 'toolId', 'useKey']);
+  assert.equal(grant.uses[0].teamId, 'sales');
+  assert.match(grant.uses[0].useKey, /^[0-9a-f]{64}$/);
+  await h.registry.invoke(input);
+  assert.equal(grant.uses[1].useKey, grant.uses[0].useKey, 'a retry of the same call reuses its use');
+  await h.registry.invoke({ ...input, callIndex: 1 });
+  assert.notEqual(grant.uses[2].useKey, grant.uses[0].useKey);
+});
+
+test('without a covering grant, or for anything but an agent team email, approval is asked as before', async () => {
+  for (const answer of [null, '', new Error('database down')]) {
+    const h = harness({ teamGrant: grantFake(answer) });
+    const first = await h.registry.invoke({ companyId: A, toolId: 'customer_messages.send', params: PARAMS, actor: AGENT, runId: 'r', callIndex: 0, teamId: 'sales' });
+    assert.equal(first.outcome, 'awaiting_approval', String(answer));
+    assert.equal(h.sends.length, 0);
+  }
+  const grant = grantFake();
+  const noTeam = harness({ teamGrant: grant });
+  assert.equal((await noTeam.registry.invoke({ companyId: A, toolId: 'customer_messages.send', params: PARAMS, actor: AGENT, runId: 'r', callIndex: 0 })).outcome, 'awaiting_approval');
+  const person = harness({ teamGrant: grant });
+  const human = { kind: 'human', userId: 'owner-1', role: 'owner' };
+  assert.equal((await person.registry.invoke({ companyId: A, toolId: 'customer_messages.send', params: PARAMS, actor: human, runId: 'r', callIndex: 0, teamId: 'sales' })).outcome, 'awaiting_approval');
+  assert.equal(grant.uses.length, 0, 'the grant is never consulted outside its scope');
+  // An approval already in hand is used as is: the grant is not consulted again, and the send counts as approved evidence.
+  const noGrant = grantFake(null);
+  const resumed = harness({ teamGrant: noGrant });
+  assert.equal((await approvedSend(resumed)).outcome, 'executed');
+  assert.equal(noGrant.uses.length, 1, 'only the first call asked');
+  assert.equal(resumed.events.length, 1);
+  assert.equal(resumed.sends[0].approvedBy, 'dashboard:owner-1');
 });

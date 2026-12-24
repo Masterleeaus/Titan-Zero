@@ -28,7 +28,7 @@ async function run() {
   await wait();
   equal(document.title, "Titan Zero | Cleaning Business Operating System");
   equal(meta("og:site_name"), "Titan Zero");
-  equal(document.querySelector('link[rel="canonical"]')?.getAttribute("href"), "https://titanzero.pro");
+  equal(document.querySelector('link[rel="canonical"]')?.getAttribute("href"), "https://titanzero.io");
   equal(softwareSchema()?.offers, undefined);
   setHost("owner.example"); await wait();
   equal(document.title, "Custom title | Example Business");

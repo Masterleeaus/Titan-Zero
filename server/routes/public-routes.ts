@@ -26,6 +26,7 @@ import { loadCredentialKey } from '../utils/credential-crypto';
 import { normalizePlatformAppName, PLATFORM_UI_NAME, PRODUCT_NAME } from '../../shared/brand.ts';
 import { createPublicSystemRoutes } from './public-system-routes';
 import { createPublicMarketingRoutes } from './public-marketing-routes';
+import { PUBLIC_MARKETING_ORIGIN, PUBLIC_MARKETING_PATHS, normalizeMarketingSitemapUrl } from '../../shared/public-plugin-pages';
 
 /**
  * Creates public routes for unauthenticated endpoints.
@@ -366,89 +367,8 @@ export function createPublicRoutes(ctx: RouteContext): Router {
   // SEO ROUTES
   // ============================================
 
-  const SEO_DEFAULT_URLS: Array<{ url: string; changefreq: string; priority: number; lastmod?: string }> = [
-    { url: '/', changefreq: 'weekly', priority: 1.0 },
-    { url: '/features', changefreq: 'monthly', priority: 0.7 },
-    { url: '/pricing', changefreq: 'monthly', priority: 0.7 },
-    { url: '/use-cases', changefreq: 'monthly', priority: 0.7 },
-    { url: '/integrations', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning', changefreq: 'monthly', priority: 0.7 },
-    { url: '/start-cleaning-business', changefreq: 'monthly', priority: 0.9 },
-    { url: '/cleaning-academy', changefreq: 'monthly', priority: 0.9 },
-    { url: '/expand-cleaning-business', changefreq: 'monthly', priority: 0.9 },
-    { url: '/cleaning-opportunities', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning-business-software', changefreq: 'monthly', priority: 0.7 },
-    { url: '/ai-for-cleaning-businesses', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/tools', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/training', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/pricing', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/quoting', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/job-costing', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/checklists', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/recurring-services', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/route-planning', changefreq: 'monthly', priority: 0.7 },
-    { url: '/cleaning/follow-up', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/free', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/assistant', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/team', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/compatibility', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/installation', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/billing', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/faq', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/privacy', changefreq: 'monthly', priority: 0.7 },
-    { url: '/plugins/scheduling-enquiries-manager/terms', changefreq: 'monthly', priority: 0.7 },
-    { url: '/contact', changefreq: 'monthly', priority: 0.7 },
-    { url: '/blog', changefreq: 'daily', priority: 0.7 },
-    { url: '/blog/start-a-cleaning-business-first-customer', changefreq: 'monthly', priority: 0.5 },
-    { url: '/blog/cleaning-quotes-clear-scope-pricing', changefreq: 'monthly', priority: 0.5 },
-    { url: '/blog/expand-cleaning-business-new-service', changefreq: 'monthly', priority: 0.5 },
-    { url: '/blog/commercial-cleaning-recurring-quality', changefreq: 'monthly', priority: 0.5 },
-    { url: '/blog/cleaning-staff-training-job-readiness', changefreq: 'monthly', priority: 0.5 },
-    { url: '/blog/cleaning-job-costing-learn-from-actuals', changefreq: 'monthly', priority: 0.5 },
-    { url: '/privacy', changefreq: 'monthly', priority: 0.2 },
-    { url: '/terms', changefreq: 'monthly', priority: 0.2 },
-    { url: '/cookies', changefreq: 'monthly', priority: 0.2 },
-    { url: '/cleaning/tools/quote-builder', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/job-cost-sheet', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/checklist-generator', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/service-pricing', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/job-profitability', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/recurring-revenue', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/route-cost', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/capacity-planner', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/booking-revenue', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/cash-flow', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/missed-calls', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/lead-conversion', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/invoice-follow-up', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/profile-photos', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/tools/review-reply', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/residential', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/commercial-office', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/bond-end-of-lease', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/post-construction', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/construction-site-clean-up', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/strata-common-areas', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/hard-floor-care', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/carpet-upholstery', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/window-cleaning', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/pressure-cleaning', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/roof-soft-washing', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/solar-panel-cleaning', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/healthcare-ndis-cleaning', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/medical-equipment-external', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/short-stay-turnover', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/car-detailing', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/appliance-cleaning', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/stone-terrazzo-care', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/garden-maintenance', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/real-estate-portfolio', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/pool-spa-servicing', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/pond-water-feature', changefreq: 'monthly', priority: 0.6 },
-    { url: '/cleaning/services/aquarium-maintenance', changefreq: 'monthly', priority: 0.6 },
-  ];
+  const SEO_DEFAULT_URLS: Array<{ url: string; changefreq: string; priority: number; lastmod?: string }> =
+    PUBLIC_MARKETING_PATHS.map(url => ({ url, changefreq: url === '/blog' ? 'daily' : 'weekly', priority: url === '/' ? 1.0 : 0.7 }));
 
   function escapeXml(str: string): string {
     return str
@@ -459,27 +379,13 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       .replace(/'/g, '&apos;');
   }
 
-  function getCanonicalBaseUrl(seoSettings: any, req?: Request): string {
-    const canonicalUrl = seoSettings?.canonicalBaseUrl
-      || process.env.CANONICAL_BASE_URL
-      || '';
+  // Published plugin readme legacy terms URL: fixed same-product redirect, no query propagation.
+  router.get("/scheduling-enquiries-terms", (_req: Request, res: Response) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.redirect(308, `${PUBLIC_MARKETING_ORIGIN}/plugins/scheduling-enquiries-manager/terms`);
+  });
 
-    if (canonicalUrl) {
-      return canonicalUrl.replace(/\/+$/, '');
-    }
-
-    if (req) {
-      const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-      const host = req.get('host');
-      if (host) {
-        return `${proto}://${host}`.replace(/\/+$/, '');
-      }
-    }
-
-    return '';
-  }
-
-  router.get("/sitemap.xml", async (req: Request, res: Response) => {
+  router.get("/sitemap.xml", async (_req: Request, res: Response) => {
     try {
       const seoSettings = await storage.getSeoSettings();
 
@@ -487,9 +393,9 @@ export function createPublicRoutes(ctx: RouteContext): Router {
         return res.status(404).send('Not Found');
       }
 
-      const baseUrl = getCanonicalBaseUrl(seoSettings, req);
+      const baseUrl = PUBLIC_MARKETING_ORIGIN;
 
-      const rawCustomUrls = (seoSettings?.sitemapUrls as any[]) || [];
+      const rawCustomUrls = Array.isArray(seoSettings?.sitemapUrls) ? seoSettings.sitemapUrls : [];
       const customUrls = rawCustomUrls.map((item: any) => {
         if (typeof item === 'string') {
           return { url: item, changefreq: 'weekly', priority: 0.5 };
@@ -499,11 +405,14 @@ export function createPublicRoutes(ctx: RouteContext): Router {
 
       const allUrls = [...SEO_DEFAULT_URLS];
       for (const customUrl of customUrls) {
-        const existingIndex = allUrls.findIndex(u => u.url === customUrl.url);
+        const url = normalizeMarketingSitemapUrl(customUrl?.url, baseUrl);
+        if (!url) continue;
+        const entry = { ...customUrl, url };
+        const existingIndex = allUrls.findIndex(u => u.url === url);
         if (existingIndex >= 0) {
-          allUrls[existingIndex] = customUrl;
+          allUrls[existingIndex] = entry;
         } else {
-          allUrls.push(customUrl);
+          allUrls.push(entry);
         }
       }
 
@@ -511,13 +420,13 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allUrls.map(u => {
-        const changefreq = u.changefreq || 'weekly';
-        const priority = typeof u.priority === 'number' ? u.priority.toFixed(1) : '0.5';
-        const fullUrl = u.url.startsWith('http') ? u.url : `${baseUrl}${u.url}`;
+        const changefreq = ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'].includes(u.changefreq) ? u.changefreq : 'weekly';
+        const priority = typeof u.priority === 'number' && Number.isFinite(u.priority) && u.priority >= 0 && u.priority <= 1 ? u.priority.toFixed(1) : '0.5';
+        const fullUrl = `${baseUrl}${u.url}`;
         return `  <url>
     <loc>${escapeXml(fullUrl)}</loc>
-    <lastmod>${u.lastmod || today}</lastmod>
-    <changefreq>${changefreq}</changefreq>
+    <lastmod>${escapeXml(typeof u.lastmod === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(u.lastmod) ? u.lastmod : today)}</lastmod>
+    <changefreq>${escapeXml(changefreq)}</changefreq>
     <priority>${priority}</priority>
   </url>`;
       }).join('\n')}
@@ -532,7 +441,7 @@ ${allUrls.map(u => {
     }
   });
 
-  router.get("/robots.txt", async (req: Request, res: Response) => {
+  router.get("/robots.txt", async (_req: Request, res: Response) => {
     try {
       const seoSettings = await storage.getSeoSettings();
 
@@ -540,18 +449,19 @@ ${allUrls.map(u => {
         return res.status(404).send('Not Found');
       }
 
-      const baseUrl = getCanonicalBaseUrl(seoSettings, req);
+      const baseUrl = PUBLIC_MARKETING_ORIGIN;
 
       const defaultRules = [
         {
           userAgent: '*',
-          allow: ['/', '/features', '/pricing', '/use-cases', '/integrations', '/cleaning', '/start-cleaning-business', '/cleaning-academy', '/expand-cleaning-business', '/cleaning-opportunities', '/cleaning-business-software', '/ai-for-cleaning-businesses', '/cleaning/tools', '/cleaning/training', '/cleaning/pricing', '/cleaning/quoting', '/cleaning/job-costing', '/cleaning/checklists', '/cleaning/recurring-services', '/cleaning/route-planning', '/cleaning/follow-up', '/plugins', '/plugins/scheduling-enquiries-manager', '/plugins/scheduling-enquiries-manager/free', '/plugins/scheduling-enquiries-manager/assistant', '/plugins/scheduling-enquiries-manager/team', '/plugins/scheduling-enquiries-manager/compatibility', '/plugins/scheduling-enquiries-manager/installation', '/plugins/scheduling-enquiries-manager/billing', '/plugins/scheduling-enquiries-manager/faq', '/plugins/scheduling-enquiries-manager/privacy', '/plugins/scheduling-enquiries-manager/terms', '/contact', '/blog', '/privacy', '/terms', '/cookies', '/cleaning/tools/quote-builder', '/cleaning/tools/job-cost-sheet', '/cleaning/tools/checklist-generator', '/cleaning/tools/service-pricing', '/cleaning/tools/job-profitability', '/cleaning/tools/recurring-revenue', '/cleaning/tools/route-cost', '/cleaning/tools/capacity-planner', '/cleaning/tools/booking-revenue', '/cleaning/tools/cash-flow', '/cleaning/tools/missed-calls', '/cleaning/tools/lead-conversion', '/cleaning/tools/invoice-follow-up', '/cleaning/tools/profile-photos', '/cleaning/tools/review-reply', '/cleaning/services/residential', '/cleaning/services/commercial-office', '/cleaning/services/bond-end-of-lease', '/cleaning/services/post-construction', '/cleaning/services/construction-site-clean-up', '/cleaning/services/strata-common-areas', '/cleaning/services/hard-floor-care', '/cleaning/services/carpet-upholstery', '/cleaning/services/window-cleaning', '/cleaning/services/pressure-cleaning', '/cleaning/services/roof-soft-washing', '/cleaning/services/solar-panel-cleaning', '/cleaning/services/healthcare-ndis-cleaning', '/cleaning/services/medical-equipment-external', '/cleaning/services/short-stay-turnover', '/cleaning/services/car-detailing', '/cleaning/services/appliance-cleaning', '/cleaning/services/stone-terrazzo-care', '/cleaning/services/garden-maintenance', '/cleaning/services/real-estate-portfolio', '/cleaning/services/pool-spa-servicing', '/cleaning/services/pond-water-feature', '/cleaning/services/aquarium-maintenance', '/blog/start-a-cleaning-business-first-customer', '/blog/cleaning-quotes-clear-scope-pricing', '/blog/expand-cleaning-business-new-service', '/blog/commercial-cleaning-recurring-quality', '/blog/cleaning-staff-training-job-readiness', '/blog/cleaning-job-costing-learn-from-actuals'],
-          disallow: ['/app/', '/admin/', '/api/']
+          allow: PUBLIC_MARKETING_PATHS,
+          disallow: ['/app/', '/admin/', '/api/', '/invoice-view/']
         }
       ];
 
-      const rules = (seoSettings?.robotsRules as any[]) || defaultRules;
-      const crawlDelay = seoSettings?.robotsCrawlDelay || 0;
+      const rules = defaultRules;
+      const rawDelay = seoSettings?.robotsCrawlDelay;
+      const crawlDelay = typeof rawDelay === 'number' && Number.isFinite(rawDelay) && rawDelay >= 0 && rawDelay <= 60 ? rawDelay : 0;
 
       let content = '';
       for (const rule of rules) {
@@ -575,9 +485,9 @@ ${allUrls.map(u => {
       res.send(content);
     } catch (error) {
       logger.error('Error generating robots.txt:', error);
-      const fallbackBaseUrl = getCanonicalBaseUrl(null, req);
+      const fallbackBaseUrl = PUBLIC_MARKETING_ORIGIN;
       res.setHeader('Content-Type', 'text/plain');
-      res.send(`User-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${fallbackBaseUrl}/sitemap.xml\n`);
+      res.send(`User-agent: *\nAllow: /\nDisallow: /app/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /invoice-view/\n\nSitemap: ${fallbackBaseUrl}/sitemap.xml\n`);
     }
   });
 

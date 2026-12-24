@@ -1,6 +1,6 @@
 /**
  * Workforce roster: scoped agent list and fixed MVP coordinator setup.
- * Detailed agent views remain unavailable until their server contract is mounted.
+ * Each agent's name opens its detail screen (AgentDetail.tsx).
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -23,6 +23,7 @@ import {
 } from "./workforce-screen-logic";
 
 export const ROSTER_QUERY_KEY = ["/api/workforce/agents"] as const;
+export const agentDetailHref = (agentId: string): string => `/app/workforce/agents/${encodeURIComponent(agentId)}`;
 
 async function fetchRoster(companyId: string, actorId: string): Promise<RosterItem[]> {
   const res = await apiRequest("GET", "/api/workforce/agents", undefined, { expectedCompanyId: companyId, expectedActorId: actorId });
@@ -113,7 +114,7 @@ export function RosterRow({ item }: { item: RosterItem }) {
         <Card className="p-5 text-lg">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-semibold leading-snug break-words">{item.name}</p>
+              <p className="font-semibold leading-snug break-words"><Link href={agentDetailHref(item.id)} className="underline underline-offset-4">{item.name}</Link></p>
               <p className="text-base text-muted-foreground break-words">Role: {item.roleId}</p>
               <p className="text-base text-muted-foreground">{teamLabel(item.teamId)}</p>
             </div>

@@ -1,6 +1,6 @@
 /**
  * ============================================================
- * © 2026 Titan Zero Private Limited
+ * © 2026 Titan Zero
  * Original Author: BTPL Engineering Team
  * Website: https://titanzero.io
  * Contact: Titan Zero contact form
@@ -11,7 +11,8 @@
  */
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
+import { SEOHead } from "@/components/landing/SEOHead";
 import { useBranding } from "@/components/BrandingProvider";
 
 export default function PrivacyPolicy() {
@@ -20,10 +21,11 @@ export default function PrivacyPolicy() {
 
   return (
     <div className="dark min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
+      <SEOHead title="Privacy Policy" description="Information about privacy policy for Titan Zero." ogSiteName="Titan Zero" noIndex noFollow />
       <nav className="border-b bg-background sticky top-0 z-50 backdrop-blur-md bg-background/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setLocation("/")}>
+            <Link href="/" aria-label="Titan Zero home" className="flex items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
               {currentLogo ? (
                 <img src={currentLogo} alt={branding.app_name} className="h-10 w-auto max-w-[180px] object-contain" data-testid="img-policy-logo" />
               ) : (
@@ -34,7 +36,7 @@ export default function PrivacyPolicy() {
                   <span className="text-2xl font-bold">{branding.app_name}</span>
                 </>
               )}
-            </div>
+            </Link>
             <Button variant="ghost" onClick={() => setLocation("/")} data-testid="button-back-home">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Home
@@ -49,7 +51,7 @@ export default function PrivacyPolicy() {
 
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3">1. About this policy</h2>
-            <p className="text-lg leading-relaxed">This policy explains how Titan Zero Private Limited (Titan Zero) handles personal information when you visit our website, use our cleaning-business platform, contact us, or take part in learning and training activities. We handle information in line with applicable Australian privacy requirements.</p>
+            <p className="text-lg leading-relaxed">This policy explains how Titan Zero handles personal information when you visit our website, use our cleaning-business platform, contact us, or take part in learning and training activities.</p>
           </section>
 
           <section className="mb-10">
@@ -91,7 +93,7 @@ export default function PrivacyPolicy() {
 
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3">7. Access, correction and complaints</h2>
-            <p className="text-lg leading-relaxed">You can request access to or correction of personal information, or make a privacy complaint, through the Contact page on titanzero.io. Include enough detail for us to identify the issue; we will assess and respond to your request or complaint. We may need to verify your identity and may retain information where the law permits or requires it. If you are not satisfied with how we handle your complaint, you may complain to the Office of the Australian Information Commissioner (OAIC).</p>
+            <p className="text-lg leading-relaxed">You can request access to or correction of personal information, or make a privacy complaint, through the <Link href="/contact" className="underline underline-offset-4">Contact page</Link>. Include enough detail for us to identify the issue; we will assess and respond to your request or complaint. We may need to verify your identity and may retain information where the law permits or requires it. If you are not satisfied with how we handle your complaint, you may complain to the Office of the Australian Information Commissioner (OAIC).</p>
           </section>
 
           <section className="mb-10">
@@ -101,7 +103,7 @@ export default function PrivacyPolicy() {
 
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3">9. Updates and contact</h2>
-            <p className="text-lg leading-relaxed">We may update this policy when our practices or the Service change. The current version and update date will be published on this page. For privacy questions, requests or complaints, use the Contact page on titanzero.io.</p>
+            <p className="text-lg leading-relaxed">We may update this policy when our practices or the Service change. The current version and update date will be published on this page. For privacy questions, requests or complaints, use the <Link href="/contact" className="underline underline-offset-4">Contact page</Link>.</p>
           </section>
         </article>
       </main>

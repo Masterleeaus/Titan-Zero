@@ -172,20 +172,20 @@ test("channels on with no providers registered logs one warning at mount, and no
 
 const COMPANY = "11111111-1111-4111-8111-111111111111";
 
-/** Drizzle-shaped stub for db.select().from().where().limit(). Counts queries; answers with rows or throws. */
+/** Drizzle-shaped stub for db.select().from().leftJoin().where().limit(). Counts queries; answers with rows or throws. */
 function stubDb(outcome: { rows?: unknown[]; error?: Error }) {
   const state = { queries: 0 };
+  const where = () => ({
+    limit: async () => {
+      state.queries += 1;
+      if (outcome.error) throw outcome.error;
+      return outcome.rows ?? [];
+    },
+  });
   const db = {
     select: () => ({
-      from: () => ({
-        where: () => ({
-          limit: async () => {
-            state.queries += 1;
-            if (outcome.error) throw outcome.error;
-            return outcome.rows ?? [];
-          },
-        }),
-      }),
+      // The lookup joins memberships since #471, so the stub answers with or without the join.
+      from: () => ({ where, leftJoin: () => ({ where }) }),
     }),
   };
   return { db: db as unknown as ChatbotWiringDeps["db"], state };

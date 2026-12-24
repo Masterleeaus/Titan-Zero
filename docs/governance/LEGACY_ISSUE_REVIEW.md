@@ -1,3 +1,15 @@
+# Historical review or release record — not current status
+
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489), [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707). One native cleaning-business operating system; six stages, three portals/five surfaces, 43 customer roles, five commercial segments. Historical source and compatibility names are not current architecture.
+
+This dated record is preserved in [Git history at the reviewed commit](https://github.com/Masterleeaus/Titan-Zero/blob/a07872a0faf156c273bfb1776489d4233f3b713d/docs/governance/LEGACY_ISSUE_REVIEW.md). It does not authorize retired product, identity, entitlement or deployment decisions. Check the current owning issues, exact main and #473 for readiness; use START_HERE for agent work. No old checklist is a release approval.
+
+---
+
+## Archived pre-23 December implementation or decision record
+
+> **Historical evidence; not current instruction, product scope, pricing, migration, authority or launch certification.** Preserve the original identifiers, commands, checks and decisions for traceability. Follow current architecture and verified owning issues above; no archived command grants permission to run or deploy anything.
+
 # Historical closed-issue review — cancelled 14 December 2026
 
 > This document is retained for audit history only. The owner cancelled the blanket retrospective audit. Do not use this table to reopen issues or require historic checklist completion. Preserve closed states unless current work proves a specific defect; track that defect in a new actionable issue linked to the current roadmap (#615).

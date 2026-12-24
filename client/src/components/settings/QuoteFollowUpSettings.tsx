@@ -8,7 +8,8 @@ import { apiRequest, ApiError } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
 import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { checkedOverdueChange, checkedOverdueConfiguration, nextOverdueAction, overdueChangePayload, overdueRunLabel, type OverdueTaskView } from "@/lib/overdue-task-settings";
-import { QUOTE_TASK_PATH, QUOTE_HISTORY_PATH, QUOTE_CONFIGURATION_PATH, checkedQuoteTask, checkedQuoteHistory, quoteMinimumPayload } from "@/lib/quote-task-settings";
+import { QUOTE_TASK_PATH, QUOTE_HISTORY_PATH, QUOTE_CONFIGURATION_PATH, QUOTE_VERSIONS_PATH, checkedQuoteTask, checkedQuoteHistory, checkedQuoteVersions, checkedQuoteRestore, quoteMinimumPayload } from "@/lib/quote-task-settings";
+import { overdueRestorePayload, type OverdueVersion } from "@/lib/overdue-version-history";
 
 function message(error: unknown): string {
   if (error instanceof ApiError) {
@@ -22,6 +23,7 @@ function message(error: unknown): string {
 /** Quote follow-up review: one internal task each morning for quotes waiting on a customer answer. */
 export function QuoteFollowUpSettings({ companyId, actorId }: { companyId: string; actorId: string }) {
   const [confirmation, setConfirmation] = useState<OverdueTaskView | null>(null);
+  const [restore, setRestore] = useState<{ selected: OverdueVersion; confirmed: OverdueTaskView } | null>(null);
   const [minimum, setMinimum] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -40,7 +42,7 @@ export function QuoteFollowUpSettings({ companyId, actorId }: { companyId: strin
   useEffect(() => {
     const sync = () => {
       try { checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), companyId, actorId); setSessionValid(true); }
-      catch { setSessionValid(false); setConfirmation(null); setNotice(""); }
+      catch { setSessionValid(false); setConfirmation(null); setRestore(null); setNotice(""); }
     };
     sync();
     window.addEventListener("storage", sync); window.addEventListener("focus", sync);
@@ -53,6 +55,14 @@ export function QuoteFollowUpSettings({ companyId, actorId }: { companyId: strin
     return checkedQuoteHistory(payload, companyId);
   }, retry: false, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true });
   const current = sessionValid && query.isSuccess ? query.data : null;
+  // Saved conditions, re-read whenever the settings revision changes.
+  const versions = useQuery({ queryKey: ["quote-task-versions", companyId, actorId, current?.revision], enabled: !!current && sessionValid, queryFn: async () => {
+    if (!current) throw new Error("No verified settings");
+    verifySession();
+    const payload: unknown = await (await apiRequest("GET", QUOTE_VERSIONS_PATH, undefined, scope)).json();
+    verifySession();
+    return checkedQuoteVersions(payload, current);
+  }, retry: false, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true });
   const action = current ? nextOverdueAction(current) : null;
   const locked = busy || query.isFetching || !sessionValid;
   const editable = !!current && ["not_configured", "draft", "paused"].includes(current.state);
@@ -71,6 +81,20 @@ export function QuoteFollowUpSettings({ companyId, actorId }: { companyId: strin
       setNotice(result.state === "paused" ? "Quote follow-up paused." : "Quote follow-up scheduled.");
     } catch (e) { setError(message(e)); }
     finally { setConfirmation(null); try { await query.refetch(); } finally { running.current = false; setBusy(false); } }
+  }
+  async function restoreVersion() {
+    if (!restore || locked || running.current) return;
+    running.current = true; setBusy(true); setNotice(""); setError("");
+    try {
+      const fresh = await read();
+      const body = overdueRestorePayload(restore.selected, restore.confirmed, fresh);
+      verifySession();
+      const payload: unknown = await (await apiRequest("PUT", QUOTE_VERSIONS_PATH, body, scope)).json();
+      verifySession();
+      checkedQuoteRestore(payload, fresh, restore.selected);
+      setNotice("Previous minimum restored as a new saved version. Enable the follow-up separately when ready.");
+    } catch (e) { setError(message(e)); }
+    finally { setRestore(null); try { await query.refetch(); } finally { running.current = false; setBusy(false); } }
   }
   async function saveMinimum() {
     if (!current || locked || running.current) return;
@@ -104,8 +128,8 @@ export function QuoteFollowUpSettings({ companyId, actorId }: { companyId: strin
       {!current.rolloutEnabled && <p className="text-sm text-muted-foreground">This automation is not enabled for your business yet. You can still pause a saved schedule.</p>}
     </div>}
     <div className="flex flex-wrap gap-2">
-      {action && !confirmation && <Button disabled={locked} onClick={() => { if (current) { setConfirmation(current); setError(""); setNotice(""); } }}>{action === "pause" ? "Pause follow-up" : "Enable follow-up"}</Button>}
-      <Button variant="outline" disabled={locked} onClick={() => { setConfirmation(null); setNotice(""); setError(""); void query.refetch(); }}>Reload settings</Button>
+      {action && !confirmation && <Button disabled={locked} onClick={() => { if (current) { setConfirmation(current); setRestore(null); setError(""); setNotice(""); } }}>{action === "pause" ? "Pause follow-up" : "Enable follow-up"}</Button>}
+      <Button variant="outline" disabled={locked} onClick={() => { setConfirmation(null); setRestore(null); setNotice(""); setError(""); void query.refetch(); }}>Reload settings</Button>
     </div>
     {confirmation && sessionValid && <div className="space-y-3 rounded-md border p-3">
       <p className="font-medium">{nextOverdueAction(confirmation) === "pause" ? "Pause the daily quote follow-up?" : "Enable the daily quote follow-up?"}</p>
@@ -122,6 +146,23 @@ export function QuoteFollowUpSettings({ companyId, actorId }: { companyId: strin
       {!editable && <p className="text-xs text-muted-foreground">Pause the follow-up before changing the minimum.</p>}
       <Button type="submit" variant="outline" disabled={locked || !editable || !Number.isInteger(requested) || requested < 1 || requested > 1000 || requested === current.minimumCount}>Save minimum</Button>
     </form>}
+    {sessionValid && current && <div className="space-y-2 border-t pt-4" data-testid="quote-version-history">
+      <h3 className="font-medium">Saved minimums</h3>
+      <p className="text-xs text-muted-foreground">Last 20 saved settings. Restoring an earlier minimum saves it as a new version, keeps the history and doesn't turn the follow-up on.</p>
+      {versions.isError && <p role="alert">Saved settings history unavailable. You can still pause the follow-up.</p>}
+      {versions.isFetching && <p role="status">Checking saved settings…</p>}
+      {!versions.isFetching && versions.isSuccess && versions.data.length === 0 && <p className="text-sm">No saved versions yet.</p>}
+      {!versions.isFetching && versions.isSuccess && versions.data.map(v => <div key={v.version} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3 text-sm">
+        <div><p>At least {v.minimumCount} waiting {v.minimumCount === 1 ? "quote" : "quotes"}</p><p className="text-xs text-muted-foreground">Version {v.version}{v.version === current.version ? " · Current" : ""} · {new Date(v.createdAt).toLocaleString()}</p></div>
+        {v.version !== current.version && <Button variant="outline" size="sm" disabled={locked || !["draft", "paused"].includes(current.state)} onClick={() => { setRestore({ selected: v, confirmed: current }); setConfirmation(null); setNotice(""); setError(""); }}>Restore minimum</Button>}
+      </div>)}
+      {!["draft", "paused"].includes(current.state) && versions.isSuccess && versions.data.length > 1 && <p className="text-xs text-muted-foreground">Pause the follow-up before restoring an earlier minimum.</p>}
+      {restore && <div className="space-y-2 rounded border p-3">
+        <p>Restore the minimum of {restore.selected.minimumCount} from version {restore.selected.version}? The follow-up stays off until you enable it.</p>
+        <div className="flex flex-wrap gap-2"><Button disabled={locked || JSON.stringify(current) !== JSON.stringify(restore.confirmed)} onClick={() => void restoreVersion()}>Confirm restore</Button><Button variant="outline" disabled={busy} onClick={() => setRestore(null)}>Cancel</Button></div>
+        {JSON.stringify(current) !== JSON.stringify(restore.confirmed) && <p role="alert">Settings changed. Cancel and review the new settings.</p>}
+      </div>}
+    </div>}
     {sessionValid && <div className="space-y-2 border-t pt-4" data-testid="quote-task-history">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Recent runs</h3>
         <Button type="button" variant="outline" size="sm" disabled={history.isFetching} onClick={() => void history.refetch()}>Refresh history</Button></div>

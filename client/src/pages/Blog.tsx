@@ -141,13 +141,13 @@ export default function Blog() {
       <SEOHead
         title="Blog & Resources"
         description={`Stay ahead with the latest cleaning business learning, pricing and operating guides from ${branding.app_name}.`}
-        canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/blog` : undefined}
-        ogImage={seoSettings?.defaultOgImage || undefined}
+        canonicalUrl="https://titanzero.io/blog"
+        ogImage="https://titanzero.io/images/titan-zero-commercial.webp"
         keywords={[
           "cleaning businesses",
           "cleaning service delivery",
-          "voice automation blog",
-          "AI customer service",
+          "cleaning service pricing",
+          "cleaning staff development",
           "case studies",
           "product updates",
         ]}
@@ -195,7 +195,7 @@ export default function Blog() {
                 className="text-xl text-muted-foreground leading-relaxed"
                 data-testid="subheading-blog"
               >
-                {t("landing.blogPage.subtitle")}
+                Explore cleaning business guides for service scope, quoting, staff learning and daily operations.
               </p>
             </motion.div>
           </div>
@@ -286,45 +286,11 @@ export default function Blog() {
           </div>
         </section>
 
-        <section
-          className="py-16 md:py-24 bg-muted/30"
-          data-testid="section-newsletter"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="max-w-2xl mx-auto text-center space-y-6"
-            >
-              <h2
-                className="text-3xl md:text-4xl font-bold"
-                data-testid="heading-newsletter"
-              >
-                {t("landing.blogPage.newsletter.title")}
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                {t("landing.blogPage.newsletter.subtitle")}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-                <Input
-                  type="email"
-                  placeholder={t("landing.blogPage.newsletter.emailPlaceholder")}
-                  className="flex-1"
-                  data-testid="input-newsletter-email"
-                />
-                <Button
-                  className="bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-slate-200 dark:text-slate-900"
-                  data-testid="button-subscribe"
-                >
-                  {t("landing.blogPage.newsletter.subscribe")}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t("landing.blogPage.newsletter.disclaimer")}
-              </p>
-            </motion.div>
+        <section className="py-16 md:py-24 bg-muted/30" data-testid="section-contact-guidance">
+          <div className="max-w-3xl mx-auto px-4 text-center space-y-5">
+            <h2 className="text-3xl md:text-4xl font-bold">Discuss your cleaning business</h2>
+            <p className="text-lg text-muted-foreground">Have a question about a service, training or the next step in your business?</p>
+            <Button asChild><Link href="/contact">Contact Titan Zero</Link></Button>
           </div>
         </section>
       </main>

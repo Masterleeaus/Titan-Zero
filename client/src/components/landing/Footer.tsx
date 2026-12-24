@@ -34,6 +34,7 @@ const helpLinks = [
   { href: "/plugins/scheduling-enquiries-manager/terms", label: "Plugin terms" },
   { href: "/privacy", label: "Titan Zero privacy" },
   { href: "/terms", label: "Titan Zero terms" },
+  { href: "/cookies", label: "Titan Zero cookies" },
 ];
 
 function LinkList({ title, links }: { title: string; links: Array<{ href: string; label: string }> }) {
@@ -53,10 +54,10 @@ export function Footer() {
     <footer className="border-t border-[#232A33] bg-[#0B0D10] px-5 py-10 text-[#F0F3F6] sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <a href="https://titanzero.io" aria-label="Titan Zero marketing site" className="inline-flex items-center gap-3">
+          <Link href="/" aria-label="Titan Zero home" className="inline-flex items-center gap-3 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
             <img src={logo} alt={branding.app_name || "Titan Zero"} className="h-9 w-auto max-w-[150px] object-contain" />
             <span className="text-sm font-semibold tracking-wide">Titan Zero</span>
-          </a>
+          </Link>
           <p className="max-w-md text-sm leading-6 text-[#8B95A5]">A connected operating workspace for cleaning businesses, from enquiry through field work and finance.</p>
         </div>
         <nav aria-label="Footer navigation" className="grid gap-7 border-t border-[#232A33] pt-6 sm:grid-cols-2 lg:grid-cols-3">

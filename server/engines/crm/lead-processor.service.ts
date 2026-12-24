@@ -23,11 +23,13 @@
  * Calls that don't meet any criteria are not added to CRM.
  */
 
-import { db } from '../../db';
+import { db, pool } from '../../db';
 import { leads, calls, plivoCalls, twilioOpenaiCalls, sipCalls, appointments, AI_LEAD_CATEGORIES, type AILeadCategory, type Appointment, type InsertLead } from '@shared/schema';
 import { CRMStorage } from '../../storage/crm-storage';
 import { eq, and, or, sql } from 'drizzle-orm';
 import { logger } from '../../utils/logger';
+import { createPostgresLeadInboxStore } from '../../connectors/leads/intake-lead-pg';
+import { saveCallLead } from '../../connectors/leads/call-lead';
 
 /** Row shape read from ve_sessions (Custom Voice Engine). */
 interface VeSessionRow {
@@ -333,6 +335,13 @@ export class CRMLeadProcessor {
       if (!qualification.qualified) {
         logger.info(`${this.LOG_PREFIX} Call ${callData.id} does not qualify for CRM (no category matched)`);
         return { leadId: null, qualification };
+      }
+
+      // One Lead Inbox (#1358): every qualified call with a company becomes a native inbox lead.
+      try {
+        await saveCallLead(createPostgresLeadInboxStore({ pool }), callData, { category: qualification.category, nextAction: this.generateNextAction(qualification) });
+      } catch (inboxError) {
+        logger.error(`${this.LOG_PREFIX} Failed to save call ${callData.id} to the Lead Inbox:`, inboxError);
       }
 
       // Update call classification to match calculated category

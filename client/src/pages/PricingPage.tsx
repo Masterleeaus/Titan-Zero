@@ -1,23 +1,22 @@
 import { ProductPage } from "@/components/landing/ProductPage";
+import { marketingPlans } from "@/lib/marketing-plans";
 
 export default function PricingPage() {
   return <ProductPage
     path="/pricing"
-    eyebrow="One platform · one subscription"
-    title="Start where you are. Keep one system as your cleaning business grows."
-    description="Begin with free learning and business tools. Add reactive assistance or a governed AI workforce through one Titan Zero subscription across the native platform and connected WordPress workflow."
-    intro="Free, Assistant and Team give you a clear progression. Managed AI works across Titan Zero and Scheduling & Enquiries Manager, with owner-set business budgets and request limits."
-    actionLabel="Choose your pathway"
-    actionHref="/start-cleaning-business"
+    eyebrow="One platform · one company subscription"
+    title="Choose the plan that fits your cleaning business."
+    description="Start with independent local Smart Tasks, then explore the right operating scope as your business grows."
+    intro="Five commercial segments describe the scope of each business. Assistant and Team are AI capabilities, not separate purchases. Plan terms, included limits and any fees are confirmed before purchase."
+    actionLabel="Explore the free plugin"
+    actionHref="/plugins/scheduling-enquiries-manager/free"
     sections={[
-      { title: "Free · Learn and prepare", description: "Build confidence, explore service opportunities and work through the business basics.", points: ["Cleaning learning pathways and practical starter resources.", "Cleaning business calculators for pricing, costs, capacity and revenue planning.", "Standalone WordPress bookings, customers, enquiries and local Smart Tasks.", "A useful way to get started before adding connected assistance."] },
-      { title: "Assistant · Get support as you work", description: "Ask for help with the next customer, job or business decision.", points: ["Reactive guidance and drafts grounded in your authorised business context.", "Support for learning, quoting, customer communication, operations and expansion planning.", "One connected subscription across Titan Zero and the WordPress plugin.", "People confirm consequential customer and financial actions."] },
-      { title: "Team · Delegate routine coordination", description: "Add a governed AI workforce to Sales, Operations and Finance work.", points: ["Role-based teams coordinate bounded business routines.", "Owner controls for budgets, approvals, pause, stop and escalation.", "Shared activity and receipts across native and connected workflows.", "Scale operations across services, staff and locations."] },
-      { title: "One subscription. Managed AI across both.", description: "Keep assistance connected to the same business whether work begins in Titan Zero or on your WordPress site.", points: ["One Titan Zero subscription covers connected native and WordPress experiences.", "Titan Zero manages AI processing; the business sets a monthly budget and request limits.", "Your chosen plan follows the business across connected workflows.", "Local WordPress booking remains independently usable without a Titan Zero subscription."] },
-      { title: "Learning and business growth", description: "Use the academy, launch pathway and specialist expansion modules to build a stronger business.", cards: [
-        { title: "Start a cleaning business", description: "Plan the offer, costs, pricing and first customers.", href: "/start-cleaning-business" },
-        { title: "Train staff", description: "Build service skills and connect learning to operational procedures.", href: "/cleaning-academy" },
-        { title: "Expand services", description: "Assess specialist opportunities and prepare the team and operation.", href: "/expand-cleaning-business" },
+      { title: "Five business segments", description: "Free — Smart Tasks, Solo Operator, Small Team, Large Team and Multi-Location / Multi-Site cover different business sizes and operating needs.", cards: marketingPlans.map(plan => ({ title: plan.name, description: plan.detail })) },
+      { title: "One company subscription, shared AI controls", description: "One subscription is the intended commercial authority across the native platform and paired WordPress site. Managed AI or explicitly selected BYOK follow the same owner-approved monthly company budget and request limits.", points: ["Local WordPress bookings and records remain independent of paid access.", "Connected features require site consent, verified entitlement and relevant permissions.", "Assistant handles reactive questions and drafts; Team coordinates approved, scoped routines.", "Missing budget, permission or approval stops the affected AI action. Outgoing money transfers always require fresh exact-transaction owner approval."] },
+      { title: "Learn, launch and expand", description: "Find the right starting point for the services you offer and the customers you serve.", cards: [
+        { title: "Start a cleaning business", description: "Plan the offer, costs and first customers.", href: "/start-cleaning-business" },
+        { title: "Explore training", description: "Review the 23 cleaning and adjacent service tracks.", href: "/cleaning-academy" },
+        { title: "Expand services", description: "Assess specialist opportunities and delivery readiness.", href: "/expand-cleaning-business" },
       ]},
     ]}
   />;

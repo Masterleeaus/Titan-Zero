@@ -68,8 +68,8 @@ export default function BlogPost() {
         <SEOHead
           title={t("landing.blogPost.notFound.title")}
           description={t("landing.blogPost.notFound.description")}
-          canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/blog` : undefined}
-          ogImage={seoSettings?.defaultOgImage || undefined}
+
+          ogImage="https://titanzero.io/images/titan-zero-commercial.webp"
           ogSiteName={branding.app_name}
           twitterSite={seoSettings?.twitterHandle || undefined}
           twitterCreator={seoSettings?.twitterHandle || undefined}
@@ -77,7 +77,7 @@ export default function BlogPost() {
           bingVerification={seoSettings?.bingVerification || undefined}
           facebookAppId={seoSettings?.facebookAppId || undefined}
           structuredDataOrg={seoSettings?.structuredDataOrg}
-          noIndex={true}
+          noIndex noFollow
         />
         <Navbar />
         <main className="dark min-h-screen bg-[#0B0D10] pt-16 text-[#F0F3F6] flex items-center justify-center">
@@ -101,8 +101,8 @@ export default function BlogPost() {
       <SEOHead
         title={article.title}
         description={article.excerpt}
-        canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/blog/${slug}` : undefined}
-        ogImage={seoSettings?.defaultOgImage || undefined}
+        canonicalUrl={"https://titanzero.io/blog/" + article.slug}
+        ogImage={"https://titanzero.io"+article.image}
         keywords={[
           article.category,
           "cleaning business training",

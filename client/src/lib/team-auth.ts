@@ -4,6 +4,7 @@
  */
 
 import { AuthUnavailableError, withAuthDeadline } from './auth-transport';
+import { purgePwaCaches } from './pwa';
 
 const STORAGE_KEYS = {
   TEAM_TOKEN: 'team_member_token',
@@ -197,6 +198,7 @@ export const TeamAuth = {
   },
 
   clearAuth(): boolean {
+    void purgePwaCaches();
     const tokenRemoved = this.removeToken();
     safeRemoveItem(STORAGE_KEYS.TEAM_MEMBER_DATA);
     safeRemoveItem(STORAGE_KEYS.TEAM_DATA);

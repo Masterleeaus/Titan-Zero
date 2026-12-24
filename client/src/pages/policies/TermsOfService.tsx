@@ -1,6 +1,6 @@
 /**
  * ============================================================
- * © 2026 Titan Zero Private Limited
+ * © 2026 Titan Zero
  * Original Author: BTPL Engineering Team
  * Website: https://titanzero.io
  * Contact: Titan Zero contact form
@@ -11,7 +11,8 @@
  */
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
+import { SEOHead } from "@/components/landing/SEOHead";
 import { useBranding } from "@/components/BrandingProvider";
 
 export default function TermsOfService() {
@@ -20,10 +21,11 @@ export default function TermsOfService() {
 
   return (
     <div className="dark min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
+      <SEOHead title="Terms of Service" description="Information about terms of service for Titan Zero." ogSiteName="Titan Zero" noIndex noFollow />
       <nav className="border-b bg-background sticky top-0 z-50 backdrop-blur-md bg-background/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setLocation("/")}>
+            <Link href="/" aria-label="Titan Zero home" className="flex items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
               {currentLogo ? (
                 <img src={currentLogo} alt={branding.app_name} className="h-10 w-auto max-w-[180px] object-contain" data-testid="img-policy-logo" />
               ) : (
@@ -34,7 +36,7 @@ export default function TermsOfService() {
                   <span className="text-2xl font-bold">{branding.app_name}</span>
                 </>
               )}
-            </div>
+            </Link>
             <Button variant="ghost" onClick={() => setLocation("/")} data-testid="button-back-home">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Home
@@ -112,8 +114,8 @@ export default function TermsOfService() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3">12. Governing law and contact</h2>
-            <p className="text-lg leading-relaxed">These terms are governed by the laws applicable in Victoria, Australia, subject to any mandatory consumer protections that apply where you live. For questions or complaints, use the Contact page on titanzero.io.</p>
+            <h2 className="text-2xl font-bold mb-3">12. Contact and mandatory rights</h2>
+            <p className="text-lg leading-relaxed">Mandatory consumer protections that apply to you are not excluded by these terms. For questions or complaints, use the <Link href="/contact" className="underline underline-offset-4">Contact page</Link>.</p>
           </section>
         </article>
       </main>

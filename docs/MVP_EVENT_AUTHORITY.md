@@ -1,6 +1,6 @@
 # MVP event authority and delivery inventory
 
-Refs #196, #613, #722, #735, #737, #473. Source reviewed at [0a49948](https://github.com/Masterleeaus/Supercharged/tree/0a49948c60237fc4cb8eb92a352edeafb170e774). This is a source inventory and integration boundary, not a deployed event bus or proof of delivery. Supercharged alone owns business records. Central/Scheduled mirrors and broad external bridge delivery are not MVP authorities.
+Refs #196, #613, #722, #735, #737, #473. Source reviewed at [0a49948](https://github.com/Masterleeaus/Supercharged/tree/0a49948c60237fc4cb8eb92a352edeafb170e774). This is a source inventory and integration boundary, not a deployed event bus or proof of delivery. Titan Zero alone owns business records. Central/Scheduled mirrors and broad external bridge delivery are not MVP authorities.
 
 ## Existing producers and consumers
 

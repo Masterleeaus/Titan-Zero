@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useBranding } from "@/components/BrandingProvider";
 import { AuthStorage } from "@/lib/auth-storage";
 import { LandingLanguageSelector } from "@/components/LandingLanguageSelector";
+import { resolveMarketingAppLink } from "@/lib/landing-seo";
 
 // Route theme map: determines if page hero is dark or light background
 const routeThemeMap: Record<string, "dark" | "light"> = {
@@ -166,27 +167,18 @@ export function Navbar() {
 
   const handleSignIn = () => {
     setIsMobileMenuOpen(false);
-    if (isAuthenticated) {
-      window.location.href = isAdmin ? "/admin" : "/app";
-    } else {
-      setLocation("/login");
-    }
+    const destination = resolveMarketingAppLink(window.location.hostname, isAuthenticated ? (isAdmin ? "/admin" : "/app") : "/login");
+    if (destination.startsWith("https://") || isAuthenticated) window.location.href = destination;
+    else setLocation(destination);
   };
 
-  const handleGetStarted = () => {
-    setIsMobileMenuOpen(false);
-    if (isAuthenticated) {
-      window.location.href = isAdmin ? "/admin" : "/app";
-    } else {
-      setLocation("/login");
-    }
-  };
+  const handleGetStarted = handleSignIn;
 
   return (
     <nav
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${
         isScrolled 
-          ? "bg-[#0B0D10]/95 backdrop-blur-xl shadow-lg border-b border-[#232A33]" 
+          ? "bg-[#0B0D10]/95 backdrop-blur-xl shadow-lg border-b border-[#232A33]"
           : "bg-transparent"
       }`}
       data-testid="navbar"
@@ -195,7 +187,8 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16">
           <motion.a
             href="/"
-            className="flex items-center gap-2.5"
+            aria-label="Titan Zero home"
+            className="flex items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 400 }}
             data-testid="link-logo"
@@ -241,7 +234,7 @@ export function Navbar() {
 
           <div className="hidden lg:flex items-center gap-2">
             <LandingLanguageSelector needsLightText={needsLightText} />
-<Button
+            <Button
               onClick={handleSignIn}
               data-testid="button-nav-signin"
               className="bg-brand text-brand-foreground font-medium rounded-full px-6"
@@ -332,7 +325,7 @@ export function Navbar() {
                     <span className="text-sm text-gray-400">{t('common.language')}</span>
                     <LandingLanguageSelector needsLightText={true} />
                   </div>
-<Button
+            <Button
                     className="w-full justify-center h-10 bg-brand text-brand-foreground font-medium rounded-full"
                     onClick={handleSignIn}
                     data-testid="button-mobile-signin"

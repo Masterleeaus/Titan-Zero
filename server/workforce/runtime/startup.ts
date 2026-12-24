@@ -28,6 +28,7 @@ import type { RoleCatalogue } from '../catalogue/loader.ts';
 import { getActiveCatalogue } from '../catalogue/startup.ts';
 import type { CustomerEmailSend } from '../tools/customer-email.ts';
 import type { TeamAutonomyEvidence } from './team-autonomy-evidence.ts';
+import type { TeamGrantConsumer } from '../../modules/approvals/earned-autonomy-team-grants.ts';
 import type { ReadStore, TenantReadBinding } from '../tools/read-handlers.ts';
 import type { AvailabilityBinding } from '../tools/canonical-availability-read.ts';
 import type { KnowledgeSearchPort } from './knowledge-retrieval.ts';
@@ -103,6 +104,8 @@ export interface WorkforceStartupDeps {
   customerEmail?: CustomerEmailSend | null;
   /** Earned-autonomy writer for approved team emails. undefined: the production path uses PostgreSQL. null: off. */
   teamAutonomyEvidence?: TeamAutonomyEvidence | null;
+  /** Dispatch check for owner autonomy grants on team emails. undefined: PostgreSQL on the production path. null: off. */
+  teamGrant?: TeamGrantConsumer | null;
   now?: () => Date;
   /** How often the scheduler is ticked. Defaults to one minute. */
   tickMs?: number;
@@ -218,6 +221,17 @@ async function availabilityReadsDefault(): Promise<AvailabilityBinding | undefin
     return createTenantAvailabilityBinding({ pool: pool as unknown as TenantPool });
   } catch {
     return undefined;
+  }
+}
+
+/** Dispatch check for owner autonomy grants on team emails (migration 0096). Null when a module cannot load. */
+async function teamGrantDefault(): Promise<TeamGrantConsumer | null> {
+  try {
+    const { pool } = await import('../../db.ts');
+    const { createTeamGrantConsumer } = await import('../../modules/approvals/earned-autonomy-team-grants.ts');
+    return createTeamGrantConsumer(pool as unknown as TenantPool);
+  } catch {
+    return null;
   }
 }
 
@@ -408,6 +422,9 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
       let teamAutonomyEvidence: TeamAutonomyEvidence | null = null;
       if (deps.teamAutonomyEvidence !== undefined) teamAutonomyEvidence = deps.teamAutonomyEvidence;
       else if (deps.store === undefined && customerEmail !== null) teamAutonomyEvidence = await teamAutonomyEvidenceDefault();
+      let teamGrant: TeamGrantConsumer | null = null;
+      if (deps.teamGrant !== undefined) teamGrant = deps.teamGrant;
+      else if (deps.store === undefined && customerEmail !== null) teamGrant = await teamGrantDefault();
       let courseKnowledgeSearch = deps.courseKnowledgeSearch;
       if (deps.publishedAcademy !== undefined) {
         // A failed curriculum mount must not prevent unrelated business operations.
@@ -423,6 +440,7 @@ export async function startWorkforceRuntime(deps: WorkforceStartupDeps = {}): Pr
       runtime = composeWorkforceRuntime({
         store,
         ...(teamAutonomyEvidence !== null ? { teamAutonomyEvidence } : {}),
+        ...(teamGrant !== null ? { teamGrant } : {}),
         ...(customerEmail !== null ? { customerEmail } : {}),
         ...(dutyClaims !== undefined ? { dutyClaims } : {}),
         catalogue,

@@ -40,6 +40,38 @@ export function createCompanyAiBudgetStore(pool: TenantPool) {
         return readCompanyAiBudget(db,companyId);
       },{appRole:'desk_app'});
     },
+    async readUsage(companyId:string,actor:string){
+      checkActor(actor);
+      return withTenant(pool,companyId,async db=>{
+        // Same lock as reservation, settlement and cap changes. Sample UTC after locking.
+        await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1::uuid::text,710))",[companyId]);
+        const {rows:roles}=await db.query<{role:unknown}>('SELECT public.business_actor_role($1::uuid,$2) AS role',[companyId,actor]);
+        if(roles.length!==1||roles[0].role!=='owner')throw Object.assign(Error('Owner required'),{code:'42501'});
+        const {rows:days}=await db.query<{day:unknown}>("SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD') AS day");
+        const day=days[0]?.day;
+        if(days.length!==1||typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day+'T00:00:00Z'))||new Date(day+'T00:00:00Z').toISOString().slice(0,10)!==day)throw Error('Invalid UTC day');
+        const budget=await readCompanyAiBudget(db,companyId);
+        const {rows}=await db.query<Record<string,unknown>>(`SELECT
+          COALESCE(SUM(accounted_tokens),0)::text AS tokens,
+          COALESCE(SUM(accounted_micros) FILTER(WHERE price_currency='AUD'),0)::text AS aud_micros,
+          COUNT(*) FILTER(WHERE price_currency IS DISTINCT FROM 'AUD')::text AS unknown_currency,
+          COUNT(*) FILTER(WHERE actual_input_tokens IS NULL)::text AS unobserved,
+          COUNT(*) FILTER(WHERE outcome IS NULL)::text AS pending
+          FROM public.workforce_model_budget
+          WHERE company_id=$1::uuid AND budget_day BETWEEN $2::date AND $3::date`,[companyId,day.slice(0,8)+'01',day]);
+        const row=rows[0];
+        if(rows.length!==1||!row)throw Error('Invalid ledger summary');
+        const read=(key:string):string=>{
+          const value=row[key];
+          if(typeof value!=='string'||!/^(0|[1-9][0-9]*)$/.test(value))throw Error('Invalid ledger summary');
+          return value;
+        };
+        const accountedTokens=read('tokens'),accountedAudMicros=read('aud_micros'),
+          unknownCurrencyAttempts=read('unknown_currency'),unobservedAttempts=read('unobserved'),pendingAttempts=read('pending');
+        if(BigInt(pendingAttempts)>BigInt(unobservedAttempts))throw Error('Invalid reservation summary');
+        return {day,budget,accountedTokens,accountedAudMicros,unknownCurrencyAttempts,unobservedAttempts,pendingAttempts};
+      },{appRole:'desk_app'});
+    },
     async set(companyId:string,actor:string,input:BudgetChange):Promise<CompanyAiBudget>{
       checkActor(actor);
       if(!input||Object.getPrototypeOf(input)!==Object.prototype||Reflect.ownKeys(input).length!==3||

@@ -1,5 +1,16 @@
 # Supercharged Installation Guide
 
+## Current Titan Zero installation and update entry point
+
+> **Current architecture — 23 December 2026:** [Final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md), [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615), [#489](https://github.com/Masterleeaus/Titan-Zero/issues/489) and [#707](https://github.com/Masterleeaus/Titan-Zero/issues/707) govern. One native application and release, native identity and PostgreSQL; titanzero.io public marketing, titanzero.pro authenticated app. The integrated Titan Zero landing pages are the launch target; the separate website repository is a content/image donor, not a required launch deployment. Verify actual hostname routing on staging; do not infer server state.
+
+Use the checked-in [deployment procedure](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/DEPLOY_PROCEDURE.md), [first-admin setup](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/INSTALLER_FIRST_BOOT.md), [staging acceptance](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MVP_STAGING_ACCEPTANCE.md), [backup plan](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/BACKUP_PLAN.md) and [migration rollback](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/MIGRATION_ROLLBACK.md). Inspect the actual release SHA, environment and service configuration; preserve environment secrets, persistent data and PostgreSQL. Never reinstall or apply historical ZIP/SQL instructions to a live system. #473 and #702 own verification. This is a navigation guide, not authorization to deploy.
+
+Historical package/setup record: [original file](https://github.com/Masterleeaus/Titan-Zero/blob/02ae3e10930d67cc3badad10d55147a59450030c/INSTALLATION.md).
+
+## Archived compatibility record (not a current runbook)
+
+
 > **Historical source/evidence only.** This file records a prior implementation or package; it does not authorize deployment or revive the previous product. Current product scope is [here](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md); use START_HERE and #473 for current release work.
 
 > **Historical compatibility guide, not a current runbook.** The legacy title and examples below are preserved for source and migration reference. Do not use the archived ZIP, database, or server steps to install or update Titan Zero.

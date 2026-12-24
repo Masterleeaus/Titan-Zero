@@ -70,7 +70,7 @@ Even in kept packages these were not copied: `vendor/`, `node_modules/`, build o
 | Titan-Forge-v0.9.0-alpha.8-Agent06-Pass6-Provider-Health-Execution-Cumulative | 239 | App and tool builder. Post-MVP. |
 | Titan-MCP-v1.5.14-Agent06-Pass6-Provider-Health-Execution-Cumulative | 160 | MCP tool gateway. Post-MVP connector work. |
 | Titan-Prime-v0.4.0-Pass5-Runtime-Availability-Handoff-Cumulative | 116 | Gateway and persistence prototype. Not needed for MVP. |
-| TitanKnowledgeAuthority-Production-Orchestration-Operations-v1.6-Installer-1.7.8-Cumulative | 136 | Knowledge authority engine. Advanced retrieval is post-MVP (#637). |
+| TitanKnowledgeAuthority-Production-Orchestration-Operations-v1.6-Installer-1.7.8-Cumulative | 136 | Knowledge authority engine. Advanced retrieval is post-MVP (#615). |
 | TitanNexus-Production-Orchestration-Operations-v1.6-Installer-1.7.8-Cumulative | 242 | Cross-engine orchestration. Not needed while one runtime coordinates three teams. |
 | TitanRewind-Production-Orchestration-Operations-v1.6-Installer-1.7.8-Cumulative | 340 | Rollback and replay engine. Post-MVP. |
 | AuditLog-Pass4-Source | 33 | Quality and Compliance team (inspections, complaints, feedback, audits). Post-MVP; includes third-party vendor code that must not be copied. |
