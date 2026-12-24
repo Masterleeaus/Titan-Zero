@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Link, useRoute } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { ArrowLeft, ArrowRight, Printer, RotateCcw } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { SEOHead } from "@/components/landing/SEOHead";
+import { isUnapprovedPluginMarketingPath } from "@shared/public-plugin-pages";
 
 type Service = {
   slug: string;
@@ -45,8 +46,10 @@ const money = (n: number) => new Intl.NumberFormat("en-AU", { style: "currency",
 const num = (value: string) => Number(value) || 0;
 
 function Shell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  const [location] = useLocation();
+  const unapprovedPath = isUnapprovedPluginMarketingPath(location);
   return <div className="min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
-    <SEOHead title={title + " | Titan Zero"} description={description} canonicalUrl={"https://titanzero.pro" + (typeof window !== "undefined" ? window.location.pathname : "")} ogSiteName="Titan Zero" keywords={["cleaning business tools", "cleaning operations", "Titan Zero"]} />
+    <SEOHead title={title + " | Titan Zero"} description={description} canonicalUrl={unapprovedPath ? undefined : "https://titanzero.io" + location} ogImage="https://titanzero.io/images/titan-zero-commercial.webp" ogSiteName="Titan Zero" noIndex={unapprovedPath} noFollow={unapprovedPath} keywords={["cleaning business tools", "cleaning operations", "Titan Zero"]} />
     <Navbar />
     <main className="px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
       <div className="mx-auto max-w-7xl">

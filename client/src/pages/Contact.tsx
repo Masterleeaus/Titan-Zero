@@ -96,11 +96,11 @@ const ContactInfoItem = ({ icon: Icon, label, value, href, testId }: ContactInfo
   </motion.div>
 );
 
-const faqItemKeys = [
-  { id: "faq-1", key: "responseTime" },
-  { id: "faq-2", key: "scheduleDemo" },
-  { id: "faq-3", key: "customIntegrations" },
-  { id: "faq-4", key: "paymentMethods" }
+const contactFaq = [
+  { id: "faq-1", question: "What can I ask about?", answer: "Ask about starting or operating a cleaning business, training scope, a platform workflow or support with your current setup." },
+  { id: "faq-2", question: "Can I discuss a plan for my business?", answer: "Yes. Tell us about your service area, team and what you need. Applicable plan terms and feature access are confirmed separately before purchase." },
+  { id: "faq-3", question: "Can I connect a WordPress site?", answer: "The independent Scheduling & Enquiries Manager plugin has local booking and enquiry tools. Any optional native connection requires verified pairing, permissions and entitlement." },
+  { id: "faq-4", question: "Where can I ask about fees or billing?", answer: "Use this form for questions about your specific business. No payment or subscription is created by submitting the form." }
 ];
 
 const containerVariants = {
@@ -165,7 +165,7 @@ export default function Contact() {
       form.reset();
       toast({
         title: t("landing.contactPage.form.successTitle"),
-        description: t("landing.contactPage.form.successDescription"),
+        description: "Your message was submitted.",
       });
     } catch (error: unknown) {
       toast({
@@ -181,13 +181,13 @@ export default function Contact() {
   const { data: seoSettings } = useSeoSettings();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="dark min-h-screen bg-[#0B0D10] text-[#F0F3F6]">
       <SEOHead
         title={`Contact Us | ${branding.app_name}`}
-        description={`Get in touch with ${branding.app_name}. We're here to help you transform your call operations with AI voice agents. Reach out for demos, support, or partnership inquiries.`}
-        canonicalUrl={seoSettings?.canonicalBaseUrl ? `${seoSettings.canonicalBaseUrl}/contact` : undefined}
-        ogImage={seoSettings?.defaultOgImage || undefined}
-        keywords={["contact", "support", "AI voice agents", "demo", branding.app_name]}
+        description={`Contact ${branding.app_name} for help starting, operating or expanding a cleaning business, or for platform support.`}
+        canonicalUrl="https://titanzero.io/contact"
+        ogImage="https://titanzero.io/images/titan-zero-commercial.webp"
+        keywords={["contact", "cleaning business", "cleaning business software", "support", branding.app_name]}
         ogSiteName={branding.app_name}
         twitterSite={seoSettings?.twitterHandle || undefined}
         twitterCreator={seoSettings?.twitterHandle || undefined}
@@ -236,7 +236,7 @@ export default function Contact() {
               className="text-xl md:text-2xl text-muted-foreground leading-relaxed"
               data-testid="text-contact-subheading"
             >
-              {t("landing.contactPage.subtitle")}
+              Have a question about starting, operating or expanding a cleaning business, or need support with Titan Zero?
             </p>
 
             <motion.div
@@ -406,7 +406,7 @@ export default function Contact() {
                       data-testid="text-privacy-notice"
                     >
                       <Shield className="h-3.5 w-3.5" />
-                      {t("landing.contactPage.form.privacyNotice")}
+                      Use the form for business questions. See our <a href="/privacy" className="underline underline-offset-4">privacy information</a>.
                     </p>
                   </form>
                 </Form>
@@ -520,23 +520,23 @@ export default function Contact() {
           >
             <Card className="rounded-2xl overflow-hidden">
               <Accordion type="single" collapsible className="w-full">
-                {faqItemKeys.map((item, index) => (
+                {contactFaq.map((item, index) => (
                   <AccordionItem 
                     key={item.id} 
                     value={item.id}
-                    className={index === faqItemKeys.length - 1 ? "border-b-0" : ""}
+                    className={index === contactFaq.length - 1 ? "border-b-0" : ""}
                   >
                     <AccordionTrigger 
                       className="px-6 py-4 text-left hover:no-underline hover:bg-muted/50 transition-colors"
                       data-testid={`faq-trigger-${index + 1}`}
                     >
-                      <span className="font-semibold">{t(`landing.contactPage.faq.questions.${item.key}.question`)}</span>
+                      <span className="font-semibold">{item.question}</span>
                     </AccordionTrigger>
                     <AccordionContent 
                       className="px-6 pb-4 text-muted-foreground"
                       data-testid={`faq-content-${index + 1}`}
                     >
-                      {t(`landing.contactPage.faq.questions.${item.key}.answer`)}
+                      {item.answer}
                     </AccordionContent>
                   </AccordionItem>
                 ))}

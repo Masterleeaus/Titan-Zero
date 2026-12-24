@@ -53,6 +53,7 @@ import { Link, useLocation } from "wouter";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from 'react-i18next';
 import { AuthStorage } from "@/lib/auth-storage";
+import { apiRequest } from "@/lib/queryClient";
 import { DeskCockpit } from "@/components/cockpit/DeskCockpit";
 import { AssistantReadPanel } from "@/components/business/AssistantReadPanel";
 import { BusinessSetupEntry } from "@/components/business/BusinessSetupEntry";
@@ -170,22 +171,12 @@ export default function Dashboard() {
     }
   });
 
-  const { data: contacts = [] } = useQuery<Array<{ source: 'campaign' | 'call'; callCount: number }>>({
-    queryKey: ["/api/contacts/deduplicated"],
-    queryFn: async () => {
-      const headers: Record<string, string> = {};
-      const authHeader = AuthStorage.getAuthHeader();
-      if (authHeader) {
-        headers['Authorization'] = authHeader;
-      }
-      const response = await fetch("/api/contacts/deduplicated", {
-        credentials: 'include',
-        headers
-      });
-      if (!response.ok) throw new Error('Failed to fetch contacts');
-      return response.json();
-    }
+  const legacyContacts = useQuery<Array<{ source: 'campaign' | 'call'; callCount: number }>>({
+    queryKey: ["legacy-contacts",workspace.companyId,workspace.actorId],
+    queryFn: async ()=> (await apiRequest("GET","/api/contacts/deduplicated",undefined,{expectedCompanyId:workspace.companyId,expectedActorId:workspace.actorId})).json(),
+    enabled: workspace.manager && (!businessHome || showLegacyStats),retry:false,staleTime:0,gcTime:0,
   });
+  const contacts=legacyContacts.isFetching||legacyContacts.isError?[]:legacyContacts.data??[];
 
   const contactsCount = contacts.length;
   const campaignContactsCount = contacts.filter(c => c.source === 'campaign').length;
@@ -360,8 +351,8 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Contacts Card - Teal tint */}
-        <Card 
+        {/* Scoped, read-only communication contacts are manager-only. */}
+        {workspace.manager && (legacyContacts.isSuccess && !legacyContacts.isFetching ? <Card
           className="bg-gradient-to-br from-brand/5 to-brand/5 dark:from-brand/10 dark:to-brand/10 border-brand/20 dark:border-brand/20 cursor-pointer hover-elevate" 
           data-testid="card-contacts"
           onClick={() => setLocation('/app/contacts')}
@@ -384,6 +375,7 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+        : <Card className="p-4"><p role={legacyContacts.isError?"alert":"status"}>{legacyContacts.isError?"Could not load communication contacts for this company.":"Loading communication contacts..."}</p></Card>)}
 
         {/* Campaigns Card - Purple/violet tint */}
         <Card className="bg-gradient-to-br from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30 border-violet-100 dark:border-violet-900/50" data-testid="card-campaigns">

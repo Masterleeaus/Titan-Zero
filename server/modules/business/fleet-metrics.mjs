@@ -71,10 +71,15 @@ export function serviceDue({schedule,records,currentOdometerKm,today,soonKm=800,
   return {...r,servicedOn:isoDay(r.servicedOn),odometerKm:odo(r.odometerKm)};
  }).filter(r=>r.servicedOn<=today&&!r.odometerSuspect).sort((a,b)=>b.servicedOn.localeCompare(a.servicedOn)||(b.odometerKm??-1)-(a.odometerKm??-1));
  const last=relevant[0];
+ // All non-suspect distance observations on the latest service day must agree.
+ // A grouped row can carry a conflict from SQL; raw rows must obey the same rule.
+ const latestDay=last?relevant.filter(r=>r.servicedOn===last.servicedOn):[];
+ const readings=new Set(latestDay.filter(r=>r.odometerKm!==null).map(r=>r.odometerKm));
+ const baseline=latestDay.some(r=>r.odometerConflict===true)||readings.size!==1?null:[...readings][0];
  // No service history is unknown, not a fabricated due date.
- const dueOdometerKm=intervalKm!==null&&last?.odometerKm!=null?last.odometerKm+intervalKm:null;
+ const dueOdometerKm=intervalKm!==null&&baseline!==null?baseline+intervalKm:null;
  const dueDate=intervalMonths!==null&&last?addMonths(last.servicedOn,intervalMonths):null;
- const kmRemaining=dueOdometerKm!==null&&currentOdometerKm!==null&&currentOdometerKm>=last.odometerKm?dueOdometerKm-currentOdometerKm:null;
+ const kmRemaining=dueOdometerKm!==null&&currentOdometerKm!==null&&currentOdometerKm>=baseline?dueOdometerKm-currentOdometerKm:null;
  const daysRemaining=dueDate===null?null:days(today,dueDate);
  return {serviceType:schedule.serviceType,dueOdometerKm,dueDate,kmRemaining,daysRemaining,status:status([kmRemaining,daysRemaining],[soonKm,soonDays],(intervalKm!==null&&kmRemaining===null)||(intervalMonths!==null&&daysRemaining===null))};
 }

@@ -21,7 +21,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Upload, Phone, Loader2, User, Mail, PhoneCall } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AuthStorage } from "@/lib/auth-storage";
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation";
+import { campaignMatchesWorkspace, scopedCampaignContactAction, uploadScopedCampaignContacts, type CampaignContactActionScope } from "@/lib/scoped-campaign-contacts";
 
 interface Contact {
   id: string;
@@ -32,6 +33,8 @@ interface Contact {
 }
 
 interface Campaign {
+  companyId?:string|null;
+  userId?:string|null;
   id: string;
   name: string;
   type: string;
@@ -48,52 +51,28 @@ interface CampaignDetailsDialogProps {
 
 export function CampaignDetailsDialog({ campaign, open, onOpenChange }: CampaignDetailsDialogProps) {
   const { toast } = useToast();
+  const workspace=useWorkspaceNavigation();
+  const canReadContacts=campaignMatchesWorkspace(workspace,campaign);
+  const scopeKey=`${workspace.companyId}:${workspace.actorId}:${campaign?.id??""}`;
+  const [csvScope,setCsvScope]=useState("");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [testPhoneNumber, setTestPhoneNumber] = useState("");
 
-  const { data: contacts = [], isLoading: contactsLoading } = useQuery<Contact[]>({
-    queryKey: ["/api/campaigns", campaign?.id, "contacts"],
-    enabled: open && !!campaign?.id,
+  const contactQuery=useQuery<Contact[]>({
+    queryKey:[`/api/campaigns/${campaign?.id}/contacts`,workspace.companyId,workspace.actorId],
+    queryFn:async()=> (await apiRequest("GET",`/api/campaigns/${campaign?.id}/contacts`,undefined,scopedCampaignContactAction(workspace,campaign??undefined))).json(),
+    enabled:open&&canReadContacts,retry:false,staleTime:0,gcTime:0,
   });
-
-  const uploadContactsMutation = useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const headers: Record<string, string> = {};
-      const authHeader = AuthStorage.getAuthHeader();
-      if (authHeader) {
-        headers["Authorization"] = authHeader;
-      }
-      
-      const res = await fetch(`/api/campaigns/${campaign?.id}/contacts/upload`, {
-        method: "POST",
-        headers,
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Failed to upload contacts");
-      }
-
-      return res.json();
+  const contacts=canReadContacts&&!contactQuery.isFetching&&!contactQuery.isError?contactQuery.data??[]:[];
+  const contactsLoading=canReadContacts&&contactQuery.isFetching;
+  const uploadContactsMutation=useMutation({
+    mutationFn:({file,scope,target}:{file:File;scope:CampaignContactActionScope;target:Campaign})=>uploadScopedCampaignContacts(target,file,scope),
+    onSuccess:(_data,variables)=>{
+      queryClient.invalidateQueries({queryKey:[`/api/campaigns/${variables.target.id}/contacts`,variables.scope.expectedCompanyId,variables.scope.expectedActorId]});
+      queryClient.invalidateQueries({queryKey:["/api/campaigns"]});
+      toast({title:"Contacts uploaded successfully!"});setCsvFile(null);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/campaigns", campaign?.id, "contacts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/campaigns"] });
-      toast({ title: "Contacts uploaded successfully!" });
-      setCsvFile(null);
-    },
-    onError: (raw_error: Error) => {
-      const error = raw_error as AppError;
-      toast({
-        title: "Failed to upload contacts",
-        description: error.message || "Please try again",
-        variant: "destructive",
-      });
-    },
+    onError:(error:Error)=>toast({title:"Failed to upload contacts",description:error.message,variant:"destructive"}),
   });
 
   const testCallMutation = useMutation({
@@ -130,7 +109,11 @@ export function CampaignDetailsDialog({ campaign, open, onOpenChange }: Campaign
       return;
     }
 
-    uploadContactsMutation.mutate(csvFile);
+    try{
+      if(!campaign||csvScope!==scopeKey)throw new Error("The campaign workspace changed. Select the CSV again.");
+      uploadContactsMutation.mutate({file:csvFile,scope:scopedCampaignContactAction(workspace,campaign),target:campaign});
+    }catch(error){toast({title:"Contacts were not uploaded",description:error instanceof Error?error.message:"Check your company session.",variant:"destructive"});}
+
   };
 
   const handleTestCall = () => {
@@ -238,13 +221,14 @@ export function CampaignDetailsDialog({ campaign, open, onOpenChange }: Campaign
                 <Input
                   type="file"
                   accept=".csv"
-                  onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
+                  onChange={(e)=>{setCsvFile(e.target.files?.[0]||null);setCsvScope(scopeKey);}}
+                  disabled={!canReadContacts}
                   data-testid="input-csv-upload"
                 />
               </div>
               <Button 
                 onClick={handleUploadContacts} 
-                disabled={!csvFile || uploadContactsMutation.isPending}
+                disabled={!canReadContacts || !csvFile || uploadContactsMutation.isPending}
                 data-testid="button-upload-contacts"
               >
                 {uploadContactsMutation.isPending ? (
@@ -264,8 +248,8 @@ export function CampaignDetailsDialog({ campaign, open, onOpenChange }: Campaign
 
           {/* Contacts List */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Contacts ({contacts.length})</h3>
-            {contactsLoading ? (
+            <h3 className="text-lg font-semibold mb-4">Contacts {canReadContacts&&!contactQuery.isFetching&&!contactQuery.isError?`(${contacts.length})`:""}</h3>
+            {!canReadContacts ? <p role="alert">Open this campaign in its native owner or administrator workspace to view contacts.</p> : contactQuery.isError ? <p role="alert">{contactQuery.error instanceof Error?contactQuery.error.message:"Could not load contacts."}</p> : contactsLoading ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>

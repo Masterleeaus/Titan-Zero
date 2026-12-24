@@ -125,8 +125,8 @@ const pages: Page[] = [
     path: "/cleaning/training",
     eyebrow: "Cleaning staff learning and AI knowledge",
     title: "Cleaning staff training, with AI grounded in the course knowledge.",
-    description: "Titan Zero provides role-relevant cleaning training for staff and equips its AI with the same service-specific course knowledge.",
-    intro: "The cleaning learning programme includes 23 course tracks: 15 core cleaning courses and eight adjacent services. Titan Zero brings staff training and AI-assisted course knowledge together around the same service-specific curriculum.",
+    description: "Explore role-relevant cleaning training and the use of approved curriculum as a bounded source for AI guidance.",
+    intro: "The cleaning learning programme includes 23 course tracks: 15 core cleaning courses and eight adjacent services. AI course access follows publication, role permissions and verified feature access. Learning completion is not a licence or competency certification.",
     actionLabel: "Explore cleaning workflows",
     actionHref: "/cleaning",
     sections: [
@@ -179,9 +179,9 @@ const pages: Page[] = [
       },
       {
         title: "AI guidance grounded in the same course knowledge",
-        description: "Titan Zero AI is trained to use the cleaning curriculum as a knowledge source for relevant staff questions and workflow assistance.",
+        description: "Approved curriculum is the intended source for relevant staff questions when AI access and the knowledge connection are verified.",
         points: [
-          "AI retrieves relevant course lessons and uses them as context, keeping answers tied to the cleaning methods and service boundaries taught to staff.",
+          "AI guidance should use published course lessons as context, keeping answers tied to the methods and service boundaries taught to staff.",
           "Responses should stay within the approved lesson content, show uncertainty when the source does not answer, and direct staff to a trainer or supervisor for judgement calls.",
           "AI support does not certify a worker, replace practical assessment or authorise unsafe, regulated or out-of-scope work.",
           "Assessment answer keys and assessor-only material remain separate from learner-facing answers.",

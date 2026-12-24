@@ -11,14 +11,19 @@
  * ============================================================
  */
 
-import { Router, Response } from "express";
+import { Router, Response, type RequestHandler } from "express";
 import multer from "multer";
 import { RouteContext, AuthRequest } from "./common";
 import { ElevenLabsPoolService } from "../services/elevenlabs-pool";
 import { BatchCallingService } from "../services/batch-calling";
-import { PlanLimitExceededError } from "../services/contact-upload-service";
 import { logger } from '../utils/logger';
+import { StrictContactCsvError } from "../services/contact-upload-service";
+import { nativeCampaignHistoryScope } from "./native-campaign-history-scope";
 import { canAccessCampaign } from "./campaign-routes-shared";
+import { getCompanyScope, CompanyScopeError } from "../middleware/company-scope";
+import { validCampaignContactId, CampaignContactRefusal, CampaignContactPlanLimitRefusal } from "../modules/campaigns/native-campaign-contacts";
+import { authorizeNativeCampaignContacts, readNativeCampaignContacts, uploadNativeCampaignContacts, LegacyContactsAccessDenied, readNativeCampaignHistory } from "../storage";
+
 
 /** Large CSV campaigns (100k rows); separate from global 20MB upload limit. */
 const CAMPAIGN_CSV_MAX_BYTES = 80 * 1024 * 1024;
@@ -26,12 +31,11 @@ const CAMPAIGN_CSV_MIME = new Set([
   "text/csv",
   "text/plain",
   "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ]);
 
 const campaignCsvUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: CAMPAIGN_CSV_MAX_BYTES },
+  limits: { fileSize: CAMPAIGN_CSV_MAX_BYTES, files: 1, fields: 0, parts: 2 },
   fileFilter: (_req, file, cb) => {
     if (CAMPAIGN_CSV_MIME.has(file.mimetype)) {
       cb(null, true);
@@ -41,102 +45,64 @@ const campaignCsvUpload = multer({
   },
 });
 
+function scopeFor(req: AuthRequest) {
+  const context=req as AuthRequest & {isTeamMember?:unknown;teamMember?:unknown;adminTeamMember?:unknown};
+  if(context.isTeamMember||context.teamMember||context.adminTeamMember||typeof req.userId!=="string"||req.user?.id!==req.userId)
+    throw new CampaignContactRefusal(403,"Native company membership required");
+  if(!validCampaignContactId(req.params.campaignId))throw new CampaignContactRefusal(404,"Campaign not found");
+  return {companyId:getCompanyScope(req),actorId:req.userId,campaignId:req.params.campaignId};
+}
+function contactFailure(error:unknown,res:Response){
+  if(error instanceof CompanyScopeError)return res.status(403).json({error:"Company scope required"});
+  if(error instanceof LegacyContactsAccessDenied)return res.status(403).json({error:"Insufficient company permissions"});
+  if(error instanceof CampaignContactPlanLimitRefusal)return res.status(403).json({error:error.message,upgradeRequired:error.upgradeRequired,currentContacts:error.currentContacts,maxContacts:error.maxContacts});
+  if(error instanceof CampaignContactRefusal)return res.status(error.status).json({error:error.message});
+  if(error instanceof StrictContactCsvError)return res.status(400).json({error:error.message});
+  logger.error("Campaign contact request failed",error);
+  return res.status(500).json({error:"Could not complete campaign contact request"});
+}
+const noStore:RequestHandler=(_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();};
+const scopedUploadAccess:RequestHandler=async(req,res,next)=>{
+  try{await authorizeNativeCampaignContacts(scopeFor(req as AuthRequest));next();}
+  catch(error){contactFailure(error,res);}
+};
+const checkedCsvUpload:RequestHandler=(req,res,next)=>{
+  campaignCsvUpload.single("file")(req,res,error=>{
+    if(error instanceof multer.MulterError&&error.code==="LIMIT_FILE_SIZE")return res.status(413).json({error:"CSV exceeds the upload limit"});
+    if(error)return res.status(400).json({error:"Invalid CSV upload"});
+    next();
+  });
+};
+
 export function createCampaignContactRoutes(ctx: RouteContext): Router {
   const router = Router();
-  const { storage, authenticateToken, authenticateHybrid, upload, campaignExecutor, contactUploadService } = ctx;
-  router.get("/api/campaigns/:campaignId/contacts", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const campaign = await storage.getCampaign(req.params.campaignId);
-      if (!canAccessCampaign(campaign, req)) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      const contactsList = await storage.getCampaignContacts(req.params.campaignId);
-      res.json(contactsList);
-    } catch (error: any) {
-      logger.error("Get contacts error:", error);
-      res.status(500).json({ error: "Failed to get contacts" });
-    }
+  const { storage, authenticateToken, authenticateHybrid, campaignExecutor, contactUploadService } = ctx;
+  router.get("/api/campaigns/:campaignId/contacts", authenticateToken, noStore, async (req: AuthRequest, res: Response) => {
+    try {return res.json(await readNativeCampaignContacts(scopeFor(req)));}
+    catch(error){return contactFailure(error,res);}
   });
 
-  // Upload contacts to campaign
-  router.post("/api/campaigns/:campaignId/contacts/upload", authenticateToken, campaignCsvUpload.single("file"), async (req: AuthRequest, res: Response) => {
+  // Check current native authority before accepting up to 80 MB; repeat and
+  // lock authority, plan, campaign and count inside the transaction after parsing.
+  router.post("/api/campaigns/:campaignId/contacts/upload", authenticateToken, noStore, scopedUploadAccess, checkedCsvUpload, async (req: AuthRequest, res: Response) => {
     try {
-      const campaign = await storage.getCampaign(req.params.campaignId);
-      if (!campaign || campaign.userId !== req.userId) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      if (!req.file) {
-        return res.status(400).json({ error: "No file uploaded" });
-      }
-
-      const user = await storage.getUser(req.userId!);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-
-      const plan = await storage.getPlanByName(user.planType || 'free');
-      if (!plan) {
-        return res.status(500).json({ error: "Plan configuration not found" });
-      }
-
-      const fileContent = await contactUploadService.readFileContent(req.file);
-      const parsedContacts = contactUploadService.parseContactsFromCSV(fileContent, req.params.campaignId);
-
-      contactUploadService.validateContactsAgainstPlanLimit(
-        parsedContacts.length,
-        campaign.totalContacts,
-        plan.maxContactsPerCampaign,
-        plan.displayName
-      );
-
-      const uploadResult = await contactUploadService.createContactsForCampaign(
-        req.params.campaignId,
-        parsedContacts,
-        campaign.totalContacts
-      );
-
-      const payload: Record<string, unknown> = {
-        count: uploadResult.inserted,
-        inserted: uploadResult.inserted,
-        failed: uploadResult.failed,
-        skippedInvalid: uploadResult.skippedInvalid,
-        resultsTruncated: uploadResult.resultsTruncated,
-      };
-      if (!uploadResult.resultsTruncated && uploadResult.contacts.length > 0) {
-        payload.contacts = uploadResult.contacts;
-      }
-
-      res.json(payload);
-    } catch (error: any) {
-      if (error instanceof PlanLimitExceededError) {
-        return res.status(403).json({
-          error: error.message,
-          upgradeRequired: error.upgradeRequired,
-          currentContacts: error.currentContacts,
-          maxContacts: error.maxContacts
-        });
-      }
-      logger.error("Upload contacts error:", error);
-      res.status(500).json({ error: "Failed to upload contacts" });
-    }
+      const scope=scopeFor(req);
+      if(!req.file)return res.status(400).json({error:"No file uploaded"});
+      const fileContent=await contactUploadService.readFileContent(req.file);
+      if(fileContent.includes("\u0000"))return res.status(400).json({error:"Invalid CSV upload"});
+      const parsed=contactUploadService.parseScopedContactsFromCSV(fileContent,scope.campaignId);
+      const result=await uploadNativeCampaignContacts(scope,parsed);
+      const payload:Record<string,unknown>={count:result.inserted,inserted:result.inserted,failed:result.failed,skippedInvalid:result.skippedInvalid,resultsTruncated:result.resultsTruncated};
+      if(!result.resultsTruncated&&result.contacts.length>0)payload.contacts=result.contacts;
+      return res.json(payload);
+    }catch(error){return contactFailure(error,res);}
   });
 
   // Get campaign calls
-  router.get("/api/campaigns/:campaignId/calls", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const campaign = await storage.getCampaign(req.params.campaignId);
-      if (!canAccessCampaign(campaign, req)) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      const callsList = await storage.getCampaignCalls(req.params.campaignId);
-      res.json(callsList);
-    } catch (error: any) {
-      logger.error("Get campaign calls error:", error);
-      res.status(500).json({ error: "Failed to get campaign calls" });
-    }
+  // Read-only native history: no legacy parent impersonation or raw transcript.
+  router.get("/api/campaigns/:campaignId/calls", authenticateToken, noStore, async (req: AuthRequest, res: Response) => {
+    try{return res.json(await readNativeCampaignHistory(nativeCampaignHistoryScope(req,req.params.campaignId)));}
+    catch(error){return contactFailure(error,res);}
   });
 
   // Get campaign batch job (campaignId param version)

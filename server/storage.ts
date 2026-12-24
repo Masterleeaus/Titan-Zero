@@ -13,6 +13,11 @@
 import { logger } from './utils/logger';
 import { db } from "./db";
 import { nanoid } from "nanoid";
+import { isCompanyId } from "./infrastructure/database/tenant-context";
+import { authorizeCampaignContactsInTransaction, readCampaignContactsInTransaction, uploadCampaignContactsInTransaction, type NativeCampaignContactScope } from "./modules/campaigns/native-campaign-contacts";
+import { readCampaignHistoryInTransaction, exportCampaignHistoryInTransaction, type ScopedCampaignHistoryRow } from "./modules/campaigns/native-campaign-history";
+import type { ParsedContact, CreateContactsForCampaignResult } from "./services/contact-upload-service";
+
 import { lookupUserOwnerCompany } from "./infrastructure/database/user-owner-company";
 import { 
   users, agents, knowledgeBase, campaigns, contacts, calls, 
@@ -58,6 +63,7 @@ import {
 } from "@shared/schema";
 import { eq, sql, and, gte, lte, lt, desc, asc, isNull, isNotNull, or, inArray, ilike } from "drizzle-orm";
 import { calculateGlobalAnalytics, calculateUserAnalytics, calculateDashboardData } from "./storage/analytics-helpers";
+import type { LegacyCampaignContact, LegacyDeduplicatedContact } from "./storage/types";
 
 /**
  * company_id for an insert. Sources: company ids read from the owning record(s) in the database,
@@ -142,8 +148,8 @@ export interface IStorage {
   // Contacts
   getContact(id: string): Promise<Contact | undefined>;
   getCampaignContacts(campaignId: string): Promise<Contact[]>;
-  getUserContacts(userId: string): Promise<any[]>;
-  getUserContactsDeduplicated(userId: string): Promise<any[]>;
+  getUserContacts(userId: string, companyId: string): Promise<LegacyCampaignContact[]>;
+  getUserContactsDeduplicated(userId: string, companyId: string): Promise<LegacyDeduplicatedContact[]>;
   createContact(contact: InsertContact, companyId?: string): Promise<Contact>;
   createContacts(contacts: InsertContact[], companyId?: string): Promise<Contact[]>;
 
@@ -410,6 +416,45 @@ export interface IStorage {
   getCallsWithTranscripts(): Promise<Call[]>;
 }
 
+export class LegacyContactsAccessDenied extends Error {}
+
+async function lockLegacyContactsManager(tx: Pick<typeof db,"execute">, userId: string, companyId: string) {
+  if (!isCompanyId(companyId) || typeof userId !== "string" || !userId) throw new LegacyContactsAccessDenied();
+  const result = await tx.execute(sql`SELECT m.role FROM public.user_company_memberships m
+    JOIN public.users u ON u.id=m.user_id
+    WHERE m.user_id=${userId} AND m.company_id=${companyId}::uuid
+      AND u.is_active IS TRUE AND u.is_deleted IS FALSE FOR SHARE OF m,u`);
+  if (result.rows.length !== 1 || !["owner","admin"].includes(String(result.rows[0].role))) throw new LegacyContactsAccessDenied();
+}
+
+// Read-only authorization for the quarantined legacy delete endpoint.
+export async function assertLegacyContactsManager(userId:string,companyId:string):Promise<void> {
+  await db.transaction(async tx=>{await lockLegacyContactsManager(tx,userId,companyId);});
+}
+
+// The legacy campaign table does not yet have a desk_app policy/grant.
+ // Keep the narrowly scoped transactional operations in this existing storage
+ // boundary. No new direct pool imports; actual company and actor are locked
+ // before each read or atomic upload, and every campaign/contact query is scoped.
+export type ScopedCampaignContactTx=Parameters<Parameters<typeof db.transaction>[0]>[0];
+export async function authorizeNativeCampaignContacts(scope:NativeCampaignContactScope):Promise<void>{
+  await db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);await authorizeCampaignContactsInTransaction(tx,scope);});
+}
+export async function readNativeCampaignContacts(scope:NativeCampaignContactScope):Promise<Contact[]>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return readCampaignContactsInTransaction(tx,scope);});
+}
+export async function uploadNativeCampaignContacts(scope:NativeCampaignContactScope,parsed:ParsedContact[]):Promise<CreateContactsForCampaignResult>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return uploadCampaignContactsInTransaction(tx,scope,parsed);});
+}
+
+// Read-only native history/export delegates at the same locked storage boundary.
+export async function readNativeCampaignHistory(scope:NativeCampaignContactScope):Promise<ScopedCampaignHistoryRow[]>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return readCampaignHistoryInTransaction(tx,scope);});
+}
+export async function exportNativeCampaignHistory(scope:NativeCampaignContactScope):Promise<string>{
+  return db.transaction(async tx=>{await lockLegacyContactsManager(tx,scope.actorId,scope.companyId);return exportCampaignHistoryInTransaction(tx,scope);});
+}
+
 export class DbStorage implements IStorage {
   // Users
   async getUser(id: string): Promise<User | undefined> {
@@ -609,8 +654,10 @@ export class DbStorage implements IStorage {
     return db.select().from(contacts).where(eq(contacts.campaignId, campaignId));
   }
 
-  async getUserContacts(userId: string): Promise<any[]> {
-    const results = await db.select({
+  async getUserContacts(userId: string, companyId: string): Promise<LegacyCampaignContact[]> {
+    return db.transaction(async tx => {
+      await lockLegacyContactsManager(tx,userId,companyId);
+    const results = await tx.select({
       contact: contacts,
       campaign: campaigns,
     })
@@ -618,15 +665,20 @@ export class DbStorage implements IStorage {
       .innerJoin(campaigns, eq(contacts.campaignId, campaigns.id))
       .where(and(
         eq(campaigns.userId, userId),
+        eq(campaigns.companyId, companyId),
+        eq(contacts.companyId, companyId),
         isNull(campaigns.deletedAt)
       ));
     return results.map(r => ({
       ...r.contact,
       campaign: r.campaign ? { id: r.campaign.id, name: r.campaign.name } : null,
     }));
+    });
   }
 
-  async getUserContactsDeduplicated(userId: string): Promise<any[]> {
+  async getUserContactsDeduplicated(userId: string, companyId: string): Promise<LegacyDeduplicatedContact[]> {
+    return db.transaction(async tx => {
+      await lockLegacyContactsManager(tx,userId,companyId);
     const normalizePhone = (phone: string): string => {
       let cleaned = phone.replace(/[\s\-\(\)\.]/g, '');
       if (cleaned.startsWith('00')) cleaned = '+' + cleaned.slice(2);
@@ -635,7 +687,7 @@ export class DbStorage implements IStorage {
     };
 
     // Get all user contacts with their campaigns, ordered by createdAt DESC for deterministic selection
-    const results = await db.select({
+    const results = await tx.select({
       contact: contacts,
       campaign: campaigns,
     })
@@ -643,6 +695,8 @@ export class DbStorage implements IStorage {
       .innerJoin(campaigns, eq(contacts.campaignId, campaigns.id))
       .where(and(
         eq(campaigns.userId, userId),
+        eq(campaigns.companyId, companyId),
+        eq(contacts.companyId, companyId),
         isNull(campaigns.deletedAt)
       ))
       .orderBy(desc(contacts.createdAt));
@@ -721,7 +775,7 @@ export class DbStorage implements IStorage {
 
     // Get unique phone numbers from calls that don't have contact records
     // This captures incoming calls and test calls that weren't part of a campaign contact list
-    const callsWithoutContacts = await db.select({
+    const callsWithoutContacts = await tx.select({
       phoneNumber: calls.phoneNumber,
       callDirection: calls.callDirection,
       createdAt: calls.createdAt,
@@ -730,6 +784,8 @@ export class DbStorage implements IStorage {
       .from(calls)
       .where(and(
         eq(calls.userId, userId),
+        eq(calls.companyId, companyId),
+        or(isNull(calls.campaignId), sql`EXISTS (SELECT 1 FROM public.campaigns scoped_campaign WHERE scoped_campaign.id = ${calls.campaignId} AND scoped_campaign.company_id = ${companyId}::uuid AND scoped_campaign.user_id = ${userId})`),
         isNull(calls.contactId),
         isNotNull(calls.phoneNumber)
       ))
@@ -772,7 +828,7 @@ export class DbStorage implements IStorage {
       }
     }
 
-    const leadsResults = await db.select({
+    const leadsResults = await tx.select({
       phone: leads.phone,
       firstName: leads.firstName,
       lastName: leads.lastName,
@@ -783,7 +839,8 @@ export class DbStorage implements IStorage {
       id: leads.id,
     })
       .from(leads)
-      .where(eq(leads.userId, userId))
+      .where(and(eq(leads.userId, userId),eq(leads.companyId, companyId),
+        or(isNull(leads.campaignId), sql`EXISTS (SELECT 1 FROM public.campaigns scoped_campaign WHERE scoped_campaign.id = ${leads.campaignId} AND scoped_campaign.company_id = ${companyId}::uuid AND scoped_campaign.user_id = ${userId})`)))
       .orderBy(desc(leads.createdAt));
 
     for (const lead of leadsResults) {
@@ -841,7 +898,7 @@ export class DbStorage implements IStorage {
       }
     }
 
-    const twilioOpenaiCallsResults = await db.select({
+    const twilioOpenaiCallsResults = await tx.select({
       fromNumber: twilioOpenaiCalls.fromNumber,
       toNumber: twilioOpenaiCalls.toNumber,
       callDirection: twilioOpenaiCalls.callDirection,
@@ -851,6 +908,8 @@ export class DbStorage implements IStorage {
       .from(twilioOpenaiCalls)
       .where(and(
         eq(twilioOpenaiCalls.userId, userId),
+        eq(twilioOpenaiCalls.companyId, companyId),
+        or(isNull(twilioOpenaiCalls.campaignId), sql`EXISTS (SELECT 1 FROM public.campaigns scoped_campaign WHERE scoped_campaign.id = ${twilioOpenaiCalls.campaignId} AND scoped_campaign.company_id = ${companyId}::uuid AND scoped_campaign.user_id = ${userId})`),
         isNull(twilioOpenaiCalls.contactId)
       ))
       .orderBy(desc(twilioOpenaiCalls.createdAt));
@@ -889,7 +948,7 @@ export class DbStorage implements IStorage {
       }
     }
 
-    const plivoCallsResults = await db.select({
+    const plivoCallsResults = await tx.select({
       fromNumber: plivoCalls.fromNumber,
       toNumber: plivoCalls.toNumber,
       callDirection: plivoCalls.callDirection,
@@ -899,6 +958,8 @@ export class DbStorage implements IStorage {
       .from(plivoCalls)
       .where(and(
         eq(plivoCalls.userId, userId),
+        eq(plivoCalls.companyId, companyId),
+        or(isNull(plivoCalls.campaignId), sql`EXISTS (SELECT 1 FROM public.campaigns scoped_campaign WHERE scoped_campaign.id = ${plivoCalls.campaignId} AND scoped_campaign.company_id = ${companyId}::uuid AND scoped_campaign.user_id = ${userId})`),
         isNull(plivoCalls.contactId)
       ))
       .orderBy(desc(plivoCalls.createdAt));
@@ -937,7 +998,7 @@ export class DbStorage implements IStorage {
       }
     }
 
-    const sipCallsResults = await db.select({
+    const sipCallsResults = await tx.select({
       fromNumber: sipCalls.fromNumber,
       toNumber: sipCalls.toNumber,
       direction: sipCalls.direction,
@@ -947,6 +1008,8 @@ export class DbStorage implements IStorage {
       .from(sipCalls)
       .where(and(
         eq(sipCalls.userId, userId),
+        eq(sipCalls.companyId, companyId),
+        or(isNull(sipCalls.campaignId), sql`EXISTS (SELECT 1 FROM public.campaigns scoped_campaign WHERE scoped_campaign.id = ${sipCalls.campaignId} AND scoped_campaign.company_id = ${companyId}::uuid AND scoped_campaign.user_id = ${userId})`),
         isNull(sipCalls.contactId)
       ))
       .orderBy(desc(sipCalls.createdAt));
@@ -997,6 +1060,7 @@ export class DbStorage implements IStorage {
       source: group.source,
       callCount: group.callCount,
     }));
+    });
   }
 
   async createContact(insertContact: InsertContact, companyId?: string): Promise<Contact> {

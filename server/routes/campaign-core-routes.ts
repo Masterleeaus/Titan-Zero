@@ -17,11 +17,15 @@ import { eq, and, sql } from "drizzle-orm";
 import { agents, incomingConnections, sipPhoneNumbers, plivoPhoneNumbers } from "@shared/schema";
 import { getPluginStatus } from "../plugins/loader";
 import { logger } from '../utils/logger';
+import { nativeCampaignHistoryScope } from "./native-campaign-history-scope";
+import { exportNativeCampaignHistory, LegacyContactsAccessDenied } from "../storage";
+import { CampaignContactRefusal } from "../modules/campaigns/native-campaign-contacts";
+import { CompanyScopeError } from "../middleware/company-scope";
 import { canAccessCampaign } from "./campaign-routes-shared";
 
 export function createCampaignCoreRoutes(ctx: RouteContext): Router {
   const router = Router();
-  const { db, storage, authenticateHybrid, escapeCSV } = ctx;
+  const { db, storage, authenticateHybrid, authenticateToken } = ctx;
   // Get all campaigns
   router.get("/api/campaigns", authenticateHybrid, async (req: AuthRequest, res: Response) => {
     try {
@@ -323,74 +327,22 @@ export function createCampaignCoreRoutes(ctx: RouteContext): Router {
     }
   });
 
-  // Export campaign data
-  router.get("/api/campaigns/:id/export", authenticateHybrid, async (req: AuthRequest, res: Response) => {
-    try {
-      const campaign = await storage.getCampaign(req.params.id);
-      if (!campaign || !canAccessCampaign(campaign, req)) {
-        return res.status(404).json({ error: "Campaign not found" });
-      }
-
-      const callsList = await storage.getCampaignCalls(campaign.id);
-      
-      const contactIds = callsList.map(c => c.contactId).filter(Boolean) as string[];
-      const uniqueContactIds = Array.from(new Set(contactIds));
-      const contactsArray = await Promise.all(
-        uniqueContactIds.map(id => storage.getContact(id))
-      );
-      
-      const contactMap = new Map(
-        contactsArray.filter(Boolean).map(c => [c!.id, c])
-      );
-      
-      const headers = [
-        "Contact Name",
-        "Phone Number",
-        "Email",
-        "Call Status",
-        "Lead Classification",
-        "Duration (seconds)",
-        "Call Started",
-        "Call Ended",
-        "Transcript",
-        "AI Summary",
-        "Error Message"
-      ];
-
-      const csvRows = [headers.join(",")];
-
-      for (const call of callsList) {
-        const contact = call.contactId ? contactMap.get(call.contactId) : undefined;
-        const fullName = contact ? `${contact.firstName} ${contact.lastName || ""}`.trim() : "";
-        const phone = contact?.phone || "";
-        const email = contact?.email || "";
-        
-        const row = [
-          escapeCSV(fullName),
-          escapeCSV(phone),
-          escapeCSV(email),
-          escapeCSV(call.status || ""),
-          escapeCSV(call.classification || ""),
-          call.duration || 0,
-          escapeCSV(call.startedAt ? new Date(call.startedAt).toISOString() : ""),
-          escapeCSV(call.endedAt ? new Date(call.endedAt).toISOString() : ""),
-          escapeCSV(call.transcript || ""),
-          escapeCSV(call.aiSummary || ""),
-          ""
-        ];
-        
-        csvRows.push(row.join(","));
-      }
-
-      const csv = csvRows.join("\n");
-      const filename = `campaign-${campaign.name.replace(/[^a-z0-9]/gi, '-')}-${new Date().toISOString().split('T')[0]}.csv`;
-      
-      res.setHeader("Content-Type", "text/csv");
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      res.send(csv);
-    } catch (error: any) {
-      logger.error("Export campaign error:", error);
-      res.status(500).json({ error: "Failed to export campaign" });
+  // Scoped, read-only campaign summary export. Transcript/recording export
+  // remains held until its separate consent and retention policy is verified.
+  router.get("/api/campaigns/:id/export", authenticateToken, async (req:AuthRequest,res:Response)=>{
+    res.setHeader("Cache-Control","private, no-store");
+    try{
+      const scope=nativeCampaignHistoryScope(req,req.params.id);
+      const csv=await exportNativeCampaignHistory(scope);
+      const filename=`campaign-${scope.campaignId}-${new Date().toISOString().slice(0,10)}.csv`;
+      res.setHeader("Content-Type","text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition",`attachment; filename="${filename}"`);
+      return res.send(csv);
+    }catch(error){
+      if(error instanceof LegacyContactsAccessDenied||error instanceof CompanyScopeError)return res.status(403).json({error:"Native company membership required"});
+      if(error instanceof CampaignContactRefusal)return res.status(error.status).json({error:error.message});
+      logger.error("Scoped campaign history export failed",error);
+      return res.status(500).json({error:"Could not export campaign history"});
     }
   });
 
