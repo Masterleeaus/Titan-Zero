@@ -284,7 +284,7 @@ test('the activity route passes only the caller company and returns only that co
 test('the cockpit router is mounted in server/routes/core/workforce-comms-routes.ts with authentication, company scope and the approver role guard', () => {
   const source = readFileSync(new URL('../../server/routes/core/workforce-comms-routes.ts', import.meta.url), 'utf8');
   assert.match(source, /import \{[^}]*\bcreateCockpitRouter\b[^}]*\} from "\.\.\/\.\.\/routes\/cockpit-routes";/);
-  assert.match(source, /app\.use\(createCockpitRouter\(\{\}, \{ authenticate: authenticateToken as unknown as import\('express'\)\.RequestHandler, requireCompanyScope: requireCompanyScope\(\), requireApprover: requireRole\("admin", "manager"\) as unknown as import\('express'\)\.RequestHandler \}\)\);/);
+  assert.match(source, /app\.use\(createCockpitRouter\(\{nativeRead:createNativeCockpitReader\(pool\)\}, \{ authenticate: authenticateToken as RequestHandler, requireCompanyScope: requireCompanyScope\(\), requireApprover: customerAccess\(pool,true\) as RequestHandler \}\)\);/);
 });
 
 test('authenticated mode discovery distinguishes a configured host from an unknown host',async()=>{
@@ -295,4 +295,9 @@ test('authenticated mode discovery distinguishes a configured host from an unkno
     const denied=await srv.call({path:DESK_MODE_PATH,user:USER_A,host:UNKNOWN_HOST});
     assert.equal(denied.status,404);
   }finally{await srv.close();}
+});
+
+test('canonical Titan Zero host resolves workforce mode; untrusted subdomain is not accepted',()=>{
+ assert.deepEqual(resolveDeskMode('titanzero.pro',DEFAULT_MODE_CONFIG),{ok:true,mode:'workforce',host:'titanzero.pro'});
+ assert.equal(resolveDeskMode('evil.titanzero.pro',DEFAULT_MODE_CONFIG).ok,false);
 });
