@@ -6,7 +6,7 @@ import pg from 'pg';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './tenancy-migration-chain.mjs';
 
 export const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
-export async function startApiV1({ visitReceipts = false } = {}) {
+export async function startApiV1({ visitReceipts = false, bookings = false } = {}) {
   if (!enabled) throw Error('Disposable PostgreSQL opt-in required');
   const scratch = await createScratchDatabase(), db = new pg.Client({ connectionString: scratch.url });
   let server, pool, authPool;
@@ -31,6 +31,10 @@ export async function startApiV1({ visitReceipts = false } = {}) {
       await db.query(receiptUp);
       await db.query(receiptUp); // idempotent safe-runner reapplication
     }
+    // Canonical booking tables in their forward order (#630): calendars and appointments, the catalogue price link,
+    // staff hours and time off, calendar settings, and repeating cleans.
+    if (bookings) for (const m of ['0052_chatbot_booking_tables', '0053_chatbot_booking_service_link', '0056_chatbot_booking_staff_hours', '0086_booking_calendar_settings', '0088_booking_series'])
+      await db.query(readMigration(m));
     await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')", [A, B]);
     await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-admin'),('a-member')");
     await db.query(`INSERT INTO user_company_memberships(user_id,company_id,role) VALUES('a-owner',$1,'owner'),('b-owner',$2,'owner'),('a-admin',$1,'admin'),('a-member',$1,'member')`, [A, B]);
