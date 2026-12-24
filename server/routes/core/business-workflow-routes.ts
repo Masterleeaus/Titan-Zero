@@ -15,6 +15,7 @@ import { businessHasPaidPlan } from "../../modules/business/paid-plan.ts";
 import { createMultilineQuote } from "../../modules/business/multiline-quote-store.mjs";
 import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
+import { JOB_COLUMNS, VISIT_COLUMNS } from "../../modules/business/job-read.ts";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
 import { reverseServicePayment } from "../../modules/business/service-invoice-reversal-store.mjs";
 import { listServicePaymentMethods, replaceServicePaymentMethod, readServiceInvoicePaymentInstructions } from "../../modules/business/service-payment-method-store.mjs";
@@ -80,8 +81,8 @@ const paymentReversal = z.object({
   confirmedReversal: z.literal(true),
 }).strict();
 const quoteColumns = QUOTE_COLUMNS;
-const jobColumns = 'id,company_id AS "companyId",client_id AS "clientId",property_id AS "propertyId",title,status,total_cents AS "totalCents",currency,completed_at AS "completedAt"';
-const visitColumns = 'id,company_id AS "companyId",work_order_id AS "workOrderId",assigned_user_id AS "assignedUserId",status,scheduled_start AS "scheduledStart",scheduled_end AS "scheduledEnd",arrived_at AS "arrivedAt",completed_at AS "completedAt",tech_notes AS "techNotes"';
+const jobColumns = JOB_COLUMNS;
+const visitColumns = VISIT_COLUMNS;
 const invoiceColumns = 'id,company_id AS "companyId",quote_id AS "quoteId",work_order_id AS "workOrderId",client_id AS "clientId",status,currency,subtotal_cents AS "subtotalCents",tax_cents AS "taxCents",total_cents AS "totalCents",paid_cents AS "paidCents",due_at AS "dueAt",issued_at AS "issuedAt",paid_at AS "paidAt"';
 
 export function registerBusinessWorkflowRoutes(app: Express): void {

@@ -40,6 +40,8 @@ Creates need an `Idempotency-Key` header holding a new UUID. Retrying with the s
 | Services | `GET /services`, `POST /services`, `GET /services/{serviceId}`, `PUT /services/{serviceId}` (owner or admin; archive with `active: false`; no hard delete) |
 | Customers | `GET /customers` (`?search=`), `POST /customers`, `GET /customers/{customerId}` (with properties), `PATCH /customers/{customerId}`, `DELETE /customers/{customerId}` (any member, except deletes: owner or admin; a customer or property with linked work answers 409 `IN_USE`) |
 | Quotes | `GET /quotes`, `POST /quotes` (paid plan; priced from the catalogue service), `GET /quotes/{quoteId}`, `PATCH /quotes/{quoteId}/status` (`sent`, `approved`, `declined`, `expired`), `GET`/`POST /quotes/{quoteId}/reissue` (booking quotes), `POST /quotes/{quoteId}/job` (approved quotes; the job is created once). Owner or admin. |
+| Jobs | `GET /jobs`, `GET /jobs/{jobId}`, `PATCH /jobs/{jobId}/status`, `GET`/`POST /jobs/{jobId}/visits`, `PATCH /jobs/{jobId}/visits/{visitId}/assignment`, `PATCH /jobs/{jobId}/visits/{visitId}/status`. Owner or admin. Jobs are created from approved quotes. |
+| My work | `GET /me/visits`, `PATCH /me/visits/{jobId}/{visitId}/status` (arrived, in progress, completed with a note). Any member, limited to the visits assigned to them. |
 | Properties | `GET`/`POST /customers/{customerId}/properties`, `PATCH`/`DELETE /customers/{customerId}/properties/{propertyId}` |
 
-The next resources, in order: jobs and visits, invoices and payments, bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.
+The next resources, in order: bookings, staff and time off, Smart Tasks, workforce and approvals, customer access for the PWA, and service-token scopes. Ask for a missing field or action on #1407 rather than adding a one-off route.
