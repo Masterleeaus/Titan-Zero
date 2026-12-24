@@ -1,0 +1,142 @@
+{
+  "id": "TJS-11",
+  "title": "Filling spray bottles with three dilution methods",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "strata"
+  ],
+  "moduleTitle": "Group (Cleaning & Hygiene): Equipment and materials",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 25,
+  "audience": "Cleaners who make up their own spray bottles from concentrate, packs or dilution systems.",
+  "prerequisites": [
+    "TJS-01"
+  ],
+  "learningOutcomes": [
+    "Fill a spray bottle using a dilution control system, a pre-measured pack, or a measuring cup.",
+    "Set the strength of a bottle from the product label and the manufacturer's directions.",
+    "Label and check each bottle before it goes into use."
+  ],
+  "instruction": [
+    {
+      "heading": "Why the fill method matters",
+      "body": "Solution strength decides how well a product works and how safe it is to use. A bottle made up too weak may leave residue or fail to disinfect. A bottle made up too strong can damage surfaces and leave a film. The label and the manufacturer's directions set the strength. The fill method is a reliable way to deliver that strength."
+    },
+    {
+      "heading": "Using a dilution control system",
+      "body": "Switch on the water supply and remove the trigger sprayer from the bottle. Place the bottle under the fill tub, select the product, and press the solution button. Release it when the bottle is full. The system mixes the product and water. Fit the trigger sprayer back and label the bottle."
+    },
+    {
+      "heading": "Using pre-measured packs",
+      "body": "Remove the trigger, fill the bottle with water and leave room for the pack. Open the pack and add its contents to the water. Replace the trigger and check that the pack matches the product written on the bottle's label."
+    },
+    {
+      "heading": "Measuring with a cup",
+      "body": "Take off the trigger, add water to the bottle, leaving space for the chemical. Measure the amount the label gives into a cup, pour it into the bottle, and replace the trigger. Mix by gently turning the bottle. Do not shake a full bottle."
+    }
+  ],
+  "procedure": [
+    "Choose the product and read the dilution on its label.",
+    "Put on eye protection and gloves.",
+    "Remove the trigger and fill the bottle with the method the site uses.",
+    "Add the product at the strength the label gives, and mix gently.",
+    "Replace the trigger, label the bottle with product, dilution and date, and check it works."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A new cleaner fills a bottle with product and water, then realises the label dilution was never checked.",
+      "decisionPrompt": "What should happen now?",
+      "reasoning": "Stop using the bottle. Empty and rinse it, check the label, and refill it to the correct strength. Label it with the product name, dilution and date, and read the product's safety data sheet before using it again."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Eye protection and gloves",
+    "Measuring cup",
+    "Spray bottle, labelled",
+    "Dilution control system, pre-measured packs, or concentrate, as the site uses"
+  ],
+  "commonErrors": [
+    {
+      "error": "Guessing the dilution from the smell or the colour.",
+      "prevention": "Read the label every time before filling."
+    },
+    {
+      "error": "Mixing two products in one bottle.",
+      "prevention": "One product per bottle. Rinse the bottle between products."
+    },
+    {
+      "error": "Leaving the trigger off after filling.",
+      "prevention": "Check the trigger is fitted and works before the bottle is used."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Read the safety data sheet for a product before its first use.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Do not use a bottle that is unlabelled or whose contents are unknown.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The bottle is labelled with product, dilution and date.",
+    "The strength matches the label.",
+    "The trigger is fitted and tested."
+  ],
+  "documentationEvidence": [
+    "Product and fill method recorded in the site log."
+  ],
+  "summary": [
+    "The label and manufacturer's directions set the strength, every time.",
+    "Use one product per bottle, and label each bottle with product, dilution and date.",
+    "Check the trigger and the safety data sheet before use."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "TJS-11-K01",
+      "question": "What sets the correct strength for a spray bottle?",
+      "options": [
+        "The label and the manufacturer's directions",
+        "How strong the cleaner smells in the room",
+        "The colour of the bottle and its cap"
+      ]
+    },
+    {
+      "id": "TJS-11-K02",
+      "question": "Which method mixes the product and water for you as you fill the bottle?",
+      "options": [
+        "A dilution control system",
+        "A pre-measured packet",
+        "A measuring cup and funnel"
+      ]
+    },
+    {
+      "id": "TJS-11-K03",
+      "question": "You find a bottle with no label and an unknown liquid in it. What should you do?",
+      "options": [
+        "Use it carefully, since it is probably the usual product",
+        "Do not use it; check it and relabel or discard it under site policy",
+        "Top it up with the usual product and then use it as normal"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "TJS source (The Janitorial Store), pp. 17-18 and 50-51 (filling solution bottles); rights: reworded (no copying)",
+    "reworded from a copyrighted programme; no copying; facts only"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

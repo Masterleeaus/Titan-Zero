@@ -97,7 +97,7 @@ Provider timeouts:
 
 1. What the two databases are. Options: A intent and outcome stores; B Desk and an external system of record; C live data and a check copy.
    DECIDED by Jason, 2026-11-03: C. Live data, and a check copy (the shadow store) that the engine reads.
-   CONFLICT TO RESOLVE: `docs/SHADOW_WRITES_DESIGN.md` (also dated 2026-11-03) puts shadow copies in the same database, in a `shadow_changes` table, not in a second database. `/home/claude/supercharged-fixes-checklist.md` (line 22, 2026-11-03) describes the second database as an append-only action ledger, which is closer to the journal in section 3. Jason to confirm which he meant. Until then the form of the check copy is not settled.
+   CONFLICT TO RESOLVE: `docs/SHADOW_WRITES_DESIGN.md` (also dated 2026-11-03) puts shadow copies in the same database, in a `shadow_changes` table, not in a second database. The former fixes checklist outside the repo (line 22, 2026-11-03, now retired) describes the second database as an append-only action ledger, which is closer to the journal in section 3. Jason to confirm which he meant. Until then the form of the check copy is not settled.
 2. Does Auto mean no approval at all, even for high-tier actions? Options: A add a new autonomy level above `delegated_autonomous` with no approval; B keep approval for high-tier actions, as the code does now; C no approval for low-tier actions only.
 3. Where the always-approval list lives. Options: A an action-class list in code; B a flag on each tool definition; C policy rows in the database.
 4. Where the journal is stored. Options: A the same database as the actions, written in one transaction; B a separate append-only store; C an external log service.

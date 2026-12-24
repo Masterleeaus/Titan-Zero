@@ -1,0 +1,46 @@
+{
+  "lessonId": "F06-L05",
+  "knowledgeAnswers": [
+    {
+      "id": "F06-L05-K01",
+      "correctIndex": 2,
+      "rationale": "A fixed route makes it less likely that a surface is missed."
+    },
+    {
+      "id": "F06-L05-K02",
+      "correctIndex": 0,
+      "rationale": "Persistent staining is recorded as a limitation. Unapproved products and sterility claims are not used."
+    },
+    {
+      "id": "F06-L05-K03",
+      "correctIndex": 1,
+      "rationale": "The privacy policy requires excluding people and personal items."
+    },
+    {
+      "id": "F06-L05-K04",
+      "correctIndex": 0,
+      "rationale": "The handover without overpromising section says to explain the outcome without promising sterilisation or infection-free conditions."
+    }
+  ],
+  "practicalCriteria": [
+    "Inspects a seeded mock bathroom along the fixed route and identifies at least seven of eight defects.",
+    "Classifies at least one limitation correctly.",
+    "Produces a privacy-safe handover note."
+  ],
+  "passRule": "At least seven of eight defects identified, limitations classified correctly, and a privacy-safe handover note produced. Observed by an assessor.",
+  "evidenceRequired": [
+    "Inspection checklist",
+    "Handover note"
+  ],
+  "stopWorkCriteria": [
+    "Unapproved stronger chemical proposed for a limitation",
+    "Photograph includes a person or personal documents"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

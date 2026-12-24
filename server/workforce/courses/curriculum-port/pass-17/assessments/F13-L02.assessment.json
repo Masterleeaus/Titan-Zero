@@ -1,0 +1,40 @@
+{
+  "lessonId": "F13-L02",
+  "knowledgeAnswers": [
+    {
+      "id": "F13-L02-K01",
+      "correctIndex": 2,
+      "rationale": "A claim can be checked only when its referent, test standard and verifier are known. Whether the product smells pleasant (option 0) and whether it is cheaper (option 2) do not test an environmental claim."
+    },
+    {
+      "id": "F13-L02-K02",
+      "correctIndex": 0,
+      "rationale": "The lesson requires the product, reason, evidence and date to be recorded so the choice can be reviewed. Recording nothing (option 0) or only the price (option 2) leaves no evidence trail."
+    },
+    {
+      "id": "F13-L02-K03",
+      "correctIndex": 1,
+      "rationale": "The lesson says a biodegradable claim may refer to a single ingredient, under specific conditions, and not to the whole product."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner identifies, for a supplied product claim, what the claim refers to, the test or standard behind it and who verified it.",
+    "Learner reads the hazard statements, signal word and disposal guidance from a supplied label and SDS and states how they affect the product choice.",
+    "Learner records the product, reason, evidence and date on the approved product record, and leaves out any claim without a source."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Approved product record with the evidence for each claim and a review date",
+    "Completed product choice record"
+  ],
+  "stopWorkCriteria": [
+    "Learner approves a product on the strength of a marketing claim alone"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

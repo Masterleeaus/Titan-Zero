@@ -1,0 +1,42 @@
+{
+  "lessonId": "F03-L02",
+  "knowledgeAnswers": [
+    {
+      "id": "F03-L02-K01",
+      "correctIndex": 2,
+      "rationale": "The lesson says never to combine cleaning products, including residues in a bucket or sprayer, because bleach with acids or ammonia-based cleaners can create dangerous gases."
+    },
+    {
+      "id": "F03-L02-K02",
+      "correctIndex": 1,
+      "rationale": "The lesson says not to try to neutralise an unknown mixture and to leave the area, alert the supervisor and follow the emergency plan."
+    },
+    {
+      "id": "F03-L02-K03",
+      "correctIndex": 2,
+      "rationale": "The lesson says bleach with acids or ammonia-based cleaners can create dangerous gases, and not to try to neutralise an unknown mixture."
+    }
+  ],
+  "practicalCriteria": [
+    "Stops exposure promptly, avoids further mixing and communicates the hazard accurately.",
+    "Explains applicable scope and site procedures",
+    "Demonstrates hazard controls and safe stop-work decisions",
+    "Records results and limitations accurately"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of procedure step 6: After a mixing incident, leave the area, keep others away and alert the supervisor."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 3 is not done: Never combine cleaning products, including residues left in a bucket or sprayer.",
+    "Stop work if procedure step 4 is not done: Before using an unclear product or method, ask what the surface is, what the soil or hazard is, which product is approved, and what could harm a person, property or food.",
+    "Stop work if procedure step 5 is not done: If the mixture or method is unknown or unclear, pause, protect the area and do not try to neutralise it."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

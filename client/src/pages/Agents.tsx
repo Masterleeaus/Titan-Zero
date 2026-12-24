@@ -35,6 +35,7 @@ import { AgentDeleteDialog } from "@/pages/agents/AgentDeleteDialog";
 import { KnowledgeUploadDialog } from "@/pages/agents/KnowledgeUploadDialog";
 import { DemoVideoDialog } from "@/pages/agents/DemoVideoDialog";
 import { AgentFormDialog } from "@/pages/agents/AgentFormDialog";
+import { LoadError } from "@/components/ui/load-error";
 
 export { customVoiceEngineVoices } from "@/pages/agents/shared";
 
@@ -117,7 +118,7 @@ export default function Agents() {
   const isElevenLabsSipAllowed = isSipPluginEnabled && sipEnginesAllowed.includes("elevenlabs-sip");
   const isOpenAISipAllowed = isSipPluginEnabled && sipEnginesAllowed.includes("openai-sip");
 
-  const { data: agents = [], isLoading: agentsLoading } = useQuery<Agent[]>({
+  const { data: agents = [], isLoading: agentsLoading, isError: agentsError, refetch: refetchAgents, isFetching: agentsFetching } = useQuery<Agent[]>({
     queryKey: ["/api/agents"],
   });
   const combinedAgents = agents;
@@ -873,6 +874,8 @@ export default function Agents() {
                 </Card>
               ))}
             </div>
+          ) : agentsError ? (
+            <LoadError what="agents" onRetry={() => { void refetchAgents(); }} retrying={agentsFetching} />
           ) : filteredAgents.length === 0 ? (
             <div className="relative overflow-hidden rounded-2xl border border-dashed border-muted-foreground/25 p-12 text-center">
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-violet-500/5" />

@@ -39,7 +39,7 @@ export class CourseKnowledgeScopeError extends Error {
 
 /** The subset of the store the port reads. */
 export interface CourseRevisionReader {
-  listPinnedToCourse(courseId: string, options?: RevisionPinReadOptions): LessonRevision[];
+  listPinnedToCourse(courseId: string, options?: RevisionPinReadOptions): LessonRevision[] | Promise<LessonRevision[]>;
 }
 
 export interface LearnerScope {
@@ -118,7 +118,7 @@ export function createCourseKnowledgeSearchPort(options: CourseKnowledgeSearchPo
       const seen = new Set<string>();
       const matches: Array<{ hit: KnowledgeChunkHit; score: number }> = [];
       for (const courseId of activeCourses) {
-        const revisions = options.store.listPinnedToCourse(courseId, { ...readOptions, verticalId: ctx.verticalId });
+        const revisions = await options.store.listPinnedToCourse(courseId, { ...readOptions, verticalId: ctx.verticalId });
         for (const revision of revisions) {
           if (seen.has(revision.id)) continue;
           seen.add(revision.id);

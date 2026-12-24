@@ -1,6 +1,6 @@
 # Retention, export, deletion, incident response and backup: proposal
 
-**DRAFT FOR OWNER DECISION.** Nothing here is decided, implemented or tested. Numbers are proposals. Scope: workforce run and audit data (SuperchargedAt checklist section 11). Facts come from reading the pg-store, pg-budgets, DRAFT migration and DEPLOY_PACK files. No code or tests were run.
+**DRAFT FOR OWNER DECISION.** Nothing here is decided, implemented or tested. Numbers are proposals. Scope: workforce run and audit data (former workforce checklist, section 11). Facts come from reading the pg-store, pg-budgets, DRAFT migration and DEPLOY_PACK files. No code or tests were run.
 
 ## 1. What data exists
 

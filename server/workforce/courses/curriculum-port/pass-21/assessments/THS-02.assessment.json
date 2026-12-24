@@ -1,0 +1,40 @@
+{
+  "lessonId": "THS-02",
+  "knowledgeAnswers": [
+    {
+      "id": "THS-02-K01",
+      "correctIndex": 0,
+      "rationale": "A toolbox talk is useful because it is brief, regular and tied to real work."
+    },
+    {
+      "id": "THS-02-K02",
+      "correctIndex": 1,
+      "rationale": "An alert earns attention when it matches a hazard the crew meets in its own work."
+    },
+    {
+      "id": "THS-02-K03",
+      "correctIndex": 2,
+      "rationale": "Each agreed action is recorded and checked at the next talk until it is closed."
+    }
+  ],
+  "practicalCriteria": [
+    "The learner runs a ten-minute toolbox talk on a supplied work topic, with each attendee invited to speak.",
+    "The learner completes the talk record and posts a matching alert, with the posting date recorded."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Observed toolbox talk",
+    "Completed talk record and posted alert"
+  ],
+  "stopWorkCriteria": [
+    "Stop the work and refer to the supervisor where a hazard raised in a talk cannot be controlled with the crew's current procedure.",
+    "Stop and refer any product whose instructions are not available on site."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

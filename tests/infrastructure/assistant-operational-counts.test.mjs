@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import express from 'express';
 import { businessCountDefinition, readBusinessCount, BUSINESS_COUNT_TOOLS, JOB_COUNT_TOOL, UNASSIGNED_VISIT_COUNT_TOOL, PAST_VISIT_COUNT_TOOL, UNBILLED_JOB_COUNT_TOOL, OPEN_JOB_NO_VISIT_COUNT_TOOL, EXPIRED_QUOTE_COUNT_TOOL, EXPIRING_QUOTE_COUNT_TOOL, DRAFT_INVOICE_COUNT_TOOL } from '../../server/intelligence/assistant-business-read.ts';
 import { answerCustomerRead } from '../../server/intelligence/assistant-customer-read.ts';
@@ -63,4 +64,13 @@ test('mounted Assistant answers each new operational question through existing r
   }
   assert.equal(reads.length,cases.length);
  }finally{setActiveWorkforceRuntime(null);await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}
+});
+
+
+test('production registration uses the complete canonical Assistant count catalogue in a pinned tenant read', () => {
+ const source=readFileSync(new URL('../../server/routes/core/workforce-comms-routes.ts',import.meta.url),'utf8');
+ assert.match(source,/for \(const tool of BUSINESS_COUNT_TOOLS\)/);
+ assert.match(source,/assistantRegistry\.register\(businessCountDefinition\(tool, \(companyId, actorId, capability, signal\) => withTenant\(pool, companyId, async client => \{/);
+ assert.match(source,/return readBusinessCount\(client, companyId, actorId, capability\)/);
+ assert.match(source,/registerAssistantReadRoutes\(app, \{ registry: assistantRegistry, authenticate: authenticateToken as RequestHandler, requireMember: customerAccess\(pool\) as RequestHandler \}\)/);
 });

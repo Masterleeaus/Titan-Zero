@@ -1,0 +1,179 @@
+{
+  "id": "F05-L03",
+  "title": "Prevent cross-contamination",
+  "courseSlugs": [
+    "solar"
+  ],
+  "moduleTitle": "Shared: Job management and service delivery",
+  "layer": "base",
+  "lessonType": "K",
+  "estimatedMinutes": 30,
+  "audience": "Trainee or new worker on the solar panel cleaning track, working under supervision.",
+  "prerequisites": [],
+  "learningOutcomes": [
+    "Explain and apply: prevent cross-contamination"
+  ],
+  "instruction": [
+    {
+      "heading": "Exterior, height and access context",
+      "body": "This lesson is part of the solar panel cleaning track. Panels are usually mounted on roofs or elevated structures and are connected to DC and AC electrical circuits. Panels can produce voltage in daylight even when the rest of the system is off. Cleaning on this track does not include electrical work, isolation of the system, opening enclosures, or cable or connector repair. This lesson does not grant the right to work at height or on solar systems."
+    },
+    {
+      "heading": "Overview",
+      "body": "In this lesson, practise prevent cross-contamination using an authorised work order and a realistic Australian cleaning-site scenario. Work only within training, employer procedures and site-specific instructions."
+    },
+    {
+      "heading": "Instruction",
+      "body": "Use designated cloths and equipment for sanitary areas, change tools when soiled, perform hand hygiene at task transitions and avoid returning dirty tools to clean surfaces."
+    },
+    {
+      "heading": "Separate cleaning pathways",
+      "body": "Use designated cloths, mops and equipment for toilets, bathrooms, food areas and general areas under site rules. A colour system works only if everyone follows the local chart."
+    },
+    {
+      "heading": "Prevent transfer",
+      "body": "Change gloves and perform hand hygiene at appropriate transitions; never carry a used toilet cloth into a kitchen. Keep clean supplies separate from used items during transport."
+    },
+    {
+      "heading": "Respond to a breach",
+      "body": "If contaminated equipment touches a clean or food-contact surface, stop, isolate the affected items, reprocess the surface using approved procedures and report if necessary."
+    },
+    {
+      "heading": "Stop-work rule",
+      "body": "Stop-work rule: stop immediately, make the area safe, and tell your supervisor before resuming if the surface, anchor, ladder, platform or roof is unstable or uncertain; wind, rain, ice or fading light changes conditions; you see or suspect exposed wiring, damaged cable, water near electrical equipment or live parts; a person or animal enters the exclusion zone; the task falls outside your training, authorisation or the work order; or you are asked to work above ground level without the licence or authorisation required."
+    },
+    {
+      "heading": "Electrical notice",
+      "body": "Electrical notice: This lesson does not grant the right to work on, isolate or repair solar (PV) systems or any electrical installation. In Victoria, PV installation and maintenance is licensed electrical installation work, and PV DC cables may stay live when the power is off. NSW electrical wiring work includes repairing. On the Victorian, Western Australian and New South Wales pages checked, plain panel washing is not stated to need a licence, and any electrical work on a PV array is referred to a licensed electrician. Treat all panels and cables as live, and refer any electrical fault to a licensed electrician."
+    }
+  ],
+  "procedure": [
+    "Follow the site colour or labelling chart, if one applies, and use the designated cloths, mops and equipment for each area.",
+    "Keep toilet and bathroom equipment away from kitchen, food and general areas.",
+    "Change a cloth or tool when it becomes soiled, and do not return a dirty tool to a clean surface.",
+    "Change gloves and perform hand hygiene at each task transition.",
+    "Keep clean supplies separate from used items during transport.",
+    "If contaminated equipment touches a clean or food-contact surface, stop and isolate the affected items.",
+    "Reprocess the affected surface using the approved procedure, and report the breach if site policy requires it."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A bathroom cloth is brought into the kitchen. Explain the correct response.",
+      "decisionPrompt": "What is the first safe action, and who must be told?",
+      "reasoning": "Not yet written. The source draft gives the scenario only; reasoning needs subject-matter-expert review."
+    },
+    {
+      "situation": "A cloth used on a toilet is mistakenly placed on a vanity. The worker removes the cloth from service, re-cleans the affected vanity and reports the breach under site policy.",
+      "decisionPrompt": "What is the first safe action, and who must be told?",
+      "reasoning": "Not yet written. The source draft gives the scenario only; reasoning needs subject-matter-expert review."
+    }
+  ],
+  "equipmentAndPpe": [],
+  "commonErrors": [],
+  "safetyAndRegulatory": [
+    {
+      "point": "Licence and height notice: This lesson does not grant the right to work at height, on roofs, from elevated work platforms, or on solar systems. Completing it is not a licence, certificate or authority for regulated work. Boom-type elevating work platforms need a high risk work licence in Victoria at any boom length, and in New South Wales, Queensland, Tasmania, the Northern Territory and Western Australia where the boom is 11 metres or more. The WorkSafe WA page (last updated 13 August 2026) and the NT WorkSafe bulletin (no date shown) both state the 11-metre threshold. Check whether this work needs a high-risk work licence with the state regulator before you start. Queensland's definition does not cover platforms under 11 metres (WorkSafe Queensland page, no date shown). Tasmania's WP licence applies where the boom length is 11 metres or more, and no licence is needed for a boom under 11 metres (WorkSafe Tasmania page, last updated 1 December 2023). In New South Wales and Queensland the boom length is 11 metres: a boom-type platform of 11 metres or more needs the licence, and a shorter boom may not need it in those states. Victoria's WP class has no boom-length threshold, so the licence is not limited by length there. This lesson does not grant a licence. Scissor lifts need no high risk work licence in Victoria or the Northern Territory. Check the licence rules for your state or territory and obtain your employer's written authorisation before any work above ground level.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Stop-work rule: stop immediately, make the area safe, and tell your supervisor before resuming if the surface, anchor, ladder, platform or roof is unstable or uncertain; wind, rain, ice or fading light changes conditions; you see or suspect exposed wiring, damaged cable, water near electrical equipment or live parts; a person or animal enters the exclusion zone; the task falls outside your training, authorisation or the work order; or you are asked to work above ground level without the licence or authorisation required.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Electrical notice: This lesson does not grant the right to work on, isolate or repair solar (PV) systems or any electrical installation. In Victoria, PV installation and maintenance is licensed electrical installation work, and PV DC cables may stay live when the power is off. NSW electrical wiring work includes repairing. On the Victorian, Western Australian and New South Wales pages checked, plain panel washing is not stated to need a licence, and any electrical work on a PV array is referred to a licensed electrician. Treat all panels and cables as live, and refer any electrical fault to a licensed electrician.",
+      "licenceNotice": true
+    }
+  ],
+  "qualityStandard": [
+    "Designated cloths, mops and equipment are used for toilets, bathrooms, food areas and general areas.",
+    "Gloves are changed and hand hygiene is done at each transition.",
+    "Clean supplies are kept separate from used items during transport.",
+    "A contamination breach is stopped, the affected items are isolated and the surface is reprocessed using approved procedures."
+  ],
+  "documentationEvidence": [],
+  "summary": [
+    "Designated cloths and equipment are used for sanitary areas, tools are changed when soiled, and hand hygiene is done at each task transition.",
+    "Clean supplies are kept apart from used items during transport, and a used toilet cloth is never carried into a kitchen.",
+    "If contaminated equipment touches a clean or food-contact surface, the affected items are isolated and the surface is reprocessed."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "F05-L03-K01",
+      "question": "What should happen if a toilet cloth contacts a kitchen worktop?",
+      "options": [
+        "Stop, isolate the affected items, reprocess the worktop with the approved procedure, and report it",
+        "Wipe the worktop with the same cloth to remove the mark and dry it with a tea towel",
+        "Keep going, since the worktop will be rinsed later and the cloth is rinsed at lunch",
+        "Keep using the worktop, since the cloth was used only on the floor and the worktop is wiped at the end"
+      ]
+    },
+    {
+      "id": "F05-L03-K02",
+      "question": "What should you do when the designated cloths for a zone are unavailable?",
+      "options": [
+        "Use the nearest tool, since a clean tool is not essential for now",
+        "Stop and ask the supervisor for the required instruction before continuing",
+        "Continue and let the issue show itself later once the job is finished",
+        "Use a kitchen cloth on the toilet floor, since it is closer today"
+      ]
+    },
+    {
+      "id": "F05-L03-K03",
+      "question": "When does the lesson say hand hygiene should be performed?",
+      "options": [
+        "Never during a job",
+        "At task transitions",
+        "Only at the end of the day",
+        "Only if the client asks"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "lessons/ready/F05-L03.json (source draft, not verified; checked 2026-11-02)",
+    "research/trades matrix VIC-21 (CONFIRMED): WP high risk work licence (Boom-type elevating work platform (WP)) - https://www.worksafe.vic.gov.au/high-risk-work-licence - checked 2026-11-02",
+    "research/trades matrix NSW-16 (CONFIRMED): Boom-type elevating work platform (WP) - https://www.safework.nsw.gov.au/licences-and-registrations/licences/high-risk-work-licences - checked 2026-11-02",
+    "research/trades matrix QLD-11 (CONFIRMED): WP high risk work licence - https://www.worksafe.qld.gov.au/licensing-and-registrations/work-health-and-safety-licences/what-licence-do-i-need/cranes-and-hoists/boom-type-elevating-work-platform - checked 2026-11-02",
+    "research/trades matrix TAS-20 (CONFIRMED): Boom-type elevating work platform (WP) - https://worksafe.tas.gov.au/topics/licensing-permits-and-registration/high-risk-licensing/check-the-classes - checked 2026-11-02",
+    "research/trades matrix NT-20 (CONFIRMED): Boom-type elevating work platform (WP) - https://worksafe.nt.gov.au/forms-and-resources/bulletins/elevating-work-platform-operation-licence-requirements - checked 2026-11-02",
+    "research/trades matrix WA-18 (CONFIRMED): WP (boom-type elevating work platform) high risk work licence class - https://worksafe.wa.gov.au/publications/boom-type-elevating-work-platform-high-risk-work-licence-class - checked 2026-11-02",
+    "research/trades matrix SA-24 (PARTIAL): High risk work licence classes listed on page - https://www.sa.gov.au/topics/business-and-trade/licensing/building-and-trades/high-risk-work-licence - checked 2026-11-02",
+    "research/trades matrix VIC-22 (CONFIRMED): Not applicable - https://www.worksafe.vic.gov.au/high-risk-work-licence - checked 2026-11-02",
+    "research/trades matrix NT-21 (CONFIRMED): Scissor lifts: a high risk work licence is not required - https://worksafe.nt.gov.au/forms-and-resources/bulletins/elevating-work-platform-operation-licence-requirements - checked 2026-11-02",
+    "research/trades matrix VIC-24 (CONFIRMED): Licensed electrical installation worker (per guideline) - https://energysafe.vic.gov.au/sites/default/files/2022-12/PV-Installers-Safety-Guideline.pdf - checked 2026-11-02",
+    "research/trades matrix VIC-26 (CONFIRMED): Not applicable - https://energysafe.vic.gov.au/sites/default/files/2022-12/PV-Installers-Safety-Guideline.pdf - checked 2026-11-02",
+    "research/trades matrix NSW-07 (CONFIRMED): Individual contractor licence; Company or partnership contractor licence; Qualified supervisor certificate; Provisional tradesperson certificate - https://www.nsw.gov.au/business-and-economy/licences-and-credentials/building-and-trades-licences-and-credentials/electrical - checked 2026-11-02",
+    "research/trades matrix NSW-09 (UNCONFIRMED): Not identified - https://www.nsw.gov.au/housing-and-construction/compliance-and-regulation/installing-solar-panels - checked 2026-11-02",
+    "research/trades matrix QLD-07 (PARTIAL): Electrical mechanic licence (named on page); electrical fitter licence; restricted electrical licence - https://worksafe.qld.gov.au/laws-and-compliance/electrical-safety-and-other-legislation-amendment-act-2024/esola-act-your-questions-answered - checked 2026-11-02",
+    "research/trades matrix WA-22 (PARTIAL): Not applicable - https://www.wa.gov.au/government/multi-step-guides/electrical-safety-home/solar-pv-systems - checked 2026-11-02",
+    "research/trades matrix SA-16 (UNCONFIRMED): Not identified - https://energymining.sa.gov.au/industry/regulatory-services/office-of-the-technical-regulator/electrical-trades - checked 2026-11-02",
+    "UNCONFIRMED: window, pressure, roof soft washing and solar panel cleaning licence status (matrix rows VIC-19, VIC-20, VIC-23, NSW-19, QLD-12, WA-16, WA-17, WA-20, SA-12, SA-13, SA-25, TAS-11, TAS-12, TAS-22, ACT-12, ACT-13, ACT-24, NT-12, NT-13, NT-22)"
+  ],
+  "officialReferences": [
+    {
+      "id": "R90",
+      "title": "Boom-type elevating work platform high risk work licence class",
+      "url": "https://worksafe.wa.gov.au/publications/boom-type-elevating-work-platform-high-risk-work-licence-class",
+      "pageDate": "Published 11 August 2026; last updated 13 August 2026",
+      "checked": "2026-11-03",
+      "covers": "WorkSafe WA: publications, boom-type elevating work platform high risk work licence class (boom length 11 metres or more). Publisher: WorkSafe WA."
+    },
+    {
+      "id": "R91",
+      "title": "Elevating work platform operation licence requirements (bulletin)",
+      "url": "https://worksafe.nt.gov.au/forms-and-resources/bulletins/elevating-work-platform-operation-licence-requirements",
+      "pageDate": "No date shown",
+      "checked": "2026-11-03",
+      "covers": "NT WorkSafe: bulletins, elevating work platform licence requirements (boom-type platforms of 11 metres or more; scissor lifts need no high risk work licence). Publisher: NT WorkSafe."
+    }
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "lessonId": "POM-04",
+  "knowledgeAnswers": [
+    {
+      "id": "POM-04-K01",
+      "correctIndex": 2,
+      "rationale": "Incompatible products can react and release toxic gas, so they are separated. The handbook and the textbook both stress this."
+    },
+    {
+      "id": "POM-04-K02",
+      "correctIndex": 3,
+      "rationale": "The textbook warns that extra care is needed for baby pools, and the dose must follow the plan."
+    },
+    {
+      "id": "POM-04-K03",
+      "correctIndex": 0,
+      "rationale": "The safety data sheet and label give the hazards and the protective requirements, and they come before any handling."
+    }
+  ],
+  "practicalCriteria": [
+    "Safety data sheet is read and referred to before any product is handled, with the named protective equipment worn",
+    "Incompatible products are observed to be stored apart and not mixed",
+    "Small-pool treatment is carried out only on the plan's basis, with children kept away and the dose recorded",
+    "Storage is observed locked, ventilated and away from the filter"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Storage check record",
+    "Product use record for one supervised treatment",
+    "Assessor observation sign-off"
+  ],
+  "stopWorkCriteria": [
+    "Incompatible products stored together or mixed",
+    "Product handled without its safety data sheet read",
+    "Child in the immediate area during chemical treatment",
+    "Small pool dosed at the full-size dose without the plan's authority"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -21,3 +21,18 @@ test('owner card is mounted on existing approvals and scoped to company and acto
  assert.match(card,/expectedCompanyId:companyId,expectedActorId:actorId/);
  assert.match(card,/verify\(\);return data/);
 });
+
+// #489: a grant offer only with qualified evidence and no current grant; a current grant within its limits.
+test('grant offers and current grants are strictly validated',()=>{
+ const qualified={...row,status:'qualified_for_review',observedDays:31,verifiedOutputs:20,historicalOutputs:20};
+ const offer={snapshotDigest:'a'.repeat(64),constraintsDigest:'b'.repeat(64),maxActions:50,maxDays:30};
+ const grant={grantId:'team-grant-1',expiresAt:'2027-01-22T00:00:00.000Z',maxActions:50,usedActions:3};
+ assert.deepEqual(parseAutonomyProgress({...view,rows:[{...qualified,offer}]},'company-a').rows[0].offer,offer);
+ assert.deepEqual(parseAutonomyProgress({...view,rows:[{...row,grant}]},'company-a').rows[0].grant,grant);
+ for(const bad of [{...row,offer},{...qualified,offer,grant},{...qualified,offer:{...offer,snapshotDigest:'x'}},{...qualified,offer:{...offer,maxDays:0}},
+  {...row,grant:{...grant,usedActions:51}},{...row,grant:{...grant,expiresAt:'soon'}},{...row,grant:{...grant,grantId:'bad id'}}])
+  assert.throws(()=>parseAutonomyProgress({...view,rows:[bad]},'company-a'));
+ const card=readFileSync(new URL('../../client/src/components/approvals/AutonomyProgressCard.tsx',import.meta.url),'utf8');
+ assert.match(card,/grantAutonomy\(row,scope\)/);assert.match(card,/revokeAutonomy\(row,scope\)/);
+ assert.match(card,/invalidateQueries\(\{queryKey:autonomyProgressKey\(companyId,actorId\)\}\)/);
+});

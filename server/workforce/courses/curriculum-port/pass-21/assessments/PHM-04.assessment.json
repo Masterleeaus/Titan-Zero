@@ -1,0 +1,47 @@
+{
+  "lessonId": "PHM-04",
+  "knowledgeAnswers": [
+    {
+      "id": "PHM-04-K01",
+      "correctIndex": 3,
+      "rationale": "The suction valves are closed and the pump is confirmed off before the lid is opened, so that water and air do not move through the open strainer."
+    },
+    {
+      "id": "PHM-04-K02",
+      "correctIndex": 0,
+      "rationale": "A damaged cover is an entrapment risk. Supervision and referral are the correct response, and replacement needs the owner's instruction."
+    },
+    {
+      "id": "PHM-04-K03",
+      "correctIndex": 1,
+      "rationale": "Hazardous voltage makes isolation the first step before any motor or pump work, as the product manual warns."
+    }
+  ],
+  "practicalCriteria": [
+    "Valve positions are recorded before and after the change, and the pump is observed off before the lid is opened",
+    "Strainer basket and seal are inspected, cleared and replaced correctly",
+    "Suction outlet condition is observed, and any problem is referred with the time and the supervising adult named",
+    "Pump is started only after the lid is closed and the valves are set"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of valve positions and gauge readings",
+    "Assessor observation sign-off",
+    "Referral note for any suction outlet or motor concern"
+  ],
+  "stopWorkCriteria": [
+    "Strainer lid opened while the pump operates or with suction valves open",
+    "Pump or motor worked on with power connected",
+    "Suction outlet used or repaired with a cracked or missing cover",
+    "Pump started with an unseated lid or damaged seal"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

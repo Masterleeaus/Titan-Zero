@@ -1,0 +1,138 @@
+{
+  "id": "TJS-02",
+  "title": "Teaching a cleaning task in four stages",
+  "courseSlugs": [
+    "residential",
+    "commercial",
+    "bond",
+    "shortstay",
+    "strata"
+  ],
+  "moduleTitle": "Group (Cleaning & Hygiene): Methods and technique",
+  "layer": "group",
+  "lessonType": "K",
+  "estimatedMinutes": 20,
+  "audience": "Supervisors and trainers who teach general cleaning tasks to new or returning workers.",
+  "prerequisites": [
+    "TJS-01"
+  ],
+  "learningOutcomes": [
+    "Explain a cleaning task in four stages: purpose, demonstration, supervised practice and review.",
+    "Run a supervised practice run and give specific, observable feedback.",
+    "Record what a worker demonstrated, not only that they attended a session."
+  ],
+  "instruction": [
+    {
+      "heading": "Why a fixed sequence helps",
+      "body": "A cleaning task is easiest to teach when the trainer follows the same stages each time: say what the task is for, show the steps, let the worker perform them under observation, then review the result together. Skipping a stage usually shows up later as a missed step or a shortcut that nobody noticed at the time."
+    },
+    {
+      "heading": "Explaining and showing",
+      "body": "Begin by naming the outcome the task must achieve, then describe the steps in plain words and in order. Demonstrate at normal speed, then again slowly, pointing out the step where people most often go wrong. Keep the explanation short. Long talks about cleaning are hard to remember once the worker is on the floor."
+    },
+    {
+      "heading": "Practising and reviewing",
+      "body": "Let the worker carry out the whole task while you observe without taking over. Interrupt only for a safety issue or a repeated error. Afterwards, compare the result with the intended outcome, name one thing done well, and agree on one thing to improve. Repeat the practice until the worker completes a full run without prompts. Record what was demonstrated; attendance alone is not evidence of skill."
+    }
+  ],
+  "procedure": [
+    "State the outcome of the task and the reason it matters.",
+    "Explain the steps in order, keeping the spoken points short.",
+    "Demonstrate the full task, then repeat the step that is most often missed, more slowly.",
+    "Have the worker perform the task while you observe without interrupting.",
+    "Review the result against the outcome and give specific feedback.",
+    "Record what the worker demonstrated and set the date of the next check."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A new cleaner keeps skipping the step of replacing liners at the end of a route.",
+      "decisionPrompt": "Which stage needs repeating, and what should the feedback say?",
+      "reasoning": "The demonstration and the supervised practice are the stages to repeat, with the liner step shown slowly. The feedback names the exact missed step, shows it again, and sets a check on the next route. General advice to be more careful does not tell the worker what to change."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Demonstration kit for the task",
+    "Observation sheet or site card",
+    "Eye protection and gloves, as set for the task"
+  ],
+  "commonErrors": [
+    {
+      "error": "The trainer takes over the task during the practice run.",
+      "prevention": "Watch and note the results. Step in only for a safety risk or a repeated error."
+    },
+    {
+      "error": "Recording attendance as if it were competence.",
+      "prevention": "Record what was observed being done, with the date and the observer's name."
+    },
+    {
+      "error": "Explaining the whole job in one long talk.",
+      "prevention": "Break the task into short ordered steps and demonstrate each one."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Stop a practice run at once if a worker handles a chemical or piece of equipment in a way that could injure someone, and correct it before continuing.",
+      "licenceNotice": false
+    },
+    {
+      "point": "This lesson is a method for supervised training. It does not grant a licence or certificate, and completing it gives no authority to do regulated work.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "Each of the four stages is recorded as completed.",
+    "Feedback names one strength and one specific correction."
+  ],
+  "documentationEvidence": [
+    "Observation sheet showing the date, task, worker and observer.",
+    "Date of the next check."
+  ],
+  "summary": [
+    "Teach in four stages: purpose, demonstration, supervised practice, review.",
+    "Let the worker perform the task while you observe, and step in only for safety or repeated errors.",
+    "Record what the worker demonstrated, not only that they attended."
+  ],
+  "businessFields": [],
+  "knowledgeChecks": [
+    {
+      "id": "TJS-02-K01",
+      "question": "What is the correct order for training a cleaning task?",
+      "options": [
+        "Perform, explain, demonstrate, review",
+        "Explain, demonstrate, perform, review",
+        "Demonstrate, review, explain, perform"
+      ]
+    },
+    {
+      "id": "TJS-02-K02",
+      "question": "During a practice run, the worker is about to skip a step. What should the trainer do?",
+      "options": [
+        "Take over the task quietly and do the whole task yourself without any feedback",
+        "Let it pass, because practice runs are not recorded at all and nothing is said to them",
+        "Watch and note the miss, then review it afterwards unless there is a safety risk"
+      ]
+    },
+    {
+      "id": "TJS-02-K03",
+      "question": "What should the training record show?",
+      "options": [
+        "What the worker demonstrated, with the date and the observer",
+        "That the worker attended the session and how long they stayed there",
+        "A certificate number issued by the trainer and the course title"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "TJS source (The Janitorial Store), pp. 6 and 8 (training approach); rights: reworded (no copying)",
+    "reworded from a copyrighted programme; no copying; facts only"
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

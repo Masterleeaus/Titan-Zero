@@ -1,0 +1,232 @@
+{
+  "id": "WAH-06",
+  "title": "Scaffold and mobile tower checks before use",
+  "courseSlugs": [
+    "window",
+    "pressure",
+    "roof",
+    "solar",
+    "handyman",
+    "painting",
+    "plastering",
+    "deck",
+    "postcon"
+  ],
+  "moduleTitle": "Shared: Workplace safety and risk",
+  "layer": "high-risk",
+  "lessonType": "K",
+  "estimatedMinutes": 40,
+  "audience": "Workers and supervisors who use, move or check scaffolds and mobile towers on trade and exterior jobs.",
+  "prerequisites": [
+    "WAH-01"
+  ],
+  "learningOutcomes": [
+    "Identify who may erect, alter and dismantle a scaffold or a mobile tower, and when specialist authority is needed.",
+    "Check a mobile tower before climbing: ground, verticality, outriggers, castors, brakes, platform boarding and tag.",
+    "Identify scaffold defects that stop use, including gaps, missing guardrails and the toe boards, an unstable base and unsafe access.",
+    "Explain why tagging, handover certificates and inspection records are part of the safety control."
+  ],
+  "instruction": [
+    {
+      "heading": "What a scaffold is for",
+      "body": "A scaffold is a temporary framework that people stand on or work from, or that gives access to a work position. The sources in this pack describe several types, including independent tied, mobile, free-standing, system and tube-and-fitting scaffolds. The common hazards are collapse, gaps in the platform, contact with overhead electrical lines, unauthorised access, untrained erection, falling objects and an incomplete structure. A mobile tower is a single unit on castors. It is quick to set up, but it can tip if its base, load or height is wrong."
+    },
+    {
+      "heading": "Who builds and changes a scaffold",
+      "body": "Erecting, altering and dismantling a scaffold are specialist tasks. One source says these should be done only by a qualified scaffold erector. In New South Wales, only licensed scaffolders may erect, alter or dismantle a scaffold where the fall risk exceeds four metres; that rule is confirmed in the project licence matrix. Do not remove ties, braces, guardrails or boards to make a task easier. One source warns that tampering with scaffold components can lead to prosecution and fines, and the same principle applies in any state."
+    },
+    {
+      "heading": "Tags and handover",
+      "body": "A scaffold should carry a tag showing whether it can be used safely, who checked it and when. A competent individual should check a new or changed scaffold before it is used, and the handover should come with a completion certificate. A tag that is out of date, missing or red means the scaffold is not used until a competent individual has checked it again."
+    },
+    {
+      "heading": "Walk the scaffold before use",
+      "body": "Walk the whole structure before the first use each day, and again after any change, impact or storm. Check the base is level and stable and that the uprights are vertical. Check that every horizontal member is rigid at each joint, and that diagonal bracing is in place. The platform must be fully boarded, the boards secured, and there must be no gap through which a person or tool could fall. Check the handrails, the mid-rails and the toe boards at every open edge, and check that access is by a suitable ladder that extends above the landing, not by climbing the frame. Look for overhead lines, unsafe fixings and anything hanging from the structure."
+    },
+    {
+      "heading": "Mobile towers",
+      "body": "A mobile tower is often safer than a ladder, and the sources recommend one where safer access is not available. Before erection, check that the castors roll freely, that the components are sound, and that the brakes and locks work. On a suspended floor, check that the floor can carry the load. Before use, the tower must be vertical and square, the platform must be fully boarded, the outriggers placed properly and locked in position, the wheels locked, and the tower tagged. The sources give a height above which stabilisers are required and another above which the tower is tied off, and they require the aluminium quantity schedule from the maker to be followed. The control is what matters: stabilise and tie the tower where the maker and the risk assessment require it."
+    },
+    {
+      "heading": "Moving a tower",
+      "body": "Do not move a tower with anyone on it unless the maker allows it and the surface is clear. Lock the wheels before anyone climbs. Keep the surface flat and finished, because a rough or sloped surface changes the risk of tipping. Come down before any movement, and check the tower again when it is set back up."
+    },
+    {
+      "heading": "Records",
+      "body": "Keep the erection certificate, the tags, the inspection records and the component list for each scaffold or tower. One source expects an inspection at regular intervals, recorded on a form."
+    }
+  ],
+  "procedure": [
+    "Confirm the scaffold or tower was erected by a person with the right authority, and that the tag and certificate are present.",
+    "Walk the structure: base, verticality, bracing and joints.",
+    "Check the platform: boards, fixings, gaps and damaged boards.",
+    "Check the guardrails, the mid-rails and the toe boards along every open edge.",
+    "Check the access route and the overhead services.",
+    "For a mobile tower, check the castors, brakes, outriggers, stabilisers and surface before anyone climbs.",
+    "Tag the structure as safe to use, or stop and report it.",
+    "Repeat the check after weather, impact or any change."
+  ],
+  "workedExamples": [
+    {
+      "situation": "A painter finds a mobile tower with one castor not locked, standing on a slight slope, with platform boards laid unevenly.",
+      "decisionPrompt": "Can the tower be used as it is?",
+      "reasoning": "No. The slope and the unlocked castor mean the tower may move and tip. The surface is corrected or the tower is moved to a level area, the castors are locked, the platform is re-boarded, and the tag is checked before anyone climbs."
+    },
+    {
+      "situation": "A scaffold tag is green but dated before the last check, and a guardrail is missing on one side.",
+      "decisionPrompt": "What must happen now?",
+      "reasoning": "Stop use. The tag date is outside the check interval the business uses, and the missing rail means the scaffold cannot be treated as safe. The supervisor is told, and a competent individual re-checks the scaffold before anyone uses it."
+    }
+  ],
+  "equipmentAndPpe": [
+    "Scaffold tags and certificates",
+    "Spirit level or plumb check tool",
+    "Castor locks and brakes",
+    "Toe boards and guardrail components",
+    "Stabilisers and outriggers as the maker specifies",
+    "Hard hat with chin strap where objects can fall"
+  ],
+  "commonErrors": [
+    {
+      "error": "Assuming a scaffold is safe because it was used the week before.",
+      "prevention": "Check the tag and walk the structure each day."
+    },
+    {
+      "error": "Removing a guardrail or brace to get past an obstacle.",
+      "prevention": "Do not alter the scaffold. Report the obstacle and wait for a competent individual."
+    },
+    {
+      "error": "Standing on a mobile tower while it is being moved.",
+      "prevention": "Come down before moving it, and lock the wheels before climbing."
+    },
+    {
+      "error": "Assuming a tower is level because it looks level.",
+      "prevention": "Check verticality and the surface with a level before use."
+    }
+  ],
+  "safetyAndRegulatory": [
+    {
+      "point": "Warning: do not alter a scaffold. Removing ties, braces, rails or boards can cause collapse. Erection, alteration and dismantling are specialist tasks.",
+      "licenceNotice": false
+    },
+    {
+      "point": "Licence notice: in New South Wales, only licensed scaffolders may erect, alter or dismantle a scaffold where the fall risk exceeds four metres (confirmed in the project licence matrix). This lesson does not grant any licence, certificate or competence to erect, alter or dismantle scaffolding.",
+      "licenceNotice": true
+    },
+    {
+      "point": "Do not use figures from non-Australian sources, such as the green tag and check interval, the stabiliser and tie-off heights, the board minimum and the handrail heights. Use the Australian scaffold standards once checked.",
+      "licenceNotice": false
+    },
+    {
+      "point": "AS 4576 (Guidelines for scaffolding) and the AS/NZS 1576 series are listed as Australian references.",
+      "licenceNotice": false
+    },
+    {
+      "point": "WorkSafe Victoria's scaffolding industry standard page describes practical advice and is not stated as mandatory (checked 2026-11-02). Its legal weight is not stated on the page.",
+      "licenceNotice": false
+    }
+  ],
+  "qualityStandard": [
+    "The tag and certificate are checked before use.",
+    "A walk-round is recorded, with any defect found.",
+    "A mobile tower is fully checked before anyone climbs."
+  ],
+  "documentationEvidence": [
+    "Scaffold or tower check record with tag details",
+    "Defect report and stop-work note where use was refused"
+  ],
+  "summary": [
+    "Only authorised and competent people erect, alter or dismantle scaffolds.",
+    "A tag tells you whether a scaffold can be used today, not last week.",
+    "Lock the castors and check the base before anyone climbs a mobile tower.",
+    "Never remove a rail, brace or board to get past an obstacle."
+  ],
+  "businessFields": [
+    "{{business:equipment.inspection_checklist}}",
+    "{{business:equipment.maintenance_schedule}}",
+    "{{business:compliance.licence_requirements}}",
+    "{{business:quality.defect_reporting}}"
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "WAH-06-K01",
+      "question": "A scaffold tag is out of date. What should happen?",
+      "options": [
+        "The scaffold is used anyway, because the workers have used it before.",
+        "It is not used until a competent individual has checked it and the tag is current.",
+        "It is used for light work only and the crew is told it is safe to work on",
+        "The tag is removed and the work continues and the crew is told it is safe"
+      ]
+    },
+    {
+      "id": "WAH-06-K02",
+      "question": "Which of these is a sign that a scaffold must not be used?",
+      "options": [
+        "A handrail is missing on an open edge.",
+        "The base is level and fully boarded",
+        "The access ladder extends above the landing.",
+        "The bracing is in place at every bay."
+      ]
+    },
+    {
+      "id": "WAH-06-K03",
+      "question": "Why must a mobile tower's castors be locked before someone climbs it?",
+      "options": [
+        "To make the tower look finished.",
+        "So the tower cannot roll or tip while a person is on it.",
+        "Because locked castors are required by the colour of the tag.",
+        "Locking is needed only for towers above the height the maker sets."
+      ]
+    },
+    {
+      "id": "WAH-06-K04",
+      "question": "What should a scaffold tag show, according to the lesson?",
+      "options": [
+        "The owner's favourite colour",
+        "Only the erector's phone number",
+        "Nothing; the tag is decorative",
+        "Whether it can be used safely, who checked it and when"
+      ]
+    }
+  ],
+  "status": "PUBLISHED",
+  "sourceReferences": [
+    "Permit checklist (Issue 1, Aug 2006), equipment checks section, which covers scaffold erection, tower components, handrails, toe boards, tags and inspection certificates; jurisdiction: none stated; Australia: UNCONFIRMED; rights: user-held; reworded (no copying)",
+    "Working at Height training presentation (HSES training centre), sections titled Scaffolds and Elevated work platforms (the look-for list, the tag rule and the board minimum); jurisdiction: none stated. The tag interval is UNCONFIRMED for Australia. The tower stabiliser and tie-off heights come from source 3, not source 2.; rights: user-held; reworded (no copying)",
+    "Working at Heights and Harness/Lanyard Safety Awareness Course (instructor deck), Module 5 (scaffolds, mobile scaffold towers and tower checks), including the stabiliser and tie-off heights and the CSCS card requirement for erectors; jurisdiction: Ireland and UK; Australia: UNCONFIRMED. Irish legal references in source 3 (the Irish workplace safety Act, its construction and general applications regulations, and its codes of practice): not applicable in Australia; not used; rights: user-held; reworded (no copying)",
+    "Working At Height Procedure (contractor project procedure, revision table shows A and B), sections 9.1 (scaffolding and temporary work platforms) and 12.1 (scaffolding); jurisdiction: project procedure; Australia: UNCONFIRMED. UK and Malaysian legal and standards references in sources 2 to 4 (UK work-at-height regulations, IRATA UK, Malaysian DOSH guideline): not applicable in Australia; not used; rights: user-held; reworded (no copying)",
+    "AS 4576 Guidelines for scaffolding (Standards Australia listing for the 2020 edition, seen 2026-11-02); listing only, text not read; requirements UNCONFIRMED; jurisdiction: national standard",
+    "AS/NZS 1576 scaffolding series (listing seen 2026-11-02); text not read; requirements UNCONFIRMED",
+    "WorkSafe Victoria, Scaffolding industry standard (https://www.worksafe.vic.gov.au/resources/scaffolding-industry-standard), checked 2026-11-02; read: practical advice, not stated as mandatory, no licence or height threshold; jurisdiction: Victoria",
+    "LICENCE-MATRIX row NSW-17 (SafeWork NSW, https://www.safework.nsw.gov.au/hazards-a-z/working-at-heights), checked 2026-11-02, CONFIRMED; NSW: only licensed scaffolders may erect, alter or dismantle a scaffold where the fall risk exceeds 4 metres; jurisdiction: NSW",
+    "Cross-reference, not repeated: WAH-05 (Ladder selection and use); RAS-06 (Stairs, hop-ups and step ladders); WAH-11 (Work-at-height risk assessment)",
+    "Safe Work Australia, scaffolding (scaffolds and scaffolding work), https://safeworkaustralia.gov.au/safety-topic/hazards/scaffolding, checked 2026-11-02; CONFIRMED national model: a platform with a fall over 4 metres needs a high risk work licence (state adoption to be checked).",
+    "Safe Work Australia, Guide to scaffold inspection and maintenance (July 2014 edition), https://www.safeworkaustralia.gov.au/system/files/documents/1703/guide-scaffold-inspection-maintenance.pdf, checked 2026-11-02; PARTIAL: the guide gives at least every 30 days for scaffolds with a fall risk over 4 metres. 2014 edition; current version not checked. This lesson does not state an inspection interval, so no seven-day or 30-day figure is used in the learner text."
+  ],
+  "reviewStatus": "NOT REVIEWED",
+  "officialReferences": [
+    {
+      "id": "R1",
+      "title": "Scaffolds and scaffolding",
+      "url": "https://safeworkaustralia.gov.au/safety-topic/hazards/scaffolding",
+      "pageDate": "no date shown",
+      "checked": "2026-11-04",
+      "covers": "States that scaffolding work involving a platform with a fall over 4 metres requires a high risk work licence, and that there are three scaffolding licence classes: basic, intermediate and advanced. Gives no tag interval, stabiliser heights or board minimum, and refers readers to a separate guide on inspection and maintenance. Shows no dates. Publisher: Safe Work Australia."
+    },
+    {
+      "id": "R2",
+      "title": "Working at heights (SafeWork NSW)",
+      "url": "https://www.safework.nsw.gov.au/hazards-a-z/working-at-heights",
+      "pageDate": "published and modified 21 October 2026 (page metadata; no date in the body text)",
+      "checked": "2026-11-03",
+      "covers": "Says only licensed scaffolders can erect, alter or dismantle a scaffold where the risk of a person or object falling is more than 4 metres. NSW only; other states and territories not checked. Publisher: SafeWork NSW."
+    }
+  ],
+  "sourceStatus": "DRAFT",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321"
+  }
+}

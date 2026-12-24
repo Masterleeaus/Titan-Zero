@@ -1,0 +1,47 @@
+{
+  "lessonId": "POM-02",
+  "knowledgeAnswers": [
+    {
+      "id": "POM-02-K01",
+      "correctIndex": 0,
+      "rationale": "The operator plan and Australian guidance set the target. Generic and foreign figures are not used as Australian targets."
+    },
+    {
+      "id": "POM-02-K02",
+      "correctIndex": 1,
+      "rationale": "The textbook notes that correcting one value can throw off another, so the plan sets the order and the retest."
+    },
+    {
+      "id": "POM-02-K03",
+      "correctIndex": 2,
+      "rationale": "The proportions and targets differ, so a plan for one sanitiser does not transfer to the other without a new plan."
+    }
+  ],
+  "practicalCriteria": [
+    "Operator plan is read and the sanitiser, test method and target are stated before testing",
+    "Reading is recorded with time, method, tester and plan target",
+    "No generic or foreign figure is used as the target",
+    "Adjustment is made in the plan's order and retested"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Reading record from one supervised test",
+    "Assessor observation sign-off",
+    "Referral note where the plan did not cover the situation"
+  ],
+  "stopWorkCriteria": [
+    "Dosing to a generic textbook or foreign figure",
+    "Sanitiser used to correct pH without the plan",
+    "Chemicals mixed before addition",
+    "Water treatment for a public or commercial pool without the required authority"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

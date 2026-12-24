@@ -1,6 +1,7 @@
 // UI hints only; the tenant-scoped invoice API owns lifecycle and balances.
 import type { Quote } from "./business-quote-form";
 import type { Job } from "./business-job-form";
+import { INVOICE_RECEIPT_VERIFICATION_LIMIT } from "./invoice-receipt-entry-policy.ts";
 export const invoicesPath = "/api/desk/business/invoices";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX = 2147483647;
@@ -157,7 +158,7 @@ export function verifiedInvoice(value: Invoice, companyId: string, id: string): 
 export type InvoiceReceipt = { id: string; amountCents: number; currency: string; method: PaymentMethod; recordedAt: string;
   receivedOn:string;reference:string;evidenceNote:string;recordedBy:string };
 export type InvoiceReceipts = { evidence: "recorded"; receipts: InvoiceReceipt[] } | { evidence: "unverified"; receipts: null };
-const receiptLimit = 500;
+const receiptLimit = INVOICE_RECEIPT_VERIFICATION_LIMIT;
 /** Check the server's receipt history against the invoice on screen. Recorded money only, never bank settlement. */
 export function verifiedInvoiceReceipts(value: unknown, invoice: Invoice): InvoiceReceipts {
   invoiceBalance(invoice);
@@ -343,21 +344,47 @@ export function clearPaymentJournal(i:Invoice,actorId:string,p:Payment,durable:R
   durable.removeItem(key);
   if(durable.getItem(key)!==null)throw new Error("Saved payment could not be cleared.");
 }
+export type DefinitivePaymentRefusal = Readonly<{kind:"not_recorded";reason:"balance"|"unverified"|"limit"}>;
+// A generic 409 or older history error is not proof of absence. Accept only the
+// exact new server marker on known history codes, or the existing typed balance refusal.
+export function definitivePaymentRefusal(status:unknown,data:unknown):DefinitivePaymentRefusal|undefined {
+  if(status!==409||!data||Object.getPrototypeOf(data)!==Object.prototype)return undefined;
+  const body=data as Record<string,unknown>;
+  if(typeof body.error!=="string"||!body.error.trim()||!Object.hasOwn(body,"code"))return undefined;
+  if(body.code==="PAYMENT_EXCEEDS_BALANCE"&&!Object.hasOwn(body,"paymentOutcome"))
+    return Object.freeze({kind:"not_recorded",reason:"balance"});
+  if(!Object.hasOwn(body,"paymentOutcome")||body.paymentOutcome!=="not_recorded")return undefined;
+  if(body.code==="PAYMENT_LEDGER_UNVERIFIED")return Object.freeze({kind:"not_recorded",reason:"unverified"});
+  if(body.code==="PAYMENT_HISTORY_LIMIT")return Object.freeze({kind:"not_recorded",reason:"limit"});
+  return undefined;
+}
+function paymentRefusalWarning(reason:DefinitivePaymentRefusal["reason"]):string {
+  if(reason==="limit")return "Payment was not recorded. The receipt history has reached its verification limit. Contact the owner or support before another entry.";
+  if(reason==="unverified")return "Payment was not recorded. Ask the owner to reconcile the recorded receipts before another entry.";
+  return "Payment was not recorded. Review the updated balance and enter a new amount.";
+}
 // Caller holds the company/invoice-wide lock and pins the actor on each request.
 export async function executePaymentAttempt(i:Invoice,actorId:string,expected:Payment|null,durable:RetryStore,legacy:RetryStore,
-  create:()=>Promise<Payment>,send:(p:Payment)=>Promise<string|null>) {
+  create:()=>Promise<Payment>,send:(p:Payment)=>Promise<string|null|DefinitivePaymentRefusal>) {
   const pending=readPaymentJournal(i,actorId,durable,legacy);
   if(expected&&(!pending||!samePayment(expected,pending)))throw new Error("Pending receipt changed in another tab. Refresh before retrying.");
   if(!expected&&pending)throw new Error("Another payment is pending. Review its details and retry explicitly.");
   const p=pending??await create();
   persistPaymentJournal(i,actorId,p,durable,legacy);
-  // null is a definitive refusal after the server checked this exact key under lock.
-  // A transport error or any ambiguous conflict must throw and leave the journal intact.
-  const receiptId=await send(p);
-  if (receiptId===null) {
-    clearPaymentJournal(i,actorId,p,durable,legacy);
-    return {receiptId:null,warning:"Payment was not recorded. Review the updated balance and enter a new amount."};
+  // The sender classifies only an exact scoped server reply after the locked key lookup.
+  // A transport error or ambiguous conflict throws and leaves the journal intact.
+  const outcome=await send(p);
+  if (typeof outcome!=="string") {
+    const warning=paymentRefusalWarning(outcome===null?"balance":outcome.reason);
+    try {
+      clearPaymentJournal(i,actorId,p,durable,legacy);
+      return {receiptId:null,warning};
+    } catch {
+      // The attempt was refused, but never claim its local retry was cleared.
+      return {receiptId:null,warning:warning+" The saved retry could not be cleared. Review the saved attempt before proceeding."};
+    }
   }
+  const receiptId=outcome;
   try {
     clearPaymentJournal(i,actorId,p,durable,legacy);
     return {receiptId,warning:null};

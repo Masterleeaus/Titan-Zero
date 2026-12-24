@@ -1,0 +1,48 @@
+{
+  "lessonId": "PHM-09",
+  "knowledgeAnswers": [
+    {
+      "id": "PHM-09-K01",
+      "correctIndex": 0,
+      "rationale": "A humming motor can mean a jammed impeller. The supply is turned off and the fault is referred, and the motor is not opened by an unlicensed person."
+    },
+    {
+      "id": "PHM-09-K02",
+      "correctIndex": 1,
+      "rationale": "Cloudy water changes which readings apply, so the pH and sanitiser are checked first, and the plan decides any product."
+    },
+    {
+      "id": "PHM-09-K03",
+      "correctIndex": 2,
+      "rationale": "The handbook describes a patch a bit wider than the opening, with eased corners, the maker's adhesive, and smoothing outwards from the centre. Household adhesives are not the method."
+    }
+  ],
+  "practicalCriteria": [
+    "Fault checks are carried out in the stated order and recorded with a result each time",
+    "Electrical, gas and heater faults are referred without opening the enclosure or control",
+    "A liner patch follows the stated method, with the adhesive named by the maker and the patch kept dry while it sets",
+    "Cloudy water is recorded with the pH and sanitiser readings before any product decision"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Fault record for one supervised visit, with checks and changes",
+    "Patch record with location and adhesive, where a patch was made",
+    "Assessor observation sign-off",
+    "Referral note for any electrical, gas or heater fault"
+  ],
+  "stopWorkCriteria": [
+    "Electrical enclosure or motor opened by an unlicensed person",
+    "Gas or heater control adjusted without the licence",
+    "Product added to fix cloudy water without the plan's authority",
+    "Liner repaired with a household cleaner or wire brush used on the surface"
+  ],
+  "status": "DRAFT",
+  "reviewStatus": "NOT REVIEWED",
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "lessonId": "HCG-01",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-01-K01",
+      "correctIndex": 1,
+      "rationale": "Indirect transfer happens when contaminated hands carry organisms from a surface to a patient. Option B describes it; the others describe other routes or assume the environment is safe."
+    },
+    {
+      "id": "HCG-01-K02",
+      "correctIndex": 1,
+      "rationale": "Equipment used on several people has its touched parts cleaned between each use, and any exception needs a documented risk assessment. The remaining options postpone the cleaning or skip it."
+    },
+    {
+      "id": "HCG-01-K03",
+      "correctIndex": 2,
+      "rationale": "Isolation decisions are clinical. The correct response is to refer the question and record the referral. The other options make a clinical decision or a product decision that is not the cleaner's to make."
+    }
+  ],
+  "practicalCriteria": [
+    "During a walk-through of the assigned area, learner names at least three often handled surfaces and at least two shared items.",
+    "Learner states the referral route for a clinical question and the person who receives it."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Walk-through checklist signed by the assessor",
+    "Cleaning log entry for the area"
+  ],
+  "stopWorkCriteria": [
+    "A spill or contamination is found and no protective equipment is available",
+    "A request is made that needs a clinical or isolation decision"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

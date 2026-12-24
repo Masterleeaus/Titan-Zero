@@ -1,0 +1,41 @@
+{
+  "lessonId": "F04-L02",
+  "knowledgeAnswers": [
+    {
+      "id": "F04-L02-K01",
+      "correctIndex": 0,
+      "rationale": "The procedure says to check power supply, plugs, cords, guards, hoses, wheels, filters, tanks, batteries and accessories, and confirm inspection tags."
+    },
+    {
+      "id": "F04-L02-K02",
+      "correctIndex": 1,
+      "rationale": "A defect that affects safe use means the equipment is removed from service, labelled and reported. The lesson says never to tape a damaged lead and continue."
+    },
+    {
+      "id": "F04-L02-K03",
+      "correctIndex": 2,
+      "rationale": "The core procedure says to confirm inspection tags or site requirements before use."
+    }
+  ],
+  "practicalCriteria": [
+    "Finds critical faults and demonstrates correct isolation and reporting.",
+    "Explains applicable scope and site procedures",
+    "Demonstrates hazard controls and safe stop-work decisions",
+    "Records results and limitations accurately"
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Record of procedure step 5: If a defect affects safe use, remove the equipment from service, label it and report it through the approved channel."
+  ],
+  "stopWorkCriteria": [
+    "Stop work if procedure step 6 is not done: Never tape over a damaged lead and continue working with it.",
+    "Stop work if procedure step 7 is not done: Before acting on any unclear situation, ask what the surface, soil or hazard is and which product or method is approved. If the answer is unclear, pause, protect the area and seek supervisor guidance."
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

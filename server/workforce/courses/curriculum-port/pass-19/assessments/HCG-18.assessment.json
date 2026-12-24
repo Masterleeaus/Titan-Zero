@@ -1,0 +1,41 @@
+{
+  "lessonId": "HCG-18",
+  "knowledgeAnswers": [
+    {
+      "id": "HCG-18-K01",
+      "correctIndex": 0,
+      "rationale": "The guideline asks for separation where the waste is produced. The other options delay the step or move it away from the source."
+    },
+    {
+      "id": "HCG-18-K02",
+      "correctIndex": 0,
+      "rationale": "Standard precautions apply to waste, and hand cleaning follows. The other options raise contamination or classification risks."
+    },
+    {
+      "id": "HCG-18-K03",
+      "correctIndex": 1,
+      "rationale": "Contaminated items can look ordinary, and the category follows the facility plan and local law, not appearance or the nearest bin. Option B states that reasoning."
+    }
+  ],
+  "practicalCriteria": [
+    "Learner sorts four simulated waste items into the correct receptacles using the facility plan.",
+    "Learner seals and carries a simulated bag without overfilling, then cleans their hands."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor record of the sorting exercise",
+    "Waste collection record for the simulated shift"
+  ],
+  "stopWorkCriteria": [
+    "The waste category is unclear for an item that may be contaminated",
+    "A bag or container is leaking or split",
+    "A sharp is found in general waste"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

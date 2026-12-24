@@ -1,0 +1,40 @@
+{
+  "lessonId": "ADA-04",
+  "knowledgeAnswers": [
+    {
+      "id": "ADA-04-K01",
+      "correctIndex": 1,
+      "rationale": "Sealing at the marked level and storing for licensed collection is the correct route. Compressing, overfilling or using general waste all break the rule."
+    },
+    {
+      "id": "ADA-04-K02",
+      "correctIndex": 1,
+      "rationale": "Some jurisdictions restrict how amalgam-restored teeth are disposed of, so the local rule is checked first. The other options are not permitted routes."
+    },
+    {
+      "id": "ADA-04-K03",
+      "correctIndex": 2,
+      "rationale": "Chemical waste follows a documented route and never goes to a compacting landfill tip. The other options are not permitted routes."
+    }
+  ],
+  "practicalCriteria": [
+    "Given a mock set of bags, the learner separates medical from general waste and seals one bag at the marked level without compacting it.",
+    "The learner identifies the local rule to check for a mock amalgam tooth and names the person to ask."
+  ],
+  "passRule": "80% on knowledge checks; practical sign-off separate",
+  "evidenceRequired": [
+    "Assessor observation record for the waste task",
+    "Completed mock collection record"
+  ],
+  "stopWorkCriteria": [
+    "A bag is found compacted or overfilled and the store is not available",
+    "A chemical spill is in the waste area and no spill kit is available"
+  ],
+  "publicationApproval": {
+    "decision": "OWNER_APPROVED_FOR_PUBLICATION",
+    "approvedBy": "Jason (project owner)",
+    "approvedAt": "2026-12-23",
+    "approvalIssue": "#1321",
+    "access": "assessor-only"
+  }
+}

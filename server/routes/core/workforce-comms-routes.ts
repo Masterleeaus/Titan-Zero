@@ -8,6 +8,8 @@ import { createPgRunStore, type SqlExecutor } from "../../workforce/runtime/pg-s
 import { createCompanyControlsRouter } from "../../workforce/runtime/company-controls-routes.ts";
 import { loadCatalogueAtStartup, getActiveCatalogue } from "../../workforce/catalogue/startup.ts";
 import { createWorkforceRosterRouter } from "../../routes/workforce-roster-routes.ts";
+import { loadAgentDetail } from "../../workforce/runtime/agent-detail.ts";
+import { getRole } from "../../workforce/catalogue/loader.ts";
 import { createDeadLetterRouter } from "../../routes/dead-letter-routes.ts";
 import { createCampaignRouterForProduction, createDrizzleCampaignStore, type ApprovalPort, type SendTransport } from "../../modules/campaigns/index.ts";
 import { createCompanySettingsStore } from "../../modules/settings/company-settings.ts";
@@ -16,6 +18,7 @@ import { withTenant, type TenantPool } from "../../infrastructure/database/tenan
 import { customerCountDefinition, readCustomerCount } from "../../intelligence/assistant-customer-read.ts";
 import { businessCountDefinition, readBusinessCount, BUSINESS_COUNT_TOOLS } from "../../intelligence/assistant-business-read.ts";
 import { registerAssistantReadRoutes } from "./assistant-read-routes.ts";
+import { getMountedAcademyContent } from "../../workforce/courses/store/academy-content-service.ts";
 import { registerAttendanceRoutes } from "./attendance-routes.ts";
 import {COMPLETION_SWEEP_JOB_ID,completionRollout} from "../../workforce/smart-tasks/completion-sweep.ts";
 import { registerOverdueSettingsRoutes } from "./overdue-settings-routes.ts";
@@ -56,6 +59,7 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
   const teamCatalogue = getActiveCatalogue();
   const teamRoster = teamCatalogue ? createPgRoster({ db:companyDb, catalogue:teamCatalogue }) : undefined;
   const workforce = await (await import("../../workforce/runtime/startup.ts")).startWorkforceRuntime({
+    ...(getMountedAcademyContent() ? { courseKnowledgeSearch: getMountedAcademyContent()!.knowledgeSearch } : {}),
     overdueSweep: { pool, companyDb, ...overdueRollout },
     quoteSweep: { pool, companyDb, ...quoteRollout },
     ...(teamRoster?{teamMorningBrief:{pool,companyDb,enabled:()=>process.env.WORKFORCE_TEAM_MORNING_BRIEF==='on',listAgents:(co:string)=>teamRoster.listAgents(co)}}:{}),
@@ -157,7 +161,14 @@ export async function registerWorkforceCommsRoutes(app: Express, deps: { commsAu
         if (status === 'disabled') return { ...agent, status: 'paused' as const };
         return status === 'paused' || status === 'retired' ? { ...agent, status } : agent;
       });
-    } : undefined },
+    } : undefined,
+    // Agent detail (#1344): the same roster, the persistent run store and the operator controls. Read only.
+    getAgentDetail: adminRoster && adminCatalogue ? (companyId: string, agentId: string) => loadAgentDetail({
+      getAgent: (company, agent) => adminRoster.getAgent(company, agent),
+      listRuns: (company) => adminRunStore.listRuns(company),
+      roleName: (roleId) => getRole(adminCatalogue, roleId)?.name ?? null,
+      controlState: () => workforceControls.state,
+    }, companyId, agentId) : undefined },
     { authenticate: authenticateToken as unknown as import('express').RequestHandler, requireCompanyScope: requireCompanyScope(), requireApprover: customerAccess(pool, true) as RequestHandler },
   ));
 
