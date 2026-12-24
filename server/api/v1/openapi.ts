@@ -43,6 +43,7 @@ export function buildOpenApi(routes: readonly V1Route[], info: { version: string
       operationId: r.operationId,
       summary: r.summary,
       tags: [r.tag],
+      ...(r.paidPlan ? { 'x-titan-paid-plan': true } : {}),
       'x-titan-role': r.requiredRole === 'owner' ? 'owner' : r.requiredRole === 'member' ? 'any member' : 'owner or admin',
       parameters: [
         ...parameters('path', r.params),
