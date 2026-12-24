@@ -66,10 +66,33 @@ try{
  const key=()=>crypto.randomUUID();
  const receipt=(amountCents,extra={})=>({amountCents,currency:'AUD',method:'bank_transfer',receivedOn:'2026-12-22',reference:'bank-'+amountCents,evidenceNote:'Matched cleared funds',confirmedReceived:true,...extra});
 
- // The invoice is made through the desk route (creating invoices in v1 comes with the paid-plan kernel check).
- const made=await call('POST','/api/desk/business/quotes/'+quotes[0]+'/invoice',owner,{});
+ // Creating an invoice needs a current paid plan; staff can't create invoices.
+ await db.query("UPDATE public.user_subscriptions SET status='canceled' WHERE company_id=$1",[A]);
+ const unpaid=await call('POST','/api/v1/invoices',owner,{quoteId:quotes[0]});
+ assert.deepEqual([unpaid.status,unpaid.body.code],[402,'PAID_PLAN_REQUIRED']);
+ await db.query("UPDATE public.user_subscriptions SET status='active' WHERE company_id=$1",[A]);
+ assert.equal((await call('POST','/api/v1/invoices',member,{quoteId:quotes[0]})).status,403);
+ // Another business's quote and a past due date are refused without a write.
+ assert.equal((await call('POST','/api/v1/invoices',other,{quoteId:quotes[0]})).status,404);
+ assert.equal((await call('POST','/api/v1/invoices',owner,{quoteId:quotes[0],dueAt:'2020-01-01T00:00:00Z'})).body.code,'INVALID_REQUEST');
+ assert.equal((await call('POST','/api/v1/invoices',owner,{quoteId:quotes[0],extra:1})).status,400);
+ // A quote whose job isn't completed can't be invoiced yet.
+ const openJob=(await db.query("INSERT INTO work_orders(company_id,client_id,title,status,total_cents,currency) VALUES($1,$2,'Open job','draft',16500,'AUD') RETURNING id",[A,customer])).rows[0].id;
+ const openQuote=(await db.query("INSERT INTO estimates(company_id,client_id,currency,subtotal_cents,tax_cents,total_cents) VALUES($1,$2,'AUD',15000,1500,16500) RETURNING id",[A,customer])).rows[0].id;
+ await db.query("UPDATE estimates SET status='sent' WHERE id=$1",[openQuote]);
+ await db.query("UPDATE estimates SET status='approved' WHERE id=$1",[openQuote]);
+ await db.query("UPDATE estimates SET work_order_id=$2 WHERE id=$1",[openQuote,openJob]);
+ const notReady=await call('POST','/api/v1/invoices',owner,{quoteId:openQuote});
+ assert.deepEqual([notReady.status,notReady.body.code],[409,'QUOTE_NOT_INVOICEABLE']);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM service_invoices WHERE company_id=$1',[A])).rows[0].n,1,'only the legacy invoice exists');
+ // The draft invoice copies the quote's totals; a repeat returns the same invoice and writes nothing.
+ const due=new Date(Date.now()+14*86400000).toISOString();
+ const made=await call('POST','/api/v1/invoices',admin,{quoteId:quotes[0].toUpperCase(),dueAt:due});
  assert.equal(made.status,200,JSON.stringify(made.body));
- const invoice=made.body.data.invoice, iv='/api/v1/invoices/'+invoice.id;
+ const invoice=made.body.data, iv='/api/v1/invoices/'+invoice.id;
+ assert.deepEqual([invoice.status,invoice.quoteId,invoice.totalCents,invoice.currency,new Date(invoice.dueAt).toISOString()],['draft',quotes[0],16500,'AUD',due]);
+ const repeat=await call('POST','/api/v1/invoices',owner,{quoteId:quotes[0]});
+ assert.deepEqual([repeat.status,repeat.body.data.id],[200,invoice.id]);
  const uppercaseIv='/api/v1/invoices/'+invoice.id.toUpperCase();
  assert.notEqual(uppercaseIv,iv,'fixture must exercise UUID letter casing');
 
@@ -194,11 +217,11 @@ try{
  const doc=await call('GET','/api/v1/openapi.json',owner);
  for(const p of ['/api/v1/invoices','/api/v1/invoices/{invoiceId}/payments/{paymentId}/reversal','/api/v1/payments','/api/v1/customers','/api/v1/services'])assert.ok(doc.body.paths[p],p);
  assert.deepEqual(doc.body.components.schemas.Error.properties.paymentOutcome.enum,['not_recorded','recorded_then_reversed']);
- assert.equal(doc.body.paths['/api/v1/invoices'].post,undefined,'invoice creation is deliberately absent until the paid gate arrives');
+ assert.equal(doc.body.paths['/api/v1/invoices'].post['x-titan-paid-plan'],true);
 
  // Audit: one receipt per real write, none for replays or no-ops.
  const audit=Object.fromEntries((await db.query("SELECT action,count(*)::int AS n FROM audit_logs WHERE company_id=$1 GROUP BY action",[A])).rows.map(r=>[r.action,r.n]));
- assert.equal(audit['business.invoice.transition'],2);assert.equal(audit['business.payment.record'],3);assert.equal(audit['business.payment.reverse'],1);
+ assert.equal(audit['business.invoice.create'],2);assert.equal(audit['business.invoice.transition'],2);assert.equal(audit['business.payment.record'],3);assert.equal(audit['business.payment.reverse'],1);
  console.log('API_V1_INVOICES_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});

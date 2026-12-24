@@ -1,10 +1,11 @@
 /** /api/v1/invoices and /api/v1/payments (#1407 item 5, #684). Owner or admin; reversing a receipt is owner only.
  * Thin adapters over the canonical invoice stores: the same lifecycle checks, database triggers and audit
  * actions as the desk routes. Recording a receipt confirms money the team received; it never charges,
- * refunds or moves money. Creating an invoice needs a paid plan and arrives with the kernel's plan check. */
+ * refunds or moves money. Creating an invoice needs a current paid plan (Assistant or Agent Teams). */
 import { z } from 'zod';
 import { BusinessHttpError } from '../../../modules/business/business-http.mjs';
-import { changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from '../../../modules/business/service-invoice-store.mjs';
+import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from '../../../modules/business/service-invoice-store.mjs';
+import { unchangedBusinessRow } from '../../../modules/business/business-mutation-result.mjs';
 import { reverseServicePayment } from '../../../modules/business/service-invoice-reversal-store.mjs';
 import { readServiceInvoicePaymentInstructions } from '../../../modules/business/service-payment-method-store.mjs';
 import {
@@ -41,8 +42,30 @@ async function keyed<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 const created = (data: Record<string, unknown>) => data.created !== false;
+// One invoice per quote: the quote is the invoice's identity, so a repeat returns the existing invoice unchanged.
+const createInvoice = z.object({ quoteId: canonicalUuid, dueAt: z.string().datetime({ offset: true }).nullable().optional() }).strict();
+const NOT_INVOICEABLE = new Set(['Approved quote and linked job required', 'Completed matching job required']);
 
 export const invoiceRoutes: readonly V1Route[] = Object.freeze([
+  {
+    method: 'post', path: '/invoices', operationId: 'createInvoice', tag: 'Invoices', summary: 'Create the draft invoice for an approved quote whose job is completed (paid plan)',
+    body: createInvoice, paidPlan: true, response: invoiceRecord,
+    audit: { action: 'business.invoice.create' },
+    run: async (db, co, input) => {
+      const dueAt = typeof input.body.dueAt === 'string' ? new Date(input.body.dueAt) : null;
+      if (dueAt && dueAt.getTime() <= Date.now()) throw new BusinessHttpError(400, 'Choose a due date in the future.', 'INVALID_REQUEST');
+      let result: { created?: boolean; invoice?: Record<string, unknown> } | null;
+      try { result = await createServiceInvoice(db, co, str(input.body.quoteId), dueAt); }
+      catch (error) {
+        if (NOT_INVOICEABLE.has((error as Error)?.message)) throw new BusinessHttpError(409, 'Invoice an approved quote once its job is completed.', 'QUOTE_NOT_INVOICEABLE');
+        throw error;
+      }
+      // null: the quote isn't in this business.
+      if (!result?.invoice) return null;
+      const row = verifiedWire(invoiceRecord, result.invoice);
+      return result.created === false ? unchangedBusinessRow(row) : row;
+    },
+  },
   {
     method: 'get', path: '/invoices', operationId: 'listInvoices', tag: 'Invoices', summary: 'List service invoices, most recently changed first',
     query: listQuery.extend({ status: z.enum(INVOICE_STATUSES).optional() }).strict(), response: invoiceRecord, list: true,
