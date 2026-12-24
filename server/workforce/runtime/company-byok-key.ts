@@ -7,7 +7,7 @@ import { withTenant, type TenantPool, type TenantQueryClient } from "../../infra
 import { CredentialVault, type CredentialStore, type CredentialRow } from "../../connectors/vault/credential-vault.ts";
 import { createSecretBox, type EnvLike } from "../../modules/chatbot/secrets/secret-box.ts";
 import { decodeCommercialGrant } from "./commercial-entitlement.ts";
-import { readCompanyAiBudget } from "./company-ai-budget.ts";
+import { hasMandatoryMonthlyAud, readCompanyAiBudget } from "./company-ai-budget.ts";
 
 export const COMMERCIAL_OPENAI_CONNECTOR = "workforce-openai";
 export type ByokStatus = Readonly<{ stored: boolean; enabled: boolean; revision: number | null }>;
@@ -120,7 +120,7 @@ async function requireByokAdmission(db:TenantQueryClient,companyId:string) {
   const {rows}=await db.query<Record<string,unknown>>("SELECT * FROM public.company_ai_commercial_grants($1::uuid)",[companyId]);
   const grant=decodeCommercialGrant(companyId,rows);
   if (grant?.funding!=="byok") throw new ByokError("entitlement_required");
-  if (!await readCompanyAiBudget(db,companyId)) throw new ByokError("budget_required");
+  if (!hasMandatoryMonthlyAud(await readCompanyAiBudget(db,companyId))) throw new ByokError("budget_required");
 }
 
 export function createCompanyByokKeyStore(pool:TenantPool,env:EnvLike) {

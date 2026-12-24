@@ -54,6 +54,8 @@ export async function companyByokHttpScenario(db,pool,exec=(sql)=>db.query(sql))
     await db.query("INSERT INTO user_subscriptions VALUES('s','owner-a',$1,'paid','active',now()-interval '1 day',now()+interval '1 day')",[A]);
     assert.equal((await mutate("enable",1)).data.error,"budget_required");
     await cap.set(A,"owner-a",{companyMonthlyTokens:1000,companyMonthlyAudMicros:null,expectedRevision:null});
+    assert.equal((await mutate("enable",1)).data.error,"budget_required","token-only settings cannot enable hosted AI");
+    await cap.set(A,"owner-a",{companyMonthlyTokens:1000,companyMonthlyAudMicros:1000000,expectedRevision:1});
     assert.deepEqual(await mutate("enable",1),expected(true,true,2));
     assert.equal(await readEnabledByokKey(pool,A,env),key1);
     assert.equal(await readEnabledByokKey(pool,B,env),null);

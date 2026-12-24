@@ -7,7 +7,7 @@ import { decodeCommercialGrant, managedMonthlyAllowanceAudMicros, type Commercia
 import { createCommercialRuntimeConfig, readCommercialDomainRegistry, commercialDraftEnvironment } from '../../workforce/runtime/commercial-runtime-config.ts';
 import { readModelPolicy } from '../../workforce/runtime/model-policy-env.ts';
 import { readReasoningEffort } from '../../workforce/runtime/model-provider.ts';
-import { readCompanyAiBudget } from '../../workforce/runtime/company-ai-budget.ts';
+import { hasMandatoryMonthlyAud, readCompanyAiBudget } from '../../workforce/runtime/company-ai-budget.ts';
 import { readByokConfigurationPresent } from '../../workforce/runtime/company-byok-key.ts';
 import { validSitePairingRevision } from '../../workforce/runtime/site-model-identity.ts';
 import { pluginGrantLevel } from './plugin-commercial-entitlement.ts';
@@ -68,7 +68,7 @@ export function createSiteActivationSnapshotReader(pool: TenantPool, env:Env=pro
       const team = level === 'agent_team' && rows[0].team === true;
       // Do not disclose even company setup booleans to a site without an effective grant.
       const effective=assistant||team;
-      const budget=effective?Boolean(await readCompanyAiBudget(db,principal.companyId)):false;
+      const budget=effective?hasMandatoryMonthlyAud(await readCompanyAiBudget(db,principal.companyId)):false;
       const funding=effective?grant.funding:null;
       const credential=funding==='managed'?managedSiteConfigurationPresent(env,pool,grant):
         funding==='byok'?await readByokConfigurationPresent(db,principal.companyId):false;
