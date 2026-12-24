@@ -15,7 +15,7 @@ import { buildModeConfig, resolveDeskMode, type DeskMode, type DeskModeConfig } 
  * app.scheduledat.work, app.sortedat.work and app.skilledat.work); the bare domains stay listed.
  */
 export const DEFAULT_DESK_MODE_CONFIG: DeskModeConfig = buildModeConfig({
-  workforceHosts: 'app.superchargedat.work,superchargedat.work',
+  workforceHosts: 'titanzero.pro,app.superchargedat.work,superchargedat.work',
   commsHosts: 'app.syncedat.work,syncedat.work',
 });
 

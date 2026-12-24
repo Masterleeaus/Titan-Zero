@@ -28,6 +28,7 @@ import { deskModeMiddleware, requireModule } from '../modules/desk-modes/mode-mi
 import { DEFAULT_DESK_MODE_CONFIG, sessionDeskMode } from '../modules/desk-modes/session-mode.ts';
 import { buildCampaignResponses } from '../modules/comms/campaign-responses-feed.ts';
 import type { CampaignEvent } from '../modules/comms/campaign-analytics.ts';
+import type {createNativeCockpitReader} from './core/native-cockpit-read.ts';
 import type { ApprovalService } from '../modules/approvals/approval-service.ts';
 
 export const ACTIVITY_PATH = '/api/workforce/activity';
@@ -50,6 +51,8 @@ export interface CockpitDeps {
   loadApprovals?: (companyId: string) => Promise<readonly WorkforceApprovalInput[]> | readonly WorkforceApprovalInput[];
   /** Desk mode host config. Defaults to DEFAULT_MODE_CONFIG. */
   modeConfig?: DeskModeConfig;
+  /** Production native tenant read, never an approval mutation. */
+  nativeRead?: ReturnType<typeof createNativeCockpitReader>;
 }
 
 let approvalService: ApprovalService | null = null;
@@ -105,10 +108,31 @@ export function createCockpitRouter(deps: CockpitDeps, guards: CockpitGuards): R
   const workforceOnly: RequestHandler[] = [modeFromHost, requireModule('workforce-runtime') as unknown as RequestHandler];
   const commsOnly: RequestHandler[] = [modeFromHost, requireModule('campaigns') as unknown as RequestHandler];
 
+  // Production native dashboard reads; legacy test/injected router remains separate.
+  const nativeRead = deps.nativeRead;
+  if(nativeRead){
+    const handler=(kind:'activity'|'review'):RequestHandler=>async(req,res)=>{
+      try{
+        const actor=(req as Request & {userId?:unknown}).userId;
+        if(typeof actor!=='string'||!actor)return res.status(401).json({error:'Authentication required'});
+        const snapshot=await nativeRead(scopedCompanyId(res),actor,kind);
+        if(!snapshot)return res.status(403).json({error:'Insufficient company permissions'});
+        res.setHeader('Cache-Control','private, no-store');
+        return res.json({items:snapshot.items,runsSource:'runs_table',approvalsSource:'approvals_table',truncated:snapshot.truncated,
+          ...(kind==='review'?{toolCallsSource:'none'}:{})});
+      }catch{
+        return res.status(503).json({error:'Workforce read unavailable'});
+      }
+    };
+    const nativeChain=[...workforceOnly,guards.authenticate,guards.requireCompanyScope,guards.requireApprover,setScopedCompany];
+    router.get(ACTIVITY_PATH,...nativeChain,handler('activity'));
+    router.get('/api/workforce/review-inbox',...nativeChain,handler('review'));
+  }
+
   // No stored run list yet. The builder receives an empty list and the response says so.
   const runs: WorkforceRunInput[] = [];
 
-  router.get(ACTIVITY_PATH, ...workforceOnly, guards.authenticate, guards.requireCompanyScope, guards.requireApprover, setScopedCompany, async (_req: Request, res: Response, next: NextFunction) => {
+  if(!nativeRead)router.get(ACTIVITY_PATH, ...workforceOnly, guards.authenticate, guards.requireCompanyScope, guards.requireApprover, setScopedCompany, async (_req: Request, res: Response, next: NextFunction) => {
     const companyId = scopedCompanyId(res);
     try {
       const approvals = await loadApprovals(companyId);

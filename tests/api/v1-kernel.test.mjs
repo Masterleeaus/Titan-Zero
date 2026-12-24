@@ -69,6 +69,12 @@ test('sign-in, company and role come from the token; members are refused', async
   await handlerFor(route({ requiredRole: 'owner' }), deps('admin'))(request(), res);
   assert.equal(res.code, 403);
   res = response();
+  await handlerFor(route({ requiredRole: 'member' }), deps('member'))(request(), res);
+  assert.equal(res.code, 200, 'member routes admit staff');
+  res = response();
+  await handlerFor(route({ requiredRole: 'member' }), deps(null))(request(), res);
+  assert.equal(res.code, 403, 'but not someone without a current membership');
+  res = response();
   await handlerFor(route({ run: async () => null }), deps())(request(), res);
   assert.equal(res.code, 404);
 });

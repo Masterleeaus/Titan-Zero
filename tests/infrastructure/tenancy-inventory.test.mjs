@@ -391,3 +391,19 @@ test('workforce competency tables have active restricted tenant migration covera
   assert.match(sql, /REVOKE ALL ON public\.%I FROM PUBLIC,desk_app/);
   assert.match(sql, /GRANT SELECT,INSERT,UPDATE ON public\.%I TO desk_app/);
 });
+
+test('API v1 customer creation receipt migration is tenant-scoped and cannot erase existing receipts', () => {
+  const sql=read('migrations/0099_api_v1_customer_idempotency_receipts.sql');
+  const down=read('migrations/0099_api_v1_customer_idempotency_receipts.down.sql');
+  assert.match(runner,/file: '0099_api_v1_customer_idempotency_receipts\.sql', required: true/);
+  assert.match(read('migrations/meta/_journal.json'),/"tag":"0099_api_v1_customer_idempotency_receipts"/);
+  assert.match(sql,/PRIMARY KEY \(company_id, resource_type, idempotency_key\)/);
+  assert.match(sql,/FORCE ROW LEVEL SECURITY/);
+  assert.match(sql,/REVOKE ALL ON public\.api_v1_customer_creation_receipts FROM PUBLIC, desk_app/);
+  assert.match(sql,/GRANT SELECT, INSERT ON public\.api_v1_customer_creation_receipts TO desk_app/);
+  assert.match(sql,/FOR SELECT TO desk_app[\s\S]*current_setting/);
+  assert.match(sql,/FOR INSERT TO desk_app[\s\S]*current_setting/);
+  assert.match(sql,/Unexpected broad desk_app API customer receipt privileges/);
+  assert.match(down,/ACCESS EXCLUSIVE MODE[\s\S]*down refused, nothing was dropped/);
+  assert.match(read('docs/TENANCY-INVENTORY.md'),/API v1 customer creation receipts \(#1407\)/);
+});
