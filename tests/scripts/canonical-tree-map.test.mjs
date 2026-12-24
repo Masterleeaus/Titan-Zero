@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const doc = fs.readFileSync(path.join(root, 'docs/generated/SUPERCHARGED-CANONICAL-TREE-MAP.md'), 'utf8');
+const doc = fs.readFileSync(path.join(root, 'docs/generated/CANONICAL-TREE-MAP.md'), 'utf8');
 
 /** Returns the table rows under the "Canonical path per capability" heading. */
 function capabilityRows() {

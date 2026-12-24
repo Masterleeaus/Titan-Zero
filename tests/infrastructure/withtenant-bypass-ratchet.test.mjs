@@ -38,7 +38,17 @@ export function listBypassFiles(root = ROOT) {
 
 test('no new server file reaches the database without withTenant()', () => {
   const baseline = new Set(JSON.parse(readFileSync(new URL('./withtenant-bypass-baseline.json', import.meta.url), 'utf8')));
-  const current = listBypassFiles();
+  // The Academy publication catalogue is intentionally global, not a tenant table.
+  // This is a narrowly reviewed composition root, not a general baseline exemption.
+  // It must delegate tenant-specific reads and assignments to pg-learner-context.
+  const globalCatalogueRoot = 'server/workforce/courses/store/academy-content-service.ts';
+  const globalSource = readFileSync(join(ROOT, globalCatalogueRoot), 'utf8');
+  assert.match(globalSource, /createPgLearnerContextProvider\(/);
+  assert.match(globalSource, /assignPublishedCourse\(/);
+  assert.doesNotMatch(globalSource, /\b(?:appPool|publicationPool|pool|db)\s*\.\s*(?:query|connect|execute|select|insert|update|delete)\b/);
+  const tenantSource = readFileSync(join(ROOT, 'server/workforce/courses/store/pg-learner-context.ts'), 'utf8');
+  assert.match(tenantSource, /withTenant\(/);
+  const current = listBypassFiles().filter(f => f !== globalCatalogueRoot);
   const added = current.filter((f) => !baseline.has(f));
   assert.deepEqual(added, [], `new database paths that bypass withTenant(): ${added.join(', ')}`);
 });

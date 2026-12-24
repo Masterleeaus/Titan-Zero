@@ -7,8 +7,7 @@ import type { TenantPool } from "../../../infrastructure/database/tenant-context
 import { lessonContentHash } from "../ingest/loader.ts";
 import type { LessonRevision, CourseRef } from "../knowledge/types.ts";
 import { loadOwnerApprovedCoursePackage } from "./ported-package-reader.ts";
-import type { RevisionPinReadOptions } from "./revision-store.ts";
-import { CourseRevisionStore } from "./revision-store.ts";
+import { CourseRevisionStore, type RevisionPinReadOptions } from "./revision-store.ts";
 
 const DIGEST = /^[a-f0-9]{64}$/;
 export interface PublicationReceipt {

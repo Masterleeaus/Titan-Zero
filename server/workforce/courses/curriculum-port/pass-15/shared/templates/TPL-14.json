@@ -294,43 +294,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Access is recorded without secrets",
-      "levels": {
-        "meets": "The access method names who holds the detail and where it is kept, and contains no code, key number or alarm code.",
-        "does_not_meet": "A code, key number or alarm code appears in the brief, or the access method is not stated."
-      }
-    },
-    {
-      "criterion": "Scope and preparation are checkable",
-      "levels": {
-        "meets": "Each area is marked in or out, and each preparation request is an action that can be seen as done or not done.",
-        "does_not_meet": "Requests are general, such as keep things tidy, or an area is not marked."
-      }
-    },
-    {
-      "criterion": "Hazards have controls",
-      "levels": {
-        "meets": "Each hazard has a control, an owner and a review date.",
-        "does_not_meet": "A hazard has no control, no owner or no review date."
-      }
-    },
-    {
-      "criterion": "Animals and occupants are addressed",
-      "levels": {
-        "meets": "Every animal the client mentions is listed, and the team rule for animals and occupants is written.",
-        "does_not_meet": "An animal is left out, or no team rule is written where the client has said there are animals."
-      }
-    },
-    {
-      "criterion": "Brief is current and confirmed",
-      "levels": {
-        "meets": "The review date, the version and the client confirmation are recorded before the first visit.",
-        "does_not_meet": "The brief has no review date, or the client has not confirmed it before the first visit."
-      }
-    }
-  ],
   "knowledgeChecks": [],
   "outputDocument": {
     "title": "{{business:business.name}} site brief and access sheet",

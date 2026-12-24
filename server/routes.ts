@@ -135,7 +135,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   registerAcademyContentRoutes(app, {
     authenticate: routeContext.authenticateToken,
-    activeUser: routeContext.checkUserActive,
+    // checkUserActive is a factory; passing it unbound made every academy request hang.
+    activeUser: routeContext.checkUserActive(routeContext.storage),
   });
 
   // Titan Zero Front Desk (WordPress plugin): pairing, hosted AI and the admin connection routes.

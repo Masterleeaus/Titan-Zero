@@ -253,43 +253,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Customers and channels are linked",
-      "levels": {
-        "meets": "Each channel is justified by where a named customer segment looks for a provider.",
-        "does_not_meet": "Channels are chosen without reference to the customer segments."
-      }
-    },
-    {
-      "criterion": "Exactly three channels with cost basis and owner",
-      "levels": {
-        "meets": "Three channels are listed, each with a reason, a cost basis and a named owner.",
-        "does_not_meet": "Fewer or more than three channels are listed, or a channel has no owner or cost basis."
-      }
-    },
-    {
-      "criterion": "Budget and activities agree",
-      "levels": {
-        "meets": "The budget split adds up to the monthly budget, and every activity sits under one of the channels with a done date.",
-        "does_not_meet": "The split does not match the budget, or activities have no channel, owner or date."
-      }
-    },
-    {
-      "criterion": "Measures are defined with a baseline",
-      "levels": {
-        "meets": "Each measure has a formula, a data source and a recorded baseline.",
-        "does_not_meet": "A measure is named without a formula, a source or a baseline."
-      }
-    },
-    {
-      "criterion": "Outreach has a stated contact basis",
-      "levels": {
-        "meets": "Each outreach activity states the basis for contact, or is marked not to run until confirmed.",
-        "does_not_meet": "Outreach is planned with no stated basis for contacting people."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} marketing plan",
     "format": "plan",

@@ -61,6 +61,7 @@ import Settings from "@/pages/Settings";
 import WorkforceRoster from "@/pages/workforce/Roster";
 import WorkforceHierarchy from "@/pages/workforce/Hierarchy";
 import WorkforceTasks from "@/pages/workforce/Tasks";
+import WorkforceAgentDetail from "@/pages/workforce/AgentDetail";
 import Login from "@/pages/Login";
 import LandingPage from "@/pages/LandingPage";
 import AdminDashboard from "@/pages/AdminDashboard";
@@ -71,7 +72,6 @@ import CookiePolicy from "@/pages/policies/CookiePolicy";
 import InstallWizard from "@/pages/InstallWizard";
 import NotFound from "@/pages/not-found";
 import FlowsPage from "@/pages/FlowsPage";
-import CRMPage from "@/pages/CRMPage";
 import WidgetsPage from "@/pages/WidgetsPage";
 import FlowBuilderPage from "@/pages/FlowBuilderPage";
 import FlowExecutionLogsPage from "@/pages/FlowExecutionLogsPage";
@@ -412,11 +412,12 @@ function UserRouter() {
                 <Route path="/app/workforce/roster" component={WorkforceRoster} />
                 <Route path="/app/workforce/hierarchy" component={WorkforceHierarchy} />
                 <Route path="/app/workforce/tasks" component={WorkforceTasks} />
+                <Route path="/app/workforce/agents/:agentId" component={WorkforceAgentDetail} />
                 {OfflineVisitsPage&&<Route path="/app/offline-visits" component={OfflineVisitsRoute} />}
                 <Route path="/app/bookings" component={BusinessBookingsPage} />
                 <Route path="/app/invoices" component={BusinessInvoicesPage} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm" component={CRMPage} />
+                <Route path="/app/crm"><Redirect to="/app/lead-inbox" /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/billing" component={Billing} />
                 <Route path="/app/payment-result" component={PaymentResult} />
@@ -541,7 +542,8 @@ function TeamMemberRouter() {
                 <Route path="/app/calls" component={Calls} />
                 <Route path="/app/contacts" component={AllContacts} />
                 <Route path="/app/analytics" component={Analytics} />
-                <Route path="/app/crm" component={CRMPage} />
+                <Route path="/app/lead-inbox" component={LeadInboxPage} />
+                <Route path="/app/crm"><Redirect to="/app/lead-inbox" /></Route>
                 <Route path="/app/tools/widgets" component={WidgetsPage} />
                 <Route path="/app/tools" component={ToolsPage} />
                 <Route path="/app/billing" component={Billing} />

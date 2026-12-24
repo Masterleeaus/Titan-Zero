@@ -261,43 +261,6 @@
       ]
     }
   ],
-  "assessmentRubric": [
-    {
-      "criterion": "Costs are complete and separated",
-      "levels": {
-        "meets": "Personal costs, business costs and the set-aside are listed separately, each with a total and a basis.",
-        "does_not_meet": "Costs are combined into one list, or a category is missing without a reason."
-      }
-    },
-    {
-      "criterion": "Break-even uses contribution per job",
-      "levels": {
-        "meets": "Break-even jobs are calculated from average job value minus materials and travel, with the calculation visible.",
-        "does_not_meet": "Break-even is calculated from gross job value, or the calculation cannot be followed."
-      }
-    },
-    {
-      "criterion": "Hours check includes non-billable time",
-      "levels": {
-        "meets": "Total hours needed, including travel, quoting, admin and rework, is compared with hours available, and the result is stated.",
-        "does_not_meet": "Only billable hours are counted, or the fit is not stated."
-      }
-    },
-    {
-      "criterion": "Decision is recorded",
-      "levels": {
-        "meets": "A single change, or a stated reason for no change, is recorded with a date.",
-        "does_not_meet": "No decision is recorded, or several options are listed without a choice."
-      }
-    },
-    {
-      "criterion": "Unconfirmed figures are left blank",
-      "levels": {
-        "meets": "Every tax, insurance or obligation figure has a source, or is left blank and not treated as final.",
-        "does_not_meet": "An unsourced obligation figure is presented as final."
-      }
-    }
-  ],
   "outputDocument": {
     "title": "{{business:business.display_name}} freedom and cash plan",
     "format": "plan",

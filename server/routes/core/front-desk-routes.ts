@@ -37,6 +37,7 @@ import { logger } from "../../utils/logger";
 import { customerAccess } from "./customer-access.ts";
 import { createPluginCommercialEntitlement } from "../../infrastructure/front-desk/plugin-commercial-entitlement.ts";
 import { siteLimitFor } from "../../infrastructure/front-desk/site-limit.ts";
+import { createPlanDetailsReader, managedCeilingsFromEnv } from "../../infrastructure/front-desk/plan-details.ts";
 import { createCommercialEntitlementReader } from "../../workforce/runtime/commercial-entitlement.ts";
 import { createPaidSiteGrantStore, readGrantInput } from "../../infrastructure/front-desk/paid-grant-store.ts";
 import { registerBookingSiteGrantRoutes } from "./front-desk-booking-grant-routes.ts";
@@ -112,6 +113,12 @@ export function registerFrontDeskRoutes(app: Express): void {
     crypto: { encrypt: (plain) => encryptCredentialValue(plain), decrypt: (stored) => decryptCredentialValue(stored) },
     // Paid plugin commands must also hold a current native subscription. A projection alone cannot spend.
     paidAccess: createPluginCommercialEntitlement(pool as unknown as TenantPool),
+    // How AI is paid, renewal, add-ons and this month's usage, for a paid site's "Your plan" (#1014).
+    planDetails: createPlanDetailsReader({
+      owner: { query: async (sql, values) => ({ rows: (await pool.query(sql, [...values])).rows }) },
+      inTenant: (companyId, fn) => withTenant(pool as unknown as TenantPool, companyId, fn, { appRole: "desk_app" }),
+      managedCeilings: managedCeilingsFromEnv(process.env),
+    }),
     paidGrant: paidGrants.allows,
     paidDispatch: createPaidFrontDeskDispatch((companyId, runtime) =>
       withTenant(pool as unknown as TenantPool, companyId, async (client) =>

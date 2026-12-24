@@ -2,9 +2,9 @@
   'use strict';
 
   const APP_PROFILES = {
-    'titan-zero': { headline: 'Business briefing', recordTypes: ['work_order','invoice','approval','lead'], actions: ['Review operations','Open approvals','Switch app'], empty: 'No urgent cross-application issues are stored on this device.' },
+    'titan-zero': { headline: 'Business briefing', recordTypes: ['work_order','invoice','approval','lead'], actions: ['Review operations','Open approvals','Explore opportunities'], empty: 'No business records are available on this device.' },
     'titan-go': { headline: 'Today in the field', recordTypes: ['job_pack','work_order','job','appointment'], actions: ['Open next job','Review dispatch','Sync now'], empty: 'No assigned jobs or dispatch records are downloaded yet.' },
-    'titan-launch': { headline: 'Launch and growth workspace', recordTypes: ['launch_plan','vertical_blueprint','campaign','opportunity'], actions: ['Open launchpad','Build vertical','Review growth'], empty: 'No launch plans or growth records are stored on this device.' },
+    'titan-launch': { headline: 'Launch and expansion', recordTypes: ['launch_plan','vertical_blueprint','campaign','opportunity'], actions: ['Open startup plan','Explore opportunities','Review growth'], empty: 'No launch plans or growth records are stored on this device.' },
     'titan-desk': { headline: 'Business communications', recordTypes: ['conversation','lead','booking_request','quote_request','follow_up'], actions: ['Open inbox','Qualify enquiry','Review follow-ups'], empty: 'No enquiries or communication records are stored locally.' },
     'titan-hub': { headline: 'Your services', recordTypes: ['booking','quote','invoice','service_history'], actions: ['Book service','Request quote','View payments'], empty: 'No bookings or account records are available offline.' }
   };
@@ -112,11 +112,11 @@
 
       this.element.innerHTML = `
         <div class="titan-workspace__heading">
-          <div><span class="titan-workspace__eyebrow">${escapeHtml(this.schema?.identity?.name || 'Titan Zero')}</span><h2>${escapeHtml(title)}</h2></div>
+          <div><span class="titan-workspace__eyebrow">${escapeHtml('Titan Zero')}</span><h2>${escapeHtml(title)}</h2></div>
           <button type="button" data-titan-action="refresh" class="titan-workspace__refresh" aria-label="Refresh local records">↻</button>
         </div>
         <div class="titan-workspace__status">
-          <span>${navigator.onLine ? 'Online' : 'Offline-ready'}</span>
+          <span>${navigator.onLine ? 'Online' : 'Offline'}</span>
           <span>${records.length} local record${records.length === 1 ? '' : 's'}</span>
           <span>${pending} pending</span>
         </div>
@@ -130,24 +130,23 @@
         </section>
         <section class="titan-workspace__records">
           <header><h3>${records.length ? 'Local WorkCore records' : 'Ready for WorkCore data'}</h3><span>${escapeHtml(title)}</span></header>
-          ${records.length ? records.slice(0, 6).map(record => this.recordCard(record)).join('') : `<div class="titan-workspace__empty"><strong>${escapeHtml(this.profile.empty)}</strong><p>Connect or sync WorkCore to populate this screen. Actions created offline remain on this device until confirmed by Laravel.</p><button type="button" data-titan-action="Sync%20now">Sync now</button></div>`}
+          ${records.length ? records.slice(0, 6).map(record => this.recordCard(record)).join('') : `<div class="titan-workspace__empty"><strong>${escapeHtml(this.profile.empty)}</strong><p>Connect or sync WorkCore to populate this screen. Actions created offline remain on this device until confirmed by Titan Zero.</p><button type="button" data-titan-action="Sync%20now">Sync now</button></div>`}
         </section>
         ${prompts.length ? `<section class="titan-workspace__prompts"><h3>Ask Titan</h3>${prompts.slice(0, 3).map(prompt => `<button type="button" data-titan-action="${safeDataValue(`prompt:${prompt}`)}">${escapeHtml(prompt)}</button>`).join('')}</section>` : ''}
       `;
     }
 
     widgetValue(widget, index) {
-      const matches = this.records.filter(record => JSON.stringify(record).toLowerCase().includes(String(widget).split('_')[0])).length;
-      if (matches) return String(matches);
+      // Local records are not authoritative KPI projections; do not infer counts from text.
       if (widget.includes('pending')) return String(Number(window.TitanSettings?.status?.()?.pending || 0));
       if (widget.includes('next') && this.records[0]) return safeText(firstValue(this.records[0], ['scheduled_at','start_at','date','status']), 'Ready');
-      return this.records.length ? String(Math.max(0, this.records.length - index)) : '—';
+      return '—';
     }
 
     widgetHint(widget) {
       if (widget.includes('pending')) return 'Awaiting server confirmation';
       if (widget.includes('alert') || widget.includes('exception')) return 'Needs attention';
-      return navigator.onLine ? 'Updated from local projection' : 'Available offline';
+      return 'Local projection; coverage may be incomplete';
     }
 
     recordCard(record) {
