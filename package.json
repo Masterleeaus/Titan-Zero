@@ -17,7 +17,7 @@
     "lint:any-ratchet": "node scripts/check-any-ratchet.mjs",
     "check:licence": "node scripts/check-voltagent-licence.mjs",
     "typecheck:strict": "tsc -p tsconfig.strict.json --noEmit",
-    "test": "node --test --experimental-transform-types $(find tests -name '*.test.*')",
+    "test": "node --test --experimental-transform-types $(find tests server -name '*.test.*' -not -path 'server/engines/decision/src/*' -not -path 'server/workforce/settings/*-source/*')",
     "boot:check": "node scripts/boot-check-fresh-db.mjs",
     "db:push": "node scripts/db-push-non-interactive.mjs",
     "db:migrate": "node scripts/run-safe-migration.mjs",
