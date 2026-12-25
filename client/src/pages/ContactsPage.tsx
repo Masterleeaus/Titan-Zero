@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
 import { workspaceActorId } from "@/lib/workspace-company-request";
-import { CONTACT_CATEGORIES, contactCategories, contactCategory, contactsHref, type ContactCategory } from "@/lib/contact-categories";
+import { CONTACT_CATEGORIES, contactCategories, contactCategory, contactsHref, leadInboxHref, leadInboxSelection, type ContactCategory } from "@/lib/contact-categories";
 import { recordHref } from "@/lib/business-record-links";
 import type { ContactDirectoryPage } from "@shared/contact-directory";
 import CustomersPage from "@/pages/CustomersPage";
@@ -42,7 +42,7 @@ function ContactList({companyId,actorId,category}:{companyId:string;actorId:stri
           <div className="overflow-x-auto"><table className="w-full text-sm text-left">
             <thead><tr><th scope="col" className="p-2">Name</th><th scope="col" className="p-2">Email</th><th scope="col" className="p-2">Phone</th><th scope="col" className="p-2">Status</th>{category==="campaigns"&&<th scope="col" className="p-2">Campaign</th>}</tr></thead>
             <tbody>{directory.data.rows.map(row=>{
-              const href=category==="customers"?recordHref("customer",row.id,companyId):null;
+              const href=category==="customers"?recordHref("customer",row.id,companyId):category==="leads"?leadInboxHref(row.id,companyId):null;
               return <tr className="border-t" key={row.id}><td className="p-2">{href?<Link className="underline" href={href}>{row.name}</Link>:row.name}</td><td className="p-2">{row.email??"—"}</td><td className="p-2">{row.phone??"—"}</td><td className="p-2">{row.status??"—"}</td>{category==="campaigns"&&<td className="p-2">{row.campaignName??"—"}</td>}</tr>;
             })}</tbody>
           </table></div>}
@@ -65,13 +65,14 @@ export default function ContactsPage() {
   try{actorId=workspaceActorId(AuthStorage.getAuthHeader(),active.id);}catch{return <p role="alert">Your company or user session changed. Reload contacts before continuing.</p>;}
   const managed=params.get("mode")==="manage"&&(category==="customers"||category==="leads")&&(requested===null||requested===category);
   const key=active.id+":"+actorId+":"+category;
+  const leadSelection=leadInboxSelection(search,active.id);
   return <div className="space-y-4" data-testid="page-contacts">
     <div><h1 className="text-2xl font-semibold">Contacts</h1><p className="text-sm text-muted-foreground">Your company's customer, workforce and enquiry relationships.</p></div>
     <nav className="flex flex-wrap gap-2" aria-label="Contact categories">
       {CONTACT_CATEGORIES.filter(item=>contactCategories(active.role).includes(item.id)).map(item=><Button key={item.id} asChild variant={category===item.id?"default":"outline"}><Link href={contactsHref(item.id)} aria-current={category===item.id?"page":undefined}>{item.label}</Link></Button>)}
     </nav>
     {category==="staff"?<Link className="underline text-sm" href="/app/settings?tab=team">Manage invitations</Link>:category!=="campaigns"&&<Link className="underline text-sm" href={contactsHref(category,!managed)}>{managed?"Back to contact list":category==="customers"?"Manage customers":"Open lead inbox"}</Link>}
-    {managed ? category==="customers"?<CustomersPage key={key+":"+search}/>:<LeadInboxPage key={key}/> :
+    {managed ? category==="customers"?<CustomersPage key={key+":"+search}/>:leadSelection.kind==="invalid"?<p role="alert">This enquiry link is not valid for the current company. Return to Contacts and select it again.</p>:leadSelection.kind==="selected"?<LeadInboxPage key={key+":"+leadSelection.leadId} selection={{leadId:leadSelection.leadId,companyId:active.id,actorId}}/>:<LeadInboxPage key={key}/> :
       <ContactList key={key} companyId={active.id} actorId={actorId} category={category}/>}
   </div>;
 }

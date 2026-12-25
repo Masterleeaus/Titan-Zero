@@ -34,6 +34,8 @@ export interface LeadInboxStore {
   list(companyId: string, limit: number): Promise<StoredLead[]>;
   /** Native membership-checked list for a verified human caller. */
   listForActor?(companyId: string, actorId: string, limit: number): Promise<StoredLead[]>;
+  /** Exact durable read; same native manager authority as listForActor. */
+  findForActor?(companyId: string, actorId: string, leadId: string): Promise<StoredLead | null>;
   /** Durable adapter only; in-memory intake doubles do not authorize human transitions. */
   transition?(companyId: string, actorId: string, leadId: string, input: unknown): Promise<LeadTransitionResult>;
 }

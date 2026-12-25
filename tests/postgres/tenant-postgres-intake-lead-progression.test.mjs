@@ -32,6 +32,11 @@ test('lead progression: disabled legacy reads, migrations, current membership, c
   const a=(await legacy.save(A,lead('alpha'))).leadId;
   const b=(await legacy.save(B,lead('beta'))).leadId;
   assert.equal((await legacy.listForActor(A,'a-owner',10))[0].lifecycleState,undefined);
+  const legacyExact=await legacy.findForActor(A,'a-owner',a);
+  assert.equal(legacyExact.id,a);assert.equal(legacyExact.companyId,A);
+  assert.equal(legacyExact.lifecycleState,undefined);assert.equal(legacyExact.lifecycleRevision,undefined);
+  assert.equal(await legacy.findForActor(A,'a-owner',b),null);
+  await deny(legacy.findForActor(A,'a-member',a),'forbidden');
   await deny(legacy.transition(A,'a-owner',a,command()),'progression_disabled');
   await deny(legacy.listForActor(A,'a-member',10),'forbidden');
   // Empty rollback is safe, repeat apply does not duplicate records or policies.
@@ -68,5 +73,19 @@ test('lead progression: disabled legacy reads, migrations, current membership, c
   await assert.rejects(db.query(readMigration('0066_intake_lead_progression','down')),/contains operational evidence/);
   await db.query('ROLLBACK');
   assert.equal((await restarted.listForActor(A,'a-owner',10))[0].lifecycleRevision,2);
+  // The older canonical enquiry is reachable even outside the bounded newest list.
+  // Add synthetic scratch-only data after existing count and receipt assertions.
+  const newer=(await restarted.save(A,{...lead('newer'),receivedAt:'2026-12-16T00:00:00Z'})).leadId;
+  const latest=await restarted.listForActor(A,'a-owner',1);
+  assert.equal(latest.length,1);assert.equal(latest[0].id,newer);assert.notEqual(latest[0].id,a);
+  const older=await restarted.findForActor(A,'a-owner',a);
+  assert.equal(older.id,a);assert.equal(older.companyId,A);assert.equal(older.lifecycleRevision,2);
+  assert.equal(await restarted.findForActor(A,'a-owner',randomUUID()),null);
+  assert.equal(await restarted.findForActor(A,'a-owner',b),null);
+  assert.equal(await restarted.findForActor(B,'b-owner',a),null);
+  await deny(restarted.findForActor(A,'a-member',a),'forbidden');
+  await deny(restarted.findForActor(A,'b-owner',a),'forbidden');
+  const disabledOlder=await legacy.findForActor(A,'a-owner',a);
+  assert.equal(disabledOlder.id,a);assert.equal(disabledOlder.lifecycleRevision,undefined);
  } finally {await pool.end();await db.end();await scratch.drop();}
 });
