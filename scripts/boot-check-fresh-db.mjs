@@ -16,6 +16,7 @@
  * Exit 0 when every step passes, 1 on any failure, 2 on bad setup.
  */
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
@@ -28,6 +29,7 @@ import { summarizeMigrationResults } from './migration-result-summary.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE_SCHEMA = resolve(root, 'migrations/0000_damp_spectrum.sql');
 const BOOT_TIMEOUT_MS = 120_000;
+const ACADEMY_PUBLICATION = 'e375c7fdce29da8e56b50598b021e025a523c39258d3909e16a9c233a72fb27b';
 
 function mask(url) {
   return url.replace(/\/\/([^:@/]+):[^@]*@/, '//$1:****@');
@@ -137,7 +139,38 @@ async function checkAuthTableRls(url) {
   console.log(`OK   row-level security and the tenant policy are on for ${MVP_AUTH_RLS_TABLES.join(', ')}`);
 }
 
-async function bootServer(url) {
+function academyExpected() {
+  const bytes = readFileSync(resolve(root, 'server/workforce/courses/curriculum-port/pass-01/CURRICULUM-PORT-MANIFEST.json'));
+  if (createHash('sha256').update(bytes).digest('hex') !== ACADEMY_PUBLICATION) throw new Error('Academy boot release pin changed; review the publication before updating the pin');
+  const manifest = JSON.parse(bytes);
+  const counts = Object.fromEntries(manifest.courseCatalog.map(course => [course.courseId, 0]));
+  for (const entry of manifest.lessonInventory) {
+    for (const id of new Set(entry.targetCourseIds)) {
+      if (!Object.hasOwn(counts, id)) throw new Error('Unknown approved Academy course');
+      counts[id]++;
+    }
+  }
+  if (Object.keys(counts).length !== 23 || manifest.lessonInventory.length !== 759 || Object.values(counts).reduce((a, b) => a + b, 0) !== 4055) throw new Error('Approved Academy cohort changed');
+  return { publication: ACADEMY_PUBLICATION, counts };
+}
+
+async function academyReceipt(url, academy) {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    const { rows } = await client.query('SELECT manifest_sha256,approved_count,staged_count,imported_at::text FROM public.academy_publication_packages');
+    if (rows.length !== 1 || rows[0].manifest_sha256 !== academy.publication || rows[0].approved_count !== 759 || rows[0].staged_count !== 759) throw new Error('Academy mount receipt missing or wrong');
+    const { rows: [totals] } = await client.query('SELECT (SELECT count(*)::int FROM public.academy_lesson_revisions) AS revisions,(SELECT count(*)::int FROM public.academy_publication_placements) AS placements');
+    if (totals.revisions !== 759 || totals.placements !== 4055) throw new Error('Academy mount counts changed');
+    const { rows: tracks } = await client.query('SELECT course_id,count(*)::int AS n FROM public.academy_publication_placements WHERE manifest_sha256=$1 GROUP BY course_id', [academy.publication]);
+    if (tracks.length !== 23 || tracks.some(row => academy.counts[row.course_id] !== row.n)) throw new Error('Academy track placements changed');
+    return rows[0].imported_at;
+  } finally {
+    await client.end();
+  }
+}
+
+async function bootServer(url, academy) {
   const distEntry = resolve(root, 'dist/index.js');
   if (!existsSync(distEntry)) fail('dist/index.js is missing. Run `npm run build` first.', 2);
   const port = await freePort();
@@ -148,6 +181,7 @@ async function bootServer(url) {
       NODE_ENV: 'production',
       PORT: String(port),
       DATABASE_URL: url,
+      TITAN_ACADEMY_MANIFEST_SHA256: academy.publication,
       // CI-only placeholder for the production JWT_SECRET check. Not a real secret.
       JWT_SECRET: process.env.JWT_SECRET || 'boot-check-placeholder-jwt-secret-not-real',
     },
@@ -180,13 +214,18 @@ async function bootServer(url) {
     if (ready && healthy) {
       console.log(`OK   server ready on port ${port} and /health returned 200 in ${Math.round((Date.now() - started) / 1000)}s`);
       try {
-        await runSignInSmoke(`http://127.0.0.1:${port}`, url);
+        await runSignInSmoke(`http://127.0.0.1:${port}`, url, academy);
       } catch (error) {
         smokeError = error;
       }
     }
   } finally {
-    child.kill('SIGTERM');
+    if (child.exitCode === null && child.signalCode === null) {
+      const stopped = new Promise(resolve => child.once('exit', resolve));
+      child.kill('SIGTERM');
+      const timeout = setTimeout(() => child.kill('SIGKILL'), 5000);
+      try { await stopped; } finally { clearTimeout(timeout); }
+    }
   }
   if (!ready || !healthy) {
     console.error(log.split('\n').slice(-40).join('\n'));
@@ -220,7 +259,12 @@ async function main() {
   }
   await applyManifest(url);
   await checkDrift(url);
-  await bootServer(url);
+  const academy = academyExpected();
+  await bootServer(url, academy);
+  const firstReceipt = await academyReceipt(url, academy);
+  await bootServer(url, academy);
+  if (await academyReceipt(url, academy) !== firstReceipt) throw new Error('Academy mount receipt changed on restart');
+  console.log('OK   Academy exact 23 tracks, 759 records, 4055 placements and unchanged receipt across restart');
   console.log('PASS boot check on a fresh database');
 }
 
