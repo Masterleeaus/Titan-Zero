@@ -16,6 +16,7 @@ import { Megaphone, Plus } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { withAuthDeadline } from "@/lib/auth-transport";
 import { AuthStorage } from "@/lib/auth-storage";
 import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { CampaignDraftDialog } from "@/components/CampaignDraftDialog";
@@ -74,8 +75,8 @@ export default function Dashboard() {
   const demo = useQuery({
     queryKey: ["dashboard-demo-status", workspace.companyId, workspace.actorId],
     enabled: verified, staleTime: 0, gcTime: 0, retry: false, refetchOnMount: "always", refetchOnWindowFocus: true,
-    queryFn: async () => {
-      const result = await (await apiRequest("GET", "/api/auth/dashboard-mode", undefined, {expectedCompanyId:workspace.companyId, expectedActorId:workspace.actorId})).json();
+    queryFn: async ({signal}) => {
+      const result = await withAuthDeadline(async requestSignal => (await apiRequest("GET", "/api/auth/dashboard-mode", undefined, {expectedCompanyId:workspace.companyId, expectedActorId:workspace.actorId}, requestSignal)).json(), undefined, signal);
       checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), workspace.companyId, workspace.actorId);
       if (typeof result?.enabled !== "boolean") throw Error("Dashboard access mode unavailable.");
       return result.enabled;

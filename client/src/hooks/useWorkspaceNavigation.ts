@@ -4,6 +4,7 @@ import { Home, Users, Calendar, FileText, Briefcase, Wallet, Wrench, Workflow, U
 import { AuthStorage } from "@/lib/auth-storage";
 import { TeamAuth } from "@/lib/team-auth";
 import { apiRequest } from "@/lib/queryClient";
+import { withAuthDeadline } from "@/lib/auth-transport";
 import { workspaceActorId } from "@/lib/workspace-company-request";
 import { workspaceFeatures, workspaceRole, type WorkspaceRole } from "@/lib/workspace-navigation";
 
@@ -29,9 +30,10 @@ export function useWorkspaceNavigation(observer?: "dashboard") {
   const native = Boolean(AuthStorage.getToken()) && !TeamAuth.isAuthenticated();
   const companies = useQuery({
     queryKey: observer ? ["/api/auth/companies", observer] : ["/api/auth/companies"],
-    queryFn: async () => {
+    queryFn: async ({signal}) => {
       const before = AuthStorage.getAuthHeader();
-      const body = verifiedCompanyList(await (await apiRequest("GET", "/api/auth/companies")).json());
+      const raw = await withAuthDeadline(async requestSignal => (await apiRequest("GET", "/api/auth/companies", undefined, undefined, requestSignal)).json(), undefined, signal);
+      const body = verifiedCompanyList(raw);
       if (!body) throw Error("Company membership unavailable.");
       if (!observer) return body;
       if (!body.activeCompanyId) return { ...body, dashboardActorId: "" };
