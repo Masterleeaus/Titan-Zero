@@ -10,7 +10,7 @@ const navigation = read("client/src/hooks/useWorkspaceNavigation.ts");
 test("setup entry uses only the verified dashboard manager scope and does not reread membership", () => {
   const gate = dashboard.match(/\{(workspace\.manager) && <BusinessSetupEntry companyId=\{(workspace\.companyId)\} actorId=\{(workspace\.actorId)\} \/>\}/);
   assert.ok(gate);
-  const render = new Function("workspace", "entry", "return " + gate[1] + " && entry(" + gate[2] + "," + gate[3] + ")");
+  const render = runInNewContext("(workspace, entry) => " + gate[1] + " && entry(" + gate[2] + "," + gate[3] + ")");
   let calls=0;
   const child=(companyId,actorId)=>{calls++;return {companyId,actorId};};
   const scope={companyId:"synthetic-company",actorId:"synthetic-actor"};
