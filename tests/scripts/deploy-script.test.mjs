@@ -14,13 +14,15 @@ const [major, minor] = process.versions.node.split('.').map(Number);
 const nodeIs22 = major === 22 && minor >= 13;
 const skip = process.platform === 'win32' ? 'needs bash' : nodeIs22 ? false : 'deploy.sh requires Node 22.13+';
 
+const backupOnlyKeys = ['BACKUP_DATABASE_URL','STAGING_BACKUP_DATABASE_URL','deploy_backup_prod','deploy_backup_stage','BACKUP_TARGET'];
+
 function stub(bin, name, body) {
   const path = join(bin, name);
-  writeFileSync(path, `#!/bin/bash\necho "${name} $*" >> "$DEPLOY_TEST_LOG"\n${body}\n`);
+  writeFileSync(path, `#!/bin/bash\necho "${name} $*" >> "$DEPLOY_TEST_LOG"\nfor key in ${backupOnlyKeys.join(" ")}; do [[ ! -v "$key" ]] || exit 91; done\n${body}\n`);
   chmodSync(path, 0o755);
 }
 
-function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', envFile = null, fail = {}, repeat = 1, pm2Count = 1, pm2Name = 'agentlabs', trackRegistration = false, extraEnv = {}, backupFolder = 'supercharged-backups', registration = 'valid', postRegistration = null } = {}) {
+function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', envFile = null, fail = {}, repeat = 1, pm2Count = 1, pm2Name = 'agentlabs', trackRegistration = false, extraEnv = {}, backupFolder = 'supercharged-backups', registration = 'valid', postRegistration = null, expectedBackupPassword = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'deploy-sh-'));
   try {
     const app = join(dir, 'app');
@@ -32,7 +34,7 @@ function run({ lockfile = true, databaseUrl = 'postgres://deploy-test/none', env
     if (lockfile) writeFileSync(join(app, 'package-lock.json'), '{}');
     if (envFile !== null) writeFileSync(join(app, '.env'), envFile);
     writeFileSync(join(app, 'scripts', 'build-plugin-backend.js'),
-      `require('fs').appendFileSync(process.env.DEPLOY_TEST_LOG, 'plugin-backend\\n');`);
+      `if (${JSON.stringify(backupOnlyKeys)}.some(key=>Object.hasOwn(process.env,key))) process.exit(91); require('fs').appendFileSync(process.env.DEPLOY_TEST_LOG, 'plugin-backend\\n');`);
     const log = join(dir, 'calls.log');
     writeFileSync(log, '');
     const failIf = (key) => (fail[key] ? 'exit 1' : 'exit 0');
@@ -77,7 +79,8 @@ exit 0`);
   *) exit 2 ;;
 esac`);
     writeFileSync(join(bin, 'date'), '#!/bin/bash\necho 20261214T173800Z\n', { mode: 0o755 });
-    stub(bin, 'pg_dump', `${fail.dump ? 'exit 1' : ''}
+    stub(bin, 'pg_dump', `${expectedBackupPassword === null ? '' : `[[ "\${PGPASSWORD:-}" == ${JSON.stringify(expectedBackupPassword)} ]] || exit 92`}
+${fail.dump ? 'exit 1' : ''}
 for a in "$@"; do case "$a" in --file=*) f="\${a#--file=}"; echo dump > "$f" ;; esac; done
 exit 0`);
     stub(bin, 'pg_restore', `case "$1" in
@@ -311,8 +314,9 @@ test('deploy.sh: production defaults are unchanged when DEPLOY_PM2_NAME is unset
 
 test('deploy.sh: separate backup login targets the same database without leaking into migration', { skip }, () => {
   const databaseUrl = "postgres://app:synthetic@db.test:5432/titan";
-  const backup = "postgres://backup:synthetic@db.test/titan";
-  const r = run({ databaseUrl, extraEnv: { BACKUP_DATABASE_URL: backup } });
+  const backup = "postgres://backup:fixture-elevated-only@db.test/titan";
+  const r = run({ databaseUrl, expectedBackupPassword:'fixture-elevated-only', extraEnv: { BACKUP_DATABASE_URL: backup, STAGING_BACKUP_DATABASE_URL:'ignored-staging', deploy_backup_prod:'poison', deploy_backup_stage:'poison', BACKUP_TARGET:'poison' } });
+  assert.doesNotMatch(r.stdout+r.stderr+r.calls.join('\n'), /fixture-elevated-only|ignored-staging|poison/);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(r.calls.some(c => c.includes("--dbname=postgres://backup@db.test/titan") && !c.includes("synthetic")));
   assert.ok(r.calls.includes("migrate-url " + databaseUrl));
@@ -330,7 +334,8 @@ test('deploy.sh: staging ignores inherited production backup credentials and val
   const fallback = run({ ...options, extraEnv: { ...explicit, BACKUP_DATABASE_URL: production } });
   assert.equal(fallback.status, 0, fallback.stderr);
   assert.ok(fallback.calls.some(c => c.includes('--dbname=postgres://stage/staging_db')));
-  const configured = run({ ...options, extraEnv: { ...explicit, BACKUP_DATABASE_URL: production, STAGING_BACKUP_DATABASE_URL: 'postgres://backup:synthetic@stage/staging_db' } });
+  const configured = run({ ...options, expectedBackupPassword:'fixture-stage-only', extraEnv: { ...explicit, BACKUP_DATABASE_URL: production, STAGING_BACKUP_DATABASE_URL: 'postgres://backup:fixture-stage-only@stage/staging_db' } });
+  assert.doesNotMatch(configured.stdout+configured.stderr+configured.calls.join('\n'), /fixture-stage-only/);
   assert.equal(configured.status, 0, configured.stderr);
   assert.ok(configured.calls.some(c => c.includes('--dbname=postgres://backup@stage/staging_db')));
   assert.ok(!configured.calls.some(c => c.includes('production_db')));
@@ -373,6 +378,25 @@ test('deploy.sh: dotenv target and session overrides refuse before any external 
       const result=spawnSync('/bin/bash',[script],{encoding:'utf8',env:{PATH:bin,HOME:dir,DEPLOY_ENV:mode,DEPLOY_TEST_LOG:log}});
       assert.equal(result.error,undefined,key);assert.equal(result.status,1,`${mode}:${key}`);
       assert.match(result.stderr,/Remove PostgreSQL target, service and session overrides from the deployment dotenv file/,`${mode}:${key}`);
+      assert.doesNotMatch(result.stdout+result.stderr,/synthetic-override-not-logged|synthetic-not-logged/);
+      assert.equal(readFileSync(log,'utf8'),'');assert.equal(readFileSync(file,'utf8'),content);
+    }
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('deploy.sh: dotenv backup keys refuse before any external command without altering .env', {skip:process.platform==='win32'?'needs bash':false},()=>{
+  const dir=mkdtempSync(join(tmpdir(),'deploy-dotenv-backup-'));
+  try {
+    const bin=join(dir,'bin');mkdirSync(bin);const log=join(dir,'calls');writeFileSync(log,'');
+    for(const command of ['dirname','node','npm','pm2','pg_dump','pg_restore','date','mkdir','chmod'])stub(bin,command,'exit 91');
+    const script=join(dir,'deploy.sh');copyFileSync(SCRIPT,script);const file=join(dir,'.env');
+    const keys=['BACKUP_DATABASE_URL','STAGING_BACKUP_DATABASE_URL'];
+    for(const mode of ['production','staging'])for(const key of keys)for(const line of [` ${key} =synthetic-override-not-logged`, `\u00a0${key}\u3000=`, `\ufeff${key}=synthetic-override-not-logged`]){
+      const content=`# synthetic fixture\r\nDATABASE_URL=postgres://fixture:synthetic-not-logged@localhost/disposable\r\n${line}`;
+      writeFileSync(file,content);
+      const result=spawnSync('/bin/bash',[script],{encoding:'utf8',env:{PATH:bin,HOME:dir,DEPLOY_ENV:mode,DEPLOY_TEST_LOG:log}});
+      assert.equal(result.error,undefined,key);assert.equal(result.status,1,`${mode}:${key}`);
+      assert.match(result.stderr,/Remove deployment-only backup credentials from the deployment dotenv file/,`${mode}:${key}`);
       assert.doesNotMatch(result.stdout+result.stderr,/synthetic-override-not-logged|synthetic-not-logged/);
       assert.equal(readFileSync(log,'utf8'),'');assert.equal(readFileSync(file,'utf8'),content);
     }
