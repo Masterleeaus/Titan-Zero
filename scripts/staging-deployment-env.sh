@@ -16,6 +16,12 @@ staging_db_name() {
       process.stdout.write(db.toLowerCase());
     } catch { process.exit(1); }'
 }
+# Both an ancestor and a descendant share a checkout. Compare physical path
+# components rather than string prefixes, including the root directory.
+staging_paths_overlap() {
+  local a="${1%/}" b="${2%/}"
+  [[ "$a" == "$b" || "$a" == "$b/"* || "$b" == "$a/"* ]]
+}
 require_staging_config() {
   local expected="$1" physical prod_dir=/home/admin/apps/desk pm pa sm sa
   if [ -z "${STAGING_APP_DIR:-}" ] || [ -z "${STAGING_PORT:-}" ] ||
@@ -30,7 +36,7 @@ require_staging_config() {
   physical="$(cd -P -- "$STAGING_APP_DIR" 2>/dev/null && pwd -P)" || {
     staging_fail "STAGING_APP_DIR must exist." || return 1; }
   if [ -d "$prod_dir" ]; then prod_dir="$(cd -P -- "$prod_dir" && pwd -P)" || return 1; fi
-  if [ "$physical" = "$prod_dir" ] || [ "$physical" = /home/admin/apps/desk ] ||
+  if staging_paths_overlap "$physical" "$prod_dir" || staging_paths_overlap "$physical" /home/admin/apps/desk ||
      [ "$physical" != "$expected" ]; then
     staging_fail "STAGING_APP_DIR must identify this separate physical checkout, not production." || return 1
   fi
