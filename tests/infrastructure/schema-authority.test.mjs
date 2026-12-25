@@ -130,6 +130,17 @@ test('zero DDL in a still-present baseline file fails until its entry is removed
   }
 });
 
+test('historical routine and trigger DDL is counted by the same ratchet', () => {
+  const dir = fixture({ ...base(), [DDL_FILE]: 'CREATE OR REPLACE FUNCTION fixture() RETURNS void AS $ SELECT 1 $ LANGUAGE sql;\nDROP TRIGGER fixture ON test;\nCREATE TRIGGER fixture BEFORE INSERT ON test EXECUTE FUNCTION fixture();\nALTER PROCEDURE fixture() OWNER TO fixture;\n' });
+  try {
+    assert.deepEqual(checkAppLocalDdl(dir, { [DDL_FILE]: 4 }), []);
+    assert.ok(checkAppLocalDdl(dir, { [DDL_FILE]: 3 }).some(message=>message.includes('grew from 3 to 4')));
+    assert.ok(checkAppLocalDdl(dir, { [DDL_FILE]: 5 }).some(message=>message.includes('lower APP_LOCAL_DDL_BASELINE to 4')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('DDL in comments, tests and migrations is not counted', () => {
   const dir = fixture({
     ...base(),

@@ -43,3 +43,10 @@ export function workspaceIdentity(authorization: string | null | undefined): { c
   if (typeof claims?.companyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(claims.companyId) || !validWorkspaceActor(claims.userId)) return null;
   return { companyId: claims.companyId, actorId: claims.userId };
 }
+
+// Native invitations may be accepted before the account has an active company.
+// This is a client-side identity consistency hint; the server authenticates it.
+export function workspaceNativeActor(authorization: string | null | undefined): string | null {
+  const actor = workspaceClaims(authorization)?.userId;
+  return validWorkspaceActor(actor) ? actor : null;
+}
