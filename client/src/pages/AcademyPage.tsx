@@ -15,12 +15,19 @@ type LessonSummary = { id: string; title: string; moduleTitle: string | null; es
 type CourseResponse = { data: { courses: Course[]; publication:string } };
 type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string } };
 type LessonRecord = Record<string, unknown>;
-type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string } };
+type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[] } };
 
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 const objects = (value: unknown): Record<string, unknown>[] => Array.isArray(value)
   ? value.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && !Array.isArray(item))
   : [];
+
+function companyRecordReferenceLabels(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > 56 ||
+      value.some(key => typeof key !== "string" || !/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/.test(key) || key.startsWith("assessment.")) ||
+      new Set(value).size !== value.length) return [];
+  return value.map(key => key.split(".").map((part: string) => part.replaceAll("_", " ")).join(" · "));
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return <section className="space-y-3 border-t border-white/10 pt-5"><h2 className="text-sm font-semibold uppercase tracking-wide text-slate-300">{title}</h2>{children}</section>;
@@ -113,6 +120,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   })();
   const body = stillScoped && course && !lessons.isError && detail.isSuccess && !detail.isFetching
     ? detail.data.data.lesson : undefined;
+  const companyReferences = body ? companyRecordReferenceLabels(detail.data?.data.companyRecordReferenceKeys) : [];
   const instructions = objects(body?.instruction);
   const examples = objects(body?.workedExamples);
   const safety = objects(body?.safetyAndRegulatory);
@@ -123,7 +131,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
       <header className="space-y-2">
         <div className="flex items-center gap-2 text-sm text-slate-400"><GraduationCap className="h-4 w-4" />Titan Zero Academy</div>
         <h1 className="text-3xl font-semibold tracking-tight">Learn, launch and expand</h1>
-        <p className="max-w-3xl text-sm leading-6 text-slate-400">Explore the owner-approved cleaning and property-maintenance curriculum. Lesson records are published learning content; practical competency and work eligibility require separate human verification.</p>
+        <p className="max-w-3xl text-sm leading-6 text-slate-400">Explore the owner-approved cleaning and specialist service curriculum. Lesson records are published learning content; practical competency and work eligibility require separate human verification.</p>
       </header>
 
       {courses.isLoading ? <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading published courses…</div> : null}
@@ -179,6 +187,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                     {typeof body.estimatedMinutes === "number" && <p className="mt-2 flex items-center gap-1 text-sm text-slate-400"><Clock3 className="h-4 w-4" />About {body.estimatedMinutes} minutes</p>}
                   </div>
                   <Section title="Learning outcomes"><BulletList value={body.learningOutcomes} /></Section>
+                  {companyReferences.length > 0 && <Section title="Company-specific records referenced"><p className="text-sm text-slate-400">Reference names only. Company-specific values are not provided or resolved here.</p><BulletList value={companyReferences}/></Section>}
                   {instructions.length > 0 && <Section title="Lesson"><div className="space-y-4">{instructions.map((item, index) => <div key={index}><h4 className="font-medium text-slate-100">{String(item.heading || `Section ${index + 1}`)}</h4><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-300">{String(item.body || "")}</p></div>)}</div></Section>}
                   {Array.isArray(body.procedure) && <Section title="Procedure"><ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-200">{strings(body.procedure).map((row, index) => <li key={index}>{row}</li>)}</ol></Section>}
                   {strings(body.equipmentAndPpe).length > 0 && <Section title="Equipment and personal protective equipment"><BulletList value={body.equipmentAndPpe} /></Section>}
