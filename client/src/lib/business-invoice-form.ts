@@ -43,6 +43,13 @@ export function invoiceCandidates(quotes: Quote[], jobs: Job[], invoices: Invoic
       j.currency === q.currency && j.totalCents === q.totalCents) &&
     !invoices.some(i => i.quoteId === q.id));
 }
+// A quote navigation hint can resolve only a unique exact invoice already
+// present in the verified current page. No match is not proof of absence.
+export function linkedExistingInvoice(quoteId: string, rows: readonly Invoice[], companyId: string): Invoice | null {
+  if (!UUID.test(quoteId) || !UUID.test(companyId) || rows.some(row => row.companyId !== companyId)) return null;
+  const matches = rows.filter(row => row.quoteId === quoteId);
+  return matches.length === 1 && UUID.test(matches[0].id) ? matches[0] : null;
+}
 /** Confirm the canonical invoice belongs to the selected immutable approved quote.
  * A replay can legitimately return a later status or the original due date. */
 export function verifyInvoiceCreation(value:unknown,companyId:string,quote:Pick<Quote,"id"|"companyId"|"clientId"|"workOrderId"|"status"|"currency"|"subtotalCents"|"taxCents"|"totalCents">,dueAt:string|null) {

@@ -217,6 +217,7 @@ function Directory({ companyId, role, actorId }: { companyId: string; role: stri
         } })} cancel={() => setCustomerEditor(null)} /></Section>}
         {selected && detail.isLoading && <p role="status">Loading customer…</p>}
         {selected && <ErrorNotice error={detail.error} />}
+        {selected && detail.isError && <Button variant="outline" disabled={busy || detail.isFetching} onClick={()=>void detail.refetch()}>Try again</Button>}
         {current && <><Section title={current.name}>
           {customerEditor === "edit" ? <CustomerForm key={current.id} initial={customerFields(current)} busy={busy} save={fields => run({ method: "PATCH", path: customerPath(current.id), body: customerPayload(fields) })} cancel={() => setCustomerEditor(null)} />
           : <><dl className="grid gap-2 text-sm"><dt className="font-medium">Email</dt><dd className="break-words">{current.email || "—"}</dd><dt className="font-medium">Phone</dt><dd>{current.phone || "—"}</dd><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap break-words">{current.notes || "—"}</dd></dl>

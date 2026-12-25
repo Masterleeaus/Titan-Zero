@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { canRemoveCustomer, scopedRows, customerPath, type CustomerDetail } from "@/lib/customer-directory";
 import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
 import { jobsPath, type Job } from "@/lib/business-job-form";
-import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt } from "@/lib/business-invoice-form";
+import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, linkedExistingInvoice, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt } from "@/lib/business-invoice-form";
 
 import { blocksNewInvoiceReceipt, INVOICE_RECEIPT_VERIFICATION_LIMIT } from "@/lib/invoice-receipt-entry-policy";
 import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
@@ -476,6 +476,8 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
   const ready=quotes.isSuccess&&quotes.isFetchedAfterMount&&jobs.isSuccess&&jobs.isFetchedAfterMount&&invoices.isSuccess&&invoices.isFetchedAfterMount;
   const busy=create.isPending||invoices.isFetching;
   const candidates=ready?invoiceCandidates(quotes.data,jobs.data,invoices.data??[],companyId):[];
+  const linkedInvoice=invoices.isSuccess&&invoices.isFetchedAfterMount&&!invoices.isFetching
+    ?linkedExistingInvoice(quoteId,invoices.data,companyId):null;
   const chosen=detail.isSuccess&&detail.isFetchedAfterMount?detail.data:undefined;
   const submit=(e:FormEvent)=>{
     e.preventDefault();setError(null);setNotice(null);
@@ -495,7 +497,10 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
     <Card className="space-y-3 p-4 md:p-6"><h2 className="text-lg font-semibold">Create or reopen draft invoice</h2>
       <form onSubmit={submit} className="space-y-3">
         <Label className="grid gap-2">Approved quote with completed job<select className="h-11 rounded border bg-background px-3" value={candidates.some(q=>q.id===quoteId)?quoteId:""} onChange={e=>setQuoteId(e.target.value)} disabled={!ready||busy||quotes.isFetching||jobs.isFetching} required><option value="">Choose completed work</option>{candidates.map(q=><option key={q.id} value={q.id}>{jobs.data?.find(j=>j.id===q.workOrderId)?.title??q.serviceName??q.id} · {quoteMoney(q.totalCents,q.currency)}</option>)}</select></Label>
-        {ready&&!quotes.isFetching&&!jobs.isFetching&&!invoices.isFetching&&quoteId&&!candidates.some(q=>q.id===quoteId)&&<p role="status" className="text-sm">The linked quote is not an eligible invoice candidate in these records. It may already have an invoice, require job completion, or be outside the recent list. Choose eligible work or find an existing invoice below.</p>}
+        {linkedInvoice?<div className="space-y-2 rounded-md border p-3 text-sm">
+          <p role="status" className="break-all">Existing invoice for the linked quote: {linkedInvoice.id}</p>
+          <Button type="button" variant="outline" disabled={busy} onClick={()=>{if(!busy)setSelected(linkedInvoice.id);}}>Open existing invoice</Button>
+        </div>:ready&&!quotes.isFetching&&!jobs.isFetching&&!invoices.isFetching&&quoteId&&!candidates.some(q=>q.id===quoteId)&&<p role="status" className="text-sm">The linked quote is not an eligible invoice candidate in these records. It may already have an invoice, require job completion, or be outside the recent list. Choose eligible work or find an existing invoice below.</p>}
         {ready&&candidates.length===0&&<p className="text-sm text-muted-foreground">No eligible completed job in the current records.</p>}
         <Label className="grid gap-2">Optional due date (device local time)<Input type="datetime-local" value={due} onChange={e=>setDue(e.target.value)} disabled={busy}/></Label>
         <Button type="submit" disabled={busy||quotes.isFetching||jobs.isFetching||!candidates.some(q=>q.id===quoteId)}>Create or reopen invoice</Button>
