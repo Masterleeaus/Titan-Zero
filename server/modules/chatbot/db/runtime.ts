@@ -1,7 +1,7 @@
 /*
  * Drizzle tables for the conversation and reply runtime: reply turn claims (so one customer message gets one
- * stored reply) and staff drafts (the editable text a staff member saves per conversation). Not applied by any
- * migration. The SQL draft is in db/migrations-draft/0050_runtime.sql.
+ * stored reply) and staff drafts (the editable text a staff member saves per conversation). Created by
+ * migrations/0101_chatbot_widget_reply_tables.sql (#788).
  *
  * Conventions:
  * - Table names carry the chatbot_ prefix. Columns are snake_case.
