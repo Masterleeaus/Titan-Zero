@@ -90,7 +90,8 @@ export function createSignedFrontDeskBooking({ db, decrypt, env = process.env, c
         // The storage's nested transactions are savepoints, not independent
         // pool transactions. The sole canonical writer retains price/slot/ledger checks.
         const service = createBookingService({
-          storage: createDrizzleBookingStorage({ db: tx }),
+          storage: createDrizzleBookingStorage({ db: tx, lockCatalogueForTransaction: true }),
+          requireExactCatalogueDuration: true,
           enabled: true, now: () => new Date(clock()),
           bridgeEvent: (...args) => { afterCommit.push(args); },
           // No new customer messaging consent is asserted by this transport.

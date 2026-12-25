@@ -100,6 +100,8 @@ type Executor = BookingDb | BookingTx;
 
 export interface DrizzleBookingStorageOptions {
   db: Executor;
+  /** Only for a caller holding the outer transaction through the booking write. */
+  lockCatalogueForTransaction?: boolean;
   /** Defaults to a box that reads CHATBOT_SECRET_KEY from process.env on first use. Tests pass their own. */
   secretBox?: SecretBox;
   now?: () => Date;
@@ -508,10 +510,10 @@ export const bookingQueries = {
   },
 
   /** One business_services row (migration 0046) for this company, or nothing (#630). */
-  serviceById(db: Executor, companyId: string, serviceId: string) {
+  serviceById(db: Executor, companyId: string, serviceId: string, lock = false) {
     return db.execute(
       sql`select id::text as id, company_id::text as company_id, pricing_mode, rate_cents, currency, duration_minutes, active, version
-          from business_services where company_id = ${companyId}::uuid and id = ${serviceId}::uuid limit 1`,
+          from business_services where company_id = ${companyId}::uuid and id = ${serviceId}::uuid limit 1 ${lock ? sql`for share` : sql``}`,
     );
   },
 
@@ -1296,7 +1298,7 @@ export function createDrizzleBookingStorage(options: DrizzleBookingStorageOption
 
     async findService(companyId, serviceId): Promise<CatalogueService | null> {
       const scope = requireCompanyId(companyId);
-      const result = await bookingQueries.serviceById(db, scope, serviceId);
+      const result = await bookingQueries.serviceById(db, scope, serviceId, options.lockCatalogueForTransaction === true);
       const row = (result as unknown as { rows: Array<Record<string, unknown>> }).rows[0];
       if (!row) return null;
       return {
