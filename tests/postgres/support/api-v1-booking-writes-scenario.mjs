@@ -96,10 +96,11 @@ try {
   assert.deepEqual(ledger.map(r => [r.company, r.operation, r.actor]), [[A, 'cancel', 'user:a-owner'], [A, 'create', 'user:a-owner'], [A, 'reschedule', 'user:a-admin'], [B, 'create', 'user:b-owner']]);
   assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action LIKE '%booking%'")).rows[0].n, 0);
 
-  // Cross-lane race: the booking screens share the canonical ledger (same caller and key) but not this lane's lock.
-  // A screen write holds the exact receipt for this request uncommitted while this lane's ledger read misses; once it
-  // commits, the canonical writer answers that booking as it is now (since moved). This lane must refuse, not answer
-  // the moved booking as its receipt, and keep nothing of its own attempt.
+  // Cross-lane race, interleaved with raw SQL standing in for a booking-screen write: the screens share the canonical
+  // ledger (same caller and key) but not this lane's lock. The raw transaction holds the exact receipt for this request
+  // uncommitted (pointing at a booking already moved to version 2), so this lane's ledger read misses and its canonical
+  // write blocks on that receipt's key. The test proves the block (pg_blocking_pids) before committing; the canonical
+  // writer then answers the moved booking. This lane must refuse it and keep nothing of its own attempt.
   const pg = (await import('pg')).default;
   const { requestFingerprint } = await import('../../../server/modules/chatbot/bookings/idempotency.ts');
   const { validateAppointmentInput } = await import('../../../server/modules/chatbot/bookings/validation.ts');
@@ -115,20 +116,23 @@ try {
     const moved = (await screen.query("UPDATE race_copy SET id=gen_random_uuid()::text, starts_at=$1, ends_at=$2, version=2 RETURNING id", [at(44), at(46)])).rows[0].id;
     await screen.query('INSERT INTO chatbot_appointments SELECT * FROM race_copy');
     await screen.query("INSERT INTO chatbot_booking_requests(company_id, operation, actor, idempotency_key, request_hash, appointment_id) VALUES ($1,'create','user:a-owner',$2,$3,$4)", [A, kRace, raceHash, moved]);
+    const writerPid = (await screen.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
     const pending = call('POST', '/bookings', owner, raceBody, hdr(kRace));
-    for (let i = 0; i < 200; i += 1) {
-      const waiting = (await db.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type='Lock' AND query ILIKE '%chatbot_booking_requests%'")).rows[0].n;
-      if (waiting > 0) break;
-      await new Promise(resolve => setTimeout(resolve, 25));
+    // Bounded: the v1 request must be seen blocked by exactly this raw writer before it commits, or the test fails.
+    let blocked = false;
+    for (let i = 0; i < 400 && !blocked; i += 1) {
+      blocked = (await db.query('SELECT count(*)::int AS n FROM pg_stat_activity WHERE pid <> $1 AND $1 = ANY(pg_blocking_pids(pid))', [writerPid])).rows[0].n === 1;
+      if (!blocked) await new Promise(resolve => setTimeout(resolve, 25));
     }
+    assert.ok(blocked, 'the v1 write must be blocked by the uncommitted screen receipt before it commits');
     await screen.query('COMMIT');
     refused(await pending, 409, 'IDEMPOTENCY_KEY_REUSED');
     assert.equal((await db.query('SELECT count(*)::int AS n FROM chatbot_appointments WHERE company_id=$1 AND starts_at=$2', [A, raceBody.startsAt])).rows[0].n, 0);
     refused(await call('POST', '/bookings', owner, raceBody, hdr(kRace)), 409, 'IDEMPOTENCY_KEY_REUSED');
   } finally { await screen.end().catch(() => {}); }
 
-  // The linked-visit guards (migrations 0054/0102) keep their own fixed refusals, not a generic time conflict. A test
-  // trigger raises the same SQLSTATEs for chosen times.
+  // Refusal mapping only: a stand-in test trigger raises the SQLSTATEs of the linked-visit guards (PZ001, PZ002) for
+  // chosen times, and each keeps its own fixed code, not a generic time conflict. This is not the 0054/0102/0103 chain.
   await db.query(`CREATE FUNCTION api_v1_test_visit_guard() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
     IF NEW.starts_at = '${at(60)}'::timestamptz THEN RAISE EXCEPTION 'Linked visit requires staff review' USING ERRCODE='PZ001'; END IF;
     IF NEW.starts_at = '${at(62)}'::timestamptz THEN RAISE EXCEPTION 'Linked visit is being updated' USING ERRCODE='PZ002'; END IF;
