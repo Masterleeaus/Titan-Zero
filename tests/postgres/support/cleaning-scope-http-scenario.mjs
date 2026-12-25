@@ -59,7 +59,15 @@ try{
  const services=prefix+'/services';
  const templates=services+'/'+service.id+'/templates';
  const preview=templates+'/'+template+'/preview';
- const revision={id:id(7),templateId:template,expectedVersion:0,serviceVersion:1,config};
+ const syntheticTasks=config.tasks.map(row=>row.id===id(3)?{...row,quantity:2}:row);
+ const syntheticMaterials=[
+  {id:id(9),taskId:id(3),name:'Synthetic base supply',unit:'each',quantityMilli:1500,inclusion:'included'},
+  {id:id(10),taskId:id(6),name:'Synthetic optional supply',unit:'each',quantityMilli:500,inclusion:'included'},
+ ];
+ const plannedMaterial=(material,multiplier)=>({...material,quantityMilli:material.quantityMilli*multiplier,reservationAuthorized:false,purchaseAuthorized:false});
+ // Published learner reference names remain metadata, not reviewed operational or material authority.
+ const academyReference={lessonId:'F18-L01',publication:'e375c7fdce29da8e56b50598b021e025a523c39258d3909e16a9c233a72fb27b',referenceKeys:['equipment.assigned_items','materials.approved_products','materials.sds_links','materials.storage_procedure']};
+ const revision={id:id(7),templateId:template,expectedVersion:0,serviceVersion:1,config:{...config,tasks:syntheticTasks,materials:syntheticMaterials}};
  const premium={version:1,tier:'premium',frequency:'weekly',extras:[id(6)]};
  await request('/disabled'+services,owner,404);
  await request(services,null,401);
@@ -69,20 +77,25 @@ try{
  await request(templates,other,404);
  await request(templates,admin,403,revision);
 
+ await request(templates,owner,400,{...revision,config:{...revision.config,academyReference}});
  const published=await request(templates,owner,200,revision);
  assert.equal(published.id,revision.id);
  assert.equal(published.version,1);
  assert.equal((await request(templates,owner,200,revision)).id,revision.id);
- await request(templates,owner,409,{...revision,config:{...config,name:'Changed replay'}});
+ await request(templates,owner,409,{...revision,config:{...revision.config,name:'Changed replay'}});
  const budget=await request(preview,admin,200,{...premium,tier:'budget',extras:[]});
  assert.deepEqual(budget.selectedTasks.map(row=>row.id),[id(3)]);
  assert.equal(budget.price.subtotalCents,9000);
+ assert.deepEqual(budget.materials,[plannedMaterial(syntheticMaterials[0],2)]);
  const result=await request(preview,admin,200,premium);
  assert.deepEqual(result.selectedTasks.map(row=>row.id),[id(3),id(4),id(5),id(6)]);
  assert.deepEqual(result.price,{currency:'AUD',baseCents:10000,extraCents:3500,scopedCents:13500,discountCents:1350,minimumApplied:false,subtotalCents:12150,durationMinutes:60,taxCents:null,totalCents:null});
  assert.equal(result.planningOnly,true);
  assert.equal(result.quoteCreated,false);
  assert.equal(result.taxVerified,false);
+ assert.deepEqual(result.materials,[plannedMaterial(syntheticMaterials[0],2),plannedMaterial(syntheticMaterials[1],1)]);
+ await request(preview,admin,400,{...premium,academyReference});
+ assert.deepEqual(await request(preview,admin,200,premium),result);
  await request(preview,other,404,premium);
  await request(preview,admin,409,{...premium,version:2});
  await db.query('UPDATE business_services SET version=2 WHERE company_id=$1 AND id=$2',[company,service.id]);
@@ -97,6 +110,7 @@ try{
  (SELECT count(*)::int FROM public.service_invoice_payments) AS payments,
  (SELECT quantity::text FROM public.inventory_items WHERE company_id=$1) AS stock`,[company]);
  assert.deepEqual(counts.rows[0],{revisions:1,publication_audits:1,all_audits:1,quotes:0,invoices:0,payments:0,stock:'5.000'});
+ console.log('CLEANING_SCOPE_MATERIAL_PLANNING_BOUNDARY_OK');
  console.log('CLEANING_SCOPE_HTTP_ACCEPTANCE_OK');
 }finally{
  if(server)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
