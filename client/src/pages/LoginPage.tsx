@@ -24,7 +24,8 @@ import { AuthUnavailableError, withAuthDeadline } from "@/lib/auth-transport";
 import { passwordResetRequest, requiresFreshResetProof, definitiveResetRefusal, RESET_CODE_COPY, RESET_UNCERTAIN_COPY } from "@/lib/password-reset-flow";
 import { AuthStorage } from "@/lib/auth-storage";
 import { frontDeskIntentDestination } from "@/lib/plugin-billing-intent";
-import { closedAdminMessage, isTwoStepChallenge, safeAuthErrorCode, startTwoStep } from "@/lib/two-step";
+import { closedAdminMessage, isTwoStepChallenge, startTwoStep } from "@/lib/two-step";
+import { capturePasswordLoginScope,isPasswordLoginGuest,requestPasswordLogin,verifiedPasswordSession,persistPasswordSession } from "@/lib/password-login-flow";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   ArrowLeft, Eye, EyeOff, Check,
@@ -55,8 +56,9 @@ export default function LoginPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const signupInFlight = useRef(false);
   const resetInFlight = useRef(false);
+  const loginFlight = useRef<AbortController | null>(null);
   const signupLifecycle = useRef<AbortController | null>(null);
-  useEffect(() => () => signupLifecycle.current?.abort(), []);
+  useEffect(() => () => { loginFlight.current?.abort(); signupLifecycle.current?.abort(); }, []);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState<string>("");
   const [otpTimer, setOtpTimer] = useState(0);
   const [registerOtpCode, setRegisterOtpCode] = useState<string>("");
@@ -160,65 +162,39 @@ export default function LoginPage() {
   });
 
   const handleLogin = async (data: LoginFormData) => {
-    if (isLoading) return;
+    if (isLoading || loginFlight.current) return;
+    const scope = capturePasswordLoginScope(AuthStorage);
+    if (!isPasswordLoginGuest(AuthStorage, scope)) { setLoginError("Your session changed. Reload the page and try again."); return; }
+    const lifecycle = new AbortController();
+    loginFlight.current = lifecycle;
     setIsLoading(true);
     setLoginError(null);
     try {
-      const { response, result, code } = await withAuthDeadline(async signal => {
-        const response = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify(data),
-          signal,
-        });
-        // Only recognize the server's explicit key-unavailable code on 403.
-        // Parsing is inside the same deadline; never display the response text.
-        if (!response.ok) {
-          let code: string | undefined;
-          if (response.status === 403) {
-            try { code = safeAuthErrorCode(await response.json()); } catch { /* fixed generic refusal */ }
-          }
-          return { response, result: null, code };
-        }
-        return { response, result: await response.json(), code: undefined };
-      });
-
+      const { response, result, code } = await requestPasswordLogin(data, lifecycle.signal);
+      if (lifecycle.signal.aborted) return;
+      if (!isPasswordLoginGuest(AuthStorage, scope)) throw new AuthUnavailableError("Your session changed. Reload the page and try again.");
       if (!response.ok) {
         if (response.status === 401) throw new Error(t("loginPage.errors.invalidCredentials", { defaultValue: "Incorrect email or password. Please try again." }));
         if (response.status === 429) throw new Error("Too many sign-in attempts. Please wait a moment and try again.");
         if (response.status === 403) throw new Error(closedAdminMessage(response.status, code) ?? "Sign-in is not permitted for this account. Contact support if this persists.");
         throw new AuthUnavailableError();
       }
-
-      // #471 phase 4: a code from the authenticator app is needed first.
-      if (isTwoStepChallenge(result)) {
-        startTwoStep(result);
-        return;
-      }
-
-      if (!result || result.twoStepRequired === true || typeof result.token !== "string" || !result.token || !result.user?.id || typeof result.user.role !== "string" ||
-          typeof result.expiresIn !== "number" || !Number.isFinite(result.expiresIn) || result.expiresIn <= 0) {
-        throw new AuthUnavailableError("The sign-in response could not be verified. Please try again.");
-      }
-      if (!AuthStorage.setAuthData(result.token, result.user, result.refreshToken, result.expiresIn)) {
-        throw new AuthUnavailableError("Your browser could not save the session. Please try again.");
-      }
-      // Avoid guest/stale user queries hanging around in the SPA after sign-in,
-      // and never make a real dashboard wait for a cosmetic animation callback.
+      if (isTwoStepChallenge(result)) { startTwoStep(result); return; }
+      const session = verifiedPasswordSession(result, data.email);
+      if (!persistPasswordSession(session, AuthStorage, scope)) throw new AuthUnavailableError("Your browser could not save the session. Please try again.");
       queryClient.clear();
       toast({ title: t("loginPage.toasts.welcomeBack"), description: t("loginPage.toasts.loginSuccess") });
-      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? ((result.user.role === 'admin' || result.user.role === 'super_admin') ? "/admin" : "/app");
+      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? ((session.user.role === 'admin' || session.user.role === 'super_admin') ? "/admin" : "/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
       window.location.assign(redirectPath);
     } catch (error: unknown) {
-      const message = error instanceof AuthUnavailableError ? error.message :
-        error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) ? error.message :
-        "The sign-in service is unavailable. Please try again.";
+      if (lifecycle.signal.aborted) return;
+      const message = error instanceof AuthUnavailableError ? error.message : error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) ? error.message : "The sign-in service is unavailable. Please try again.";
       setLoginError(message);
       toast({ title: t("loginPage.errors.loginFailed"), description: message, variant: "destructive" });
     } finally {
-      setIsLoading(false);
+      if (loginFlight.current === lifecycle) loginFlight.current = null;
+      if (!lifecycle.signal.aborted) setIsLoading(false);
     }
   };
 
@@ -669,7 +645,7 @@ export default function LoginPage() {
                 <CardContent className="pt-4">
                   {/* Login/Register Tabs */}
                   {(activeView === "login" || activeView === "register") && (
-                    <Tabs value={activeView} onValueChange={(v) => setActiveView(v as ViewType)}>
+                    <Tabs value={activeView} onValueChange={(v) => { if (!loginFlight.current) setActiveView(v as ViewType); }}>
                       <TabsList className="grid w-full grid-cols-2 mb-6 bg-gray-100 dark:bg-[#0a1628]">
                         <TabsTrigger
                           value="login"
@@ -731,6 +707,7 @@ export default function LoginPage() {
                               <button
                                 type="button"
                                 onClick={() => {
+                                  if (loginFlight.current) return;
                                   forgotPasswordForm.setValue("email", loginForm.getValues("email"));
                                   setActiveView("forgot-password");
                                 }}
