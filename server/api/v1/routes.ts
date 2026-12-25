@@ -7,7 +7,6 @@ import { smartTaskRoutes } from './resources/smart-tasks.ts';
 import { jobRoutes } from './resources/jobs.ts';
 import { bookingRoutes } from './resources/bookings.ts';
 import { staffRoutes } from './resources/staff.ts';
-import { bookingWriteRoutes } from './resources/booking-writes.ts';
 
 // The v1 quote resource remains held; canonical desk quote routes are unaffected.
-export const V1_ROUTES: readonly V1Route[] = Object.freeze([...serviceRoutes, ...customerRoutes, ...smartTaskRoutes, ...invoiceRoutes, ...jobRoutes, ...bookingRoutes, ...bookingWriteRoutes, ...staffRoutes]);
+export const V1_ROUTES: readonly V1Route[] = Object.freeze([...serviceRoutes, ...customerRoutes, ...smartTaskRoutes, ...invoiceRoutes, ...jobRoutes, ...bookingRoutes, ...staffRoutes]);

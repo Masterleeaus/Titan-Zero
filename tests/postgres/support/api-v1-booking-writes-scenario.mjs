@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { A, B, startApiV1 } from './api-v1-fixture.mjs';
 
-const { db, call, owner, admin, member, other, key, close } = await startApiV1({ bookingReads: true });
+// Booking writes stay held: not in V1_ROUTES or OpenAPI. This scenario mounts them on its own test app only.
+const heldRoutes = async () => (await import('../../../server/api/v1/resources/booking-writes.ts')).bookingWriteRoutes;
+const { db, call, owner, admin, member, other, key, close } = await startApiV1({ bookingReads: true, heldRoutes });
 const ok = (response, status = 200) => { assert.equal(response.status, status, JSON.stringify(response.body)); return response.body.data; };
 const refused = (response, status, code) => assert.deepEqual([response.status, response.body?.code], [status, code], JSON.stringify(response.body));
 const hdr = k => ({ 'Idempotency-Key': k });
@@ -93,5 +95,47 @@ try {
   const ledger = (await db.query('SELECT company_id::text AS company, operation, actor FROM chatbot_booking_requests ORDER BY company_id, operation')).rows;
   assert.deepEqual(ledger.map(r => [r.company, r.operation, r.actor]), [[A, 'cancel', 'user:a-owner'], [A, 'create', 'user:a-owner'], [A, 'reschedule', 'user:a-admin'], [B, 'create', 'user:b-owner']]);
   assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action LIKE '%booking%'")).rows[0].n, 0);
+
+  // Cross-lane race: the booking screens share the canonical ledger (same caller and key) but not this lane's lock.
+  // A screen write holds the exact receipt for this request uncommitted while this lane's ledger read misses; once it
+  // commits, the canonical writer answers that booking as it is now (since moved). This lane must refuse, not answer
+  // the moved booking as its receipt, and keep nothing of its own attempt.
+  const pg = (await import('pg')).default;
+  const { requestFingerprint } = await import('../../../server/modules/chatbot/bookings/idempotency.ts');
+  const { validateAppointmentInput } = await import('../../../server/modules/chatbot/bookings/validation.ts');
+  const template = ok(await call('POST', '/bookings', owner, { ...body, startsAt: at(40), endsAt: at(42) }, hdr(key())));
+  const kRace = key(), raceBody = { ...body, startsAt: at(48), endsAt: at(50) };
+  const raceHash = requestFingerprint(A, 'create', 'user:a-owner', { status: 'confirmed', value: validateAppointmentInput(
+    { calendar_id: calA.id, customer_name: 'Jo Smith', starts_at: raceBody.startsAt, ends_at: raceBody.endsAt, customer_email: 'jo@example.invalid' }, null) });
+  const screen = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await screen.connect();
+  try {
+    await screen.query('BEGIN');
+    await screen.query('CREATE TEMP TABLE race_copy ON COMMIT DROP AS SELECT * FROM chatbot_appointments WHERE id=$1', [template.id]);
+    const moved = (await screen.query("UPDATE race_copy SET id=gen_random_uuid()::text, starts_at=$1, ends_at=$2, version=2 RETURNING id", [at(44), at(46)])).rows[0].id;
+    await screen.query('INSERT INTO chatbot_appointments SELECT * FROM race_copy');
+    await screen.query("INSERT INTO chatbot_booking_requests(company_id, operation, actor, idempotency_key, request_hash, appointment_id) VALUES ($1,'create','user:a-owner',$2,$3,$4)", [A, kRace, raceHash, moved]);
+    const pending = call('POST', '/bookings', owner, raceBody, hdr(kRace));
+    for (let i = 0; i < 200; i += 1) {
+      const waiting = (await db.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type='Lock' AND query ILIKE '%chatbot_booking_requests%'")).rows[0].n;
+      if (waiting > 0) break;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    await screen.query('COMMIT');
+    refused(await pending, 409, 'IDEMPOTENCY_KEY_REUSED');
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM chatbot_appointments WHERE company_id=$1 AND starts_at=$2', [A, raceBody.startsAt])).rows[0].n, 0);
+    refused(await call('POST', '/bookings', owner, raceBody, hdr(kRace)), 409, 'IDEMPOTENCY_KEY_REUSED');
+  } finally { await screen.end().catch(() => {}); }
+
+  // The linked-visit guards (migrations 0054/0102) keep their own fixed refusals, not a generic time conflict. A test
+  // trigger raises the same SQLSTATEs for chosen times.
+  await db.query(`CREATE FUNCTION api_v1_test_visit_guard() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+    IF NEW.starts_at = '${at(60)}'::timestamptz THEN RAISE EXCEPTION 'Linked visit requires staff review' USING ERRCODE='PZ001'; END IF;
+    IF NEW.starts_at = '${at(62)}'::timestamptz THEN RAISE EXCEPTION 'Linked visit is being updated' USING ERRCODE='PZ002'; END IF;
+    RETURN NEW; END $$`);
+  await db.query('CREATE TRIGGER api_v1_test_visit_guard BEFORE UPDATE ON chatbot_appointments FOR EACH ROW EXECUTE FUNCTION api_v1_test_visit_guard()');
+  refused(await call('PATCH', `/bookings/${template.id}/time`, owner, { startsAt: at(60), endsAt: at(61), expectedVersion: 1 }, hdr(key())), 409, 'LINKED_VISIT_REVIEW_REQUIRED');
+  refused(await call('PATCH', `/bookings/${template.id}/time`, owner, { startsAt: at(62), endsAt: at(63), expectedVersion: 1 }, hdr(key())), 409, 'LINKED_VISIT_BUSY');
+  assert.equal((await db.query('SELECT version FROM chatbot_appointments WHERE id=$1', [template.id])).rows[0].version, 1);
   console.log('API_V1_BOOKING_WRITES_OK');
 } finally { await close(); }

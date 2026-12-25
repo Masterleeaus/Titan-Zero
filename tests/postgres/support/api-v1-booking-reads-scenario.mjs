@@ -70,10 +70,10 @@ try{
  refused(await call('GET',`/calendars/${cal(1)}/bookings?${interval}&limit=101`,owner),400,'INVALID_REQUEST');
  refused(await call('GET',`/calendars/${cal(1)}/bookings?from=${encodeURIComponent(at(0))}&to=${encodeURIComponent(at(32*24))}`,owner),400,'INVALID_REQUEST');
  refused(await call('GET',`/calendars/${cal(1)}/bookings?${interval}&cursor=x`,owner),400,'INVALID_CURSOR');
- // The keyed write routes (api-v1-booking-writes-scenario) refuse an unkeyed request before touching any table.
- for(const [method,path] of [['POST','/bookings'],['PATCH',`/bookings/${booking(1)}/time`],['POST',`/bookings/${booking(1)}/cancel`]])refused(await call(method,path,owner,{}),400,'IDEMPOTENCY_KEY_REQUIRED');
+ // No mutation routes or scope expansion introduced in this read-only resource.
+ for(const [method,path] of [['POST','/bookings'],['PATCH',`/bookings/${booking(1)}/time`],['POST',`/bookings/${booking(1)}/cancel`]])refused(await call(method,path,owner,{}),404);
  await db.query("DELETE FROM user_company_memberships WHERE company_id=$1 AND user_id='a-admin'",[A]);
  for(const path of endpoints)refused(await call('GET',path,admin),403);
- assert.deepEqual(await counts(),before,'reads and refused writes never mutate booking/audit tables');
+ assert.deepEqual(await counts(),before,'reads, refusals and unmounted writes never mutate booking/audit tables');
  console.log('API_V1_BOOKING_READS_OK');
 }finally{await close();}

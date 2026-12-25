@@ -61,6 +61,8 @@ function refusal(error: unknown): never {
   if (/idempotency key was already used/i.test(error.message)) throw reused();
   if (error.status === 404) throw new BusinessHttpError(404, 'That calendar, service or booking was not found.', 'NOT_FOUND');
   if (error.status === 409 && /changed, reload and try again/.test(error.message)) throw new BusinessHttpError(409, 'The booking changed since it was read. Read it again and retry.', 'VERSION_CONFLICT');
+  if (error.status === 409 && /^Staff must review this booking change/.test(error.message)) throw new BusinessHttpError(409, 'This booking has a linked visit that staff must review first. Nothing was changed.', 'LINKED_VISIT_REVIEW_REQUIRED');
+  if (error.status === 409 && /^The linked visit is being updated/.test(error.message)) throw new BusinessHttpError(409, 'The linked visit is being updated. Read the booking again and retry.', 'LINKED_VISIT_BUSY');
   if (error.status === 409) throw new BusinessHttpError(409, 'That time is not available. Nothing was booked or changed.', 'BOOKING_CONFLICT');
   if (error.status === 429) throw new BusinessHttpError(429, 'Too many booking requests. Try again shortly.', 'RATE_LIMITED');
   if (error.message.startsWith('Validation failed')) throw new BusinessHttpError(400, 'Check the booking details and try again.', 'INVALID_REQUEST');
@@ -93,29 +95,45 @@ function bookingsFor(client: TenantQueryClient): { service: BookingService; stor
   return { service, storage };
 }
 
-/** Runs one keyed write. Same-key requests wait for each other (transaction-scoped advisory lock), so the ledger
- * read below is current. A key already in the ledger is a replay: its stored fingerprint must equal this request's,
- * computed exactly as the canonical service computes it, and it answers the stored booking only while that booking
- * is still as the write left it (stillAsWritten). The service is not called again, so no booking rule, clock or
- * staff check can change the answer to an exact retry. A new key goes to the canonical writer. */
+/** Runs one keyed write. Same-key v1 requests wait for each other (transaction-scoped advisory lock), so the
+ * ledger read below is current for this lane. A key already in the ledger is a replay: its stored fingerprint must
+ * equal this request's, computed exactly as the canonical service computes it, and it answers the stored booking only
+ * while that booking is exactly the one this request names and still as the write left it. The service is not called
+ * again, so no booking rule, clock or staff check can change the answer to an exact retry.
+ *
+ * A new key goes to the canonical writer. The booking screens share that ledger under the same caller and key but not
+ * this lock, so the writer can itself find a receipt committed after our ledger read and answer the booking as it is
+ * now. Every writer result therefore passes the same exact check (a fresh write always does), and a duplicate-key
+ * refusal re-reads the ledger: a newly committed exact receipt is answered by the same check; anything else is 409. */
 async function keyedWrite(
   db: TenantQueryClient, companyId: string, input: V1Input, actor: string, operation: Operation, request: unknown,
   write: (service: BookingService, options: { idempotencyKey: string; actor: string }) => Promise<AppointmentRecord>,
-  stillAsWritten: (record: AppointmentRecord) => boolean,
+  asWritten: (record: AppointmentRecord) => boolean,
 ) {
   const { service, storage } = bookingsFor(db);
   const options = { idempotencyKey: id(input.idempotencyKey), actor: `user:${actor}` };
-  await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`api_v1_booking_key:${companyId}:${operation}:${options.actor}:${options.idempotencyKey}`]);
-  const seen = await storage.findBookingRequest(companyId, operation, options.actor, options.idempotencyKey);
-  if (seen) {
+  const exact = (record: AppointmentRecord | null): AppointmentRecord => {
+    if (!record || record.companyId !== companyId || !asWritten(record)) throw reused();
+    return record;
+  };
+  const fromLedger = async () => {
+    const seen = await storage.findBookingRequest(companyId, operation, options.actor, options.idempotencyKey);
+    if (!seen) return null;
     if (seen.requestHash !== requestFingerprint(companyId, operation, options.actor, request)) throw reused();
-    const record = await storage.findAppointment(companyId, seen.appointmentId);
-    if (!record || !stillAsWritten(record)) throw reused();
-    return summary(record);
-  }
+    return summary(exact(await storage.findAppointment(companyId, seen.appointmentId)));
+  };
+  await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`api_v1_booking_key:${companyId}:${operation}:${options.actor}:${options.idempotencyKey}`]);
+  const earlier = await fromLedger();
+  if (earlier) return earlier;
   let record: AppointmentRecord;
-  try { record = await write(service, options); } catch (error) { refusal(error); }
-  return summary(record);
+  try { record = await write(service, options); } catch (error) {
+    if (error instanceof ChatbotError && error.status === 409 && error.message === 'Duplicate request') {
+      const raced = await fromLedger();
+      if (raced) return raced;
+    }
+    refusal(error);
+  }
+  return summary(exact(record));
 }
 
 /** A request body exactly as the canonical service fingerprints it; validation failures are a 400. */
@@ -144,7 +162,7 @@ export const bookingWriteRoutes: readonly V1Route[] = Object.freeze([
       };
       const request = canonicalRequest(() => ({ status: 'confirmed', value: validateAppointmentInput(booking, null) }));
       return keyedWrite(db, co, input, actor, 'create', request, (service, options) => service.book(co, booking, options),
-        r => r.version === 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
+        r => r.calendarId === b.calendarId && r.version === 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
     },
   },
   {
@@ -158,7 +176,7 @@ export const bookingWriteRoutes: readonly V1Route[] = Object.freeze([
       const request = canonicalRequest(() => ({ appointmentId: bookingId, body: validateRescheduleInput(change), expectedVersion: b.expectedVersion }));
       return keyedWrite(db, co, input, actor, 'reschedule', request, (service, options) => service.reschedule(co, bookingId, change,
         { ...options, expectedVersion: b.expectedVersion as number }),
-      r => r.version === (b.expectedVersion as number) + 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
+      r => r.id === bookingId && r.version === (b.expectedVersion as number) + 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
     },
   },
   {
@@ -170,7 +188,7 @@ export const bookingWriteRoutes: readonly V1Route[] = Object.freeze([
       const bookingId = id(input.params.bookingId), reason = input.body.reason ?? null, expectedVersion = input.body.expectedVersion as number;
       const request = canonicalRequest(() => ({ appointmentId: bookingId, to: 'cancelled', reason: validateReason(reason), by: 'owner', expectedVersion }));
       return keyedWrite(db, co, input, actor, 'cancel', request, (service, options) => service.cancel(co, bookingId, reason,
-        { ...options, by: 'owner', expectedVersion }), r => r.version === expectedVersion + 1 && r.status === 'cancelled');
+        { ...options, by: 'owner', expectedVersion }), r => r.id === bookingId && r.version === expectedVersion + 1 && r.status === 'cancelled');
     },
   },
 ]);
