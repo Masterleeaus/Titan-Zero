@@ -1,8 +1,6 @@
 // #876: one estimate, one tenant transaction, one creation-key namespace.
-import {calculateMultiline} from './multiline-money.mjs';
-import {snapshotServicePrice} from './service-pricing.mjs';
+import {buildMultilineQuoteProjection} from './multiline-quote-preview.mjs';
 import {quoteProjection} from './quote-create-store.mjs';
-import {isServiceLabel} from './service-label.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const id=v=>typeof v==='string'&&UUID.test(v);
 const whole=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -38,20 +36,9 @@ export async function createMultilineQuote(c,co,input){
  const ids=[...new Set(i.lines.map(l=>l.serviceId))].sort();
  const rows=(await c.query('SELECT id,company_id AS "companyId",name,pricing_mode AS "pricingMode",rate_cents AS "rateCents",currency,active,version FROM business_services WHERE company_id=$1 AND id=ANY($2::uuid[]) AND active ORDER BY id FOR SHARE',[co,ids])).rows;
  if(rows.length!==ids.length)return null;
- const services=new Map(rows.map(s=>[s.id,s]));
- const prices=[],facts=[];
- let currency=null;
- for(const l of i.lines){
-  const s=services.get(l.serviceId);if(!s)return null;
-  const p=snapshotServicePrice(co,s,l.durationMinutes);
-  if(!whole(s.version,1,2147483647)||!isServiceLabel(s.name))throw Error('Quote requires verified totals and currency');
-  if(currency!==null&&currency!==p.currency)throw Error('Quote requires verified totals and currency');
-  currency=p.currency;
-  prices.push({ref:l.id,companyId:co,currency,version:'quote-v1',unitMinor:p.subtotalCents,taxMode:l.taxBps===0?'exempt':'exclusive',taxBps:l.taxBps});
-  facts.push({...l,serviceVersion:s.version,serviceName:s.name,pricingMode:p.pricingMode,rateCents:p.rateCents});
- }
- const amounts=calculateMultiline({companyId:co,currency,pricingVersion:'quote-v1'},{companyId:co,currency,pricingVersion:'quote-v1',prices,lines:i.lines.map(l=>({id:l.id,priceRef:l.id,quantity:l.quantity,discountBps:l.discountBps})),discountBps:i.discountBps});
- const snapshot={version:1,discountBps:i.discountBps,lines:facts.map((l,n)=>({...l,...amounts.lines[n]}))};
+ const projection=buildMultilineQuoteProjection(co,rows,i.lines,i.discountBps);
+ if(!projection)return null;
+ const {currency,amounts,snapshot}=projection;
  const r=await c.query('INSERT INTO estimates(company_id,client_id,property_id,creation_key,currency,subtotal_cents,tax_cents,total_cents,notes,expires_at,multiline_snapshot) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb) RETURNING '+quoteProjection,[co,i.clientId,i.propertyId,i.creationKey,currency,amounts.subtotalMinor,amounts.taxMinor,amounts.totalMinor,i.notes,i.expiresAt,JSON.stringify(snapshot)]);
  if(r.rows.length!==1)throw Error('Quote creation failed');
  return {created:true,quote:r.rows[0]};
