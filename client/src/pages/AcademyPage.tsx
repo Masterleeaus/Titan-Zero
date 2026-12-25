@@ -6,6 +6,7 @@ import { withAuthDeadline } from "@/lib/auth-transport";
 import { checkedWorkspaceAuthorization, workspaceIdentity } from "@/lib/workspace-company-request";
 import { type LearnerScope, verifiedAcademyScope } from "@/lib/academy-scope";
 import { academyEnrollmentGuard } from "@/lib/academy-enrolment";
+import { filterAcademyLessonTitles } from "@/lib/academy-lesson-filter";
 import AcademyEnrolmentPanel from "@/components/academy/AcademyEnrolmentPanel";
 import { verifiedPrerequisiteStatus, firstPrerequisiteLesson, prerequisiteLessonLabel, type PrerequisiteStatus } from "@/lib/academy-prerequisites";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
@@ -57,6 +58,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const enrollmentPhase = useSyncExternalStore(academyEnrollmentGuard.subscribe,()=>academyEnrollmentGuard.status(scope));
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
+  const [lessonFilter, setLessonFilter] = useState<{courseId:string;publication:string;query:string}|null>(null);
   const prefix = ["academy", scope.companyId, scope.actorId];
   const readOptions = { staleTime: 0, gcTime: 0, refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const, refetchOnReconnect: "always" as const, retry: false };
   const courses = useQuery<CourseResponse>({
@@ -78,6 +80,9 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const publication=courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError&&/^[a-f0-9]{64}$/.test(courses.data.data.publication)?courses.data.data.publication:null;
   const freshLessons=!!course&&lessons.isSuccess&&lessons.isFetchedAfterMount&&!lessons.isFetching&&!lessons.isError&&lessons.data.data.courseId===course.courseId&&lessons.data.data.lessons.length===course.lessonCount?lessons.data.data.lessons:null;
   const lessonIds=freshLessons?.map(item=>item.id)??null;
+  const canFilter=!!(course&&publication&&freshLessons&&currentHeader());
+  const lessonQuery=canFilter&&course&&publication&&lessonFilter?.courseId===course.courseId&&lessonFilter.publication===publication?lessonFilter.query:"";
+  const visibleLessons=canFilter&&freshLessons?filterAcademyLessonTitles(freshLessons,lessonQuery):[];
   const prerequisiteProof=useRef<{header:string;courseId:string;publication:string}|null>(null);
   const prerequisites=useQuery<PrerequisiteStatus>({
     ...readOptions, queryKey: [...prefix, "courses", courseId, "prerequisites", publication], enabled:!!course&&!!publication&&!!lessonIds,
@@ -106,11 +111,11 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   }, [courseId, courses.data, courses.isError]);
   useEffect(() => {
     // Do not choose from stale or unverified prerequisite data, and never override an explicit selection.
-    if (!lessonId && prerequisiteStatus && lessonIds && prerequisiteProof.current === prerequisiteCurrent && prerequisiteCurrent?.header === currentHeader()) {
+    if (!lessonId && !lessonQuery.trim() && prerequisiteStatus && lessonIds && prerequisiteProof.current === prerequisiteCurrent && prerequisiteCurrent?.header === currentHeader()) {
       const next = firstPrerequisiteLesson(prerequisiteStatus, lessonIds);
       if (next) setLessonId(selected => selected ?? next);
     }
-  }, [lessonId, prerequisiteStatus, lessonIds, prerequisiteCurrent, currentHeader]);
+  }, [lessonId, lessonQuery, prerequisiteStatus, lessonIds, prerequisiteCurrent, currentHeader]);
 
   // React Query can retain the last successful data after a 403 or while
   // revalidating. Never render that stale body as current authorised content.
@@ -144,7 +149,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
           <aside className="space-y-2 rounded-xl border border-white/10 bg-slate-950/50 p-3">
             <h2 className="px-2 pb-2 text-sm font-semibold text-slate-300">Courses</h2>
             {courses.data?.data.courses.map((item) => (
-              <button key={item.courseId} disabled={enrollmentPhase==="pending"} onClick={() => { setCourseId(item.courseId); setLessonId(null); }}
+              <button key={item.courseId} disabled={enrollmentPhase==="pending"} onClick={() => { setCourseId(item.courseId); setLessonId(null); setLessonFilter(null); }}
                 className={`w-full rounded-lg px-3 py-3 text-left text-sm ${courseId === item.courseId ? "bg-slate-800 text-white" : "text-slate-300 hover:bg-slate-900"}`}
                 aria-current={courseId === item.courseId ? "page" : undefined}>
                 <span className="block font-medium">{item.title}</span>
@@ -160,9 +165,17 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
               {prerequisiteStatus?<div className="mt-2 text-sm text-slate-300"><p role="status">Active enrolment · {prerequisiteStatus.prerequisiteUnlockedLessonIds.length} of {prerequisiteStatus.lessonCount} lesson prerequisites unlocked.</p><p className="text-xs text-slate-400">Prerequisite progression only; actual access is checked separately. This does not mark lessons complete or verify practical competence.</p></div>:prerequisites.isFetching?<p role="status" className="mt-2 text-sm">Checking prerequisite status…</p>:prerequisites.isError?<p role="status" className="mt-2 text-sm">Current prerequisite status unavailable. Ask your manager about access. <button type="button" className="underline" onClick={()=>void prerequisites.refetch()}>Check again</button></p>:null}
             </div>
             <div className="grid gap-5 md:grid-cols-[250px_minmax(0,1fr)]">
+              <div className="space-y-2">
+              <label className="grid gap-1 text-sm text-slate-300">
+                Filter lesson titles or modules
+                <input type="search" aria-label="Filter lesson titles or modules" maxLength={120} value={lessonQuery} disabled={!canFilter} onChange={e=>{if(course&&publication&&canFilter)setLessonFilter({courseId:course.courseId,publication,query:e.target.value.slice(0,120)});}} className="w-full rounded border border-white/10 bg-slate-900 p-2" />
+              </label>
+              {canFilter&&freshLessons&&<div role="status" className="text-xs text-slate-400">Showing {visibleLessons.length} of {freshLessons.length} lessons.{lessonQuery&&<button type="button" className="ml-2 underline" onClick={()=>setLessonFilter(null)}>Clear filter</button>}</div>}
+              {canFilter&&lessonId&&!visibleLessons.some(item=>item.id===lessonId)&&<p className="text-xs text-slate-400">Selected lesson is outside current results.</p>}
+              {!canFilter&&(lessons.isFetching||courses.isFetching)?<span role="status" className="text-sm text-slate-500">Checking current lessons…</span>:!canFilter?<p role="status" className="text-sm text-slate-400">Current lesson list unavailable. <button type="button" className="underline" onClick={()=>{void courses.refetch();void lessons.refetch();}}>Check again</button></p>:null}
               <nav aria-label="Course lessons" className="space-y-1 md:max-h-[70vh] md:overflow-y-auto">
-                {lessons.isLoading && <span className="text-sm text-slate-500">Loading lessons…</span>}
-                {!lessons.isError && lessons.data?.data.lessons.map((item) => {
+                {canFilter&&visibleLessons.length===0&&<p className="text-sm text-slate-400">No lessons match the filter.</p>}
+                {visibleLessons.map((item) => {
                   const label = prerequisiteLessonLabel(prerequisiteStatus, item.id, lessonIds ?? []);
                   return <button key={item.id} onClick={() => setLessonId(item.id)} aria-pressed={lessonId === item.id}
                     className={`w-full rounded-lg px-3 py-2 text-left text-sm ${lessonId === item.id ? "bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30" : "text-slate-300 hover:bg-slate-900"}`}>
@@ -172,6 +185,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                   </button>;
                 })}
               </nav>
+              </div>
 
               <article className="min-w-0 space-y-5">
                 {!lessonId && <p role="status" className="text-sm text-slate-400">Choose a lesson to check its access.</p>}

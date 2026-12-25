@@ -131,24 +131,23 @@ function applyThemeColors(branding: BrandingData): void {
     ['--brand-foreground', branding.theme_website_foreground],
   ];
   for (const [varName, hexValue] of vars) {
-    if (hexValue && hexValue.startsWith('#')) {
-      const hsl = hexToHsl(hexValue);
-      if (hsl) {
-        el.style.setProperty(varName, hsl);
-        // Derive light/dark variants for --brand
-        if (varName === '--brand') {
-          const parsed = parseBrandHsl(hsl);
-          if (parsed) {
-            el.style.setProperty('--brand-light', deriveHslLight(...parsed));
-            el.style.setProperty('--brand-dark', deriveHslDark(...parsed));
-          }
+    const hsl = typeof hexValue === "string" && hexValue.startsWith("#")
+      ? hexToHsl(hexValue)
+      : null;
+    if (hsl) {
+      el.style.setProperty(varName, hsl);
+      if (varName === "--brand") {
+        const parsed = parseBrandHsl(hsl);
+        if (parsed) {
+          el.style.setProperty("--brand-light", deriveHslLight(...parsed));
+          el.style.setProperty("--brand-dark", deriveHslDark(...parsed));
         }
       }
     } else {
       el.style.removeProperty(varName);
-      if (varName === '--brand') {
-        el.style.removeProperty('--brand-light');
-        el.style.removeProperty('--brand-dark');
+      if (varName === "--brand") {
+        el.style.removeProperty("--brand-light");
+        el.style.removeProperty("--brand-dark");
       }
     }
   }
@@ -159,21 +158,52 @@ function normalizePlatformName(value: unknown): string {
   return normalizePlatformAppName(value);
 }
 
+// Cache and HTTP responses cross the same runtime shape boundary.
+function projectBranding(value: unknown): BrandingData | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  const nullableText = (key: string): string | null => {
+    const field = row[key];
+    return typeof field === "string" ? field : null;
+  };
+  return {
+    app_name: normalizePlatformName(row.app_name),
+    app_tagline: nullableText("app_tagline") ?? defaultBranding.app_tagline,
+    logo_url: nullableText("logo_url"),
+    logo_url_light: nullableText("logo_url_light"),
+    logo_url_dark: nullableText("logo_url_dark"),
+    favicon_url: nullableText("favicon_url"),
+    admin_email: nullableText("admin_email"),
+    app_location: nullableText("app_location"),
+    social_twitter_url: nullableText("social_twitter_url"),
+    social_linkedin_url: nullableText("social_linkedin_url"),
+    social_github_url: nullableText("social_github_url"),
+    theme_primary: nullableText("theme_primary"),
+    theme_primary_foreground: nullableText("theme_primary_foreground"),
+    theme_accent: nullableText("theme_accent"),
+    theme_background: nullableText("theme_background"),
+    theme_sidebar: nullableText("theme_sidebar"),
+    theme_website_accent: nullableText("theme_website_accent"),
+    theme_website_foreground: nullableText("theme_website_foreground")
+  };
+}
+
 function readCache(): BrandingData | null {
   try {
     const cached = localStorage.getItem(CACHE_KEY);
     if (!cached) return null;
     const parsed: CachedBranding = JSON.parse(cached);
-    const age = Date.now() - parsed.timestamp;
+    const age = typeof parsed?.timestamp === "number" ? Date.now() - parsed.timestamp : NaN;
     if (!Number.isFinite(age) || age < 0 || age > CACHE_TTL) {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
-    if (!parsed.data || typeof parsed.data !== "object" || typeof parsed.data.app_name !== "string") {
+    const projected = projectBranding(parsed.data);
+    if (!projected) {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
-    return { ...parsed.data, app_name: normalizePlatformName(parsed.data.app_name) };
+    return projected;
   } catch {
     return null;
   }
@@ -189,7 +219,7 @@ function writeCache(data: BrandingData): void {
 }
 
 function getBrandingSignature(data: BrandingData): string {
-  return [
+  return JSON.stringify([
     data.app_name,
     data.app_tagline,
     data.logo_url,
@@ -208,7 +238,7 @@ function getBrandingSignature(data: BrandingData): string {
     data.theme_sidebar,
     data.theme_website_accent,
     data.theme_website_foreground
-  ].join("|");
+  ]);
 }
 
 const BrandingProviderContext = createContext<BrandingProviderState | undefined>(undefined);
@@ -221,7 +251,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
   const [hasLoaded, setHasLoaded] = useState(!!cachedData);
   const { theme } = useTheme();
 
-  const { data, isLoading, refetch } = useQuery<BrandingData>({
+  const { data, isLoading, refetch } = useQuery<unknown>({
     queryKey: ["/api/branding"],
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
@@ -230,27 +260,10 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
   });
 
   useEffect(() => {
-    if (data) {
-      const newBranding: BrandingData = {
-        app_name: normalizePlatformName(data.app_name),
-        app_tagline: data.app_tagline || defaultBranding.app_tagline,
-        logo_url: data.logo_url,
-        logo_url_light: data.logo_url_light,
-        logo_url_dark: data.logo_url_dark,
-        favicon_url: data.favicon_url,
-        admin_email: data.admin_email,
-        app_location: data.app_location,
-        social_twitter_url: data.social_twitter_url,
-        social_linkedin_url: data.social_linkedin_url,
-        social_github_url: data.social_github_url,
-        theme_primary: data.theme_primary,
-        theme_primary_foreground: data.theme_primary_foreground,
-        theme_accent: data.theme_accent,
-        theme_background: data.theme_background,
-        theme_sidebar: data.theme_sidebar,
-        theme_website_accent: data.theme_website_accent,
-        theme_website_foreground: data.theme_website_foreground
-      };
+    if (data !== undefined) {
+      const projected = projectBranding(data);
+      if (!projected) return;
+      const newBranding = projected;
 
       const oldSig = getBrandingSignature(branding);
       const newSig = getBrandingSignature(newBranding);
