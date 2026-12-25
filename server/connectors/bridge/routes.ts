@@ -97,10 +97,18 @@ export function createBridgeRouter(deps: BridgeRouteDeps, guards: BridgeRouteGua
     const companyId = scope(req, res);
     if (!companyId) return;
     const limit = Number.parseInt(String(req.query.limit ?? '50'), 10);
+    const exact = req.query.lead_id;
     try {
       res.setHeader('Cache-Control', 'no-store');
       const count = Number.isFinite(limit) ? limit : 50;
       const actorId = actorOf(req);
+      if (exact !== undefined) {
+        if (typeof exact !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(exact)) return res.status(400).json({ error: 'invalid_lead_id' });
+        if (!actorId) return res.status(401).json({ error: 'authentication_required' });
+        if (!deps.leads.listForActor || !deps.leads.findForActor) return res.status(503).json({ error: 'lead_lookup_unavailable' });
+        const found = await deps.leads.findForActor(companyId, actorId, exact.toLowerCase());
+        return res.json({ leads: found ? [found] : [] });
+      }
       if (deps.leads.listForActor) {
         if (!actorId) return res.status(401).json({ error: 'authentication_required' });
         return res.json({ leads: await deps.leads.listForActor(companyId, actorId, count) });

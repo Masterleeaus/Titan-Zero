@@ -47,12 +47,19 @@ export interface CreatedBridge {
 export const leadInboxQueryKey = ["/api/connectors/lead-inbox"] as const;
 export const bridgesQueryKey = ["/api/connectors/bridges"] as const;
 
-export async function getLeadInbox(companyId?: string, actorId?: string): Promise<InboxLead[]> {
-  const res = await apiRequest("GET", "/api/connectors/lead-inbox?limit=100", undefined, companyId ? { expectedCompanyId: companyId, expectedActorId: actorId } : undefined);
-  const rows = ((await res.json()) as { leads: InboxLead[] }).leads;
+const LEAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function checkedLeadInboxRows(value:unknown,companyId?:string,leadId?:string):InboxLead[] {
+  if(!Array.isArray(value)||value.some(row=>!row||typeof row!=="object"||(companyId&&row.companyId!==companyId))||
+    (leadId!==undefined&&(value.length>1||value.some(row=>row.id!==leadId))))throw new Error("Company or enquiry changed. Reload the lead inbox.");
+  return value;
+}
+export async function getLeadInbox(companyId?: string, actorId?: string, leadId?:string): Promise<InboxLead[]> {
+  if(leadId!==undefined&&(!companyId||!actorId||!LEAD_ID.test(leadId)))throw new Error("Select the enquiry again.");
+  const query=new URLSearchParams({limit:"100",...(leadId!==undefined?{lead_id:leadId}: {})});
+  const res = await apiRequest("GET", "/api/connectors/lead-inbox?"+query, undefined, companyId ? { expectedCompanyId: companyId, expectedActorId: actorId } : undefined);
+  const body:unknown=await res.json();
   if (companyId && actorId) checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), companyId, actorId);
-  if (!Array.isArray(rows) || (companyId && rows.some(row => row.companyId !== companyId))) throw new Error("Company changed. Reload the lead inbox.");
-  return rows;
+  return checkedLeadInboxRows((body as {leads?:unknown}|null)?.leads,companyId,leadId);
 }
 
 export async function recordLeadDecision(lead: InboxLead, actorId: string, input: {operationId: string; expectedRevision: number; target: LeadDecision; reason: string}): Promise<void> {

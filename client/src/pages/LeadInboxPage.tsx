@@ -7,9 +7,10 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
+import { useBusinessManagerMembership } from "@/hooks/useWorkspaceNavigation";
 import { AuthStorage } from "@/lib/auth-storage";
-import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import {
   bridgeErrorText,
   bridgesQueryKey,
@@ -86,17 +87,16 @@ function LeadProgression({ lead, actorId }: { lead: InboxLead; actorId: string }
   </div>;
 }
 
-type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
-function LeadsCard({companyId, actorId}: {companyId: string; actorId: string}) {
-  const leads = useQuery({ queryKey: [...leadInboxQueryKey, companyId, actorId], queryFn: () => getLeadInbox(companyId, actorId), retry: false, staleTime: 0, gcTime: 0 });
+function LeadsCard({companyId, actorId, leadId}: {companyId: string; actorId: string; leadId?:string}) {
+  const leads = useQuery({ queryKey: [...leadInboxQueryKey, companyId, actorId, leadId??"latest"], queryFn: () => getLeadInbox(companyId, actorId,leadId), retry: false, staleTime: 0, gcTime: 0 });
   if (leads.isLoading) return <Skeleton className="h-40 w-full" />;
-  if (leads.isError) return <NotSetUp />;
+  if (leads.isError) return leadId?<Alert><AlertTitle>Selected enquiry could not be loaded</AlertTitle><AlertDescription><Button variant="outline" onClick={()=>void leads.refetch()}>Try again</Button></AlertDescription></Alert>:<NotSetUp />;
   const rows = leads.data ?? [];
   return (
     <Card className="p-4 space-y-3" data-testid="card-lead-inbox">
-      <h2 className="text-lg font-semibold">Enquiries</h2>
+      <h2 className="text-lg font-semibold">{leadId?"Selected enquiry":"Latest enquiries"}</h2>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No enquiries yet. They appear here as they come in.</p>
+        <p className="text-sm text-muted-foreground">{leadId?"This enquiry is unavailable in the current company.":"No enquiries yet. They appear here as they come in."}</p>
       ) : (
         <ul className="divide-y">
           {rows.map((lead) => (
@@ -250,22 +250,21 @@ function bridgeEventsText(events: string[]): string {
   return sent.length ? `Adds enquiries and sends ${sent.join(" and ")}` : "Adds enquiries";
 }
 
-export default function LeadInboxPage() {
-  const companies = useQuery({ queryKey: ["/api/auth/companies"], queryFn: async () => (await (await apiRequest("GET", "/api/auth/companies")).json()) as CompanyList, retry: false, refetchOnMount: "always" });
-  if (companies.isPending || companies.isFetching) return <Skeleton className="h-40 w-full" />;
-  const active = companies.data?.companies.find(c => c.id === companies.data?.activeCompanyId);
-  if (companies.isError || !active || !["owner","admin"].includes(active.role ?? "")) return <Alert><AlertTitle>Company administrator required</AlertTitle><AlertDescription>Select an active company you manage.</AlertDescription></Alert>;
-  let actorId: string;
-  try { actorId = workspaceActorId(AuthStorage.getAuthHeader(), active.id); }
-  catch { return <Alert><AlertTitle>Session changed</AlertTitle><AlertDescription>Reload the lead inbox before continuing.</AlertDescription></Alert>; }
+export default function LeadInboxPage({selection}:{selection?:{leadId:string;companyId:string;actorId:string};params?:unknown}={}) {
+  const {membership,retry}=useBusinessManagerMembership();
+  if(membership.state==="loading")return <Skeleton className="h-40 w-full" />;
+  if(membership.state==="unavailable")return <Alert><AlertTitle>Company membership unavailable</AlertTitle><AlertDescription><Button variant="outline" onClick={()=>void retry()}>Try again</Button></AlertDescription></Alert>;
+  if(membership.state==="denied")return <Alert><AlertTitle>Company administrator required</AlertTitle><AlertDescription>Select an active company you manage.</AlertDescription></Alert>;
+  if(membership.state!=="ready"||(selection&&(selection.companyId!==membership.companyId||selection.actorId!==membership.actorId)))return <Alert><AlertTitle>Session changed</AlertTitle><AlertDescription>Return to Contacts and select the enquiry again.</AlertDescription></Alert>;
+  const {companyId,actorId}=membership;
   return (
     <div className="max-w-2xl mx-auto p-4 space-y-4" data-testid="page-lead-inbox">
       <div>
         <h1 className="text-2xl font-semibold">Lead inbox</h1>
-        <p className="text-sm text-muted-foreground">Every enquiry in one place, whichever way it came in.</p>
+        <p className="text-sm text-muted-foreground">{selection?"Review this exact enquiry.":"Latest 100 enquiries, whichever way they came in. Find older enquiries in Contacts → Leads."}</p>
       </div>
-      <LeadsCard key={active.id + ":" + actorId} companyId={active.id} actorId={actorId} />
-      <BridgesCard />
+      <LeadsCard key={companyId + ":" + actorId + ":" + (selection?.leadId??"latest")} companyId={companyId} actorId={actorId} leadId={selection?.leadId} />
+      {!selection&&<BridgesCard />}
     </div>
   );
 }

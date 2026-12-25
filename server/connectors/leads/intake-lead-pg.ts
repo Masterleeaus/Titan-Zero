@@ -104,6 +104,17 @@ export function createPostgresLeadInboxStore(options: { pool: TenantPool; progre
     async list(companyId: string, limit: number) {
       return withTenant(pool, companyId, client => listScoped(client, companyId, limit, progressionEnabled));
     },
+    async findForActor(companyId, actorId, leadId) {
+      return withTenant(pool, companyId, async client => {
+        await requireLeadManager(client, companyId, actorId);
+        const result = await client.query<LeadRow>(
+          `SELECT id, company_id, source, source_ref, origin, customer_lead_id, name, email, phone, message, received_at${progressionEnabled ? ', lifecycle_state, lifecycle_revision' : ''}
+             FROM intake_leads WHERE company_id = $1 AND id = $2 LIMIT 1`,
+          [companyId, leadId],
+        );
+        return result.rows[0] ? toLead(result.rows[0]) : null;
+      });
+    },
     async listForActor(companyId, actorId, limit) {
       return withTenant(pool, companyId, async client => {
         await requireLeadManager(client, companyId, actorId);
