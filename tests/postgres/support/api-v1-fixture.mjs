@@ -6,7 +6,7 @@ import pg from 'pg';
 import { createScratchDatabase, enabled, ensureRestrictedRole, readMigration } from './tenancy-migration-chain.mjs';
 
 export const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
-export async function startApiV1({ visitReceipts = false, bookingReads = false, staffHours = false } = {}) {
+export async function startApiV1({ visitReceipts = false, bookingReads = false, staffHours = false, heldRoutes = null } = {}) {
   if (!enabled) throw Error('Disposable PostgreSQL opt-in required');
   const scratch = await createScratchDatabase(), db = new pg.Client({ connectionString: scratch.url });
   let server, pool, authPool;
@@ -49,6 +49,15 @@ export async function startApiV1({ visitReceipts = false, bookingReads = false, 
     const { createV1RateLimit } = await import('../../../server/api/v1/rate-limit.ts');
     const app = express(); app.use(express.json());
     registerApiV1(app, { rateLimit: createV1RateLimit({ perMinute: 1000 }) });
+    // Test-only: a held resource (not in V1_ROUTES, not in OpenAPI) mounted behind the same native auth guard.
+    if (heldRoutes) {
+      const { mountV1Routes } = await import('../../../server/api/v1/kernel.ts');
+      const { withTenant } = await import('../../../server/infrastructure/database/tenant-context.ts');
+      const { authenticateToken } = await import('../../../server/middleware/auth.ts');
+      const { businessHasPaidPlan } = await import('../../../server/modules/business/paid-plan.ts');
+      mountV1Routes(app, await heldRoutes(), { transact: (companyId, work) => withTenant(pool, companyId, work), authenticate: authenticateToken,
+        rateLimit: createV1RateLimit({ perMinute: 1000 }), paidPlan: businessHasPaidPlan, log: () => {} });
+    }
     server = app.listen(0);
     await new Promise(resolve => server.once('listening', resolve));
     const base = `http://127.0.0.1:${server.address().port}/api/v1`;
