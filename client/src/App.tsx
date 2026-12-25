@@ -12,7 +12,8 @@
  */
 import { Switch, Route, useLocation, Redirect } from "wouter";
 import { queryClient, retryAuthRecovery } from "./lib/queryClient";
-import { AuthSessionEndedError, isAuthSessionEnded } from "./lib/auth-transport";
+import { AuthSessionEndedError, AuthUnavailableError, isAuthSessionEnded } from "./lib/auth-transport";
+import { markTerminalScope, terminalScope, terminalScopeMatches, sameTerminalScope } from "./lib/terminal-session-scope";
 import { AuthLoading, AuthRecovery } from "@/components/AuthRecovery";
 import { loginForLocation, frontDeskIntentDestination, FRONT_DESK_UPGRADE_PATH, FRONT_DESK_TRIAL_PATH, FRONT_DESK_CONNECT_PATH, PLUGIN_CONNECT } from "@/lib/plugin-billing-intent";
 import { afterSignInPath } from "@/lib/two-step";
@@ -656,6 +657,39 @@ function signInAgain(team: boolean, loginPath: string) {
   window.location.assign(!team && loginPath === "/login" ? loginForLocation(window.location.pathname, window.location.search) : loginPath);
 }
 
+function useTerminalSignIn(error: unknown, team: boolean, loginPath: string): boolean {
+  const ended = isAuthSessionEnded(error);
+  const handled = useRef<unknown>(null);
+  const [ignored, setIgnored] = useState<unknown>(null);
+  useEffect(() => {
+    if (!ended || handled.current === error) return;
+    handled.current = error;
+    if (!terminalScopeMatches(error, AuthStorage)) { setIgnored(error); return; }
+    signInAgain(team, loginPath);
+  }, [ended, error, team, loginPath]);
+  return ended && ignored !== error;
+}
+
+async function validateGuardTeam(signal: AbortSignal, requireActive: boolean) {
+  const before = terminalScope(AuthStorage);
+  const changed = () => new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+  if (!before.team) throw changed();
+  const result = await TeamAuth.validateSession(signal);
+  const after = terminalScope(AuthStorage);
+  if (result.valid === false) {
+    if (after.native !== before.native || (after.team !== null && after.team !== before.team)) throw changed();
+    throw markTerminalScope(new AuthSessionEndedError(), after);
+  }
+  if (!sameTerminalScope(before, after)) throw changed();
+  if (result.valid !== true || typeof result.member?.id !== "string" || !result.member.id.trim() || typeof result.team?.id !== "string" || !result.team.id.trim()) throw new AuthUnavailableError();
+  if (requireActive) {
+    const status = result.member.status;
+    if (status !== "active" && status !== "invited" && status !== "suspended" && status !== "deactivated") throw new AuthUnavailableError();
+    if (status !== "active") throw markTerminalScope(new AuthSessionEndedError(), after);
+  }
+  return result;
+}
+
 function RecoveryView({ retry, team = false, loginPath = "/login" }: { retry: () => void; team?: boolean; loginPath?: string }) {
   return <AuthRecovery offline={typeof navigator !== 'undefined' && !navigator.onLine} retry={() => { retryAuthRecovery(); retry(); }} signIn={() => signInAgain(team, loginPath)} />;
 }
@@ -664,8 +698,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
   const { data: user, isPending, isError, error, fetchStatus, refetch } = useQuery<User>({
     queryKey: ["/api/auth/me"], retry: false, networkMode: "always", refetchOnMount: "always",
   });
-  const ended = isError && isAuthSessionEnded(error);
-  useEffect(() => { if (ended) signInAgain(false, "/login"); }, [ended]);
+  const ended = useTerminalSignIn(isError ? error : null, false, "/login");
   if (ended) return <AuthLoading />;
   if (isError || fetchStatus === "paused") return <RecoveryView retry={() => { void refetch(); }} />;
   if (isPending) return <AuthLoading />;
@@ -677,19 +710,14 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
 function AdminTeamGuard({ children }: { children: React.ReactNode }) {
   const { data: authData, isPending, isError, error, fetchStatus, refetch } = useQuery({
     queryKey: ["/api/admin/team/auth/me"],
-    queryFn: async ({ signal }) => {
-      const data = await TeamAuth.validateSession(signal);
-      if (!data.valid) throw new AuthSessionEndedError();
-      return data;
-    },
+    queryFn: ({ signal }) => validateGuardTeam(signal, true),
     retry: false, networkMode: "always", refetchOnMount: "always",
   });
-  const ended = (isError && isAuthSessionEnded(error)) || Boolean(authData?.member && authData.member.status !== 'active');
-  useEffect(() => { if (ended) signInAgain(true, "/admin/team/login"); }, [ended]);
+  const ended = useTerminalSignIn(isError ? error : null, true, "/admin/team/login");
   if (ended) return <AuthLoading />;
   if (isError || fetchStatus === "paused") return <RecoveryView retry={() => { void refetch(); }} team loginPath="/admin/team/login" />;
   if (isPending) return <AuthLoading />;
-  if (!authData?.member) return <RecoveryView retry={() => { void refetch(); }} team loginPath="/admin/team/login" />;
+  if (typeof authData?.member?.id !== "string" || !authData.member.id.trim() || typeof authData.team?.id !== "string" || !authData.team.id.trim() || authData.member.status !== "active") return <RecoveryView retry={() => { void refetch(); }} team loginPath="/admin/team/login" />;
   return <>{children}</>;
 }
 
@@ -698,21 +726,16 @@ export function UserGuard({ children }: { children: React.ReactNode }) {
   const regular = useQuery<User>({ queryKey: ["/api/auth/me"], retry: false, networkMode: "always", refetchOnMount: "always", enabled: !isTeamMember });
   const team = useQuery({
     queryKey: ["/api/team/auth/me"], enabled: isTeamMember, retry: false, networkMode: "always", refetchOnMount: "always",
-    queryFn: async ({ signal }) => {
-      const result = await TeamAuth.validateSession(signal);
-      if (!result.valid) throw new AuthSessionEndedError();
-      return result;
-    },
+    queryFn: ({ signal }) => validateGuardTeam(signal, false),
   });
   const selected = isTeamMember ? team : regular;
   const loginPath = isTeamMember ? "/team/login" : "/login";
-  const ended = selected.isError && isAuthSessionEnded(selected.error);
-  useEffect(() => { if (ended) signInAgain(isTeamMember, loginPath); }, [ended, isTeamMember, loginPath]);
+  const ended = useTerminalSignIn(selected.isError ? selected.error : null, isTeamMember, loginPath);
   if (ended) return <AuthLoading />;
   const recovery = <RecoveryView retry={() => { void selected.refetch(); }} team={isTeamMember} loginPath={loginPath} />;
   if (selected.isError || selected.fetchStatus === "paused") return recovery;
   if (selected.isPending) return <AuthLoading />;
-  if (isTeamMember ? !team.data?.member : !regular.data?.id) return recovery;
+  if (isTeamMember ? (typeof team.data?.member?.id !== "string" || !team.data.member.id.trim() || typeof team.data.team?.id !== "string" || !team.data.team.id.trim()) : !regular.data?.id) return recovery;
   return <>{children}</>;
 }
 

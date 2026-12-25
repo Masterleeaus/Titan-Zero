@@ -31,7 +31,7 @@ function companyRecordReferenceLabels(value: unknown): string[] {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="space-y-3 border-t border-white/10 pt-5"><h2 className="text-sm font-semibold uppercase tracking-wide text-slate-300">{title}</h2>{children}</section>;
+  return <section className="space-y-3 border-t border-white/10 pt-5"><h4 className="text-sm font-semibold uppercase tracking-wide text-slate-300">{title}</h4>{children}</section>;
 }
 function BulletList({ value }: { value: unknown }) {
   const rows = strings(value);
@@ -153,6 +153,8 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   })();
   const body = stillScoped && course && publication && lessonId && lessonIds?.includes(lessonId) && detail.isSuccess && detail.isFetchedAfterMount && !detail.isFetching && !detail.isError && detail.data.data.courseId===course.courseId && detail.data.data.lessonId===lessonId && detail.data.data.publication===publication
     ? detail.data.data.lesson : undefined;
+  const detailCurrent = stillScoped && !!lessonId && !!lessonIds?.includes(lessonId);
+  const detailLoading = detailCurrent && detail.isFetching;
   const sourceReviewRequired = !!body && (detail.data?.data.sourceReviewRequired === true ||
     (typeof body.publicationHold === "object" && body.publicationHold !== null && !Array.isArray(body.publicationHold) &&
       (body.publicationHold as { held?: unknown }).held === true));
@@ -208,7 +210,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                 {canFilter&&visibleLessons.length===0&&<p className="text-sm text-slate-400">No lessons match the filter.</p>}
                 {visibleLessons.map((item) => {
                   const label = prerequisiteLessonLabel(prerequisiteStatus, item.id, lessonIds ?? []);
-                  return <button key={item.id} onClick={() => setLessonId(item.id)} aria-pressed={lessonId === item.id}
+                  return <button key={item.id} onClick={() => setLessonId(item.id)} aria-pressed={lessonId === item.id} aria-controls="academy-selected-lesson"
                     className={`w-full rounded-lg px-3 py-2 text-left text-sm ${lessonId === item.id ? "bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30" : "text-slate-300 hover:bg-slate-900"}`}>
                     <span className="block leading-5">{item.title}</span>
                     <span className="mt-1 flex items-center gap-1 text-xs text-slate-500"><BookOpen className="h-3 w-3" />{item.moduleTitle || item.id}</span>
@@ -219,10 +221,12 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
               </nav>
               </div>
 
-              <article className="min-w-0 space-y-5">
+              <div className="min-w-0">
+                <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="academy-lesson-load-status">{detailLoading ? "Loading selected lesson." : body ? sourceReviewRequired ? "Awareness record loaded. Source review required." : "Selected lesson loaded." : ""}</p>
+                <article id="academy-selected-lesson" aria-label="Selected lesson content" aria-busy={detailLoading} className="min-w-0 space-y-5">
                 {!lessonId && <p role="status" className="text-sm text-slate-400">Choose a lesson to check its access.</p>}
-                {detail.isFetching && <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson…</div>}
-                {detail.isError && <div role="alert" className="space-y-2 text-sm text-amber-200">
+                {detailLoading && <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson…</div>}
+                {detailCurrent && detail.isError && <div role="alert" className="space-y-2 text-sm text-amber-200">
                   <p>{detail.error instanceof ApiError && detail.error.status === 403 ? "This lesson requires an active course enrolment and completed prerequisites. Ask your manager about access." : "This lesson could not be loaded."}</p>
                   <button className="underline" onClick={() => void detail.refetch()}>Check access again</button>
                 </div>}
@@ -235,7 +239,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                   {sourceReviewRequired ? <p role="status" className="rounded border border-amber-500/30 p-3 text-sm text-amber-100">Source review is unresolved for this lesson. Operational instructions are withheld pending exact review. This is not evidence of practical competence.</p> : <>
                   <Section title="Learning outcomes"><BulletList value={body.learningOutcomes} /></Section>
                   {companyReferences.length > 0 && <Section title="Company-specific records referenced"><p className="text-sm text-slate-400">Reference names only. Company-specific values are not provided or resolved here.</p><BulletList value={companyReferences}/></Section>}
-                  {instructions.length > 0 && <Section title="Lesson"><div className="space-y-4">{instructions.map((item, index) => <div key={index}><h4 className="font-medium text-slate-100">{String(item.heading || `Section ${index + 1}`)}</h4><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-300">{String(item.body || "")}</p></div>)}</div></Section>}
+                  {instructions.length > 0 && <Section title="Lesson"><div className="space-y-4">{instructions.map((item, index) => <div key={index}><h5 className="font-medium text-slate-100">{String(item.heading || `Section ${index + 1}`)}</h5><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-300">{String(item.body || "")}</p></div>)}</div></Section>}
                   {Array.isArray(body.procedure) && <Section title="Procedure"><ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-200">{strings(body.procedure).map((row, index) => <li key={index}>{row}</li>)}</ol></Section>}
                   {strings(body.equipmentAndPpe).length > 0 && <Section title="Equipment and personal protective equipment"><BulletList value={body.equipmentAndPpe} /></Section>}
                   {safety.length > 0 && <Section title="Safety and regulatory notes"><div className="space-y-3">{safety.map((item, index) => <div key={index} className={item.licenceNotice === true ? "rounded-lg border border-amber-500/40 bg-amber-500/10 p-3" : ""}>{item.licenceNotice === true && <p className="mb-1 text-sm font-semibold text-amber-200"><AlertTriangle className="mr-1 inline h-4 w-4" />Licence or regulatory restriction</p>}<p className="text-sm leading-6 text-slate-300">{String(item.point || "")}</p></div>)}</div></Section>}
@@ -249,7 +253,8 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                   <p className="border-t border-white/10 pt-4 text-xs text-slate-500">Training content does not certify practical competence or grant a licence. Verify site requirements and current rules before acting.</p>
                   </>}
                 </>}
-              </article>
+                </article>
+              </div>
             </div>
           </section>
         </div>

@@ -14,6 +14,7 @@ async function run(){
  AuthStorage.setTokenExpiry(3600);AuthStorage.updateLastActivity();
  let catalogueMode="valid",statusMode="valid",detailMode="deny",listMode="valid",reads=0,detailReads=0,fetchCalls=0;
  const detailPaths:string[]=[];
+ const pendingDetail:{resolve?:()=>void}={};
  window.fetch=async(url,init)=>{
   fetchCalls++;
   const path=String(url);check(path.startsWith("/api/")&&(!init?.method||init.method==="GET"),"unexpected request");
@@ -31,6 +32,7 @@ async function run(){
    return Response.json({data:{courseId,publication:statusMode==="wrong"?"b".repeat(64):publication,enrolment:"ACTIVE",lessonCount:3,prerequisiteUnlockedLessonIds:["base"]}});
   }
   if(path.startsWith("/api/academy/courses/residential/lessons/")){detailReads++;detailPaths.push(path);
+   if(detailMode==="pending"&&path.endsWith("/base"))await new Promise<void>(resolve=>{pendingDetail.resolve=resolve;});
    if(detailMode==="held"&&path.endsWith("/base"))return Response.json({data:{courseId,lessonId:"base",publication:detailMode==="wrong"?"b".repeat(64):publication,revisionId:"fixture-base",contentHash:"c".repeat(64),sourceReviewRequired:true,lesson:{title:"Synthetic held awareness",instruction:[{body:"synthetic actionable fixture"}],publicationHold:{held:true,reason:"synthetic private hold reason"}},companyRecordReferenceKeys:["safety.required_ppe"]}});
    if((detailMode==="valid"||detailMode==="wrong")&&path.endsWith("/base"))return Response.json({data:{courseId,lessonId:"base",publication:detailMode==="wrong"?"b".repeat(64):publication,revisionId:"fixture-base",contentHash:"c".repeat(64),lesson:{title:detailMode==="wrong"?"Synthetic wrong publication body":"Synthetic authorized lesson",businessFields:["{{business:assessment.assessor_role}}"]},companyRecordReferenceKeys:["equipment.assigned_items","safety.required_ppe"]}});
    return Response.json({error:"Synthetic active assessment restriction"},{status:403});}
@@ -44,6 +46,9 @@ async function run(){
  check(!document.body.textContent?.includes("Assign course to staff")&&!document.body.textContent?.includes("Published lesson"),"learner gained manager controls or inaccessible content");
  check(detailPaths[0]==="/api/academy/courses/residential/lessons/base","first lesson not chosen from verified unlocked set");
  const nav=()=>Array.from(document.querySelectorAll('nav[aria-label="Course lessons"] button')) as HTMLButtonElement[];
+ const live=()=>document.querySelector('[data-testid="academy-lesson-load-status"]');const article=()=>document.getElementById('academy-selected-lesson');
+ check(!!article()&&nav().every(b=>b.getAttribute('aria-controls')===article()!.id)&&live()?.getAttribute('role')==='status'&&live()?.getAttribute('aria-live')==='polite','lesson controls or live announcement missing');
+ check(live()?.textContent===''&&article()?.getAttribute('aria-busy')==='false','denied lesson announced success');
  const specialist=nav().find(b=>b.textContent?.startsWith("specialist"));
  check(specialist&&specialist.textContent?.includes("Prerequisites not yet unlocked"),"specialist label missing");
  check(nav().find(b=>b.textContent?.startsWith("base"))?.textContent?.includes("Prerequisites unlocked"),"base label missing");
@@ -77,14 +82,24 @@ async function run(){
  check(document.body.textContent?.includes("equipment · assigned items")&&document.body.textContent?.includes("safety · required ppe"),"approved record names missing");
  check(document.body.textContent?.includes("Company-specific values are not provided or resolved here"),"missing unresolved status");
  check(!document.body.textContent?.includes("assessment.assessor_role")&&!document.body.textContent?.includes("assessor role"),"assessment metadata disclosed");
+ check(live()?.textContent==='Selected lesson loaded.'&&article()?.getAttribute('aria-busy')==='false','authorized lesson announcement missing');
+ detailMode='pending';let pending:Promise<unknown>|undefined;
+ await act(async()=>{pending=client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
+ await wait(()=>article()?.getAttribute('aria-busy')==='true'&&live()?.textContent==='Loading selected lesson.'&&!!pendingDetail.resolve,'loading not announced');
+ check(!document.body.textContent?.includes('Company-specific records referenced'),'loading retained stale body');
+ detailMode='valid';await act(async()=>{pendingDetail.resolve!();await pending;});
+ await wait(()=>live()?.textContent==='Selected lesson loaded.'&&article()?.getAttribute('aria-busy')==='false','loading announcement failed to settle');
+
  listMode="wrong";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
  await wait(()=>search.disabled&&nav().length===0&&document.body.textContent?.includes("Current lesson list unavailable"),"same-count foreign publication list leaked");
  check(!document.body.textContent?.includes("Synthetic authorized lesson")&&!document.body.textContent?.includes("Company-specific records referenced"),"foreign list left old body visible");
+ check(live()?.textContent==='','wrong publication list announced success');
  listMode="valid";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
  await wait(()=>!search.disabled&&nav().length===3&&document.body.textContent?.includes("Synthetic authorized lesson"),"matching publication did not recover");
  detailMode="wrong";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
  await wait(()=>document.body.textContent?.includes("This lesson could not be loaded"),"foreign detail publication not rejected");
  check(!document.body.textContent?.includes("Synthetic wrong publication body")&&!document.body.textContent?.includes("Synthetic authorized lesson")&&!document.body.textContent?.includes("Company-specific records referenced"),"foreign or stale detail rendered");
+ check(live()?.textContent==='','wrong publication detail announced success');
  detailMode="valid";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
  await wait(()=>document.body.textContent?.includes("Synthetic authorized lesson"),"matching detail did not recover");
  listMode="malformed";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
@@ -98,14 +113,17 @@ async function run(){
  search=document.querySelector('input[aria-label="Filter lesson titles or modules"]') as HTMLInputElement;
  detailMode="held";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
  await wait(()=>document.body.textContent?.includes("Published awareness record")&&document.body.textContent?.includes("Source review is unresolved"),"held awareness warning missing");
+ check(live()?.textContent==='Awareness record loaded. Source review required.','held awareness announcement not truthful');
  check(nav().find(b=>b.textContent?.startsWith("base"))?.textContent?.includes("Source review required"),"held catalogue label missing");
  check(!document.body.textContent?.includes("synthetic actionable fixture")&&!document.body.textContent?.includes("synthetic private hold reason")&&!document.body.textContent?.includes("Company-specific records referenced"),"held detail exposed actionable or private content");
  detailMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
  await wait(()=>document.body.textContent?.includes("This lesson requires an active course enrolment and completed prerequisites"),"current detail denial missing");
  check(!document.body.textContent?.includes("Company-specific records referenced")&&!document.body.textContent?.includes("equipment · assigned items"),"stale authorized metadata visible after denial");
+ check(live()?.textContent==='','denied detail announced success');
  listMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
  await wait(()=>search.disabled&&nav().length===0&&document.body.textContent?.includes("Current lesson list unavailable"),"list denial left stale filter results");
  check(search.value==="","stale search shown after list denial");
+ check(!article()?.querySelector("[role=alert]")&&article()?.getAttribute("aria-busy")==="false","stale selected lesson error remained after publication/list denial");
  listMode="valid";
  await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
  await wait(()=>!search.disabled&&nav().length===3,"current list did not restore after verified read");

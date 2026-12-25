@@ -13,7 +13,8 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { AuthStorage } from "./auth-storage";
 import { checkedWorkspaceAuthorization, sameNativeRefreshScope, sameNativeRequestScope } from "./workspace-company-request";
 
-import { AuthUnavailableError, createRefreshController, withAuthDeadline } from "./auth-transport";
+import { AuthUnavailableError, createRefreshController, isAuthSessionEnded, withAuthDeadline } from "./auth-transport";
+import { markTerminalScope, terminalScope } from "./terminal-session-scope";
 
 const refreshController = createRefreshController(AuthStorage);
 const refreshAccessToken = refreshController.refresh;
@@ -55,6 +56,13 @@ function checkResponseScope(header: string | null, originalTeam: boolean) {
   if (after.header === header && after.team === originalTeam) return;
   if (!originalTeam && !after.team && sameNativeRequestScope(header, after.header)) return;
   throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+}
+function nativeTerminalError<T extends Error>(error: T, sentHeader: string | null, sentTeam: boolean): T {
+  const scope = terminalScope(AuthStorage);
+  if (sentTeam || scope.team !== null || (scope.native !== null && `Bearer ${scope.native}` !== sentHeader)) {
+    throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+  }
+  return markTerminalScope(error, scope);
 }
 function checkedInitialHeader(before: ReturnType<typeof captureRequestAuth>, valid: boolean, sessionRead: boolean, refreshWasNeeded: boolean): string | null {
   const after = captureRequestAuth();
@@ -268,6 +276,7 @@ export const getQueryFn: <T>(options: {
       try { await throwIfResNotOk(res); }
       catch (error) {
         if (!bootstrap) checkResponseScope(sentHeader, sentTeam);
+        if (url.split("?")[0] === "/api/auth/me" && error instanceof Error && isAuthSessionEnded(error)) throw nativeTerminalError(error, sentHeader, sentTeam);
         throw error;
       }
       const value = await res.json();
@@ -288,7 +297,8 @@ export const getQueryFn: <T>(options: {
       if (!bootstrap && AuthStorage.isAuthenticated()) checkResponseScope(sentHeader, sentTeam);
       if (unauthorizedBehavior === "returnNull") return null;
       // 401 is terminal regardless of whether its response body finishes.
-      throw new ApiError(HTTP_STATUS_MESSAGES[401], 401);
+      const error = new ApiError(HTTP_STATUS_MESSAGES[401], 401);
+      throw url.split("?")[0] === "/api/auth/me" ? nativeTerminalError(error, sentHeader, sentTeam) : error;
     }
     return result.value;
   };
