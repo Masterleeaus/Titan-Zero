@@ -1,17 +1,17 @@
 import { AuthUnavailableError, withAuthDeadline } from "./auth-transport.ts";
 import { safeAuthErrorCode } from "./two-step.ts";
-import type { AuthStorage, StoredUser } from "./auth-storage";
+import type { AuthStorage, NativeLoginSnapshot, StoredUser } from "./auth-storage";
 
-type LoginStorage = Pick<typeof AuthStorage, "getToken" | "getTeamToken" | "setAuthData" | "clearAuth" | "removeToken" | "removeUser">;
-type LoginScope = { native: string | null; team: string | null };
-export function capturePasswordLoginScope(storage: LoginStorage): LoginScope {
-  return { native: storage.getToken(), team: storage.getTeamToken() };
+type LoginStorage = Pick<typeof AuthStorage, "captureNativeLoginState" | "isNativeLoginStateCurrent" | "persistGuestNativeLogin">;
+export function capturePasswordLoginScope(storage: LoginStorage): NativeLoginSnapshot | null {
+  try { return storage.captureNativeLoginState(); } catch { return null; }
 }
-export function isPasswordLoginGuest(storage: LoginStorage, scope: LoginScope): boolean {
-  return scope.native === null && scope.team === null && storage.getToken() === scope.native && storage.getTeamToken() === scope.team;
+export function isPasswordLoginGuest(storage: LoginStorage, scope: NativeLoginSnapshot | null): scope is NativeLoginSnapshot {
+  return scope !== null && scope.native === null && scope.team === null && storage.isNativeLoginStateCurrent(scope);
 }
-export async function requestPasswordLogin(data: { email: string; password: string }, lifecycle: AbortSignal, request: typeof fetch = fetch): Promise<{ response: Response; result: unknown; code: string | undefined }> {
+export async function requestPasswordLogin(data: { email: string; password: string }, lifecycle: AbortSignal, request: typeof fetch = fetch, isCurrent: () => boolean = () => true): Promise<{ response: Response; result: unknown; code: string | undefined }> {
   return withAuthDeadline(async signal => {
+    if (!isCurrent()) throw new AuthUnavailableError("Your session changed. Reload the page and try again.");
     const response = await request("/api/auth/login", {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(data), signal,
     });
@@ -34,19 +34,7 @@ export function verifiedPasswordSession(body: unknown, email: string): PasswordS
   }
   return { token: session.token, user: user as unknown as PasswordSession["user"], expiresIn: session.expiresIn };
 }
-export function persistPasswordSession(session: PasswordSession, storage: LoginStorage, scope: LoginScope): boolean {
-  if (!isPasswordLoginGuest(storage, scope)) return false;
-  let saved = false;
-  try { saved = storage.setAuthData(session.token, session.user, undefined, session.expiresIn); } catch { /* partial persistence is handled below */ }
-  const current = storage.getToken();
-  if (saved && current === session.token && storage.getTeamToken() === scope.team) return true;
-  if (current === session.token || current === scope.native) {
-    try {
-      // Only remove this attempt's native persistence; do not clear an independently created team session.
-      if (storage.getTeamToken()) {
-        if (storage.getToken() === current) { storage.removeToken(); storage.removeUser(); }
-      } else if (storage.getToken() === current) storage.clearAuth();
-    } catch { /* no navigation on incomplete persistence */ }
-  }
-  return false;
+export function persistPasswordSession(session: PasswordSession, storage: LoginStorage, scope: NativeLoginSnapshot | null): NativeLoginSnapshot | null {
+  if (!isPasswordLoginGuest(storage, scope)) return null;
+  return storage.persistGuestNativeLogin(session.token, session.user, session.expiresIn, scope);
 }

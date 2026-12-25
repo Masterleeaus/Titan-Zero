@@ -171,7 +171,7 @@ export default function LoginPage() {
     setIsLoading(true);
     setLoginError(null);
     try {
-      const { response, result, code } = await requestPasswordLogin(data, lifecycle.signal);
+      const { response, result, code } = await requestPasswordLogin(data, lifecycle.signal, fetch, () => isPasswordLoginGuest(AuthStorage, scope));
       if (lifecycle.signal.aborted) return;
       if (!isPasswordLoginGuest(AuthStorage, scope)) throw new AuthUnavailableError("Your session changed. Reload the page and try again.");
       if (!response.ok) {
@@ -182,11 +182,13 @@ export default function LoginPage() {
       }
       if (isTwoStepChallenge(result)) { startTwoStep(result); return; }
       const session = verifiedPasswordSession(result, data.email);
-      if (!persistPasswordSession(session, AuthStorage, scope)) throw new AuthUnavailableError("Your browser could not save the session. Please try again.");
-      queryClient.clear();
-      toast({ title: t("loginPage.toasts.welcomeBack"), description: t("loginPage.toasts.loginSuccess") });
+      const committed = persistPasswordSession(session, AuthStorage, scope);
+      if (!committed) throw new AuthUnavailableError("Your browser could not save the session. Please try again.");
       const roleRedirect = frontDeskIntentDestination(window.location.search) ?? ((session.user.role === 'admin' || session.user.role === 'super_admin') ? "/admin" : "/app");
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
+      queryClient.clear();
+      if (!AuthStorage.isNativeLoginStateCurrent(committed)) throw new AuthUnavailableError("Your session changed. Reload the page and try again.");
+      toast({ title: t("loginPage.toasts.welcomeBack"), description: t("loginPage.toasts.loginSuccess") });
       window.location.assign(redirectPath);
     } catch (error: unknown) {
       if (lifecycle.signal.aborted) return;
