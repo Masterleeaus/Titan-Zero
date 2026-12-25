@@ -38,7 +38,7 @@ function verifiedDatabaseLanguages(value: unknown): DatabaseLanguage[] {
         !row.translations || typeof row.translations !== "object" || Array.isArray(row.translations) ||
         Object.prototype.toString.call(row.translations) !== "[object Object]") continue;
     seen.add(row.code);
-    result.push({ code: row.code, name: row.name, nativeName: row.nativeName, flag: row.flag,
+    result.push({ code: row.code, name: row.name, nativeName: row.nativeName, flag: typeof row.flag === "string" ? row.flag : null,
       direction: row.direction, isDefault: row.isDefault, translations: row.translations as Record<string, unknown> });
   }
   return result;
