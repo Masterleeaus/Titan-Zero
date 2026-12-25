@@ -5,7 +5,7 @@ import {withTenant} from '../../server/infrastructure/database/tenant-context.ts
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './support/tenancy-migration-chain.mjs';
 import {bindBookingCustomer,createQuoteForBooking,createJobWithBookingVisit,lockQuoteForTransition,inspectBookingQuoteReissue,reissueBookingQuote} from '../../server/modules/business/booking-quote-store.mjs';
 import {createJobFromApprovedQuote} from '../../server/modules/business/quote-job-store.mjs';
-import {assignJobVisit,createJobVisit} from '../../server/modules/business/job-visit-store.mjs';
+import {assignJobVisit,createJobVisit,changeJobVisit} from '../../server/modules/business/job-visit-store.mjs';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import {sql} from 'drizzle-orm';
 import {createBookingService} from '../../server/modules/chatbot/bookings/booking-service.ts';
@@ -270,6 +270,110 @@ test('canonical booking to quote to one scheduled job/visit, with tenant and rol
    mover.release();if(assignment)await assignment;
   }
 
+
+  const mkLinked=async(day,staff=null)=>{
+   const at=new Date(`2027-01-${day}T02:00:00Z`),until=new Date(at.getTime()+90*60000);
+   const id=await createBooking(at,until,15000,staff,secondCalendar);
+   await scope(A,c=>bindBookingCustomer(c,A,id,match,U));
+   const q=(await scope(A,c=>createQuoteForBooking(c,A,id,input))).quote.id;
+   await db.query("UPDATE estimates SET status='sent' WHERE id=$1",[q]);
+   await db.query("UPDATE estimates SET status='approved' WHERE id=$1",[q]);
+   const handoff=await scope(A,c=>createJobWithBookingVisit(c,A,q,'Cancel authority fixture'));
+   return {booking:id,quote:q,job:handoff.id,visit:handoff.visitId};
+  };
+  const cancelState=async f=>(await db.query(`SELECT b.status AS booking_status,b.version,b.cancelled_by,b.starts_at,b.ends_at,v.status AS visit_status,v.arrived_at,v.completed_at,q.booking_visit_id,q.booking_version,j.status AS job_status FROM chatbot_appointments b JOIN estimates q ON q.company_id=b.company_id AND q.booking_id=b.id JOIN visits v ON v.company_id=q.company_id AND v.id=q.booking_visit_id JOIN work_orders j ON j.company_id=q.company_id AND j.id=q.work_order_id WHERE b.company_id=$1 AND b.id=$2 AND q.id=$3`,[A,f.booking,f.quote])).rows[0];
+  const rawCancel=(c,f)=>c.query("UPDATE visits SET status='cancelled' WHERE company_id=$1 AND work_order_id=$2 AND id=$3",[A,f.job,f.visit]);
+  const nativeCancel=(c,f)=>changeJobVisit(c,A,f.job,f.visit,'cancelled');
+  const guarded={code:'23514',message:'Cancel the linked booking first'};
+  const canonicalCancel=(f,key,version=1,onPid)=>drizzle(pool).transaction(async tx=>{
+   await tx.execute(sql.raw('SET LOCAL ROLE desk_app'));
+   await tx.execute(sql`SELECT set_config('app.company_id',${A},true)`);
+   await tx.execute(sql.raw("SET LOCAL statement_timeout='10s'"));
+   if(onPid)onPid((await tx.execute(sql.raw('SELECT pg_backend_pid() AS pid'))).rows[0].pid);
+   const clock=()=>new Date('2026-12-25T00:00:00Z');
+   const svc=createBookingService({storage:createDrizzleBookingStorage({db:tx,now:clock}),enabled:true,now:clock,events:{emit:async()=>{}},bridgeEvent:()=>{}});
+   return svc.cancel(A,f.booking,'Synthetic cancel',{by:'owner',expectedVersion:version,idempotencyKey:key,actor:'user:'+U});
+  });
+  const counts=async key=>(await db.query('SELECT count(*)::int AS n FROM chatbot_booking_requests WHERE company_id=$1 AND idempotency_key=$2',[A,key])).rows[0].n;
+  const historical=await mkLinked('08');
+  assert.equal((await scope(A,c=>rawCancel(c,historical))).rowCount,1);
+  const stranded=await cancelState(historical);
+  assert.deepEqual([stranded.booking_status,stranded.visit_status],['confirmed','cancelled']);
+  for(const dir of [undefined,'down',undefined])await db.query(readMigration('0103_booking_linked_visit_cancel_authority',dir));
+  assert.deepEqual(await cancelState(historical),stranded);
+  await assert.rejects(canonicalCancel(historical,'cancel-historical'),e=>e?.status===409&&/Staff must review/.test(e.message));
+  assert.equal(await counts('cancel-historical'),0);assert.deepEqual(await cancelState(historical),stranded);
+  const fresh=await mkLinked('09'),initial=await cancelState(fresh);
+  await assert.rejects(scope(A,c=>rawCancel(c,fresh)),guarded);
+  await assert.rejects(scope(A,c=>nativeCancel(c,fresh)),guarded);
+  assert.equal((await scope(B,c=>rawCancel(c,fresh))).rowCount,0);
+  assert.equal(await scope(B,c=>changeJobVisit(c,B,fresh.job,fresh.visit,'cancelled')),null);
+  assert.deepEqual(await cancelState(fresh),initial);
+  await assert.rejects(canonicalCancel(fresh,'cancel-stale',2),e=>e?.status===409);
+  assert.equal(await counts('cancel-stale'),0);
+  const receipt=await canonicalCancel(fresh,'cancel-fresh');
+  assert.deepEqual([receipt.id,receipt.status,receipt.version],[fresh.booking,'cancelled',2]);
+  assert.equal(await counts('cancel-fresh'),1);
+  const final=await cancelState(fresh);
+  assert.deepEqual(final,{...initial,booking_status:'cancelled',version:2,cancelled_by:'owner',visit_status:'cancelled'});
+  const replayCancel=await canonicalCancel(fresh,'cancel-fresh');
+  assert.deepEqual([replayCancel.id,replayCancel.version],[fresh.booking,2]);assert.equal(await counts('cancel-fresh'),1);assert.deepEqual(await cancelState(fresh),final);
+  const afterStart=await mkLinked('10',U);
+  await scope(A,c=>changeJobVisit(c,A,afterStart.job,afterStart.visit,'arrived'));
+  const arrived=await cancelState(afterStart);assert.ok(arrived.arrived_at);
+  await scope(A,c=>nativeCancel(c,afterStart));
+  const revoked=await cancelState(afterStart);assert.deepEqual(revoked,{...arrived,visit_status:'cancelled'});
+  await assert.rejects(canonicalCancel(afterStart,'cancel-after-start'),e=>e?.status===409&&/Staff must review/.test(e.message));
+  assert.equal(await counts('cancel-after-start'),0);assert.deepEqual(await cancelState(afterStart),revoked);
+  const siblingCase=await mkLinked('11');
+  const siblingVisit=await scope(A,c=>createJobVisit(c,A,siblingCase.job,new Date('2027-01-11T05:00:00Z'),new Date('2027-01-11T06:30:00Z')));
+  await scope(A,c=>assignJobVisit(c,A,siblingCase.job,siblingVisit.id,U));
+  await scope(A,c=>changeJobVisit(c,A,siblingCase.job,siblingVisit.id,'arrived'));
+  const beforeSibling=await cancelState(siblingCase);
+  await scope(A,c=>nativeCancel(c,siblingCase));
+  assert.deepEqual(await cancelState(siblingCase),{...beforeSibling,visit_status:'cancelled'});
+  await assert.rejects(canonicalCancel(siblingCase,'cancel-sibling-started'),e=>e?.status===409&&/Staff must review/.test(e.message));
+  assert.equal(await counts('cancel-sibling-started'),0);
+
+  const nativeFirst=await mkLinked('12'),nativeBefore=await cancelState(nativeFirst);
+  const lockNative=await pool.connect();let inNative=false,waitingCancel;
+  try{
+   await lockNative.query('BEGIN');inNative=true;
+   await lockNative.query('SET LOCAL ROLE desk_app');
+   await lockNative.query("SELECT set_config('app.company_id',$1,true)",[A]);
+   await lockNative.query("SET LOCAL statement_timeout='10s'");
+   const pid=(await lockNative.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+   await lockNative.query('SELECT id FROM work_orders WHERE company_id=$1 AND id=$2 FOR UPDATE',[A,nativeFirst.job]);
+   let resolvePid;const pidReady=new Promise(resolve=>{resolvePid=resolve;});
+   waitingCancel=canonicalCancel(nativeFirst,'cancel-native-first',1,resolvePid).then(value=>({value}),error=>({error}));
+   let timer;const otherPid=await Promise.race([pidReady,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('canonical cancellation did not start')),3000);})]).finally(()=>clearTimeout(timer));
+   let waiter=false;
+   for(let i=0;i<100&&!waiter;i++){
+    waiter=(await db.query('SELECT $1::int=ANY(pg_blocking_pids($2::int)) AS waiting',[pid,otherPid])).rows[0].waiting;
+    if(!waiter)await new Promise(resolve=>setTimeout(resolve,25));
+   }
+   assert.equal(waiter,true,'canonical cancellation waits for native parent lock');
+   await assert.rejects(nativeCancel(lockNative,nativeFirst),guarded);
+   await lockNative.query('ROLLBACK');inNative=false;
+   const outcome=await waitingCancel;assert.equal(outcome.error,undefined);assert.equal(outcome.value?.version,2);
+   assert.deepEqual(await cancelState(nativeFirst),{...nativeBefore,booking_status:'cancelled',version:2,cancelled_by:'owner',visit_status:'cancelled'});
+   assert.equal(await counts('cancel-native-first'),1);
+  }finally{if(inNative)await lockNative.query('ROLLBACK');lockNative.release();if(waitingCancel)await waitingCancel;}
+  const visitFirst=await mkLinked('13'),visitBefore=await cancelState(visitFirst);
+  const lockVisitOnly=await pool.connect();
+  try{
+   await lockVisitOnly.query('BEGIN');await lockVisitOnly.query('SET LOCAL ROLE desk_app');
+   await lockVisitOnly.query("SELECT set_config('app.company_id',$1,true)",[A]);
+   await lockVisitOnly.query("SET LOCAL statement_timeout='10s'");
+   await lockVisitOnly.query('SELECT id FROM visits WHERE company_id=$1 AND id=$2 FOR UPDATE',[A,visitFirst.visit]);
+   await assert.rejects(canonicalCancel(visitFirst,'cancel-visit-first'),e=>e?.status===409&&/linked visit is being updated/i.test(e.message));
+   assert.equal(await counts('cancel-visit-first'),0);assert.deepEqual(await cancelState(visitFirst),visitBefore);
+   await assert.rejects(rawCancel(lockVisitOnly,visitFirst),guarded);
+  }finally{await lockVisitOnly.query('ROLLBACK');lockVisitOnly.release();}
+  assert.deepEqual(await cancelState(visitFirst),visitBefore);
+  const recovered=await canonicalCancel(visitFirst,'cancel-visit-first');assert.equal(recovered.version,2);
+  assert.equal(await counts('cancel-visit-first'),1);
+  assert.deepEqual(await cancelState(visitFirst),{...visitBefore,booking_status:'cancelled',version:2,cancelled_by:'owner',visit_status:'cancelled'});
 
   await assert.rejects(db.query(readMigration('0054_booking_quote_link','down')),/preserve business history/);
   await db.query('ROLLBACK'); // failed down migration opened its own transaction

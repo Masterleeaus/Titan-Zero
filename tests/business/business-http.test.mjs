@@ -160,3 +160,5 @@ test('only the typed exact recorded-then-reversed outcome on payment recording a
   assert.equal(Object.hasOwn(ambiguous.res.body,'paymentOutcome'),false);
  }
 });
+
+test('linked visit cancellation directs owner to canonical booking and rolls back without audit',async()=>{const s=await invoke(setup({action:'business.visit.transition',runError:Object.assign(Error('Cancel the linked booking first'),{code:'23514'})}));assert.equal(s.res.statusCode,409);assert.equal(s.res.body.code,'LINKED_BOOKING_CANCEL_REQUIRED');assert.match(s.res.body.error,/Bookings/);assert.deepEqual(s.calls.map(x=>x[0]),['begin','role','run','rollback']);});
