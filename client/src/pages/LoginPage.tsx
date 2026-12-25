@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useBranding } from "@/components/BrandingProvider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AuthUnavailableError, withAuthDeadline } from "@/lib/auth-transport";
+import { passwordResetRequest, requiresFreshResetProof, definitiveResetRefusal, RESET_CODE_COPY, RESET_UNCERTAIN_COPY } from "@/lib/password-reset-flow";
 import { AuthStorage } from "@/lib/auth-storage";
 import { frontDeskIntentDestination } from "@/lib/plugin-billing-intent";
 import { closedAdminMessage, isTwoStepChallenge, safeAuthErrorCode, startTwoStep } from "@/lib/two-step";
@@ -412,16 +413,7 @@ export default function LoginPage() {
     setCanResendOtp(false);
   };
 
-  // Recovery uses the same bounded header/body transport as sign-in. The reset proof is never persisted.
-  const requestPasswordReset = (path: string, payload: Record<string, string>) => withAuthDeadline(async signal => {
-    const response = await fetch(path, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      credentials: "same-origin", cache: "no-store", redirect: "error", signal,
-      body: JSON.stringify(payload),
-    });
-    const body: unknown = await response.json();
-    return { ok: response.ok, status: response.status, body: body as { success?: unknown; resetToken?: unknown; error?: unknown } | null };
-  });
+  const requestPasswordReset = passwordResetRequest;
 
   const showResetCodeEntry = (email: string, confirmed: boolean) => {
     setForgotPasswordEmail(email);
@@ -432,8 +424,8 @@ export default function LoginPage() {
     toast({
       title: t("loginPage.toasts.resetRequested", { defaultValue: "Password reset requested" }),
       description: confirmed
-        ? t("loginPage.toasts.resetCodeConditional", { defaultValue: "If an account exists and reset email is available, check your inbox for a verification code. If no code arrives, contact your administrator." })
-        : t("loginPage.toasts.resetCodeUnconfirmed", { defaultValue: "We could not confirm the reset request. If a verification code arrives, enter it below; otherwise wait before requesting another." }),
+        ? t("loginPage.toasts.resetCodeConditional", { defaultValue: RESET_CODE_COPY.confirmed })
+        : t("loginPage.toasts.resetCodeUnconfirmed", { defaultValue: RESET_CODE_COPY.unconfirmed }),
     });
   };
 
@@ -445,7 +437,7 @@ export default function LoginPage() {
       const reply = await requestPasswordReset("/api/auth/forgot-password/send-otp", { email });
       if (reply.ok) showResetCodeEntry(email, reply.body?.success === true);
       else if (reply.status === 400 || reply.status === 429) {
-        toast({ title: t("loginPage.errors.sendOtpFailed"), description: t("loginPage.errors.resetRequestRejected", { defaultValue: "The request was not accepted. Check the email address or wait before trying again." }), variant: "destructive" });
+        toast({ title: t("loginPage.errors.sendOtpFailed"), description: t("loginPage.errors.resetRequestRejected", { defaultValue: RESET_CODE_COPY.rejected }), variant: "destructive" });
       } else showResetCodeEntry(email, false);
     } catch {
       showResetCodeEntry(email, false);
@@ -482,12 +474,12 @@ export default function LoginPage() {
       setActiveView("login");
       toast(confirmed
         ? { title: t("loginPage.toasts.passwordReset"), description: t("loginPage.toasts.loginWithNew") }
-        : { title: t("loginPage.errors.resetPasswordFailed"), description: t("loginPage.errors.resetOutcomeUnconfirmed", { defaultValue: "We could not confirm whether your password changed. Try signing in with your new password first; if that does not work, request a new verification code." }), variant: "destructive" });
+        : { title: t("loginPage.errors.resetPasswordFailed"), description: t("loginPage.errors.resetOutcomeUnconfirmed", { defaultValue: RESET_UNCERTAIN_COPY }), variant: "destructive" });
     };
     try {
       const verified = await requestPasswordReset("/api/auth/forgot-password/verify-otp", { email, otpCode });
       if (!verified.ok) {
-        if (verified.status === 404 || verified.status >= 500 || verified.body?.error === "Verification code has expired. Please request a new code." || verified.body?.error === "Too many incorrect attempts. Please request a new code." || verified.body?.error === "Verification code is no longer available. Please request a new code.") requestFreshCode();
+        if (requiresFreshResetProof(verified)) requestFreshCode();
         else toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.checkCode"), variant: "destructive" });
         return;
       }
@@ -499,8 +491,7 @@ export default function LoginPage() {
       resetDispatched = true;
       const reset = await requestPasswordReset("/api/auth/forgot-password/reset", { email, newPassword, resetToken });
       if (reset.ok && reset.body?.success === true) { returnToSignIn(true); return; }
-      // Only known, definitive pre-write refusals permit a new proof. Everything else is uncertain.
-      if (!reset.ok && ((reset.status === 400 && typeof reset.body?.error === "string" && ["Email, reset token and new password are required", "Password must be at least 6 characters", "Password reset session expired. Please start over."].includes(reset.body.error)) || (reset.status === 404 && reset.body?.error === "User not found"))) {
+      if (definitiveResetRefusal(reset)) {
         requestFreshCode();
         return;
       }

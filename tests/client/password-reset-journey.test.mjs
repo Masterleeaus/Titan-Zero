@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { withAuthDeadline } from '../../client/src/lib/auth-transport.ts';
+import { passwordResetRequest, requiresFreshResetProof, definitiveResetRefusal, RESET_CODE_COPY, RESET_UNCERTAIN_COPY } from '../../client/src/lib/password-reset-flow.ts';
 
 const source = readFileSync(new URL('../../client/src/pages/LoginPage.tsx', import.meta.url), 'utf8');
 const start = source.indexOf('  const requestPasswordReset =');
@@ -20,7 +21,8 @@ function scenario({verify=proof,reset=good,send=good,failAt='',timer=0}={}) {
   const flight={current:false};
   const ctx={
     isLoading:false,resetInFlight:flight,otpTimer:timer,forgotPasswordEmail:'fixture@example.invalid',
-    withAuthDeadline:fn=>withAuthDeadline(fn,25),
+    requiresFreshResetProof, definitiveResetRefusal, RESET_CODE_COPY, RESET_UNCERTAIN_COPY,
+    passwordResetRequest:(path,payload)=>passwordResetRequest(path,payload,ctx.fetch,fn=>withAuthDeadline(fn,25)),
     toast:v=>toasts.push(v),t:(k,o)=>o?.defaultValue??k,
     setIsLoading:v=>loading.push(v),setActiveView:v=>views.push(v),setOtpTimer:v=>resend.push(v),setCanResendOtp:v=>codeFields.push(v),
     setForgotPasswordEmail:v=>emailFields.push(v),
