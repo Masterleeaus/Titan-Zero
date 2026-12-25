@@ -71,5 +71,6 @@ $mapping = array( 'local_company_id' => 1, 'company_uuid' => $input['company'], 
     'timezone' => 'UTC' );
 $params = array( 'apps' => array( array( 'field' => 'fieldname1', 'sid' => 'service-a', 'quant' => 1,
     'date' => $input['day'], 'slot' => '10:00/11:00', 'price' => 1 ) ), 'fieldname2' => 'Synthetic customer' );
-$result = TZSEM_Connected_Booking::submit( $mapping, 7, 1, $params, 'wire@example.test' );
+// Synthetic wire fixture has an explicit 60-minute reviewed service; the installed route derives this from its scoped form.
+$result = TZSEM_Connected_Booking::submit( $mapping, 7, 1, $params, 'wire@example.test', null, array( 'service-a' => 60 ) );
 echo json_encode( array_merge( $wire, array( 'result' => $result, 'identity' => $options[ TZSEM_Connected_Booking::KEY_OPTION ] ) ) );

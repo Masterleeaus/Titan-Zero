@@ -129,6 +129,7 @@ export function registerAuthCompanyRoutes(router: Router, ctx: RouteContext): vo
   });
 
   router.post("/api/auth/switch-company", authenticateToken, strictRateLimiter, async (req: AuthRequest, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
     try {
       const companyId = normaliseCompanyId(req.body?.companyId);
       if (!companyId) return res.status(400).json({ error: "A valid company is required" });

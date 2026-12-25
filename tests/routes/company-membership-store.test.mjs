@@ -11,6 +11,7 @@ import {
   createInvitation,
   cancelInvitation,
   CLAIM_INVITATION_SQL,
+  LOCK_INVITATION_ACTOR_SQL,
   REPLACE_OPEN_INVITATION_SQL,
   INSERT_INVITATION_SQL,
   CANCEL_INVITATION_SQL,
@@ -38,25 +39,37 @@ function fakeClient(answers = {}, failOn = null) {
 }
 
 test('accept: claim and membership insert commit together', async () => {
-  const client = fakeClient({ [CLAIM_INVITATION_SQL]: [{ companyId: COMPANY, role: 'member' }] });
+  const client = fakeClient({ [LOCK_INVITATION_ACTOR_SQL]:[{id:'u1'}], [CLAIM_INVITATION_SQL]: [{ companyId: COMPANY, role: 'member' }] });
   const result = await acceptInvitationAtomically(client, { invitationId: 'inv-1', userId: 'u1', email: 'one@example.test' });
   assert.deepEqual(result, { status: 'joined', companyId: COMPANY, role: 'member' });
-  assert.deepEqual(client.calls, ['BEGIN', CLAIM_INVITATION_SQL, ADD_MEMBERSHIP_SQL, 'COMMIT']);
+  assert.deepEqual(client.calls, ['BEGIN', LOCK_INVITATION_ACTOR_SQL, CLAIM_INVITATION_SQL, ADD_MEMBERSHIP_SQL, 'COMMIT']);
 });
 
 test('accept: a failed membership insert rolls back the claim and reports the error', async () => {
-  const client = fakeClient({ [CLAIM_INVITATION_SQL]: [{ companyId: COMPANY, role: 'admin' }] }, ADD_MEMBERSHIP_SQL);
+  const client = fakeClient({ [LOCK_INVITATION_ACTOR_SQL]:[{id:'u1'}], [CLAIM_INVITATION_SQL]: [{ companyId: COMPANY, role: 'admin' }] }, ADD_MEMBERSHIP_SQL);
   await assert.rejects(acceptInvitationAtomically(client, { invitationId: 'inv-1', userId: 'u1', email: 'one@example.test' }), /simulated failure/);
-  assert.deepEqual(client.calls, ['BEGIN', CLAIM_INVITATION_SQL, ADD_MEMBERSHIP_SQL, 'ROLLBACK']);
+  assert.deepEqual(client.calls, ['BEGIN', LOCK_INVITATION_ACTOR_SQL, CLAIM_INVITATION_SQL, ADD_MEMBERSHIP_SQL, 'ROLLBACK']);
   assert.ok(!client.calls.includes('COMMIT'));
 });
 
 test('accept: an invitation that is used, cancelled or expired is not claimed and nothing is inserted', async () => {
-  const client = fakeClient();
+  const client = fakeClient({ [LOCK_INVITATION_ACTOR_SQL]:[{id:'u1'}] });
   assert.deepEqual(await acceptInvitationAtomically(client, { invitationId: 'inv-1', userId: 'u1', email: 'one@example.test' }), { status: 'used' });
-  assert.deepEqual(client.calls, ['BEGIN', CLAIM_INVITATION_SQL, 'ROLLBACK']);
+  assert.deepEqual(client.calls, ['BEGIN', LOCK_INVITATION_ACTOR_SQL, CLAIM_INVITATION_SQL, 'ROLLBACK']);
   assert.match(CLAIM_INVITATION_SQL, /accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now\(\)/);
   assert.match(CLAIM_INVITATION_SQL, /email = lower\(\$3\)/, 'the claim only matches the invited email');
+});
+
+test('accept: unavailable current actor refuses before claim, and actor-lock errors roll back', async () => {
+  assert.match(LOCK_INVITATION_ACTOR_SQL,/is_active IS TRUE AND is_deleted IS FALSE AND lower\(email\)=lower\(\$2\) FOR UPDATE/);
+  for(const rows of [[],[{id:'different'}],[{id:'u1'},{id:'u1'}]]){
+    const client=fakeClient({[LOCK_INVITATION_ACTOR_SQL]:rows});
+    assert.deepEqual(await acceptInvitationAtomically(client,{invitationId:'inv-1',userId:'u1',email:'one@example.test'}),{status:'actor_unavailable'});
+    assert.deepEqual(client.calls,['BEGIN',LOCK_INVITATION_ACTOR_SQL,'ROLLBACK']);
+  }
+  const failure=fakeClient({},LOCK_INVITATION_ACTOR_SQL);
+  await assert.rejects(acceptInvitationAtomically(failure,{invitationId:'inv-1',userId:'u1',email:'one@example.test'}),/simulated failure/);
+  assert.deepEqual(failure.calls,['BEGIN',LOCK_INVITATION_ACTOR_SQL,'ROLLBACK']);
 });
 
 test('role change: membership is locked, changed and recorded with old and new role in one transaction', async () => {

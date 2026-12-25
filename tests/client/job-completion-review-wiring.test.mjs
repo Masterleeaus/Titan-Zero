@@ -8,7 +8,11 @@ const page=read('client/src/pages/BusinessJobsPage.tsx');
 
 test('job and visit mutations refresh the actual company and actor scoped review query on both success and uncertain failure',()=>{
   assert.match(page,/client\.invalidateQueries\(\{queryKey:\["business-job-completion-review",companyId,actorId\]\}\)/);
-  assert.match(page,/onSuccess:async\(\)=>\{await refresh\(\);\},onError:async\(_error,op\)=>\{[^}]*await refresh\(\);\}/);
+  const success=page.slice(page.indexOf("onSuccess:async()=>{try{await refresh();}"),page.indexOf("onError:async(_error,{marker})"));
+  const failure=page.slice(page.indexOf("onError:async(_error,{marker})"),page.indexOf("onSettled:()=>{writing.current=false;}"));
+  assert.match(success,/await refresh\(\)/);
+  assert.match(failure,/setRecovery\(/);
+  assert.match(failure,/await refresh\(\)/);
   assert.match(panel,/queryKey:\["business-job-completion-review",companyId,actorId,jobId\]/);
 });
 test('review changes invalidate the shared manual-task settings and other job previews',()=>{

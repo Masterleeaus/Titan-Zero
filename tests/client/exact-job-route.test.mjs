@@ -18,7 +18,7 @@ test("job workspace resolves selected record independently of recent list and ga
  assert.match(page,/queryKey:\[\.\.\.key,"detail",selected\]/);
  assert.match(page,/!job\|\|job\.id!==op\.jobId\|\|detail\.isFetching/);
  assert.match(page,/const job=detail\.isSuccess&&detail\.isFetchedAfterMount\?detail\.data:undefined/);
- assert.match(page,/<JobDetails key=\{job\.id\} job=\{job\} actorId=\{actorId\} busy=\{mutation\.isPending\|\|list\.isFetching\|\|detail\.isFetching\}/);
+ assert.match(page,/<JobDetails key=\{job\.id\} job=\{job\} actorId=\{actorId\} busy=\{preparing\|\|mutation\.isPending\|\|list\.isFetching\|\|detail\.isFetching\}/);
  assert.match(page,/if\(scopeLost\)return[\s\S]*?verifyScope\(scope\)[\s\S]*?<JobDetails/);
  assert.match(page,/Exact job reference/);
  assert.match(page,/invalidateQueries\(\{queryKey:\["business-jobs",companyId\]\}\)/);

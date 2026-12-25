@@ -43,3 +43,31 @@ export function workspaceIdentity(authorization: string | null | undefined): { c
   if (typeof claims?.companyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(claims.companyId) || !validWorkspaceActor(claims.userId)) return null;
   return { companyId: claims.companyId, actorId: claims.userId };
 }
+
+// Native invitations may be accepted before the account has an active company.
+// This is a client-side identity consistency hint; the server authenticates it.
+export function workspaceNativeActor(authorization: string | null | undefined): string | null {
+  const actor = workspaceClaims(authorization)?.userId;
+  return validWorkspaceActor(actor) ? actor : null;
+}
+
+// A native refresh can begin before an account has an active company.
+// These client claims only protect continuity; the server authenticates JWTs.
+export function nativeSessionIdentity(authorization: string | null | undefined): { actorId: string; companyId: string | null } | null {
+  const claims = workspaceClaims(authorization);
+  if (!claims || !validWorkspaceActor(claims.userId)) return null;
+  if (claims.companyId === undefined) return { actorId: claims.userId, companyId: null };
+  if (typeof claims.companyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claims.companyId)) return null;
+  return { actorId: claims.userId, companyId: claims.companyId.toLowerCase() };
+}
+export function sameNativeRefreshScope(before: string | null | undefined, after: string | null | undefined): boolean {
+  const original = nativeSessionIdentity(before), next = nativeSessionIdentity(after);
+  return !!original && !!next && original.actorId === next.actorId &&
+    (original.companyId === null || original.companyId === next.companyId);
+}
+
+// A response or retry of an already-dispatched request has an exact actor and company.
+export function sameNativeRequestScope(before: string | null | undefined, after: string | null | undefined): boolean {
+  const original = nativeSessionIdentity(before), next = nativeSessionIdentity(after);
+  return !!original && !!next && original.actorId === next.actorId && original.companyId === next.companyId;
+}

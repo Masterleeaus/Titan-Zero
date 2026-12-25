@@ -19,7 +19,7 @@ import { servicesPath, type Service } from "@/lib/business-service-form";
 import { staffSearchPath, eligibleStaff, type Staff } from "@/lib/business-job-form";
 import { quoteMoney } from "@/lib/business-quote-form";
 import { bookingQuotesHref } from "@/lib/business-record-links";
-import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPath, checkedAvailability, createOperation, moveOperation, cancelOperation, slotLabel, canDiscardBookingRetry, verifyBookingReceipt, bookingHoldsPath, holdRequest, verifyHoldReceipt, releaseHoldPath, createHeldOperation, type BookingHold, type Calendar, type Booking, type Availability, type Selection, type Operation } from "@/lib/business-booking-form";
+import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPath, checkedAvailability, createOperation, moveOperation, cancelOperation, slotLabel, canDiscardBookingRetry, verifyBookingReceipt, bookingHoldsPath, holdRequest, verifyHoldReceipt, releaseHoldPath, createHeldOperation, type BookingHold, type Calendar, type Booking, type Availability, reviewedSelectionMatches, type ReviewedSelection, type Operation } from "@/lib/business-booking-form";
 
 import { checkedSeries, createSeriesOperation, repeatCountLimit, seriesPath, seriesReadPath, verifySeriesReceipt, type BookingSeries, type RepeatEvery } from "@/lib/business-booking-series";
 
@@ -58,11 +58,11 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const [activeSeries,setActiveSeries]=useState<string|null>(null),[seriesFrom,setSeriesFrom]=useState(1),[seriesReason,setSeriesReason]=useState("");
   const [seriesBusy,setSeriesBusy]=useState(false),seriesSending=useRef(false);
   const [move,setMove]=useState<Booking|null>(null),[cancel,setCancel]=useState<Booking|null>(null),[reason,setReason]=useState("");
-  const [selection,setSelection]=useState<Selection|null>(null),[start,setStart]=useState("");
+  const [selection,setSelection]=useState<ReviewedSelection|null>(null),[start,setStart]=useState("");
   const [error,setError]=useState<unknown>(null),[notice,setNotice]=useState("");
   const [pending,setPending]=useState<Operation|null>(null);
   const pendingRef=useRef<Operation|null>(null);
-  const [held,setHeld]=useState<{receipt:BookingHold;selection:Selection}|null>(null);
+  const [held,setHeld]=useState<{receipt:BookingHold;selection:ReviewedSelection}|null>(null);
   const [holdBusy,setHoldBusy]=useState(false);
   const holdSending=useRef(false);
   // A known reservation is not itself a booking. Abandoning the tab lets the server expire it.
@@ -84,6 +84,9 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const calendar=calendars.isSuccess?calendars.data.find(c=>c.id===calendarId):undefined;
   const service=services.isSuccess?services.data.find(s=>s.id===serviceId):undefined;
   const selectedStaff=staff.isSuccess?staff.data.find(s=>s.id===staffId):undefined;
+  const unassignedMove=move!==null&&move.staffUserId===null;
+  const staffChoiceReady=unassignedMove|| (!!selectedStaff&&!staff.isFetching);
+  const staffChoiceId=unassignedMove?null:selectedStaff?.id;
   let listUrl:string|null=null;
   try { if(calendar)listUrl=listPath(calendar.id,from,to,offset); } catch { /* invalid range: no request */ }
   const list=useQuery({queryKey:["booking-list",companyId,actorId,listUrl],enabled:scopeValid&&!!listUrl,queryFn:async()=>bookingRows((await read<{data:Booking[]}>(listUrl!,companyId,actorId)).data,calendarId),staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
@@ -142,14 +145,17 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const search=(event:FormEvent)=>{
     event.preventDefault();setError(null);setNotice("");
     try {
-      if(locked||!calendar||!service||!selectedStaff||calendars.isFetching||services.isFetching||staff.isFetching)throw new Error("Choose a current calendar, service and staff member.");
-      const next={calendarId:calendar.id,serviceId:service.id,staffUserId:selectedStaff.id,...range(from,to),durationMinutes:move?(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000:service.durationMinutes};
+      if(locked||!calendar||!service||!staffChoiceReady||calendars.isFetching||services.isFetching)throw new Error("Choose a current calendar, service and staff member.");
+      const next:ReviewedSelection={calendarId:calendar.id,serviceId:service.id,staffUserId:unassignedMove?null:selectedStaff!.id,...(move?{moveBookingId:move.id}:{}),...range(from,to),durationMinutes:move?(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000:service.durationMinutes,serviceVersion:move?null:service.version};
+      if(!reviewedSelectionMatches(next,service,move))throw new Error("Service changed. Search for availability again.");
       availabilityPath(next);setStart("");setSelection(next);
-      if(selection&&availabilityPath(selection)===availabilityPath(next))void availability.refetch();
+      if(selection&&selection.serviceVersion===next.serviceVersion&&availabilityPath(selection)===availabilityPath(next))void availability.refetch();
     }catch(e){clearSlots();setError(e);}
   };
   const chooseMove=(row:Booking)=>{setRepeatEvery("once");setMove(row);setCancel(null);setServiceId(row.serviceId??"");setStaffId(row.staffUserId??"");setStaffSearch("");setStaffOffset(0);clearSlots();setNotice("");};
-  const ready=!!selection&&!!calendar&&!!service&&!!selectedStaff&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&selection.serviceId===service.id&&selection.staffUserId===selectedStaff.id;
+  const ready=!!selection&&!!calendar&&!!service&&staffChoiceReady&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&selection.calendarId===calendar.id&&reviewedSelectionMatches(selection,service,move)&&selection.staffUserId===staffChoiceId;
+  const serviceReviewChanged=!!selection&&!move&&!services.isFetching&&!reviewedSelectionMatches(selection,service,null);
+  const heldReady=!!held&&!!calendar&&!!selectedStaff&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&calendar.id===held.selection.calendarId&&selectedStaff.id===held.selection.staffUserId&&reviewedSelectionMatches(held.selection,service,null);
   const availableSlots=ready?(availability.data?.slots??[]):[];
   const submitSlot=(event:FormEvent)=>{
     event.preventDefault();
@@ -208,8 +214,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
     event.preventDefault();
     if(!held||holdBusy||pendingRef.current||mutation.isPending)return;
     try{
-      if(!calendar||calendar.id!==held.selection.calendarId||!service||service.id!==held.selection.serviceId||
-        !selectedStaff||selectedStaff.id!==held.selection.staffUserId)throw new Error("Reserved slot no longer matches the current service, calendar or staff.");
+      if(!heldReady)throw new Error("Reserved slot no longer matches the current service, calendar or staff. Release the reservation or wait for expiry, then search again.");
       execute(createHeldOperation(held.receipt,held.selection,{name,email,phone},crypto.randomUUID()));
     }catch(e){setError(e);}
   };
@@ -259,13 +264,17 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <Label className="grid gap-2">Service<select className={selectClass} disabled={locked||!!move||services.isFetching} value={serviceId} onChange={e=>{setupChoicesUsed.current=true;setServiceId(e.target.value);clearSlots();}}><option value="">Select active service</option>{(services.isSuccess?services.data:[]).map(s=><option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} min</option>)}</select></Label>
           {services.isSuccess&&services.data.length===100&&<p className="text-xs text-muted-foreground">First 100 services only.</p>}
           {move&&!service&&<p role="alert">Original service is unavailable in the current catalogue. This booking needs staff review.</p>}
+          {move&&<p className="text-sm">The move keeps the original {(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000}-minute booking length and price.</p>}
+          {unassignedMove?<p role="status">This booking has no assigned staff. Booking staff remains unassigned; any linked visit moves only if the server confirms it can be moved safely.</p>:<>
           <Label className="grid gap-2">Find staff<Input value={staffSearch} maxLength={100} disabled={locked} onChange={e=>{setupChoicesUsed.current=true;setStaffSearch(e.target.value);setStaffOffset(0);if(!move)setStaffId("");clearSlots();}}/></Label>
           <Label className="grid gap-2">Staff<select className={selectClass} disabled={locked||!!move||staff.isFetching} value={selectedStaff?.id??""} onChange={e=>{setupChoicesUsed.current=true;setStaffId(e.target.value);clearSlots();}}><option value="">Select active staff</option>{(staff.isSuccess?staff.data:[]).map(s=><option key={s.id} value={s.id}>{s.name||s.id.slice(0,8)}</option>)}</select></Label>
           {move&&!selectedStaff&&<p className="text-sm">Find the originally assigned staff member in the current active directory.</p>}
           <div className="flex gap-2">{staffOffset>0&&<Button type="button" variant="outline" disabled={locked} onClick={()=>{setupChoicesUsed.current=true;setStaffOffset(staffOffset-100);if(!move)setStaffId("");clearSlots();}}>Previous staff</Button>}{staff.isSuccess&&staff.data.length===100&&staffOffset<100000&&<Button type="button" variant="outline" disabled={locked} onClick={()=>{setupChoicesUsed.current=true;setStaffOffset(staffOffset+100);if(!move)setStaffId("");clearSlots();}}>More staff</Button>}</div>
-          <Button type="submit" disabled={locked||!calendar||!service||!selectedStaff||availability.isFetching||calendars.isFetching||services.isFetching||staff.isFetching}>Find available slots</Button>
+          </>}
+          <Button type="submit" disabled={locked||!calendar||!service||!staffChoiceReady||availability.isFetching||calendars.isFetching||services.isFetching}>Find available slots</Button>
         </form>
         {availability.isFetching&&<p role="status">Checking real availability…</p>}<ErrorNotice error={availability.error}/>
+        {serviceReviewChanged&&!held&&<p role="alert">The service changed since this search. Find available slots again.</p>}
         {ready&&availableSlots.length===0&&!held&&<p>No available slots in this range.</p>}
         {held&&<form className="space-y-3 rounded border p-3" onSubmit={confirmReservation}>
           <h3 className="font-medium">Time reserved temporarily</h3>
@@ -275,8 +284,9 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <Label className="grid gap-2">Email<Input type="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
           <Label className="grid gap-2">Phone<Input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} maxLength={100} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
           <p className="text-xs text-muted-foreground">Email or phone is required. The reservation is only availability, not a confirmed booking.</p>
+          {!heldReady&&<p role="status">The current service, calendar or staff review is unavailable or changed. Confirmation is unavailable; release the reservation or wait for expiry, then search again.</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={holdBusy||!!pending||mutation.isPending}>Confirm reserved booking</Button>
+            <Button type="submit" disabled={!heldReady||holdBusy||!!pending||mutation.isPending}>Confirm reserved booking</Button>
             <Button type="button" variant="outline" disabled={holdBusy||!!pending||mutation.isPending} onClick={()=>void releaseReservation()}>Release reservation</Button>
           </div>
         </form>}
@@ -309,7 +319,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           {row.seriesId&&<Button type="button" variant="outline" disabled={locked||list.isFetching} onClick={()=>{try{seriesReadPath(row.seriesId!);setActiveSeries(row.seriesId!);setSeriesFrom(1);setSeriesReason("");}catch(e){setError(e);}}}>View repeating booking · visit {row.seriesIndex}</Button>}
           {!locked&&!list.isFetching&&bookingQuotesHref(row.id,companyId)&&<Button asChild variant="outline"><a href={bookingQuotesHref(row.id,companyId)!}>View linked quotes</a></Button>}
           {row.status==="confirmed"&&<BookingHandoff scope={{companyId,actorId}} booking={row} disabled={locked||list.isFetching}/>}
-          {row.status==="confirmed"&&<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={locked||list.isFetching||!row.serviceId||!row.staffUserId} onClick={()=>chooseMove(row)}>Move</Button><Button variant="outline" disabled={locked||list.isFetching} onClick={()=>{setCancel(row);setMove(null);clearSlots();setReason("");}}>Cancel booking</Button></div>}
+          {row.status==="confirmed"&&<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={locked||list.isFetching||!row.serviceId} onClick={()=>chooseMove(row)}>Move</Button><Button variant="outline" disabled={locked||list.isFetching} onClick={()=>{setCancel(row);setMove(null);clearSlots();setReason("");}}>Cancel booking</Button></div>}
         </article>)}
         <div className="flex gap-2">{offset>0&&<Button variant="outline" disabled={locked} onClick={()=>setOffset(offset-100)}>Previous</Button>}{list.isSuccess&&list.data.length===100&&offset<1000000&&<Button variant="outline" disabled={locked} onClick={()=>setOffset(offset+100)}>More bookings</Button>}</div>
         {activeSeries&&<section className="space-y-3 rounded border p-3" aria-label="Repeating booking details">

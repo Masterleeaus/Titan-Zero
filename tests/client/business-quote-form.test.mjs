@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyQuote,quotePayload,multilineQuotePayload,taxBasisPoints,quoteActions,quotePath,jobTitle,quoteMoney,quoteRetryKey,readQuoteRetry,clearQuoteRetry,executeQuoteAttempt,quoteDetailPath,checkedReissuePreview} from '../../client/src/lib/business-quote-form.ts';
+import {emptyQuote,quotePayload,multilineQuotePayload,taxBasisPoints,quoteActions,canCreateLinkedJob,canConfirmQuoteStatus,quotePath,jobTitle,quoteMoney,quoteRetryKey,readQuoteRetry,clearQuoteRetry,executeQuoteAttempt,quoteDetailPath,checkedReissuePreview} from '../../client/src/lib/business-quote-form.ts';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
 const fields={...emptyQuote(),clientId:A,serviceId:B,duration:'90',taxPercent:'10.01',notes:' Clean '};
 test('explicit tax uses integer basis points and rejects missing or invalid rates',()=>{
@@ -110,4 +110,22 @@ test('replacement UI requires a fresh reviewed snapshot and has an in-app cancel
   assert.match(page, /JSON\.stringify\(preview\.data\)===JSON\.stringify\(reissueReview\)/);
   assert.match(page, /if\(busy\|\|!reissueCurrent\)return;\s*perform\(\{kind:"reissue",id:quote\.id,version:reissueReview\.bookingVersion\}\)/);
   assert.match(page, /setReissueReview\(null\)\}>Cancel<\/Button>/);
+});
+
+
+test('quote job and status actions respect current review at event time',()=>{
+ const q={status:'approved',workOrderId:null,currency:'AUD'};
+ assert.equal(canCreateLinkedJob(q,false,false),true);
+ assert.equal(canCreateLinkedJob(q,false,true),false);
+ assert.equal(canCreateLinkedJob(q,true,false),false);
+ for(const invalid of [{...q,currency:null},{...q,workOrderId:A},{...q,status:'sent'}])assert.equal(canCreateLinkedJob(invalid,false,false),false);
+ const draft={status:'draft',expiresAt:null},sent={status:'sent',expiresAt:'1970-01-01T00:00:01Z'};
+ assert.equal(canConfirmQuoteStatus(draft,'sent',false,false,0),true);
+ assert.equal(canConfirmQuoteStatus(draft,'sent',false,true,0),false);
+ assert.equal(canConfirmQuoteStatus(sent,'approved',false,false,999),true);
+ assert.equal(canConfirmQuoteStatus(sent,'approved',false,false,1000),false);
+ assert.equal(canConfirmQuoteStatus(sent,'approved',false,true,999),false);
+ assert.equal(canConfirmQuoteStatus(sent,'declined',false,true,999),true);
+ assert.equal(canConfirmQuoteStatus(sent,'expired',false,true,1000),true);
+ assert.equal(canConfirmQuoteStatus(sent,'expired',true,false,1000),false);
 });

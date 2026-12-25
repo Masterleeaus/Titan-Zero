@@ -18,6 +18,36 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 const pluginsDir = path.join(projectRoot, 'plugins');
+function compiledSpecifier(specifier) {
+  if (specifier.endsWith('.ts')) return specifier.slice(0, -3) + '.js';
+  if (/\.(?:js|mjs|cjs|json)$/.test(specifier)) return specifier;
+  return specifier + '.js';
+}
+
+let typescript;
+async function rewriteModuleSpecifiers(filename, content) {
+  // Both build/preparation entry points install the pinned TypeScript dev dependency.
+  // Load it only when a TypeScript plugin is actually compiled.
+  const ts = typescript ??= (await import('typescript')).default;
+  const source = ts.createSourceFile(filename, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  if (source.parseDiagnostics.length) throw new Error('Compiled plugin JavaScript is not parseable');
+  const edits = [];
+  function record(node) {
+    if (!node || !ts.isStringLiteral(node) || !/^\.\.?\//.test(node.text)) return;
+    const compiled = compiledSpecifier(node.text);
+    if (compiled !== node.text) edits.push({ start: node.getStart(source), end: node.end, text: JSON.stringify(compiled) });
+  }
+  function visit(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) record(node.moduleSpecifier);
+    else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) record(node.arguments[0]);
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  for (const edit of edits.sort((a, b) => b.start - a.start)) {
+    content = content.slice(0, edit.start) + edit.text + content.slice(edit.end);
+  }
+  return content;
+}
 
 console.log('╔════════════════════════════════════════════════════════════╗');
 console.log('║     Building Plugin Backend (TypeScript → JavaScript)      ║');
@@ -136,30 +166,8 @@ for (const pluginName of plugins) {
         }
         let content = fs.readFileSync(jsFile, 'utf-8');
         
-        // Add .js extension to relative imports that don't have an extension
-        // Match: from "./path" or from "../path" (not from "package")
-        content = content.replace(
-          /from\s+["'](\.\.?\/[^"']+)["']/g,
-          (match, importPath) => {
-            // Skip if already has .js or .json extension
-            if (importPath.endsWith('.js') || importPath.endsWith('.json')) {
-              return match;
-            }
-            return `from "${importPath}.js"`;
-          }
-        );
-        
-        // Also handle dynamic imports
-        content = content.replace(
-          /import\s*\(\s*["'](\.\.?\/[^"']+)["']\s*\)/g,
-          (match, importPath) => {
-            if (importPath.endsWith('.js') || importPath.endsWith('.json')) {
-              return match;
-            }
-            return `import("${importPath}.js")`;
-          }
-        );
-        
+        content = await rewriteModuleSpecifiers(jsFile, content);
+
         fs.writeFileSync(jsFile, content, 'utf-8');
         console.log(`   ✓ ${relativePath}`);
       } catch (err) {

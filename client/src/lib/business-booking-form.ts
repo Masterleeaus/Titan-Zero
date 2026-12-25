@@ -6,7 +6,15 @@ const ID = /^[A-Za-z0-9-]{1,64}$/;
 export type Calendar = { id: number; name: string; timezone: string };
 export type Slot = { start: string; end: string };
 export type Booking = { id: string; calendarId: number; startsAt: string; endsAt: string; status: "confirmed" | "waitlisted" | "cancelled"; version: number; staffUserId: string | null; serviceId: string | null; serviceVersion: number | null; seriesId?: string | null; seriesIndex?: number | null; priceCents: number | null; currency: string | null };
-export type Selection = { calendarId: number; serviceId: string; staffUserId: string; from: string; to: string; durationMinutes: number };
+export type Selection = { calendarId: number; serviceId: string; staffUserId: string | null; from: string; to: string; durationMinutes: number; moveBookingId?: string };
+// Catalogue review is local UI state only; do not send the version to the availability or booking API.
+export type ReviewedSelection = Selection & { serviceVersion: number | null };
+export function reviewedSelectionMatches(s: ReviewedSelection, service: {id:string;version:number;durationMinutes:number;active:boolean}|undefined, move: Booking|null): boolean {
+  if(!service||!service.active||s.serviceId!==service.id)return false;
+  // A move preserves the existing appointment length, even when the catalogue has changed.
+  if(move)return s.moveBookingId===move.id&&s.serviceVersion===null&&move.serviceId===s.serviceId&&move.calendarId===s.calendarId&&move.staffUserId===s.staffUserId&&Date.parse(move.endsAt)-Date.parse(move.startsAt)===s.durationMinutes*60000;
+  return s.moveBookingId===undefined&&s.staffUserId!==null&&Number.isSafeInteger(s.serviceVersion)&&Number(s.serviceVersion)>0&&s.serviceVersion===service.version&&s.durationMinutes===service.durationMinutes;
+}
 export type Availability = { calendarId: number; timezone: string; durationMinutes: number; from: string; to: string; slots: Slot[] };
 export type Operation = { method: "POST" | "PATCH"; path: string; body: Record<string, unknown>; key: string };
 export type HoldRequest = { calendarId:number;staffUserId:string;startsAt:string;endsAt:string };
@@ -14,7 +22,7 @@ export type BookingHold = HoldRequest & { id:string;expiresAt:string };
 export const bookingHoldsPath = bookingBase + "/holds";
 export function holdRequest(a:Availability,s:Selection,timezone:string,start:string):HoldRequest {
   availabilityPath(s);
-  return {calendarId:s.calendarId,staffUserId:s.staffUserId,...selectedSlot(a,s,timezone,start)};
+  return {calendarId:s.calendarId,staffUserId:newBookingStaff(s),...selectedSlot(a,s,timezone,start)};
 }
 export function verifyHoldReceipt(raw:BookingHold,requested:HoldRequest,now=Date.now()):BookingHold {
   if(!raw||!validId(raw.id)||raw.calendarId!==requested.calendarId||raw.staffUserId!==requested.staffUserId||
@@ -57,10 +65,12 @@ export function calendarRows(rows: Calendar[]) {
   return rows;
 }
 export function availabilityPath(s: Selection) {
-  if (!validCalendar(s.calendarId) || !validId(s.serviceId) || !validId(s.staffUserId) || !Number.isInteger(s.durationMinutes) || s.durationMinutes < 5 || s.durationMinutes > 480) throw new Error("Select a calendar, service and active staff member.");
+  const moving=s.moveBookingId!==undefined;
+  if (!validCalendar(s.calendarId) || !validId(s.serviceId) || !Number.isInteger(s.durationMinutes) || s.durationMinutes < 5 || s.durationMinutes > 480 ||
+    (moving ? (typeof s.moveBookingId!=="string"||!ID.test(s.moveBookingId)||(s.staffUserId!==null&&(typeof s.staffUserId!=="string"||!validId(s.staffUserId)))) : (typeof s.staffUserId!=="string"||!validId(s.staffUserId)))) throw new Error("Select a calendar, service and active staff member.");
   const span = epoch(s.to) - epoch(s.from);
   if (span <= 0 || span > 31 * 86400000) throw new Error("Invalid availability range.");
-  return bookingBase + "/availability?" + new URLSearchParams({calendar_id:String(s.calendarId),service_id:s.serviceId,staff_user_id:s.staffUserId,duration_minutes:String(s.durationMinutes),from:s.from,to:s.to});
+  return bookingBase + "/availability?" + new URLSearchParams({calendar_id:String(s.calendarId),...(!moving?{service_id:s.serviceId}:{}),...(s.staffUserId!==null?{staff_user_id:s.staffUserId}:{}),duration_minutes:String(s.durationMinutes),from:s.from,to:s.to});
 }
 export function listPath(calendarId: number, from: string, to: string, offset: number) {
   if (!validCalendar(calendarId) || !Number.isInteger(offset) || offset < 0 || offset > 1000000) throw new Error("Invalid booking list.");
@@ -101,19 +111,24 @@ function bookingContact(contact:{name:string;email:string;phone:string}) {
   if (!name || name.length>200 || (!email&&!phone) || email.length>254 || phone.length>100 || (email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error("Enter a customer name and valid email or phone.");
   return Object.freeze({customer_name:name,...(email?{customer_email:email}:{}),...(phone?{customer_phone:phone}:{})});
 }
+function newBookingStaff(s:Selection):string {
+  if(s.moveBookingId!==undefined||typeof s.staffUserId!=="string"||!validId(s.staffUserId))throw new Error("Select active staff for a new booking.");
+  return s.staffUserId;
+}
 export function createOperation(a: Availability,s: Selection,timezone: string,start: string,contact: {name:string;email:string;phone:string},key:string) {
-  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId:s.staffUserId,...selectedSlot(a,s,timezone,start),status:"confirmed",metadata:bookingContact(contact)},key);
+  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId:newBookingStaff(s),...selectedSlot(a,s,timezone,start),status:"confirmed",metadata:bookingContact(contact)},key);
 }
 export function createHeldOperation(held:BookingHold,s:Selection,contact:{name:string;email:string;phone:string},key:string,now=Date.now()) {
   availabilityPath(s);
-  const checked=verifyHoldReceipt(held,{calendarId:s.calendarId,staffUserId:s.staffUserId,startsAt:held.startsAt,endsAt:held.endsAt},now);
+  const staffUserId=newBookingStaff(s);
+  const checked=verifyHoldReceipt(held,{calendarId:s.calendarId,staffUserId,startsAt:held.startsAt,endsAt:held.endsAt},now);
   if(epoch(checked.startsAt)<epoch(s.from)||epoch(checked.endsAt)>epoch(s.to)||
     epoch(checked.endsAt)-epoch(checked.startsAt)!==s.durationMinutes*60_000)throw new Error("Reserved slot no longer matches the booking selection.");
-  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId:s.staffUserId,startsAt:checked.startsAt,endsAt:checked.endsAt,holdId:checked.id,status:"confirmed",metadata:bookingContact(contact)},key);
+  return stableOperation("POST",bookingsPath,{calendarId:s.calendarId,serviceId:s.serviceId,staffUserId,startsAt:checked.startsAt,endsAt:checked.endsAt,holdId:checked.id,status:"confirmed",metadata:bookingContact(contact)},key);
 }
 export function moveOperation(b:Booking,a:Availability,s:Selection,timezone:string,start:string,key:string) {
   bookingRows([b],s.calendarId);
-  if (b.status!=="confirmed" || b.serviceId!==s.serviceId || b.staffUserId!==s.staffUserId || epoch(b.endsAt)-epoch(b.startsAt)!==s.durationMinutes*60000) throw new Error("Reload the original booking and choose its service, staff and duration.");
+  if (s.moveBookingId!==b.id || b.status!=="confirmed" || b.serviceId!==s.serviceId || b.staffUserId!==s.staffUserId || epoch(b.endsAt)-epoch(b.startsAt)!==s.durationMinutes*60000) throw new Error("Reload the original booking and choose its service, staff and duration.");
   return stableOperation("PATCH",bookingPath(b.id),{...selectedSlot(a,s,timezone,start),expectedVersion:b.version},key);
 }
 export function cancelOperation(b:Booking,reason:string,key:string) {

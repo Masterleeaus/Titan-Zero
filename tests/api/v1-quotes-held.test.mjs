@@ -44,3 +44,27 @@ test('only the held handler is wired and the OpenAPI copy excludes all quote rou
   assert.ok(doc.paths['/api/v1/bookings/{bookingId}']);
   assert.ok(doc.paths['/api/v1/services']);
 });
+
+test('v1 invoice creation remains unmounted until quote and immutable receipt gates are reviewed',()=>{
+ const source=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+ const doc=JSON.parse(source('../../docs/api/openapi-v1.json'));
+ assert.ok(doc.paths['/api/v1/invoices']?.get);assert.equal(Object.hasOwn(doc.paths['/api/v1/invoices'],'post'),false);
+ const invoices=source('../../server/api/v1/resources/invoices.ts');
+ assert.doesNotMatch(invoices,/\boperationId:\s*['"]createInvoice['"]|\bcreateServiceInvoice\b/);
+});
+
+test('v1 bookings remain read-only while booking receipt authority is held', () => {
+  const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const routes = source('../../server/api/v1/routes.ts');
+  assert.doesNotMatch(routes, /booking-writes\.ts|\.\.\.bookingWriteRoutes\b/);
+  const doc = JSON.parse(source('../../docs/api/openapi-v1.json'));
+  const paths = Object.fromEntries(Object.entries(doc.paths)
+    .filter(([path]) => path.startsWith('/api/v1/bookings') || path.startsWith('/api/v1/calendars'))
+    .map(([path, methods]) => [path, Object.keys(methods)]));
+  assert.deepEqual(paths, {
+    '/api/v1/calendars': ['get'],
+    '/api/v1/calendars/{calendarId}/availability': ['get'],
+    '/api/v1/calendars/{calendarId}/bookings': ['get'],
+    '/api/v1/bookings/{bookingId}': ['get'],
+  });
+});

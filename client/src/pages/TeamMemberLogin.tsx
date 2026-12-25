@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,7 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useBranding } from "@/components/BrandingProvider";
 import { Eye, EyeOff, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "wouter";
-import TeamAuth from "@/lib/team-auth";
+import { AuthUnavailableError } from "@/lib/auth-transport";
+import { captureTeamLoginScope, persistTeamLogin, requestTeamLogin } from "@/lib/team-login-flow";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -22,7 +22,6 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function TeamMemberLogin() {
-  const [, setLocation] = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -36,31 +35,17 @@ export default function TeamMemberLogin() {
   const handleLogin = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/team/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        credentials: "include",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Login failed");
-      }
-
-      if (result.token) {
-        TeamAuth.setToken(result.token);
-        TeamAuth.setMember(result.member);
-        TeamAuth.setTeam(result.team);
-      }
+      const scope = captureTeamLoginScope();
+      if (scope.team !== null) throw new AuthUnavailableError("Sign out of your current team session before signing in again.");
+      const result = await requestTeamLogin("user", data);
+      const member = persistTeamLogin(result, data.email, "user", scope);
 
       toast({ 
         title: "Welcome!", 
-        description: `Logged in as ${result.member?.name || result.member?.email}` 
+        description: `Logged in as ${member.name || member.email}` 
       });
 
-      setLocation("/app");
+      window.location.assign("/app");
     } catch (error: unknown) {
       toast({ 
         title: "Login failed", 

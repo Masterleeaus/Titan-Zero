@@ -259,6 +259,48 @@ test('mounted signed create: nonce, scoped canonical receipt, rollback, rotation
   assert.equal((await manage('GET',E,'admin-a')).status,403);
 
   assert.equal((await counts()).bookings,2);assert.equal((await counts()).receipts,2);
+
+  // Connected Free promises the catalogue's offered slot length, even for hourly services.
+  // A service update races a new stale-slot create against the same scoped source row. Exact receipt replay remains first.
+  const hourlyId=(await restricted(async db=>(await db.query("INSERT INTO business_services(company_id,name,pricing_mode,rate_cents,currency,duration_minutes) VALUES($1,'Synthetic duration race','hourly',12000,'AUD',60) RETURNING id",[A])).rows[0].id));
+  const hourly={...body,idempotency_key:randomUUID(),booking:{...booking,service_id:hourlyId,starts_at:'2027-02-05T10:00:00Z',ends_at:'2027-02-05T11:00:00Z'}};
+  const hourlyFirst=await call(hourly,{key:rotated});assert.equal(hourlyFirst.status,200);
+  const priced=async id=>(await pool.query('SELECT price_cents, service_version, extract(epoch from ends_at-starts_at)::int elapsed FROM chatbot_appointments WHERE id=$1',[id])).rows[0];
+  assert.deepEqual(await priced(hourlyFirst.data.booking.id),{price_cents:12000,service_version:1,elapsed:3600});
+  const beforeDurationRace=await counts(),beforeDurationEvents=events.length;
+  const staleDuration={...hourly,idempotency_key:randomUUID(),booking:{...hourly.booking,starts_at:'2027-02-05T12:00:00Z',ends_at:'2027-02-05T13:00:00Z'}};
+  const writer=await pool.connect();let pendingDuration,updated=false,blocked=false;
+  try{
+   await writer.query('BEGIN');
+   const writerPid=(await writer.query('SELECT pg_backend_pid() pid')).rows[0].pid;
+   await writer.query('SET LOCAL ROLE desk_app');
+   await writer.query("SELECT set_config('app.company_id',$1,true)",[A]);
+   const changed=await writer.query('UPDATE business_services SET duration_minutes=90,rate_cents=15000,version=version+1 WHERE company_id=$1 AND id=$2 AND version=1',[A,hourlyId]);
+   assert.equal(changed.rowCount,1);
+   pendingDuration=call(staleDuration,{key:rotated});
+   void pendingDuration.catch(()=>{});
+   // Inspect only the disposable test sessions. The booking must be blocked specifically on its catalogue SHARE read.
+   for(let i=0;i<160;i++){
+    const observed=await pool.query("SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND $1=ANY(pg_blocking_pids(pid)) AND lower(query) LIKE '%business_services%' AND lower(query) LIKE '%for share%') blocked",[writerPid]);
+    if(observed.rows[0].blocked){blocked=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,25));
+   }
+   assert.equal(blocked,true,'signed booking must wait for the scoped catalogue row update');
+   await writer.query('COMMIT');updated=true;
+  }finally{
+   if(!updated)await writer.query('ROLLBACK').catch(()=>{});
+   writer.release();
+   if(!updated&&pendingDuration)await pendingDuration.catch(()=>{});
+  }
+  const staleResult=await pendingDuration;assert.equal(staleResult.status,422);assert.equal(staleResult.data.error,'booking_refused');
+  assert.deepEqual(await counts(),beforeDurationRace);assert.equal(events.length,beforeDurationEvents);
+  const hourlyReplay=await call(hourly,{key:rotated});assert.equal(hourlyReplay.status,200);assert.deepEqual(hourlyReplay.data.booking,hourlyFirst.data.booking);
+  const altered=await call({...hourly,booking:{...hourly.booking,ends_at:'2027-02-05T11:30:00Z'}},{key:rotated});assert.equal(altered.status,409);
+  assert.deepEqual(await priced(hourlyFirst.data.booking.id),{price_cents:12000,service_version:1,elapsed:3600});
+  const freshDuration=await call({...staleDuration,idempotency_key:randomUUID(),booking:{...staleDuration.booking,ends_at:'2027-02-05T13:30:00Z'}},{key:rotated});
+  assert.equal(freshDuration.status,200);assert.deepEqual(await priced(freshDuration.data.booking.id),{price_cents:22500,service_version:2,elapsed:5400});
+  const afterDurationRace=await counts();assert.equal(afterDurationRace.bookings,beforeDurationRace.bookings+1);assert.equal(afterDurationRace.receipts,beforeDurationRace.receipts+1);assert.equal(events.length,beforeDurationEvents+1);
+  t.diagnostic('FRONT_DESK_DURATION_DRIFT_OK: row lock waited for catalogue update; stale new signed create denied, exact receipt retained, current duration accepted');
   env.TZFD_BOOKING_ENABLED='false';
   assert.equal((await call(body,{key:rotated})).status,503);
   assert.equal((await listCatalogue({key:rotated})).status,503);

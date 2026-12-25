@@ -11,9 +11,10 @@
  */
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { AuthStorage } from "./auth-storage";
-import { checkedWorkspaceAuthorization } from "./workspace-company-request";
+import { checkedWorkspaceAuthorization, sameNativeRefreshScope, sameNativeRequestScope } from "./workspace-company-request";
 
-import { createRefreshController, withAuthDeadline } from "./auth-transport";
+import { AuthUnavailableError, createRefreshController, isAuthSessionEnded, withAuthDeadline } from "./auth-transport";
+import { markTerminalScope, terminalScope } from "./terminal-session-scope";
 
 const refreshController = createRefreshController(AuthStorage);
 const refreshAccessToken = refreshController.refresh;
@@ -30,9 +31,47 @@ const isSessionValidation = (url: string) => ["/api/auth/me","/api/admin/team/au
 // already refreshed it. Retry with the newer header rather than rotate again.
 async function refreshFor401(sentHeader: string | null): Promise<boolean> {
   const current = AuthStorage.getAuthHeader();
-  if (!current || AuthStorage.isTeamMember()) return false;
-  if (current !== sentHeader && !AuthStorage.isTokenExpired()) return true;
+  if (AuthStorage.isTeamMember()) {
+    if (current !== sentHeader) throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+    return false;
+  }
+  if (!current) return false;
+  if (current !== sentHeader) {
+    if (!sameNativeRequestScope(sentHeader, current)) throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+    if (!AuthStorage.isTokenExpired()) return true;
+  }
   return refreshAccessToken();
+}
+
+// Preserve the identity of the request that was started, even if the session
+// refresh or a concurrent login finishes before its first fetch.
+function captureRequestAuth() {
+  const team = AuthStorage.getTeamToken();
+  if (team) return { header: `Bearer ${team}`, team: true };
+  const token = AuthStorage.getToken();
+  return { header: token ? `Bearer ${token}` : null, team: false };
+}
+function checkResponseScope(header: string | null, originalTeam: boolean) {
+  const after = captureRequestAuth();
+  if (after.header === header && after.team === originalTeam) return;
+  if (!originalTeam && !after.team && sameNativeRequestScope(header, after.header)) return;
+  throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+}
+function nativeTerminalError<T extends Error>(error: T, sentHeader: string | null, sentTeam: boolean): T {
+  const scope = terminalScope(AuthStorage);
+  if (sentTeam || scope.team !== null || (scope.native !== null && `Bearer ${scope.native}` !== sentHeader)) {
+    throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+  }
+  return markTerminalScope(error, scope);
+}
+function checkedInitialHeader(before: ReturnType<typeof captureRequestAuth>, valid: boolean, sessionRead: boolean, refreshWasNeeded: boolean): string | null {
+  const after = captureRequestAuth();
+  if (before.header === after.header && before.team === after.team) return after.header;
+  if (!before.team && !after.team && (sameNativeRequestScope(before.header, after.header) || (valid && refreshWasNeeded && sameNativeRefreshScope(before.header, after.header)))) return after.header;
+  // Definitive session loss must still let the canonical GET validation return
+  // its normal unauthenticated response rather than retry under a new account.
+  if (sessionRead && !valid && !after.header) return null;
+  throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
 }
 
 async function ensureValidToken(): Promise<boolean> {
@@ -139,9 +178,16 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
   options?: { expectedCompanyId: string; expectedActorId?: string; idempotencyKey?: string },
+  signal?: AbortSignal,
 ): Promise<Response> {
+  const checkAbort = () => { if (signal?.aborted) throw new DOMException("Request cancelled", "AbortError"); };
+  checkAbort();
   const bootstrap = method === 'GET' && isPublicBootstrap(url) && !options;
-  if (!bootstrap) await ensureValidToken();
+  const before = bootstrap ? null : captureRequestAuth();
+  const refreshWasNeeded = !!before?.header && !before.team && AuthStorage.isTokenExpired();
+  const valid = bootstrap ? false : await ensureValidToken();
+  checkAbort();
+  const initialHeader = before ? checkedInitialHeader(before, valid, method === "GET" && isSessionValidation(url), refreshWasNeeded) : null;
   
   const headers: Record<string, string> = {};
   
@@ -154,36 +200,51 @@ export async function apiRequest(
     headers["Idempotency-Key"] = options.idempotencyKey;
   }
 
-  const captureAuthorization = () => {
-    const header = bootstrap ? null : AuthStorage.getAuthHeader();
+  const captureAuthorization = (header: string | null) => {
     if (options) headers["Authorization"] = checkedWorkspaceAuthorization(header, options.expectedCompanyId, options.expectedActorId);
     else if (header) headers["Authorization"] = header;
+    else delete headers["Authorization"];
   };
-  captureAuthorization();
-  const sentHeader = headers['Authorization'] ?? null;
+  captureAuthorization(initialHeader);
+  let sentHeader = headers['Authorization'] ?? null;
+  let sentTeam = !!before?.team && sentHeader !== null;
 
   let res = await fetch(url, {
     method,
     headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
+    signal,
   });
+  checkAbort();
 
   // Try token refresh on 401 if user is authenticated (refresh token is in HttpOnly cookie)
   if (!bootstrap && res.status === 401 && AuthStorage.isAuthenticated()) {
     const refreshed = await refreshFor401(sentHeader);
+    checkAbort();
     if (refreshed) {
-      captureAuthorization();
+      const retry = captureRequestAuth();
+      if (retry.team || !sameNativeRequestScope(sentHeader,retry.header)) throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+      captureAuthorization(retry.header);
+      sentHeader = retry.header; sentTeam = false;
       res = await fetch(url, {
         method,
         headers,
         body: data ? JSON.stringify(data) : undefined,
         credentials: "include",
+        signal,
       });
     }
   }
 
-  await throwIfResNotOk(res);
+  checkAbort();
+  if (!bootstrap && (res.status !== 401 || AuthStorage.isAuthenticated())) checkResponseScope(sentHeader, sentTeam);
+  try { await throwIfResNotOk(res); }
+  catch (error) {
+    if (!bootstrap && (res.status !== 401 || AuthStorage.isAuthenticated())) checkResponseScope(sentHeader, sentTeam);
+    throw error;
+  }
+  checkAbort();
   return res;
 }
 
@@ -195,32 +256,49 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey, signal }) => {
     const url = queryKey.join("/") as string;
     const bootstrap = isPublicBootstrap(url);
-    if (!bootstrap) await ensureValidToken();
+    const before = bootstrap ? null : captureRequestAuth();
+    const refreshWasNeeded = !!before?.header && !before.team && AuthStorage.isTokenExpired();
+    const valid = bootstrap ? false : await ensureValidToken();
+    const initialHeader = before ? checkedInitialHeader(before, valid, isSessionValidation(url), refreshWasNeeded) : null;
     const headers: Record<string, string> = {};
-    const captureHeader = () => {
-      const header = bootstrap ? null : AuthStorage.getAuthHeader();
+    const captureHeader = (header: string | null) => {
       if (header) headers.Authorization = header; else delete headers.Authorization;
       return header;
     };
-    let sentHeader = captureHeader();
+    let sentHeader = captureHeader(initialHeader);
+    let sentTeam = !!before?.team && sentHeader !== null;
     const request = async (requestSignal?: AbortSignal) => {
       const res = await fetch(url, { headers, credentials: "include", signal: requestSignal });
       // Body reads are part of the deadline. An incomplete JSON response must
       // not leave a protected route waiting forever after headers arrive.
       if (res.status === 401) return { res, value: null };
-      await throwIfResNotOk(res);
-      return { res, value: await res.json() };
+      if (!bootstrap) checkResponseScope(sentHeader, sentTeam);
+      try { await throwIfResNotOk(res); }
+      catch (error) {
+        if (!bootstrap) checkResponseScope(sentHeader, sentTeam);
+        if (url.split("?")[0] === "/api/auth/me" && error instanceof Error && isAuthSessionEnded(error)) throw nativeTerminalError(error, sentHeader, sentTeam);
+        throw error;
+      }
+      const value = await res.json();
+      if (!bootstrap) checkResponseScope(sentHeader, sentTeam);
+      return { res, value };
     };
     const run = () => isSessionValidation(url) ? withAuthDeadline(request, undefined, signal) : request(signal);
     let result = await run();
     if (!bootstrap && result.res.status === 401 && AuthStorage.isAuthenticated()) {
       const refreshed = await refreshFor401(sentHeader);
-      if (refreshed) { sentHeader = captureHeader(); result = await run(); }
+      if (refreshed) {
+        const retry = captureRequestAuth();
+        if (retry.team || !sameNativeRequestScope(sentHeader,retry.header)) throw new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+        sentHeader = captureHeader(retry.header); sentTeam = false; result = await run();
+      }
     }
     if (result.res.status === 401) {
+      if (!bootstrap && AuthStorage.isAuthenticated()) checkResponseScope(sentHeader, sentTeam);
       if (unauthorizedBehavior === "returnNull") return null;
       // 401 is terminal regardless of whether its response body finishes.
-      throw new ApiError(HTTP_STATUS_MESSAGES[401], 401);
+      const error = new ApiError(HTTP_STATUS_MESSAGES[401], 401);
+      throw url.split("?")[0] === "/api/auth/me" ? nativeTerminalError(error, sentHeader, sentTeam) : error;
     }
     return result.value;
   };

@@ -1,3 +1,4 @@
+import { readNativeVisitMarker, prepareNativeVisit, confirmNativeVisit, sameNativeVisitMarker, type NativeVisitMarker } from "@/lib/native-visit-recovery";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { bookingToPaymentView } from "@/lib/booking-to-payment-view";
 import { dispatchPreviewPath, validatedDispatchCandidate, dispatchReasons, type DispatchScope } from "@/lib/visit-dispatch-preview";
@@ -214,7 +215,7 @@ function JobWorkloadSummary({workload:w}:{workload:JobWorkload}){
     <p className="text-xs text-muted-foreground">Counts open visits only (completed and cancelled visits are left out). This is scheduled effort, not staff capacity, availability or permission to assign.</p>
   </section>;
 }
-function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;actorId:string;busy:boolean;perform:(op:Operation)=>void;uncertain:boolean;acknowledge:()=>void}){
+function JobDetails({job,actorId,busy,perform,uncertain,recoveryBlocked}:{job:Job;actorId:string;busy:boolean;perform:(op:Operation)=>void;uncertain:boolean;recoveryBlocked:boolean}){
   const [start,setStart]=useState("");
   const [end,setEnd]=useState("");
   const [error,setError]=useState<Error|null>(null);
@@ -234,7 +235,7 @@ function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;ac
   const actions=page&&page.jobStatus===job.status&&!visits.isFetching?page.actions:[];
   const verifiedCustomer=customer.isSuccess&&customer.isFetchedAfterMount?customer.data:null;
   const property=verifiedCustomer?.properties.find(p=>p.id===job.propertyId);
-  const schedule=(e:FormEvent)=>{e.preventDefault();setError(null);try{if(!busy&&!uncertain)perform({kind:"visit-create",jobId:job.id,body:visitInterval(start,end)});}catch(e){setError(e instanceof Error?e:new Error("Invalid schedule"));}};
+  const schedule=(e:FormEvent)=>{e.preventDefault();setError(null);try{if(!busy&&!recoveryBlocked)perform({kind:"visit-create",jobId:job.id,body:visitInterval(start,end)});}catch(e){setError(e instanceof Error?e:new Error("Invalid schedule"));}};
   return <div className="space-y-5">
     <Card className="space-y-3 p-4 md:p-6">
       <h2 className="text-lg font-semibold break-words">{job.title}</h2><p className="capitalize">{job.status.replaceAll("_"," ")}</p>
@@ -263,15 +264,19 @@ function JobDetails({job,actorId,busy,perform,uncertain,acknowledge}:{job:Job;ac
         {offset+rows.length<page.total&&offset<100000&&<Button variant="outline" disabled={busy||visits.isFetching} onClick={()=>{setConfirm(null);setOffset(offset+100);}}>More visits</Button>}
       </div>}
       {page&&page.jobStatus!==job.status&&<p role="status" className="text-sm">Job status changed. Refresh the workspace before making changes.</p>}
-      {!jobClosed(job.status)&&<form onSubmit={schedule} className="space-y-3 border-t pt-4">
+      {(!jobClosed(job.status)||uncertain)&&<form onSubmit={schedule} className="space-y-3 border-t pt-4">
         <h3 className="font-semibold">Add a visit</h3><p className="text-xs text-muted-foreground">Times use your device's local timezone. Check staff and calendar availability before adding a visit; this form does not reserve a booking slot.</p>
         <Label className="grid gap-2">Start<Input type="datetime-local" value={start} onChange={e=>setStart(e.target.value)} required className="h-11"/></Label>
         <Label className="grid gap-2">End<Input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)} required className="h-11"/></Label>
         <ErrorNotice error={error}/>
-        {uncertain?<div className="space-y-2"><p role="alert">Visit creation could not be confirmed. Check the refreshed visit list before attempting another creation.</p><Button type="button" variant="outline" disabled={busy} onClick={async()=>{const result=await visits.refetch();if(result.isSuccess){try{verifyScope({companyId:job.companyId,actorId});if(window.confirm("I checked the visit list and am ready to continue."))acknowledge();}catch(e){setError(e instanceof Error?e:new Error("Session changed."));}}}}>Refresh and reconcile</Button></div>:<Button type="submit" disabled={busy||!page||page.jobStatus!==job.status||visits.isFetching}>Add visit</Button>}
+        {uncertain?<div className="space-y-2"><p role="alert">A prior visit creation is unresolved. Re-enter the exact original start and end to retry the same request. Do not create a different visit; seek support if the original receipt cannot be verified.</p><Button type="submit" disabled={busy||recoveryBlocked||!page||page.jobStatus!==job.status||visits.isFetching}>Retry exact visit</Button></div>:<Button type="submit" disabled={busy||!page||page.jobStatus!==job.status||visits.isFetching}>Add visit</Button>}
       </form>}
     </Card>
   </div>;
+}
+function loadVisitRecovery(companyId:string,actorId:string){
+  try{return {marker:readNativeVisitMarker(window.localStorage,{companyId,actorId}),error:null as string|null};}
+  catch(e){return {marker:null,error:e instanceof Error?e.message:"Visit recovery unavailable."};}
 }
 function Workspace({companyId,actorId}:{companyId:string;actorId:string}){
   const client=useQueryClient();
@@ -279,16 +284,29 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}){
   const scope={companyId,actorId};
   const [scopeLost,setScopeLost]=useState(false);
   const writing=useRef(false);
+  const [preparing,setPreparing]=useState(false);
   useEffect(()=>{
     const check=()=>{try{verifyScope({companyId,actorId});}catch{setScopeLost(true);}};
     check();window.addEventListener("storage",check);window.addEventListener("focus",check);
     return()=>{window.removeEventListener("storage",check);window.removeEventListener("focus",check);};
   },[companyId,actorId]);
-  const [selected,setSelected]=useState<string|null>(()=>linkedRecord(window.location.search,companyId));
+  const [recovery,setRecovery]=useState(()=>loadVisitRecovery(companyId,actorId));
+  const uncertain=!!recovery.marker||!!recovery.error;
+  const [selected,setSelected]=useState<string|null>(()=>recovery.marker?.jobId??linkedRecord(window.location.search,companyId));
+  useEffect(()=>{
+    const checkRecovery=()=>{
+      if(writing.current)return;
+      const current=loadVisitRecovery(companyId,actorId);
+      setRecovery(prior=>prior.error?prior:current);
+      if(current.marker)setSelected(current.marker.jobId);
+    };
+    window.addEventListener("storage",checkRecovery);
+    window.addEventListener("focus",checkRecovery);
+    return()=>{window.removeEventListener("storage",checkRecovery);window.removeEventListener("focus",checkRecovery);};
+  },[companyId,actorId]);
   const [filter,setFilter]=useState("all");
   const [reference,setReference]=useState(selected??"");
   const [referenceError,setReferenceError]=useState<Error|null>(null);
-  const [uncertain,setUncertain]=useState(false);
   const list=useQuery({queryKey:key,queryFn:async()=>scopedRows((await read<{data:Job[]}>(jobsPath,scope)).data,companyId),enabled:!scopeLost,retry:false,staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
   const detail=useQuery({queryKey:[...key,"detail",selected],enabled:!scopeLost&&!!selected,retry:false,staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true,
     queryFn:async()=>verifiedJobDetail((await read<{data:unknown}>(jobDetailPath(selected!),scope)).data,companyId,selected!)});
@@ -296,32 +314,56 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}){
   // The render and mutation gates below still block writes until the refresh settles.
   const job=detail.isSuccess&&detail.isFetchedAfterMount?detail.data:undefined;
   const refresh=()=>Promise.all([client.invalidateQueries({queryKey:["business-jobs",companyId]}),client.invalidateQueries({queryKey:["business-visits",companyId]}),client.invalidateQueries({queryKey:["business-quotes",companyId]}),client.invalidateQueries({queryKey:["business-job-completion-review",companyId,actorId]}),client.invalidateQueries({queryKey:["business-job-financial",companyId,actorId]}),client.invalidateQueries({queryKey:["booking-to-payment",companyId,actorId]})]);
-  const mutation=useMutation({mutationFn:async(op:Operation)=>{
+  const mutation=useMutation({mutationFn:async({op,marker}:{op:Operation;marker:NativeVisitMarker|null})=>{
     verifyScope(scope);
     const request=jobMutationRequest(op);
-    const body=await(await apiRequest(request.method,request.path,request.body,{expectedCompanyId:companyId,expectedActorId:actorId})).json() as {data:unknown};
+    if(op.kind==="visit-create"){
+      if(!marker||!sameNativeVisitMarker(readNativeVisitMarker(window.localStorage,scope),marker))throw Error("Visit recovery changed before submission. Reconcile before continuing.");
+    }
+    const body=await(await apiRequest(request.method,request.path,request.body,{expectedCompanyId:companyId,expectedActorId:actorId,...(marker?{idempotencyKey:marker.key}:{})})).json() as {data:unknown};
     verifyScope(scope);
     verifyJobMutationReceipt(body.data,companyId,op);
-  },onSuccess:async()=>{await refresh();},onError:async(_error,op)=>{if(op.kind==="visit-create")setUncertain(true);await refresh();},onSettled:()=>{writing.current=false;},retry:false});
+    if(marker){await confirmNativeVisit(window.localStorage,scope,marker);setRecovery({marker:null,error:null});}
+  },onSuccess:async()=>{try{await refresh();}catch{/* A verified receipt is not reversed by a refresh failure. */}},onError:async(_error,{marker})=>{
+    if(marker){
+      const latest=loadVisitRecovery(companyId,actorId);
+      setRecovery(sameNativeVisitMarker(latest.marker,marker)?latest:{marker,error:"Visit recovery storage changed. Do not create another visit; seek support."});
+    }
+    try{await refresh();}catch{/* Keep recovery state even if the list cannot refresh. */}
+  },onSettled:()=>{writing.current=false;},retry:false});
   const perform=(op:Operation)=>{
-    if(writing.current||mutation.isPending||uncertain||scopeLost||!job||job.id!==op.jobId||detail.isFetching||list.isFetching)return;
-    try{verifyScope(scope);}catch{setScopeLost(true);return;}
-    writing.current=true;mutation.mutate(op);
+    if(writing.current||mutation.isPending||recovery.error||(uncertain&&op.kind!=="visit-create")||scopeLost||!job||job.id!==op.jobId||detail.isFetching||list.isFetching)return;
+    writing.current=true;setPreparing(true);setReferenceError(null);
+    void(async()=>{
+      try{
+        verifyScope(scope);
+        let marker:NativeVisitMarker|null=null;
+        const before=readNativeVisitMarker(window.localStorage,scope);
+        if(op.kind==="visit-create"){
+          if(recovery.marker&&!sameNativeVisitMarker(before,recovery.marker))throw Error("Stored visit recovery changed. Do not create another visit.");
+          marker=await prepareNativeVisit(window.localStorage,scope,op.jobId,op.body,before);
+          setRecovery({marker,error:null});setSelected(marker.jobId);
+        }else if(before){setRecovery({marker:before,error:null});setSelected(before.jobId);throw Error("A prior visit is unresolved. Reconcile it before making another change.");}
+        verifyScope(scope);
+        mutation.mutate({op,marker});
+      }catch(error){writing.current=false;setReferenceError(error instanceof Error?error:new Error("Visit recovery could not be prepared."));}
+      finally{setPreparing(false);}
+    })();
   };
   const rows=list.isSuccess&&list.isFetchedAfterMount?list.data.filter(j=>filter==="all"||j.status===filter):[];
   if(scopeLost)return <p role="alert">Your company or user session changed. Reload Jobs before continuing.</p>;
   try{verifyScope(scope);}catch{return <p role="alert">Your company or user session changed. Reload Jobs before continuing.</p>;}
-  return <div className="space-y-5"><header><h1 className="text-2xl font-semibold">Jobs</h1><p className="text-muted-foreground">Manage approved quote jobs, field visits, staff and completion evidence.</p></header><ErrorNotice error={mutation.error}/>
+  return <div className="space-y-5"><header><h1 className="text-2xl font-semibold">Jobs</h1><p className="text-muted-foreground">Manage approved quote jobs, field visits, staff and completion evidence.</p></header><ErrorNotice error={mutation.error}/>{recovery.error&&<p role="alert">{recovery.error}</p>}
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
       <Card className="space-y-3 p-4 md:p-6"><h2 className="text-lg font-semibold">Work orders</h2>
-        <form className="space-y-2" onSubmit={e=>{e.preventDefault();if(writing.current||mutation.isPending||uncertain)return;setReferenceError(null);try{jobDetailPath(reference.trim());mutation.reset();setSelected(reference.trim().toLowerCase());}catch(err){setReferenceError(err instanceof Error?err:new Error("Invalid job reference"));}}}><Label className="grid gap-2">Exact job reference<Input value={reference} onChange={e=>setReference(e.target.value)} maxLength={36}/></Label><Button type="submit" variant="outline" disabled={mutation.isPending||uncertain}>Find job</Button></form><ErrorNotice error={referenceError}/>
+        <form className="space-y-2" onSubmit={e=>{e.preventDefault();if(writing.current||mutation.isPending||uncertain)return;setReferenceError(null);try{jobDetailPath(reference.trim());mutation.reset();setSelected(reference.trim().toLowerCase());}catch(err){setReferenceError(err instanceof Error?err:new Error("Invalid job reference"));}}}><Label className="grid gap-2">Exact job reference<Input value={reference} onChange={e=>setReference(e.target.value)} maxLength={36}/></Label><Button type="submit" variant="outline" disabled={preparing||mutation.isPending||uncertain}>Find job</Button></form><ErrorNotice error={referenceError}/>
         <Label className="grid gap-2">Status<select className="h-11 rounded border bg-background px-3" value={filter} onChange={e=>setFilter(e.target.value)}>{["all","draft","scheduled","in_progress","completed","cancelled"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></Label>
         {list.isLoading&&<p role="status">Loading jobs…</p>}<ErrorNotice error={list.error}/>{list.isError&&<Button variant="outline" onClick={()=>void list.refetch()}>Try again</Button>}
         {list.isSuccess&&rows.length===0&&<p className="text-sm text-muted-foreground">No matching jobs. Convert an approved quote to create a work order.</p>}
-        {rows.map(j=><button type="button" key={j.id} disabled={mutation.isPending||uncertain} aria-pressed={selected===j.id} onClick={()=>{mutation.reset();setSelected(j.id);}} className="block w-full rounded border p-3 text-left hover:bg-muted"><span className="block font-medium break-words">{j.title}</span><span className="text-sm">{j.status.replaceAll("_"," ")} · {quoteMoney(j.totalCents,j.currency)}</span></button>)}
+        {rows.map(j=><button type="button" key={j.id} disabled={preparing||mutation.isPending||uncertain} aria-pressed={selected===j.id} onClick={()=>{mutation.reset();setSelected(j.id);}} className="block w-full rounded border p-3 text-left hover:bg-muted"><span className="block font-medium break-words">{j.title}</span><span className="text-sm">{j.status.replaceAll("_"," ")} · {quoteMoney(j.totalCents,j.currency)}</span></button>)}
         {list.isSuccess&&list.data.length===100&&<p className="text-xs text-muted-foreground">Showing the 100 most recently updated jobs.</p>}
       </Card>
-      {job?<JobDetails key={job.id} job={job} actorId={actorId} busy={mutation.isPending||list.isFetching||detail.isFetching} uncertain={uncertain} acknowledge={()=>{setUncertain(false);mutation.reset();}} perform={perform}/>:<Card className="space-y-2 p-6"><ErrorNotice error={detail.error}/>{detail.isError&&<Button variant="outline" onClick={()=>void detail.refetch()}>Try again</Button>}{selected&&detail.isFetching?<p role="status">Checking job…</p>:!selected?<p>Select a job or find an exact reference to manage visits and completion.</p>:null}</Card>}
+      {job?<JobDetails key={job.id} job={job} actorId={actorId} busy={preparing||mutation.isPending||list.isFetching||detail.isFetching} uncertain={uncertain} recoveryBlocked={!!recovery.error} perform={perform}/>:<Card className="space-y-2 p-6"><ErrorNotice error={detail.error}/>{detail.isError&&<Button variant="outline" onClick={()=>void detail.refetch()}>Try again</Button>}{selected&&detail.isFetching?<p role="status">Checking job…</p>:!selected?<p>Select a job or find an exact reference to manage visits and completion.</p>:null}</Card>}
     </div></div>;
 }
 export default function BusinessJobsPage(){
