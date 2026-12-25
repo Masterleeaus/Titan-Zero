@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AuthUnavailableError } from '../../client/src/lib/auth-transport.ts';
-import { TWO_STEP_KEY, closedAdminMessage, isTwoStepChallenge, persistTwoStepSession, postTwoStep,
-  readTwoStep, safeAuthErrorCode, startTwoStep, twoStepFailure, verifiedTwoStepSession, verifiedTwoStepSetup } from '../../client/src/lib/two-step.ts';
+import { TWO_STEP_KEY, captureTwoStepGuestScope, clearTwoStep, closedAdminMessage, isTwoStepChallenge, persistTwoStepSession, postTwoStep,
+  readTwoStep, readTwoStepTokenStrict, safeAuthErrorCode, startTwoStep, twoStepFailure, verifiedTwoStepSession, verifiedTwoStepSetup } from '../../client/src/lib/two-step.ts';
 
 const challenge = { twoStepRequired:true, mode:'enrol', challengeToken:'a'.repeat(64), expiresIn:300 };
 const session = { token:'synthetic-token', user:{id:'synthetic-user',role:'admin',name:'Synthetic',email:'synthetic@example.test'}, expiresIn:900 };
@@ -70,13 +70,34 @@ test('only well-formed verified sessions and complete unique enrolment backup co
 });
 
 test('storage failure never counts as completed and retry uses the same in-memory session', () => {
-  let writes=0,cleared=0;
-  const storage={setAuthData(token,user,_unused,expiresIn){assert.equal(token,session.token);assert.equal(user,session.user);assert.equal(expiresIn,900);return ++writes===2;},clearAuth(){cleared++;return true;}};
-  assert.equal(persistTwoStepSession(session,storage),false);
-  assert.equal(cleared,1);
-  assert.equal(persistTwoStepSession(session,storage),true);
+  let writes=0;
+  const scope={native:null,team:null,user:null,expiry:null,activity:null,teamMember:null,teamData:null,teamPermissions:null};
+  const committed={...scope,native:session.token};
+  const storage={persistGuestNativeLogin(token,user,expiresIn,snapshot){assert.equal(token,session.token);assert.equal(user,session.user);assert.equal(expiresIn,900);assert.equal(snapshot,scope);return ++writes===2?committed:null;}};
+  assert.equal(persistTwoStepSession(session,storage,scope),null);
+  assert.deepEqual(persistTwoStepSession(session,storage,scope),committed);
   assert.equal(writes,2);
-  assert.equal(cleared,1);
+});
+test('guest capture refuses active or unreadable native/team storage', () => {
+  const scope={native:null,team:null,user:null,expiry:null,activity:null,teamMember:null,teamData:null,teamPermissions:null};
+  assert.equal(captureTwoStepGuestScope({captureNativeLoginState:()=>scope}),scope);
+  for(const key of ['native','team'])assert.equal(captureTwoStepGuestScope({captureNativeLoginState:()=>({...scope,[key]:'existing'})}),null);
+  assert.equal(captureTwoStepGuestScope({captureNativeLoginState(){throw Error('unreadable');}}),null);
+});
+test('strict challenge token distinguishes absence, unreadable storage and a different stored challenge', () => {
+  const prior=globalThis.sessionStorage,values=new Map();let unreadable=false,blockedRemove=false,removes=0;
+  try {
+    globalThis.sessionStorage={getItem(k){if(unreadable)throw Error('unreadable');return values.get(k)??null;},removeItem(k){if(blockedRemove)throw Error('blocked');removes++;values.delete(k);}};
+    assert.equal(readTwoStepTokenStrict(),null);
+    const expired=JSON.stringify({mode:'verify',challengeToken:challenge.challengeToken,expiresAt:0});
+    values.set(TWO_STEP_KEY,expired);
+    assert.equal(readTwoStep(),null);assert.equal(readTwoStepTokenStrict(),challenge.challengeToken);
+    assert.equal(clearTwoStep('b'.repeat(64)),false);assert.equal(values.get(TWO_STEP_KEY),expired);assert.equal(removes,0);
+    unreadable=true;assert.throws(readTwoStepTokenStrict,AuthUnavailableError);assert.equal(clearTwoStep(challenge.challengeToken),false);assert.equal(removes,0);unreadable=false;
+    values.set(TWO_STEP_KEY,'malformed');assert.throws(readTwoStepTokenStrict,AuthUnavailableError);assert.equal(clearTwoStep(challenge.challengeToken),false);assert.equal(removes,0);
+    values.set(TWO_STEP_KEY,expired);blockedRemove=true;assert.equal(clearTwoStep(challenge.challengeToken),false);assert.equal(values.get(TWO_STEP_KEY),expired);
+    blockedRemove=false;assert.equal(clearTwoStep(challenge.challengeToken),true);assert.equal(readTwoStepTokenStrict(),null);assert.equal(removes,1);
+  } finally { if(prior===undefined)delete globalThis.sessionStorage;else globalThis.sessionStorage=prior; }
 });
 
 test('held two-step headers and body settle at a finite deadline with no automatic retry', async () => {
