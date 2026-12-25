@@ -136,7 +136,9 @@ if ( null !== $input && 'map' === $input['phase'] ) {
     ob_start();
     TZSEM_Connected_Booking_Admin::render();
     ob_end_clean();
-    $map = TZSEM_Connected_Booking::validated_mapping( $wpdb, 1 );
+    $reviewed_durations = null;
+    $map = TZSEM_Connected_Booking::validated_mapping( $wpdb, 1, $reviewed_durations );
+    tzfd_pilot_assert( array( 'pilot-service'=>60 ) === $reviewed_durations, 'Reviewed duration was not derived from the scoped form.' );
     tzfd_pilot_assert( is_array( $map ) && $map['company_uuid'] === $co && $map['calendar_id'] === $input['calendar'] &&
         $map['services'] === array( 'pilot-service'=>$input['service'] ) && array( '/api/tzfd/v1/booking-catalogue' ) === $seen, 'Actual reviewed mapping failed.' );
     $page = wp_insert_post( array( 'post_type'=>'page', 'post_status'=>'publish', 'post_title'=>'Synthetic connected pilot', 'post_content'=>'[TZSEM_SCHEDULING id="1"]' ) );
@@ -197,11 +199,14 @@ if ( null !== $input && in_array( $input['phase'], array( 'local_before', 'local
     echo wp_json_encode( array( 'id'=>$id, 'form'=>$fid, 'date'=>$apps[0]['date'], 'slot'=>$apps[0]['slot'], 'status'=>'confirmed', 'confirmed_receipts'=>(int) $tasks, 'reschedule_receipt'=>is_array( $receipt ) ? array( 'from_version'=>$receipt['from_version'], 'date'=>$receipt['date'], 'start'=>$receipt['start'] ) : null, 'reschedule_events'=>array_column( $events, 'event_type' ), 'wp_http'=>$http, 'titan_transport'=>$titan ) ), PHP_EOL; exit;
 }
 $before = $count_rows();
+// Null-input transport control intentionally uses only its synthetic 60-minute mapping; actual installed flow derives its duration.
+$durations = null === $input ? array( 'service-a'=>60 ) : null;
 $mapping = null === $input ? array(
     'local_company_id' => 1, 'company_uuid' => $co, 'calendar_id' => '33333333-3333-4333-8333-333333333333',
     'field' => 'fieldname1', 'services' => array( 'service-a' => '44444444-4444-4444-8444-444444444444' ),
     'name_field' => 'fieldname2', 'timezone' => 'UTC',
-) : TZSEM_Connected_Booking::validated_mapping( $wpdb, 1 );
+) : TZSEM_Connected_Booking::validated_mapping( $wpdb, 1, $durations );
+if ( null !== $input ) { tzfd_pilot_assert( array( 'pilot-service'=>60 ) === $durations, 'Reviewed map duration unavailable.' ); }
 tzfd_pilot_assert( is_array( $mapping ), 'Reviewed mapping unavailable.' );
 $phase = $input['phase'] ?? '';
 $original_site = get_option( TZSEM_AI_Pairing::SITE_OPTION );
@@ -218,7 +223,7 @@ try {
     $result = TZSEM_Connected_Booking::submit( $mapping, null === $input ? 7 : 1, 1, array(
         'apps' => array( array( 'field'=>'fieldname1', 'sid'=>$service, 'quant'=>1, 'date'=>$input['day'] ?? '2027-02-06', 'slot'=>'10:00/11:00' ) ),
         $name=>'Synthetic customer',
-    ), 'wire@example.test' );
+    ), 'wire@example.test', null, $durations );
 } finally {
     if ( 'wrong_site' === $phase ) { update_option( TZSEM_AI_Pairing::SITE_OPTION, $original_site, false ); }
     if ( 'expired' === $phase ) { update_option( TZSEM_Central_Tenant::OPTION, $original_binding, false ); }

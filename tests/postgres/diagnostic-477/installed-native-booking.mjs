@@ -219,6 +219,15 @@ try {
   assert.equal(canonical[0]?.company_id,tenant);
   assert.equal(canonical[0]?.price_cents,12000);
   assert.equal(canonical[0]?.currency,'AUD');
+  // Disposable catalogue drift after the original native booking committed but its reply was lost.
+  // The WordPress form still pins its original 60-minute service. Signed reads must not expose new-length slots.
+  const changedDuration=await pool.query('UPDATE business_services SET duration_minutes=90,version=version+1 WHERE company_id=$1 AND id=$2 AND duration_minutes=60',[tenant,service]);
+  assert.equal(changedDuration.rowCount,1);
+  const driftSlots=await publicRequest(page,{method:'POST',body:new URLSearchParams({tz_sem_app_action:'get_native_slots',formid:'1',formfield:'fieldname1',date:day,service:'pilot-service'})});
+  assert.equal(driftSlots.status,503);assert.deepEqual(JSON.parse(driftSlots.body),{connected:true,available:false});
+  assert.deepEqual([calls.at(-1).path,calls.at(-1).status],['/api/tzfd/v1/booking-availability',200]);
+  assert.equal(bookingCalls.length,1);assert.deepEqual(await counts(),{bookings:1,receipts:1});
+  assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
   async function recoverPublic(){
     const rendered=await publicRequest(page);
     assert.equal(rendered.status,200);
@@ -237,6 +246,7 @@ try {
   assert.deepEqual([bookingCalls[1]?.upstream,bookingCalls[1]?.status],[200,200]);
   assert.equal(bookingCalls[1]?.key,bookingCalls[0]?.key);
   assert.notEqual(bookingCalls[1]?.nonce,bookingCalls[0]?.nonce);
+  console.log('INSTALLED_WP_DURATION_DRIFT_OK: changed native duration refused by mapped public read; exact earlier receipt still recovered.');
   assert.deepEqual(await counts(),{bookings:1,receipts:1});
   assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
   const replay=await fetch(writerUrl,{method:'POST',headers:lastBooking.headers,body:lastBooking.body,redirect:'error'});
