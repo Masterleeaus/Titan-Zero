@@ -50,6 +50,24 @@ export function linkedExistingInvoice(quoteId: string, rows: readonly Invoice[],
   const matches = rows.filter(row => row.quoteId === quoteId);
   return matches.length === 1 && UUID.test(matches[0].id) ? matches[0] : null;
 }
+// Read-only review of a directly linked quote outside the recent candidate
+// window. A partial invoice page cannot establish whether an invoice exists.
+export function checkedLinkedQuoteForReview(value: unknown, quoteId: string, companyId: string): Quote {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("Linked quote unavailable.");
+  const quote = value as Quote;
+  if (!UUID.test(quoteId) || !UUID.test(companyId) || quote.id !== quoteId || quote.companyId !== companyId ||
+    !UUID.test(quote.clientId) || (quote.workOrderId !== null && !UUID.test(quote.workOrderId)) ||
+    (quote.propertyId !== null && !UUID.test(quote.propertyId)) || !["draft","sent","approved","declined","expired"].includes(quote.status)) throw Error("Linked quote unavailable.");
+  return quote;
+}
+export function exactLinkedInvoiceReview(quote: Quote, job: Job | null, quoteId: string, companyId: string) {
+  const q = checkedLinkedQuoteForReview(quote,quoteId,companyId);
+  const neutral = {quoteId:q.id,jobId:null,matchingCompletedWork:false};
+  if (q.status !== "approved" || !q.workOrderId || !job || job.companyId !== companyId ||
+    job.id !== q.workOrderId || job.clientId !== q.clientId || job.propertyId !== q.propertyId) return neutral;
+  return {quoteId:q.id,jobId:job.id,matchingCompletedWork:invoiceCandidates([q],[job],[],companyId).length === 1 &&
+    q.currency !== null && validCurrency(q.currency) && [q.subtotalCents,q.taxCents,q.totalCents].every(money) && q.subtotalCents+q.taxCents===q.totalCents};
+}
 /** Confirm the canonical invoice belongs to the selected immutable approved quote.
  * A replay can legitimately return a later status or the original due date. */
 export function verifyInvoiceCreation(value:unknown,companyId:string,quote:Pick<Quote,"id"|"companyId"|"clientId"|"workOrderId"|"status"|"currency"|"subtotalCents"|"taxCents"|"totalCents">,dueAt:string|null) {

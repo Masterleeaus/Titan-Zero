@@ -323,3 +323,28 @@ test('linked existing invoice control selects its exact loaded reference without
  assert.match(page,/<Button type="button" variant="outline" disabled=\{busy\} onClick=\{\(\)=>\{if\(!busy\)setSelected\(linkedInvoice\.id\);\}\}>Open existing invoice<\/Button>/);
  assert.match(page,/\}:ready&&!quotes\.isFetching&&!jobs\.isFetching&&!invoices\.isFetching&&quoteId|<\/div>:ready&&!quotes\.isFetching&&!jobs\.isFetching&&!invoices\.isFetching&&quoteId/);
 });
+
+test('older exact linked quote and job support read-only review outside 100 recent records',async()=>{
+ const {checkedLinkedQuoteForReview,exactLinkedInvoiceReview}=await import('../../client/src/lib/business-invoice-form.ts');
+ const quote={id:q,companyId:co,clientId:customer,propertyId:null,status:'approved',workOrderId:job,currency:'AUD',subtotalCents:10000,taxCents:1000,totalCents:11000};
+ const work={id:job,companyId:co,clientId:customer,propertyId:null,status:'completed',currency:'AUD',totalCents:11000};
+ const recent=Array.from({length:100},(_,i)=>({...quote,id:`20000000-0000-4000-8000-${String(i).padStart(12,'0')}`}));
+ assert.equal(invoiceCandidates(recent,[work],[],co).some(row=>row.id===q),false);
+ assert.equal(checkedLinkedQuoteForReview(quote,q,co),quote);
+ assert.deepEqual(exactLinkedInvoiceReview(quote,work,q,co),{quoteId:q,jobId:job,matchingCompletedWork:true});
+ for(const invalid of [null,{...work,id:id},{...work,companyId:id},{...work,clientId:id},{...work,propertyId:id}])assert.deepEqual(exactLinkedInvoiceReview(quote,invalid,q,co),{quoteId:q,jobId:null,matchingCompletedWork:false});
+ for(const invalid of [{...quote,id:id},{...quote,companyId:id},{...quote,clientId:'missing'},{...quote,workOrderId:'missing'}])assert.throws(()=>checkedLinkedQuoteForReview(invalid,q,co),/unavailable/);
+ for(const bad of [{...work,status:'scheduled'},{...work,totalCents:1},{...work,currency:'USD'}])assert.equal(exactLinkedInvoiceReview(quote,bad,q,co).matchingCompletedWork,false);
+ assert.equal(exactLinkedInvoiceReview({...quote,status:'sent'},work,q,co).matchingCompletedWork,false);
+});
+test('older linked review uses only existing exact reads and never enters the invoice candidate or mutation list',()=>{
+ const page=readFileSync(new URL('../../client/src/pages/BusinessInvoicesPage.tsx',import.meta.url),'utf8');
+ assert.match(page,/quoteId===linkedQuoteReference&&ready/);
+ assert.match(page,/linkedReviewActive&&linkedReview\.isSuccess&&linkedReview\.isFetchedAfterMount&&!linkedReview\.isFetching/);
+ const readOnly=page.slice(page.indexOf('const linkedReview=useQuery'),page.indexOf('const linkedReviewData='));
+ assert.match(readOnly,/read<\{data:unknown\}>\(quoteDetailPath\(linkedQuoteReference\),scope\)/);
+ assert.match(readOnly,/verifiedJobDetail\(\(await read<\{data:unknown\}>\(jobDetailPath\(q.workOrderId\),scope\)/);
+ assert.doesNotMatch(readOnly,/apiRequest\("POST"|create\.mutate|setQuoteId/);
+ assert.match(page,/if\(scopeLost\|\|busy\|\|quotes\.isFetching\|\|jobs\.isFetching\|\|!quote\)throw/);
+ assert.match(page,/No invoice can be created from this review\.|no invoice can be created from this read-only review\./i);
+});

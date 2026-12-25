@@ -11,9 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { canRemoveCustomer, scopedRows, customerPath, type CustomerDetail } from "@/lib/customer-directory";
-import { quotesPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
-import { jobsPath, type Job } from "@/lib/business-job-form";
-import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, linkedExistingInvoice, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt } from "@/lib/business-invoice-form";
+import { quotesPath, quoteDetailPath, quoteMoney, type Quote } from "@/lib/business-quote-form";
+import { jobsPath, jobDetailPath, verifiedJobDetail, type Job } from "@/lib/business-job-form";
+import { invoiceListPath, invoicePageSize, invoiceDetailPath, verifiedInvoice, invoiceExport, invoicePath, quoteInvoicePath, invoiceCandidates, linkedExistingInvoice, checkedLinkedQuoteForReview, exactLinkedInvoiceReview, verifyInvoiceCreation, invoiceBalance, invoiceActions, duePayload, canRecordPayment, paymentMethods, paymentPayload, paymentStorageKey, readPaymentJournal, executePaymentAttempt, definitivePaymentRefusal, requireFreshPaymentInvoice, paymentReceipt, verifiedInvoiceReceipts, verifiedInvoicePaymentInstructions, verifiedServicePaymentMethods, paymentMethodSettingsPath, paymentMethodPath, directPaymentMethods, type DirectPaymentMethod, type Invoice, type InvoiceAction, type Payment, type PaymentMethod, receiptReversalPath, canReverseReceipt, receiptReversalPayload, verifiedReceiptReversal, type InvoiceReceipt } from "@/lib/business-invoice-form";
 
 import { blocksNewInvoiceReceipt, INVOICE_RECEIPT_VERIFICATION_LIMIT } from "@/lib/invoice-receipt-entry-policy";
 import { shareLinkPath, verifiedShareLinkStatus, verifiedShareLinkCreation } from "@/lib/public-invoice-view";
@@ -435,7 +435,8 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
   const [selected,setSelected]=useState<string|null>(()=>linkedRecord(window.location.search,companyId));
   const [offset,setOffset]=useState(0);
   const [reference,setReference]=useState("");
-  const [quoteId,setQuoteId]=useState(()=>linkedInvoiceQuote(window.location.search,companyId));
+  const [linkedQuoteReference]=useState(()=>linkedInvoiceQuote(window.location.search,companyId));
+  const [quoteId,setQuoteId]=useState(linkedQuoteReference);
   const [due,setDue]=useState("");
   const [error,setError]=useState<string|null>(null);
   const [notice,setNotice]=useState<string|null>(null);
@@ -478,6 +479,16 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
   const candidates=ready?invoiceCandidates(quotes.data,jobs.data,invoices.data??[],companyId):[];
   const linkedInvoice=invoices.isSuccess&&invoices.isFetchedAfterMount&&!invoices.isFetching
     ?linkedExistingInvoice(quoteId,invoices.data,companyId):null;
+  // Direct-link review is read-only. Do not add an older quote to candidates:
+  // the current invoice page cannot establish that no invoice already exists.
+  const linkedReviewActive=!scopeLost&&!!linkedQuoteReference&&quoteId===linkedQuoteReference&&ready&&
+    !quotes.isFetching&&!jobs.isFetching&&!invoices.isFetching&&!linkedInvoice&&!candidates.some(q=>q.id===linkedQuoteReference);
+  const linkedReview=useQuery({queryKey:["invoice-linked-quote-review",companyId,actorId,linkedQuoteReference],queryFn:async()=>{
+    const q=checkedLinkedQuoteForReview((await read<{data:unknown}>(quoteDetailPath(linkedQuoteReference),scope)).data,linkedQuoteReference,companyId);
+    const j=q.status==="approved"&&q.workOrderId?verifiedJobDetail((await read<{data:unknown}>(jobDetailPath(q.workOrderId),scope)).data,companyId,q.workOrderId):null;
+    return exactLinkedInvoiceReview(q,j,linkedQuoteReference,companyId);
+  },...queryOptions,enabled:linkedReviewActive});
+  const linkedReviewData=linkedReviewActive&&linkedReview.isSuccess&&linkedReview.isFetchedAfterMount&&!linkedReview.isFetching?linkedReview.data:null;
   const chosen=detail.isSuccess&&detail.isFetchedAfterMount?detail.data:undefined;
   const submit=(e:FormEvent)=>{
     e.preventDefault();setError(null);setNotice(null);
@@ -501,6 +512,14 @@ function Workspace({companyId,actorId,isOwner}:{companyId:string;actorId:string;
           <p role="status" className="break-all">Existing invoice for the linked quote: {linkedInvoice.id}</p>
           <Button type="button" variant="outline" disabled={busy} onClick={()=>{if(!busy)setSelected(linkedInvoice.id);}}>Open existing invoice</Button>
         </div>:ready&&!quotes.isFetching&&!jobs.isFetching&&!invoices.isFetching&&quoteId&&!candidates.some(q=>q.id===quoteId)&&<p role="status" className="text-sm">The linked quote is not an eligible invoice candidate in these records. It may already have an invoice, require job completion, or be outside the recent list. Choose eligible work or find an existing invoice below.</p>}
+        {linkedReviewActive&&<div className="space-y-2 rounded-md border p-3 text-sm" aria-label="Linked quote review">
+          <p className="font-medium">Review linked work outside the current candidates</p>
+          {linkedReviewData?<>
+            <p>{linkedReviewData.matchingCompletedWork?"The exact linked quote and completed job match.":"Eligible completed work could not be established for this quote."}</p>
+            <div className="flex flex-wrap gap-2"><BusinessRecordLink kind="quote" id={linkedReviewData.quoteId} companyId={companyId} disabled={busy}/>{linkedReviewData.jobId&&<BusinessRecordLink kind="job" id={linkedReviewData.jobId} companyId={companyId} disabled={busy}/>}</div>
+            <p>Invoice existence cannot be established from the current page. Review existing invoices; no invoice can be created from this read-only review.</p>
+          </>:<p role="status">{linkedReview.isFetching?"Checking exact linked quote and job…":"The linked quote and job could not be verified. No invoice can be created from this review."}</p>}
+        </div>}
         {ready&&candidates.length===0&&<p className="text-sm text-muted-foreground">No eligible completed job in the current records.</p>}
         <Label className="grid gap-2">Optional due date (device local time)<Input type="datetime-local" value={due} onChange={e=>setDue(e.target.value)} disabled={busy}/></Label>
         <Button type="submit" disabled={busy||quotes.isFetching||jobs.isFetching||!candidates.some(q=>q.id===quoteId)}>Create or reopen invoice</Button>
