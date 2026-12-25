@@ -199,8 +199,7 @@ export default function LoginPage() {
     }
   };
 
-  // Step 1: Send or resend OTP for registration. No timer or view transition
-  // until the server confirms delivery for this still-current guest email.
+  // Confirm delivery before the OTP step or timer.
   const sendRegistrationOtp = async (data: Pick<RegisterFormData, "email" | "name">, initial: boolean) => {
     if (signupInFlight.current || isLoading || (initial ? activeView !== "register" : activeView !== "register-otp" || !canResendOtp)) return;
     const lifecycle = new AbortController();
