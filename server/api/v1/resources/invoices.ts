@@ -5,7 +5,6 @@
 import { z } from 'zod';
 import { BusinessHttpError } from '../../../modules/business/business-http.mjs';
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from '../../../modules/business/service-invoice-store.mjs';
-import { unchangedBusinessRow } from '../../../modules/business/business-mutation-result.mjs';
 import { reverseServicePayment } from '../../../modules/business/service-invoice-reversal-store.mjs';
 import { readServiceInvoicePaymentInstructions } from '../../../modules/business/service-payment-method-store.mjs';
 import {
@@ -42,18 +41,19 @@ async function keyed<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 const created = (data: Record<string, unknown>) => data.created !== false;
-// One invoice per quote: the quote is the invoice's identity, so a repeat returns the existing invoice unchanged.
+// One invoice per quote: the quote is the invoice's identity. A repeat recovers the existing invoice as it
+// stands (created: false), whatever due date the repeat asks for; nothing changes and nothing is audited.
 const createInvoice = z.object({ quoteId: canonicalUuid, dueAt: z.string().datetime({ offset: true }).nullable().optional() }).strict();
+const createInvoiceResult = z.object({ created: z.boolean(), invoice: invoiceRecord }).strict();
 const NOT_INVOICEABLE = new Set(['Approved quote and linked job required', 'Completed matching job required']);
 
 export const invoiceRoutes: readonly V1Route[] = Object.freeze([
   {
     method: 'post', path: '/invoices', operationId: 'createInvoice', tag: 'Invoices', summary: 'Create the draft invoice for an approved quote whose job is completed (paid plan)',
-    body: createInvoice, paidPlan: true, response: invoiceRecord,
-    audit: { action: 'business.invoice.create' },
+    body: createInvoice, paidPlan: true, response: createInvoiceResult,
+    audit: { action: 'business.invoice.create', resource: data => str((data.invoice as Record<string, unknown>).id), shouldAudit: created },
     run: async (db, co, input) => {
       const dueAt = typeof input.body.dueAt === 'string' ? new Date(input.body.dueAt) : null;
-      if (dueAt && dueAt.getTime() <= Date.now()) throw new BusinessHttpError(400, 'Choose a due date in the future.', 'INVALID_REQUEST');
       let result: { created?: boolean; invoice?: Record<string, unknown> } | null;
       try { result = await createServiceInvoice(db, co, str(input.body.quoteId), dueAt); }
       catch (error) {
@@ -62,8 +62,10 @@ export const invoiceRoutes: readonly V1Route[] = Object.freeze([
       }
       // null: the quote isn't in this business.
       if (!result?.invoice) return null;
-      const row = verifiedWire(invoiceRecord, result.invoice);
-      return result.created === false ? unchangedBusinessRow(row) : row;
+      // The due date is checked only for a new invoice, so a late exact retry still recovers the existing one.
+      // Throwing here unwinds the transaction, so the new row is never kept.
+      if (result.created !== false && dueAt && dueAt.getTime() <= Date.now()) throw new BusinessHttpError(400, 'Choose a due date in the future.', 'INVALID_REQUEST');
+      return verifiedWire(createInvoiceResult, { created: result.created !== false, invoice: result.invoice });
     },
   },
   {

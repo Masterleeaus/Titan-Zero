@@ -89,10 +89,14 @@ try{
  const due=new Date(Date.now()+14*86400000).toISOString();
  const made=await call('POST','/api/v1/invoices',admin,{quoteId:quotes[0].toUpperCase(),dueAt:due});
  assert.equal(made.status,200,JSON.stringify(made.body));
- const invoice=made.body.data, iv='/api/v1/invoices/'+invoice.id;
+ assert.equal(made.body.data.created,true);
+ const invoice=made.body.data.invoice, iv='/api/v1/invoices/'+invoice.id;
  assert.deepEqual([invoice.status,invoice.quoteId,invoice.totalCents,invoice.currency,new Date(invoice.dueAt).toISOString()],['draft',quotes[0],16500,'AUD',due]);
- const repeat=await call('POST','/api/v1/invoices',owner,{quoteId:quotes[0]});
- assert.deepEqual([repeat.status,repeat.body.data.id],[200,invoice.id]);
+ // A repeat recovers the existing invoice as it stands, even asking for another due date or a late retry with a due date now past.
+ for(const body of [{quoteId:quotes[0]},{quoteId:quotes[0],dueAt:new Date(Date.now()+30*86400000).toISOString()},{quoteId:quotes[0],dueAt:'2020-01-01T00:00:00Z'}]){
+  const repeat=await call('POST','/api/v1/invoices',owner,body);
+  assert.deepEqual([repeat.status,repeat.body.data.created,repeat.body.data.invoice.id,new Date(repeat.body.data.invoice.dueAt).toISOString()],[200,false,invoice.id,due],JSON.stringify(body));
+ }
  const uppercaseIv='/api/v1/invoices/'+invoice.id.toUpperCase();
  assert.notEqual(uppercaseIv,iv,'fixture must exercise UUID letter casing');
 
