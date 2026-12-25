@@ -6,6 +6,10 @@ import { withTenant, isCompanyId, type TenantPool, type TenantQueryClient } from
 export type CompanyAiBudget = Readonly<{ companyMonthlyTokens?: number; companyMonthlyAudMicros?: number; revision: number }>;
 export type BudgetChange = { companyMonthlyTokens: number | null; companyMonthlyAudMicros: number | null; expectedRevision: number | null };
 const positive = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n > 0;
+/** Token-only settings remain readable/saveable; hosted commercial admission needs the explicit AUD ceiling. */
+export function hasMandatoryMonthlyAud(budget: CompanyAiBudget | null): budget is CompanyAiBudget & { companyMonthlyAudMicros: number } {
+  return budget !== null && Object.hasOwn(budget, 'companyMonthlyAudMicros') && positive(budget.companyMonthlyAudMicros);
+}
 function parseCap(value: unknown): number | null {
   if (value === null) return null;
   if (typeof value !== 'string' || !/^[1-9][0-9]*$/.test(value) || !positive(Number(value))) throw Error('Invalid stored AI budget');

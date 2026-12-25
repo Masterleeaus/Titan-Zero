@@ -118,6 +118,18 @@ test('DDL within the baseline passes, and a count below it fails so the baseline
   }
 });
 
+test('zero DDL in a still-present baseline file fails until its entry is removed', () => {
+  const dir = fixture({ ...base(), [DDL_FILE]: 'export {};\n' });
+  try {
+    assert.deepEqual(checkAppLocalDdl(dir, { [DDL_FILE]: 1 }), [
+      `${DDL_FILE}: no app-local DDL left; remove its APP_LOCAL_DDL_BASELINE entry (#253 ratchet)`,
+    ]);
+    assert.deepEqual(checkAppLocalDdl(dir, {}), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('DDL in comments, tests and migrations is not counted', () => {
   const dir = fixture({
     ...base(),

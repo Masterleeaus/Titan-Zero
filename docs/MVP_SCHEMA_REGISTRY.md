@@ -89,3 +89,11 @@ Remaining #250/#251–#254 work:
 - Link complete two-company/negative tests and current-head CI, Front Desk disconnected/connected staging, and actual donor data reconciliation. Existing historical inventory remains reference for dormant tables; no dormant table is promoted solely because it appears in the schema.
 
 This file does not close #250 or certify production readiness. It records the reviewed source slice and the outstanding acceptance work rather than reopening deferred module parity.
+
+## Current registered source sequence (0086–0100)
+
+The current active journal contains 98 entries (indices 0–97); the unattended runner includes 94 in matching relative order. Its intentional exclusions are base 0000 and historical operator-only migrations 0018, 0019 and 0029. The registered suffix is 0086 booking calendar settings, 0087 autonomy output evidence, 0088 booking series, 0089 signed booking-site grants, 0090 workforce morning brief, 0091 plugin checkout intents, 0092 invoice share links, 0094 Academy published curriculum, 0096 autonomy team grants, 0097 service invoice receipt reversals, 0098 approvals tenant authority, 0099 API v1 customer idempotency receipts, and 0100 API v1 visit creation receipts. 0093/0095 are not registered; no 0101 is registered. Optional candidates remain out of the active registry pending separate review.
+
+Academy 0094 establishes a global published package/revision/placement registry and tenant-specific enrolment, progress and assessment records. Raw publication access is restricted and tenant records use RLS with narrow approved assignment/read boundaries; do not infer effective grants from source text alone or use content import as competency or scoring authority. Publication needs a trusted manifest digest, as described in [Current deployment procedure](DEPLOY_PROCEDURE.md#academy-private-publication-migration-0094).
+
+This records source and journal parity only. It does not establish the deployed database catalog, final legacy startup DDL retirement, policy verification or production backup/restore acceptance.

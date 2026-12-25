@@ -7,17 +7,28 @@ import { apiRequest } from "@/lib/queryClient";
 import { workspaceActorId } from "@/lib/workspace-company-request";
 import { workspaceFeatures, workspaceRole, type WorkspaceRole } from "@/lib/workspace-navigation";
 
-type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }> };
+type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }>; dashboardActorId?: string };
 const icons = { home: Home, customers: UserCheck, calendar: Calendar, quote: FileText, job: Briefcase, invoice: Wallet, service: Wrench, team: Users, automation: Workflow, intelligence: Bot, offline: Wrench, chat: MessageSquare } as const;
 
 // Read the existing native membership endpoint. No local role inference and
 // no permission changes; JWT decoding is only the existing stale-scope check.
-export function useWorkspaceNavigation() {
+export function useWorkspaceNavigation(observer?: "dashboard") {
   const [, invalidate] = useState(0);
   const native = Boolean(AuthStorage.getToken()) && !TeamAuth.isAuthenticated();
   const companies = useQuery({
-    queryKey: ["/api/auth/companies"],
-    queryFn: async () => (await apiRequest("GET", "/api/auth/companies")).json() as Promise<CompanyList>,
+    queryKey: observer ? ["/api/auth/companies", observer] : ["/api/auth/companies"],
+    queryFn: async () => {
+      const before = AuthStorage.getAuthHeader();
+      const body = await (await apiRequest("GET", "/api/auth/companies")).json() as CompanyList;
+      if (!observer) return body;
+      if (!body || !Array.isArray(body.companies) || (body.activeCompanyId !== null && typeof body.activeCompanyId !== "string")) throw Error("Company membership unavailable.");
+      if (!body.companies.every(item => item && typeof item.id === "string" && (item.role === null || typeof item.role === "string"))) throw Error("Company membership unavailable.");
+      if (!body.activeCompanyId) return { ...body, dashboardActorId: "" };
+      if (body.companies.filter(item=>item.id===body.activeCompanyId).length!==1) throw Error("Company membership unavailable.");
+      const actor = workspaceActorId(before, body.activeCompanyId);
+      if (workspaceActorId(AuthStorage.getAuthHeader(), body.activeCompanyId) !== actor || TeamAuth.isAuthenticated()) throw Error("Company access changed.");
+      return { ...body, dashboardActorId: actor };
+    },
     enabled: native, retry: false, staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true,
   });
   useEffect(() => {
@@ -31,11 +42,12 @@ export function useWorkspaceNavigation() {
   if (native && companies.isSuccess && companies.isFetchedAfterMount && !companies.isFetching && !AuthStorage.isSessionTimedOut()) {
     const active = companies.data.companies.find(company => company.id === companies.data.activeCompanyId);
     if (active) {
-      try { const actor = workspaceActorId(AuthStorage.getAuthHeader(), active.id); role = workspaceRole(active.role); if (role) { companyId = active.id; actorId = actor; } }
+      try { const actor = workspaceActorId(AuthStorage.getAuthHeader(), active.id); role = observer && companies.data.dashboardActorId !== actor ? null : workspaceRole(active.role); if (role) { companyId = active.id; actorId = actor; } }
       catch { /* do not display stale company-specific features */ }
     }
   }
   const features = workspaceFeatures(role, import.meta.env.VITE_OFFLINE_FIELD_OPERATIONS_ENABLED === "true", import.meta.env.VITE_PROCUREMENT_ENABLED === "true")
     .map(feature => ({ ...feature, icon: icons[feature.icon] }));
-  return { role, companyId, actorId, manager: role === "owner" || role === "admin", features };
+  const loading = native && !companies.isError && (companies.isPending || companies.isFetching || !companies.isFetchedAfterMount);
+  return { native, loading, retry: companies.refetch, role, companyId, actorId, manager: role === "owner" || role === "admin", features };
 }

@@ -78,7 +78,7 @@ import FlowBuilderPage from "@/pages/FlowBuilderPage";
 import FlowExecutionLogsPage from "@/pages/FlowExecutionLogsPage";
 import WebhookConfigPage from "@/pages/WebhookConfigPage";
 import FormsPage from "@/pages/FormsPage";
-import AppointmentsPage from "@/pages/AppointmentsPage";
+import LegacyAppointmentHistoryPage from "@/pages/LegacyAppointmentHistoryPage";
 import FlowTemplatesPage from "@/pages/FlowTemplatesPage";
 import IncomingConnections from "@/pages/IncomingConnections";
 import ToolsPage from "@/pages/ToolsPage";
@@ -446,7 +446,7 @@ function UserRouter() {
                 </Route>
                 <Route path="/app/flows/webhooks" component={WebhookConfigPage} />
                 <Route path="/app/flows/forms" component={FormsPage} />
-                <Route path="/app/flows/appointments" component={AppointmentsPage} />
+                <Route path="/app/flows/appointments" component={LegacyAppointmentHistoryPage} />
                 <Route path="/app/flows/templates">
                   <Redirect to="/app/flows?tab=templates" />
                 </Route>
@@ -570,7 +570,7 @@ function TeamMemberRouter() {
                 </Route>
                 <Route path="/app/flows/webhooks" component={WebhookConfigPage} />
                 <Route path="/app/flows/forms" component={FormsPage} />
-                <Route path="/app/flows/appointments" component={AppointmentsPage} />
+                <Route path="/app/flows/appointments" component={LegacyAppointmentHistoryPage} />
                 <Route path="/app/flows/templates">
                   <Redirect to="/app/flows?tab=templates" />
                 </Route>

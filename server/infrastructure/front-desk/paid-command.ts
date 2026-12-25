@@ -5,6 +5,7 @@
  * by (companyId, connectionId, pairingRevision, requestId); status must resolve that same site binding.
  */
 import type {Usage} from './contract.ts';
+import { validSitePairingRevision } from '../../workforce/runtime/site-model-identity.ts';
 import { isSiteReview, type SiteReviewSummary } from './site-team-review.ts';
 export const FRONT_DESK_TEAM_ROLES = ['front-desk-enquiry-reception','front-desk-booking-coordinator','front-desk-callback-follow-up','front-desk-quote-intake','front-desk-supervisor'] as const;
 type Role = typeof FRONT_DESK_TEAM_ROLES[number];
@@ -19,6 +20,12 @@ export type PaidResult =
  | {kind:'draft'; text:string; runId:string; usage:Usage}
  | {kind:'run'; runId:string; state:'queued'|'running'|'awaiting_approval'|'completed'|'failed'|'cancelled'; usage:Usage; summary?:SiteReviewSummary};
 export type PaidDispatch = (input: Readonly<{principal:SitePrincipal; command:PaidCommand; authorize:()=>Promise<boolean>}>) => Promise<PaidResult|null>;
+/** Exact database pairing:last-grant-update decimal text. No rounding, no unrecorded grant. */
+export function validPaidGrantRevision(pairingRevision: string, value: unknown): value is string {
+ if (!validSitePairingRevision(pairingRevision) || typeof value !== 'string') return false;
+ const parts = value.split(':');
+ return parts.length === 2 && parts[0] === pairingRevision && /^-?\d{1,16}(?:\.\d{1,6})?$/.test(parts[1]);
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const id = (x:unknown): x is string => typeof x === 'string' && UUID.test(x);
 const plain = (x:unknown): x is string => typeof x === 'string' && x.trim().length>0 && x.length<=1000 &&

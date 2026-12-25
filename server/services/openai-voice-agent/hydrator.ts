@@ -11,6 +11,7 @@
  * ============================================================
  */
 
+import { legacyAppointmentWritesHeld, legacyAppointmentToolUnavailable } from "../../modules/comms/legacy-appointment-hold";
 import { logger } from '../../utils/logger';
 import type { CompiledFunctionTool, CompiledConversationState } from '@shared/schema';
 import { RAGKnowledgeService } from '../rag-knowledge';
@@ -279,6 +280,7 @@ function createAppointmentHandler(
   googleSheetName?: string
 ): (params: Record<string, unknown>) => Promise<unknown> {
   return async (params: Record<string, unknown>) => {
+    if (legacyAppointmentWritesHeld()) return legacyAppointmentToolUnavailable();
     try {
       logger.info(`[Appointment Tool] Booking requested`);
       

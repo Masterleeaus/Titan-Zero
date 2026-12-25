@@ -16,10 +16,10 @@ const managedEnv={WORKFORCE_MODEL_ENABLED:'true',WORKFORCE_OPENAI_MODEL:'synthet
 const principal=(siteId=A,connectionId=idA,companyId=co,pairingRevision=rev)=>({kind:'front_desk_site',companyId,connectionId,siteId,pairingRevision});
 const plan=(tier='agent_team',origin='plugin',funding='byok')=>({company_id:co,subscription_id:'sub',plan_id:'plan',features:{titan_zero_commercial:{catalogue_version:'2026-12-19',currency:'AUD',origin,funding,tier}}});
 function fixture(env={...managedEnv}){
- const state={plans:[plan()],grants:new Map([[idA,{assistant:true,team:true}],[idB,{assistant:false,team:false}]]),budget:true,enabled:true,calls:[]};
+ const state={plans:[plan()],grants:new Map([[idA,{assistant:true,team:true}],[idB,{assistant:false,team:false}]]),budget:true,audCap:"1000000",enabled:true,calls:[]};
  const client={async query(sql,args=[]){state.calls.push({sql,args});if(sql.includes('company_ai_commercial_grants')){assert.equal(args[0],co);return {rows:state.plans};}
   if(sql.includes('tzfd_site_connections')){assert.match(sql,/FOR SHARE/);const [company,id,site,revision]=args;const expected=id===idA?A:id===idB?B:null;return {rows:company===co&&site===expected&&revision===rev&&state.grants.has(id)?[state.grants.get(id)]:[]};}
-  if(sql.includes('company_ai_monthly_budgets'))return {rows:state.budget?[{company_id:co,monthly_tokens:'1000',monthly_aud_micros:null,revision:1}]:[]};
+  if(sql.includes('company_ai_monthly_budgets'))return {rows:state.budget?[{company_id:co,monthly_tokens:'1000',monthly_aud_micros:state.audCap,revision:1}]:[]};
   if(sql.includes('connector_company_settings')){assert.doesNotMatch(sql,/sealed|key_version/);return {rows:[{enabled:state.enabled,config:{revision:1},stored:state.enabled}]};}
   if(/^(BEGIN|COMMIT|ROLLBACK|SET LOCAL ROLE|SELECT set_config)/.test(sql))return {rows:[]};throw Error('unexpected query');},release(){}};
  const read=createSiteActivationSnapshotReader({async connect(){return client;}},env);
@@ -91,4 +91,13 @@ test('Free and ungranted sites never inspect managed environment or company conf
  assert.equal((await read(principal(B,idB))).funding_mode,null);
  state.plans=[];assert.equal((await read(principal())).credential_configured,false);
  assert.ok(!state.calls.some(c=>/connector_credentials|monthly_budgets/.test(c.sql)));
+});
+
+test('token-only site budget is incomplete without changing paid tier or key configuration',async()=>{
+ const {state,read}=fixture();state.audCap=null;
+ for(const [origin,funding] of [['plugin','byok'],['native','managed']]){
+  state.plans=[plan('agent_team',origin,funding)];
+  const snapshot=await read(principal());assert.equal(snapshot.budget_configured,false);assert.equal(snapshot.plan_level,'agent_team');
+  assert.equal(snapshot.assistant_granted,true);assert.equal(snapshot.funding_mode,funding);assert.equal(snapshot.credential_configured,true);
+ }
 });

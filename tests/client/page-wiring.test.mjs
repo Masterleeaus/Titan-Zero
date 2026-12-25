@@ -54,9 +54,13 @@ export function unwiredPages(srcRoot = root) {
   return pages.filter(page => !imported.has(page)).map(page => page.slice(dir.length + 1)).sort();
 }
 
-test('every top-level page file is imported by another client source file', () => {
+test('every active top-level page is wired and retired calendar remains unwired', () => {
   const unwired = unwiredPages();
-  assert.deepEqual(unwired, [], 'Wire these pages into a route or import, or remove them: ' + unwired.join(', '));
+  // #1351: the old secondary calendar remains as historical source only. Do not
+  // import/mount it again; LegacyAppointmentHistoryPage is the active replacement.
+  assert.ok(unwired.includes('AppointmentsPage'), 'Retired secondary-calendar source must remain unwired');
+  const unexpected = unwired.filter(page => page !== 'AppointmentsPage');
+  assert.deepEqual(unexpected, [], 'Wire these active pages into a route or import, or remove them: ' + unexpected.join(', '));
 });
 
 test('comments do not count as imports, and explicit extensions and relative paths do', () => {

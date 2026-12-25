@@ -107,7 +107,7 @@ Run `node --experimental-transform-types --test tests/workforce/model-provider.t
 
 
 ## Commercial ledger foundation (draft, not mounted)
-The commercial ledger accepts trusted monthly company token and/or AUD cost caps; both apply independently. Reservations share the existing lock across funding modes and pools, with a separate explicit internal managed ceiling. Missing budgets fail closed; unresolved non-AUD costs block AUD cost admission. Live owner policy persistence and lock-coordinated refresh, verified grants, credential selection, currency normalization and all mounted callers remain required before activation.
+Hosted commercial AI admission requires an explicit, positive owner-set monthly company AUD ceiling. A token ceiling is optional and applies independently in addition; older token-only settings remain readable and saveable but cannot admit hosted AI. Reservations share the existing lock across funding modes and pools, with a separate explicit internal managed ceiling. Missing or invalid monetary caps and unresolved non-AUD costs deny new reservations. The ceiling governs Titan’s conservative reservation ledger in UTC calendar months, not the provider’s invoice or activity outside Titan using a BYOK key. Unknown usage retains its reservation; any observed provider overrun is charged and can block future admissions rather than being clipped to the ceiling. Live owner policy persistence and lock-coordinated refresh, verified grants, credential selection, currency normalization and all mounted callers remain required before activation.
 
 
 ### Live commercial reservation policy
