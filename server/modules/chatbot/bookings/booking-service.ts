@@ -150,6 +150,8 @@ export interface BookingServiceDeps {
   now?: () => Date;
   /** Defaults to the CHATBOT_BOOKINGS_ENABLED flag. Tests pass it explicitly. */
   enabled?: boolean;
+  /** Signed fixed-slot callers require the current catalogue duration for each new booking. */
+  requireExactCatalogueDuration?: boolean;
   events?: BookingEventSink;
   /** Transactional callers may defer the existing bridge until their outer commit. */
   bridgeEvent?: typeof emitBridgeEvent;
@@ -387,9 +389,15 @@ export function createBookingService(deps: BookingServiceDeps): BookingService {
     startsAt: Date,
     endsAt: Date,
   ): Promise<(BookingPrice & { serviceId: string; serviceVersion: number }) | null> => {
-    if (serviceId === null) return null;
+    if (serviceId === null) {
+      if (deps.requireExactCatalogueDuration) throw new ChatbotError("Service required for this booking", 422);
+      return null;
+    }
     const row = await storage.findService(scope, serviceId);
     if (!row) throw new ChatbotError("Service not found", 404);
+    if (deps.requireExactCatalogueDuration && endsAt.getTime() - startsAt.getTime() !== row.durationMinutes * MINUTE_MS) {
+      throw new ChatbotError("Service duration changed; choose new availability", 422);
+    }
     // The booking keeps which service and version priced it (migration 0053), for the quote handoff (#668).
     return { ...priceForBooking(row, startsAt, endsAt), serviceId: row.id, serviceVersion: row.version };
   };
