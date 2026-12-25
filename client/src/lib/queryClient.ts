@@ -139,9 +139,13 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
   options?: { expectedCompanyId: string; expectedActorId?: string; idempotencyKey?: string },
+  signal?: AbortSignal,
 ): Promise<Response> {
+  const checkAbort = () => { if (signal?.aborted) throw new DOMException("Request cancelled", "AbortError"); };
+  checkAbort();
   const bootstrap = method === 'GET' && isPublicBootstrap(url) && !options;
   if (!bootstrap) await ensureValidToken();
+  checkAbort();
   
   const headers: Record<string, string> = {};
   
@@ -167,11 +171,14 @@ export async function apiRequest(
     headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
+    signal,
   });
+  checkAbort();
 
   // Try token refresh on 401 if user is authenticated (refresh token is in HttpOnly cookie)
   if (!bootstrap && res.status === 401 && AuthStorage.isAuthenticated()) {
     const refreshed = await refreshFor401(sentHeader);
+    checkAbort();
     if (refreshed) {
       captureAuthorization();
       res = await fetch(url, {
@@ -179,11 +186,14 @@ export async function apiRequest(
         headers,
         body: data ? JSON.stringify(data) : undefined,
         credentials: "include",
+        signal,
       });
     }
   }
 
+  checkAbort();
   await throwIfResNotOk(res);
+  checkAbort();
   return res;
 }
 

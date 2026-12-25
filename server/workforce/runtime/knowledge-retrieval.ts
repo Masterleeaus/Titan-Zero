@@ -140,8 +140,8 @@ export function createKnowledgeSearchTool(port: KnowledgeSearchPort, toolId = 'k
     },
     handler: (params, context) => retrieveCompanyKnowledge(port, {
       companyId: context.companyId,
-      // The user is read from the handler context when the registry supplies one. Absent means refused.
-      userId: (context as { userId?: unknown }).userId,
+      // Only the normalized verified human actor from the registry; never an agent or approval fallback.
+      userId: context.humanActorId,
       query: params.query,
       maxResults: params.maxResults,
     }),

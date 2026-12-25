@@ -16,6 +16,7 @@ const {
   MAX_SNIPPET_LENGTH,
 } = await import('../../server/workforce/runtime/knowledge-retrieval.ts');
 const { isUsableRecordId } = await import('../../server/workforce/runtime/citations.ts');
+const { createToolRegistry } = await import('../../server/workforce/runtime/tool-registry.ts');
 
 const COMPANY_A = '11111111-1111-4111-8111-111111111111';
 const COMPANY_B = '22222222-2222-4222-8222-222222222222';
@@ -139,7 +140,7 @@ test('the tool takes its company from the handler context, not from the params',
 
   const outcome = await tool.handler(
     { query: 'gutter', companyId: COMPANY_B },
-    { companyId: COMPANY_A, userId: 'user-a', signal: new AbortController().signal },
+    { companyId: COMPANY_A, humanActorId: 'user-a', signal: new AbortController().signal },
   );
   assert.equal(outcome.ok, true);
   assert.equal(calls[0].companyId, COMPANY_A);
@@ -154,4 +155,35 @@ test('the tool fails closed when the context has no company', async () => {
   );
   assert.deepEqual(outcome, { ok: false, error: 'company_required' });
   assert.equal(calls.length, 0);
+});
+
+
+test('course knowledge registry uses only verified human identity and never infers an agent learner', async()=>{
+  const {port,calls}=fakePort([hit({companyId:COMPANY_A}),hit({companyId:COMPANY_B})]);
+  let gateCalls=0;
+  const registry=createToolRegistry({gate:{gateAction:async()=>{gateCalls++;throw Error('unexpected approval');},readApproval:async()=>null,claimApproval:async()=>false},redact:x=>x,audit:{record:async()=>{}}});
+  registry.register(createKnowledgeSearchTool(port,'course_knowledge.search'));
+  const req=(actor,params={query:'gutter'})=>({companyId:COMPANY_A,toolId:'course_knowledge.search',params,actor});
+  const human={kind:'human',userId:'fixture-learner'};
+  let result=await registry.invoke(req(human));
+  assert.equal(result.outcome,'executed');
+  assert.equal(result.output.ok,true);
+  assert.equal(result.output.results.length,1);
+  assert.equal(result.output.dropped,1);
+  assert.equal(calls[0].companyId,COMPANY_A);
+  assert.equal(calls[0].userId,'fixture-learner');
+  result=await registry.invoke(req({kind:'agent',agentId:'fixture-agent',roleId:'fixture-role',autonomy:'suggest'}));
+  assert.equal(result.outcome,'executed');
+  assert.deepEqual(result.output,{ok:false,error:'user_required'});
+  for(const [invocation,reason] of [[req(human,{query:'gutter',companyId:COMPANY_B}),'tenant_override'],[req(human,{query:'gutter',userId:'spoofed'}),'input_invalid'],[req({kind:'human',userId:''}),'actor_invalid']]){
+    const refused=await registry.invoke(invocation);assert.equal(refused.outcome,'refused');assert.equal(refused.reason,reason);
+  }
+  assert.equal(calls.length,1);assert.equal(gateCalls,0);
+});
+
+test('legacy-shaped context, agent and approval identities never impersonate a learner', async()=>{
+  const {port,calls}=fakePort([hit()]);
+  const tool=createKnowledgeSearchTool(port,'course_knowledge.search');
+  const outcome=await tool.handler({query:'gutter'},{companyId:COMPANY_A,userId:'spoof',approvedBy:'spoof',agentId:'spoof',signal:new AbortController().signal});
+  assert.deepEqual(outcome,{ok:false,error:'user_required'});assert.equal(calls.length,0);
 });
