@@ -129,3 +129,33 @@ test('quote job and status actions respect current review at event time',()=>{
  assert.equal(canConfirmQuoteStatus(sent,'expired',false,true,1000),true);
  assert.equal(canConfirmQuoteStatus(sent,'expired',true,false,1000),false);
 });
+
+test('quote owner context resolves only the selected current property, not the first address', async()=>{
+ const {checkedQuoteOwnerContext,quoteOwnerReviewMatches,canCreateLinkedJob,canConfirmQuoteStatus}=await import('../../client/src/lib/business-quote-form.ts');
+ const P='33333333-3333-4333-8333-333333333333',Q='44444444-4444-4444-8444-444444444444';
+ const scope={companyId:A,clientId:B,propertyId:Q};
+ const customer={id:B,companyId:A,name:'Synthetic Customer',properties:[{id:P,companyId:A,clientId:B,address:'First address'},{id:Q,companyId:A,clientId:B,address:'Second address',name:'Second site',city:'Melbourne',state:'VIC',zip:'3000'}]};
+ assert.deepEqual(checkedQuoteOwnerContext(scope,customer),{customerName:'Synthetic Customer',property:{id:Q,address:'Second address',name:'Second site',locality:'Melbourne VIC 3000'}});
+ assert.equal(checkedQuoteOwnerContext({...scope,propertyId:null},customer).property,null);
+ const reviewed=JSON.stringify(checkedQuoteOwnerContext(scope,customer));
+ assert.equal(quoteOwnerReviewMatches(reviewed,checkedQuoteOwnerContext(scope,customer)),true);
+ assert.equal(quoteOwnerReviewMatches(reviewed,checkedQuoteOwnerContext(scope,{...customer,properties:[customer.properties[0],{...customer.properties[1],address:'Changed address'}]})),false);
+ assert.equal(quoteOwnerReviewMatches(reviewed,null),false);
+ assert.throws(()=>checkedQuoteOwnerContext(scope,{...customer,properties:[customer.properties[0]]}),/could not be verified/);
+ assert.throws(()=>checkedQuoteOwnerContext(scope,{...customer,companyId:B}));
+ assert.throws(()=>checkedQuoteOwnerContext(scope,{...customer,properties:[{...customer.properties[1],clientId:A}]}));
+ assert.throws(()=>checkedQuoteOwnerContext(scope,{...customer,properties:[{...customer.properties[1],companyId:B}]}));
+ assert.throws(()=>checkedQuoteOwnerContext(scope,{...customer,properties:[customer.properties[1],customer.properties[1]]}));
+ assert.equal(canConfirmQuoteStatus({status:'sent',expiresAt:null},'approved',false,true),false);
+ assert.equal(canCreateLinkedJob({status:'approved',workOrderId:null,currency:'AUD'},false,true),false);
+ assert.equal(canConfirmQuoteStatus({status:'sent',expiresAt:null},'declined',false,true),true);
+});
+test('job creation and replay must match the exact current approved quote link',async()=>{
+ const {checkedQuoteJobReceipt}=await import('../../client/src/lib/business-quote-form.ts');
+ const J='33333333-3333-4333-8333-333333333333',scope={id:B,companyId:A};
+ const current={...scope,status:'approved',workOrderId:J};
+ for(const created of [true,false])assert.deepEqual(checkedQuoteJobReceipt({id:J,created},current,scope),{id:J,created});
+ for(const invalid of [{...current,id:A},{...current,companyId:B},{...current,workOrderId:null},{...current,workOrderId:A},{...current,status:'sent'}])assert.throws(()=>checkedQuoteJobReceipt({id:J,created:false},invalid,scope),/receipt/);
+ assert.throws(()=>checkedQuoteJobReceipt({id:J},current,scope));
+ assert.throws(()=>checkedQuoteJobReceipt({id:'not-a-job',created:true},current,scope));
+});

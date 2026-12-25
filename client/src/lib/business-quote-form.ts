@@ -61,6 +61,32 @@ export function canCreateLinkedJob(q: Pick<Quote, "status" | "workOrderId" | "cu
 export function canConfirmQuoteStatus(q: Pick<Quote, "status" | "expiresAt">, status: Exclude<QuoteStatus, "draft">, busy: boolean, stale: boolean, now=Date.now()): boolean {
   return !busy && !(stale && (status === "sent" || status === "approved")) && quoteActions(q, now).includes(status);
 }
+// Resolve the quote's exact customer/property from the current scoped directory,
+// not from the first property or a stale selection in the quote creation form.
+export function checkedQuoteOwnerContext(q: Pick<Quote, "companyId" | "clientId" | "propertyId">, value: unknown) {
+  if (!value || typeof value !== "object") throw Error("Quote customer is unavailable.");
+  const customer = value as { id?: unknown; companyId?: unknown; name?: unknown; properties?: unknown };
+  if (customer.id !== q.clientId || customer.companyId !== q.companyId || typeof customer.name !== "string" || !Array.isArray(customer.properties)) throw Error("Quote customer changed. Reload the workspace.");
+  const properties = customer.properties as Array<{id?: unknown; companyId?: unknown; clientId?: unknown; address?: unknown; name?: unknown; city?: unknown; state?: unknown; zip?: unknown}>;
+  if (properties.some(p => !p || typeof p.id !== "string" || p.companyId !== q.companyId || p.clientId !== q.clientId)) throw Error("Quote property scope changed. Reload the workspace.");
+  if (q.propertyId === null) return {customerName:customer.name, property:null};
+  const matches = properties.filter(p => p.id === q.propertyId);
+  const property = matches[0];
+  if (matches.length !== 1 || typeof property.address !== "string" || !property.address.trim()) throw Error("The selected quote property could not be verified. Review the customer record.");
+  return {customerName:customer.name, property:{id:q.propertyId, address:property.address, name:typeof property.name === "string" ? property.name : null, locality:[property.city,property.state,property.zip].filter((part):part is string=>typeof part === "string"&&!!part.trim()).join(" ")}};
+}
+export function quoteOwnerReviewMatches(reviewed: string | null, current: ReturnType<typeof checkedQuoteOwnerContext> | null) {
+  return reviewed !== null && current !== null && reviewed === JSON.stringify(current);
+}
+// Both first creation and a backend replay return the same persisted work-order
+// identity. A success response alone is not proof of the quote-to-job link.
+export function checkedQuoteJobReceipt(value: unknown, current: unknown, expected: Pick<Quote,"id"|"companyId">) {
+  if (!value || typeof value !== "object" || !current || typeof current !== "object") throw Error("Job receipt could not be verified. Refresh the quote before retrying.");
+  const receipt = value as {id?:unknown;created?:unknown};
+  const quote = current as Partial<Quote>;
+  if (typeof receipt.id !== "string" || !UUID.test(receipt.id) || typeof receipt.created !== "boolean" || quote.id !== expected.id || quote.companyId !== expected.companyId || quote.status !== "approved" || quote.workOrderId !== receipt.id) throw Error("Job receipt could not be verified. Refresh the quote before retrying.");
+  return {id:receipt.id,created:receipt.created};
+}
 export function jobTitle(value: string) {
   const title = value.trim();
   if (!title || title.length > 200) throw new Error("Enter a job title of 1–200 characters.");
