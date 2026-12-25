@@ -1,5 +1,6 @@
-/** Internal v1 only. A durable receipt, the canonical visit and audit commit
- * together in the existing tenant transaction; no other visit writer changes. */
+/** A durable receipt, canonical visit and audit commit together. Internal v1
+ * retains its original hash domain; the keyed native desk route uses a distinct
+ * domain under the same company/key lock and table. */
 import { createHash } from 'node:crypto';
 import type { TenantQueryClient } from '../../infrastructure/database/tenant-context.ts';
 import { BusinessHttpError } from './business-http.mjs';
@@ -13,10 +14,10 @@ const reused = () => new BusinessHttpError(409,
   'IDEMPOTENCY_KEY_REUSED');
 
 export async function createJobVisitOnce(db: TenantQueryClient, companyId: string, actor: string, jobId: string,
-  key: string, start: Date, end: Date) {
+  key: string, start: Date, end: Date, origin: 'v1' | 'native' = 'v1') {
   if (!(start instanceof Date) || !(end instanceof Date) || !Number.isFinite(start.getTime()) ||
       !Number.isFinite(end.getTime()) || end <= start) throw new TypeError('Invalid visit interval');
-  const hash = createHash('sha256').update(JSON.stringify(['visit.create.v1', actor, jobId, start.toISOString(), end.toISOString()])).digest('hex');
+  const hash = createHash('sha256').update(JSON.stringify([origin === 'native' ? 'visit.create.native' : 'visit.create.v1', actor, jobId, start.toISOString(), end.toISOString()])).digest('hex');
   // This transaction-level key lock is company scoped; possible hash collision
   // only serializes unrelated requests. Parent is then locked exactly as in
   // the canonical store, before inspecting or locking a visit.

@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, apiRequest, ensureValidToken } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
 import { withAuthDeadline } from "@/lib/auth-transport";
 import { checkedWorkspaceAuthorization, workspaceIdentity } from "@/lib/workspace-company-request";
 import { type LearnerScope, verifiedAcademyScope } from "@/lib/academy-scope";
+import { academyEnrollmentGuard } from "@/lib/academy-enrolment";
+import AcademyEnrolmentPanel from "@/components/academy/AcademyEnrolmentPanel";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
@@ -43,7 +45,8 @@ async function scopedRead<T>(path: string, scope: LearnerScope): Promise<T> {
   return result;
 }
 
-function ScopedAcademy({ scope }: { scope: LearnerScope }) {
+function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentHeader:()=>string|null }) {
+  const enrollmentPhase = useSyncExternalStore(academyEnrollmentGuard.subscribe,()=>academyEnrollmentGuard.status(scope));
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
   const prefix = ["academy", scope.companyId, scope.actorId];
@@ -96,12 +99,13 @@ function ScopedAcademy({ scope }: { scope: LearnerScope }) {
       {courses.isError ? <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><AlertTriangle className="mr-2 inline h-4 w-4" />Academy content is not available right now. Try again shortly.</div> : null}
       {!courses.isLoading && courses.data?.data.courses.length === 0 ? <p className="rounded-lg border border-white/10 p-5 text-slate-300">No published courses are mounted yet.</p> : null}
 
+      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId)void detail.refetch();}}/>
       {course && (
         <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
           <aside className="space-y-2 rounded-xl border border-white/10 bg-slate-950/50 p-3">
             <h2 className="px-2 pb-2 text-sm font-semibold text-slate-300">Courses</h2>
             {courses.data?.data.courses.map((item) => (
-              <button key={item.courseId} onClick={() => { setCourseId(item.courseId); setLessonId(null); }}
+              <button key={item.courseId} disabled={enrollmentPhase==="pending"} onClick={() => { setCourseId(item.courseId); setLessonId(null); }}
                 className={`w-full rounded-lg px-3 py-3 text-left text-sm ${courseId === item.courseId ? "bg-slate-800 text-white" : "text-slate-300 hover:bg-slate-900"}`}
                 aria-current={courseId === item.courseId ? "page" : undefined}>
                 <span className="block font-medium">{item.title}</span>
@@ -167,22 +171,25 @@ export default function AcademyPage() {
   const [epoch, setEpoch] = useState(0);
   const observed = useRef(currentNativeHeader());
   const confirmed = useRef<{ header: string; epoch: number } | null>(null);
+  const identity = workspaceIdentity(currentNativeHeader());
   const auth = useQuery<LearnerScope>({
-    queryKey: ["/api/auth/companies", "academy-scope", epoch],
-    enabled: !!currentNativeHeader(), staleTime: 0, gcTime: 0,
+    queryKey: ["/api/auth/companies", "academy-scope", identity?.companyId??null, identity?.actorId??null, epoch],
+    enabled: !!identity, staleTime: 0, gcTime: 0,
     refetchOnMount: "always", refetchOnWindowFocus: "always", refetchOnReconnect: "always", retry: false,
     queryFn: async ({ signal }) => {
+      confirmed.current = null;
       // Preserve native session refresh before pinning the discovery request.
       if (!currentNativeHeader() || !await ensureValidToken()) throw new Error("Academy workspace unavailable");
       const captured = currentNativeHeader();
-      if (!captured || captured !== observed.current || !workspaceIdentity(captured)) throw new Error("Academy workspace unavailable");
+      const original = workspaceIdentity(captured);
+      if (!identity || !captured || captured !== observed.current || !original || original.companyId!==identity.companyId || original.actorId!==identity.actorId) throw new Error("Academy workspace unavailable");
       const body: unknown = await withAuthDeadline(async requestSignal => {
         const response = await fetch("/api/auth/companies", { method: "GET", headers: { Authorization: captured }, credentials: "omit", cache: "no-store", signal: requestSignal });
         if (!response.ok) throw new Error("Academy workspace unavailable");
         return response.json();
       }, undefined, signal);
       const scope = verifiedAcademyScope(body, captured, currentNativeHeader());
-      if (!scope || observed.current !== captured || signal.aborted) throw new Error("Academy workspace changed");
+      if (!scope || observed.current !== captured || signal.aborted || scope.companyId!==identity.companyId || scope.actorId!==identity.actorId) throw new Error("Academy workspace changed");
       confirmed.current = { header: captured, epoch };
       return scope;
     },
@@ -207,5 +214,5 @@ export default function AcademyPage() {
     {auth.isFetching ? "Verifying your Academy workspace…" : "Select a valid company workspace to access published learning content."}
     {auth.isError && currentNativeHeader() && <button type="button" className="ml-2 underline" onClick={() => void auth.refetch()}>Try again</button>}
   </main>;
-  return <ScopedAcademy key={scope.companyId + ":" + scope.actorId} scope={scope} />;
+  return <ScopedAcademy key={scope.companyId + ":" + scope.actorId} scope={scope} currentHeader={()=>{const h=currentNativeHeader();return h&&confirmed.current?.header===h&&confirmed.current.epoch===epoch?h:null;}} />;
 }
