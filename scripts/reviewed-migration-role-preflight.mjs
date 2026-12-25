@@ -4,13 +4,17 @@ const PROFILE = 'reviewed-split-v1';
 const rolePattern = /^[a-z_][a-z0-9_]{0,62}$/;
 const dbPattern = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}$/;
 const sslPattern = /^sslmode=(?:disable|allow|prefer|require|verify-ca|verify-full)$/;
+const containsControl = value => [...value].some(character => {
+ const code=character.codePointAt(0);
+ return code<32||code===127;
+});
 const deny = code => Object.freeze({ status: 'denied', code });
 const own = (o,k) => Object.hasOwn(o,k) ? o[k] : undefined;
 
 // A deliberately narrow syntactic classifier, not authorization or a DB check.
 // Never return credentials, connection strings, identities or exception text.
 function parse(value) {
- if (typeof value !== 'string' || value.length < 1 || value.length > 4096 || /[\s\x00-\x1f\x7f\\#]/u.test(value)) return null;
+ if (typeof value !== 'string' || value.length < 1 || value.length > 4096 || /[\s\\#]/u.test(value)||containsControl(value)) return null;
  try {
   const match = /^postgres(?:ql)?:\/\/([^/?#]+)\/([^/?#]+)(?:\?([^#]*))?$/.exec(value);
   if (!match || match[1].split('@').length !== 2) return null;
@@ -24,7 +28,7 @@ function parse(value) {
   const u = new URL(value);
   if (!/^postgres(?:ql)?:$/.test(u.protocol) || !u.hostname || u.hash) return null;
   const role = decodeURIComponent(u.username), db = decodeURIComponent(u.pathname.slice(1));
-  if (/[\x00-\x1f\x7f]/u.test(decodeURIComponent(u.password))) return null; // Reject decoded controls without retaining the password.
+  if (containsControl(decodeURIComponent(u.password))) return null; // Reject decoded controls without retaining the password.
   if (!rolePattern.test(role) || db !== rawDb || !u.pathname.startsWith('/')) return null;
   const host = u.hostname.toLowerCase();
   if (host.startsWith('[')) {

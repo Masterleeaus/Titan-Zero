@@ -5,12 +5,28 @@ import pg from 'pg';
 import {createScratchDatabase,connectionUrl,enabled} from './support/tenancy-migration-chain.mjs';
 
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
+const containsControl = value => [...value].some(character => {
+ const code=character.codePointAt(0);
+ return code<32||code===127;
+});
+async function dropCreatedRoles(created){
+ if(!created.length)return;
+ const cleanup=new pg.Client({connectionString:connectionUrl()});
+ const errors=[];
+ await cleanup.connect();
+ try{
+  for(const role of [...created].reverse()){
+   try{await cleanup.query('DROP ROLE '+role);}catch(error){errors.push(error);}
+  }
+ }finally{await cleanup.end().catch(error=>errors.push(error));}
+ if(errors.length)throw new AggregateError(errors,'Disposable fixture role cleanup failed');
+}
 test('disposable actual role split protects private synthetic epoch table and trigger',{skip:!enabled},async()=>{
  // Role creation is cluster-wide: this extra guard requires the loopback disposable CI server.
  const uri=connectionUrl();
  assert.ok(process.env.GITHUB_ACTIONS==='true'&&process.env.CI==='true'&&process.env.TENANT_PG_DISPOSABLE==='true'&&typeof process.env.TENANT_PG_INTEGRATION_URL==='string'&&uri===process.env.TENANT_PG_INTEGRATION_URL,'Explicit hosted disposable PostgreSQL CI fixture required');
  assert.ok(!Object.keys(process.env).some(k=>/^PG[A-Z_]/i.test(k)),'PostgreSQL target/session overrides are not allowed for role fixture');
- assert.ok(typeof uri==='string'&&/^postgres(?:ql)?:\/\/[^/?#\s\\]+\/postgres$/.test(uri)&&!/[\x00-\x1f\x7f]/.test(uri),'Unambiguous disposable PostgreSQL base URI required');
+ assert.ok(typeof uri==='string'&&/^postgres(?:ql)?:\/\/[^/?#\s\\]+\/postgres$/.test(uri)&&!containsControl(uri),'Unambiguous disposable PostgreSQL base URI required');
  let target;try{target=new URL(uri);}catch{assert.fail('Invalid disposable PostgreSQL connection');}
  assert.ok(['postgres:','postgresql:'].includes(target.protocol)&&['localhost','127.0.0.1','[::1]'].includes(target.hostname)&&target.pathname==='/postgres'&&(target.port===''||target.port==='5432')&&!target.search&&!target.hash,'Loopback disposable PostgreSQL CI server required');
  const id=randomBytes(8).toString('hex'),owner='epoch_o_'+id,runtime='epoch_r_'+id,desk='epoch_d_'+id,schema='epoch_s_'+id;
@@ -87,6 +103,6 @@ test('disposable actual role split protects private synthetic epoch table and tr
   await persona(owner,async()=>{assert.deepEqual((await c.query('SELECT company_id,epoch::text FROM '+epoch+' ORDER BY company_id')).rows,[{company_id:A,epoch:'2'},{company_id:B,epoch:'1'}]);await deny('TRUNCATE '+source,'55000');await deny('TRUNCATE '+epoch,'55000');});
  }finally{
   try{if(connected){await c.query('ROLLBACK').catch(()=>{});await c.query('RESET SESSION AUTHORIZATION').catch(()=>{});await c.end();}}
-  finally{try{await scratch.drop();}finally{if(created.length){const cleanup=new pg.Client({connectionString:connectionUrl()});await cleanup.connect();try{const errors=[];for(const role of [...created].reverse()){try{await cleanup.query('DROP ROLE '+role);}catch(e){errors.push(e);}}if(errors.length)throw new AggregateError(errors,'Disposable fixture role cleanup failed');}finally{await cleanup.end();}}}}
+  finally{try{await scratch.drop();}finally{await dropCreatedRoles(created);}}
  }
 });
