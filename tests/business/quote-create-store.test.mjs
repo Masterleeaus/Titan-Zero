@@ -80,3 +80,10 @@ test('a new quote refuses non-convertible catalogue labels without changing old 
   assert.equal(replay.calls.length,2);
  }
 });
+
+test('canonical desk same-key reconciliation can return current approved linked quote, not an original creation receipt',async()=>{
+ const current={id:quote,...input,propertyId:null,notes:null,expiresAt:null,status:'approved',sentAt:new Date('2027-02-01T00:00:00Z'),workOrderId:'00000000-0000-4000-8000-000000000006',subtotalCents:152};
+ const c=db([[],[current]]);
+ assert.deepEqual(await createCatalogueQuote(c,company,input),{created:false,quote:current});
+ assert.equal(c.calls.length,2);assert.ok(c.calls.every(x=>x.sql.startsWith('SELECT')));
+});

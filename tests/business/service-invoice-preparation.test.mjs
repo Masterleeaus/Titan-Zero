@@ -111,3 +111,10 @@ test("same quote UUID accepts mixed or uppercase input and preserves existing re
   assert.ok(replay.calls.every(call=>call.sql.startsWith("SELECT")));
  }
 });
+
+test('canonical desk existing invoice is current-record reconciliation rather than original due-date creation receipt',async()=>{
+ const current={...invoice,status:'sent',dueAt:new Date('2027-02-01T00:00:00Z'),paidCents:0};
+ const c=fixture({existing:current});
+ assert.deepEqual(await createServiceInvoice(c.client,company,quoteId,new Date('2027-03-01T00:00:00Z')),{created:false,invoice:current});
+ assert.equal(c.calls.length,2);assert.ok(c.calls.every(x=>x.sql.startsWith('SELECT')));
+});

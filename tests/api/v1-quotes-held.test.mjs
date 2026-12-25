@@ -44,3 +44,11 @@ test('only the held handler is wired and the OpenAPI copy excludes all quote rou
   assert.ok(doc.paths['/api/v1/bookings/{bookingId}']);
   assert.ok(doc.paths['/api/v1/services']);
 });
+
+test('v1 invoice creation remains unmounted until quote and immutable receipt gates are reviewed',()=>{
+ const source=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+ const doc=JSON.parse(source('../../docs/api/openapi-v1.json'));
+ assert.ok(doc.paths['/api/v1/invoices']?.get);assert.equal(Object.hasOwn(doc.paths['/api/v1/invoices'],'post'),false);
+ const invoices=source('../../server/api/v1/resources/invoices.ts');
+ assert.doesNotMatch(invoices,/\boperationId:\s*['"]createInvoice['"]|\bcreateServiceInvoice\b/);
+});
