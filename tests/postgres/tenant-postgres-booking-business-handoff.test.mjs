@@ -375,6 +375,99 @@ test('canonical booking to quote to one scheduled job/visit, with tenant and rol
   assert.equal(await counts('cancel-visit-first'),1);
   assert.deepEqual(await cancelState(visitFirst),{...visitBefore,booking_status:'cancelled',version:2,cancelled_by:'owner',visit_status:'cancelled'});
 
+  // Canonical cross-lane replay: real desk_app writers, no v1 route mounted.
+  const {validateAppointmentInput,validateRescheduleInput}=await import('../../server/modules/chatbot/bookings/validation.ts');
+  const {requestFingerprint}=await import('../../server/modules/chatbot/bookings/idempotency.ts');
+  const lane=work=>drizzle(pool).transaction(async tx=>{
+   await tx.execute(sql.raw('SET LOCAL ROLE desk_app'));
+   await tx.execute(sql`SELECT set_config('app.company_id',${A},true)`);
+   await tx.execute(sql.raw("SET LOCAL statement_timeout='10s'"));
+   const session=(await tx.execute(sql.raw("SELECT current_user AS role,current_setting('app.company_id') AS tenant,pg_backend_pid() AS pid"))).rows[0];
+   assert.equal(session.role,'desk_app');assert.equal(session.tenant,A);
+   const clock=()=>new Date('2026-12-25T00:00:00Z');
+   const storage=createDrizzleBookingStorage({db:tx,now:clock});
+   const service=createBookingService({storage,enabled:true,now:clock,events:{emit:async()=>{}},bridgeEvent:()=>{}});
+   return work({storage,service,pid:session.pid});
+  });
+  const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
+  const bounded=(promise,label,ms=3000)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));};
+  const settled=promise=>promise.then(value=>({value}),error=>({error}));
+  const actualCrossLane=async(operation,opts,request,screenWrite,contendingWrite)=>{
+   const expectedHash=requestFingerprint(A,operation,opts.actor,request);
+   const screenReady=deferred(),release=deferred(),waiterReady=deferred();let waiter;
+   const screen=settled(lane(async({storage,service,pid})=>{
+    const staged=await screenWrite(service);
+    const ledger=await storage.findBookingRequest(A,operation,opts.actor,opts.idempotencyKey);
+    assert.equal(ledger?.appointmentId,staged.first.id);
+    assert.equal(ledger?.requestHash,expectedHash);
+    screenReady.resolve(pid);
+    await bounded(release.promise,'screen commit release timeout',15000);
+    return staged;
+   }));
+   try{
+    const screenPid=await bounded(screenReady.promise,'screen writer did not stage');
+    waiter=settled(lane(async({storage,service,pid})=>{
+     // The same company/operation/actor/key lookup misses while screen holds its receipt uncommitted.
+     assert.equal(await storage.findBookingRequest(A,operation,opts.actor,opts.idempotencyKey),null);
+     waiterReady.resolve(pid);
+     const record=await contendingWrite(service);
+     const ledger=await storage.findBookingRequest(A,operation,opts.actor,opts.idempotencyKey);
+     assert.equal(ledger?.appointmentId,record.id);
+     assert.equal(ledger?.requestHash,expectedHash);
+     return record;
+    }));
+    const waiterPid=await bounded(waiterReady.promise,'second writer did not start');
+    let blocked=false;
+    for(let i=0;i<100&&!blocked;i++){
+     blocked=(await db.query("SELECT $1::int=ANY(pg_blocking_pids($2::int)) AND EXISTS(SELECT 1 FROM pg_stat_activity WHERE pid=$2 AND wait_event_type='Lock' AND query ILIKE '%chatbot_booking_calendars%') AS blocked",[screenPid,waiterPid])).rows[0].blocked;
+     if(!blocked)await new Promise(resolve=>setTimeout(resolve,25));
+    }
+    assert.equal(blocked,true,'second actual canonical writer must wait on the first calendar lock');
+    release.resolve();
+    const a=await screen,b=await waiter;
+    if(a.error)throw a.error;if(b.error)throw b.error;
+    return {first:a.value.first,later:a.value.later,replayed:b.value};
+   }finally{release.resolve();await screen;if(waiter)await waiter;}
+  };
+  const target=(day,h)=>{const start=new Date(`2027-01-${day}T${h}:00:00Z`);return {starts_at:start.toISOString(),ends_at:new Date(start.getTime()+90*60000).toISOString()};};
+  const createTimes=target('15','02'),createLater=target('15','04');
+  const createInput={calendar_id:secondCalendar,customer_name:'Synthetic cross-lane',customer_email:'synthetic@example.invalid',service_id:service,...createTimes};
+  const createOpts={idempotencyKey:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',actor:'user:'+U};
+  const createRequest={status:'confirmed',value:validateAppointmentInput(createInput,null)};
+  const createRace=await actualCrossLane('create',createOpts,createRequest,async svc=>{
+   const first=await svc.book(A,createInput,createOpts);assert.equal(first.version,1);
+   const later=await svc.reschedule(A,first.id,createLater,{expectedVersion:1,idempotencyKey:'screen-create-move-key',actor:createOpts.actor});assert.equal(later.version,2);
+   return {first,later};
+  },svc=>svc.book(A,createInput,createOpts));
+  const exactCreate=r=>r.companyId===A&&r.calendarId===secondCalendar&&r.version===1&&r.status==='confirmed'&&r.startsAt.toISOString()===createTimes.starts_at&&r.endsAt.toISOString()===createTimes.ends_at;
+  assert.equal(exactCreate(createRace.first),true);assert.equal(exactCreate(createRace.replayed),false);
+  assert.deepEqual([createRace.replayed.id,createRace.replayed.version,createRace.replayed.startsAt.toISOString()],[createRace.first.id,2,createLater.starts_at]);
+  assert.equal(await counts(createOpts.idempotencyKey),1);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM chatbot_appointments WHERE company_id=$1 AND calendar_id=$2 AND starts_at=$3',[A,secondCalendar,createTimes.starts_at])).rows[0].n,0);
+  const moveFixture=await mkLinked('14');
+  await scope(A,c=>assignJobVisit(c,A,moveFixture.job,moveFixture.visit,U));
+  const moveStart=target('14','04'),moveLater=target('14','06');
+  const moveOpts={idempotencyKey:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',actor:'user:'+U,expectedVersion:1};
+  const moveRequest={appointmentId:moveFixture.booking,body:validateRescheduleInput(moveStart),expectedVersion:1};
+  const moveRace=await actualCrossLane('reschedule',moveOpts,moveRequest,async svc=>{
+   const first=await svc.reschedule(A,moveFixture.booking,moveStart,moveOpts);assert.equal(first.version,2);
+   const later=await svc.reschedule(A,moveFixture.booking,moveLater,{expectedVersion:2,idempotencyKey:'screen-second-move-key',actor:moveOpts.actor});assert.equal(later.version,3);
+   return {first,later};
+  },svc=>svc.reschedule(A,moveFixture.booking,moveStart,moveOpts));
+  const exactMove=r=>r.companyId===A&&r.id===moveFixture.booking&&r.version===2&&r.status==='confirmed'&&r.startsAt.toISOString()===moveStart.starts_at&&r.endsAt.toISOString()===moveStart.ends_at;
+  assert.equal(exactMove(moveRace.first),true);assert.equal(exactMove(moveRace.replayed),false);
+  assert.deepEqual([moveRace.replayed.id,moveRace.replayed.version,moveRace.replayed.startsAt.toISOString()],[moveFixture.booking,3,moveLater.starts_at]);
+  assert.equal(await counts(moveOpts.idempotencyKey),1);
+  const movedVisit=(await db.query('SELECT assigned_user_id,scheduled_start,scheduled_end,status FROM visits WHERE company_id=$1 AND id=$2',[A,moveFixture.visit])).rows[0];
+  assert.deepEqual(movedVisit,{assigned_user_id:U,scheduled_start:new Date(moveLater.starts_at),scheduled_end:new Date(moveLater.ends_at),status:'scheduled'});
+  const priorCancel=await cancelState(moveFixture);
+  await assert.rejects(scope(A,c=>rawCancel(c,moveFixture)),guarded);
+  await assert.rejects(scope(A,c=>nativeCancel(c,moveFixture)),guarded);
+  assert.deepEqual(await cancelState(moveFixture),priorCancel);
+  const cancelRace=await canonicalCancel(moveFixture,'cross-lane-final-cancel',3);
+  assert.equal(cancelRace.version,4);assert.equal(await counts('cross-lane-final-cancel'),1);
+  assert.deepEqual(await cancelState(moveFixture),{...priorCancel,booking_status:'cancelled',version:4,cancelled_by:'owner',visit_status:'cancelled'});
+
   await assert.rejects(db.query(readMigration('0054_booking_quote_link','down')),/preserve business history/);
   await db.query('ROLLBACK'); // failed down migration opened its own transaction
   assert.equal((await db.query('SELECT booking_visit_id FROM estimates WHERE id=$1',[quote])).rows[0].booking_visit_id,job.visitId);
