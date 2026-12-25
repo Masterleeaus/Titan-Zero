@@ -5,7 +5,7 @@
  * The challenge token never goes in the address bar.
  */
 import { AuthUnavailableError, withAuthDeadline } from "./auth-transport.ts";
-import type { StoredUser } from "./auth-storage";
+import type { NativeLoginSnapshot, StoredUser } from "./auth-storage";
 import { continueFrontDeskIntent, frontDeskIntentDestination } from "./plugin-billing-intent.ts";
 
 const CHALLENGE_TTL_SECONDS = 300;
@@ -53,12 +53,29 @@ export function readTwoStep(): { mode: "verify" | "enrol"; challengeToken: strin
   }
 }
 
-export function clearTwoStep(): void {
+/** Unlike readTwoStep, null means known absence, never unreadable or malformed storage. */
+export function readTwoStepTokenStrict(): string | null {
   try {
-    sessionStorage.removeItem(TWO_STEP_KEY);
+    const raw = sessionStorage.getItem(TWO_STEP_KEY);
+    if (raw === null) return null;
+    const value = JSON.parse(raw) as { challengeToken?: unknown } | null;
+    if (!challengeTokenValid(value?.challengeToken)) throw new Error("Invalid challenge");
+    return value.challengeToken;
   } catch {
-    /* nothing to clear */
+    throw new AuthUnavailableError("Your browser could not verify the current sign-in challenge. Please sign in again.");
   }
+}
+
+export function clearTwoStep(expectedToken?: string): boolean {
+  try {
+    if (expectedToken !== undefined) {
+      const current = readTwoStepTokenStrict();
+      if (current === null) return true;
+      if (current !== expectedToken) return false;
+    }
+    sessionStorage.removeItem(TWO_STEP_KEY);
+    return readTwoStepTokenStrict() === null;
+  } catch { return false; }
 }
 
 /** Where to go after signing in: back to a pending invitation, else the admin or app home. */
@@ -147,9 +164,15 @@ export async function postTwoStep(path: string, payload: unknown, request: typeo
   }, timeoutMs);
 }
 
-/** Do not navigate on partial browser persistence. Keep verified response in component memory for an explicit retry. */
-export function persistTwoStepSession(session: TwoStepSession, storage: Pick<typeof import("./auth-storage").AuthStorage, "setAuthData" | "clearAuth">): boolean {
-  try { if (storage.setAuthData(session.token, session.user, undefined, session.expiresIn)) return true; } catch { /* storage blocked */ }
-  try { storage.clearAuth(); } catch { /* no navigation on partial persistence */ }
-  return false;
+/** Capture only a readable guest state; another session must not be replaced by a challenge reply. */
+export function captureTwoStepGuestScope(storage: Pick<typeof import("./auth-storage").AuthStorage, "captureNativeLoginState">): NativeLoginSnapshot | null {
+  try {
+    const scope = storage.captureNativeLoginState();
+    return scope.native === null && scope.team === null ? scope : null;
+  } catch { return null; }
+}
+
+/** Keep verified responses for an explicit retry only under the same guest state. */
+export function persistTwoStepSession(session: TwoStepSession, storage: Pick<typeof import("./auth-storage").AuthStorage, "persistGuestNativeLogin">, scope: NativeLoginSnapshot): NativeLoginSnapshot | null {
+  return storage.persistGuestNativeLogin(session.token, session.user, session.expiresIn, scope);
 }
