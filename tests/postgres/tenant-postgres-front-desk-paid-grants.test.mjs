@@ -76,6 +76,9 @@ test('persisted grant defaults deny, survives store restart, isolates tenants an
   assert.deepEqual(flags(await change({assistant:true,team:false},initial)),{assistant:true,team:false});
   assert.equal(await change({assistant:true,team:true},initial),null);
   assert.equal(await store.allows(principal,draft),true);
+  const initialAllowed=await store.allowedGeneration(principal,draft);
+  assert.equal(initialAllowed,(await store.get(A,C,'owner-a')).revision);
+  assert.equal(await store.allowedGeneration(principal,start),null);
   assert.equal(await store.allows(principal,start),false);
   assert.equal(await store.allows({...principal,siteId:'site-b'},draft),false);
   assert.equal(await store.allows({...principal,companyId:B},draft),false);
@@ -84,6 +87,8 @@ test('persisted grant defaults deny, survives store restart, isolates tenants an
   store=make();
   assert.equal(await store.allows(principal,start),true);
   assert.equal(await store.allows(principal,status),true);
+  assert.equal(await store.allowedGeneration(principal,status),(await store.get(A,C,'owner-a')).revision);
+  assert.notEqual(await store.allowedGeneration(principal,draft),initialAllowed);
   assert.deepEqual((await pool.query('SELECT paid_grant_updated_by AS actor FROM public.tzfd_site_connections WHERE id=$1',[C])).rows,[{actor:'owner-a'}]);
   const beforeRepair=await store.get(A,C,'owner-a');
   await pool.query("UPDATE public.tzfd_site_connections SET paired_at='2026-02-01T00:00:00Z' WHERE id=$1",[C]);

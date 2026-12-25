@@ -100,6 +100,23 @@ function loadPicker(sfs) {
 
 const flowSfs = FLOW_FILES.map(parse);
 const connSf = parse(CONNECTIONS_FILE);
+// #1351 retires one duplicate calendar writer. Keep scanning its historical
+// implementation for allowlist safety, and separately prove the exact mounted
+// replacement is a denial-only PATCH rather than treating it as a mutable route.
+const HISTORY_FILE = 'server/routes/flow-automation/appointment-history.ts';
+const mutableFlowSfs = flowSfs.filter(sf => sf.fileName !== HISTORY_FILE);
+test('retired calendar PATCH is a permanent 410 with no body or database write', () => {
+  const sf = flowSfs.find(file => file.fileName === HISTORY_FILE);
+  assert.ok(sf);
+  assert.deepEqual(patchHandlers(sf).map(h => h.path), ['"/appointments/:id"']);
+  assert.match(patchHandlers(sf)[0].text, /^router\.patch\("\/appointments\/:id",holdMutation\)$/);
+  let hold;
+  walk(sf, node => { if (ts.isFunctionDeclaration(node) && node.name?.text === 'holdMutation') hold = node; });
+  assert.ok(hold);
+  assert.match(hold.getText(sf), /res\.status\(410\)/);
+  assert.doesNotMatch(hold.getText(sf), /req\.body|\.query\(|\.set\(|\.insert\(|\.update\(|\.delete\(|await/);
+  assert.equal(setCallArgs(sf).length, 0, 'read-only replacement may not use a database .set()');
+});
 const lists = Object.assign({}, ...flowSfs.map(allowlists));
 const picker = loadPicker(flowSfs);
 
@@ -118,7 +135,7 @@ test('no .set() in the route files spreads req.body', () => {
 
 test('every spread inside a PATCH handler .set() uses the validated allowlist result', () => {
   const targets = ['/flows/:id', '/webhooks/:id', '/appointments/:id'];
-  const handlers = flowSfs.flatMap((sf) => patchHandlers(sf)).filter((h) => targets.some((t) => h.path.includes(t)));
+  const handlers = mutableFlowSfs.flatMap((sf) => patchHandlers(sf)).filter((h) => targets.some((t) => h.path.includes(t)));
   assert.equal(handlers.length, 3, 'flows, webhooks and appointments PATCH handlers');
   let spreads = 0;
   for (const flowSf of flowSfs) walk(flowSf, (node) => {
@@ -175,7 +192,7 @@ test('the allowlists keep the fields the clients send', () => {
 });
 
 test('every PATCH handler in the flow routes answers 400 when no editable field is present', () => {
-  const handlers = flowSfs.flatMap((sf) => patchHandlers(sf));
+  const handlers = mutableFlowSfs.flatMap((sf) => patchHandlers(sf));
   const targets = ['/flows/:id', '/webhooks/:id', '/appointments/:id'];
   for (const target of targets) {
     const h = handlers.find((x) => x.path.includes(target));

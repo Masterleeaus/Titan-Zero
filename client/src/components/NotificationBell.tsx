@@ -34,6 +34,37 @@ interface Notification {
   createdAt: Date;
 }
 
+type RenderableNotification = Pick<Notification, "id" | "type" | "title" | "message" | "isRead"> & {
+  link?: string | null;
+  createdAt: string | Date;
+};
+
+type NotificationList = { rows: RenderableNotification[]; status: "valid" | "partial" | "unavailable" };
+
+function isRenderableNotification(value: unknown): value is RenderableNotification {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  const createdAt = row.createdAt;
+  return typeof row.id === "string" && row.id.length > 0 &&
+    typeof row.type === "string" && typeof row.title === "string" &&
+    typeof row.message === "string" && typeof row.isRead === "boolean" &&
+    (row.link === undefined || row.link === null || typeof row.link === "string") &&
+    ((typeof createdAt === "string" && Number.isFinite(Date.parse(createdAt))) ||
+      (createdAt instanceof Date && Number.isFinite(createdAt.getTime())));
+}
+
+function verifiedNotificationList(value: unknown): NotificationList {
+  if (!Array.isArray(value)) return { rows: [], status: "unavailable" };
+  const rows = value.filter(isRenderableNotification);
+  return { rows, status: rows.length === value.length ? "valid" : "partial" };
+}
+
+function verifiedUnreadCount(value: unknown): number | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const count = (value as Record<string, unknown>).count;
+  return typeof count === "number" && Number.isSafeInteger(count) && count >= 0 ? count : null;
+}
+
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const [, setLocation] = useLocation();
@@ -54,17 +85,20 @@ export function NotificationBell() {
 
   const isNotificationExpanded = (id: string) => expandedNotifications.has(id);
 
-  const { data: notifications = [], isLoading } = useQuery<Notification[]>({
+  const { data: rawNotifications, isLoading, isError: notificationsError } = useQuery<unknown>({
     queryKey: ["/api/notifications"],
     refetchInterval: 30000,
   });
 
-  const { data: unreadData } = useQuery<{ count: number }>({
+  const { data: unreadData, isLoading: unreadLoading, isError: unreadError } = useQuery<unknown>({
     queryKey: ["/api/notifications/unread-count"],
     refetchInterval: 30000,
   });
 
-  const unreadCount = unreadData?.count || 0;
+  const { rows: notifications, status: notificationStatus } = verifiedNotificationList(
+    notificationsError ? undefined : rawNotifications,
+  );
+  const unreadCount = unreadError ? null : verifiedUnreadCount(unreadData);
 
   const markAsReadMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -96,7 +130,7 @@ export function NotificationBell() {
     },
   });
 
-  const handleNotificationClick = (notification: Notification) => {
+  const handleNotificationClick = (notification: RenderableNotification) => {
     if (!notification.isRead) {
       markAsReadMutation.mutate(notification.id);
     }
@@ -126,7 +160,7 @@ export function NotificationBell() {
       welcome: Zap,
       system: Bell,
     };
-    const IconComponent = iconMap[type] || Bell;
+    const IconComponent = Object.hasOwn(iconMap, type) ? iconMap[type] : Bell;
     return <IconComponent className="h-5 w-5 text-muted-foreground" />;
   };
 
@@ -140,7 +174,7 @@ export function NotificationBell() {
           data-testid="button-notifications"
         >
           <Bell className="h-4 w-4" />
-          {unreadCount > 0 && (
+          {unreadCount !== null && unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
@@ -149,13 +183,18 @@ export function NotificationBell() {
       </PopoverTrigger>
       <PopoverContent className="w-96 p-0" align="end">
         <div className="flex items-center justify-between px-4 py-3 border-b">
-          <h3 className="font-semibold text-sm">Notifications</h3>
+          <div>
+            <h3 className="font-semibold text-sm">Notifications</h3>
+            {!unreadLoading && unreadCount === null && (
+              <p className="text-xs text-muted-foreground" role="status">Unread count unavailable</p>
+            )}
+          </div>
           {notifications.length > 0 && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => markAllAsReadMutation.mutate()}
-              disabled={markAllAsReadMutation.isPending || unreadCount === 0}
+              disabled={markAllAsReadMutation.isPending || unreadCount === null || unreadCount === 0}
               className="h-7 text-xs"
               data-testid="button-mark-all-read"
             >
@@ -169,6 +208,10 @@ export function NotificationBell() {
             <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
               Loading notifications...
             </div>
+          ) : notificationStatus !== "valid" && notifications.length === 0 ? (
+            <div className="flex items-center justify-center py-8 px-4 text-muted-foreground text-sm" role="status">
+              Notifications are unavailable right now.
+            </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
               <Bell className="h-12 w-12 text-muted-foreground/50 mb-3" />
@@ -179,6 +222,9 @@ export function NotificationBell() {
             </div>
           ) : (
             <div className="divide-y">
+              {notificationStatus === "partial" && (
+                <p className="px-4 py-2 text-xs text-muted-foreground" role="status">Some notifications are unavailable.</p>
+              )}
               {notifications.map((notification) => (
                 <div
                   key={notification.id}

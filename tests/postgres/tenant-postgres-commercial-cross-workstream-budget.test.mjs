@@ -102,7 +102,7 @@ test('commercial Assistant, Team and Smart Task compete for one owner cap across
 
   // Real owner token cap, three different allowance pools, concurrent request
   // identities. Unknown usage retains its reservation after a provider outage.
-  await set(A,900,null,null);
+  await set(A,900,100000000,null);
   await race(A);dispatches(0,A,'synthetic-managed-key',1);
   let first=await ledger(A);assert.equal(first.length,1);
   assert.equal(first[0].outcome,'unavailable');assert.equal(first[0].funding_mode,'managed');
@@ -133,7 +133,7 @@ test('commercial Assistant, Team and Smart Task compete for one owner cap across
   assert.deepEqual(await ledger(A),second);
 
   // The other tenant has an independent cap and cannot see A's reservations.
-  await set(B,900,null,null);
+  await set(B,900,100000000,null);
   await race(B);dispatches(2,B,'synthetic-managed-key',1);
   assert.equal((await ledger(B)).length,1);assert.deepEqual(await ledger(A),second);
   const visible=await withTenant(pool,B,d=>d.query('SELECT count(*)::int AS n FROM public.workforce_model_budget WHERE company_id=$1',[A]),{appRole:'desk_app'});

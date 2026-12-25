@@ -29,7 +29,10 @@ import { CRMStorage } from '../../storage/crm-storage';
 import { eq, and, or, sql } from 'drizzle-orm';
 import { logger } from '../../utils/logger';
 import { createPostgresLeadInboxStore } from '../../connectors/leads/intake-lead-pg';
-import { saveCallLead } from '../../connectors/leads/call-lead';
+import { saveCallLead, normalizeCallDirection } from '../../connectors/leads/call-lead';
+import { normalizePhone as normalizeInboxPhone } from '../../connectors/leads/lead-intake';
+import { legacyCrmWritesHeld } from '../../connectors/leads/legacy-crm-hold';
+import { legacyAppointmentWritesHeld } from '../../modules/comms/legacy-appointment-hold';
 
 /** Row shape read from ve_sessions (Custom Voice Engine). */
 interface VeSessionRow {
@@ -108,37 +111,29 @@ export class CRMLeadProcessor {
    * Handles undefined callDirection and engine-specific metadata
    */
   private static resolveLeadPhone(callData: CallData): string {
-    let phone: string | null = null;
-    
-    // First, try engine-specific metadata fields (these are most reliable)
+    const direction = normalizeCallDirection(callData.callDirection);
+    const normalized = (value: unknown): string | undefined => {
+      if (typeof value !== 'string' || !this.isValidPhone(value)) return undefined;
+      const dialable = value.trim().replace(/^(whatsapp:|tel:|phone:)/i, '');
+      if (!/^\+?[0-9() .-]+$/.test(dialable)) return undefined;
+      return normalizeInboxPhone(this.normalizePhone(dialable).replace(/^\+?0061/, '+61'));
+    };
+    const customer = direction === 'incoming' ? normalized(callData.fromNumber)
+      : direction === 'outgoing' ? normalized(callData.toNumber) : undefined;
+    const business = direction === 'incoming' ? normalized(callData.toNumber)
+      : direction === 'outgoing' ? normalized(callData.fromNumber) : undefined;
+    if (customer && business && customer === business) return 'Unknown';
+    if (customer) return customer;
     const metadata = callData.metadata || {};
-    if (metadata.customerPhone) {
-      phone = String(metadata.customerPhone);
-    } else if (metadata.callerPhone) {
-      phone = String(metadata.callerPhone);
+    // Persisted directional endpoints take priority over provider-supplied hints.
+    // If the customer endpoint is missing, never fall back to the known business
+    // endpoint (legacy outbound wrappers populate phoneNumber fromNumber first).
+    const hints = [metadata.customerPhone, ...(direction === 'incoming' ? [metadata.callerPhone] : []),
+      ...(direction === 'incoming' || direction === 'outgoing' ? [callData.phoneNumber] : [])];
+    for (const hint of hints) {
+      const phone = normalized(hint);
+      if (phone && phone !== business) return phone;
     }
-    
-    // If no metadata phone, resolve based on call direction
-    if (!phone || !this.isValidPhone(phone)) {
-      const direction = callData.callDirection?.toLowerCase();
-      
-      if (direction === 'incoming') {
-        // For incoming calls, the customer called us - use fromNumber
-        phone = callData.fromNumber || callData.phoneNumber || callData.toNumber || null;
-      } else if (direction === 'outgoing') {
-        // For outgoing calls, we called the customer - use toNumber
-        phone = callData.toNumber || callData.phoneNumber || callData.fromNumber || null;
-      } else {
-        // Unknown direction - try both fields, prefer non-empty ones
-        phone = callData.fromNumber || callData.toNumber || callData.phoneNumber || null;
-      }
-    }
-    
-    // Final validation, normalization and cleanup
-    if (phone && this.isValidPhone(phone)) {
-      return this.normalizePhone(phone);
-    }
-    
     return 'Unknown';
   }
 
@@ -225,13 +220,13 @@ export class CRMLeadProcessor {
     const aiInsights = (callData.aiInsights || metadata.aiInsights || {}) as Record<string, unknown>;
     
     // Check for appointment booking indicators
-    const hasAppointment = 
+    const hasAppointment = !legacyAppointmentWritesHeld() && (
       metadata.appointmentBooked === true ||
       metadata.hasAppointment === true ||
       aiInsights.primaryOutcome === 'appointment_booked' ||
       aiInsights.appointmentBooked === true ||
       metadata.appointmentDetails !== undefined ||
-      metadata.appointmentData !== undefined;
+      metadata.appointmentData !== undefined);
     
     // Check for form submission indicators
     const hasForm = 
@@ -338,11 +333,18 @@ export class CRMLeadProcessor {
       }
 
       // One Lead Inbox (#1358): every qualified call with a company becomes a native inbox lead.
+      let nativeLeadId: string | null = null;
       try {
-        await saveCallLead(createPostgresLeadInboxStore({ pool }), callData, { category: qualification.category, nextAction: this.generateNextAction(qualification) });
-      } catch (inboxError) {
-        logger.error(`${this.LOG_PREFIX} Failed to save call ${callData.id} to the Lead Inbox:`, inboxError);
+        const resolvedPhone = this.resolveLeadPhone(callData);
+        const nativeLead = await saveCallLead(createPostgresLeadInboxStore({ pool }), { ...callData, phoneNumber: resolvedPhone === 'Unknown' ? null : resolvedPhone, callDirection: normalizeCallDirection(callData.callDirection) ?? null }, { category: qualification.category, nextAction: this.generateNextAction(qualification) });
+        nativeLeadId = nativeLead?.leadId ?? null;
+      } catch {
+        logger.error(`${this.LOG_PREFIX} Failed to save qualified call to the Lead Inbox`);
       }
+      // Never fall back to old lead/activity storage, unscoped classification updates or
+      // the legacy form webhook. Preserve the original call record and report the actual
+      // canonical receipt, including honest null for a missing or failed native save.
+      if (legacyCrmWritesHeld()) return { leadId: nativeLeadId, qualification };
 
       // Update call classification to match calculated category
       if (qualification.category) {
@@ -450,10 +452,10 @@ export class CRMLeadProcessor {
     const engagementScore = this.extractEngagementScore(callData, aiInsights);
     
     // Check for appointment booking - use mergedMetadata for comprehensive check
-    let hasAppointment = this.checkAppointmentBooked(callData, mergedMetadata);
+    let hasAppointment = !legacyAppointmentWritesHeld() && this.checkAppointmentBooked(callData, mergedMetadata);
     let appointmentData = hasAppointment ? this.extractAppointmentData(mergedMetadata) : undefined;
     
-    if (!hasAppointment) {
+    if (!legacyAppointmentWritesHeld() && !hasAppointment) {
       const dbAppointment = await this.checkAppointmentInDatabase(callData);
       if (dbAppointment) {
         hasAppointment = true;

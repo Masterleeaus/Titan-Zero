@@ -15,7 +15,7 @@ import { registerFlowTestCallRoutes } from "./flow-automation/flow-test-call";
 import { registerFlowQueueRoutes } from "./flow-automation/queue";
 import { registerFlowTemplateRoutes } from "./flow-automation/templates";
 import { registerWebhookRoutes } from "./flow-automation/webhooks";
-import { registerAppointmentRoutes } from "./flow-automation/appointments";
+import { registerAppointmentHistoryRoutes } from "./flow-automation/appointment-history";
 import { registerFormRoutes } from "./flow-automation/forms";
 import { registerExecutionRoutes } from "./flow-automation/executions";
 
@@ -27,7 +27,7 @@ registerFlowTestCallRoutes(router);
 registerFlowQueueRoutes(router);
 registerFlowTemplateRoutes(router);
 registerWebhookRoutes(router);
-registerAppointmentRoutes(router);
+registerAppointmentHistoryRoutes(router);
 registerFormRoutes(router);
 registerExecutionRoutes(router);
 

@@ -97,7 +97,7 @@ test("an unknown allowance or window is refused at construction",()=>{
 });
 
 // Monetary values are test fixtures, not product defaults.
-const commercial = (funding,tier='agent_team',priceCurrency='AUD',caps={companyMonthlyTokens:120}) => ({funding,tier,priceCurrency,priceRevision:'price-v1',...caps,...(funding==='managed'?{managedMonthlyAudMicros:tier==='assistant'?20000000:50000000}:{})});
+const commercial = (funding,tier='agent_team',priceCurrency='AUD',caps={companyMonthlyTokens:120,companyMonthlyAudMicros:100000000}) => ({funding,tier,priceCurrency,priceRevision:'price-v1',...caps,...(funding==='managed'?{managedMonthlyAudMicros:tier==='assistant'?20000000:50000000}:{})});
 const large = {inputMicrosPerMillion:500000000000,outputMicrosPerMillion:500000000000,maxRunTokens:100,maxRunMicros:100000000};
 const next=n=>({...request,runId:'run-'+n,callId:'cccccccc-cccc-4ccc-8ccc-'+String(n).padStart(12,'0')});
 test("company monthly tokens span funding modes and pools; rollover restores room",async()=>{
@@ -122,7 +122,8 @@ test("owner cost and token caps apply independently; no funding switch or curren
  assert.ok(await tokenPort.reserve(next(4)));
  assert.equal(await tokenPort.reserve(next(5)),null);
  const foreignRows=new Map();
- assert.ok(await fixture(A,{...large,commercial:commercial('byok','agent_team','USD')},clock,foreignRows).port.reserve(next(6)));
+ // Simulate a historical non-AUD row, not a newly admitted commercial request.
+ foreignRows.set('historic',{company:A,run:'historical',tokens:40n,micros:20000000n,day:clock.day,pool:'assistant',funding:'byok',currency:'USD'});
  assert.equal(await fixture(A,{...large,commercial:commercial('byok','agent_team','AUD',caps)},clock,foreignRows).port.reserve(next(7)),null);
 });
 test("missing or invalid caps, absent managed ceiling and unknown legacy costs fail closed",async()=>{
@@ -140,7 +141,7 @@ test("missing or invalid caps, absent managed ceiling and unknown legacy costs f
  assert.ok(await fixture(A,{},clock,rows).port.reserve(request));
  assert.equal(await fixture(A,{...large,commercial:commercial('managed')},clock,rows).port.reserve(next(8)),null);
  assert.equal(await fixture(A,{...large,commercial:commercial('byok','agent_team','AUD',{companyMonthlyAudMicros:100000000})},clock,rows).port.reserve(next(9)),null);
- assert.ok(await fixture(A,{...large,commercial:commercial('byok')},clock,rows).port.reserve(next(10)));
+ assert.equal(await fixture(A,{...large,commercial:commercial('byok')},clock,rows).port.reserve(next(10)),null);
 });
 test("commercial run cost is shared across funding modes and unresolved currency fails closed",async()=>{
  const clock={day:'2026-12-14'},rows=new Map(),runId='shared-commercial-run';
@@ -149,14 +150,13 @@ test("commercial run cost is shared across funding modes and unresolved currency
  assert.ok(await mk('managed').reserve({...next(21),runId}));
  assert.equal(await mk('byok').reserve({...next(22),runId}),null);
  const foreignRows=new Map(),foreignRun='mixed-currency-run';
- const usd=fixture(A,{...large,maxRunMicros:30000000,commercial:commercial('byok','agent_team','USD')},clock,foreignRows).port;
+ foreignRows.set('historic',{company:A,run:foreignRun,tokens:40n,micros:20000000n,day:clock.day,pool:'assistant',funding:'byok',currency:'USD'});
  const aud=fixture(A,{...large,maxRunMicros:30000000,commercial:commercial('byok','agent_team','AUD')},clock,foreignRows).port;
- assert.ok(await usd.reserve({...next(23),runId:foreignRun}));
  assert.equal(await aud.reserve({...next(24),runId:foreignRun}),null);
 });
 
 test("commercial admission requires a live resolver, rechecks caps after the lock and refuses changed identity",async()=>{
- const initial=commercial('byok','agent_team','AUD',{companyMonthlyTokens:120});
+ const initial=commercial('byok','agent_team','AUD',{companyMonthlyTokens:120,companyMonthlyAudMicros:100000000});
  assert.throws(()=>fixture(A,{commercial:initial,resolveCommercialUnderLock:undefined}),/configuration/);
  let live=initial, locked=false, calls=0;
  const clock={day:'2026-12-14',onLock:()=>{locked=true;}};
@@ -169,11 +169,32 @@ test("commercial admission requires a live resolver, rechecks caps after the loc
  assert.equal(await f.port.reserve(next(12)),null);
  assert.equal(f.rows.size,1);
  clock.onLock=()=>{locked=true;};
- for(const changed of [null,{...initial,companyMonthlyTokens:undefined},{...initial,funding:'managed',managedMonthlyAudMicros:1000},{...initial,tier:'assistant'},{...initial,priceRevision:'new-price'},{...initial,priceCurrency:'USD'}]){
+ for(const changed of [null,{...initial,companyMonthlyAudMicros:undefined},{...initial,funding:'managed',managedMonthlyAudMicros:1000},{...initial,tier:'assistant'},{...initial,priceRevision:'new-price'},{...initial,priceCurrency:'USD'}]){
    live=changed;assert.equal(await f.port.reserve(next(13)),null);
  }
  live=initial;assert.ok(await f.port.reserve(next(14)));
  assert.equal(calls,9);assert.equal(f.rows.size,2);
  const failed=fixture(A,{commercial:initial,resolveCommercialUnderLock:async()=>{throw Error('policy unavailable');}});
  assert.equal(await failed.port.reserve(next(15)),null);assert.equal(failed.rows.size,0);
+});
+
+test('commercial AUD cap denial at construction and current locked reserve',async()=>{
+ for(const funding of ['managed','byok']){
+  for(const cap of [undefined,null,0,-1,0.5,Number.MAX_SAFE_INTEGER+1]){
+   const commercialPolicy=commercial(funding,'agent_team','AUD',{companyMonthlyTokens:120,companyMonthlyAudMicros:cap});
+   assert.throws(()=>fixture(A,{commercial:commercialPolicy}),/configuration/);
+   const f=fixture(A,{commercial:commercial(funding),resolveCommercialUnderLock:async()=>commercialPolicy});
+   assert.equal(await f.port.reserve(request),null);assert.equal(f.rows.size,0);assert.ok(!f.calls.some(sql=>sql.startsWith('INSERT')));
+  }
+ }
+});
+
+test('commercial AUD cap denial on company aggregate and unresolved historical currency',async()=>{
+ const clock={day:'2026-12-14'},caps={companyMonthlyTokens:1000,companyMonthlyAudMicros:100};
+ for(const funding of ['managed','byok']) for(const historical of [{currency:'AUD',micros:60n},{currency:'USD',micros:1n},{currency:null,micros:1n}]){
+  const rows=new Map([['historical',{company:A,run:'prior-run',tokens:10n,day:clock.day,pool:'team',funding:'byok',...historical}]]);
+  const f=fixture(A,{commercial:commercial(funding,'agent_team','AUD',caps)},clock,rows);
+  assert.equal(await f.port.reserve(request),null);assert.equal(f.rows.size,1);
+  assert.ok(!f.calls.some(sql=>sql.startsWith('INSERT')));
+ }
 });

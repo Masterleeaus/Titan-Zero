@@ -19,7 +19,7 @@ import { servicesPath, type Service } from "@/lib/business-service-form";
 import { staffSearchPath, eligibleStaff, type Staff } from "@/lib/business-job-form";
 import { quoteMoney } from "@/lib/business-quote-form";
 import { bookingQuotesHref } from "@/lib/business-record-links";
-import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPath, checkedAvailability, createOperation, moveOperation, cancelOperation, slotLabel, canDiscardBookingRetry, verifyBookingReceipt, bookingHoldsPath, holdRequest, verifyHoldReceipt, releaseHoldPath, createHeldOperation, type BookingHold, type Calendar, type Booking, type Availability, type Selection, type Operation } from "@/lib/business-booking-form";
+import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPath, checkedAvailability, createOperation, moveOperation, cancelOperation, slotLabel, canDiscardBookingRetry, verifyBookingReceipt, bookingHoldsPath, holdRequest, verifyHoldReceipt, releaseHoldPath, createHeldOperation, type BookingHold, type Calendar, type Booking, type Availability, reviewedSelectionMatches, type ReviewedSelection, type Operation } from "@/lib/business-booking-form";
 
 import { checkedSeries, createSeriesOperation, repeatCountLimit, seriesPath, seriesReadPath, verifySeriesReceipt, type BookingSeries, type RepeatEvery } from "@/lib/business-booking-series";
 
@@ -58,11 +58,11 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const [activeSeries,setActiveSeries]=useState<string|null>(null),[seriesFrom,setSeriesFrom]=useState(1),[seriesReason,setSeriesReason]=useState("");
   const [seriesBusy,setSeriesBusy]=useState(false),seriesSending=useRef(false);
   const [move,setMove]=useState<Booking|null>(null),[cancel,setCancel]=useState<Booking|null>(null),[reason,setReason]=useState("");
-  const [selection,setSelection]=useState<Selection|null>(null),[start,setStart]=useState("");
+  const [selection,setSelection]=useState<ReviewedSelection|null>(null),[start,setStart]=useState("");
   const [error,setError]=useState<unknown>(null),[notice,setNotice]=useState("");
   const [pending,setPending]=useState<Operation|null>(null);
   const pendingRef=useRef<Operation|null>(null);
-  const [held,setHeld]=useState<{receipt:BookingHold;selection:Selection}|null>(null);
+  const [held,setHeld]=useState<{receipt:BookingHold;selection:ReviewedSelection}|null>(null);
   const [holdBusy,setHoldBusy]=useState(false);
   const holdSending=useRef(false);
   // A known reservation is not itself a booking. Abandoning the tab lets the server expire it.
@@ -143,13 +143,16 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
     event.preventDefault();setError(null);setNotice("");
     try {
       if(locked||!calendar||!service||!selectedStaff||calendars.isFetching||services.isFetching||staff.isFetching)throw new Error("Choose a current calendar, service and staff member.");
-      const next={calendarId:calendar.id,serviceId:service.id,staffUserId:selectedStaff.id,...range(from,to),durationMinutes:move?(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000:service.durationMinutes};
+      const next:ReviewedSelection={calendarId:calendar.id,serviceId:service.id,staffUserId:selectedStaff.id,...range(from,to),durationMinutes:move?(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000:service.durationMinutes,serviceVersion:move?null:service.version};
+      if(!reviewedSelectionMatches(next,service,move))throw new Error("Service changed. Search for availability again.");
       availabilityPath(next);setStart("");setSelection(next);
-      if(selection&&availabilityPath(selection)===availabilityPath(next))void availability.refetch();
+      if(selection&&selection.serviceVersion===next.serviceVersion&&availabilityPath(selection)===availabilityPath(next))void availability.refetch();
     }catch(e){clearSlots();setError(e);}
   };
   const chooseMove=(row:Booking)=>{setRepeatEvery("once");setMove(row);setCancel(null);setServiceId(row.serviceId??"");setStaffId(row.staffUserId??"");setStaffSearch("");setStaffOffset(0);clearSlots();setNotice("");};
-  const ready=!!selection&&!!calendar&&!!service&&!!selectedStaff&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&selection.serviceId===service.id&&selection.staffUserId===selectedStaff.id;
+  const ready=!!selection&&!!calendar&&!!service&&!!selectedStaff&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&selection.calendarId===calendar.id&&reviewedSelectionMatches(selection,service,move)&&selection.staffUserId===selectedStaff.id;
+  const serviceReviewChanged=!!selection&&!move&&!services.isFetching&&!reviewedSelectionMatches(selection,service,null);
+  const heldReady=!!held&&!!calendar&&!!selectedStaff&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&calendar.id===held.selection.calendarId&&selectedStaff.id===held.selection.staffUserId&&reviewedSelectionMatches(held.selection,service,null);
   const availableSlots=ready?(availability.data?.slots??[]):[];
   const submitSlot=(event:FormEvent)=>{
     event.preventDefault();
@@ -208,8 +211,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
     event.preventDefault();
     if(!held||holdBusy||pendingRef.current||mutation.isPending)return;
     try{
-      if(!calendar||calendar.id!==held.selection.calendarId||!service||service.id!==held.selection.serviceId||
-        !selectedStaff||selectedStaff.id!==held.selection.staffUserId)throw new Error("Reserved slot no longer matches the current service, calendar or staff.");
+      if(!heldReady)throw new Error("Reserved slot no longer matches the current service, calendar or staff. Release the reservation or wait for expiry, then search again.");
       execute(createHeldOperation(held.receipt,held.selection,{name,email,phone},crypto.randomUUID()));
     }catch(e){setError(e);}
   };
@@ -266,6 +268,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <Button type="submit" disabled={locked||!calendar||!service||!selectedStaff||availability.isFetching||calendars.isFetching||services.isFetching||staff.isFetching}>Find available slots</Button>
         </form>
         {availability.isFetching&&<p role="status">Checking real availability…</p>}<ErrorNotice error={availability.error}/>
+        {serviceReviewChanged&&!held&&<p role="alert">The service changed since this search. Find available slots again.</p>}
         {ready&&availableSlots.length===0&&!held&&<p>No available slots in this range.</p>}
         {held&&<form className="space-y-3 rounded border p-3" onSubmit={confirmReservation}>
           <h3 className="font-medium">Time reserved temporarily</h3>
@@ -275,8 +278,9 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <Label className="grid gap-2">Email<Input type="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={254} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
           <Label className="grid gap-2">Phone<Input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} maxLength={100} disabled={holdBusy||!!pending||mutation.isPending}/></Label>
           <p className="text-xs text-muted-foreground">Email or phone is required. The reservation is only availability, not a confirmed booking.</p>
+          {!heldReady&&<p role="status">The current service, calendar or staff review is unavailable or changed. Confirmation is unavailable; release the reservation or wait for expiry, then search again.</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={holdBusy||!!pending||mutation.isPending}>Confirm reserved booking</Button>
+            <Button type="submit" disabled={!heldReady||holdBusy||!!pending||mutation.isPending}>Confirm reserved booking</Button>
             <Button type="button" variant="outline" disabled={holdBusy||!!pending||mutation.isPending} onClick={()=>void releaseReservation()}>Release reservation</Button>
           </div>
         </form>}

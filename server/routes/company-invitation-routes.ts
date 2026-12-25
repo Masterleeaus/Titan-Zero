@@ -175,8 +175,10 @@ export function registerCompanyInvitationRoutes(router: Router, ctx: RouteContex
   router.post("/api/invitations/accept", authenticateToken, strictRateLimiter, async (req: AuthRequest, res: Response) => {
     try {
       const token = req.body?.token;
-      const user = await storage.getUser(req.userId!);
-      if (!user) return res.status(401).json({ error: "User not found" });
+      if (typeof req.userId !== "string" || !req.userId || req.userId.length > 255) return res.status(401).json({ error: "Authentication required" });
+      const user = await storage.getUser(req.userId);
+      if (!user || user.id !== req.userId) return res.status(401).json({ error: "User not found" });
+      if (user.isActive !== true || user.isDeleted !== false) return res.status(403).json({ error: "Invitation acceptance unavailable", code: "INVITATION_ACTOR_UNAVAILABLE" });
 
       const found = looksLikeInvitationToken(token)
         ? rows<{
@@ -197,6 +199,7 @@ export function registerCompanyInvitationRoutes(router: Router, ctx: RouteContex
       const outcome = await withClient(db, (client) =>
         acceptInvitationAtomically(client, { invitationId: invitation.id, userId: user.id, email: user.email }),
       );
+      if (outcome.status === "actor_unavailable") return res.status(403).json({ error: "Invitation acceptance unavailable", code: "INVITATION_ACTOR_UNAVAILABLE" });
       if (outcome.status === "used") {
         return res.status(410).json({ error: "This invitation has already been used", code: "INVITATION_USED" });
       }

@@ -15,6 +15,7 @@ import { businessHasPaidPlan } from "../../modules/business/paid-plan.ts";
 import { createMultilineQuote } from "../../modules/business/multiline-quote-store.mjs";
 import { bindBookingCustomer, createQuoteForBooking, readBookingHandoff, createJobWithBookingVisit, inspectBookingQuoteReissue, reissueBookingQuote } from "../../modules/business/booking-quote-store.mjs";
 import { createJobVisit, assignJobVisit, changeJobVisit, changeWorkOrder, getJobVisitPage } from "../../modules/business/job-visit-store.mjs";
+import { createJobVisitOnce } from "../../modules/business/visit-creation-receipts.ts";
 import { JOB_COLUMNS, VISIT_COLUMNS } from "../../modules/business/job-read.ts";
 import { createServiceInvoice, changeServiceInvoice, recordServicePayment, listServiceInvoiceReceipts } from "../../modules/business/service-invoice-store.mjs";
 import { reverseServicePayment } from "../../modules/business/service-invoice-reversal-store.mjs";
@@ -204,7 +205,16 @@ export function registerBusinessWorkflowRoutes(app: Express): void {
   register("get","/jobs/:jobId/visit-page",req=>({...checked(jobId,req.params),...checked(z.object({
     offset:z.string().regex(/^(?:0|[1-9][0-9]{0,5})$/).transform(Number).refine(v=>v<=100000&&v%100===0).optional(),
   }).strict(),req.query)}),(c,co,i)=>getJobVisitPage(c,co,i.jobId,i.offset??0));
-  register("post","/jobs/:jobId/visits",input(jobId,z.object({start:date,end:date}).strict()),(c,co,i)=>createJobVisit(c,co,i.jobId,i.start,i.end),"business.visit.create");
+  // Old unkeyed clients retain the existing non-recoverable write contract.
+  // The current native workspace always sends a stable exact UUID; a present
+  // malformed key is never downgraded to an unkeyed creation.
+  register("post","/jobs/:jobId/visits",req=>{
+    const fields=input(jobId,z.object({start:date,end:date}).strict())(req);
+    const raw=req.headers["idempotency-key"];
+    if(raw===undefined)return {...fields,key:null};
+    if(typeof raw!=="string"||!uuid.safeParse(raw).success)throw new BusinessHttpError(400,"Invalid Idempotency-Key","IDEMPOTENCY_KEY_REQUIRED");
+    return {...fields,jobId:String(fields.jobId).toLowerCase(),key:raw.toLowerCase()};
+  },(c,co,i,actor)=>i.key?createJobVisitOnce(c,co,actor,i.jobId,i.key,i.start,i.end,"native"):createJobVisit(c,co,i.jobId,i.start,i.end),"business.visit.create");
   register("patch","/jobs/:jobId/visits/:visitId/assignment",input(visitId,z.object({userId:uuid}).strict()),(c,co,i)=>assignJobVisit(c,co,i.jobId,i.visitId,i.userId),"business.visit.assign");
   register("patch","/jobs/:jobId/visits/:visitId/status",input(visitId,z.object({status:visitStatus,completionNote:z.string().trim().min(1).max(4000).nullable().optional()}).strict()),(c,co,i)=>changeJobVisit(c,co,i.jobId,i.visitId,i.status,i.completionNote??null),"business.visit.transition");
   // The durable runner owns separate transactions for checkpoints and effects.

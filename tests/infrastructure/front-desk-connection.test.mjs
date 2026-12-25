@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac, randomBytes} from 'node:crypto';
 import {createFrontDeskService} from '../../server/infrastructure/front-desk/service.ts';
+import {createPaidSiteGrantStore} from '../../server/infrastructure/front-desk/paid-grant-store.ts';
 import {
  sign, generatePairingCode, generateSiteSecret, pairingCodeHash, verifyRequestSignature, AI_CONTRACT, PAIRING_CONTRACT, CONSENT_VERSION,
 } from '../../server/infrastructure/front-desk/contract.ts';
@@ -51,12 +52,12 @@ function memoryStore(clock = Date.now) {
  };
 }
 
-function setup({model, allowRequest, now = () => Date.now(), meter, plans, paidAccess, paidGrant, paidDispatch} = {}) {
+function setup({model, allowRequest, now = () => Date.now(), meter, plans, paidAccess, paidGrantRevision, paidDispatch} = {}) {
  const store = memoryStore(now);
  const budget = createMemoryFreeAiBudgetStore({clock: now});
  const service = createFrontDeskService({
   meter: meter === undefined ? createFreeAiMeter({store: budget, config: readFreeAiConfig({}), clock: now}) : meter,
-  store, plans, paidAccess, paidGrant, paidDispatch,
+  store, plans, paidAccess, paidGrantRevision, paidDispatch,
   crypto: {encrypt: (x) => `enc:${x}`, decrypt: (x) => x.slice(4)},
   model: model === undefined ? {
    answer: async ({question}) => ({text: `Answer: ${question}`, tokensIn: 5, tokensOut: 3}),
@@ -412,7 +413,7 @@ test('paid site dispatch uses only verified binding, live subscription and expli
  let level='agent_team', paid=true, grant=true, dispatches=0, observed;
  const s=await paired({plans:{async planLevel(c){assert.equal(c,COMPANY);return level;}},
   paidAccess:async c=>{assert.equal(c,COMPANY);return paid?fakeGrant(c,level):null;},
-  paidGrant:async p=>{assert.equal(p.companyId,COMPANY);return grant;},
+  paidGrantRevision:async p=>{assert.equal(p.companyId,COMPANY);return grant?`${p.pairingRevision}:1767225602.000001`:null;},
   paidDispatch:async ({principal,command,authorize})=>{
    dispatches++; observed=principal; assert.equal(await authorize(),true);
    if(command.kind==='assistant.draft') return {kind:'draft',text:'Draft only',runId:run,usage};
@@ -448,7 +449,7 @@ test('paid site dispatch uses only verified binding, live subscription and expli
 test('paid dispatch discards output after live grant is withdrawn', async () => {
  let grant=true;
  const s=await paired({plans:{async planLevel(){return 'assistant';}},
- paidAccess:async c=>fakeGrant(c),paidGrant:async()=>grant,
+ paidAccess:async c=>fakeGrant(c),paidGrantRevision:async p=>grant?`${p.pairingRevision}:1767225602.000001`:null,
  paidDispatch:async ({authorize})=>{
   assert.equal(await authorize(),true);grant=false;assert.equal(await authorize(),false);
   return {kind:'draft',text:'must not be delivered',runId:'00000000-0000-4000-8000-000000000012',usage:{tokens_in:1,tokens_out:1,embedding_tokens:0,cache_hit:false}};
@@ -457,4 +458,68 @@ test('paid dispatch discards output after live grant is withdrawn', async () => 
  const r=JSON.parse((await s.service.handleAi(q.body,q.headers)).body);
  assert.equal(r.status,'service_error');assert.equal(r.data.reason,'permission_denied');
  assert.ok(!JSON.stringify(r).includes('must not be delivered'));
+});
+
+test('paid grant generation denial: persisted revision and exact lane, malformed and foreign binding fail closed',async()=>{
+ const principal={kind:'front_desk_site',companyId:COMPANY,connectionId:'00000000-0000-4000-8000-000000000012',siteId:SITE,pairingRevision:'1767225601.000001'};
+ const first=`${principal.pairingRevision}:1767225602.000001`;
+ let row={assistant:true,team:false,revision:first,pairedAt:new Date('2026-01-01T00:00:00Z')};
+ let fail=false;
+ const read=async(co,work)=>work({async query(sql,args){
+  assert.match(sql,/WHERE company_id=\$1::uuid AND id=\$2::uuid/);
+  assert.match(sql,/site_id=\$3 AND status='active'.*paired_at IS NOT NULL AND extract\(epoch from paired_at\)::text=\$4/s);
+  assert.doesNotMatch(sql,/UPDATE|INSERT|DELETE/);
+  if(fail)throw Error('fake unavailable');
+  return {rows:row&&co===COMPANY&&args[0]===COMPANY&&args[1]===principal.connectionId&&args[2]===SITE&&args[3]===principal.pairingRevision?[row]:[]};
+ }});
+ const store=createPaidSiteGrantStore(read),draft={kind:'assistant.draft'},start={kind:'team.start'};
+ assert.equal(await store.allowedGeneration(principal,draft),first);
+ assert.equal(await store.allowedGeneration(principal,start),null);
+ assert.equal(await store.allowedGeneration(principal,{kind:'team.status'}),null);
+ for(const p of [{...principal,companyId:OTHER},{...principal,connectionId:OTHER},{...principal,siteId:'other'},{...principal,pairingRevision:'1767225601.000002'}])assert.equal(await store.allowedGeneration(p,draft),null);
+ for(const revision of [`${principal.pairingRevision}:none`,'1767225601.000002:1767225602.000001',`${principal.pairingRevision}:x`]){
+  row={...row,revision};assert.equal(await store.allowedGeneration(principal,draft),null);
+ }
+ row={...row,revision:first,team:'false'};assert.equal(await store.allowedGeneration(principal,draft),null);
+ row={...row,team:false};assert.equal(await store.allowedGeneration(principal,{kind:'unknown'}),null);
+ fail=true;assert.equal(await store.allowedGeneration(principal,draft),null);
+});
+
+test('paid grant generation denial: missing, legacy boolean, malformed or changed revision before dispatch',async()=>{
+ for(const mode of ['missing','old_boolean','unrecorded','foreign','changed','read_error']){
+  let reads=0,dispatches=0;
+  const s=await paired({paidAccess:async c=>fakeGrant(c),paidGrantRevision:async p=>{
+   reads++;
+   if(mode==='read_error')throw Error('fake unavailable');
+   if(mode==='missing')return null;
+   if(mode==='old_boolean')return true;
+   if(mode==='unrecorded')return `${p.pairingRevision}:none`;
+   if(mode==='foreign')return '1111111111:1767225602.000001';
+   return `${p.pairingRevision}:1767225602.00000${reads===1?1:2}`;
+  },paidDispatch:async()=>{dispatches++;assert.fail('dispatch must not be reached');}});
+  const q=aiRequest(s.secret,{feature:'assistant.turn',scopes:['faq.read','customer.read'],payload:{operation:'draft',request_id:'00000000-0000-4000-8000-000000000011',text:'Draft a policy'}});
+  const r=JSON.parse((await s.service.handleAi(q.body,q.headers)).body);
+  assert.equal(r.data.reason,'permission_denied',mode);assert.equal(dispatches,0,mode);
+ }
+});
+
+test('paid grant generation denial: same-pairing regrant or uncertain check never delivers in-flight result',async()=>{
+ for(const mode of ['ABA','uncertainty']){
+  let readState='initial';const observed=[];
+  const s=await paired({paidAccess:async c=>fakeGrant(c,'agent_team'),paidGrantRevision:async(p,command)=>{
+   observed.push(command.kind);assert.ok(Object.isFrozen(command));
+   if(readState==='error')throw Error('fake read unavailable');
+   return `${p.pairingRevision}:1767225602.00000${readState==='regranted'?2:1}`;
+  },paidDispatch:async({command,authorize})=>{
+   // Mock adapter only: never call a provider, grant, business action or actual runtime.
+   assert.equal(command.kind,'team.status');assert.equal(await authorize(),true);
+   readState=mode==='ABA'?'regranted':'error';assert.equal(await authorize(),false);
+   readState='initial';assert.equal(await authorize(),false,'uncertainty/denial is latched for this request');
+   return {kind:'run',runId:'00000000-0000-4000-8000-000000000012',state:'completed',usage:{tokens_in:0,tokens_out:0,embedding_tokens:0,cache_hit:false}};
+  }});
+  const q=aiRequest(s.secret,{feature:'agent.run',scopes:['booking.read','booking.write','customer.read'],payload:{operation:'status',run_id:'00000000-0000-4000-8000-000000000012'}});
+  const r=JSON.parse((await s.service.handleAi(q.body,q.headers)).body);
+  assert.equal(r.data.reason,'permission_denied');assert.ok(!JSON.stringify(r).includes('completed'));
+  assert.ok(observed.every(kind=>kind==='team.status'));
+ }
 });

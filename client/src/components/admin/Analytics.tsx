@@ -61,18 +61,32 @@ interface AnalyticsData {
   activeUsers: number;
   proPlanUsers: number;
   freePlanUsers: number;
-  totalPhoneNumbers?: number;
-  totalContacts?: number;
-  totalKnowledgeBases?: number;
-  growthData?: {
+  totalPhoneNumbers: number;
+  totalContacts: number;
+  totalKnowledgeBases: number;
+  growthData: {
     date: string;
     users: number;
     calls: number;
     campaigns: number;
   }[];
-  userGrowthPercent?: number;
-  callGrowthPercent?: number;
-  campaignGrowthPercent?: number;
+  userGrowthPercent: number;
+  callGrowthPercent: number;
+  campaignGrowthPercent: number;
+}
+
+function verifiedAdminAnalytics(value: unknown): AnalyticsData | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as AnalyticsData;
+  const count = (n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+  const finite = (n: unknown) => typeof n === "number" && Number.isFinite(n);
+  if (![data.totalUsers, data.totalCampaigns, data.totalCalls, data.qualifiedLeads, data.activeUsers,
+      data.proPlanUsers, data.freePlanUsers, data.totalPhoneNumbers, data.totalContacts, data.totalKnowledgeBases].every(count) ||
+      !finite(data.successRate) || data.successRate < 0 || data.successRate > 100 ||
+      ![data.userGrowthPercent, data.callGrowthPercent, data.campaignGrowthPercent].every(finite) ||
+      !Array.isArray(data.growthData) || !data.growthData.every(point => point && typeof point === "object" && !Array.isArray(point) &&
+        typeof point.date === "string" && !!point.date && [point.users, point.calls, point.campaigns].every(count))) return null;
+  return data;
 }
 
 const timeRanges = [
@@ -96,37 +110,10 @@ export default function Analytics() {
   const { t } = useTranslation();
   const [timeRange, setTimeRange] = useState("30d");
 
-  const { data: analytics, isLoading, refetch } = useQuery<AnalyticsData>({
+  const { data: rawAnalytics, isLoading, isError, refetch } = useQuery<unknown>({
     queryKey: [`/api/admin/analytics?timeRange=${timeRange}`],
   });
-
-  const generateMockGrowthData = () => {
-    const days = timeRange === "7d" ? 7 : timeRange === "30d" ? 30 : timeRange === "90d" ? 90 : timeRange === "all" ? 365 : 365;
-    const data = [];
-    const baseUsers = analytics?.totalUsers || 100;
-    const baseCalls = analytics?.totalCalls || 500;
-    const baseCampaigns = analytics?.totalCampaigns || 50;
-
-    for (let i = days; i >= 0; i -= Math.max(1, Math.floor(days / 12))) {
-      const date = new Date();
-      date.setDate(date.getDate() - i);
-      const multiplier = 1 - (i / days) * 0.3;
-      data.push({
-        date: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-        users: Math.floor(baseUsers * multiplier * (0.9 + Math.random() * 0.2)),
-        calls: Math.floor(baseCalls * multiplier * (0.85 + Math.random() * 0.3)),
-        campaigns: Math.floor(baseCampaigns * multiplier * (0.9 + Math.random() * 0.2)),
-      });
-    }
-    return data;
-  };
-
-  const growthData = analytics?.growthData || generateMockGrowthData();
-
-  const planDistribution = [
-    { name: t("adminDashboard.analytics.distribution.pro"), value: analytics?.proPlanUsers || 0, fill: CHART_COLORS.pro },
-    { name: t("adminDashboard.analytics.distribution.free"), value: analytics?.freePlanUsers || 0, fill: CHART_COLORS.free },
-  ];
+  const analytics = verifiedAdminAnalytics(rawAnalytics);
 
   const handleRefresh = () => {
     queryClient.invalidateQueries({ queryKey: [`/api/admin/analytics?timeRange=${timeRange}`] });
@@ -141,6 +128,17 @@ export default function Analytics() {
     );
   }
 
+  if (isError || !analytics) {
+    return <div className="space-y-3 p-4" role="alert" data-testid="admin-analytics-unavailable">
+      <p>{t("adminDashboard.analytics.unavailable", { defaultValue: "Analytics could not be verified. No estimated figures are displayed." })}</p>
+      <Button variant="outline" onClick={handleRefresh}>{t("common.retry", { defaultValue: "Retry" })}</Button>
+    </div>;
+  }
+  const growthData = analytics.growthData;
+  const planDistribution = [
+    { name: t("adminDashboard.analytics.distribution.pro"), value: analytics.proPlanUsers, fill: CHART_COLORS.pro },
+    { name: t("adminDashboard.analytics.distribution.free"), value: analytics.freePlanUsers, fill: CHART_COLORS.free },
+  ];
   const userGrowthPercent = analytics?.userGrowthPercent ?? 0;
   const callGrowthPercent = analytics?.callGrowthPercent ?? 0;
   const campaignGrowthPercent = analytics?.campaignGrowthPercent ?? 0;

@@ -8,7 +8,8 @@ import fs from 'node:fs';
 const read = (rel) => fs.readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 
 const MIDDLEWARE = 'server/middleware/webhookValidation.ts';
-const STRIPE_ROUTES = 'server/routes/stripe-routes.ts';
+const STRIPE_ROUTES = 'server/engines/payment/gateways/stripe/routes.ts';
+const STRIPE_VERIFY = 'server/engines/payment/gateways/stripe/webhook-verify.ts';
 
 // Matches an `if (!<something>Secret...) { ... }` guard whose body has no nested braces.
 const SECRET_GUARD = /if\s*\(\s*!\s*\w*[sS]ecret\w*\b[^)]*\)\s*\{([^}]*)\}/g;
@@ -33,15 +34,16 @@ test('Stripe validator rejects when STRIPE_WEBHOOK_SECRET is unset', () => {
   assert.match(src, /if\s*\(\s*!webhookSecret\s*\)\s*\{\s*throw new WebhookValidationError\("stripe"/);
 });
 
-test('stripe-routes /webhook refuses with 403 when STRIPE_WEBHOOK_SECRET is unset', () => {
+test('mounted Stripe /webhook refuses with 503 when the webhook secret is unset, before any event is read', () => {
+  const verify = read(STRIPE_VERIFY);
+  const guard = verify.indexOf('throw new StripeWebhookSecretMissingError()');
+  const construct = verify.indexOf('stripe.webhooks.constructEvent(');
+  assert.ok(guard > 0 && construct > guard, 'a missing secret throws before constructEvent');
   const src = read(STRIPE_ROUTES);
   const start = src.indexOf("router.post('/webhook'");
-  assert.ok(start >= 0, 'router.post(\'/webhook\') must exist');
-  const handler = src.slice(start, start + 1200);
-  assert.match(handler, /if\s*\(\s*!webhookSecret\s*\)\s*\{[\s\S]*?return res\.status\(403\)/,
-    'missing STRIPE_WEBHOOK_SECRET must return 403 before any event is processed');
-  // The refusal must come before signature verification, so no unverified event is ever handled.
-  const refuseAt = handler.indexOf('return res.status(403)');
-  const verifyAt = handler.indexOf('constructEvent');
-  assert.ok(refuseAt >= 0 && verifyAt > refuseAt, 'secret refusal must precede constructEvent');
+  assert.ok(start >= 0, "router.post('/webhook') must exist");
+  const handler = src.slice(start);
+  assert.match(handler, /if\s*\(\s*err instanceof StripeWebhookSecretMissingError\s*\)\s*\{[\s\S]*?return res\.status\(503\)/,
+    'a missing secret returns 503');
+  assert.ok(handler.indexOf('return res.status(503)') < handler.indexOf('switch (event.type)'), 'the refusal comes before any event is handled');
 });

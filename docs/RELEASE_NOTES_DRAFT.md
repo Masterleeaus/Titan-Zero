@@ -33,7 +33,7 @@ The code reads 79 distinct names through `process.env.` in `server/` and `plugin
 | Variable | Read in | Behaviour when missing |
 |---|---|---|
 | `WIDGET_ALLOWED_ORIGINS` | `server/modules/widget/public-widget-routes.ts:31` | No cross-origin widget access. Every external site that embeds the widget must be listed (comma-separated). |
-| `STRIPE_WEBHOOK_SECRET` | `server/middleware/webhookValidation.ts:86`, `server/routes/stripe-routes.ts`, `server/engines/payment/gateways/stripe/service.ts:68` | Stripe webhooks are rejected. Also needed for signature verification. |
+| `STRIPE_WEBHOOK_SECRET` | `server/middleware/webhookValidation.ts:86`, `server/engines/payment/gateways/stripe/service.ts:68` | Stripe webhooks are rejected. Also needed for signature verification. |
 | `TITAN_COMMS_ENABLED` | `plugins/comms/index.mjs:8` | Must be exactly `"true"`. Otherwise the comms plugin registers nothing. |
 | `METRICS_TOKEN` | `server/routes/metrics-routes.ts:11`, `server/middleware/metrics.ts:68` | `/metrics` returns 404 unless this token or admin auth is configured. |
 

@@ -23,6 +23,14 @@ for pg_override in "${pg_override_keys[@]}"; do
   fi
 done
 
+# Keep the dedicated backup credentials shell-local before any external process
+# (including npm lifecycle scripts and PM2). Clear inherited export attributes.
+unset deploy_backup_prod deploy_backup_stage BACKUP_TARGET
+declare +x deploy_backup_prod="${BACKUP_DATABASE_URL:-}"
+declare +x deploy_backup_stage="${STAGING_BACKUP_DATABASE_URL:-}"
+export -n deploy_backup_prod deploy_backup_stage
+unset BACKUP_DATABASE_URL STAGING_BACKUP_DATABASE_URL
+
 # The migration child also loads checkout .env when a variable is absent from
 # the inherited environment. Inspect only keys before the first '=' with the
 # same whitespace trimming as its JS parser; never print/copy/source values.
@@ -41,6 +49,11 @@ if [[ -f "$pg_dotenv" ]]; then
     unset pg_line
     while [[ "$pg_key" == ["$pg_trim"]* ]]; do pg_key="${pg_key:1}"; done
     while [[ "$pg_key" == *["$pg_trim"] ]]; do pg_key="${pg_key:0:${#pg_key}-1}"; done
+    case "$pg_key" in
+      BACKUP_DATABASE_URL|STAGING_BACKUP_DATABASE_URL)
+        printf '%s\n' 'Stopped: Remove deployment-only backup credentials from the deployment dotenv file before deployment.' >&2
+        exit 1 ;;
+    esac
     for pg_override in "${pg_override_keys[@]}"; do
       if [[ "$pg_key" == "$pg_override" ]]; then
         printf '%s\n' 'Stopped: Remove PostgreSQL target, service and session overrides from the deployment dotenv file before deployment.' >&2
@@ -233,11 +246,12 @@ fi
 # Never inherit a production backup URL in staging; require an explicit staging URL.
 # Keep backup credentials in the deployment process only, not the app .env or PM2.
 if [ "$DEPLOY_ENV" = staging ]; then
-  BACKUP_TARGET="${STAGING_BACKUP_DATABASE_URL:-$DATABASE_URL}"
+  BACKUP_TARGET="${deploy_backup_stage:-$DATABASE_URL}"
 else
-  BACKUP_TARGET="${BACKUP_DATABASE_URL:-$DATABASE_URL}"
+  BACKUP_TARGET="${deploy_backup_prod:-$DATABASE_URL}"
 fi
-unset BACKUP_DATABASE_URL STAGING_BACKUP_DATABASE_URL
+unset deploy_backup_prod deploy_backup_stage
+export -n BACKUP_TARGET
 if ! BACKUP_TARGET_TO_CHECK="$BACKUP_TARGET" DATABASE_URL_TO_CHECK="$DATABASE_URL" node -e '
   function endpoint(value) {
     const u = new URL(value);

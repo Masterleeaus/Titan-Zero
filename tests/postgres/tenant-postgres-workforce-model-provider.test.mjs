@@ -235,7 +235,7 @@ test('signed Front Desk Assistant uses shared persisted run and priced ledger; d
   resetCompanySweepsForTests();setActiveWorkforceRuntime(composeWorkforceRuntime(deps));
   const service=createFrontDeskService({store:connections,plans,crypto:{encrypt:v=>v,decrypt:v=>v},model:null,meter:null,
    featureEndpoint:'https://titanzero.pro/api/tzfd/v1/ai',paidAccess:async c=>await entitlement.hasPaidPlan(c)?{companyId:c,tier:'agent_team',origin:'plugin',funding:'byok',currency:'AUD',catalogueVersion:'2026-12-19',subscriptionId:'sub',planId:'plan'}:null,
-   paidGrant:async p=>p.companyId===A&&grant,paidDispatch:dispatchPaidFrontDesk});
+   paidGrantRevision:async p=>p.companyId===A&&grant?`${p.pairingRevision}:1767225602.000001`:null,paidDispatch:dispatchPaidFrontDesk});
   const connection=await service.createConnection(A,'owner-a','Test site');
   const site='site-runtime-a';
   const paired=await service.pair(JSON.stringify({contract:PAIRING_CONTRACT,site,nonce:randomBytes(16).toString('hex'),code:connection.pairingCode}),{});

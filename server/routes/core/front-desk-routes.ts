@@ -119,7 +119,7 @@ export function registerFrontDeskRoutes(app: Express): void {
       inTenant: (companyId, fn) => withTenant(pool as unknown as TenantPool, companyId, fn, { appRole: "desk_app" }),
       managedCeilings: managedCeilingsFromEnv(process.env),
     }),
-    paidGrant: paidGrants.allows,
+    paidGrantRevision: paidGrants.allowedGeneration,
     paidDispatch: createPaidFrontDeskDispatch((companyId, runtime) =>
       withTenant(pool as unknown as TenantPool, companyId, async (client) =>
         createPgRoster({catalogue:runtime.catalogue,db:{query:async (sql,values)=>{

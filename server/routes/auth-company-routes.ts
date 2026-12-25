@@ -76,10 +76,25 @@ export async function resolveRefreshCompany(
 export function registerAuthCompanyRoutes(router: Router, ctx: RouteContext): void {
   const { db, credentials, storage, authenticateToken, strictRateLimiter } = ctx;
 
+  // Always mounted in the production auth router, independently of the optional
+  // internal demo module (which is excluded from release packages). No demo
+  // dataset is certified isolated, so any enabled demo deployment holds the real
+  // dashboard, including when that optional module failed to initialize.
+  router.get("/api/auth/dashboard-mode", authenticateToken, (_req: AuthRequest, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const configured = process.env.DEMO_MODE;
+    if (configured === undefined || configured === "false") return res.json({ enabled: false });
+    if (configured === "true") return res.json({ enabled: true });
+    return res.status(503).json({ error: "Dashboard access mode unavailable" });
+  });
+
   router.get("/api/auth/companies", authenticateToken, async (req: AuthRequest, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
     try {
-      const user = await storage.getUser(req.userId!);
-      if (!user) return res.status(401).json({ error: "User not found" });
+      if (typeof req.userId !== "string" || !req.userId) return res.status(401).json({ error: "Authentication required" });
+      const user = await storage.getUser(req.userId);
+      if (!user || user.id !== req.userId) return res.status(401).json({ error: "User not found" });
+      if (user.isActive !== true || user.isDeleted !== false) return res.status(403).json({ error: "Company access unavailable" });
 
       const memberships = await loadMemberships(db, user.id);
       let ids = membershipCompanyIds(memberships);
@@ -114,6 +129,7 @@ export function registerAuthCompanyRoutes(router: Router, ctx: RouteContext): vo
   });
 
   router.post("/api/auth/switch-company", authenticateToken, strictRateLimiter, async (req: AuthRequest, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
     try {
       const companyId = normaliseCompanyId(req.body?.companyId);
       if (!companyId) return res.status(400).json({ error: "A valid company is required" });

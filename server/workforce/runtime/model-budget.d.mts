@@ -13,8 +13,8 @@ interface ModelBudgetBase {
 
 export type CommercialBudgetPolicy = Readonly<{
   funding: 'managed' | 'byok'; tier: 'assistant' | 'agent_team';
-  priceCurrency: string; priceRevision: string;
-  companyMonthlyTokens?: number; companyMonthlyAudMicros?: number; managedMonthlyAudMicros?: number;
+  priceCurrency: 'AUD'; priceRevision: string;
+  companyMonthlyTokens?: number; companyMonthlyAudMicros: number; managedMonthlyAudMicros?: number;
 }>;
 
 export type ModelBudgetPolicy = ModelBudgetBase & ({

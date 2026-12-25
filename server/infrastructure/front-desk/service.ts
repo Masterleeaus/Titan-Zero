@@ -14,7 +14,7 @@
  */
 import {randomUUID} from 'node:crypto';
 import {summarizeMonthlyInsight} from './monthly-insight.ts';
-import {parsePaidCommand, validatePaidResult, type PaidCommand, type PaidDispatch, type SitePrincipal} from './paid-command.ts';
+import {parsePaidCommand, validatePaidResult, validPaidGrantRevision, type PaidCommand, type PaidDispatch, type SitePrincipal} from './paid-command.ts';
 import {
  AI_CONTRACT, AI_CONTRACTS, CONSENT_VERSIONS, CODE_PATTERN, ENTITLEMENTS_CONTRACT, FEATURE_SCOPES, MAX_AI_REQUEST_BYTES, MAX_PAIRING_REQUEST_BYTES,
  NONCE_PATTERN, PAIRING_CODE_TTL_MS, PAIRING_CONTRACT, SIGNATURE_WINDOW_S, SITE_PATTERN, NO_USAGE,
@@ -74,7 +74,7 @@ const json = (status: number, value: unknown): HttpAnswer => ({
  status, headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}, body: JSON.stringify(value),
 });
 
-export function createFrontDeskService({store, plans = null, crypto, model, meter, featureEndpoint, clock = Date.now, allowRequest = () => true, paidAccess, paidGrant, paidDispatch, planDetails}: {
+export function createFrontDeskService({store, plans = null, crypto, model, meter, featureEndpoint, clock = Date.now, allowRequest = () => true, paidAccess, paidGrantRevision, paidDispatch, planDetails}: {
  store: FrontDeskStore;
  /** Legacy admin plan projection, not signed paid entitlement authority. */
  plans?: FrontDeskPlanStore | null;
@@ -89,8 +89,8 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
  allowRequest?: (siteId: string) => boolean;
  /** Current native subscription authority, independent of the legacy product-level projection. */
  paidAccess?: (companyId: string) => Promise<CommercialGrant|null>;
- /** Persisted, explicit site grant for this operation; never infer it from a human role or request body. */
- paidGrant?: (principal: SitePrincipal, command: PaidCommand) => Promise<boolean>;
+ /** Current persisted generation for the explicit site grant and command, or null. Never infer from a request body or role. */
+ paidGrantRevision?: (principal: SitePrincipal, command: PaidCommand) => Promise<string|null>;
  /** Trusted shared-workforce adapter; absent until real site-scoped execution is mounted. */
  paidDispatch?: PaidDispatch;
  /** Paid plan details for the signed plan reply (plan-details.ts). Absent: the reply carries the level only. */
@@ -343,19 +343,30 @@ export function createFrontDeskService({store, plans = null, crypto, model, mete
    }
    if (!allowRequest(site)) return answer('allowance_exhausted', {reason: 'rate_limited'});
    if (feature === 'assistant.turn' || feature === 'agent.run') {
-    if (!paidDispatch || !paidAccess || !paidGrant || !grant) return answer('service_error', {reason: 'feature_unavailable'});
+    if (!paidDispatch || !paidAccess || !paidGrantRevision || !grant) return answer('service_error', {reason: 'feature_unavailable'});
     const originalGrant=grant;
-    const command = parsePaidCommand(feature, payload);
-    if (!command) return answer('service_error', {reason: 'invalid_payload'});
+    const parsed = parsePaidCommand(feature, payload);
+    if (!parsed) return answer('service_error', {reason: 'invalid_payload'});
+    const command = Object.freeze(parsed);
     const principal: SitePrincipal = Object.freeze({kind:'front_desk_site', companyId:bound.companyId, connectionId:bound.id, siteId:site,pairingRevision:bound.pairingRevision});
+    // One native generation for this signed request, not the latest boolean on each check. A revoke/regrant
+    // within the same pairing must not re-authorize an in-flight request. No durable replay or WP sync claim.
+    let originalRevision: unknown;
+    try { originalRevision = await paidGrantRevision(principal, command); }
+    catch { return answer('service_error', {reason: 'permission_denied'}); }
+    if (!validPaidGrantRevision(principal.pairingRevision, originalRevision)) return answer('service_error', {reason: 'permission_denied'});
+    let withdrawn = false;
+    const deny = () => { withdrawn = true; return false; };
     const authorize = async (): Promise<boolean> => {
+     if (withdrawn) return false;
      try {
-      if (await liveBinding(site, bound)) return false;
+      if (await liveBinding(site, bound)) return deny();
       const current = await paidAccess(bound.companyId);
-      if (!current || !sameCommercialGrant(originalGrant,current) || pluginGrantLevel(bound.companyId,current)==='free')return false;
-      if ((await paidGrant(principal, command)) !== true) return false;
-      return !(await liveBinding(site, bound));
-     } catch { return false; }
+      if (!current || !sameCommercialGrant(originalGrant,current) || pluginGrantLevel(bound.companyId,current)==='free')return deny();
+      if ((await paidGrantRevision(principal, command)) !== originalRevision) return deny();
+      if (await liveBinding(site, bound)) return deny();
+      return !withdrawn;
+     } catch { return deny(); }
     };
     if (!(await authorize())) return answer('service_error', {reason: 'permission_denied'});
     try {

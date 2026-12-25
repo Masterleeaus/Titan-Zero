@@ -38,7 +38,7 @@ function saveFailureMessage(failure: unknown): string {
 }
 
 function BudgetSummary({ saved }: { saved: MonthlyAiBudget | null }) {
-  return !saved ? <p>No monthly AI budget is configured. Hosted workforce model admission requires a valid company cap.</p> :
+  return !saved ? <p>No monthly AI budget is configured. Hosted workforce model admission requires a positive monthly AUD ceiling.</p> :
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div><dt className="text-sm">Monthly token ceiling</dt><dd>{saved.companyMonthlyTokens?.toLocaleString() ?? "Not set"}</dd></div>
           <div><dt className="text-sm">Monthly AUD ceiling</dt><dd>{saved.companyMonthlyAudMicros ? `AUD $${formatBudgetAud(saved.companyMonthlyAudMicros)}` : "Not set"}</dd></div>
@@ -51,10 +51,10 @@ function UsageSummary({ usage }: { usage: MonthlyAiUsage }) {
   const audLeft=monthlyAiRemaining(usage.budget?.companyMonthlyAudMicros,usage.accountedAudMicros,unknown);
   return <section aria-label="Monthly AI ledger usage" className="space-y-2 rounded-lg border p-4">
     <h3 className="font-medium">This month · {usage.day.slice(0,7)} UTC</h3>
-    {!usage.budget&&<p role="alert" className="text-sm">Owner budget required. Hosted workforce model requests are unavailable until a monthly cap is configured.</p>}
+    {!usage.budget?.companyMonthlyAudMicros&&<p role="alert" className="text-sm">Owner budget required. Hosted workforce model requests are unavailable until a positive monthly AUD ceiling is configured. Saved token-only settings do not permit hosted AI.</p>}
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
       <div><dt>Tokens accounted</dt><dd className="text-lg font-semibold">{BigInt(usage.accountedTokens).toLocaleString()}</dd><dd>{!usage.budget?"Budget required":tokensLeft===null?"No token cap":tokensLeft.toLocaleString()+" remaining"}</dd></div>
-      <div><dt>{unknown?"Known AUD amount accounted":"AUD amount accounted"}</dt><dd className="text-lg font-semibold">AUD {formatAccountedAud(usage.accountedAudMicros)}</dd><dd>{!usage.budget?"Budget required":unknown?"Remaining AUD unavailable":audLeft===null?"No AUD cap":"AUD "+formatAccountedAud(audLeft)+" remaining"}</dd></div>
+      <div><dt>{unknown?"Known AUD amount accounted":"AUD amount accounted"}</dt><dd className="text-lg font-semibold">AUD {formatAccountedAud(usage.accountedAudMicros)}</dd><dd>{!usage.budget?"Budget required":unknown?"Remaining AUD unavailable":audLeft===null?"AUD ceiling required":"AUD "+formatAccountedAud(audLeft)+" remaining"}</dd></div>
     </dl>
     {unknown&&<p role="alert" className="text-sm">Some ledger amounts have no verified AUD currency. They are not converted or treated as zero. AUD-capped admission requires reconciliation.</p>}
     {usage.unobservedAttempts!=="0"&&<p className="text-sm">{BigInt(usage.unobservedAttempts).toLocaleString()} attempts have no observed usage, including {BigInt(usage.pendingAttempts).toLocaleString()} pending. Their conservative reservations still count against the budget.</p>}
@@ -168,7 +168,7 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
   const reviewRequired = stale || uncertain;
   return <Card className="space-y-4 p-5">
     <h2 className="text-xl font-semibold">Monthly business AI budget</h2>
-    <p className="text-sm text-muted-foreground">Set a business-wide token ceiling, an AUD cost ceiling, or both for the shared workforce model runtime. These limits cover its managed AI and bring-your-own-key requests, independently of subscriptions and per-request limits. Other hosted chatbot paths are not yet verified against this cap and must stay disabled. Saving a budget does not activate AI or make provider calls. Local deterministic tools do not require a hosted AI budget.</p>
+    <p className="text-sm text-muted-foreground">Hosted workforce model requests require a positive business-wide monthly AUD cost ceiling. A token ceiling is optional and applies in addition. These limits cover its managed AI and bring-your-own-key requests, independently of subscriptions and per-request limits. Other hosted chatbot paths are not yet verified against this cap and must stay disabled. Saving a budget does not activate AI or make provider calls. Local deterministic tools do not require a hosted AI budget.</p>
     {!sessionValid && <p role="alert">Your company or user session changed. Reload Settings.</p>}
     {query.isPending && sessionValid && <p role="status">Checking saved budget…</p>}
     {query.isError && <div><p role="alert">Saved budget unavailable.</p><Button onClick={() => void query.refetch()}>Reload budget</Button></div>}
@@ -182,8 +182,8 @@ function BudgetEditor({ companyId, actorId }: { companyId: string; actorId: stri
       {!draft ? <Button disabled={disabled} onClick={() => startEditing(saved ?? null)}>Set monthly budget</Button> :
         <form className="space-y-3" onSubmit={event => { event.preventDefault(); void save(); }}>
           <div><Label htmlFor="ai-monthly-tokens">Monthly token ceiling (optional)</Label><Input id="ai-monthly-tokens" inputMode="numeric" maxLength={16} value={draft.tokens} disabled={disabled} onChange={e => setDraft({ ...draft, tokens: e.target.value })} /></div>
-          <div><Label htmlFor="ai-monthly-aud">Monthly AUD ceiling (optional)</Label><Input id="ai-monthly-aud" inputMode="decimal" maxLength={17} value={draft.dollars} disabled={disabled} onChange={e => setDraft({ ...draft, dollars: e.target.value })} /></div>
-          <p className="text-sm">Set at least one ceiling. Leave a field empty to remove only that ceiling.</p>
+          <div><Label htmlFor="ai-monthly-aud">Monthly AUD ceiling (required for hosted AI)</Label><Input id="ai-monthly-aud" inputMode="decimal" maxLength={17} value={draft.dollars} disabled={disabled} onChange={e => setDraft({ ...draft, dollars: e.target.value })} /></div>
+          <p className="text-sm">Set at least one ceiling to save. Leaving AUD empty saves token-only settings and stops new hosted AI admission.</p>
           {reviewRequired && <p role="alert">Cancel and review the saved settings before another change.</p>}
           <div className="flex flex-wrap gap-2"><Button type="submit" disabled={disabled || reviewRequired}>Save budget</Button><Button type="button" variant="outline" disabled={saving} onClick={() => { setDraft(null); setError(""); setUncertain(false); }}>Cancel</Button></div>
         </form>}
