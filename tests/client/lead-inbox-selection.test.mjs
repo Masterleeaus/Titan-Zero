@@ -8,18 +8,18 @@ const read=path=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
 const A="11111111-1111-4111-8111-111111111111",B="22222222-2222-4222-8222-222222222222";
 const id="33333333-3333-4333-8333-333333333333";
 const route=read("server/connectors/bridge/routes.ts");
-const source=route.match(/router\.get\('\/api\/connectors\/lead-inbox', \.\.\.leadReadGuards, (async \(req: Request, res: Response\) => \{[^]*?\n  \})\);/)?.[1];
+const source=route.match(/router\.get\('\/api\/connectors\/lead-inbox', \.\.\.leadReadGuards, (async \(req: Request, res: Response\) => \{[^]*?\n {2}\})\);/)?.[1];
 assert.ok(source);
 class LeadProgressionError extends Error {constructor(code){super(code);this.code=code;}}
 test("exact older enquiry lookup uses the existing scoped manager adapter and never falls back",async()=>{
  const oldest={companyId:A,id};
  const rows=[oldest,...Array.from({length:100},(_,i)=>({companyId:A,id:"new-"+i}))];
  let reads=0,lists=0;
- const leads={listForActor:async()=>{lists++;return rows.slice(1)},findForActor:async(co,actor,key)=>{reads++;if(actor!=="owner")throw new LeadProgressionError("forbidden");return rows.find(row=>row.companyId===co&&row.id===key)??null;}};
+ const leads={listForActor:async()=>{lists++;return rows.slice(1);},findForActor:async(co,actor,key)=>{reads++;if(actor!=="owner")throw new LeadProgressionError("forbidden");return rows.find(row=>row.companyId===co&&row.id===key)??null;}};
  async function invoke(query,company=A,actor="owner",adapter=leads){
   const run=runInNewContext("("+stripTypeScriptTypes(source)+")",{scope:(_req,res)=>company||(res.status(403),null),actorOf:()=>actor,deps:{leads:adapter},LeadProgressionError});
   const output={status:200};
-  const res={status(n){output.status=n;return this},setHeader(){},json(body){output.body=body;return this}};
+  const res={status(n){output.status=n;return this;},setHeader(){},json(body){output.body=body;return this;}};
   await run({query},res);return JSON.parse(JSON.stringify(output));
  }
  const exact=await invoke({lead_id:id});assert.deepEqual(exact,{status:200,body:{leads:[oldest]}});
