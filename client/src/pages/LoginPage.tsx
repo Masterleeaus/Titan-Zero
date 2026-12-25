@@ -23,6 +23,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AuthUnavailableError, withAuthDeadline } from "@/lib/auth-transport";
 import { passwordResetRequest, requiresFreshResetProof, definitiveResetRefusal, RESET_CODE_COPY, RESET_UNCERTAIN_COPY } from "@/lib/password-reset-flow";
 import { AuthStorage } from "@/lib/auth-storage";
+import { requestRegistrationOtp } from "@/lib/registration-otp-flow";
 import { frontDeskIntentDestination } from "@/lib/plugin-billing-intent";
 import { closedAdminMessage, isTwoStepChallenge, startTwoStep } from "@/lib/two-step";
 import { capturePasswordLoginScope,isPasswordLoginGuest,requestPasswordLogin,verifiedPasswordSession,persistPasswordSession } from "@/lib/password-login-flow";
@@ -198,83 +199,46 @@ export default function LoginPage() {
     }
   };
 
-  // Step 1: Send OTP for registration
-  const handleSendRegistrationOTP = async (data: RegisterFormData) => {
+  // Step 1: Send or resend OTP for registration. No timer or view transition
+  // until the server confirms delivery for this still-current guest email.
+  const sendRegistrationOtp = async (data: Pick<RegisterFormData, "email" | "name">, initial: boolean) => {
+    if (signupInFlight.current || isLoading || (initial ? activeView !== "register" : activeView !== "register-otp" || !canResendOtp)) return;
+    const lifecycle = new AbortController();
+    signupInFlight.current = true;
+    signupLifecycle.current = lifecycle;
     setIsLoading(true);
+    const readScope = () => {
+      try { return AuthStorage.captureLoginTokens(); }
+      catch { throw new AuthUnavailableError("Your browser could not verify the current session. Please try again."); }
+    };
+    const email = data.email.trim().toLowerCase();
+    const sameEmail = () => registerForm.getValues().email.trim().toLowerCase() === email;
     try {
-      const response = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: data.email,
-          name: data.name,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || t("loginPage.errors.sendOtpFailed"));
-      }
-
+      const scope = readScope();
+      if (scope.native !== null || scope.team !== null || !sameEmail()) throw new AuthUnavailableError("Your registration email or session changed. Request a fresh verification code.");
+      await requestRegistrationOtp({ email: data.email, name: data.name }, lifecycle.signal, t("loginPage.errors.sendOtpFailed"));
+      if (lifecycle.signal.aborted) return;
+      const after = readScope();
+      if (after.native !== scope.native || after.team !== scope.team || !sameEmail()) throw new AuthUnavailableError("Your registration email or session changed. Request a fresh verification code.");
       toast({
         title: t("loginPage.toasts.codeSent"),
-        description: t("loginPage.toasts.checkEmailAt", { email: data.email }),
+        description: initial ? t("loginPage.toasts.checkEmailAt", { email: data.email }) : t("loginPage.toasts.otpSent"),
       });
-
-      setActiveView('register-otp');
-      setOtpTimer(300); // 5 minutes countdown
-      setCanResendOtp(false);
-      setRegisterOtpCode("");
-    } catch (error: unknown) {
-      toast({
-        title: t("loginPage.errors.sendOtpFailed"),
-        description: (error as Error).message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Resend OTP for registration
-  const handleResendRegistrationOTP = async () => {
-    const data = registerForm.getValues();
-    setIsLoading(true);
-    try {
-      const response = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: data.email,
-          name: data.name,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || t("loginPage.errors.sendOtpFailed"));
-      }
-
-      toast({
-        title: t("loginPage.toasts.codeSent"),
-        description: t("loginPage.toasts.otpSent"),
-      });
-
+      if (initial) setActiveView("register-otp");
       setOtpTimer(300);
       setCanResendOtp(false);
       setRegisterOtpCode("");
     } catch (error: unknown) {
-      toast({
-        title: t("loginPage.errors.sendOtpFailed"),
-        description: (error as Error).message,
-        variant: "destructive",
-      });
+      if (lifecycle.signal.aborted) return;
+      toast({ title: t("loginPage.errors.sendOtpFailed"), description: error instanceof Error ? error.message : t("loginPage.errors.sendOtpFailed"), variant: "destructive" });
     } finally {
-      setIsLoading(false);
+      signupInFlight.current = false;
+      if (signupLifecycle.current === lifecycle) signupLifecycle.current = null;
+      if (!lifecycle.signal.aborted) setIsLoading(false);
     }
   };
+  const handleSendRegistrationOTP = (data: RegisterFormData) => sendRegistrationOtp(data, true);
+  const handleResendRegistrationOTP = () => sendRegistrationOtp(registerForm.getValues(), false);
 
   // Step 2: Verify OTP and complete registration
   const handleVerifyAndRegister = async (e: React.FormEvent) => {
@@ -383,6 +347,7 @@ export default function LoginPage() {
   };
 
   const handleBackToRegisterDetails = () => {
+    if (signupInFlight.current) return;
     setActiveView('register');
     setRegisterOtpCode("");
     setOtpTimer(0);
@@ -645,7 +610,7 @@ export default function LoginPage() {
                 <CardContent className="pt-4">
                   {/* Login/Register Tabs */}
                   {(activeView === "login" || activeView === "register") && (
-                    <Tabs value={activeView} onValueChange={(v) => { if (!loginFlight.current) setActiveView(v as ViewType); }}>
+                    <Tabs value={activeView} onValueChange={(v) => { if (signupInFlight.current) return; if (!loginFlight.current) setActiveView(v as ViewType); }}>
                       <TabsList className="grid w-full grid-cols-2 mb-6 bg-gray-100 dark:bg-[#0a1628]">
                         <TabsTrigger
                           value="login"
