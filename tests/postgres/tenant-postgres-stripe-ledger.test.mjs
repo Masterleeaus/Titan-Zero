@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { createScratchDatabase, enabled } from './support/tenancy-migration-chain.mjs';
+import { observePoolClientClosure } from './support/pool-client-close.mjs';
 
 const root = new URL('../../', import.meta.url);
 const CREDIT_STEPS = ['payment_transaction', 'credit_transaction', 'balance'];
@@ -15,6 +16,7 @@ const CHARGEBACK_STEPS = ['credits_reversed', 'refund', 'transaction_refunded', 
 
 let scratch;
 let pool;
+let closePool;
 let ledger;
 
 before(async () => {
@@ -34,6 +36,7 @@ before(async () => {
     maxBuffer: 16 * 1024 * 1024,
   });
   pool = new pg.Pool({ connectionString: scratch.url, max: 8 });
+  closePool = observePoolClientClosure(pool);
   // The later migrations ran (tenant RLS on the payment tables, plugin checkout intents), not only the base file.
   const migrated = await pool.query(`SELECT to_regclass('public.tzfd_plugin_checkout_intents') AS intents,
     (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.payment_transactions'::regclass) AS payment_rls`);
@@ -43,7 +46,7 @@ before(async () => {
 });
 
 after(async () => {
-  await pool?.end();
+  await closePool?.();
   await scratch?.drop();
 });
 

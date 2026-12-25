@@ -12,7 +12,7 @@ import { useBranding } from "@/components/BrandingProvider";
 import { Eye, EyeOff, Shield, ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { AuthUnavailableError } from "@/lib/auth-transport";
-import { captureTeamLoginScope, persistTeamLogin } from "@/lib/team-login-flow";
+import { captureTeamLoginScope, persistTeamLogin, requestTeamLogin } from "@/lib/team-login-flow";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -37,19 +37,7 @@ export default function AdminTeamLogin() {
     try {
       const scope = captureTeamLoginScope();
       if (scope.team !== null) throw new AuthUnavailableError("Sign out of your current team session before signing in again.");
-      const response = await fetch("/api/admin/team/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        credentials: "include",
-      });
-
-      let result: unknown;
-      try { result = await response.json(); } catch { throw new AuthUnavailableError("The sign-in response could not be verified. Please try again."); }
-      if (!response.ok) {
-        const message = (result as { error?: unknown } | null)?.error;
-        throw new Error(typeof message === "string" && message.trim() ? message : "Login failed");
-      }
+      const result = await requestTeamLogin("admin", data);
       const member = persistTeamLogin(result, data.email, "admin", scope);
 
       toast({ 

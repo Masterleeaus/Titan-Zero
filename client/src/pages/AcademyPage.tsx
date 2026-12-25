@@ -59,6 +59,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [lessonFilter, setLessonFilter] = useState<{courseId:string;publication:string;query:string}|null>(null);
+  const selectedLessonArticle = useRef<HTMLElement | null>(null);
   const prefix = ["academy", scope.companyId, scope.actorId];
   const readOptions = { staleTime: 0, gcTime: 0, refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const, refetchOnReconnect: "always" as const, retry: false };
   const courses = useQuery<CourseResponse>({
@@ -206,6 +207,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
               {canFilter&&freshLessons&&<div role="status" className="text-xs text-slate-400">Showing {visibleLessons.length} of {freshLessons.length} lessons.{lessonQuery&&<button type="button" className="ml-2 underline" onClick={()=>setLessonFilter(null)}>Clear filter</button>}</div>}
               {canFilter&&lessonId&&!visibleLessons.some(item=>item.id===lessonId)&&<p className="text-xs text-slate-400">Selected lesson is outside current results.</p>}
               {!canFilter&&(lessons.isFetching||courses.isFetching)?<span role="status" className="text-sm text-slate-500">Checking current lessons…</span>:!canFilter?<p role="status" className="text-sm text-slate-400">Current lesson list unavailable. <button type="button" className="underline" onClick={()=>{void courses.refetch();void lessons.refetch();}}>Check again</button></p>:null}
+              {detailCurrent && <button type="button" aria-controls="academy-selected-lesson" className="rounded px-2 py-1 text-sm text-sky-300 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400" onClick={()=>{const article=selectedLessonArticle.current;if(currentHeader()&&article?.isConnected){article.focus({preventScroll:true});article.scrollIntoView({block:"start"});}}}>Go to selected lesson</button>}
               <nav aria-label="Course lessons" className="space-y-1 md:max-h-[70vh] md:overflow-y-auto">
                 {canFilter&&visibleLessons.length===0&&<p className="text-sm text-slate-400">No lessons match the filter.</p>}
                 {visibleLessons.map((item) => {
@@ -223,7 +225,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
 
               <div className="min-w-0">
                 <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="academy-lesson-load-status">{detailLoading ? "Loading selected lesson." : body ? sourceReviewRequired ? "Awareness record loaded. Source review required." : "Selected lesson loaded." : ""}</p>
-                <article id="academy-selected-lesson" aria-label="Selected lesson content" aria-busy={detailLoading} className="min-w-0 space-y-5">
+                <article id="academy-selected-lesson" ref={selectedLessonArticle} tabIndex={-1} aria-label="Selected lesson content" aria-busy={detailLoading} className="min-w-0 space-y-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:outline-offset-2">
                 {!lessonId && <p role="status" className="text-sm text-slate-400">Choose a lesson to check its access.</p>}
                 {detailLoading && <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson…</div>}
                 {detailCurrent && detail.isError && <div role="alert" className="space-y-2 text-sm text-amber-200">
