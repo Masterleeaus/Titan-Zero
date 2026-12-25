@@ -7,12 +7,13 @@ import { checkedWorkspaceAuthorization, workspaceIdentity } from "@/lib/workspac
 import { type LearnerScope, verifiedAcademyScope } from "@/lib/academy-scope";
 import { academyEnrollmentGuard } from "@/lib/academy-enrolment";
 import AcademyEnrolmentPanel from "@/components/academy/AcademyEnrolmentPanel";
+import { verifiedPrerequisiteStatus, type PrerequisiteStatus } from "@/lib/academy-prerequisites";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
 type LessonSummary = { id: string; title: string; moduleTitle: string | null; estimatedMinutes: number | null; prerequisites: string[]; learningOutcomes: string[] };
-type CourseResponse = { data: { courses: Course[] } };
-type LessonListResponse = { data: { lessons: LessonSummary[] } };
+type CourseResponse = { data: { courses: Course[]; publication:string } };
+type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string } };
 type LessonRecord = Record<string, unknown>;
 type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string } };
 
@@ -67,6 +68,32 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
     enabled: !!course && !lessons.isError && !!lessonId,
     refetchInterval: 30000,
   });
+  const publication=courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError&&/^[a-f0-9]{64}$/.test(courses.data.data.publication)?courses.data.data.publication:null;
+  const freshLessons=!!course&&lessons.isSuccess&&lessons.isFetchedAfterMount&&!lessons.isFetching&&!lessons.isError&&lessons.data.data.courseId===course.courseId&&lessons.data.data.lessons.length===course.lessonCount?lessons.data.data.lessons:null;
+  const lessonIds=freshLessons?.map(item=>item.id)??null;
+  const prerequisiteProof=useRef<{header:string;courseId:string;publication:string}|null>(null);
+  const prerequisites=useQuery<PrerequisiteStatus>({
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "prerequisites", publication], enabled:!!course&&!!publication&&!!lessonIds,
+    queryFn:async({signal})=>{
+      prerequisiteProof.current=null;
+      const captured=currentHeader(),identity=workspaceIdentity(captured);
+      if(!captured||!identity||identity.companyId!==scope.companyId||identity.actorId!==scope.actorId||!course||!publication||!lessonIds||signal.aborted)throw Error("Current prerequisite status unavailable");
+      const body:unknown=await withAuthDeadline(async s=>{
+        if(currentHeader()!==captured)throw Error("Academy workspace changed");
+        const response=await fetch(`/api/academy/courses/${encodeURIComponent(course.courseId)}/prerequisites`,{method:"GET",headers:{Authorization:captured},credentials:"omit",cache:"no-store",redirect:"error",signal:s});
+        if(!response.ok)throw new ApiError("Current prerequisite status unavailable",response.status);
+        return response.json();
+      },undefined,signal);
+      if(currentHeader()!==captured||signal.aborted)throw Error("Academy workspace changed");
+      const status=verifiedPrerequisiteStatus(body,course.courseId,publication,lessonIds);
+      if(!status)throw Error("Current prerequisite status unavailable");
+      prerequisiteProof.current={header:captured,courseId:course.courseId,publication};
+      return status;
+    }
+  });
+  const prerequisiteCurrent=prerequisiteProof.current;
+  const prerequisiteStatus=course&&publication&&lessonIds&&currentHeader()&&prerequisiteCurrent?.header===currentHeader()&&prerequisiteCurrent.courseId===course.courseId&&prerequisiteCurrent.publication===publication&&prerequisites.isSuccess&&prerequisites.isFetchedAfterMount&&!prerequisites.isFetching&&!prerequisites.isError
+    ?verifiedPrerequisiteStatus({data:prerequisites.data},course.courseId,publication,lessonIds):null;
   useEffect(() => {
     if (!courseId && !courses.isError && courses.data?.data.courses.length) setCourseId(courses.data.data.courses[0].courseId);
   }, [courseId, courses.data, courses.isError]);
@@ -99,7 +126,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
       {courses.isError ? <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><AlertTriangle className="mr-2 inline h-4 w-4" />Academy content is not available right now. Try again shortly.</div> : null}
       {!courses.isLoading && courses.data?.data.courses.length === 0 ? <p className="rounded-lg border border-white/10 p-5 text-slate-300">No published courses are mounted yet.</p> : null}
 
-      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId)void detail.refetch();}}/>
+      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId){void detail.refetch();if(course&&publication&&lessonIds)void prerequisites.refetch();}}}/>
       {course && (
         <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
           <aside className="space-y-2 rounded-xl border border-white/10 bg-slate-950/50 p-3">
@@ -118,6 +145,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
             <div className="mb-5 border-b border-white/10 pb-4">
               <p className="text-xs uppercase tracking-wide text-slate-500">{course.sourceGroup}</p>
               <h2 className="mt-1 text-2xl font-semibold">{course.title}</h2>
+              {prerequisiteStatus?<div className="mt-2 text-sm text-slate-300"><p role="status">Active enrolment · {prerequisiteStatus.prerequisiteUnlockedLessonIds.length} of {prerequisiteStatus.lessonCount} lesson prerequisites unlocked.</p><p className="text-xs text-slate-400">Prerequisite progression only; actual access is checked separately. This does not mark lessons complete or verify practical competence.</p></div>:prerequisites.isFetching?<p role="status" className="mt-2 text-sm">Checking prerequisite status…</p>:prerequisites.isError?<p role="status" className="mt-2 text-sm">Current prerequisite status unavailable. Ask your manager about access. <button type="button" className="underline" onClick={()=>void prerequisites.refetch()}>Check again</button></p>:null}
             </div>
             <div className="grid gap-5 md:grid-cols-[250px_minmax(0,1fr)]">
               <nav aria-label="Course lessons" className="space-y-1 md:max-h-[70vh] md:overflow-y-auto">

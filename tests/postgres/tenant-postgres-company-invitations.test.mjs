@@ -30,8 +30,8 @@ async function withSchema(fn) {
   const client = new pg.Client({ connectionString: scratch.url });
   await client.connect();
   try {
-    await client.query(`CREATE TABLE users (id varchar PRIMARY KEY, email text NOT NULL)`);
-    await client.query(`INSERT INTO users VALUES ('u1', 'one@example.test'), ('u2', 'two@example.test'), ('admin-1', 'admin@example.test')`);
+    await client.query(`CREATE TABLE users (id varchar PRIMARY KEY, email text NOT NULL, is_active boolean NOT NULL DEFAULT true, is_deleted boolean NOT NULL DEFAULT false)`);
+    await client.query(`INSERT INTO users(id,email) VALUES ('u1', 'one@example.test'), ('u2', 'two@example.test'), ('admin-1', 'admin@example.test')`);
     await client.query(readMigration('0017_user_company_memberships'));
     await client.query(readMigration('0041_company_invitations'));
     await fn(client, scratch);
@@ -154,6 +154,25 @@ test('only the invited email can accept, and the check ignores case', { skip: SK
       await acceptInvitationAtomically(client, { invitationId: id, userId: 'u1', email: 'One@Example.Test' }),
       { status: 'joined', companyId: A, role: 'member' },
     );
+  });
+});
+
+test('current suspended, deleted or changed-email actors cannot consume the invitation', { skip: SKIP }, async () => {
+  await withSchema(async (client) => {
+    const id=await invite(client,A,'one@example.test');
+    for(const statement of [
+      "UPDATE users SET is_active=false WHERE id='u1'",
+      "UPDATE users SET is_deleted=true WHERE id='u1'",
+      "UPDATE users SET email='replacement@example.test' WHERE id='u1'"
+    ]){
+      await client.query(statement);
+      assert.deepEqual(await acceptInvitationAtomically(client,{invitationId:id,userId:'u1',email:'one@example.test'}),{status:'actor_unavailable'});
+      assert.equal(await openInvite(client,id),true);
+      assert.deepEqual(await memberships(client,'u1'),[]);
+      await client.query("UPDATE users SET is_active=true,is_deleted=false,email='one@example.test' WHERE id='u1'");
+    }
+    assert.deepEqual(await acceptInvitationAtomically(client,{invitationId:id,userId:'u1',email:'one@example.test'}),{status:'joined',companyId:A,role:'member'});
+    assert.deepEqual(await memberships(client,'u1'),[{company:A,role:'member'}]);
   });
 });
 

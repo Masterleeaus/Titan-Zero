@@ -7,7 +7,8 @@ const page = readFileSync(new URL('../../client/src/pages/AcademyPage.tsx', impo
 // These are source-contract checks, not a substitute for an authenticated browser test.
 test('Academy query keys contain the current company and actor and remount on a scope change', () => {
   assert.match(page, /const prefix = \["academy", scope\.companyId, scope\.actorId\]/);
-  assert.equal((page.match(/queryKey: \[\.\.\.prefix,/g) || []).length, 3);
+  assert.equal((page.match(/queryKey: \[\.\.\.prefix,/g) || []).length, 4);
+  assert.match(page, /queryKey: \[\.\.\.prefix, "courses", courseId, "prerequisites", publication\]/);
   assert.match(page, /<ScopedAcademy key=\{scope\.companyId \+ ":" \+ scope\.actorId\}/);
 });
 test('Academy request checks exact bearer scope before and after the network read', () => {

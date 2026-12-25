@@ -83,6 +83,10 @@ export async function cancelInvitation(client: QueryClient, params: { companyId:
   return (await client.query(CANCEL_INVITATION_SQL, [params.invitationId, params.companyId])).rows.length > 0;
 }
 
+// Lock the current actor identity before claiming a single-use invitation.
+// A stale route snapshot cannot consume an invitation after email or account status changes.
+export const LOCK_INVITATION_ACTOR_SQL = `SELECT id FROM public.users WHERE id=$1 AND is_active IS TRUE AND is_deleted IS FALSE AND lower(email)=lower($2) FOR UPDATE`;
+
 export const CLAIM_INVITATION_SQL = `UPDATE company_invitations
    SET accepted_at = now(), accepted_by = $2
  WHERE id = $1::uuid AND email = lower($3) AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()
@@ -92,7 +96,7 @@ export const ADD_MEMBERSHIP_SQL = `INSERT INTO user_company_memberships (user_id
 VALUES ($1, $2::uuid, $3)
 ON CONFLICT (user_id, company_id) DO NOTHING`;
 
-export type AcceptResult = { status: "joined"; companyId: string; role: string } | { status: "used" };
+export type AcceptResult = { status: "joined"; companyId: string; role: string } | { status: "used" } | { status: "actor_unavailable" };
 
 export async function acceptInvitationAtomically(
   client: QueryClient,
@@ -101,6 +105,8 @@ export async function acceptInvitationAtomically(
   // "used" covers every invitation this user cannot claim now: taken, cancelled, expired or addressed to
   // another email. The route has already told the user which, so this is the last line of defence.
   return inTransaction<AcceptResult>(client, async () => {
+    const actor = await client.query(LOCK_INVITATION_ACTOR_SQL, [params.userId, params.email]);
+    if (actor.rows.length !== 1 || actor.rows[0].id !== params.userId) return { commit: false, value: { status: "actor_unavailable" } };
     const claimed = await client.query(CLAIM_INVITATION_SQL, [params.invitationId, params.userId, params.email]);
     const row = claimed.rows[0];
     if (!row) return { commit: false, value: { status: "used" } };

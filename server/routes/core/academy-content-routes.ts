@@ -4,6 +4,7 @@ import type { AuthRequest } from "../../middleware/auth.ts";
 import { canRetrieve, stripAssessmentData, unlockedLessonIds } from "../../workforce/courses/knowledge/policy.ts";
 import { getCompanyScope, CompanyScopeError } from "../../middleware/company-scope.ts";
 import { getMountedAcademyContent } from "../../workforce/courses/store/academy-content-service.ts";
+import { summarizeLearnerPrerequisites } from "../../workforce/courses/store/learner-prerequisite-summary.ts";
 
 const COURSE_ID = /^[a-z][a-z0-9_-]{0,63}$/;
 const LESSON_ID = /^[A-Za-z0-9_-]{1,100}$/;
@@ -69,6 +70,20 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
       if ((error as { code?: string })?.code === "42501") return denied(res);
       return safeError(res);
     }
+  });
+
+  app.get("/api/academy/courses/:courseId/prerequisites",(_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next();},deps.authenticate,deps.activeUser,async(req:AuthRequest,res)=>{
+    if(Object.keys(req.query).length||(req.body!==undefined&&(!isRecord(req.body)||Object.keys(req.body).length)))return res.status(400).json({error:"Invalid prerequisite status request"});
+    const academy=getMountedAcademyContent();if(!academy)return safeError(res);
+    const courseId=req.params.courseId,course=academy.courses.find(item=>item.courseId===courseId);
+    if(!COURSE_ID.test(courseId)||!course)return res.status(404).json({error:"Course not found"});
+    const scope=learnerScope(req);if(!scope)return denied(res);
+    try{
+      const context=await academy.learnerContext(scope,courseId);
+      const status=summarizeLearnerPrerequisites(scope,course,context,academy.manifestSha256);
+      if(!status)return denied(res);
+      return res.json({data:status});
+    }catch{return safeError(res);}
   });
 
   app.get("/api/academy/courses/:courseId/lessons/:lessonId", deps.authenticate, deps.activeUser, async (req: AuthRequest, res) => {
