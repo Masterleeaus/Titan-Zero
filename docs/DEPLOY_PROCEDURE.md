@@ -23,6 +23,7 @@ The script uses `set -euo pipefail`. A command that exits unsuccessfully stops t
 ## Prerequisites
 
 - The reviewed revision is already checked out in the intended deployment directory. Confirm its commit SHA before proceeding.
+- Use the registered migration chain before starting the app, opening the first-admin installer or running `npm run db:seed`. Required migrations 0001 and 0005 own the legacy `calls.agent_id` (varchar), `calls.engine_type` (text) and `calls.credits_used` (integer, default 0) columns; startup seeds no longer add these columns. On existing installations verify the applied chain and actual column types/default/nullability through the authorized operator preflight. If the schema is missing or has conflicting historical definitions, hold deployment and reconcile the reviewed migration history; do not use seed execution, a manual ALTER, or a new schema push to repair an unverified host.
 - Node.js **22.13 or newer in major version 22**, npm, and the tracked `package-lock.json` are available. The script uses `npm ci`; it does not change the lockfile.
 - PM2 is installed and available to the deployment user. The script must be able to inspect a unique process registration and then restart or start it.
 - PostgreSQL client tools `pg_dump` and `pg_restore` are installed and available in `PATH`.

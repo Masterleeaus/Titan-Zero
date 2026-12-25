@@ -55,6 +55,12 @@ export function quoteActions(q: Pick<Quote, "status" | "expiresAt">, now = Date.
   if (q.status === "sent") return expired ? ["expired"] : ["approved", "declined"];
   return [];
 }
+export function canCreateLinkedJob(q: Pick<Quote, "status" | "workOrderId" | "currency">, busy: boolean, stale: boolean): boolean {
+  return !busy && !stale && q.status === "approved" && !q.workOrderId && !!q.currency;
+}
+export function canConfirmQuoteStatus(q: Pick<Quote, "status" | "expiresAt">, status: Exclude<QuoteStatus, "draft">, busy: boolean, stale: boolean, now=Date.now()): boolean {
+  return !busy && !(stale && (status === "sent" || status === "approved")) && quoteActions(q, now).includes(status);
+}
 export function jobTitle(value: string) {
   const title = value.trim();
   if (!title || title.length > 200) throw new Error("Enter a job title of 1–200 characters.");

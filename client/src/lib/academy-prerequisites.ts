@@ -11,3 +11,14 @@ export function verifiedPrerequisiteStatus(body:unknown,courseId:string,publicat
   if(unlocked.some((id:unknown)=>typeof id!=="string"||!known.has(id))||new Set(unlocked).size!==unlocked.length||unlocked.some((id:string,i:number)=>i>0&&unlocked[i-1]>id))return null;
   return {courseId,publication,enrolment:"ACTIVE",prerequisiteUnlockedLessonIds:[...unlocked],lessonCount:lessonIds.length};
 }
+
+// Presentation only: the canonical lesson route independently decides access.
+export function firstPrerequisiteLesson(status: PrerequisiteStatus | null, lessonIds: readonly string[]): string | null {
+  if (!status) return null;
+  const allowed = new Set(status.prerequisiteUnlockedLessonIds);
+  return lessonIds.find(id => allowed.has(id)) ?? null;
+}
+export function prerequisiteLessonLabel(status: PrerequisiteStatus | null, lessonId: string, lessonIds: readonly string[]): string | null {
+  if (!status || !lessonIds.includes(lessonId)) return null;
+  return status.prerequisiteUnlockedLessonIds.includes(lessonId) ? "Prerequisites unlocked" : "Prerequisites not yet unlocked";
+}
