@@ -33,6 +33,23 @@ interface BannerNotification {
   createdAt: Date;
 }
 
+type RenderableBanner = Pick<BannerNotification, "id" | "type" | "title" | "dismissible"> & {
+  link?: string | null;
+  icon?: string | null;
+};
+function isRenderableBanner(value: unknown): value is RenderableBanner {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const row = value as Partial<RenderableBanner>;
+  return typeof row.id === "string" && !!row.id &&
+    typeof row.type === "string" && typeof row.title === "string" &&
+    typeof row.dismissible === "boolean" &&
+    (row.link == null || typeof row.link === "string") &&
+    (row.icon == null || typeof row.icon === "string");
+}
+function renderableBanners(value: unknown): RenderableBanner[] {
+  return Array.isArray(value) ? value.filter(isRenderableBanner) : [];
+}
+
 const iconMap: Record<string, LucideIcon> = {
   low_credits: AlertCircle,
   membership_upgraded: Sparkles,
@@ -57,11 +74,11 @@ const iconMap: Record<string, LucideIcon> = {
   bell: Bell,
 };
 
-function getIcon(notification: BannerNotification): LucideIcon {
-  if (notification.icon && iconMap[notification.icon]) {
+function getIcon(notification: RenderableBanner): LucideIcon {
+  if (notification.icon && Object.hasOwn(iconMap, notification.icon)) {
     return iconMap[notification.icon];
   }
-  if (iconMap[notification.type]) {
+  if (Object.hasOwn(iconMap, notification.type)) {
     return iconMap[notification.type];
   }
   return Bell;
@@ -100,10 +117,11 @@ export function HeaderBannerNotifications() {
   const { t } = useTranslation();
   const [, setLocation] = useLocation();
 
-  const { data: notifications = [], isLoading } = useQuery<BannerNotification[]>({
+  const { data: rawNotifications, isLoading } = useQuery<unknown>({
     queryKey: ["/api/notifications/banner"],
     refetchInterval: 60000,
   });
+  const notifications = renderableBanners(rawNotifications);
 
   const dismissMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -116,7 +134,7 @@ export function HeaderBannerNotifications() {
     },
   });
 
-  const handleNotificationClick = (notification: BannerNotification) => {
+  const handleNotificationClick = (notification: RenderableBanner) => {
     if (notification.link) {
       // Check if it's an external URL
       if (notification.link.startsWith('http://') || notification.link.startsWith('https://')) {
