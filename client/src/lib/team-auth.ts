@@ -33,6 +33,13 @@ export interface TeamData {
   parentUserId?: string;
 }
 
+export type TeamLoginSnapshot = Readonly<{
+  token: string | null;
+  member: string | null;
+  team: string | null;
+  permissions: string | null;
+}>;
+
 function safeGetItem(key: string): string | null {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
@@ -72,6 +79,62 @@ function safeRemoveItem(key: string): boolean {
 }
 
 export const TeamAuth = {
+  captureLoginState(): TeamLoginSnapshot {
+    const storage = window.localStorage;
+    return {
+      token: storage.getItem(STORAGE_KEYS.TEAM_TOKEN),
+      member: storage.getItem(STORAGE_KEYS.TEAM_MEMBER_DATA),
+      team: storage.getItem(STORAGE_KEYS.TEAM_DATA),
+      permissions: storage.getItem(STORAGE_KEYS.TEAM_PERMISSIONS),
+    };
+  },
+
+  // The snapshot belongs to the sign-in request, not just its eventual reply.
+  // Recheck exact ownership before each synchronous mutation and rollback.
+  persistGuestLogin(token: string, member: TeamMemberData, team: TeamData, snapshot: TeamLoginSnapshot, native: string | null, readNative: () => string | null): boolean {
+    const keys = [STORAGE_KEYS.TEAM_TOKEN, STORAGE_KEYS.TEAM_MEMBER_DATA, STORAGE_KEYS.TEAM_DATA, STORAGE_KEYS.TEAM_PERMISSIONS];
+    let storage: Storage;
+    try { storage = window.localStorage; } catch { return false; }
+    const baseline = new Map<string, string | null>([
+      [STORAGE_KEYS.TEAM_TOKEN, snapshot.token],
+      [STORAGE_KEYS.TEAM_MEMBER_DATA, snapshot.member],
+      [STORAGE_KEYS.TEAM_DATA, snapshot.team],
+      [STORAGE_KEYS.TEAM_PERMISSIONS, snapshot.permissions],
+    ]);
+    const expected = new Map(baseline);
+    const touched: string[] = [];
+    const owned = () => keys.every(key => storage.getItem(key) === expected.get(key));
+    const write = (key: string, value: string | null) => {
+      if (value === null) storage.removeItem(key); else storage.setItem(key, value);
+      expected.set(key, value);
+    };
+    try {
+      if (snapshot.token !== null || !owned() || readNative() !== native) return false;
+      const writes: [string, string | null][] = [
+        [STORAGE_KEYS.TEAM_MEMBER_DATA, JSON.stringify(member)],
+        [STORAGE_KEYS.TEAM_DATA, JSON.stringify(team)],
+        [STORAGE_KEYS.TEAM_PERMISSIONS, null],
+        [STORAGE_KEYS.TEAM_TOKEN, token],
+      ];
+      for (const [key, value] of writes) {
+        if (!owned() || readNative() !== native) throw new AuthUnavailableError();
+        write(key, value);
+        touched.push(key);
+      }
+      if (!owned() || readNative() !== native) throw new AuthUnavailableError();
+      return true;
+    } catch {
+      // Unknown reads or another writer's partial metadata are not ownership.
+      // Restore only this attempt's exact intermediate state, token first.
+      for (const key of touched.reverse()) {
+        try {
+          if (!owned()) break;
+          write(key, baseline.get(key) ?? null);
+        } catch { break; }
+      }
+      return false;
+    }
+  },
   getToken(): string | null {
     return safeGetItem(STORAGE_KEYS.TEAM_TOKEN);
   },
@@ -164,7 +227,7 @@ export const TeamAuth = {
   },
 
   isAdminTeamMember(): boolean {
-    return this.getTeamType() === 'admin';
+    return this.isAuthenticated() && this.getTeamType() === 'admin';
   },
 
   async validateSession(signal?: AbortSignal): Promise<{ valid: boolean; member?: TeamMemberData; team?: TeamData; permissions?: Record<string, Record<string, boolean>> }> {
