@@ -197,16 +197,32 @@ export function SessionTimeoutWrapper({ children }: { children: React.ReactNode 
 
   const handleTimeout = useCallback(() => {
     if (logoutStarted.current) return;
+    let scope: ReturnType<typeof AuthStorage.captureNativeLoginState>;
+    try { scope = AuthStorage.captureNativeLoginState(); } catch { return; }
+    const team = !!scope.team;
+    if (!team && !scope.native) return;
+    let destination: string;
+    if (team) {
+      let admin = false;
+      try { admin = JSON.parse(scope.teamData ?? "null")?.type === "admin"; } catch { /* use the team login */ }
+      destination = admin ? "/admin/team/login" : "/team/login";
+    } else {
+      destination = loginForLocation(window.location.pathname, window.location.search);
+    }
     logoutStarted.current = true;
-    const destination = loginForLocation(window.location.pathname, window.location.search);
-    // Keep the existing server-side cookie revocation request alive during navigation.
-    fetch('/api/auth/logout', {
-      method: 'POST',
-      credentials: 'include',
-      keepalive: true,
-    }).catch(() => {});
-    AuthStorage.clearAuth();
+    const cleared = AuthStorage.clearOwnedIdleSession(scope, team);
+    if (!cleared) { logoutStarted.current = false; return; }
     queryClient.clear();
+    if (!AuthStorage.isNativeLoginStateCurrent(cleared)) { logoutStarted.current = false; return; }
+    if (!team) {
+      // Only a native logout revokes the native refresh cookie.
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+        keepalive: true,
+      }).catch(() => {});
+    }
+    if (!AuthStorage.isNativeLoginStateCurrent(cleared)) { logoutStarted.current = false; return; }
     // A document navigation also resets the Router's stored authentication snapshot.
     window.location.assign(destination);
   }, []);

@@ -184,6 +184,33 @@ export const AuthStorage = {
     }
   },
 
+  // Idle logout removes only the observed bearer session. The other session
+  // (including its activity timestamp) is not owned by this logout.
+  clearOwnedIdleSession(snapshot: NativeLoginSnapshot, team: boolean): NativeLoginSnapshot | null {
+    if (team ? !snapshot.team : !snapshot.native || !!snapshot.team) return null;
+    let storage: Storage;
+    try { storage = window.localStorage; } catch { return null; }
+    const fields: [string, keyof NativeLoginSnapshot][] = team
+      ? [[STORAGE_KEYS.TEAM_TOKEN, "team"], [STORAGE_KEYS.TEAM_MEMBER, "teamMember"], [STORAGE_KEYS.TEAM_DATA, "teamData"], [STORAGE_KEYS.TEAM_PERMISSIONS, "teamPermissions"]]
+      : [[STORAGE_KEYS.AUTH_TOKEN, "native"], [STORAGE_KEYS.USER, "user"], [STORAGE_KEYS.TOKEN_EXPIRY, "expiry"]];
+    if (!team || !snapshot.native) fields.push([STORAGE_KEYS.LAST_ACTIVITY, "activity"]);
+    const expected = { ...snapshot };
+    for (const [key, field] of fields) {
+      if (!this.isNativeLoginStateCurrent(expected)) return null;
+      try {
+        storage.removeItem(key);
+        expected[field] = null;
+      } catch {
+        // A failed token removal cannot log out. A known failed metadata
+        // removal may be left stale; it cannot authenticate without the token.
+        if (field === "native" || field === "team") return null;
+      }
+    }
+    if (!this.isNativeLoginStateCurrent(expected)) return null;
+    void purgePwaCaches();
+    return expected;
+  },
+
   /**
    * Retrieves the stored authentication token.
    * @returns The auth token if present, or null if not found or on error.
