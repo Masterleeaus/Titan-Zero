@@ -5,7 +5,7 @@ Written 14 December 2026 for issue #700. This covers the `.down.sql` files in `m
 ## The rules
 
 - **Run down files newest first**, in the reverse of the order in `scripts/run-safe-migration.mjs`. Only roll back as far as you need.
-- **Each down file is one transaction.** It starts with `BEGIN;` and ends with `COMMIT;`. If any statement fails, nothing in that file is changed, so a failed rollback never leaves a database half rolled back. Run them with `psql -v ON_ERROR_STOP=1 -f <file>`.
+- **Each down file is one transaction.** It starts with `BEGIN;` and ends with `COMMIT;`. If any statement fails, nothing in that file is changed. Earlier down files may have committed, so stop after a failed file, inspect the partial rollback state, and follow the reviewed recovery decision; do not assume the whole sequence rolled back. Run them with `psql -v ON_ERROR_STOP=1 -f <file>`.
 - **Back up first.** Many down files delete tables and their rows. The header of each file says what it removes.
 - **Re-applying is safe.** After a rollback, `npm run db:migrate` brings the database back to the same schema, because every up migration is idempotent.
 
@@ -44,6 +44,6 @@ Run it locally against a disposable server:
 ROLLBACK_PG_DISPOSABLE=true ROLLBACK_PG_URL=postgres://postgres:...@localhost/postgres node scripts/check-rollback-floor.mjs
 ```
 
-It creates and drops its own database; the database named in the URL is not changed.
+It creates and drops its own scratch database and can create the cluster-wide `desk_app` role. The database named in the URL is not modified, but the server is. Use only an independently verified disposable PostgreSQL instance and clean source checkout, never a production or active staging server even with the flag set. Do not load runtime `.env` or inherit connection-target overrides; verify the endpoint and role isolation independently before running the regression.
 
 When you add a migration with a down file, the check picks it up from the manifest. If a new down file keeps tables that point at older tables, move the floor up, update `ROLLBACK_FLOOR` in the script and this page together.

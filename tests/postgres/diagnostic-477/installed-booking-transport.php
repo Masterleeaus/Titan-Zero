@@ -124,9 +124,18 @@ if ( null !== $input && 'map' === $input['phase'] ) {
     update_option( 'tzsem_intake_mode_1', 'instant', false );
     $form['form_structure'] = wp_json_encode( $parsed );
     $_SERVER['REQUEST_METHOD'] = 'POST';
+    // Capture the actual rendered owner review token from the first signed catalogue response.
+    if ( ! function_exists( 'submit_button' ) ) { require_once ABSPATH . 'wp-admin/includes/template.php'; }
+    $_POST = array( '_wpnonce'=>wp_create_nonce( TZSEM_Connected_Booking_Admin::SLUG ), 'form_id'=>'1', 'preview'=>'1' );
+    $_REQUEST = $_POST;
+    ob_start();
+    TZSEM_Connected_Booking_Admin::render();
+    $preview = ob_get_clean();
+    tzfd_pilot_assert( preg_match( '/name="catalogue_review" value="([a-f0-9]{64})"/', $preview, $review ) === 1, 'Actual owner catalogue preview token unavailable.' );
+    tzfd_pilot_assert( null === TZSEM_Connected_Booking::fresh_mapping( $wpdb, 1 ), 'Preview unexpectedly persisted a mapping.' );
     $_POST = array(
         '_wpnonce'=>wp_create_nonce( TZSEM_Connected_Booking_Admin::SLUG ), 'form_id'=>'1',
-        'review_save'=>'1', 'form_revision'=>TZSEM_Connected_Booking::form_revision( $form ),
+        'review_save'=>'1', 'form_revision'=>TZSEM_Connected_Booking::form_revision( $form ), 'catalogue_review'=>$review[1],
         'acknowledge'=>'1', 'calendar'=>$input['calendar'], 'name'=>'name', 'phone'=>'',
         'service'=>array( 'pilot-service'=>$input['service'] ),
     );
@@ -140,7 +149,7 @@ if ( null !== $input && 'map' === $input['phase'] ) {
     $map = TZSEM_Connected_Booking::validated_mapping( $wpdb, 1, $reviewed_durations );
     tzfd_pilot_assert( array( 'pilot-service'=>60 ) === $reviewed_durations, 'Reviewed duration was not derived from the scoped form.' );
     tzfd_pilot_assert( is_array( $map ) && $map['company_uuid'] === $co && $map['calendar_id'] === $input['calendar'] &&
-        $map['services'] === array( 'pilot-service'=>$input['service'] ) && array( '/api/tzfd/v1/booking-catalogue' ) === $seen, 'Actual reviewed mapping failed.' );
+        $map['services'] === array( 'pilot-service'=>$input['service'] ) && array( '/api/tzfd/v1/booking-catalogue', '/api/tzfd/v1/booking-catalogue' ) === $seen, 'Actual reviewed mapping failed.' );
     $page = wp_insert_post( array( 'post_type'=>'page', 'post_status'=>'publish', 'post_title'=>'Synthetic connected pilot', 'post_content'=>'[TZSEM_SCHEDULING id="1"]' ) );
     tzfd_pilot_assert( is_int( $page ) && $page > 0, 'Disposable public page could not be created.' );
     update_option( 'tzfd_pilot_mapped_hash', hash( 'sha256', serialize( $map ) ), false );
