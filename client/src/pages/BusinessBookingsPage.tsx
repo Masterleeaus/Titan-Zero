@@ -84,6 +84,9 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const calendar=calendars.isSuccess?calendars.data.find(c=>c.id===calendarId):undefined;
   const service=services.isSuccess?services.data.find(s=>s.id===serviceId):undefined;
   const selectedStaff=staff.isSuccess?staff.data.find(s=>s.id===staffId):undefined;
+  const unassignedMove=move!==null&&move.staffUserId===null;
+  const staffChoiceReady=unassignedMove|| (!!selectedStaff&&!staff.isFetching);
+  const staffChoiceId=unassignedMove?null:selectedStaff?.id;
   let listUrl:string|null=null;
   try { if(calendar)listUrl=listPath(calendar.id,from,to,offset); } catch { /* invalid range: no request */ }
   const list=useQuery({queryKey:["booking-list",companyId,actorId,listUrl],enabled:scopeValid&&!!listUrl,queryFn:async()=>bookingRows((await read<{data:Booking[]}>(listUrl!,companyId,actorId)).data,calendarId),staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
@@ -142,15 +145,15 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   const search=(event:FormEvent)=>{
     event.preventDefault();setError(null);setNotice("");
     try {
-      if(locked||!calendar||!service||!selectedStaff||calendars.isFetching||services.isFetching||staff.isFetching)throw new Error("Choose a current calendar, service and staff member.");
-      const next:ReviewedSelection={calendarId:calendar.id,serviceId:service.id,staffUserId:selectedStaff.id,...range(from,to),durationMinutes:move?(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000:service.durationMinutes,serviceVersion:move?null:service.version};
+      if(locked||!calendar||!service||!staffChoiceReady||calendars.isFetching||services.isFetching)throw new Error("Choose a current calendar, service and staff member.");
+      const next:ReviewedSelection={calendarId:calendar.id,serviceId:service.id,staffUserId:unassignedMove?null:selectedStaff!.id,...(move?{moveBookingId:move.id}:{}),...range(from,to),durationMinutes:move?(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000:service.durationMinutes,serviceVersion:move?null:service.version};
       if(!reviewedSelectionMatches(next,service,move))throw new Error("Service changed. Search for availability again.");
       availabilityPath(next);setStart("");setSelection(next);
       if(selection&&selection.serviceVersion===next.serviceVersion&&availabilityPath(selection)===availabilityPath(next))void availability.refetch();
     }catch(e){clearSlots();setError(e);}
   };
   const chooseMove=(row:Booking)=>{setRepeatEvery("once");setMove(row);setCancel(null);setServiceId(row.serviceId??"");setStaffId(row.staffUserId??"");setStaffSearch("");setStaffOffset(0);clearSlots();setNotice("");};
-  const ready=!!selection&&!!calendar&&!!service&&!!selectedStaff&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&selection.calendarId===calendar.id&&reviewedSelectionMatches(selection,service,move)&&selection.staffUserId===selectedStaff.id;
+  const ready=!!selection&&!!calendar&&!!service&&staffChoiceReady&&availability.isSuccess&&!availability.isFetching&&!calendars.isFetching&&!services.isFetching&&selection.calendarId===calendar.id&&reviewedSelectionMatches(selection,service,move)&&selection.staffUserId===staffChoiceId;
   const serviceReviewChanged=!!selection&&!move&&!services.isFetching&&!reviewedSelectionMatches(selection,service,null);
   const heldReady=!!held&&!!calendar&&!!selectedStaff&&!calendars.isFetching&&!services.isFetching&&!staff.isFetching&&calendar.id===held.selection.calendarId&&selectedStaff.id===held.selection.staffUserId&&reviewedSelectionMatches(held.selection,service,null);
   const availableSlots=ready?(availability.data?.slots??[]):[];
@@ -261,11 +264,14 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           <Label className="grid gap-2">Service<select className={selectClass} disabled={locked||!!move||services.isFetching} value={serviceId} onChange={e=>{setupChoicesUsed.current=true;setServiceId(e.target.value);clearSlots();}}><option value="">Select active service</option>{(services.isSuccess?services.data:[]).map(s=><option key={s.id} value={s.id}>{s.name} · {s.durationMinutes} min</option>)}</select></Label>
           {services.isSuccess&&services.data.length===100&&<p className="text-xs text-muted-foreground">First 100 services only.</p>}
           {move&&!service&&<p role="alert">Original service is unavailable in the current catalogue. This booking needs staff review.</p>}
+          {move&&<p className="text-sm">The move keeps the original {(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000}-minute booking length and price.</p>}
+          {unassignedMove?<p role="status">This booking has no assigned staff. The move changes calendar time only; staff remains unassigned.</p>:<>
           <Label className="grid gap-2">Find staff<Input value={staffSearch} maxLength={100} disabled={locked} onChange={e=>{setupChoicesUsed.current=true;setStaffSearch(e.target.value);setStaffOffset(0);if(!move)setStaffId("");clearSlots();}}/></Label>
           <Label className="grid gap-2">Staff<select className={selectClass} disabled={locked||!!move||staff.isFetching} value={selectedStaff?.id??""} onChange={e=>{setupChoicesUsed.current=true;setStaffId(e.target.value);clearSlots();}}><option value="">Select active staff</option>{(staff.isSuccess?staff.data:[]).map(s=><option key={s.id} value={s.id}>{s.name||s.id.slice(0,8)}</option>)}</select></Label>
           {move&&!selectedStaff&&<p className="text-sm">Find the originally assigned staff member in the current active directory.</p>}
           <div className="flex gap-2">{staffOffset>0&&<Button type="button" variant="outline" disabled={locked} onClick={()=>{setupChoicesUsed.current=true;setStaffOffset(staffOffset-100);if(!move)setStaffId("");clearSlots();}}>Previous staff</Button>}{staff.isSuccess&&staff.data.length===100&&staffOffset<100000&&<Button type="button" variant="outline" disabled={locked} onClick={()=>{setupChoicesUsed.current=true;setStaffOffset(staffOffset+100);if(!move)setStaffId("");clearSlots();}}>More staff</Button>}</div>
-          <Button type="submit" disabled={locked||!calendar||!service||!selectedStaff||availability.isFetching||calendars.isFetching||services.isFetching||staff.isFetching}>Find available slots</Button>
+          </>}
+          <Button type="submit" disabled={locked||!calendar||!service||!staffChoiceReady||availability.isFetching||calendars.isFetching||services.isFetching}>Find available slots</Button>
         </form>
         {availability.isFetching&&<p role="status">Checking real availability…</p>}<ErrorNotice error={availability.error}/>
         {serviceReviewChanged&&!held&&<p role="alert">The service changed since this search. Find available slots again.</p>}
@@ -313,7 +319,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           {row.seriesId&&<Button type="button" variant="outline" disabled={locked||list.isFetching} onClick={()=>{try{seriesReadPath(row.seriesId!);setActiveSeries(row.seriesId!);setSeriesFrom(1);setSeriesReason("");}catch(e){setError(e);}}}>View repeating booking · visit {row.seriesIndex}</Button>}
           {!locked&&!list.isFetching&&bookingQuotesHref(row.id,companyId)&&<Button asChild variant="outline"><a href={bookingQuotesHref(row.id,companyId)!}>View linked quotes</a></Button>}
           {row.status==="confirmed"&&<BookingHandoff scope={{companyId,actorId}} booking={row} disabled={locked||list.isFetching}/>}
-          {row.status==="confirmed"&&<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={locked||list.isFetching||!row.serviceId||!row.staffUserId} onClick={()=>chooseMove(row)}>Move</Button><Button variant="outline" disabled={locked||list.isFetching} onClick={()=>{setCancel(row);setMove(null);clearSlots();setReason("");}}>Cancel booking</Button></div>}
+          {row.status==="confirmed"&&<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={locked||list.isFetching||!row.serviceId} onClick={()=>chooseMove(row)}>Move</Button><Button variant="outline" disabled={locked||list.isFetching} onClick={()=>{setCancel(row);setMove(null);clearSlots();setReason("");}}>Cancel booking</Button></div>}
         </article>)}
         <div className="flex gap-2">{offset>0&&<Button variant="outline" disabled={locked} onClick={()=>setOffset(offset-100)}>Previous</Button>}{list.isSuccess&&list.data.length===100&&offset<1000000&&<Button variant="outline" disabled={locked} onClick={()=>setOffset(offset+100)}>More bookings</Button>}</div>
         {activeSeries&&<section className="space-y-3 rounded border p-3" aria-label="Repeating booking details">

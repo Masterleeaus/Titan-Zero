@@ -178,7 +178,8 @@ test('client: every login form hands off to /two-step, and settings show the two
     const src = read(file);
     const handoff = src.indexOf('if (isTwoStepChallenge(');
     assert.ok(handoff > 0, file);
-    assert.ok(handoff < src.indexOf('AuthStorage.setAuthData('), `${file}: no session is stored before the code is checked`);
+    const persistence = src.indexOf(file.endsWith('/LoginPage.tsx') ? 'persistPasswordSession(' : 'AuthStorage.setAuthData(');
+    assert.ok(persistence > handoff, `${file}: no session is stored before the code is checked`);
   }
   const lib = read('client/src/lib/two-step.ts');
   assert.match(lib, /sessionStorage\.setItem\(\s*TWO_STEP_KEY/);
