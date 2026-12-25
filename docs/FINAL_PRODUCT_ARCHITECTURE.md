@@ -1,5 +1,8 @@
 # Titan Zero — final product architecture
 
+> **Current owner direction — 26 December 2026:** [Zero Runtime architecture](https://github.com/Masterleeaus/Titan-Zero/blob/architecture/zero-runtime-20261226/docs/ZERO_RUNTIME_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) supersede conflicting prior cloud-only and commercial requirements. Free is local-first, ad-supported and has zero Titan-funded operational compute, storage and AI; Plus, Team and Enterprise are ad-free paid upgrades. Cleaning is the first industry pack. The historical implementation detail below is retained for migration and safety evidence only where compatible. No feature is certified by this direction alone.
+
+
 ## Native PWA direction — 23 December 2026
 
 The chatbot-derived native PWA is Titan Zero’s primary installable mobile interface, not a separate product. Desktop and PWA share React/TypeScript routes, identity, PostgreSQL authority, permissions, entitlements and intelligence. The customer embed is a restricted surface; installation is never compulsory. Learn → Launch → Operate → Expand → Automate → Scale is the commercial lifecycle. Independent technical MVP and Free WordPress release gates remain separate.
