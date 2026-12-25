@@ -17,7 +17,7 @@ globalThis.window={localStorage:storage};globalThis.localStorage=storage;
 const {AuthStorage}=await import('../../client/src/lib/auth-storage.ts');
 const {TeamAuth}=await import('../../client/src/lib/team-auth.ts');
 const {AuthUnavailableError}=await import('../../client/src/lib/auth-transport.ts');
-const {captureTeamLoginScope,persistTeamLogin}=await import('../../client/src/lib/team-login-flow.ts');
+const {captureTeamLoginScope,persistTeamLogin,requestTeamLogin}=await import('../../client/src/lib/team-login-flow.ts');
 const payload=type=>({token:'fixture-team-token',member:{id:'fixture-member',email:'synthetic@example.invalid',name:'Synthetic'},team:{id:'fixture-team',type}});
 const baseline=()=>{values.clear();values.set(keys.native,'fixture-native');values.set(keys.member,'{"id":"old"}');values.set(keys.team,'{"id":"old-team","type":"admin"}');values.set(keys.permissions,'["stale"]');mutations=0;onRead=onWrite=null;};
 const snapshot=()=>Object.fromEntries(values);
@@ -54,11 +54,11 @@ test('existing winner, pending partial winner and failed-write partial winner ar
 test('uncertain post-token read never reports successful persistence or clears possible replacement',()=>{
  baseline();const scope=captureTeamLoginScope();onRead=k=>{if(k===keys.token&&values.get(k)==='fixture-team-token')throw Error('read unavailable');};assert.throws(()=>valid('admin',scope),AuthUnavailableError);assert.equal(values.get(keys.token),'fixture-team-token');assert.equal(values.get(keys.native),'fixture-native');
 });
-const pageHandler=(file,fetcher,toasts,navigations,loading)=>{
+const pageHandler=(file,fetcher,toasts,navigations,loading,timeoutMs=250)=>{
  const source=readFileSync(new URL('../../client/src/pages/'+file+'.tsx',import.meta.url),'utf8');
  const start=source.indexOf('  const handleLogin = async');const end=source.indexOf('  return (',start);assert.ok(start>=0&&end>start);
  return runInNewContext(stripTypeScriptTypes(source.slice(start,end))+'\nhandleLogin',{
-  captureTeamLoginScope,persistTeamLogin,AuthUnavailableError,fetch:fetcher,toast:v=>toasts.push(v),setIsLoading:v=>loading.push(v),
+  captureTeamLoginScope,persistTeamLogin,AuthUnavailableError,requestTeamLogin:(type,data)=>requestTeamLogin(type,data,fetcher,timeoutMs),toast:v=>toasts.push(v),setIsLoading:v=>loading.push(v),
   window:{location:{assign:v=>navigations.push(v)}},
  });
 };
@@ -70,6 +70,39 @@ test('actual handlers reload correct team shell only after verified persistence'
    baseline();const t=[],n=[],l=[];handler=pageHandler(file,async()=>response,t,n,l);await handler({email:'synthetic@example.invalid',password:'fixture'});assert.deepEqual(n,[]);assert.equal(t[0].title,'Login failed');assert.equal(mutations,0);assert.deepEqual(l,[true,false]);
   }
   baseline();let release;const t=[],n=[],l=[];handler=pageHandler(file,()=>new Promise(resolve=>{release=resolve;}),t,n,l);
-  const pending=handler({email:'synthetic@example.invalid',password:'fixture'});makeWinner(false);release({ok:true,json:async()=>payload(type)});await pending;assert.deepEqual(n,[]);assert.equal(mutations,0);assert.equal(values.get(keys.member),'{"id":"winner-member"}');
+  const pending=handler({email:'synthetic@example.invalid',password:'fixture'});await Promise.resolve();makeWinner(false);release({ok:true,json:async()=>payload(type)});await pending;assert.deepEqual(n,[]);assert.equal(mutations,0);assert.equal(values.get(keys.member),'{"id":"winner-member"}');
+ }
+});
+
+test('team login deadline covers held fetch and held response body without late persistence', {timeout:5000}, async()=>{
+ const data={email:'synthetic@example.invalid',password:'fixture'};
+ for(const [file,type,route,endpoint] of [['AdminTeamLogin','admin','/admin','/api/admin/team/auth/login'],['TeamMemberLogin','user','/app','/api/team/auth/login']]){
+  for(const hold of ['fetch','body']){
+   baseline();const before=snapshot();const toasts=[],nav=[],loading=[];
+   let signal,entered,release;
+   const began=new Promise(resolve=>{entered=resolve;});
+   const held=new Promise(resolve=>{release=resolve;});
+   const fetcher=(url,options)=>{
+    assert.equal(url,endpoint);assert.equal(options.method,'POST');assert.equal(options.credentials,'include');
+    assert.equal(options.headers['Content-Type'],'application/json');assert.deepEqual(JSON.parse(options.body),data);
+    signal=options.signal;
+    if(hold==='fetch'){entered();return held;}
+    return Promise.resolve({ok:true,json:()=>{entered();return held;}});
+   };
+   const pending=pageHandler(file,fetcher,toasts,nav,loading,25)(data);
+   await began;await pending;
+   assert.equal(signal.aborted,true);assert.equal(mutations,0);assert.deepEqual(snapshot(),before);assert.deepEqual(nav,[]);
+   assert.equal(toasts[0].description,'The sign-in request timed out. Please try again.');assert.deepEqual(loading,[true,false]);
+   // A real retry wins; an old adapter that ignored abort may still complete but cannot commit.
+   await pageHandler(file,async()=>({ok:true,json:async()=>({...payload(type),token:'retry-team-token'})}),toasts,nav,loading)(data);
+   const committed=snapshot(),writeCount=mutations;
+   assert.equal(TeamAuth.getToken(),'retry-team-token');assert.deepEqual(nav,[route]);
+   release(hold==='fetch'?{ok:true,json:async()=>payload(type)}:payload(type));
+   await new Promise(setImmediate);
+   assert.equal(mutations,writeCount);assert.deepEqual(snapshot(),committed);assert.deepEqual(nav,[route]);assert.equal(toasts.length,2);
+  }
+  for(const [response,message] of [[{ok:false,json:async()=>({error:'Bad credentials'})},'Bad credentials'],[{ok:true,json:async()=>{throw Error('malformed');}},'The sign-in response could not be verified. Please try again.']]){
+   baseline();const t=[],n=[],l=[];await pageHandler(file,async()=>response,t,n,l)(data);assert.equal(t[0].description,message);assert.equal(mutations,0);assert.deepEqual(n,[]);
+  }
  }
 });
