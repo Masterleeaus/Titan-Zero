@@ -5,24 +5,28 @@
  * Contract, per the review hold on #1432:
  * - Answers are the same minimal summary as the booking reads (id, company, calendar, start, end, status, version):
  *   never the customer's name, email, phone, free-form metadata or a cancellation reason, in data or in an error.
- * - Every write needs an Idempotency-Key, kept by the service per company, operation and caller. An exact retry
- *   answers the first result while the booking is still as that write left it. A retry after the booking changed,
- *   was cancelled or no longer exists answers 409 IDEMPOTENCY_KEY_REUSED, so a stale receipt never reads as current.
+ * - Every write needs an Idempotency-Key, recorded in the canonical booking ledger per company, operation and
+ *   caller. Requests with the same key are serialized by a transaction lock, and a key already in the ledger is
+ *   answered from the ledger before any booking rule runs: the stored request fingerprint must match, and the answer
+ *   stands only while the booking is still as that write left it. Otherwise 409 IDEMPOTENCY_KEY_REUSED, so a stale
+ *   receipt never reads as current and a later rule or clock change cannot turn an exact retry into a refusal.
  * - No customer messaging consent is recorded, as with the signed Front Desk transport: only the booking screens and
  *   the widget, which ask the customer, record it.
- * - The service runs in the request's own tenant transaction on desk_app. Its nested transactions are savepoints,
- *   and the existing booking notification bridge is called only after commit and a 2xx answer (kernel onCommit).
+ * - Local only: the service runs in the request's own tenant transaction on desk_app with its nested transactions as
+ *   savepoints, and this lane sends nothing to the external booking event bridge, whose events carry customer
+ *   details that no API caller has been authorized to pass on.
  * - The CHATBOT_BOOKINGS_ENABLED switch applies: while it is off every route answers 503 BOOKINGS_UNAVAILABLE. */
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PoolClient } from 'pg';
 import { z } from 'zod';
-import { emitBridgeEvent } from '../../../connectors/bridge/event-bus.ts';
 import { BusinessHttpError } from '../../../modules/business/business-http.mjs';
 import { ChatbotError } from '../../../modules/chatbot/chatbot-scope.ts';
 import { createBookingService, type BookingService } from '../../../modules/chatbot/bookings/booking-service.ts';
 import { createDrizzleBookingStorage } from '../../../modules/chatbot/bookings/drizzle-booking-storage.ts';
 import { isBookingsEnabled } from '../../../modules/chatbot/bookings/flags.ts';
 import type { AppointmentRecord } from '../../../modules/chatbot/bookings/types.ts';
+import { requestFingerprint } from '../../../modules/chatbot/bookings/idempotency.ts';
+import { validateAppointmentInput, validateReason, validateRescheduleInput } from '../../../modules/chatbot/bookings/validation.ts';
 import type { TenantQueryClient } from '../../../infrastructure/database/tenant-context.ts';
 import { uuid, type V1Input, type V1Route } from '../kernel.ts';
 import { bookingRecord } from './bookings.ts';
@@ -64,9 +68,9 @@ function refusal(error: unknown): never {
   throw new BusinessHttpError(400, 'Check the booking details and try again.', 'INVALID_REQUEST');
 }
 
-/** The canonical service over this request's tenant transaction: nested transactions are savepoints, notifications
- * wait for the commit, and no consent recorder is passed. */
-function bookingsFor(client: TenantQueryClient, input: V1Input): { service: BookingService; storage: Storage } {
+/** The canonical service over this request's tenant transaction: nested transactions are savepoints, no consent
+ * recorder is passed, and booking events are not sent to the external bridge. */
+function bookingsFor(client: TenantQueryClient): { service: BookingService; storage: Storage } {
   if (!isBookingsEnabled(process.env)) throw unavailable();
   const base = drizzle(client as unknown as PoolClient);
   let depth = 0;
@@ -85,38 +89,45 @@ function bookingsFor(client: TenantQueryClient, input: V1Input): { service: Book
     },
   }) as unknown as StorageDb;
   const storage = createDrizzleBookingStorage({ db });
-  const service = createBookingService({
-    storage, enabled: true,
-    bridgeEvent: (...args) => input.onCommit(() => emitBridgeEvent(...args)),
-  });
+  const service = createBookingService({ storage, enabled: true, bridgeEvent: () => {} });
   return { service, storage };
 }
 
-/** Runs one keyed write. A key the service has already seen is a replay: it stands only while the booking is still
- * exactly as that write left it (stillAsWritten); a replay the booking rules now refuse (missing or changed booking)
- * is a reused key, not a fresh 404 or conflict. */
+/** Runs one keyed write. Same-key requests wait for each other (transaction-scoped advisory lock), so the ledger
+ * read below is current. A key already in the ledger is a replay: its stored fingerprint must equal this request's,
+ * computed exactly as the canonical service computes it, and it answers the stored booking only while that booking
+ * is still as the write left it (stillAsWritten). The service is not called again, so no booking rule, clock or
+ * staff check can change the answer to an exact retry. A new key goes to the canonical writer. */
 async function keyedWrite(
-  db: TenantQueryClient, companyId: string, input: V1Input, actor: string, operation: Operation,
+  db: TenantQueryClient, companyId: string, input: V1Input, actor: string, operation: Operation, request: unknown,
   write: (service: BookingService, options: { idempotencyKey: string; actor: string }) => Promise<AppointmentRecord>,
   stillAsWritten: (record: AppointmentRecord) => boolean,
 ) {
-  const { service, storage } = bookingsFor(db, input);
+  const { service, storage } = bookingsFor(db);
   const options = { idempotencyKey: id(input.idempotencyKey), actor: `user:${actor}` };
+  await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`api_v1_booking_key:${companyId}:${operation}:${options.actor}:${options.idempotencyKey}`]);
   const seen = await storage.findBookingRequest(companyId, operation, options.actor, options.idempotencyKey);
-  let record: AppointmentRecord;
-  try { record = await write(service, options); } catch (error) {
-    if (seen && error instanceof ChatbotError && (error.status === 404 || error.status === 409)) throw reused();
-    refusal(error);
+  if (seen) {
+    if (seen.requestHash !== requestFingerprint(companyId, operation, options.actor, request)) throw reused();
+    const record = await storage.findAppointment(companyId, seen.appointmentId);
+    if (!record || !stillAsWritten(record)) throw reused();
+    return summary(record);
   }
-  if (seen && !stillAsWritten(record)) throw reused();
+  let record: AppointmentRecord;
+  try { record = await write(service, options); } catch (error) { refusal(error); }
   return summary(record);
+}
+
+/** A request body exactly as the canonical service fingerprints it; validation failures are a 400. */
+function canonicalRequest(build: () => unknown): unknown {
+  try { return build(); } catch (error) { refusal(error); }
 }
 
 export const bookingWriteRoutes: readonly V1Route[] = Object.freeze([
   {
     method: 'post', path: '/bookings', operationId: 'createBooking', tag: 'Bookings',
     summary: 'Book a time on a calendar (owner or admin). The booking rules and catalogue price are checked on the server',
-    idempotent: true, response: bookingRecord,
+    idempotent: true, response: bookingRecord, noStore: true,
     body: z.object({
       calendarId: canonicalUuid, customerName: z.string().trim().min(1).max(255),
       customerEmail: z.string().max(254).optional(), customerPhone: z.string().max(16).optional(),
@@ -124,34 +135,42 @@ export const bookingWriteRoutes: readonly V1Route[] = Object.freeze([
     }).strict(),
     run: (db, co, input, actor) => {
       const b = input.body;
-      return keyedWrite(db, co, input, actor, 'create', (service, options) => service.book(co, {
+      const booking = {
         calendar_id: b.calendarId, customer_name: b.customerName, starts_at: b.startsAt, ends_at: b.endsAt,
         ...(b.customerEmail === undefined ? {} : { customer_email: b.customerEmail }),
         ...(b.customerPhone === undefined ? {} : { customer_phone: b.customerPhone }),
         ...(b.serviceId === undefined ? {} : { service_id: b.serviceId }),
         ...(b.staffUserId === undefined ? {} : { staff_user_id: b.staffUserId }),
-      }, options), r => r.version === 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
+      };
+      const request = canonicalRequest(() => ({ status: 'confirmed', value: validateAppointmentInput(booking, null) }));
+      return keyedWrite(db, co, input, actor, 'create', request, (service, options) => service.book(co, booking, options),
+        r => r.version === 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
     },
   },
   {
     method: 'patch', path: '/bookings/:bookingId/time', operationId: 'rescheduleBooking', tag: 'Bookings',
     summary: 'Move a confirmed booking to startsAt and endsAt, with the version that was read (owner or admin)',
-    params: bookingId, idempotent: true, response: bookingRecord,
+    params: bookingId, idempotent: true, response: bookingRecord, noStore: true,
     body: z.object({ startsAt: instant, endsAt: instant, expectedVersion: version }).strict(),
     run: (db, co, input, actor) => {
       const b = input.body;
-      return keyedWrite(db, co, input, actor, 'reschedule', (service, options) => service.reschedule(co, id(input.params.bookingId),
-        { starts_at: b.startsAt, ends_at: b.endsAt }, { ...options, expectedVersion: b.expectedVersion as number }),
+      const bookingId = id(input.params.bookingId), change = { starts_at: b.startsAt, ends_at: b.endsAt };
+      const request = canonicalRequest(() => ({ appointmentId: bookingId, body: validateRescheduleInput(change), expectedVersion: b.expectedVersion }));
+      return keyedWrite(db, co, input, actor, 'reschedule', request, (service, options) => service.reschedule(co, bookingId, change,
+        { ...options, expectedVersion: b.expectedVersion as number }),
       r => r.version === (b.expectedVersion as number) + 1 && r.status === 'confirmed' && sameInstant(r.startsAt, b.startsAt) && sameInstant(r.endsAt, b.endsAt));
     },
   },
   {
     method: 'post', path: '/bookings/:bookingId/cancel', operationId: 'cancelBooking', tag: 'Bookings',
     summary: 'Cancel a booking for the business, with the version that was read (owner or admin)',
-    params: bookingId, idempotent: true, response: bookingRecord,
+    params: bookingId, idempotent: true, response: bookingRecord, noStore: true,
     body: z.object({ expectedVersion: version, reason: z.string().trim().min(1).max(500).optional() }).strict(),
-    run: (db, co, input, actor) => keyedWrite(db, co, input, actor, 'cancel', (service, options) => service.cancel(co, id(input.params.bookingId),
-      input.body.reason ?? null, { ...options, by: 'owner', expectedVersion: input.body.expectedVersion as number }),
-    r => r.version === (input.body.expectedVersion as number) + 1 && r.status === 'cancelled'),
+    run: (db, co, input, actor) => {
+      const bookingId = id(input.params.bookingId), reason = input.body.reason ?? null, expectedVersion = input.body.expectedVersion as number;
+      const request = canonicalRequest(() => ({ appointmentId: bookingId, to: 'cancelled', reason: validateReason(reason), by: 'owner', expectedVersion }));
+      return keyedWrite(db, co, input, actor, 'cancel', request, (service, options) => service.cancel(co, bookingId, reason,
+        { ...options, by: 'owner', expectedVersion }), r => r.version === expectedVersion + 1 && r.status === 'cancelled');
+    },
   },
 ]);

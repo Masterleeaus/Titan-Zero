@@ -21,6 +21,7 @@ try {
   const { createBookingService } = await import('../../../server/modules/chatbot/bookings/booking-service.ts');
   const setup = createBookingService({ storage: createDrizzleBookingStorage({ db: drizzle(db) }), enabled: true });
   const calA = await setup.createCalendar(A, { name: 'Alpha cleans', timezone: 'UTC', availability: allDay });
+  const calB = await setup.createCalendar(B, { name: 'Beta cleans', timezone: 'UTC', availability: allDay });
   const body = { calendarId: calA.id, customerName: 'Jo Smith', customerEmail: 'jo@example.invalid', startsAt: at(1), endsAt: at(3) };
 
   delete process.env.CHATBOT_BOOKINGS_ENABLED;
@@ -36,8 +37,17 @@ try {
 
   // Book: the minimal summary, never the customer's details; an exact retry answers the same receipt.
   const k1 = key();
-  const createdResponse = await call('POST', '/bookings', owner, body, hdr(k1));
+  // Two identical first requests at once: same-key requests wait for each other, so both get one booking's receipt.
+  const [createdResponse, racedResponse] = await Promise.all([call('POST', '/bookings', owner, body, hdr(k1)), call('POST', '/bookings', owner, body, hdr(k1))]);
   const created = ok(createdResponse); noIdentity(createdResponse);
+  assert.deepEqual(ok(racedResponse), created);
+  assert.equal(createdResponse.headers.get('cache-control'), 'no-store');
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM chatbot_appointments WHERE company_id=$1', [A])).rows[0].n, 1);
+  // A key belongs to its caller and business: the admin reusing the owner's key is a new request (the time is taken),
+  // and the other business using it books on its own calendar.
+  refused(await call('POST', '/bookings', admin, body, hdr(k1)), 409, 'BOOKING_CONFLICT');
+  const betaBooked = ok(await call('POST', '/bookings', other, { ...body, calendarId: calB.id }, hdr(k1)));
+  assert.equal(betaBooked.companyId, B);
   assert.deepEqual(Object.keys(created).sort(), SUMMARY);
   assert.deepEqual([created.status, created.version, created.startsAt, created.companyId], ['confirmed', 1, at(1), A]);
   assert.deepEqual(ok(await call('POST', '/bookings', owner, body, hdr(k1))), created);
@@ -58,6 +68,13 @@ try {
   const moved = ok(await call('PATCH', `/bookings/${created.id}/time`, admin, move, hdr(k2)));
   assert.deepEqual([moved.startsAt, moved.endsAt, moved.version], [at(5), at(7), 2]);
   assert.deepEqual(ok(await call('PATCH', `/bookings/${created.id}/time`, admin, move, hdr(k2))), moved);
+  // An exact retry is answered from the ledger, so a later rule change (now a 30-day notice) cannot refuse it,
+  // while a new move under the same rule is refused.
+  await db.query('UPDATE chatbot_booking_calendars SET min_notice_minutes=43200 WHERE id=$1', [calA.id]);
+  assert.deepEqual(ok(await call('PATCH', `/bookings/${created.id}/time`, admin, move, hdr(k2))), moved);
+  refused(await call('PATCH', `/bookings/${created.id}/time`, admin, { startsAt: at(6), endsAt: at(8), expectedVersion: 2 }, hdr(key())), 422, 'BOOKING_REJECTED');
+  await db.query('UPDATE chatbot_booking_calendars SET min_notice_minutes=0 WHERE id=$1', [calA.id]);
+  refused(await call('PATCH', `/bookings/${created.id}/time`, admin, { ...move, startsAt: at(6) }, hdr(k2)), 409, 'IDEMPOTENCY_KEY_REUSED');
   // The create receipt no longer describes the booking, so its key now answers 409 rather than stale state.
   refused(await call('POST', '/bookings', owner, body, hdr(k1)), 409, 'IDEMPOTENCY_KEY_REUSED');
 
@@ -70,8 +87,11 @@ try {
   assert.deepEqual([cancelled.status, cancelled.version], ['cancelled', 3]);
   assert.deepEqual(ok(await call('POST', `/bookings/${created.id}/cancel`, owner, { expectedVersion: 2, reason: 'Customer called' }, hdr(k3))), cancelled);
   refused(await call('PATCH', `/bookings/${created.id}/time`, admin, move, hdr(k2)), 409, 'IDEMPOTENCY_KEY_REUSED');
-  const rows = (await db.query("SELECT company_id::text AS company, status, version, cancelled_by FROM chatbot_appointments ORDER BY starts_at")).rows;
-  assert.deepEqual(rows.map(r => [r.company, r.status, r.version, r.cancelled_by]).slice(0, 1), [[A, 'cancelled', 3, 'owner']]);
-  assert.equal((await db.query("SELECT count(*)::int AS n FROM chatbot_appointments WHERE company_id=$1", [B])).rows[0].n, 0);
+  const rows = (await db.query("SELECT company_id::text AS company, status, version, cancelled_by FROM chatbot_appointments WHERE company_id=$1 ORDER BY starts_at", [A])).rows;
+  assert.deepEqual(rows.map(r => [r.company, r.status, r.version, r.cancelled_by]), [[A, 'cancelled', 3, 'owner']]);
+  // Receipts: one canonical ledger row per write, keyed to its caller; no business audit rows from booking writes.
+  const ledger = (await db.query('SELECT company_id::text AS company, operation, actor FROM chatbot_booking_requests ORDER BY company_id, operation')).rows;
+  assert.deepEqual(ledger.map(r => [r.company, r.operation, r.actor]), [[A, 'cancel', 'user:a-owner'], [A, 'create', 'user:a-owner'], [A, 'reschedule', 'user:a-admin'], [B, 'create', 'user:b-owner']]);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action LIKE '%booking%'")).rows[0].n, 0);
   console.log('API_V1_BOOKING_WRITES_OK');
 } finally { await close(); }

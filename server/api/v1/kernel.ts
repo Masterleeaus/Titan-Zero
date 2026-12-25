@@ -22,9 +22,6 @@ export type V1Input = Readonly<{
   query: Record<string, unknown>;
   body: Record<string, unknown>;
   idempotencyKey?: string;
-  /** Runs fn only after the request's transaction has committed and a 2xx answer was sent. Use it for
-   * notifications that must never describe a rolled-back write. A thrown error is ignored. */
-  onCommit: (fn: () => void) => void;
 }>;
 export type V1Route = Readonly<{
   method: Method;
@@ -104,8 +101,6 @@ function adapter(res: Response, list: boolean): MinimalResponse {
   } }) };
 }
 
-const committed = new WeakMap<Request, Array<() => void>>();
-
 export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
   const handler = businessHandler({
     transact: deps.transact,
@@ -122,20 +117,15 @@ export function handlerFor(route: V1Route, deps: V1Deps): RequestHandler {
         if (typeof key !== 'string' || !UUID.test(key)) invalid('IDEMPOTENCY_KEY_REQUIRED', 'Send a new UUID in the Idempotency-Key header, and reuse it only to retry the same request.');
         idempotencyKey = key.toLowerCase();
       }
-      const pending = committed.get(req);
-      const onCommit = (fn: () => void) => { pending?.push(fn); };
-      return Object.freeze({ params: checked(route.params, req.params), query: checked(route.query, req.query), body: checked(route.body, req.body), ...(idempotencyKey ? { idempotencyKey } : {}), onCommit });
+      return Object.freeze({ params: checked(route.params, req.params), query: checked(route.query, req.query), body: checked(route.body, req.body), ...(idempotencyKey ? { idempotencyKey } : {}) });
     },
     run: route.run,
   });
   const run = handler as unknown as (req: Request, res: MinimalResponse) => Promise<unknown>;
   // The promise is returned so callers and tests can await the response; Express ignores it.
-  return (async (req: Request, res: Response) => {
+  return ((req: Request, res: Response) => {
     if (route.noStore) res.setHeader('Cache-Control', 'no-store');
-    const pending: Array<() => void> = [];
-    committed.set(req, pending);
-    try { await run(req, adapter(res, route.list === true)); } finally { committed.delete(req); }
-    if (res.statusCode >= 200 && res.statusCode < 300) for (const fn of pending) { try { fn(); } catch { /* the committed write stays authoritative */ } }
+    return run(req, adapter(res, route.list === true));
   }) as RequestHandler;
 }
 

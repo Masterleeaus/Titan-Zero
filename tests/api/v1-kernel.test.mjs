@@ -109,24 +109,3 @@ test('the OpenAPI document covers every v1 route and the committed copy matches 
   const committed = JSON.parse(readFileSync(new URL('../../docs/api/openapi-v1.json', import.meta.url), 'utf8'));
   assert.deepEqual(committed, doc, 'docs/api/openapi-v1.json is stale: run node --experimental-transform-types scripts/build-openapi-v1.mjs');
 });
-
-test('onCommit work runs only after a committed 2xx answer, never after a failed or rolled-back request', async () => {
-  const res = () => { const r = response(); r.statusCode = 200; const status = r.status; r.status = c => { r.statusCode = c; return status(c); }; return r; };
-  const order = [];
-  const committing = { authenticate: (q, s, n) => n(), rateLimit: (q, s, n) => n(),
-    transact: async (co, work) => { const out = await work({ query: async () => ({ rows: [{ role: 'owner' }] }) }); order.push('commit'); return out; } };
-  let r = res();
-  await handlerFor(route({ run: async (c, co, i) => { i.onCommit(() => order.push('notify')); return { id: 'a' }; } }), committing)(request(), r);
-  assert.deepEqual([r.statusCode, order], [200, ['commit', 'notify']]);
-  order.length = 0; r = res();
-  await handlerFor(route({ run: async (c, co, i) => { i.onCommit(() => order.push('notify')); throw new Error('boom'); } }), committing)(request(), r);
-  assert.equal(r.statusCode, 500); assert.deepEqual(order, []);
-  order.length = 0; r = res();
-  const failingCommit = { ...committing, transact: async (co, work) => { await work({ query: async () => ({ rows: [{ role: 'owner' }] }) }); throw new Error('commit failed'); } };
-  await handlerFor(route({ run: async (c, co, i) => { i.onCommit(() => order.push('notify')); return { id: 'a' }; } }), failingCommit)(request(), r);
-  assert.equal(r.statusCode, 500); assert.deepEqual(order, []);
-  // A throwing notifier never changes the committed answer.
-  r = res();
-  await handlerFor(route({ run: async (c, co, i) => { i.onCommit(() => { throw new Error('bridge down'); }); return { id: 'a' }; } }), committing)(request(), r);
-  assert.deepEqual([r.statusCode, r.body], [200, { data: { id: 'a' } }]);
-});

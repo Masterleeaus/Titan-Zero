@@ -7017,6 +7017,7 @@
         "tags": [
           "Bookings"
         ],
+        "x-titan-no-store": true,
         "x-titan-role": "owner or admin",
         "parameters": [
           {
@@ -7200,6 +7201,7 @@
         "tags": [
           "Bookings"
         ],
+        "x-titan-no-store": true,
         "x-titan-role": "owner or admin",
         "parameters": [
           {
@@ -7369,6 +7371,7 @@
         "tags": [
           "Bookings"
         ],
+        "x-titan-no-store": true,
         "x-titan-role": "owner or admin",
         "parameters": [
           {
