@@ -23,6 +23,7 @@ async function run(){
   if(path==="/api/academy/courses"&&catalogueMode==="malformed")return Response.json({});
   if(path==="/api/academy/courses"&&catalogueMode==="removed")return Response.json({data:{publication:"b".repeat(64),courses:[{courseId:"commercial",title:"Synthetic commercial",sourceGroup:"Cleaning",lessonCount:1,verticalIds:["cleaning"]}]}});
   if(path==="/api/academy/courses/commercial/lessons")return Response.json({data:{courseId:"commercial",publication:"b".repeat(64),lessons:[{id:"commercial-base",title:"Commercial base",moduleTitle:null,estimatedMinutes:1,prerequisites:[],learningOutcomes:[]}]}});
+  if(path==="/api/academy/courses/commercial/lessons/commercial-base"){detailReads++;detailPaths.push(path);return Response.json({error:"Synthetic denied"},{status:403});}
   if(path==="/api/academy/courses/commercial/prerequisites")return Response.json({error:"Synthetic denied"},{status:403});
   if(path==="/api/academy/courses")return Response.json({data:{publication,courses:[{courseId,title:"Synthetic residential",sourceGroup:"Cleaning",lessonCount:3,verticalIds:["cleaning"]}]}});
   if(path==="/api/academy/courses/residential/lessons"&&listMode==="deny")return Response.json({error:"Synthetic list denied"},{status:403});
@@ -47,8 +48,11 @@ async function run(){
  check(detailPaths[0]==="/api/academy/courses/residential/lessons/base","first lesson not chosen from verified unlocked set");
  const nav=()=>Array.from(document.querySelectorAll('nav[aria-label="Course lessons"] button')) as HTMLButtonElement[];
  const live=()=>document.querySelector('[data-testid="academy-lesson-load-status"]');const article=()=>document.getElementById('academy-selected-lesson');
+ const jump=()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Go to selected lesson');
+ const activateJump=async()=>{const control=jump(),target=article(),beforeFetch=fetchCalls,beforePath=detailPaths.at(-1),beforeSelection=nav().filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent).join(';');check(control&&target&&control.type==='button'&&control.getAttribute('aria-controls')===target.id&&target.tabIndex===-1,'selected lesson jump unavailable');control.focus();check(document.activeElement===control,'jump control could not receive focus');await act(async()=>control.click());check(document.activeElement===target,'jump did not focus selected lesson');check(fetchCalls===beforeFetch&&detailPaths.at(-1)===beforePath&&nav().filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent).join(';')===beforeSelection,'jump changed network reads or selection');};
  check(!!article()&&nav().every(b=>b.getAttribute('aria-controls')===article()!.id)&&live()?.getAttribute('role')==='status'&&live()?.getAttribute('aria-live')==='polite','lesson controls or live announcement missing');
  check(live()?.textContent===''&&article()?.getAttribute('aria-busy')==='false','denied lesson announced success');
+ await activateJump();check(article()?.querySelector('[role=alert]'),'jump hid current detail denial');
  const specialist=nav().find(b=>b.textContent?.startsWith("specialist"));
  check(specialist&&specialist.textContent?.includes("Prerequisites not yet unlocked"),"specialist label missing");
  check(nav().find(b=>b.textContent?.startsWith("base"))?.textContent?.includes("Prerequisites unlocked"),"base label missing");
@@ -65,6 +69,7 @@ async function run(){
  await setSearch("SHARED base");
  await wait(()=>nav().length===1&&nav()[0].textContent?.startsWith("base"),"title/module filter did not narrow");
  check(document.body.textContent?.includes("Selected lesson is outside current results."),"filtered selection notice missing");
+ await activateJump();
  check(detailPaths.at(-1)?.endsWith("/specialist"),"filter changed explicit detail selection");
  await setSearch("");
  await wait(()=>nav().length===3,"clear filter did not restore lessons");
@@ -83,6 +88,7 @@ async function run(){
  check(document.body.textContent?.includes("Company-specific values are not provided or resolved here"),"missing unresolved status");
  check(!document.body.textContent?.includes("assessment.assessor_role")&&!document.body.textContent?.includes("assessor role"),"assessment metadata disclosed");
  check(live()?.textContent==='Selected lesson loaded.'&&article()?.getAttribute('aria-busy')==='false','authorized lesson announcement missing');
+ await activateJump();check(article()?.textContent?.includes('Synthetic authorized lesson'),'jump hid authorized detail');
  detailMode='pending';let pending:Promise<unknown>|undefined;
  await act(async()=>{pending=client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
  await wait(()=>article()?.getAttribute('aria-busy')==='true'&&live()?.textContent==='Loading selected lesson.'&&!!pendingDetail.resolve,'loading not announced');
@@ -94,6 +100,7 @@ async function run(){
  await wait(()=>search.disabled&&nav().length===0&&document.body.textContent?.includes("Current lesson list unavailable"),"same-count foreign publication list leaked");
  check(!document.body.textContent?.includes("Synthetic authorized lesson")&&!document.body.textContent?.includes("Company-specific records referenced"),"foreign list left old body visible");
  check(live()?.textContent==='','wrong publication list announced success');
+ check(!jump(),'foreign lesson list retained selected jump');
  listMode="valid";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
  await wait(()=>!search.disabled&&nav().length===3&&document.body.textContent?.includes("Synthetic authorized lesson"),"matching publication did not recover");
  detailMode="wrong";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
@@ -114,6 +121,7 @@ async function run(){
  detailMode="held";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
  await wait(()=>document.body.textContent?.includes("Published awareness record")&&document.body.textContent?.includes("Source review is unresolved"),"held awareness warning missing");
  check(live()?.textContent==='Awareness record loaded. Source review required.','held awareness announcement not truthful');
+ await activateJump();check(article()?.textContent?.includes('Source review is unresolved')&&!article()?.textContent?.includes('synthetic actionable fixture'),'jump changed held awareness boundary');
  check(nav().find(b=>b.textContent?.startsWith("base"))?.textContent?.includes("Source review required"),"held catalogue label missing");
  check(!document.body.textContent?.includes("synthetic actionable fixture")&&!document.body.textContent?.includes("synthetic private hold reason")&&!document.body.textContent?.includes("Company-specific records referenced"),"held detail exposed actionable or private content");
  detailMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base",publication]});});
@@ -124,12 +132,19 @@ async function run(){
  await wait(()=>search.disabled&&nav().length===0&&document.body.textContent?.includes("Current lesson list unavailable"),"list denial left stale filter results");
  check(search.value==="","stale search shown after list denial");
  check(!article()?.querySelector("[role=alert]")&&article()?.getAttribute("aria-busy")==="false","stale selected lesson error remained after publication/list denial");
+ check(!jump(),"denied lesson list retained selected jump");
  listMode="valid";
  await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons",publication],exact:true});});
  await wait(()=>!search.disabled&&nav().length===3,"current list did not restore after verified read");
  catalogueMode="removed";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses"],exact:true});});
  await wait(()=>document.body.textContent?.includes("Synthetic commercial")&&nav().length===1&&nav()[0].textContent?.includes("Commercial base"),"removed selected course prevented current catalogue selection");
  check(!document.body.textContent?.includes("Synthetic authorized lesson"),"old lesson persisted after course removal");
+ check(!jump(),"removed course retained selected jump");
+ await act(async()=>nav()[0].click());await wait(()=>article()?.querySelector("[role=alert]")&&jump(),"current commercial denial jump missing");
+ await activateJump();const removedTarget=article();
+ await act(async()=>{AuthStorage.clearAuth();window.dispatchEvent(new Event("storage"));});
+ await wait(()=>document.querySelector('[data-testid="academy-scope-required"]')&&!jump()&&!article(),"revoked scope retained selected jump or article");
+ check(!removedTarget?.isConnected&&document.activeElement!==removedTarget,"revoked scope retained old lesson focus");
  check(reads>=3&&detailReads>0,"missing fixture requests");
  await act(async()=>root.unmount());client.clear();AuthStorage.clearAuth();
 }
