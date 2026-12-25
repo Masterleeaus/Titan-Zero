@@ -8,6 +8,18 @@ import { workspaceActorId } from "@/lib/workspace-company-request";
 import { workspaceFeatures, workspaceRole, type WorkspaceRole } from "@/lib/workspace-navigation";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; role: string | null }>; dashboardActorId?: string };
+// Shared query results can also come from another observer of /api/auth/companies.
+// Validate before accepting the response and again before render; malformed success
+// must produce neutral navigation, never a crash in the common authenticated shell.
+function verifiedCompanyList(value: unknown): CompanyList | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const body = value as CompanyList;
+  if (!Array.isArray(body.companies) || (body.activeCompanyId !== null && typeof body.activeCompanyId !== "string")) return null;
+  if (!body.companies.every(item => item && typeof item === "object" && !Array.isArray(item) && typeof item.id === "string" && (item.role === null || typeof item.role === "string"))) return null;
+  if (body.activeCompanyId !== null && body.companies.filter(item => item.id === body.activeCompanyId).length !== 1) return null;
+  if (body.dashboardActorId !== undefined && typeof body.dashboardActorId !== "string") return null;
+  return body;
+}
 const icons = { home: Home, customers: UserCheck, calendar: Calendar, quote: FileText, job: Briefcase, invoice: Wallet, service: Wrench, team: Users, automation: Workflow, intelligence: Bot, offline: Wrench, chat: MessageSquare } as const;
 
 // Read the existing native membership endpoint. No local role inference and
@@ -19,12 +31,10 @@ export function useWorkspaceNavigation(observer?: "dashboard") {
     queryKey: observer ? ["/api/auth/companies", observer] : ["/api/auth/companies"],
     queryFn: async () => {
       const before = AuthStorage.getAuthHeader();
-      const body = await (await apiRequest("GET", "/api/auth/companies")).json() as CompanyList;
+      const body = verifiedCompanyList(await (await apiRequest("GET", "/api/auth/companies")).json());
+      if (!body) throw Error("Company membership unavailable.");
       if (!observer) return body;
-      if (!body || !Array.isArray(body.companies) || (body.activeCompanyId !== null && typeof body.activeCompanyId !== "string")) throw Error("Company membership unavailable.");
-      if (!body.companies.every(item => item && typeof item.id === "string" && (item.role === null || typeof item.role === "string"))) throw Error("Company membership unavailable.");
       if (!body.activeCompanyId) return { ...body, dashboardActorId: "" };
-      if (body.companies.filter(item=>item.id===body.activeCompanyId).length!==1) throw Error("Company membership unavailable.");
       const actor = workspaceActorId(before, body.activeCompanyId);
       if (workspaceActorId(AuthStorage.getAuthHeader(), body.activeCompanyId) !== actor || TeamAuth.isAuthenticated()) throw Error("Company access changed.");
       return { ...body, dashboardActorId: actor };
@@ -40,9 +50,10 @@ export function useWorkspaceNavigation(observer?: "dashboard") {
   let role: WorkspaceRole = null;
   let companyId = "", actorId = "";
   if (native && companies.isSuccess && companies.isFetchedAfterMount && !companies.isFetching && !AuthStorage.isSessionTimedOut()) {
-    const active = companies.data.companies.find(company => company.id === companies.data.activeCompanyId);
+    const current = verifiedCompanyList(companies.data);
+    const active = current?.companies.find(company => company.id === current.activeCompanyId);
     if (active) {
-      try { const actor = workspaceActorId(AuthStorage.getAuthHeader(), active.id); role = observer && companies.data.dashboardActorId !== actor ? null : workspaceRole(active.role); if (role) { companyId = active.id; actorId = actor; } }
+      try { const actor = workspaceActorId(AuthStorage.getAuthHeader(), active.id); role = observer && current?.dashboardActorId !== actor ? null : workspaceRole(active.role); if (role) { companyId = active.id; actorId = actor; } }
       catch { /* do not display stale company-specific features */ }
     }
   }

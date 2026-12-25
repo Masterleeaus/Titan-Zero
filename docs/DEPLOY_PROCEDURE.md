@@ -10,9 +10,9 @@ This is the operator guide for [`deploy.sh`](../deploy.sh) and the documentation
 
 The order is:
 
-1. Validate deployment mode, Node version, lockfile and PM2 registration.
+1. Validate deployment mode, Node version and lockfile. Independently verify the intended PM2 daemon and registration before invoking the script; its early PM2 check is staging-only.
 2. Run `npm ci`, build the app, and build the plugin backend. A failure here stops before database backup or migration.
-3. Resolve the database target and deployment-only backup connection, create and decode a complete pre-migration PostgreSQL archive, and publish it as a `.dump` file.
+3. Resolve the database target and deployment-only backup connection, verify the unique matching PM2 registration (the first in-script check for production), then create and decode a complete pre-migration PostgreSQL archive and publish it as a `.dump` file.
 4. Apply `npm run db:migrate`.
 5. Recheck PM2, then restart the selected process or start it if it is absent. The script never starts a second process as a fallback after a failed restart.
 
@@ -25,7 +25,7 @@ The script uses `set -euo pipefail`. A command that exits unsuccessfully stops t
 - The reviewed revision is already checked out in the intended deployment directory. Confirm its commit SHA before proceeding.
 - Use the registered migration chain before starting the app, opening the first-admin installer or running `npm run db:seed`. Required migrations 0001 and 0005 own the legacy `calls.agent_id` (varchar), `calls.engine_type` (text) and `calls.credits_used` (integer, default 0) columns; startup seeds no longer add these columns. On existing installations verify the applied chain and actual column types/default/nullability through the authorized operator preflight. If the schema is missing or has conflicting historical definitions, hold deployment and reconcile the reviewed migration history; do not use seed execution, a manual ALTER, or a new schema push to repair an unverified host.
 - Node.js **22.13 or newer in major version 22**, npm, and the tracked `package-lock.json` are available. The script uses `npm ci`; it does not change the lockfile.
-- PM2 is installed and available to the deployment user. The script must be able to inspect a unique process registration and then restart or start it.
+- PM2 is installed and available to the deployment user. Verify the intended service account, PM2_HOME and already-running daemon independently before inspecting its registry; PM2 CLI may start a daemon when absent. For existing applications confirm the intended unique physical checkout, interpreter and entrypoint, and no overlap with another app, before any install/build. With production’s later script check, an unexpected registration must be caught by the operator preflight, not after an in-place build. See [immutable release preparation](IMMUTABLE_RELEASE_PREPARATION.md). For an intentional first-time install, obtain separate host-operator approval before starting the daemon/app.
 - PostgreSQL client tools `pg_dump` and `pg_restore` are installed and available in `PATH`.
 - The intended `DATABASE_URL` is supplied by the approved environment or the checkout-local `.env` file. For staging, follow the separate staging requirements below; do not copy production values into a staging file.
 - Required host, process, database, backup and recovery access has been verified by the authorized operator. Put secrets in the approved secret store or host environment; never commit values to `.env.example`, this document, or GitHub comments.

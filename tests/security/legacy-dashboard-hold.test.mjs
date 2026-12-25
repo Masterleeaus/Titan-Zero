@@ -36,7 +36,7 @@ test("native dashboard verified pair gates all business panels and never mounts 
  assert.match(dashboard,/\/api\/auth\/dashboard-mode/);
  assert.doesNotMatch(dashboard,/\/api\/demo-mode\/status/);
  assert.match(dashboard,/VerifiedDashboard key=\{workspace.companyId\+":"\+workspace.actorId\+":"\+workspace.role\}/);
- assert.match(scope,/companies.data.dashboardActorId !== actor/);
+ assert.match(scope,/current\?\.dashboardActorId !== actor/);
  assert.match(cockpit,/\[...DESK_MODE_KEY,scope.companyId,scope.actorId\]/);
  assert.match(cockpit,/\[...CAMPAIGN_RESPONSES_KEY,scope.companyId,scope.actorId\]/);
  assert.doesNotMatch(cockpit,/\/api\/inbox\/threads/);
