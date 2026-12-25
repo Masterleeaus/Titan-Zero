@@ -14,9 +14,9 @@ import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
 type LessonSummary = { id: string; title: string; moduleTitle: string | null; estimatedMinutes: number | null; prerequisites: string[]; learningOutcomes: string[]; sourceReviewRequired?: true };
 type CourseResponse = { data: { courses: Course[]; publication:string } };
-type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string } };
+type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string; publication:string } };
 type LessonRecord = Record<string, unknown>;
-type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[]; sourceReviewRequired?: true } };
+type LessonResponse = { data: { courseId:string; lessonId:string; publication:string; lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[]; sourceReviewRequired?: true } };
 
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 const objects = (value: unknown): Record<string, unknown>[] => Array.isArray(value)
@@ -63,23 +63,42 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const readOptions = { staleTime: 0, gcTime: 0, refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const, refetchOnReconnect: "always" as const, retry: false };
   const courses = useQuery<CourseResponse>({
     ...readOptions, queryKey: [...prefix, "courses"],
-    queryFn: () => scopedRead<CourseResponse>("/api/academy/courses", scope),
+    queryFn: async () => {
+      const result = await scopedRead<CourseResponse>("/api/academy/courses", scope);
+      if (!result?.data || typeof result.data.publication !== "string" || !/^[a-f0-9]{64}$/.test(result.data.publication) ||
+          !Array.isArray(result.data.courses) || result.data.courses.some(item => !item || typeof item.courseId !== "string" ||
+            !/^[a-z][a-z0-9_-]{0,63}$/.test(item.courseId) || typeof item.title !== "string" || typeof item.sourceGroup !== "string" ||
+            !Number.isSafeInteger(item.lessonCount) || item.lessonCount < 1 || !Array.isArray(item.verticalIds) || item.verticalIds.some(id => typeof id !== "string")) ||
+          new Set(result.data.courses.map(item => item.courseId)).size !== result.data.courses.length) throw Error("Current Academy catalogue unavailable");
+      return result;
+    },
   });
   const course = !courses.isError ? courses.data?.data.courses.find(item => item.courseId === courseId) ?? null : null;
+  const publication=courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError&&/^[a-f0-9]{64}$/.test(courses.data.data.publication)?courses.data.data.publication:null;
   const lessons = useQuery<LessonListResponse>({
-    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons"],
-    queryFn: () => scopedRead<LessonListResponse>(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons`, scope),
-    enabled: !!course,
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", publication],
+    queryFn: async () => {
+      if(!course||!publication)throw Error("Current lesson list unavailable");
+      const result=await scopedRead<LessonListResponse>(`/api/academy/courses/${encodeURIComponent(course.courseId)}/lessons`, scope);
+      if(!result?.data||result.data.courseId!==course.courseId||result.data.publication!==publication||!Array.isArray(result.data.lessons)||result.data.lessons.length!==course.lessonCount||result.data.lessons.some(item=>!item||typeof item.id!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(item.id)||typeof item.title!=="string"||(item.moduleTitle!==null&&typeof item.moduleTitle!=="string"))||new Set(result.data.lessons.map(item=>item.id)).size!==result.data.lessons.length)throw Error("Current lesson list unavailable");
+      return result;
+    },
+    enabled: !!course&&!!publication,
   });
+  const freshLessons=!!course&&!!publication&&lessons.isSuccess&&lessons.isFetchedAfterMount&&!lessons.isFetching&&!lessons.isError&&lessons.data.data.courseId===course.courseId&&lessons.data.data.publication===publication&&lessons.data.data.lessons.length===course.lessonCount?lessons.data.data.lessons:null;
+  const lessonIds=freshLessons?.map(item=>item.id)??null;
   const detail = useQuery<LessonResponse>({
-    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", lessonId],
-    queryFn: () => scopedRead<LessonResponse>(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons/${encodeURIComponent(lessonId!)}`, scope),
-    enabled: !!course && !lessons.isError && !!lessonId,
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", lessonId, publication],
+    queryFn: async () => {
+      if(!course||!publication||!lessonId||!lessonIds?.includes(lessonId))throw Error("Current lesson access unavailable");
+      const result=await scopedRead<LessonResponse>(`/api/academy/courses/${encodeURIComponent(course.courseId)}/lessons/${encodeURIComponent(lessonId)}`, scope);
+      const data=result?.data;
+      if(!data||data.courseId!==course.courseId||data.lessonId!==lessonId||data.publication!==publication||typeof data.revisionId!=="string"||!data.revisionId.trim()||typeof data.contentHash!=="string"||!/^[a-f0-9]{64}$/.test(data.contentHash)||!data.lesson||typeof data.lesson!=="object"||Array.isArray(data.lesson))throw Error("Current lesson access unavailable");
+      return result;
+    },
+    enabled: !!course&&!!publication&&!!lessonId&&!!lessonIds?.includes(lessonId),
     refetchInterval: 30000,
   });
-  const publication=courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError&&/^[a-f0-9]{64}$/.test(courses.data.data.publication)?courses.data.data.publication:null;
-  const freshLessons=!!course&&lessons.isSuccess&&lessons.isFetchedAfterMount&&!lessons.isFetching&&!lessons.isError&&lessons.data.data.courseId===course.courseId&&lessons.data.data.lessons.length===course.lessonCount?lessons.data.data.lessons:null;
-  const lessonIds=freshLessons?.map(item=>item.id)??null;
   const canFilter=!!(course&&publication&&freshLessons&&currentHeader());
   const lessonQuery=canFilter&&course&&publication&&lessonFilter?.courseId===course.courseId&&lessonFilter.publication===publication?lessonFilter.query:"";
   const visibleLessons=canFilter&&freshLessons?filterAcademyLessonTitles(freshLessons,lessonQuery):[];
@@ -107,8 +126,17 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const prerequisiteStatus=course&&publication&&lessonIds&&currentHeader()&&prerequisiteCurrent?.header===currentHeader()&&prerequisiteCurrent.courseId===course.courseId&&prerequisiteCurrent.publication===publication&&prerequisites.isSuccess&&prerequisites.isFetchedAfterMount&&!prerequisites.isFetching&&!prerequisites.isError
     ?verifiedPrerequisiteStatus({data:prerequisites.data},course.courseId,publication,lessonIds):null;
   useEffect(() => {
-    if (!courseId && !courses.isError && courses.data?.data.courses.length) setCourseId(courses.data.data.courses[0].courseId);
-  }, [courseId, courses.data, courses.isError]);
+    if (!publication || !courses.data) return;
+    const currentCourses = courses.data.data.courses;
+    if (!currentCourses.some(item => item.courseId === courseId)) {
+      const next = currentCourses[0]?.courseId ?? null;
+      if (next !== courseId) {
+        setCourseId(next);
+        setLessonId(null);
+        setLessonFilter(null);
+      }
+    }
+  }, [courseId, courses.data, publication]);
   useEffect(() => {
     // Do not choose from stale or unverified prerequisite data, and never override an explicit selection.
     if (!lessonId && !lessonQuery.trim() && prerequisiteStatus && lessonIds && prerequisiteProof.current === prerequisiteCurrent && prerequisiteCurrent?.header === currentHeader()) {
@@ -123,7 +151,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
     try { checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), scope.companyId, scope.actorId); return true; }
     catch { return false; }
   })();
-  const body = stillScoped && course && !lessons.isError && detail.isSuccess && !detail.isFetching
+  const body = stillScoped && course && publication && lessonId && lessonIds?.includes(lessonId) && detail.isSuccess && detail.isFetchedAfterMount && !detail.isFetching && !detail.isError && detail.data.data.courseId===course.courseId && detail.data.data.lessonId===lessonId && detail.data.data.publication===publication
     ? detail.data.data.lesson : undefined;
   const sourceReviewRequired = !!body && (detail.data?.data.sourceReviewRequired === true ||
     (typeof body.publicationHold === "object" && body.publicationHold !== null && !Array.isArray(body.publicationHold) &&
@@ -143,10 +171,10 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
       </header>
 
       {courses.isLoading ? <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading published courses…</div> : null}
-      {courses.isError ? <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><AlertTriangle className="mr-2 inline h-4 w-4" />Academy content is not available right now. Try again shortly.</div> : null}
+      {courses.isError ? <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><AlertTriangle className="mr-2 inline h-4 w-4" />Academy content is not available right now. <button type="button" className="underline" onClick={()=>void courses.refetch()}>Check again</button></div> : null}
       {!courses.isLoading && courses.data?.data.courses.length === 0 ? <p className="rounded-lg border border-white/10 p-5 text-slate-300">No published courses are mounted yet.</p> : null}
 
-      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId){void detail.refetch();if(course&&publication&&lessonIds)void prerequisites.refetch();}}}/>
+      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId){if(lessonId&&lessonIds?.includes(lessonId))void detail.refetch();if(course&&publication&&lessonIds)void prerequisites.refetch();}}}/>
       {course && (
         <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
           <aside className="space-y-2 rounded-xl border border-white/10 bg-slate-950/50 p-3">

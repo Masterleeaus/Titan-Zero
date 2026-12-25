@@ -30,5 +30,5 @@ test('browser labels do not reveal values and malformed metadata is ignored',()=
  assert.match(page,/const companyReferences = body && !sourceReviewRequired \? companyRecordReferenceLabels/);
  assert.match(page,/Company-specific values are not provided or resolved here/);
  assert.match(route,/if \(hasExplicitSourceReviewHold\(revision\.body\)\) \{[\s\S]*?companyRecordReferenceKeys: \[\], sourceReviewRequired: true/);
- assert.match(route,/const lesson = stripAssessmentData\(revision.body\);\s*return res.json\(\{ data: \{ courseId, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys\(lesson\)/);
+ assert.match(route,/const lesson = stripAssessmentData\(revision.body\);\s*return res.json\(\{ data: \{ courseId, lessonId, publication: academy.manifestSha256, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys\(lesson\)/);
 });

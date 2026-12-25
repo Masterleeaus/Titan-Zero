@@ -60,18 +60,22 @@ test("actual registered native route retains catalogue count, gates held detail 
     await handlers.get(path)({params,userId:scope.userId,user:{id:scope.userId}},response);
     return {status,body};
   }
+  const catalogue=await call("/api/academy/courses",{});
+  assert.equal(catalogue.body.data.publication,"c".repeat(64));
+  // Simulate a deployment replacing the mounted publication between reads.
+  academy.manifestSha256="d".repeat(64);
   const list=await call("/api/academy/courses/:courseId/lessons",{courseId:"sample"});
-  assert.equal(list.status,200);assert.equal(list.body.data.lessons.length,2);
+  assert.equal(list.status,200);assert.equal(list.body.data.lessons.length,2);assert.equal(list.body.data.publication,academy.manifestSha256);assert.notEqual(list.body.data.publication,catalogue.body.data.publication);
   const summary=list.body.data.lessons[0];
   assert.equal(summary.sourceReviewRequired,true);assert.deepEqual(summary.learningOutcomes,[]);assert.deepEqual(summary.prerequisites,[]);
   assert.equal(Object.hasOwn(list.body.data.lessons[1],"sourceReviewRequired"),false);
   const detailsPath="/api/academy/courses/:courseId/lessons/:lessonId";
   const result=await call(detailsPath,{courseId:"sample",lessonId:held.lessonId});
-  assert.equal(result.status,200);assert.equal(result.body.data.sourceReviewRequired,true);
+  assert.equal(result.status,200);assert.equal(result.body.data.sourceReviewRequired,true);assert.equal(result.body.data.publication,academy.manifestSha256);assert.equal(result.body.data.lessonId,held.lessonId);
   assert.deepEqual(result.body.data.lesson,{id:held.lessonId,title:"Awareness record",moduleTitle:"Synthetic"});
   assert.deepEqual(result.body.data.companyRecordReferenceKeys,[]);
   assert.doesNotMatch(JSON.stringify(result),/privateholdreason|heldsecretphrase|equipment\.assigned_items/);
   const allowed=await call(detailsPath,{courseId:"sample",lessonId:normal.lessonId});
-  assert.equal(allowed.status,200);assert.match(JSON.stringify(allowed),/normaluniquephrase/);
+  assert.equal(allowed.status,200);assert.equal(allowed.body.data.publication,academy.manifestSha256);assert.equal(allowed.body.data.lessonId,normal.lessonId);assert.match(JSON.stringify(allowed),/normaluniquephrase/);
   active=false;const denied=await call(detailsPath,{courseId:"sample",lessonId:held.lessonId});assert.equal(denied.status,403);
 });
