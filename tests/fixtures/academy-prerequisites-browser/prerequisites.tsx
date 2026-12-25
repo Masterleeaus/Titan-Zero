@@ -21,12 +21,13 @@ async function run(){
   if(path==="/api/auth/companies")return Response.json({activeCompanyId:companyId,companies:[{id:companyId,role:"member"}]});
   if(path==="/api/academy/courses")return Response.json({data:{publication,courses:[{courseId,title:"Synthetic residential",sourceGroup:"Cleaning",lessonCount:3,verticalIds:["cleaning"]}]}});
   if(path==="/api/academy/courses/residential/lessons"&&listMode==="deny")return Response.json({error:"Synthetic list denied"},{status:403});
-  if(path==="/api/academy/courses/residential/lessons")return Response.json({data:{courseId,lessons:["specialist","group","base"].map(id=>({id,title:id,moduleTitle:id==="base"?"Shared foundation":"Synthetic "+id,estimatedMinutes:1,prerequisites:[],learningOutcomes:[]}))}});
+  if(path==="/api/academy/courses/residential/lessons")return Response.json({data:{courseId,lessons:["specialist","group","base"].map(id=>({id,title:id,moduleTitle:id==="base"?"Shared foundation":"Synthetic "+id,estimatedMinutes:1,prerequisites:[],learningOutcomes:[],...(id==="base"&&detailMode==="held"?{sourceReviewRequired:true}:{})}))}});
   if(path==="/api/academy/courses/residential/prerequisites"){
    reads++;if(statusMode==="deny")return Response.json({error:"Synthetic denied"},{status:403});
    return Response.json({data:{courseId,publication:statusMode==="wrong"?"b".repeat(64):publication,enrolment:"ACTIVE",lessonCount:3,prerequisiteUnlockedLessonIds:["base"]}});
   }
   if(path.startsWith("/api/academy/courses/residential/lessons/")){detailReads++;detailPaths.push(path);
+   if(detailMode==="held"&&path.endsWith("/base"))return Response.json({data:{courseId,revisionId:"fixture-base",contentHash:"c".repeat(64),sourceReviewRequired:true,lesson:{title:"Synthetic held awareness",instruction:[{body:"synthetic actionable fixture"}],publicationHold:{held:true,reason:"synthetic private hold reason"}},companyRecordReferenceKeys:["safety.required_ppe"]}});
    if(detailMode==="valid"&&path.endsWith("/base"))return Response.json({data:{courseId,revisionId:"fixture-base",contentHash:"c".repeat(64),lesson:{title:"Synthetic authorized lesson",businessFields:["{{business:assessment.assessor_role}}"]},companyRecordReferenceKeys:["equipment.assigned_items","safety.required_ppe"]}});
    return Response.json({error:"Synthetic active assessment restriction"},{status:403});}
   throw Error("unexpected route");
@@ -72,6 +73,10 @@ async function run(){
  check(document.body.textContent?.includes("equipment · assigned items")&&document.body.textContent?.includes("safety · required ppe"),"approved record names missing");
  check(document.body.textContent?.includes("Company-specific values are not provided or resolved here"),"missing unresolved status");
  check(!document.body.textContent?.includes("assessment.assessor_role")&&!document.body.textContent?.includes("assessor role"),"assessment metadata disclosed");
+ detailMode="held";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons"],exact:true});await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base"]});});
+ await wait(()=>document.body.textContent?.includes("Published awareness record")&&document.body.textContent?.includes("Source review is unresolved"),"held awareness warning missing");
+ check(nav().find(b=>b.textContent?.startsWith("base"))?.textContent?.includes("Source review required"),"held catalogue label missing");
+ check(!document.body.textContent?.includes("synthetic actionable fixture")&&!document.body.textContent?.includes("synthetic private hold reason")&&!document.body.textContent?.includes("Company-specific records referenced"),"held detail exposed actionable or private content");
  detailMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base"]});});
  await wait(()=>document.body.textContent?.includes("This lesson requires an active course enrolment and completed prerequisites"),"current detail denial missing");
  check(!document.body.textContent?.includes("Company-specific records referenced")&&!document.body.textContent?.includes("equipment · assigned items"),"stale authorized metadata visible after denial");

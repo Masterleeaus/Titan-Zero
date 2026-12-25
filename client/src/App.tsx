@@ -756,13 +756,13 @@ function Router() {
   if (isChecking) return <AuthLoading />;
 
   // Installation check - if not installed, redirect to installer unless already on /install
-  if (installStatus && !installStatus.installed && location !== '/install') {
+  if (installStatus?.installed === false && location !== '/install') {
     console.log("Router - Not installed, redirecting to /install");
     return <Redirect to="/install" />;
   }
 
   // Block installer if already installed
-  if (location === '/install' && installStatus?.installed) {
+  if (location === '/install' && installStatus?.installed === true) {
     console.log("Router - Already installed, redirecting to /login");
     return <Redirect to="/login" />;
   }
