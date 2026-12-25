@@ -3,6 +3,7 @@ import type { Express, RequestHandler, Response } from "express";
 import type { AuthRequest } from "../../middleware/auth.ts";
 import { canRetrieve, stripAssessmentData, unlockedLessonIds } from "../../workforce/courses/knowledge/policy.ts";
 import { companyRecordReferenceKeys } from "../../workforce/courses/knowledge/business-field-references.ts";
+import { hasExplicitSourceReviewHold, heldLessonAwareness } from "../../workforce/courses/knowledge/source-review-hold.ts";
 import { getCompanyScope, CompanyScopeError } from "../../middleware/company-scope.ts";
 import { getMountedAcademyContent } from "../../workforce/courses/store/academy-content-service.ts";
 import { summarizeLearnerPrerequisites } from "../../workforce/courses/store/learner-prerequisite-summary.ts";
@@ -36,13 +37,15 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
     try { revisions = await academy.reader.listPinnedToCourse(courseId); } catch { return safeError(res); }
     const lessons = revisions.map((revision) => {
       const body = isRecord(revision.body) ? revision.body : {};
+      const sourceReviewRequired = hasExplicitSourceReviewHold(body);
       return {
         id: revision.lessonId,
         title: typeof body.title === "string" ? body.title : revision.lessonId,
         moduleTitle: typeof body.moduleTitle === "string" ? body.moduleTitle : null,
         estimatedMinutes: Number.isSafeInteger(body.estimatedMinutes) ? body.estimatedMinutes : null,
-        prerequisites: Array.isArray(body.prerequisites) ? body.prerequisites.filter((x): x is string => typeof x === "string") : [],
-        learningOutcomes: Array.isArray(body.learningOutcomes) ? body.learningOutcomes.filter((x): x is string => typeof x === "string") : [],
+        prerequisites: !sourceReviewRequired && Array.isArray(body.prerequisites) ? body.prerequisites.filter((x): x is string => typeof x === "string") : [],
+        learningOutcomes: !sourceReviewRequired && Array.isArray(body.learningOutcomes) ? body.learningOutcomes.filter((x): x is string => typeof x === "string") : [],
+        ...(sourceReviewRequired ? { sourceReviewRequired: true } : {}),
       };
     });
     res.setHeader("Cache-Control", "private, no-store");
@@ -106,6 +109,10 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
       if (!canRetrieve(context, revision).allowed || !unlockedLessonIds(context, context.roleScope).includes(revision.lessonId)) return denied(res);
     } catch { return safeError(res); }
     res.setHeader("Cache-Control", "private, no-store");
+    if (hasExplicitSourceReviewHold(revision.body)) {
+      return res.json({ data: { courseId, revisionId: revision.id, contentHash: revision.contentHash,
+        lesson: heldLessonAwareness(revision.body, revision.lessonId), companyRecordReferenceKeys: [], sourceReviewRequired: true } });
+    }
     const lesson = stripAssessmentData(revision.body);
     return res.json({ data: { courseId, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys(lesson) } });
   });

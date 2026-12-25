@@ -12,11 +12,11 @@ import { verifiedPrerequisiteStatus, firstPrerequisiteLesson, prerequisiteLesson
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
-type LessonSummary = { id: string; title: string; moduleTitle: string | null; estimatedMinutes: number | null; prerequisites: string[]; learningOutcomes: string[] };
+type LessonSummary = { id: string; title: string; moduleTitle: string | null; estimatedMinutes: number | null; prerequisites: string[]; learningOutcomes: string[]; sourceReviewRequired?: true };
 type CourseResponse = { data: { courses: Course[]; publication:string } };
 type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string } };
 type LessonRecord = Record<string, unknown>;
-type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[] } };
+type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[]; sourceReviewRequired?: true } };
 
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 const objects = (value: unknown): Record<string, unknown>[] => Array.isArray(value)
@@ -125,7 +125,10 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   })();
   const body = stillScoped && course && !lessons.isError && detail.isSuccess && !detail.isFetching
     ? detail.data.data.lesson : undefined;
-  const companyReferences = body ? companyRecordReferenceLabels(detail.data?.data.companyRecordReferenceKeys) : [];
+  const sourceReviewRequired = !!body && (detail.data?.data.sourceReviewRequired === true ||
+    (typeof body.publicationHold === "object" && body.publicationHold !== null && !Array.isArray(body.publicationHold) &&
+      (body.publicationHold as { held?: unknown }).held === true));
+  const companyReferences = body && !sourceReviewRequired ? companyRecordReferenceLabels(detail.data?.data.companyRecordReferenceKeys) : [];
   const instructions = objects(body?.instruction);
   const examples = objects(body?.workedExamples);
   const safety = objects(body?.safetyAndRegulatory);
@@ -181,6 +184,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                     className={`w-full rounded-lg px-3 py-2 text-left text-sm ${lessonId === item.id ? "bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30" : "text-slate-300 hover:bg-slate-900"}`}>
                     <span className="block leading-5">{item.title}</span>
                     <span className="mt-1 flex items-center gap-1 text-xs text-slate-500"><BookOpen className="h-3 w-3" />{item.moduleTitle || item.id}</span>
+                    {item.sourceReviewRequired === true && <span className="mt-1 block text-xs text-amber-200">Source review required</span>}
                     {label && <span className="mt-1 block text-xs text-slate-400">{label}</span>}
                   </button>;
                 })}
@@ -196,10 +200,11 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                 </div>}
                 {body && <>
                   <div>
-                    <div className="mb-2 flex items-center gap-2 text-xs text-slate-500"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Published lesson</div>
+                    <div className="mb-2 flex items-center gap-2 text-xs text-slate-500">{sourceReviewRequired ? <AlertTriangle className="h-4 w-4 text-amber-400" /> : <CheckCircle2 className="h-4 w-4 text-emerald-400" />}{sourceReviewRequired ? "Published awareness record" : "Published lesson"}</div>
                     <h3 className="text-xl font-semibold">{String(body.title || lessonId)}</h3>
                     {typeof body.estimatedMinutes === "number" && <p className="mt-2 flex items-center gap-1 text-sm text-slate-400"><Clock3 className="h-4 w-4" />About {body.estimatedMinutes} minutes</p>}
                   </div>
+                  {sourceReviewRequired ? <p role="status" className="rounded border border-amber-500/30 p-3 text-sm text-amber-100">Source review is unresolved for this lesson. Operational instructions are withheld pending exact review. This is not evidence of practical competence.</p> : <>
                   <Section title="Learning outcomes"><BulletList value={body.learningOutcomes} /></Section>
                   {companyReferences.length > 0 && <Section title="Company-specific records referenced"><p className="text-sm text-slate-400">Reference names only. Company-specific values are not provided or resolved here.</p><BulletList value={companyReferences}/></Section>}
                   {instructions.length > 0 && <Section title="Lesson"><div className="space-y-4">{instructions.map((item, index) => <div key={index}><h4 className="font-medium text-slate-100">{String(item.heading || `Section ${index + 1}`)}</h4><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-300">{String(item.body || "")}</p></div>)}</div></Section>}
@@ -214,6 +219,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                   {Array.isArray(body.prerequisites) && <Section title="Prerequisites"><BulletList value={body.prerequisites} /></Section>}
                   {objects(body.officialReferences).length > 0 && <Section title="Official references"><div className="space-y-3">{objects(body.officialReferences).map((reference, index) => <div key={index} className="text-sm leading-6"><p className="font-medium">{String(reference.title || "Reference")}</p>{typeof reference.url === "string" && /^https?:\/\//i.test(reference.url) && <a href={reference.url} target="_blank" rel="noopener noreferrer" className="break-all text-sky-300 underline">{reference.url}</a>}{typeof reference.covers === "string" && <p className="text-slate-400">{reference.covers}</p>}{typeof reference.checked === "string" && <p className="text-xs text-slate-500">Source checked: {reference.checked}</p>}</div>)}</div></Section>}
                   <p className="border-t border-white/10 pt-4 text-xs text-slate-500">Training content does not certify practical competence or grant a licence. Verify site requirements and current rules before acting.</p>
+                  </>}
                 </>}
               </article>
             </div>

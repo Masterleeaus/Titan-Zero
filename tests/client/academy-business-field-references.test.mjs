@@ -27,7 +27,8 @@ const labels=runInNewContext(stripTypeScriptTypes(page.slice(a,b))+'\ncompanyRec
 test('browser labels do not reveal values and malformed metadata is ignored',()=>{
  assert.deepEqual(Array.from(labels(['equipment.assigned_items','safety.required_ppe'])),['equipment · assigned items','safety · required ppe']);
  for(const bad of [null,{},['assessment.assessor_role'],['safety.required_ppe','safety.required_ppe'],['invalid'],[1],Array(57).fill('safety.required_ppe')])assert.equal(labels(bad).length,0);
- assert.match(page,/const companyReferences = body \? companyRecordReferenceLabels/);
+ assert.match(page,/const companyReferences = body && !sourceReviewRequired \? companyRecordReferenceLabels/);
  assert.match(page,/Company-specific values are not provided or resolved here/);
+ assert.match(route,/if \(hasExplicitSourceReviewHold\(revision\.body\)\) \{[\s\S]*?companyRecordReferenceKeys: \[\], sourceReviewRequired: true/);
  assert.match(route,/const lesson = stripAssessmentData\(revision.body\);\s*return res.json\(\{ data: \{ courseId, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys\(lesson\)/);
 });

@@ -11,6 +11,15 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 export const INSTALL_SETUP_TOKEN_ENV = 'INSTALL_SETUP_TOKEN';
 export const INSTALL_SETUP_TOKEN_HEADER = 'X-Install-Token';
 
+/** Match the supported direct deployment and startup runtime exactly. */
+export function isSupportedInstallRuntime(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const match = /^v?22\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.exec(value);
+  if (!match) return false;
+  const minor = Number(match[1]), patch = Number(match[2]);
+  return Number.isSafeInteger(minor) && Number.isSafeInteger(patch) && minor >= 13;
+}
+
 export interface InstallGuardDenial {
   status: 403;
   message: string;

@@ -21,7 +21,7 @@ import path from 'path';
 import { runAllSeedsForInstaller } from '../seed-all';
 import { applyEmbedCors } from '../middleware/embed-cors';
 import { logger } from '../utils/logger';
-import { checkInstallAllowed, INSTALL_SETUP_TOKEN_ENV, INSTALL_SETUP_TOKEN_HEADER } from './installer-guard';
+import { checkInstallAllowed, INSTALL_SETUP_TOKEN_ENV, INSTALL_SETUP_TOKEN_HEADER, isSupportedInstallRuntime } from './installer-guard';
 import { loadCredentialKey } from '../utils/credential-crypto';
 import { normalizePlatformAppName, PLATFORM_UI_NAME, PRODUCT_NAME } from '../../shared/brand.ts';
 import { createPublicSystemRoutes } from './public-system-routes';
@@ -143,11 +143,11 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       const checks = [];
 
       const nodeVersion = process.version;
-      const majorVersion = parseInt(nodeVersion.slice(1).split('.')[0], 10);
+      const supportedRuntime = isSupportedInstallRuntime(nodeVersion);
       checks.push({
         name: "Node.js Version",
-        status: majorVersion >= 18 ? "success" : "error",
-        message: majorVersion >= 18 ? `Node.js ${nodeVersion} (Required: 18+)` : `Node.js ${nodeVersion} is too old. Upgrade to 18+`
+        status: supportedRuntime ? "success" : "error",
+        message: supportedRuntime ? `Node.js ${nodeVersion} (Required: 22.13+ on major 22)` : `Node.js ${nodeVersion} is unsupported. Use Node 22.13+ on major 22`
       });
 
       try {
@@ -204,6 +204,10 @@ export function createPublicRoutes(ctx: RouteContext): Router {
       if (denial) {
         logger.warn(`Installer request refused: ${denial.message}`);
         return res.status(denial.status).json({ message: denial.message });
+      }
+
+      if (!isSupportedInstallRuntime(process.version)) {
+        return res.status(503).json({ message: "Use Node 22.13+ on major 22 before installation." });
       }
 
       try {

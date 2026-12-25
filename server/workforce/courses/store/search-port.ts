@@ -24,6 +24,7 @@ import {
   unlockedLessonIds,
 } from '../knowledge/policy.ts';
 import { MAX_PASSAGE_CHARS, type LearnerContext, type LessonRevision } from '../knowledge/types.ts';
+import { hasExplicitSourceReviewHold } from '../knowledge/source-review-hold.ts';
 import type { RevisionPinReadOptions } from './revision-store.ts';
 
 export type CourseKnowledgeScopeCode = 'company_required' | 'user_required';
@@ -126,6 +127,7 @@ export function createCourseKnowledgeSearchPort(options: CourseKnowledgeSearchPo
           if (!KB_ID.test(revision.id)) continue;
           if (!unlocked.has(revision.lessonId)) continue;
           if (!canRetrieve(ctx, revision, readOptions).allowed) continue;
+          if (hasExplicitSourceReviewHold(revision.body)) continue;
           matches.push(...matchRevision(revision, terms, companyId));
         }
       }
