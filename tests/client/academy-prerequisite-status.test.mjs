@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { summarizeLearnerPrerequisites } from '../../server/workforce/courses/store/learner-prerequisite-summary.ts';
-import { verifiedPrerequisiteStatus } from '../../client/src/lib/academy-prerequisites.ts';
+import { verifiedPrerequisiteStatus, firstPrerequisiteLesson, prerequisiteLessonLabel } from '../../client/src/lib/academy-prerequisites.ts';
 
 const companyId='11111111-1111-1111-1111-111111111111',other='22222222-2222-2222-2222-222222222222',userId='fixture-learner',publication='a'.repeat(64);
 const scope={companyId,userId},course={courseId:'residential',title:'Synthetic',sourceGroup:'Cleaning & Hygiene',verticalIds:['cleaning'],lessonCount:3};
@@ -54,4 +54,21 @@ test('route is authenticated native self and read-only; selected course status n
  assert.match(page,/prerequisiteCurrent\?\.header===currentHeader\(\)/);
  assert.match(page,/currentHeader\(\)!==captured\|\|signal.aborted/);
  assert.match(page,/const body = stillScoped && course/);
+});
+
+
+test('lesson badges and default are presentation only and come from verified current prerequisites',()=>{
+ const ids=['specialist','group','base'];
+ const status={courseId:course.courseId,publication,enrolment:'ACTIVE',lessonCount:3,prerequisiteUnlockedLessonIds:['base']};
+ assert.equal(firstPrerequisiteLesson(null,ids),null);
+ assert.equal(firstPrerequisiteLesson({...status,prerequisiteUnlockedLessonIds:[]},ids),null);
+ assert.equal(firstPrerequisiteLesson(status,ids),'base');
+ assert.equal(firstPrerequisiteLesson({...status,prerequisiteUnlockedLessonIds:['base','group']},ids),'group');
+ assert.equal(prerequisiteLessonLabel(status,'base',ids),'Prerequisites unlocked');
+ assert.equal(prerequisiteLessonLabel(status,'group',ids),'Prerequisites not yet unlocked');
+ assert.equal(prerequisiteLessonLabel(status,'specialist',ids),'Prerequisites not yet unlocked');
+ assert.equal(prerequisiteLessonLabel(status,'foreign',ids),null);
+ assert.equal(prerequisiteLessonLabel(null,'base',ids),null);
+ assert.deepEqual(ids,['specialist','group','base']);
+ assert.deepEqual(status.prerequisiteUnlockedLessonIds,['base']);
 });

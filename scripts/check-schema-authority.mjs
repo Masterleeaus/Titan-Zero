@@ -63,7 +63,7 @@ export const APP_LOCAL_DDL_BASELINE = {
   'server/scripts/update-db-prod.js': 1,
   // Includes the previously uncounted 1 routine and 16 trigger DDL lines.
   // This records existing legacy debt; it is not approval for new statements.
-  'server/seed-all.ts': 91,
+  'server/seed-all.ts': 88,
   'server/services/system-update-service.ts': 1,
 };
 const DDL_SCAN_DIRS = ['server/', 'scripts/', 'shared/', 'client/', 'plugins/', 'packages/'];

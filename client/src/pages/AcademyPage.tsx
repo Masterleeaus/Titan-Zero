@@ -7,7 +7,7 @@ import { checkedWorkspaceAuthorization, workspaceIdentity } from "@/lib/workspac
 import { type LearnerScope, verifiedAcademyScope } from "@/lib/academy-scope";
 import { academyEnrollmentGuard } from "@/lib/academy-enrolment";
 import AcademyEnrolmentPanel from "@/components/academy/AcademyEnrolmentPanel";
-import { verifiedPrerequisiteStatus, type PrerequisiteStatus } from "@/lib/academy-prerequisites";
+import { verifiedPrerequisiteStatus, firstPrerequisiteLesson, prerequisiteLessonLabel, type PrerequisiteStatus } from "@/lib/academy-prerequisites";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
@@ -98,8 +98,12 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
     if (!courseId && !courses.isError && courses.data?.data.courses.length) setCourseId(courses.data.data.courses[0].courseId);
   }, [courseId, courses.data, courses.isError]);
   useEffect(() => {
-    if (!lessonId && !lessons.isError && lessons.data?.data.lessons.length) setLessonId(lessons.data.data.lessons[0].id);
-  }, [lessonId, lessons.data, lessons.isError]);
+    // Do not choose from stale or unverified prerequisite data, and never override an explicit selection.
+    if (!lessonId && prerequisiteStatus && lessonIds && prerequisiteProof.current === prerequisiteCurrent && prerequisiteCurrent?.header === currentHeader()) {
+      const next = firstPrerequisiteLesson(prerequisiteStatus, lessonIds);
+      if (next) setLessonId(selected => selected ?? next);
+    }
+  }, [lessonId, prerequisiteStatus, lessonIds, prerequisiteCurrent, currentHeader]);
 
   // React Query can retain the last successful data after a 403 or while
   // revalidating. Never render that stale body as current authorised content.
@@ -150,16 +154,19 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
             <div className="grid gap-5 md:grid-cols-[250px_minmax(0,1fr)]">
               <nav aria-label="Course lessons" className="space-y-1 md:max-h-[70vh] md:overflow-y-auto">
                 {lessons.isLoading && <span className="text-sm text-slate-500">Loading lessons…</span>}
-                {!lessons.isError && lessons.data?.data.lessons.map((item) => (
-                  <button key={item.id} onClick={() => setLessonId(item.id)}
+                {!lessons.isError && lessons.data?.data.lessons.map((item) => {
+                  const label = prerequisiteLessonLabel(prerequisiteStatus, item.id, lessonIds ?? []);
+                  return <button key={item.id} onClick={() => setLessonId(item.id)} aria-pressed={lessonId === item.id}
                     className={`w-full rounded-lg px-3 py-2 text-left text-sm ${lessonId === item.id ? "bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30" : "text-slate-300 hover:bg-slate-900"}`}>
                     <span className="block leading-5">{item.title}</span>
                     <span className="mt-1 flex items-center gap-1 text-xs text-slate-500"><BookOpen className="h-3 w-3" />{item.moduleTitle || item.id}</span>
-                  </button>
-                ))}
+                    {label && <span className="mt-1 block text-xs text-slate-400">{label}</span>}
+                  </button>;
+                })}
               </nav>
 
               <article className="min-w-0 space-y-5">
+                {!lessonId && <p role="status" className="text-sm text-slate-400">Choose a lesson to check its access.</p>}
                 {detail.isFetching && <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading lesson…</div>}
                 {detail.isError && <div role="alert" className="space-y-2 text-sm text-amber-200">
                   <p>{detail.error instanceof ApiError && detail.error.status === 403 ? "This lesson requires an active course enrolment and completed prerequisites. Ask your manager about access." : "This lesson could not be loaded."}</p>

@@ -53,6 +53,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const signupInFlight = useRef(false);
+  const resetInFlight = useRef(false);
   const signupLifecycle = useRef<AbortController | null>(null);
   useEffect(() => () => signupLifecycle.current?.abort(), []);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState<string>("");
@@ -411,119 +412,104 @@ export default function LoginPage() {
     setCanResendOtp(false);
   };
 
-  const handleForgotPasswordSubmit = async (data: ForgotPasswordFormData) => {
+  // Recovery uses the same bounded header/body transport as sign-in. The reset proof is never persisted.
+  const requestPasswordReset = (path: string, payload: Record<string, string>) => withAuthDeadline(async signal => {
+    const response = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      credentials: "same-origin", cache: "no-store", redirect: "error", signal,
+      body: JSON.stringify(payload),
+    });
+    const body: unknown = await response.json();
+    return { ok: response.ok, status: response.status, body: body as { success?: unknown; resetToken?: unknown; error?: unknown } | null };
+  });
+
+  const showResetCodeEntry = (email: string, confirmed: boolean) => {
+    setForgotPasswordEmail(email);
+    setOtpTimer(300);
+    setCanResendOtp(false);
+    resetPasswordForm.resetField("otp");
+    setActiveView("reset-password");
+    toast({
+      title: t("loginPage.toasts.resetRequested", { defaultValue: "Password reset requested" }),
+      description: confirmed
+        ? t("loginPage.toasts.resetCodeConditional", { defaultValue: "If an account exists and reset email is available, check your inbox for a verification code. If no code arrives, contact your administrator." })
+        : t("loginPage.toasts.resetCodeUnconfirmed", { defaultValue: "We could not confirm the reset request. If a verification code arrives, enter it below; otherwise wait before requesting another." }),
+    });
+  };
+
+  const requestResetCode = async (email: string) => {
+    if (isLoading || resetInFlight.current) return;
+    resetInFlight.current = true;
     setIsLoading(true);
     try {
-      const response = await fetch("/api/auth/forgot-password/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: data.email }),
-      });
-      const result = await response.json();
-
-      if (response.ok) {
-        setForgotPasswordEmail(data.email);
-        setOtpTimer(300);
-        setCanResendOtp(false);
-        setActiveView("reset-password");
-        toast({ title: t("loginPage.toasts.resetRequested", { defaultValue: "Password reset requested" }), description: result.message });
-      } else {
-        toast({ title: t("loginPage.errors.sendOtpFailed"), description: result.error || t("loginPage.errors.genericError"), variant: "destructive" });
-      }
-    } catch (error: unknown) {
-      toast({ title: t("loginPage.errors.sendOtpFailed"), description: (error as Error).message || t("loginPage.errors.genericError"), variant: "destructive" });
+      const reply = await requestPasswordReset("/api/auth/forgot-password/send-otp", { email });
+      if (reply.ok) showResetCodeEntry(email, reply.body?.success === true);
+      else if (reply.status === 400 || reply.status === 429) {
+        toast({ title: t("loginPage.errors.sendOtpFailed"), description: t("loginPage.errors.resetRequestRejected", { defaultValue: "The request was not accepted. Check the email address or wait before trying again." }), variant: "destructive" });
+      } else showResetCodeEntry(email, false);
+    } catch {
+      showResetCodeEntry(email, false);
     } finally {
+      resetInFlight.current = false;
       setIsLoading(false);
     }
   };
 
+  const handleForgotPasswordSubmit = async (data: ForgotPasswordFormData) => { await requestResetCode(data.email); };
   const handleResendForgotPasswordOTP = async () => {
     if (otpTimer > 0) return;
-    setIsLoading(true);
-    try {
-      const response = await fetch("/api/auth/forgot-password/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotPasswordEmail }),
-      });
-      const result = await response.json();
-
-      if (response.ok) {
-        setOtpTimer(300);
-        setCanResendOtp(false);
-        toast({ title: t("loginPage.toasts.resetRequested", { defaultValue: "Password reset requested" }), description: result.message });
-      } else {
-        toast({ title: t("loginPage.errors.genericError"), description: result.error || t("loginPage.errors.genericError"), variant: "destructive" });
-      }
-    } catch (error: unknown) {
-      toast({ title: t("loginPage.errors.genericError"), description: (error as Error).message || t("loginPage.errors.genericError"), variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
+    await requestResetCode(forgotPasswordEmail);
   };
 
   const handleResetPassword = async (data: ResetPasswordFormData) => {
+    if (isLoading || resetInFlight.current) return;
+    const email = forgotPasswordEmail, otpCode = data.otp, newPassword = data.newPassword;
+    resetInFlight.current = true;
     setIsLoading(true);
+    let resetDispatched = false;
     const requestFreshCode = () => {
       setOtpTimer(0);
       setCanResendOtp(true);
       resetPasswordForm.resetField("otp");
-      toast({
-        title: t("loginPage.errors.resetPasswordFailed"),
-        description: t("loginPage.errors.requestFreshResetCode", { defaultValue: "Please request a new verification code and try again." }),
-        variant: "destructive",
-      });
+      toast({ title: t("loginPage.errors.resetPasswordFailed"), description: t("loginPage.errors.requestFreshResetCode", { defaultValue: "Please request a new verification code and try again." }), variant: "destructive" });
+    };
+    const returnToSignIn = (confirmed: boolean) => {
+      resetPasswordForm.reset();
+      forgotPasswordForm.reset();
+      setOtpTimer(0);
+      setCanResendOtp(false);
+      loginForm.setValue("email", email);
+      setActiveView("login");
+      toast(confirmed
+        ? { title: t("loginPage.toasts.passwordReset"), description: t("loginPage.toasts.loginWithNew") }
+        : { title: t("loginPage.errors.resetPasswordFailed"), description: t("loginPage.errors.resetOutcomeUnconfirmed", { defaultValue: "We could not confirm whether your password changed. Try signing in with your new password first; if that does not work, request a new verification code." }), variant: "destructive" });
     };
     try {
-      const verifyResponse = await fetch("/api/auth/forgot-password/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotPasswordEmail, otpCode: data.otp }),
-      });
-      if (!verifyResponse.ok) {
-        if (verifyResponse.status >= 500) {
-          requestFreshCode();
-          return;
-        }
-        toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.checkCode"), variant: "destructive" });
+      const verified = await requestPasswordReset("/api/auth/forgot-password/verify-otp", { email, otpCode });
+      if (!verified.ok) {
+        if (verified.status === 404 || verified.status >= 500 || verified.body?.error === "Verification code has expired. Please request a new code." || verified.body?.error === "Too many incorrect attempts. Please request a new code." || verified.body?.error === "Verification code is no longer available. Please request a new code.") requestFreshCode();
+        else toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.checkCode"), variant: "destructive" });
         return;
       }
-
-      const verifyResult = await verifyResponse.json();
-      const resetToken = verifyResult?.resetToken;
-      if (verifyResult?.success !== true || typeof resetToken !== "string" || !/^[0-9a-f]{64}$/.test(resetToken)) {
+      const resetToken = verified.body?.resetToken;
+      if (verified.body?.success !== true || typeof resetToken !== "string" || !/^[0-9a-f]{64}$/.test(resetToken)) {
         requestFreshCode();
         return;
       }
-
-      // The one-time proof stays local to this attempt; never persist or log it.
-      const resetResponse = await fetch("/api/auth/forgot-password/reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: forgotPasswordEmail,
-          newPassword: data.newPassword,
-          resetToken,
-        }),
-      });
-
-      if (!resetResponse.ok) {
+      resetDispatched = true;
+      const reset = await requestPasswordReset("/api/auth/forgot-password/reset", { email, newPassword, resetToken });
+      if (reset.ok && reset.body?.success === true) { returnToSignIn(true); return; }
+      // Only known, definitive pre-write refusals permit a new proof. Everything else is uncertain.
+      if (!reset.ok && ((reset.status === 400 && typeof reset.body?.error === "string" && ["Email, reset token and new password are required", "Password must be at least 6 characters", "Password reset session expired. Please start over."].includes(reset.body.error)) || (reset.status === 404 && reset.body?.error === "User not found"))) {
         requestFreshCode();
         return;
       }
-      const resetResult = await resetResponse.json();
-      if (resetResult?.success === true) {
-        toast({ title: t("loginPage.toasts.passwordReset"), description: t("loginPage.toasts.loginWithNew") });
-        resetPasswordForm.reset();
-        forgotPasswordForm.reset();
-        setActiveView("login");
-      } else {
-        requestFreshCode();
-      }
+      returnToSignIn(false);
     } catch {
-      // Verification or reset may have consumed the code before its reply arrived.
-      requestFreshCode();
+      if (resetDispatched) returnToSignIn(false);
+      else requestFreshCode();
     } finally {
+      resetInFlight.current = false;
       setIsLoading(false);
     }
   };
@@ -991,7 +977,8 @@ export default function LoginPage() {
                         type="button"
                         variant="ghost"
                         className="w-full"
-                        onClick={() => setActiveView("login")}
+                        disabled={isLoading}
+                        onClick={() => { if (!resetInFlight.current) setActiveView("login"); }}
                         data-testid="button-back-to-login"
                       >
                         <ArrowLeft className="w-4 h-4 mr-2" />
@@ -1086,7 +1073,9 @@ export default function LoginPage() {
                         type="button"
                         variant="ghost"
                         className="w-full"
+                        disabled={isLoading}
                         onClick={() => {
+                          if (resetInFlight.current) return;
                           setActiveView("forgot-password");
                           resetPasswordForm.reset();
                         }}
