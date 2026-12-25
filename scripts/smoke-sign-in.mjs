@@ -71,7 +71,7 @@ async function getJson(res) {
   }
 }
 
-export async function runSignInSmoke(baseUrl, dbUrl) {
+export async function runSignInSmoke(baseUrl, dbUrl, academy) {
   const password = randomBytes(18).toString('base64url');
   const client = new pg.Client({ connectionString: dbUrl });
   await client.connect();
@@ -106,6 +106,23 @@ export async function runSignInSmoke(baseUrl, dbUrl) {
     throw new Error(`GET /api/desk/clients returned ${clients.status}: ${JSON.stringify(await getJson(clients)).slice(0, 200)}`);
   }
   console.log('OK   GET /api/desk/clients (company-scoped) returned 200');
+
+  if (academy) {
+    const catalogue = await fetch(`${baseUrl}/api/academy/courses`, { headers: auth });
+    const result = await getJson(catalogue);
+    const courses = result?.data?.courses;
+    if (catalogue.status !== 200 || result?.data?.publication !== academy.publication || !Array.isArray(courses) || courses.length !== 23 || new Set(courses.map(course => course.courseId)).size !== 23 || courses.some(course => academy.counts[course.courseId] !== course.lessonCount)) throw new Error('Academy mounted catalogue missing or wrong');
+    const list = await fetch(`${baseUrl}/api/academy/courses/roof/lessons`, { headers: auth });
+    const lessonResult = await getJson(list);
+    const lessons = lessonResult?.data?.lessons;
+    const held = Array.isArray(lessons) ? lessons.find(lesson => lesson.id === 'roof-cleaning-soft-washing-L11') : null;
+    if (list.status !== 200 || lessonResult?.data?.publication !== academy.publication || lessonResult?.data?.courseId !== 'roof' || lessons?.length !== academy.counts.roof || held?.sourceReviewRequired !== true || held?.learningOutcomes?.length !== 0 || held?.prerequisites?.length !== 0) throw new Error('Academy mounted lesson list or awareness metadata wrong');
+    const prereq = await fetch(`${baseUrl}/api/academy/courses/roof/prerequisites`, { headers: auth });
+    if (prereq.status !== 403) throw new Error('Unassigned synthetic learner gained prerequisite access');
+    const detail = await fetch(`${baseUrl}/api/academy/courses/roof/lessons/roof-cleaning-soft-washing-L11`, { headers: auth });
+    if (detail.status !== 403) throw new Error('Unassigned synthetic learner gained lesson access');
+    console.log('OK   Academy authenticated catalogue and held awareness metadata; unassigned access denied');
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
