@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AuthStorage } from "@/lib/auth-storage";
-import { workspaceActorId, checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { BookingHandoff } from "@/components/business/BookingHandoff";
 import { BookingReferenceHandoff } from "@/components/business/BookingReferenceHandoff";
 import { StaffBookingSettings } from "@/components/business/StaffBookingSettings";
@@ -9,12 +9,13 @@ import { InitialCalendarSetup } from "@/components/business/InitialCalendarSetup
 import { suggestedBookingChoices, isSetupBookingEntry } from "@/lib/business-setup-review";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useBusinessManagerMembership } from "@/hooks/useWorkspaceNavigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { scopedRows, canRemoveCustomer } from "@/lib/customer-directory";
+import { scopedRows } from "@/lib/customer-directory";
 import { servicesPath, type Service } from "@/lib/business-service-form";
 import { staffSearchPath, eligibleStaff, type Staff } from "@/lib/business-job-form";
 import { quoteMoney } from "@/lib/business-quote-form";
@@ -23,7 +24,6 @@ import { bookingBase, bookingRows, calendarRows, range, listPath, availabilityPa
 
 import { checkedSeries, createSeriesOperation, repeatCountLimit, seriesPath, seriesReadPath, verifySeriesReceipt, type BookingSeries, type RepeatEvery } from "@/lib/business-booking-series";
 
-type Companies = {activeCompanyId: string|null; companies: Array<{id:string;role:string|null}>};
 const selectClass = "h-11 rounded border bg-background px-3";
 const day = (offset: number) => new Date(Date.now()+offset*86400000).toISOString().slice(0,10);
 function ErrorNotice({error}:{error:unknown}) { return error ? <p role="alert" className="rounded border border-destructive p-3 text-sm text-destructive">{error instanceof Error?error.message:"Request failed."}</p> : null; }
@@ -338,12 +338,10 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
   </div>;
 }
 export default function BusinessBookingsPage(){
-  const companies=useQuery({queryKey:["/api/auth/companies"],queryFn:()=>read<Companies>("/api/auth/companies"),retry:false,staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
-  if(companies.isPending)return <p role="status">Checking company…</p>;
-  if(companies.isError)return <div className="space-y-3"><ErrorNotice error={companies.error}/><Button onClick={()=>void companies.refetch()}>Try again</Button></div>;
-  const active=companies.data?.companies.find(c=>c.id===companies.data?.activeCompanyId);
-  if(!active||!canRemoveCustomer(active.role))return <p role="alert">A company owner or administrator is required to manage bookings.</p>;
-  let actorId:string;
-  try{actorId=workspaceActorId(AuthStorage.getAuthHeader(),active.id);}catch{return <p role="alert">Your company or user session changed. Reload the bookings workspace.</p>;}
-  return <Workspace key={active.id+":"+actorId} companyId={active.id} actorId={actorId}/>;
+  const {membership,retry}=useBusinessManagerMembership();
+  if(membership.state==="loading")return <p role="status">Checking company…</p>;
+  if(membership.state==="unavailable")return <div className="space-y-3"><p role="alert">Company membership could not be verified.</p><Button onClick={()=>void retry()}>Try again</Button></div>;
+  if(membership.state==="denied")return <p role="alert">A company owner or administrator is required to manage bookings.</p>;
+  if(membership.state!=="ready")return <p role="alert">Your company or user session changed. Reload the bookings workspace.</p>;
+  return <Workspace key={membership.companyId+":"+membership.actorId} companyId={membership.companyId} actorId={membership.actorId}/>;
 }
