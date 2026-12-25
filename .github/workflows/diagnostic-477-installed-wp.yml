@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Masterleeaus/Scheduling-Enquiries-Manager
-          ref: 622e4806e7921200cdecf96884d6fdc91ee0a263
+          ref: 4a3569dff7ea9c2a38bc657a592891f7738fdf4d
           path: pinned-scheduling
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -57,9 +57,9 @@ jobs:
           set -euo pipefail
           export WP_CLI="$RUNNER_TEMP/477-wp-cli.phar" WP_DIR="$RUNNER_TEMP/477-wp" PILOT_ZIP="$RUNNER_TEMP/477-scheduling.zip"
           printf 'WP_CLI=%s\nWP_DIR=%s\nPILOT_ZIP=%s\n' "$WP_CLI" "$WP_DIR" "$PILOT_ZIP" >> "$GITHUB_ENV"
-          test "$(git -C pinned-scheduling rev-parse HEAD)" = 622e4806e7921200cdecf96884d6fdc91ee0a263
+          test "$(git -C pinned-scheduling rev-parse HEAD)" = 4a3569dff7ea9c2a38bc657a592891f7738fdf4d
           bash pinned-scheduling/tools/release/build-zip.sh pinned-scheduling/titan-zero-scheduling-enquiries-manager "$PILOT_ZIP"
-          NATIVE_PRODUCTION_BASE=a2358917f72048651a8314d5d7c8002275f0581c
+          NATIVE_PRODUCTION_BASE=663b45fc86a5b14cc2b61f90e13965c2c87a40f0
           git merge-base --is-ancestor "$NATIVE_PRODUCTION_BASE" HEAD
           # The diagnostic may change exactly these four test/workflow files, never native production source.
           diff -u <(printf '%s\n' \
@@ -70,8 +70,8 @@ jobs:
             <(git diff --name-only "$NATIVE_PRODUCTION_BASE" HEAD | sort)
           echo "NATIVE_TEST_HEAD=$(git rev-parse HEAD) NATIVE_PRODUCTION_BASE=$NATIVE_PRODUCTION_BASE"
           # This pin includes the moved-receipt and enquiry fix; this diagnostic exercises signed Free only.
-          test "$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)" = 374ed94ccb69456b1eac0e0b3cf4984da314f0640d43788e89f0b74388493e8f
-          echo "PLUGIN_PIN=622e4806e7921200cdecf96884d6fdc91ee0a263 ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
+          test "$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)" = 7c58372db615068d790f9b6fe30e4f46af3958a7d69124e46f49e126e1bfcb79
+          echo "PLUGIN_PIN=4a3569dff7ea9c2a38bc657a592891f7738fdf4d ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
           curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$WP_CLI" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
           curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$RUNNER_TEMP/477-wp.zip" https://wordpress.org/latest.zip
           unzip -q "$RUNNER_TEMP/477-wp.zip" -d "$RUNNER_TEMP"

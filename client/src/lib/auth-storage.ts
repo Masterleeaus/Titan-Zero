@@ -98,6 +98,11 @@ function safeRemoveItem(key: string): boolean {
  * and related user data in localStorage.
  */
 export const AuthStorage = {
+  // Strict authentication reads for a sign-in transaction: inaccessible is not guest.
+  captureLoginTokens(): { native: string | null; team: string | null } {
+    const storage = window.localStorage;
+    return { native: storage.getItem(STORAGE_KEYS.AUTH_TOKEN), team: storage.getItem(STORAGE_KEYS.TEAM_TOKEN) };
+  },
   /**
    * Retrieves the stored authentication token.
    * @returns The auth token if present, or null if not found or on error.

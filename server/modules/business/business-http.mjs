@@ -18,6 +18,7 @@ const conflicts=new Set([
 ]);
 // Only known lifecycle failures get actionable public text; never reflect database text.
 const lifecycleConflicts=new Map([
+ ['Cancel the linked booking first',['LINKED_BOOKING_CANCEL_REQUIRED','Cancel this appointment from Bookings (/app/bookings) first. The linked visit will cancel with it.']],
  ['Receipt ledger requires reconciliation',['PAYMENT_LEDGER_UNVERIFIED','Reconcile the recorded receipts before entering another payment.']],
  ['Receipt history verification limit reached',['PAYMENT_HISTORY_LIMIT','The complete receipt history has reached its verification limit. Contact support before entering another payment.']],
  ['Verified competency required for assignment or visit start',['STAFF_COMPETENCY_REQUIRED','This staff member lacks current verified evidence for the job requirements. Choose eligible staff or review their credentials before assigning or starting work.']],
