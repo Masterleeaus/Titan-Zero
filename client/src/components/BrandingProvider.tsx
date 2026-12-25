@@ -198,6 +198,10 @@ function readCache(): BrandingData | null {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
+    if (!parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data) || typeof parsed.data.app_name !== "string") {
+      localStorage.removeItem(CACHE_KEY);
+      return null;
+    }
     const projected = projectBranding(parsed.data);
     if (!projected) {
       localStorage.removeItem(CACHE_KEY);

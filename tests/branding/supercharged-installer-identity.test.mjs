@@ -24,5 +24,6 @@ test("installer company name is required and submitted to the installation endpo
 
 test("saved app identity remains authoritative over the product fallback", () => {
   assert.match(publicRoutes, /branding\[key\] = setting\.value;/);
-  assert.match(brandingProvider, /app_name: normalizePlatformName\(data\.app_name\),/);
+  assert.match(brandingProvider, /const projected = projectBranding\(data\)/);
+  assert.match(brandingProvider, /app_name: normalizePlatformName\(row\.app_name\),/);
 });
