@@ -14,12 +14,12 @@ case "$DEPLOY_ENV" in
 esac
 cd "$APP_DIR"
 
-# Production target is Node 22 and port 5000, matching the Dockerfile.
-# NODE_BIN may point at a Node 22 binary; otherwise the first `node` on PATH is used.
+# Production target is Node 22.13+ and port 5000, matching the Dockerfile.
+# NODE_BIN may point at a supported Node 22 binary; otherwise the first `node` on PATH is used.
 NODE_BIN="${NODE_BIN:-node}"
-NODE_MAJOR="$("$NODE_BIN" -p 'process.versions.node.split(".")[0]')"
-if [ "$NODE_MAJOR" != "22" ]; then
-    echo "start-production.sh: Node 22 is required, found major version $NODE_MAJOR" >&2
+NODE_VERSION="$("$NODE_BIN" -p 'process.versions.node')"
+if ! [[ "$NODE_VERSION" =~ ^22[.]([1-9][0-9]*|0)[.]([1-9][0-9]*|0)$ ]] || (( BASH_REMATCH[1] < 13 )); then
+    echo "start-production.sh: Node 22.13+ is required, found $NODE_VERSION" >&2
     exit 1
 fi
 

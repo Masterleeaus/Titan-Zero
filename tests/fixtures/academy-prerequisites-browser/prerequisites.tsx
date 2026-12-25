@@ -12,14 +12,16 @@ async function run(){
  Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});
  check(AuthStorage.setToken(token),"token storage unavailable");
  AuthStorage.setTokenExpiry(3600);AuthStorage.updateLastActivity();
- let statusMode="valid",detailMode="deny",reads=0,detailReads=0;
+ let statusMode="valid",detailMode="deny",listMode="valid",reads=0,detailReads=0,fetchCalls=0;
  const detailPaths:string[]=[];
  window.fetch=async(url,init)=>{
+  fetchCalls++;
   const path=String(url);check(path.startsWith("/api/")&&(!init?.method||init.method==="GET"),"unexpected request");
   check(new Headers(init?.headers).get("Authorization")==="Bearer "+token,"wrong native bearer");
   if(path==="/api/auth/companies")return Response.json({activeCompanyId:companyId,companies:[{id:companyId,role:"member"}]});
   if(path==="/api/academy/courses")return Response.json({data:{publication,courses:[{courseId,title:"Synthetic residential",sourceGroup:"Cleaning",lessonCount:3,verticalIds:["cleaning"]}]}});
-  if(path==="/api/academy/courses/residential/lessons")return Response.json({data:{courseId,lessons:["specialist","group","base"].map(id=>({id,title:id,moduleTitle:null,estimatedMinutes:1,prerequisites:[],learningOutcomes:[]}))}});
+  if(path==="/api/academy/courses/residential/lessons"&&listMode==="deny")return Response.json({error:"Synthetic list denied"},{status:403});
+  if(path==="/api/academy/courses/residential/lessons")return Response.json({data:{courseId,lessons:["specialist","group","base"].map(id=>({id,title:id,moduleTitle:id==="base"?"Shared foundation":"Synthetic "+id,estimatedMinutes:1,prerequisites:[],learningOutcomes:[]}))}});
   if(path==="/api/academy/courses/residential/prerequisites"){
    reads++;if(statusMode==="deny")return Response.json({error:"Synthetic denied"},{status:403});
    return Response.json({data:{courseId,publication:statusMode==="wrong"?"b".repeat(64):publication,enrolment:"ACTIVE",lessonCount:3,prerequisiteUnlockedLessonIds:["base"]}});
@@ -46,6 +48,18 @@ async function run(){
  await wait(()=>document.body.textContent?.includes("This lesson requires an active course enrolment and completed prerequisites"),"manual selected detail denial missing");
  await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"prerequisites",publication]});});
  check(nav().find(b=>b.textContent?.startsWith("specialist"))?.getAttribute("aria-pressed")==="true","refresh overwrote manual selection");
+ const search=document.querySelector('input[aria-label="Filter lesson titles or modules"]') as HTMLInputElement|null;
+ check(search&&!search.disabled,"current lesson filter unavailable");
+ const beforeFilter=fetchCalls;
+ const setSearch=async(value:string)=>{await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")!.set!.call(search,value);search.dispatchEvent(new Event("input",{bubbles:true}));});};
+ await setSearch("SHARED base");
+ await wait(()=>nav().length===1&&nav()[0].textContent?.startsWith("base"),"title/module filter did not narrow");
+ check(document.body.textContent?.includes("Selected lesson is outside current results."),"filtered selection notice missing");
+ check(detailPaths.at(-1)?.endsWith("/specialist"),"filter changed explicit detail selection");
+ await setSearch("");
+ await wait(()=>nav().length===3,"clear filter did not restore lessons");
+ check(nav().find(b=>b.textContent?.startsWith("specialist"))?.getAttribute("aria-pressed")==="true","filter overwrote selected lesson");
+ check(fetchCalls===beforeFilter,"local filtering made an API call");
  statusMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"prerequisites",publication]});});
  await wait(()=>document.body.textContent?.includes("Current prerequisite status unavailable"),"denial not shown");
  check(!document.body.textContent?.includes("1 of 3 lesson prerequisites unlocked"),"stale success remained after denial");
@@ -61,6 +75,12 @@ async function run(){
  detailMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base"]});});
  await wait(()=>document.body.textContent?.includes("This lesson requires an active course enrolment and completed prerequisites"),"current detail denial missing");
  check(!document.body.textContent?.includes("Company-specific records referenced")&&!document.body.textContent?.includes("equipment · assigned items"),"stale authorized metadata visible after denial");
+ listMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons"],exact:true});});
+ await wait(()=>search.disabled&&nav().length===0&&document.body.textContent?.includes("Current lesson list unavailable"),"list denial left stale filter results");
+ check(search.value==="","stale search shown after list denial");
+ listMode="valid";
+ await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons"],exact:true});});
+ await wait(()=>!search.disabled&&nav().length===3,"current list did not restore after verified read");
  check(reads>=3&&detailReads>0,"missing fixture requests");
  await act(async()=>root.unmount());client.clear();AuthStorage.clearAuth();
 }

@@ -204,13 +204,21 @@ test('direct staging start overrides inherited main and auth database values', {
     copyFileSync(START, join(dir, 'start-production.sh'));
     copyFileSync(HELPER, join(dir, 'scripts', 'staging-deployment-env.sh'));
     const fake = join(dir, 'node-bin');
-    writeFileSync(fake, '#!/bin/bash\nif [ "$1" = "-p" ]; then echo 22; else printf "%s\\n" "$DATABASE_URL" "$AUTH_DATABASE_URL" "$PORT"; fi\n', { mode: 0o755 });
-    const r = spawnSync('bash', [join(dir, 'start-production.sh')], { env: {
-      PATH: process.env.PATH, NODE_BIN: fake, DATABASE_URL: PROD_DB, AUTH_DATABASE_URL: PROD_DB,
-      ...stagingEnv({ STAGING_APP_DIR: dir }),
-    }, encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stderr);
-    assert.equal(r.stdout, STAGING_DB + '\n\n5050\n');
+    writeFileSync(fake, '#!/bin/bash\nif [ "$1" = "-p" ]; then version="${SYNTHETIC_NODE_VERSION:-22.13.0}"; if [[ "$2" == *split* ]]; then echo "${version%%.*}"; else echo "$version"; fi; else printf "%s\\n" "$DATABASE_URL" "$AUTH_DATABASE_URL" "$PORT"; fi\n', { mode: 0o755 });
+    for (const version of ['22.13.0', '22.22.1', '22.12.9', '22.0.0', '23.0.0', '22.13', 'invalid', '22.013.0']) {
+      const r = spawnSync('bash', [join(dir, 'start-production.sh')], { env: {
+        PATH: process.env.PATH, NODE_BIN: fake, DATABASE_URL: PROD_DB, AUTH_DATABASE_URL: PROD_DB,
+        SYNTHETIC_NODE_VERSION: version, ...stagingEnv({ STAGING_APP_DIR: dir }),
+      }, encoding: 'utf8' });
+      if (version === '22.13.0' || version === '22.22.1') {
+        assert.equal(r.status, 0, r.stderr);
+        assert.equal(r.stdout, STAGING_DB + '\n\n5050\n');
+      } else {
+        assert.notEqual(r.status, 0, version);
+        assert.equal(r.stdout, '', 'unsupported Node must not launch');
+        assert.match(r.stderr, /Node 22\.13\+ is required/);
+      }
+    }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

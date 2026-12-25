@@ -49,9 +49,30 @@ test('expired, future-dated and malformed cache cannot restore old title', () =>
 });
 
 test('provider applies normalization to both API and cached data without renaming the storage key', () => {
-  assert.match(provider, /app_name: normalizePlatformName\(parsed\.data\.app_name\)/);
-  assert.match(provider, /app_name: normalizePlatformName\(data\.app_name\)/);
+  assert.match(provider, /const projected = projectBranding\(parsed\.data\)/);
+  assert.match(provider, /const projected = projectBranding\(data\)/);
+  assert.match(provider, /app_name: normalizePlatformName\(row\.app_name\)/);
   assert.match(provider, /const CACHE_KEY = "agentlabs-branding:v3"/);
+});
+
+test('the common cache and API projection preserves valid custom branding, never renders malformed fields', () => {
+  const source = provider.match(/function projectBranding\([^]*?\r?\n\}/)?.[0];
+  assert.ok(source);
+  const project = runInNewContext(stripTypeScriptTypes(source) + '\nprojectBranding', {
+    normalizePlatformName: normalize,
+    defaultBranding: { app_tagline: '' },
+  });
+  const valid = project({ app_name: 'Configured cleaning', app_tagline: 'My company', theme_primary: '#abcdef' });
+  assert.equal(valid.app_name, 'Configured cleaning');
+  assert.equal(valid.app_tagline, 'My company');
+  assert.equal(valid.theme_primary, '#abcdef');
+  const malformed = project({ app_name: 12, app_tagline: { title: 'Bad' }, theme_primary: 5, logo_url: [] });
+  assert.equal(malformed.app_name, PLATFORM_UI_NAME);
+  assert.equal(malformed.app_tagline, '');
+  assert.equal(malformed.theme_primary, null);
+  assert.equal(malformed.logo_url, null);
+  assert.equal(project([]), null);
+  assert.equal(project(null), null);
 });
 
 test('primary login renders the configured platform name when either logo is absent', () => {
