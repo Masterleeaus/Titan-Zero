@@ -124,7 +124,7 @@ export function CompanySwitcher() {
       }
       queryClient.clear();
       // Do not leave the previous page mounted indefinitely after session rotation.
-      try { await withAuthDeadline(() => purgePwaCaches()); } catch { /* best-effort cache cleanup; the current session still needs a reload */ }
+      try { await withAuthDeadline(async () => { await purgePwaCaches(); }); } catch { /* best-effort cache cleanup; the current session still needs a reload */ }
       if (sameCandidate()) window.location.reload();
     } catch { if (sameOriginal()) failure(); }
     finally { companySwitchInFlight = false; if (mounted.current) setSwitching(null); }

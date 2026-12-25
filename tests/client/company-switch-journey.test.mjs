@@ -12,7 +12,7 @@ const handler=stripTypeScriptTypes(source.slice(start,end))+'\nswitchTo';
 const company='11111111-1111-1111-1111-111111111111',target='22222222-2222-2222-2222-222222222222',other='33333333-3333-3333-3333-333333333333';
 const actor='fixture-actor',jwt=(c,a=actor)=>'header.'+Buffer.from(JSON.stringify({companyId:c,userId:a})).toString('base64url')+'.fixture';
 const old=jwt(company),next=jwt(target),valid={token:next,expiresIn:900,companyId:target};
-async function scenario({initialTeam=null,initialToken=old,dataActive=company,companyId=target,preflightChange=false,change=null,body=valid,httpOk=true,throwRequest=false,tokenOk=true,expiryOk=true,partial=false,teamOnWrite=false,changeOnPurge=false,closeMenu=false,double=false,unconfirmed=false}={}){
+async function scenario({initialTeam=null,initialToken=old,dataActive=company,companyId=target,preflightChange=false,change=null,body=valid,httpOk=true,throwRequest=false,tokenOk=true,expiryOk=true,partial=false,teamOnWrite=false,changeOnPurge=false,purgeRejects=false,closeMenu=false,double=false,unconfirmed=false}={}){
  let current=initialToken,team=initialTeam,removals=0,queryClears=0,purges=0,reloads=0;
  const loading=[],requests=[],writes=[],expiries=[],toasts=[];
  const header=()=>team?'Bearer '+team:current?'Bearer '+current:null;
@@ -21,7 +21,7 @@ async function scenario({initialTeam=null,initialToken=old,dataActive=company,co
  setSwitching:v=>loading.push(v),AuthStorage:{getToken:()=>current,getTeamToken:()=>team,getAuthHeader:header,isSessionTimedOut:()=>false,setToken(v){writes.push(v);if(tokenOk||partial)current=v;if(teamOnWrite)team='new-team';return tokenOk;},setTokenExpiry(v){expiries.push(v);return expiryOk;},removeToken(){removals++;current=null;return true;}},
  workspaceIdentity,toast:v=>toasts.push(v),t:(k,o)=>o?.defaultValue??k,ensureValidToken:async()=>{if(preflightChange)current='new-native';return true;},
  withAuthDeadline:fn=>fn(new AbortController().signal),fetch:async(url,opts)=>{requests.push({url,headers:opts.headers,body:JSON.parse(opts.body),credentials:opts.credentials,redirect:opts.redirect});if(throwRequest)throw Error('fixture');return {ok:httpOk,json:async()=>{if(change==='native')current='new-native';if(change==='team')team='new-team';if(change==='logout')current=null;if(closeMenu)ctx.mounted.current=false;return body;}};},
- queryClient:{clear(){queryClears++;}},purgePwaCaches:async()=>{purges++;if(changeOnPurge)current='newer-native';},window:{location:{reload:()=>reloads++}},apiRequest:async(_method,url,body)=>{requests.push({url,body});return{json:async()=>valid};}};
+ queryClient:{clear(){queryClears++;}},purgePwaCaches:async()=>{purges++;if(changeOnPurge)current='newer-native';if(purgeRejects)throw Error('synthetic cache deadline');},window:{location:{reload:()=>reloads++}},apiRequest:async(_method,url,body)=>{requests.push({url,body});return{json:async()=>valid};}};
  const fn=runInNewContext(handler,ctx),pending=fn(companyId);if(double)await fn(companyId);await pending;
  assert.equal(ctx.companySwitchInFlight,false);
  return {current,team,removals,queryClears,purges,reloads,loading,requests,writes,expiries,toasts};
@@ -49,6 +49,7 @@ test('partial candidate token cleanup leaves a separate team session untouched',
 test('uncertain response is not automatically retried and changed post-purge session stays in place',async()=>{
  for(const options of [{throwRequest:true},{httpOk:false}]){const r=await scenario(options);assert.equal(r.requests.length,1);assert.equal(r.writes.length,0);assert.equal(r.reloads,0);}
  const changed=await scenario({changeOnPurge:true});assert.equal(changed.current,'newer-native');assert.equal(changed.reloads,0);assert.equal(changed.writes.length,1);
+ const bounded=await scenario({purgeRejects:true});assert.equal(bounded.purges,1);assert.equal(bounded.reloads,1);
 });
 test('menu and actor-keyed company discovery are tied to fresh native header and deadline',()=>{
  assert.match(source,/let companySwitchInFlight = false/);
