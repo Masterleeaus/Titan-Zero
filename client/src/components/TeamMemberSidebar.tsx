@@ -33,6 +33,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from 'react-i18next';
 import { useBranding } from "@/components/BrandingProvider";
 import { TeamAuth } from "@/lib/team-auth";
+import { teamSidebarPresentation } from "@/lib/team-sidebar-presentation";
 import { Badge } from "@/components/ui/badge";
 
 interface PermissionActions {
@@ -171,7 +172,7 @@ export function TeamMemberSidebar() {
   const { setOpenMobile, isMobile } = useSidebar();
 
   // Fetch team member data and permissions
-  const { data: authData, isLoading } = useQuery<TeamAuthResponse>({
+  const { data: authData, isLoading, error, refetch } = useQuery<TeamAuthResponse>({
     queryKey: ["/api/team/auth/me"],
     queryFn: async () => {
       const token = TeamAuth.getToken();
@@ -196,17 +197,10 @@ export function TeamMemberSidebar() {
     window.location.href = "/team/login";
   };
 
-  if (isLoading || !authData) {
-    return null;
-  }
-
-  const { member, team, permissions } = authData;
-  const isAdminTeam = team.type === 'admin';
-  const memberName = member.firstName && member.lastName 
-    ? `${member.firstName} ${member.lastName}` 
-    : member.email;
-  const memberInitial = (member.firstName?.[0] || member.email[0] || 'T').toUpperCase();
-  const roleName = member.role?.name || 'Team Member';
+  const view = teamSidebarPresentation(authData);
+  if (isLoading) return <Sidebar><SidebarContent><p role="status" className="p-3 text-sm text-muted-foreground">Loading team navigation…</p></SidebarContent></Sidebar>;
+  if (error || !view) return <Sidebar><SidebarContent><div className="p-3 space-y-2"><p role="alert" className="text-sm">Team navigation is unavailable.</p><Button variant="outline" size="sm" onClick={() => void refetch()}>Retry</Button><Button variant="ghost" size="sm" onClick={handleLogout}>Sign out</Button></div></SidebarContent></Sidebar>;
+  const { memberName, memberInitial, email, roleName, teamName, isAdminTeam, permissions, permissionsIncomplete } = view;
 
   // Check if user has read permission in a section (any subsection with canRead)
   const hasSectionAccess = (sectionId: string): boolean => {
@@ -336,13 +330,14 @@ export function TeamMemberSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="group-data-[collapsible=icon]:px-0 px-2 py-1">
+        {permissionsIncomplete && <div className="p-2 space-y-2 group-data-[collapsible=icon]:hidden"><p role="alert" className="text-xs text-muted-foreground">Some team permissions are unavailable.</p><Button variant="outline" size="sm" onClick={() => void refetch()}>Retry</Button></div>}
         {/* Team Member Badge */}
         <div className="mx-2 my-2 group-data-[collapsible=icon]:hidden">
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20">
             <Shield className="h-4 w-4 text-primary" />
             <div className="flex flex-col">
               <span className="text-xs font-medium">{isAdminTeam ? 'Admin Team' : 'Team Member'}</span>
-              <span className="text-[10px] text-muted-foreground">{team.name}</span>
+              <span className="text-[10px] text-muted-foreground">{teamName}</span>
             </div>
           </div>
         </div>
@@ -535,7 +530,7 @@ export function TeamMemberSidebar() {
           <DropdownMenuContent align="end" className="w-56">
             <div className="px-2 py-1.5">
               <p className="text-sm font-medium">{memberName}</p>
-              <p className="text-xs text-muted-foreground">{member.email}</p>
+              <p className="text-xs text-muted-foreground">{email}</p>
               <Badge variant="secondary" className="mt-1 text-xs">{roleName}</Badge>
             </div>
             <DropdownMenuSeparator />
