@@ -249,13 +249,17 @@ export default function LoginPage() {
     }
     const registerData = { ...registerForm.getValues() };
     const otpCode = registerOtpCode;
-    const originalNativeToken = AuthStorage.getToken();
-    const originalTeamToken = AuthStorage.getTeamToken();
-    if (originalNativeToken || originalTeamToken) {
+    let scope: ReturnType<typeof AuthStorage.captureNativeLoginState>;
+    try { scope = AuthStorage.captureNativeLoginState(); }
+    catch {
+      toast({ title: t("loginPage.errors.genericError"), description: "Your browser could not verify the current session. Please try again.", variant: "destructive" });
+      return;
+    }
+    if (scope.native !== null || scope.team !== null) {
       toast({ title: t("loginPage.errors.genericError"), description: t("loginPage.errors.signupExistingSession", { defaultValue: "Sign out of the existing session before creating another account." }), variant: "destructive" });
       return;
     }
-    const sameSession = () => AuthStorage.getToken() === originalNativeToken && AuthStorage.getTeamToken() === originalTeamToken;
+    const sameSession = () => AuthStorage.isNativeLoginStateCurrent(scope);
     signupInFlight.current = true;
     const lifecycle = new AbortController();
     signupLifecycle.current = lifecycle;
@@ -281,6 +285,7 @@ export default function LoginPage() {
     };
     try {
       const verified = await withAuthDeadline(async signal => {
+        if (!sameSession()) throw new AuthUnavailableError();
         const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", signal, body: JSON.stringify({ email: registerData.email, otpCode }) });
         return { response, body: response.ok ? await response.json() : null };
       }, undefined, lifecycle.signal);
@@ -295,44 +300,30 @@ export default function LoginPage() {
         requestFreshCode();
         return;
       }
-      registrationSent = true;
       const registered = await withAuthDeadline(async signal => {
+        if (!sameSession()) throw new AuthUnavailableError();
+        registrationSent = true;
         const response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", signal, body: JSON.stringify({ email: registerData.email, password: registerData.password, name: registerData.name, signupProof, ...(registerData.companyName.trim() ? { companyName: registerData.companyName.trim() } : {}) }) });
         return { response, body: response.ok ? await response.json() : null };
       }, undefined, lifecycle.signal);
       if (lifecycle.signal.aborted) return;
       const result = registered.body;
-      if (!registered.response.ok || !result || result.success === false || result.twoStepRequired === true || typeof result.token !== "string" || !result.token || typeof result.user?.id !== "string" || !result.user.id || typeof result.user.name !== "string" || typeof result.user.email !== "string" || result.user.email.trim().toLowerCase() !== registerData.email.trim().toLowerCase() || result.user.role !== "user" || typeof result.expiresIn !== "number" || !Number.isFinite(result.expiresIn) || result.expiresIn <= 0) {
-        recoverSignIn(false);
-        return;
-      }
+      let session: ReturnType<typeof verifiedPasswordSession>;
+      try {
+        if (!registered.response.ok || !result || result.success === false) throw new AuthUnavailableError();
+        session = verifiedPasswordSession(result, registerData.email);
+        if (session.user.role !== "user") throw new AuthUnavailableError();
+      } catch { recoverSignIn(false); return; }
       accountConfirmed = true;
-      if (!sameSession()) {
-        recoverSignIn(true);
-        return;
-      }
-      let saved = false;
-      try { saved = AuthStorage.setAuthData(result.token, result.user, result.refreshToken, result.expiresIn); }
-      catch { /* Recover from a partially persisted session below. */ }
-      if (!saved || AuthStorage.getToken() !== result.token || AuthStorage.getTeamToken() !== originalTeamToken) {
-        // Do not leave a candidate native token from a partial save, including
-        // when a concurrent team session takes priority over the bearer header.
-        if (AuthStorage.getToken() === result.token && originalNativeToken !== result.token) {
-          if (AuthStorage.getTeamToken()) {
-            AuthStorage.removeToken();
-            AuthStorage.removeUser();
-          } else {
-            AuthStorage.clearAuth();
-          }
-        }
-        recoverSignIn(true);
-        return;
-      }
-      clearConsumedCode();
-      queryClient.clear();
-      toast({ title: t("loginPage.toasts.registrationSuccess"), description: t("loginPage.toasts.welcomeUser", { name: result.user.name }) });
+      if (!sameSession()) { recoverSignIn(true); return; }
+      const committed = AuthStorage.persistGuestNativeLogin(session.token, session.user, session.expiresIn, scope);
+      if (!committed) { recoverSignIn(true); return; }
       const roleRedirect = frontDeskIntentDestination(window.location.search) ?? "/app";
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
+      clearConsumedCode();
+      queryClient.clear();
+      if (!AuthStorage.isNativeLoginStateCurrent(committed)) { recoverSignIn(true); return; }
+      toast({ title: t("loginPage.toasts.registrationSuccess"), description: t("loginPage.toasts.welcomeUser", { name: session.user.name }) });
       window.location.assign(redirectPath);
     } catch {
       if (lifecycle.signal.aborted) return;

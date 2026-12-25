@@ -97,12 +97,93 @@ function safeRemoveItem(key: string): boolean {
  * AuthStorage provides a centralized interface for managing authentication tokens
  * and related user data in localStorage.
  */
+export type NativeLoginSnapshot = Readonly<{
+  native: string | null;
+  team: string | null;
+  user: string | null;
+  expiry: string | null;
+  activity: string | null;
+  teamMember: string | null;
+  teamData: string | null;
+  teamPermissions: string | null;
+}>;
+
 export const AuthStorage = {
   // Strict authentication reads for a sign-in transaction: inaccessible is not guest.
   captureLoginTokens(): { native: string | null; team: string | null } {
     const storage = window.localStorage;
     return { native: storage.getItem(STORAGE_KEYS.AUTH_TOKEN), team: storage.getItem(STORAGE_KEYS.TEAM_TOKEN) };
   },
+  captureNativeLoginState(): NativeLoginSnapshot {
+    const storage = window.localStorage;
+    return {
+      native: storage.getItem(STORAGE_KEYS.AUTH_TOKEN),
+      team: storage.getItem(STORAGE_KEYS.TEAM_TOKEN),
+      user: storage.getItem(STORAGE_KEYS.USER),
+      expiry: storage.getItem(STORAGE_KEYS.TOKEN_EXPIRY),
+      activity: storage.getItem(STORAGE_KEYS.LAST_ACTIVITY),
+      teamMember: storage.getItem(STORAGE_KEYS.TEAM_MEMBER),
+      teamData: storage.getItem(STORAGE_KEYS.TEAM_DATA),
+      teamPermissions: storage.getItem(STORAGE_KEYS.TEAM_PERMISSIONS),
+    };
+  },
+
+  isNativeLoginStateCurrent(snapshot: NativeLoginSnapshot): boolean {
+    try {
+      const current = this.captureNativeLoginState();
+      return (Object.keys(snapshot) as (keyof NativeLoginSnapshot)[]).every(key => current[key] === snapshot[key]);
+    } catch { return false; }
+  },
+
+  // Commit only a still-current guest snapshot. The token is written last,
+  // and uncertain or foreign metadata never authorizes a blanket clear.
+  persistGuestNativeLogin(token: string, user: StoredUser, expiresIn: number, snapshot: NativeLoginSnapshot): NativeLoginSnapshot | null {
+    if (snapshot.native !== null || snapshot.team !== null) return null;
+    const now = Date.now();
+    const expiry = now + expiresIn * 1000;
+    if (!Number.isFinite(expiry) || expiresIn <= 0) return null;
+    let storage: Storage;
+    let encodedUser: string;
+    try { storage = window.localStorage; encodedUser = JSON.stringify(user); } catch { return null; }
+    if (typeof encodedUser !== "string") return null;
+    const fields: [string, keyof NativeLoginSnapshot][] = [
+      [STORAGE_KEYS.AUTH_TOKEN, "native"], [STORAGE_KEYS.TEAM_TOKEN, "team"],
+      [STORAGE_KEYS.USER, "user"], [STORAGE_KEYS.TOKEN_EXPIRY, "expiry"], [STORAGE_KEYS.LAST_ACTIVITY, "activity"],
+      [STORAGE_KEYS.TEAM_MEMBER, "teamMember"], [STORAGE_KEYS.TEAM_DATA, "teamData"], [STORAGE_KEYS.TEAM_PERMISSIONS, "teamPermissions"],
+    ];
+    const baseline = new Map(fields.map(([key, field]) => [key, snapshot[field]]));
+    const expected = new Map(baseline);
+    const touched: string[] = [];
+    const owned = () => fields.every(([key]) => storage.getItem(key) === expected.get(key));
+    const write = (key: string, value: string | null) => {
+      if (value === null) storage.removeItem(key); else storage.setItem(key, value);
+      expected.set(key, value);
+    };
+    const committed = { ...snapshot, native: token, user: encodedUser, expiry: expiry.toString(), activity: now.toString() };
+    try {
+      if (!owned()) return null;
+      const writes: [string, string][] = [
+        [STORAGE_KEYS.USER, committed.user], [STORAGE_KEYS.TOKEN_EXPIRY, committed.expiry],
+        [STORAGE_KEYS.LAST_ACTIVITY, committed.activity], [STORAGE_KEYS.AUTH_TOKEN, token],
+      ];
+      for (const [key, value] of writes) {
+        if (!owned()) throw new Error("Session changed");
+        write(key, value);
+        touched.push(key);
+      }
+      if (!owned()) throw new Error("Session changed");
+      return committed;
+    } catch {
+      for (const key of touched.reverse()) {
+        try {
+          if (!owned()) break;
+          write(key, baseline.get(key) ?? null);
+        } catch { break; }
+      }
+      return null;
+    }
+  },
+
   /**
    * Retrieves the stored authentication token.
    * @returns The auth token if present, or null if not found or on error.

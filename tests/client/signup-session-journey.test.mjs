@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { register } from 'tsx/esm/api';
+
+register();
+const { AuthUnavailableError } = await import('../../client/src/lib/auth-transport.ts');
+const { verifiedPasswordSession } = await import('../../client/src/lib/password-login-flow.ts');
 
 const source=readFileSync(new URL('../../client/src/pages/LoginPage.tsx',import.meta.url),'utf8');
 const start=source.indexOf('  const handleVerifyAndRegister ='),end=source.indexOf('  const handleBackToRegisterDetails',start);
@@ -14,8 +19,18 @@ async function scenario({verifyStatus=200,verifyBody={success:true,signupProof:p
   const calls=[],writes=[],nav=[],views=[],toasts=[],resend=[],clears=[];
   let native=initialNative,team=initialTeam;
   const header=()=>team?'Bearer '+team:native?'Bearer '+native:null;
+  const snapshot=()=>({native,team,user:null,expiry:null,activity:null,teamMember:null,teamData:null,teamPermissions:null});
+  const current=scope=>Object.entries(scope).every(([key,value])=>snapshot()[key]===value);
   const ctx={signupInFlight:{current:false},signupLifecycle:{current:null},AbortController,isLoading:false,registerOtpCode:'123456',registerForm:{getValues:()=>details},setIsLoading(){},setUserName(){},setPendingRedirect(){},setShowLoadingAnimation(){},t:(k,o)=>o?.defaultValue??k,toast:v=>toasts.push(v),
-    AuthStorage:{getAuthHeader:header,getToken:()=>native,getTeamToken:()=>team,setAuthData(...args){writes.push(args);if(storage==='partial'||storage==='ok')native=args[0];if(storage==='foreign'){native='unrelated';return true;}if(teamAppearsAt==='save')team='new-team';return storage==='ok';},clearAuth(){clears.push('auth');native=null;},removeToken(){clears.push('native-token');native=null;},removeUser(){clears.push('native-user');}},
+    AuthUnavailableError,verifiedPasswordSession,
+    AuthStorage:{captureNativeLoginState:snapshot,isNativeLoginStateCurrent:current,persistGuestNativeLogin(token,user,expiresIn,scope){
+      writes.push([token,user,expiresIn,scope]);
+      if(!current(scope))return null;
+      if(storage==='foreign'){native='unrelated';return null;}
+      if(teamAppearsAt==='save'){team='new-team';return null;}
+      if(storage!=='ok')return null;
+      native=token;return snapshot();
+    }},
     loginForm:{setValue(){}},setRegisterOtpCode(){},setOtpTimer:v=>resend.push(v),setCanResendOtp(){},setActiveView:v=>views.push(v),queryClient:{clear(){clears.push('query');}},frontDeskIntentDestination:()=>undefined,pendingInviteRedirect:()=>undefined,
     window:{location:{search:'',assign:path=>nav.push(path)}},withAuthDeadline:(fn,_timeout,signal)=>fn(signal??new AbortController().signal),
     fetch:async(url,init)=>{
@@ -49,7 +64,7 @@ test('blocked and partial browser session storage never shows registration succe
     assert.deepEqual(r.nav,[]);
     assert.deepEqual(r.views,['login']);
     assert.match(r.toasts.at(-1).description,/account was created/);
-    assert.equal(r.clears.includes('auth'),storage==='partial');
+    assert.deepEqual(r.clears,[]);
     assert.equal(r.header,storage==='foreign'?'Bearer unrelated':null);
   }
 });
@@ -74,7 +89,7 @@ test('independent native/team sessions are never silently overwritten, including
   for(const teamAppearsAt of ['verify','register']){
     const r=await scenario({teamAppearsAt});assert.equal(r.calls.length,teamAppearsAt==='verify'?1:2);assert.equal(r.writes.length,0);assert.equal(r.team,'new-team');assert.deepEqual(r.nav,[]);}
   for(const storage of ['ok','partial']){
-    const r=await scenario({teamAppearsAt:'save',storage});assert.equal(r.writes.length,1);assert.equal(r.native,null);assert.equal(r.team,'new-team');assert.deepEqual(r.clears,['native-token','native-user']);assert.deepEqual(r.nav,[]);}
+    const r=await scenario({teamAppearsAt:'save',storage});assert.equal(r.writes.length,1);assert.equal(r.native,null);assert.equal(r.team,'new-team');assert.deepEqual(r.clears,[]);assert.deepEqual(r.nav,[]);}
 });
 test('unmounted signup attempt cannot persist or navigate on late reply',async()=>{
   for(const abortAt of ['verify','register']){
