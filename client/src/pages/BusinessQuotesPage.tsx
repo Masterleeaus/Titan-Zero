@@ -10,9 +10,9 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { customerPath, customerSearchPath, propertiesPath, scopedRows, canRemoveCustomer, type Customer, type Property } from "@/lib/customer-directory";
+import { customerPath, customerSearchPath, propertiesPath, scopedRows, canRemoveCustomer, type Customer, type CustomerDetail, type Property } from "@/lib/customer-directory";
 import { servicesPath, rateText, type Service } from "@/lib/business-service-form";
-import { quotesPath, multilineQuotesPath, quotePath, emptyQuote, quotePayload, multilineQuotePayload, quoteActions, canCreateLinkedJob, canConfirmQuoteStatus, jobTitle, quoteMoney, quoteDetailPath, checkedReissuePreview, type ReissuePreview, quoteRetryKey, readQuoteRetry, clearQuoteRetry, executeQuoteAttempt, type Quote, type QuoteFields, type QuoteLineFields, type QuoteRequest, type QuoteStatus } from "@/lib/business-quote-form";
+import { quotesPath, multilineQuotesPath, quotePath, emptyQuote, quotePayload, multilineQuotePayload, quoteActions, canCreateLinkedJob, canConfirmQuoteStatus, jobTitle, quoteMoney, quoteDetailPath, checkedReissuePreview, checkedQuoteOwnerContext, quoteOwnerReviewMatches, checkedQuoteJobReceipt, type ReissuePreview, quoteRetryKey, readQuoteRetry, clearQuoteRetry, executeQuoteAttempt, type Quote, type QuoteFields, type QuoteLineFields, type QuoteRequest, type QuoteStatus } from "@/lib/business-quote-form";
 
 type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; name: string | null; role: string | null }> };
 type Operation = { kind: "create"; request: QuoteRequest; retry: boolean } | { kind: "status"; id: string; status: Exclude<QuoteStatus,"draft"> } | { kind: "job"; id: string; title: string } | {kind:"reissue";id:string;version:number};
@@ -113,6 +113,7 @@ function QuoteForm({ companyId, actorId, submit, pending, busy, retry, discard }
 function QuoteDetails({ quote, actorId, busy, perform, select }: { quote: Quote; actorId:string; busy: boolean; perform: (op: Operation) => void; select:(id:string)=>void }) {
   const [title,setTitle]=useState(quote.serviceName??quote.multilineSnapshot?.lines.map(l=>l.serviceName).join(", ").slice(0,200)??"");
   const [confirm,setConfirm]=useState<Exclude<QuoteStatus,"draft">|null>(null);
+  const [confirmContext,setConfirmContext]=useState<string|null>(null);
   const [reissueReview,setReissueReview]=useState<ReissuePreview|null>(null);
   const [error,setError]=useState<Error|null>(null);
   const amount=(cents:number)=>quoteMoney(cents,quote.currency);
@@ -120,12 +121,17 @@ function QuoteDetails({ quote, actorId, busy, perform, select }: { quote: Quote;
     queryFn:async()=>checkedReissuePreview((await read<{data:ReissuePreview}>(quotePath(quote.id,"reissue"),{companyId:quote.companyId,actorId})).data,quote),retry:false});
   const reissueCurrent=!!reissueReview&&preview.isSuccess&&!preview.isFetching&&preview.data.eligible&&
     preview.data.latestQuoteId===quote.id&&JSON.stringify(preview.data)===JSON.stringify(reissueReview);
-  const stale=!!quote.bookingId&&!quote.workOrderId&&(!preview.isSuccess||preview.isFetching||preview.data.bookingStatus!=="confirmed"||preview.data.bookingVersion!==quote.bookingVersion||preview.data.latestQuoteId!==quote.id);
-  const customer=useQuery({...canonicalLookup,queryKey:["quote-customer-detail",quote.companyId,actorId,quote.clientId],queryFn:async()=>{const q=scopedRows([(await read<{data:Customer}>(customerPath(quote.clientId),{companyId:quote.companyId,actorId})).data],quote.companyId)[0];if(q.id!==quote.clientId)throw new Error("Customer changed unexpectedly.");return q;},retry:false});
+  const bookingStale=!!quote.bookingId&&!quote.workOrderId&&(!preview.isSuccess||preview.isFetching||preview.data.bookingStatus!=="confirmed"||preview.data.bookingVersion!==quote.bookingVersion||preview.data.latestQuoteId!==quote.id);
+  const customer=useQuery({...canonicalLookup,queryKey:["quote-customer-detail",quote.companyId,actorId,quote.clientId,quote.propertyId],queryFn:async()=>checkedQuoteOwnerContext(quote,(await read<{data:CustomerDetail}>(customerPath(quote.clientId),{companyId:quote.companyId,actorId})).data),retry:false});
+  const context=customer.isSuccess&&customer.isFetchedAfterMount&&!customer.isFetching?customer.data:null;
+  const stale=bookingStale||!context;
+  const contextKey=context?JSON.stringify(context):null;
+  const confirmationStale=(confirm==="sent"||confirm==="approved")&&!quoteOwnerReviewMatches(confirmContext,context);
   return <Card className="space-y-4 p-4 md:p-6">
     <div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-semibold">{quote.serviceName??(quote.multilineSnapshot?"Multi-service quote":"Existing quote")}</h2><span className="capitalize">{quote.status}</span></div>
-    <p className="text-sm">{customer.isSuccess ? customer.data.name : "Customer "+quote.clientId}</p><ErrorNotice error={customer.error}/>
-    {customer.isSuccess&&!customer.isFetching&&<BusinessRecordLink kind="customer" id={quote.clientId} companyId={quote.companyId} disabled={busy}/> }
+    <p className="text-sm">{context?.customerName??"Customer "+quote.clientId}</p><ErrorNotice error={customer.error}/>
+    {context&&<BusinessRecordLink kind="customer" id={quote.clientId} companyId={quote.companyId} disabled={busy}/> }
+    {context?<p className="text-sm">Service property: {context.property?`${context.property.name?context.property.name+" — ":""}${context.property.address}${context.property.locality?", "+context.property.locality:""} (reference ${context.property.id})`:"No property selected"}</p>:<div className="space-y-1"><p role="status" className="text-sm">{customer.isFetching?"Checking customer and service property…":"Customer or service property unverified. Review the customer record before recording send or approval or creating a job."}</p><Button type="button" variant="outline" disabled={busy||customer.isFetching} onClick={()=>void customer.refetch()}>Refresh customer and property</Button></div>}
     <p className="text-xs break-all text-muted-foreground">Quote {quote.id}</p>
     <dl className="grid grid-cols-2 gap-2 text-sm"><dt>Subtotal</dt><dd className="text-right">{amount(quote.subtotalCents)}</dd><dt>Tax</dt><dd className="text-right">{amount(quote.taxCents)}</dd><dt className="font-semibold">Total</dt><dd className="text-right font-semibold">{amount(quote.totalCents)}</dd></dl>
     {quote.multilineSnapshot&&<div className="space-y-2"><h3 className="font-medium">Saved service lines</h3>{quote.multilineSnapshot.lines.map(l=><div key={l.id} className="rounded border p-3 text-sm"><div className="flex justify-between gap-2"><span>{l.quantity} × {l.serviceName}</span><strong>{amount(l.totalMinor)}</strong></div><p>{l.durationMinutes} minutes per unit · Tax {amount(l.taxMinor)}</p><p>Discounts {amount(l.lineDiscountMinor+l.quoteDiscountMinor)}</p></div>)}</div>}
@@ -141,7 +147,7 @@ function QuoteDetails({ quote, actorId, busy, perform, select }: { quote: Quote;
         {preview.data.latestQuoteId!==quote.id?<Button variant="outline" disabled={busy} onClick={()=>select(preview.data.latestQuoteId)}>View latest quote</Button>:
           preview.data.eligible?<><p>Current slot: {new Date(preview.data.startsAt).toLocaleString()} – {new Date(preview.data.endsAt).toLocaleString()} · {quoteMoney(preview.data.priceCents??-1,preview.data.currency)} before tax.</p>
             {!reissueReview&&<Button disabled={busy||preview.isFetching} onClick={()=>setReissueReview(preview.data)}>Review replacement draft</Button>}</>:
-          stale?<p>Booking changed or is unavailable. Reconcile before continuing.</p>:null}
+          bookingStale?<p>Booking changed or is unavailable. Reconcile before continuing.</p>:null}
       </>}
       {reissueReview&&<div role="group" aria-label="Confirm replacement draft" className="space-y-2 rounded border p-3">
         <p className="text-sm">Create a new draft for this booking version, retaining the previous notes and tax rate but no expiry? The previous quote stays in history. Fresh customer approval is required before creating a job.</p>
@@ -157,7 +163,7 @@ function QuoteDetails({ quote, actorId, busy, perform, select }: { quote: Quote;
       </div>}
       <Button variant="outline" disabled={busy||preview.isFetching} onClick={()=>void preview.refetch()}>Refresh booking status</Button>
     </div>}
-    {confirm ? <div className="space-y-3 rounded border p-3"><p className="text-sm">{confirm==="sent"?"Confirm you have shared this quote with the customer outside Titan Zero.":confirm==="approved"?"Confirm the customer has actually approved this quote.":confirm==="declined"?"Confirm the customer declined this quote.":"Confirm this quote has expired."}</p><div className="flex gap-2"><Button disabled={!canConfirmQuoteStatus(quote,confirm,busy,stale)} onClick={()=>{if(!canConfirmQuoteStatus(quote,confirm,busy,stale))return;perform({kind:"status",id:quote.id,status:confirm});setConfirm(null);}}>Confirm</Button><Button variant="outline" disabled={busy} onClick={()=>setConfirm(null)}>Cancel</Button></div></div>:<div className="flex flex-wrap gap-2">{quoteActions(quote).map(status=><Button variant="outline" key={status} disabled={!canConfirmQuoteStatus(quote,status,busy,stale)} onClick={()=>{if(canConfirmQuoteStatus(quote,status,busy,stale))setConfirm(status);}}>{actionLabels[status]}</Button>)}</div>}
+    {confirm ? <div className="space-y-3 rounded border p-3"><p className="text-sm">{confirm==="sent"?"Confirm you have shared this quote with the customer outside Titan Zero.":confirm==="approved"?"Confirm the customer has actually approved this quote.":confirm==="declined"?"Confirm the customer declined this quote.":"Confirm this quote has expired."}</p><div className="flex gap-2">{confirmationStale&&<p role="alert">Customer or property changed since review. Cancel and confirm again.</p>}<Button disabled={confirmationStale||!canConfirmQuoteStatus(quote,confirm,busy,stale)} onClick={()=>{if(confirmationStale||!canConfirmQuoteStatus(quote,confirm,busy,stale))return;perform({kind:"status",id:quote.id,status:confirm});setConfirm(null);}}>Confirm</Button><Button variant="outline" disabled={busy} onClick={()=>setConfirm(null)}>Cancel</Button></div></div>:<div className="flex flex-wrap gap-2">{quoteActions(quote).map(status=><Button variant="outline" key={status} disabled={!canConfirmQuoteStatus(quote,status,busy,stale)} onClick={()=>{if(canConfirmQuoteStatus(quote,status,busy,stale)){setConfirmContext(contextKey);setConfirm(status);}}}>{actionLabels[status]}</Button>)}</div>}
     {quote.status==="approved"&&(quote.workOrderId?<div className="flex flex-wrap items-center gap-2"><p className="text-sm">Linked work order</p><BusinessRecordLink kind="job" id={quote.workOrderId} companyId={quote.companyId} disabled={busy}/>{!busy&&invoiceQuoteHref(quote.id,quote.companyId)&&<a className="text-sm underline" href={invoiceQuoteHref(quote.id,quote.companyId)!}>Review invoicing</a>}</div>:<form className="space-y-3 border-t pt-4" onSubmit={e=>{e.preventDefault();setError(null);try{if(canCreateLinkedJob(quote,busy,stale))perform({kind:"job",id:quote.id,title:jobTitle(title)});}catch(err){setError(err instanceof Error?err:new Error("Invalid title"));}}}><Label className="grid gap-2">Job title<Input required maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></Label><ErrorNotice error={error}/><Button type="submit" disabled={!canCreateLinkedJob(quote,busy,stale)}>Create linked job</Button></form>)}
   </Card>;
 }
@@ -206,7 +212,13 @@ function Workspace({companyId,actorId}:Scope) {
       if(op.kind==="status"){
         const body=await(await apiRequest("PATCH",quotePath(op.id,"status"),{status:op.status},{expectedCompanyId:companyId,expectedActorId:actorId})).json() as {data:Quote};
         const q=scopedRows([body.data],companyId)[0];if(q.id!==op.id)throw new Error("Quote changed unexpectedly.");
-      }else{await apiRequest("POST",quotePath(op.id,"job"),{title:op.title},{expectedCompanyId:companyId,expectedActorId:actorId});}
+      }else{
+        const response=await(await apiRequest("POST",quotePath(op.id,"job"),{title:op.title},{expectedCompanyId:companyId,expectedActorId:actorId})).json() as {data:unknown};
+        authorize(scope);
+        const current=await read<{data:Quote}>(quoteDetailPath(op.id),scope).then(result=>result.data).catch(()=>{throw Error("Job may have been created but its receipt could not be verified. Refresh the quote before retrying.");});
+        const receipt=checkedQuoteJobReceipt(response.data,current,{id:op.id,companyId});
+        return {id:op.id,warning:receipt.created?"Linked job created and verified.":"Existing linked job verified; no duplicate created."};
+      }
       authorize(scope);
       return {id:op.id,warning:null};
     },
