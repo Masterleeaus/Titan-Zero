@@ -126,7 +126,7 @@ const pages: Page[] = [
     eyebrow: "Cleaning staff learning and AI knowledge",
     title: "Cleaning staff training, with AI grounded in the course knowledge.",
     description: "Explore role-relevant cleaning training and the use of approved curriculum as a bounded source for AI guidance.",
-    intro: "The cleaning learning programme includes 23 course tracks: 15 core cleaning courses and eight adjacent services. AI course access follows publication, role permissions and verified feature access. Learning completion is not a licence or competency certification.",
+    intro: "The cleaning learning programme includes 23 course tracks: 15 core cleaning courses and eight adjacent services. AI course access follows publication, role permissions and verified feature access. Learning access and prerequisite unlocking are not a licence or competency certification.",
     actionLabel: "Explore cleaning workflows",
     actionHref: "/cleaning",
     sections: [
@@ -167,14 +167,14 @@ const pages: Page[] = [
       },
       {
         title: "What staff training includes",
-        description: "Staff learn through structured instruction, practice and assessment tailored to the service they deliver.",
+        description: "Staff access structured lesson guidance and practical learning resources for the service they deliver, subject to current course enrolment and prerequisites.",
         points: [
           "Course lessons organised into modules and service-specific learning outcomes.",
           "Practical procedures, worked examples and guided practice for the relevant service context.",
-          "Knowledge checks with explanations and trainer-only answer keys.",
-          "Practical assessment criteria, evidence requirements and trainer feedback where the course includes them.",
+          "Prerequisite status helps enrolled learners see which lessons are unlocked; it is not a completion record.",
+          "Practical assessment and evidence requirements need separate qualified human review.",
           "Clear limits and escalation points for specialist, elevated, healthcare and equipment-related work.",
-          "Course completion and competency records supported by clear assessment evidence and trainer feedback."
+          "Course material does not certify practical competence or grant work eligibility."
         ]
       },
       {
