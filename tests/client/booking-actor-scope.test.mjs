@@ -18,7 +18,8 @@ test("the existing booking workspace propagates the pinned actor to all booking 
  const initial=source("components/business/InitialCalendarSetup.tsx");
  for(const key of ["booking-calendars","booking-services","booking-staff","booking-list","booking-availability"])assert.ok(page.includes('queryKey:["'+key+'",companyId,actorId'));
  assert.ok(page.includes("expectedActorId:actorId,idempotencyKey:op.key"));
- assert.ok(page.includes('key={active.id+":"+actorId}'));
+ assert.ok(page.includes('key={membership.companyId+":"+membership.actorId}'));
+ assert.ok(page.includes('companyId={membership.companyId} actorId={membership.actorId}'));
  assert.ok(page.includes("if(!scopeValid)return"));
  assert.ok(page.includes("<InitialCalendarSetup companyId={companyId} actorId={actorId}"));
  assert.ok(staff.includes("expectedActorId:actorId"));

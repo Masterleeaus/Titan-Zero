@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { loadNewServiceDraft,saveNewServiceDraft,clearNewServiceDraft,type NewServiceDraft } from "@/lib/initial-service-draft";
 import { AuthStorage } from "@/lib/auth-storage";
-import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
 import { InitialCalendarSetup } from "@/components/business/InitialCalendarSetup";
 import {seedCalendarDraft,type CalendarDraft} from "@/lib/initial-calendar-draft";
 import { BusinessSetupReview } from "@/components/business/BusinessSetupReview";
@@ -11,18 +11,17 @@ import { StarterServiceSuggestions } from "@/components/business/StarterServiceS
 import CleaningScopeWorkspace from "@/components/cleaning-scope/CleaningScopeWorkspace";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useBusinessManagerMembership } from "@/hooks/useWorkspaceNavigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { scopedRows, canRemoveCustomer } from "@/lib/customer-directory";
+import { scopedRows } from "@/lib/customer-directory";
 import { servicesPath, servicePath, emptyService, serviceFields, servicePayload, rateText, type Service, type ServiceFields } from "@/lib/business-service-form";
 
-type CompanyList = { activeCompanyId: string | null; companies: Array<{ id: string; name: string | null; role: string | null }> };
 type Edit = { id: string; version: number } | null;
 type Save = { edit: Edit; fields: ServiceFields; creationId?: string };
-async function read<T>(path: string): Promise<T> { return (await apiRequest("GET", path)).json() as Promise<T>; }
 function ErrorNotice({ error }: { error: unknown }) {
   return error ? <p role="alert" className="rounded border border-destructive p-3 text-sm text-destructive">{error instanceof Error ? error.message : "Request failed."}</p> : null;
 }
@@ -164,12 +163,10 @@ function Catalogue({ companyId, actorId }: { companyId: string; actorId: string 
   </div>;
 }
 export default function BusinessServicesPage() {
-  const companies=useQuery({queryKey:["/api/auth/companies"],queryFn:()=>read<CompanyList>("/api/auth/companies"),retry:false,refetchOnMount:"always"});
-  if (companies.isPending) return <p role="status">Checking company…</p>;
-  if (companies.isError) return <div className="space-y-3"><ErrorNotice error={companies.error}/><Button onClick={()=>void companies.refetch()}>Try again</Button></div>;
-  const active=companies.data?.companies.find(c=>c.id===companies.data?.activeCompanyId);
-  if (!active || !canRemoveCustomer(active.role)) return <p role="alert">A company owner or administrator is required to manage services.</p>;
-  let actorId:string;
-  try{actorId=workspaceActorId(AuthStorage.getAuthHeader(),active.id);}catch{return <p role="alert">Your company or user session changed. Reload Services.</p>;}
-  return <Catalogue key={active.id+":"+actorId} companyId={active.id} actorId={actorId}/>;
+  const {membership,retry}=useBusinessManagerMembership();
+  if(membership.state==="loading")return <p role="status">Checking company…</p>;
+  if(membership.state==="unavailable")return <div className="space-y-3"><p role="alert">Company membership could not be verified.</p><Button onClick={()=>void retry()}>Try again</Button></div>;
+  if(membership.state==="denied")return <p role="alert">A company owner or administrator is required to manage services.</p>;
+  if(membership.state!=="ready")return <p role="alert">Your company or user session changed. Reload Services.</p>;
+  return <Catalogue key={membership.companyId+":"+membership.actorId} companyId={membership.companyId} actorId={membership.actorId}/>;
 }
