@@ -7,6 +7,14 @@ export type Calendar = { id: number; name: string; timezone: string };
 export type Slot = { start: string; end: string };
 export type Booking = { id: string; calendarId: number; startsAt: string; endsAt: string; status: "confirmed" | "waitlisted" | "cancelled"; version: number; staffUserId: string | null; serviceId: string | null; serviceVersion: number | null; seriesId?: string | null; seriesIndex?: number | null; priceCents: number | null; currency: string | null };
 export type Selection = { calendarId: number; serviceId: string; staffUserId: string; from: string; to: string; durationMinutes: number };
+// Catalogue review is local UI state only; do not send the version to the availability or booking API.
+export type ReviewedSelection = Selection & { serviceVersion: number | null };
+export function reviewedSelectionMatches(s: ReviewedSelection, service: {id:string;version:number;durationMinutes:number;active:boolean}|undefined, move: Booking|null): boolean {
+  if(!service||!service.active||s.serviceId!==service.id)return false;
+  // A move preserves the existing appointment length, even when the catalogue has changed.
+  if(move)return s.serviceVersion===null&&move.serviceId===s.serviceId&&move.calendarId===s.calendarId&&move.staffUserId===s.staffUserId&&Date.parse(move.endsAt)-Date.parse(move.startsAt)===s.durationMinutes*60000;
+  return Number.isSafeInteger(s.serviceVersion)&&Number(s.serviceVersion)>0&&s.serviceVersion===service.version&&s.durationMinutes===service.durationMinutes;
+}
 export type Availability = { calendarId: number; timezone: string; durationMinutes: number; from: string; to: string; slots: Slot[] };
 export type Operation = { method: "POST" | "PATCH"; path: string; body: Record<string, unknown>; key: string };
 export type HoldRequest = { calendarId:number;staffUserId:string;startsAt:string;endsAt:string };
