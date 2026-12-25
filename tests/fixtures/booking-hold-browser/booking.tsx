@@ -142,7 +142,7 @@ async function run(){
  await change(labelField<HTMLSelectElement>("Staff","select"),"");
  check(button("Find available slots")?.disabled,"new booking without staff allowed");
  await click("Move");
- check(document.body.textContent?.includes("staff remains unassigned"),"unassigned move review missing");
+ check(document.body.textContent?.includes("Booking staff remains unassigned; any linked visit moves only if the server confirms it can be moved safely."),"unassigned move review missing");
  await click("Find available slots");
  await wait(()=>button("Confirm move"),"move slot unavailable");
  await change(labelField<HTMLSelectElement>("Available slot","select"),slot.start);

@@ -265,7 +265,7 @@ function Workspace({companyId,actorId}:{companyId:string;actorId:string}) {
           {services.isSuccess&&services.data.length===100&&<p className="text-xs text-muted-foreground">First 100 services only.</p>}
           {move&&!service&&<p role="alert">Original service is unavailable in the current catalogue. This booking needs staff review.</p>}
           {move&&<p className="text-sm">The move keeps the original {(Date.parse(move.endsAt)-Date.parse(move.startsAt))/60000}-minute booking length and price.</p>}
-          {unassignedMove?<p role="status">This booking has no assigned staff. The move changes calendar time only; staff remains unassigned.</p>:<>
+          {unassignedMove?<p role="status">This booking has no assigned staff. Booking staff remains unassigned; any linked visit moves only if the server confirms it can be moved safely.</p>:<>
           <Label className="grid gap-2">Find staff<Input value={staffSearch} maxLength={100} disabled={locked} onChange={e=>{setupChoicesUsed.current=true;setStaffSearch(e.target.value);setStaffOffset(0);if(!move)setStaffId("");clearSlots();}}/></Label>
           <Label className="grid gap-2">Staff<select className={selectClass} disabled={locked||!!move||staff.isFetching} value={selectedStaff?.id??""} onChange={e=>{setupChoicesUsed.current=true;setStaffId(e.target.value);clearSlots();}}><option value="">Select active staff</option>{(staff.isSuccess?staff.data:[]).map(s=><option key={s.id} value={s.id}>{s.name||s.id.slice(0,8)}</option>)}</select></Label>
           {move&&!selectedStaff&&<p className="text-sm">Find the originally assigned staff member in the current active directory.</p>}
