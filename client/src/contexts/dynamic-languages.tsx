@@ -12,7 +12,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import i18n, { languages as staticLanguages } from "@/i18n";
-import type { PlatformLanguage } from "@shared/schema";
 
 interface DynamicLanguage {
   code: string;
@@ -21,6 +20,28 @@ interface DynamicLanguage {
   flag: string | null;
   direction: "ltr" | "rtl";
   isDefault?: boolean;
+}
+
+type DatabaseLanguage = DynamicLanguage & { isDefault: boolean; translations: Record<string, unknown> };
+function verifiedDatabaseLanguages(value: unknown): DatabaseLanguage[] {
+  if (!Array.isArray(value)) return [];
+  const result: DatabaseLanguage[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const row = item as Record<string, unknown>;
+    if (typeof row.code !== "string" || row.code.length < 2 || row.code.length > 5 || seen.has(row.code) ||
+        typeof row.name !== "string" || !row.name || typeof row.nativeName !== "string" || !row.nativeName ||
+        (row.flag !== null && typeof row.flag !== "string") ||
+        (row.direction !== "ltr" && row.direction !== "rtl") ||
+        row.isEnabled !== true || typeof row.isDefault !== "boolean" ||
+        !row.translations || typeof row.translations !== "object" || Array.isArray(row.translations) ||
+        Object.prototype.toString.call(row.translations) !== "[object Object]") continue;
+    seen.add(row.code);
+    result.push({ code: row.code, name: row.name, nativeName: row.nativeName, flag: row.flag,
+      direction: row.direction, isDefault: row.isDefault, translations: row.translations as Record<string, unknown> });
+  }
+  return result;
 }
 
 interface DynamicLanguagesContextType {
@@ -43,11 +64,13 @@ export function DynamicLanguagesProvider({ children }: { children: React.ReactNo
   const loadedBundlesRef = useRef<Map<string, string>>(new Map());
   const hasSetDefaultRef = useRef(false);
 
-  const { data: dbLanguages, isLoading, refetch } = useQuery<PlatformLanguage[]>({
+  const { data: rawLanguages, isLoading, refetch } = useQuery<unknown>({
     queryKey: ["/api/public/platform-languages"],
     retry: 1,
     staleTime: 5 * 60 * 1000,
   });
+
+  const dbLanguages = useMemo(() => verifiedDatabaseLanguages(rawLanguages), [rawLanguages]);
 
   const isUsingDatabase = useMemo(() => {
     return !!dbLanguages && dbLanguages.length > 0;
@@ -82,20 +105,17 @@ export function DynamicLanguagesProvider({ children }: { children: React.ReactNo
     let updatedCount = 0;
 
     dbLanguages.forEach((lang) => {
-      if (!lang.translations || typeof lang.translations !== "object") return;
-
-      const translationsHash = JSON.stringify(lang.translations);
-      const previousHash = loadedBundlesRef.current.get(lang.code);
-
-      if (previousHash !== translationsHash) {
-        i18n.addResourceBundle(lang.code, "translation", lang.translations, true, true);
-        loadedBundlesRef.current.set(lang.code, translationsHash);
-
-        if (previousHash === undefined) {
-          newCount++;
-        } else {
-          updatedCount++;
+      try {
+        const translationsHash = JSON.stringify(lang.translations);
+        const previousHash = loadedBundlesRef.current.get(lang.code);
+        if (previousHash !== translationsHash) {
+          i18n.addResourceBundle(lang.code, "translation", lang.translations, true, true);
+          loadedBundlesRef.current.set(lang.code, translationsHash);
+          if (previousHash === undefined) newCount++;
+          else updatedCount++;
         }
+      } catch {
+        // Leave a failed or malformed resource bundle unavailable.
       }
     });
 
@@ -105,13 +125,21 @@ export function DynamicLanguagesProvider({ children }: { children: React.ReactNo
 
     // Set platform default language if user hasn't manually selected one
     if (!hasSetDefaultRef.current) {
-      const userSelectedLang = localStorage.getItem("i18nextLng");
+      let userSelectedLang: string | null;
+      try {
+        userSelectedLang = localStorage.getItem("i18nextLng");
+      } catch {
+        // Storage is unavailable; do not override an unknown user choice.
+        hasSetDefaultRef.current = true;
+        return;
+      }
       const platformDefault = dbLanguages.find((lang) => lang.isDefault)?.code;
-      
-      if (platformDefault && !userSelectedLang) {
-        // User has never selected a language, use platform default
-        i18n.changeLanguage(platformDefault);
-        console.log(`[DynamicLanguages] Set platform default language: ${platformDefault}`);
+      if (platformDefault && !userSelectedLang && loadedBundlesRef.current.has(platformDefault)) {
+        try {
+          void i18n.changeLanguage(platformDefault).catch(() => {});
+        } catch {
+          // Keep the bundled locale if a change cannot be applied.
+        }
       }
       hasSetDefaultRef.current = true;
     }

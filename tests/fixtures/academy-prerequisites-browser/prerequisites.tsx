@@ -12,7 +12,7 @@ async function run(){
  Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});
  check(AuthStorage.setToken(token),"token storage unavailable");
  AuthStorage.setTokenExpiry(3600);AuthStorage.updateLastActivity();
- let statusMode="valid",reads=0,detailReads=0;
+ let statusMode="valid",detailMode="deny",reads=0,detailReads=0;
  const detailPaths:string[]=[];
  window.fetch=async(url,init)=>{
   const path=String(url);check(path.startsWith("/api/")&&(!init?.method||init.method==="GET"),"unexpected request");
@@ -24,7 +24,9 @@ async function run(){
    reads++;if(statusMode==="deny")return Response.json({error:"Synthetic denied"},{status:403});
    return Response.json({data:{courseId,publication:statusMode==="wrong"?"b".repeat(64):publication,enrolment:"ACTIVE",lessonCount:3,prerequisiteUnlockedLessonIds:["base"]}});
   }
-  if(path.startsWith("/api/academy/courses/residential/lessons/")){detailReads++;detailPaths.push(path);return Response.json({error:"Synthetic active assessment restriction"},{status:403});}
+  if(path.startsWith("/api/academy/courses/residential/lessons/")){detailReads++;detailPaths.push(path);
+   if(detailMode==="valid"&&path.endsWith("/base"))return Response.json({data:{courseId,revisionId:"fixture-base",contentHash:"c".repeat(64),lesson:{title:"Synthetic authorized lesson",businessFields:["{{business:assessment.assessor_role}}"]},companyRecordReferenceKeys:["equipment.assigned_items","safety.required_ppe"]}});
+   return Response.json({error:"Synthetic active assessment restriction"},{status:403});}
   throw Error("unexpected route");
  };
  const root=createRoot(document.getElementById("prerequisites-test")!),client=new QueryClient({defaultOptions:{queries:{retry:false}}});
@@ -51,6 +53,14 @@ async function run(){
  statusMode="wrong";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"prerequisites",publication]});});
  check(!document.body.textContent?.includes("1 of 3 lesson prerequisites unlocked"),"foreign publication rendered");
  check(!document.body.textContent?.includes("Prerequisites unlocked")&&!document.body.textContent?.includes("Prerequisites not yet unlocked"),"foreign publication badges rendered");
+ detailMode="valid";await act(async()=>nav().find(b=>b.textContent?.startsWith("base"))?.click());
+ await wait(()=>document.body.textContent?.includes("Company-specific records referenced"),"authorized metadata reference section missing");
+ check(document.body.textContent?.includes("equipment · assigned items")&&document.body.textContent?.includes("safety · required ppe"),"approved record names missing");
+ check(document.body.textContent?.includes("Company-specific values are not provided or resolved here"),"missing unresolved status");
+ check(!document.body.textContent?.includes("assessment.assessor_role")&&!document.body.textContent?.includes("assessor role"),"assessment metadata disclosed");
+ detailMode="deny";await act(async()=>{await client.invalidateQueries({queryKey:["academy",companyId,actorId,"courses",courseId,"lessons","base"]});});
+ await wait(()=>document.body.textContent?.includes("This lesson requires an active course enrolment and completed prerequisites"),"current detail denial missing");
+ check(!document.body.textContent?.includes("Company-specific records referenced")&&!document.body.textContent?.includes("equipment · assigned items"),"stale authorized metadata visible after denial");
  check(reads>=3&&detailReads>0,"missing fixture requests");
  await act(async()=>root.unmount());client.clear();AuthStorage.clearAuth();
 }
