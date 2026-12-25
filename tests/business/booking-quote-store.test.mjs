@@ -107,3 +107,10 @@ test('reissue refuses stale expected booking version before any quote writer',as
  await assert.rejects(store.reissueBookingQuote(db([[{bookingId:B}],[booking()],[old],[old],[],[]]),A,Q,3),/reconciliation/);
  assert.equal(calls.length,0);
 });
+
+test('canonical desk successor replay reconciles the current row, not an immutable v1 receipt',async()=>{
+ const {store,calls}=setup();const old=quote({bookingVersion:1}),successor=quote({id:id(8),bookingVersion:2,supersedesQuoteId:Q,status:'approved',workOrderId:J});
+ const c=db([[{bookingId:B}],[booking({version:3})],[old],[successor],[{id:successor.id}],[successor]]);
+ assert.deepEqual(await store.reissueBookingQuote(c,A,Q,2),{created:false,quote:successor});
+ assert.equal(calls.length,0);assert.equal(c.calls.length,6);assert.ok(c.calls.every(x=>x.sql.startsWith('SELECT')));
+});

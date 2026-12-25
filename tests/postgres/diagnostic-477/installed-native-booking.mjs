@@ -9,6 +9,7 @@ import {dirname,join} from 'node:path';
 import pg from 'pg';
 import express from 'express';
 import {drizzle} from 'drizzle-orm/node-postgres';
+import {sql} from 'drizzle-orm';
 import {prepareTenantPostgres} from '../../../scripts/tenant-postgres-prepare.mjs';
 import {createScratchDatabase, enabled, readMigration} from '../support/tenancy-migration-chain.mjs';
 import {registerSignedFrontDeskBookingRoute} from '../../../server/infrastructure/front-desk/booking-transaction.ts';
@@ -252,14 +253,32 @@ try {
   const replay=await fetch(writerUrl,{method:'POST',headers:lastBooking.headers,body:lastBooking.body,redirect:'error'});
   assert.equal(replay.status,409,'Identical wire nonce cannot be replayed');await replay.arrayBuffer();
   assert.deepEqual(await counts(),{bookings:1,receipts:1});
+  // The original key now refers to a moved confirmed record, not the original submitted slot.
+  // Scope the actual canonical native move in this disposable database; no second create or remote call.
+  const moved=await db.transaction(async tx=>{
+    await tx.execute(sql`SET LOCAL ROLE desk_app`);
+    await tx.execute(sql`SELECT set_config('app.company_id', ${tenant}, true)`);
+    const native=createBookingService({storage:createDrizzleBookingStorage({db:tx}),enabled:true,now:()=>new Date(),bridgeEvent:()=>{},events:{emit:async()=>{}}});
+    return native.reschedule(tenant,canonical[0].id,{starts_at:day+'T12:00:00Z',ends_at:day+'T13:00:00Z'},{expectedVersion:1});
+  });
+  assert.equal(moved.version,2);assert.equal(moved.status,'confirmed');
+  assert.equal(moved.startsAt.toISOString(),day+'T12:00:00.000Z');
+  const movedRetry=await recoverPublic();
+  assert.equal(movedRetry.status,200);assert.deepEqual(movedRetry.data,{status:'existing',id:canonical[0].id});
+  assert.deepEqual([bookingCalls[2]?.upstream,bookingCalls[2]?.status],[200,200]);
+  assert.equal(bookingCalls[2]?.key,bookingCalls[0]?.key);
+  assert.notEqual(bookingCalls[2]?.nonce,bookingCalls[1]?.nonce);
+  assert.deepEqual(await counts(),{bookings:1,receipts:1});
+  assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
+  console.log('INSTALLED_WP_MOVED_RECEIPT_RECONCILIATION_OK: exact original key recovered moved confirmed booking as existing, not original-slot confirmation.');
   assert.equal(await pairingService.revokeConnection(tenant,connection),true);
   const revoked=await recoverPublic();
   assert.equal(revoked.status,503);assert.deepEqual(revoked.data,{status:'unconfirmed'});
   assert.deepEqual(await wp('local_count'),{bookings:0,mail_attempts:0});
-  assert.deepEqual([bookingCalls[2]?.upstream,bookingCalls[2]?.status],[401,401]);
-  assert.equal(bookingCalls[2]?.key,bookingCalls[0]?.key);
-  assert.equal(new Set(bookingCalls.map(x=>x.nonce)).size,3);
-  assert.equal(bookingCalls.length,3);
+  assert.deepEqual([bookingCalls[3]?.upstream,bookingCalls[3]?.status],[401,401]);
+  assert.equal(bookingCalls[3]?.key,bookingCalls[0]?.key);
+  assert.equal(new Set(bookingCalls.map(x=>x.nonce)).size,4);
+  assert.equal(bookingCalls.length,4);
   assert.deepEqual(await wp('disconnect'),{status:'disconnected'});
   assert.deepEqual(await counts(),{bookings:1,receipts:1});
   assert.equal(events.length,1);
@@ -302,7 +321,7 @@ try {
   const replayLocation=new URL(replayChange.location,base);assert.equal(replayLocation.origin,base);assert.equal(replayLocation.pathname,changedLocation.pathname);assert.ok(replayLocation.searchParams.get('completed')==='1'&&[...replayLocation.searchParams.keys()].length===[...changedLocation.searchParams.keys()].length);
   for(const [key,value] of qs)assert.ok(replayLocation.searchParams.getAll(key).length===1&&replayLocation.searchParams.get(key)===value,'Replay redirect changed signed identity');
   assert.deepEqual(await wp('local_after',{booking_id:createdLocal.id}),changedLocal,'Local reschedule replay must not duplicate receipt');
-  assert.equal(calls.length,connectedCallCount);assert.equal(bookingCalls.length,3);assert.deepEqual(await counts(),{bookings:1,receipts:1});assert.equal(events.length,1);
+  assert.equal(calls.length,connectedCallCount);assert.equal(bookingCalls.length,4);assert.deepEqual(await counts(),{bookings:1,receipts:1});assert.equal(events.length,1);
   assert.equal(proxyFailed,false);
   console.log('INSTALLED_WP_POST_DISCONNECT_LOCAL_OK: unmapped local form created and rescheduled once; mapped form retained; zero WordPress HTTP/Titan transport attempts; native receipt unchanged.');
 } finally {

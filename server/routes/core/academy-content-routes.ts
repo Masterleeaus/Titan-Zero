@@ -2,6 +2,7 @@
 import type { Express, RequestHandler, Response } from "express";
 import type { AuthRequest } from "../../middleware/auth.ts";
 import { canRetrieve, stripAssessmentData, unlockedLessonIds } from "../../workforce/courses/knowledge/policy.ts";
+import { companyRecordReferenceKeys } from "../../workforce/courses/knowledge/business-field-references.ts";
 import { getCompanyScope, CompanyScopeError } from "../../middleware/company-scope.ts";
 import { getMountedAcademyContent } from "../../workforce/courses/store/academy-content-service.ts";
 import { summarizeLearnerPrerequisites } from "../../workforce/courses/store/learner-prerequisite-summary.ts";
@@ -105,6 +106,7 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
       if (!canRetrieve(context, revision).allowed || !unlockedLessonIds(context, context.roleScope).includes(revision.lessonId)) return denied(res);
     } catch { return safeError(res); }
     res.setHeader("Cache-Control", "private, no-store");
-    return res.json({ data: { courseId, revisionId: revision.id, contentHash: revision.contentHash, lesson: stripAssessmentData(revision.body) } });
+    const lesson = stripAssessmentData(revision.body);
+    return res.json({ data: { courseId, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys(lesson) } });
   });
 }
