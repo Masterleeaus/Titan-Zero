@@ -1,6 +1,6 @@
 # Titan Zero
 
-> **Current owner direction — 26 December 2026:** [Zero Runtime architecture](https://github.com/Masterleeaus/Titan-Zero/blob/architecture/zero-runtime-20261226/docs/ZERO_RUNTIME_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) supersede conflicting prior cloud-only and commercial requirements. Free is local-first, ad-supported and has zero Titan-funded operational compute, storage and AI; Plus, Team and Enterprise are ad-free paid upgrades. Cleaning is the first industry pack. The historical implementation detail below is retained for migration and safety evidence only where compatible. No feature is certified by this direction alone.
+> **Current owner direction — 26 December 2026:** [Zero Runtime architecture](docs/ZERO_RUNTIME_ARCHITECTURE.md) and [#615](https://github.com/Masterleeaus/Titan-Zero/issues/615) supersede conflicting prior cloud-only and commercial requirements. Free is local-first, ad-supported and has zero Titan-funded operational compute, storage and AI; Plus, Team and Enterprise are ad-free paid upgrades. Cleaning is the first industry pack. The historical implementation detail below is retained for migration and safety evidence only where compatible. No feature is certified by this direction alone.
 
 
 ## Native PWA direction — 23 December 2026
