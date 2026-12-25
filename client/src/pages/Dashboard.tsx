@@ -51,7 +51,7 @@ function VerifiedDashboard({ workspace }: { workspace: Workspace }) {
           </DropdownMenuContent>
         </DropdownMenu>}
       </div>
-      <BusinessSetupEntry />
+      {workspace.manager && <BusinessSetupEntry companyId={workspace.companyId} actorId={workspace.actorId} />}
       {workspace.manager && <BusinessOverview companyId={workspace.companyId} actorId={workspace.actorId} />}
       <section aria-labelledby="business-shortcuts-title" className="space-y-3" data-testid="business-home-shortcuts">
         <h2 id="business-shortcuts-title" className="text-lg font-semibold">{t("dashboard.businessShortcuts", { defaultValue: "What would you like to do?" })}</h2>

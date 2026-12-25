@@ -5,15 +5,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "@/lib/queryClient";
 import { AuthStorage } from "@/lib/auth-storage";
-import { checkedWorkspaceAuthorization, workspaceActorId } from "@/lib/workspace-company-request";
-import { scopedRows, canRemoveCustomer } from "@/lib/customer-directory";
+import { checkedWorkspaceAuthorization } from "@/lib/workspace-company-request";
+import { scopedRows } from "@/lib/customer-directory";
 import { servicesPath, type Service } from "@/lib/business-service-form";
 import { bookingBase, calendarRows, type Calendar } from "@/lib/business-booking-form";
 import { setupBookingsPath } from "@/lib/business-setup-review";
 import { setupPreferenceKey, setupReviewHidden, saveSetupReviewPreference, showSetupEntry } from "@/lib/setup-presentation";
 import { BusinessSetupProgress } from "./BusinessSetupProgress";
-
-type Companies = {activeCompanyId:string|null;companies:{id:string;role:string|null}[]};
 
 function SetupStatus({companyId,actorId}:{companyId:string;actorId:string}){
   const [scopeLost,setScopeLost]=useState(false);
@@ -61,13 +59,6 @@ function SetupStatus({companyId,actorId}:{companyId:string;actorId:string}){
   </Card>;
 }
 
-export function BusinessSetupEntry(){
-  const companies=useQuery({queryKey:["/api/auth/companies"],queryFn:async()=>(await apiRequest("GET","/api/auth/companies")).json() as Promise<Companies>,
-    retry:false,staleTime:0,refetchOnMount:"always",refetchOnWindowFocus:true});
-  if(!companies.isSuccess||!companies.isFetchedAfterMount||companies.isFetching||AuthStorage.isSessionTimedOut())return null;
-  const active=companies.data.companies.find(company=>company.id===companies.data.activeCompanyId);
-  if(!active||!canRemoveCustomer(active.role))return null;
-  let actorId:string;
-  try{actorId=workspaceActorId(AuthStorage.getAuthHeader(),active.id);}catch{return null;}
-  return <SetupStatus key={active.id+":"+actorId} companyId={active.id} actorId={actorId}/>;
+export function BusinessSetupEntry({companyId,actorId}:{companyId:string;actorId:string}){
+  return <SetupStatus key={companyId+":"+actorId} companyId={companyId} actorId={actorId}/>;
 }
