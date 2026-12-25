@@ -1,7 +1,7 @@
 name: Disposable installed WP booking transport pilot
 on:
   push:
-    branches: [verify/477-loopback-reply-relay]
+    branches: [verify/477-free-smart-resume-20261226]
     paths:
       - '.github/workflows/diagnostic-477-installed-wp.yml'
       - 'tests/postgres/diagnostic-477/**'
@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   installed-wp-transport:
-    if: github.ref == 'refs/heads/verify/477-loopback-reply-relay'
+    if: github.ref == 'refs/heads/verify/477-free-smart-resume-20261226'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
@@ -35,10 +35,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           repository: Masterleeaus/Scheduling-Enquiries-Manager
-          ref: 2daff57efc36807d48975195657d439168828f2d
+          ref: df003cb7b82711e63fdc53989480835b59b98d66
           path: pinned-scheduling
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -56,9 +57,21 @@ jobs:
           set -euo pipefail
           export WP_CLI="$RUNNER_TEMP/477-wp-cli.phar" WP_DIR="$RUNNER_TEMP/477-wp" PILOT_ZIP="$RUNNER_TEMP/477-scheduling.zip"
           printf 'WP_CLI=%s\nWP_DIR=%s\nPILOT_ZIP=%s\n' "$WP_CLI" "$WP_DIR" "$PILOT_ZIP" >> "$GITHUB_ENV"
-          test "$(git -C pinned-scheduling rev-parse HEAD)" = 2daff57efc36807d48975195657d439168828f2d
+          test "$(git -C pinned-scheduling rev-parse HEAD)" = df003cb7b82711e63fdc53989480835b59b98d66
           bash pinned-scheduling/tools/release/build-zip.sh pinned-scheduling/titan-zero-scheduling-enquiries-manager "$PILOT_ZIP"
-          echo "PLUGIN_PIN=2daff57efc36807d48975195657d439168828f2d ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
+          NATIVE_PRODUCTION_BASE=246487d01b127586869457ab86fb1b75b75b7da9
+          git merge-base --is-ancestor "$NATIVE_PRODUCTION_BASE" HEAD
+          # The diagnostic may change exactly these four test/workflow files, never native production source.
+          diff -u <(printf '%s\n' \
+            '.github/workflows/diagnostic-477-installed-wp.yml' \
+            'tests/postgres/diagnostic-477/installed-booking-transport.php' \
+            'tests/postgres/diagnostic-477/installed-loopback-http.php' \
+            'tests/postgres/diagnostic-477/installed-native-booking.mjs' | sort) \
+            <(git diff --name-only "$NATIVE_PRODUCTION_BASE" HEAD | sort)
+          echo "NATIVE_TEST_HEAD=$(git rev-parse HEAD) NATIVE_PRODUCTION_BASE=$NATIVE_PRODUCTION_BASE"
+          # This pin includes the moved-receipt and enquiry fix; this diagnostic exercises signed Free only.
+          test "$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)" = b61daa2e07cddde91c2024f0673a4d7f64753a0b7dd2e4cc2f58508c5463e065
+          echo "PLUGIN_PIN=df003cb7b82711e63fdc53989480835b59b98d66 ZIP_SHA256=$(sha256sum "$PILOT_ZIP" | cut -d' ' -f1)"
           curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$WP_CLI" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
           curl --fail --silent --show-error --location --retry 3 --max-time 45 -o "$RUNNER_TEMP/477-wp.zip" https://wordpress.org/latest.zip
           unzip -q "$RUNNER_TEMP/477-wp.zip" -d "$RUNNER_TEMP"
@@ -74,6 +87,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/477-verification"
           unzip -q "$PILOT_ZIP" -d "$RUNNER_TEMP/477-verification"
           diff -qr "$RUNNER_TEMP/477-verification/titan-zero-scheduling-enquiries-manager" "$WP_DIR/wp-content/plugins/titan-zero-scheduling-enquiries-manager"
+          echo 'Disposable diagnostic WordPress core version (not a release matrix certification):'
           php "$WP_CLI" --path="$WP_DIR" core version
           php -l tests/postgres/diagnostic-477/installed-booking-transport.php
           chmod -R a+rX "$WP_DIR"
@@ -85,7 +99,7 @@ jobs:
           npm install --prefix /tmp/477-playwright --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
           PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers /tmp/477-playwright/node_modules/.bin/playwright install --with-deps chromium
           chmod -R a+rX /tmp/477-playwright /tmp/477-playwright-browsers
-      - name: Activate and measure installed WordPress transport under loopback-only egress
+      - name: Measure installed WP pairing and booking (PHP/browser OS loopback; native test fetch guard)
         shell: bash
         run: |
           set -euo pipefail
@@ -96,6 +110,8 @@ jobs:
           cp "$WP_CLI" "$STAGE/wp-cli.phar"
           mkdir -p "$STAGE/diagnostic-477" "$STAGE/support"
           cp tests/postgres/diagnostic-477/* "$STAGE/diagnostic-477/"
+          mkdir -p "$STAGE/wp/wp-content/mu-plugins"
+          cp tests/postgres/diagnostic-477/installed-loopback-http.php "$STAGE/wp/wp-content/mu-plugins/tzfd-pilot-loopback.php"
           cp pinned-scheduling/tests/runtime/oversell-state.php "$STAGE/diagnostic-477/"
           cp tests/postgres/support/front-desk-booking-reply-relay.mjs "$STAGE/support/"
           chmod -R a+rX "$STAGE"
@@ -103,13 +119,19 @@ jobs:
           WP_DIR="$STAGE/wp"
           WP_CLI="$STAGE/wp-cli.phar"
           export WP_DIR WP_CLI
+          # OS egress restriction applies only to the nobody UID running PHP/browser.
+          # The native Node writer runs as the runner with a test-only loopback fetch guard and no model/provider.
           TEST_UID="$(id -u nobody)"
           NODE="$(command -v node)"
           sudo iptables -I OUTPUT -m owner --uid-owner "$TEST_UID" ! -d 127.0.0.0/8 -j REJECT
           trap 'sudo iptables -D OUTPUT -m owner --uid-owner "$TEST_UID" ! -d 127.0.0.0/8 -j REJECT; sudo ip6tables -D OUTPUT -m owner --uid-owner "$TEST_UID" ! -d ::1/128 -j REJECT || true; rm -rf "$STAGE"' EXIT
           sudo ip6tables -I OUTPUT -m owner --uid-owner "$TEST_UID" ! -d ::1/128 -j REJECT
           sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" php "$WP_CLI" --path="$WP_DIR" plugin activate titan-zero-scheduling-enquiries-manager
+          # Exercise standalone Free on the pristine unmapped form BEFORE the connected phases.
+          # Disconnect removes a credential, not the reviewed routing map; changing a mapped form
+          # must fail closed rather than offer local slots (and must not be reset to fake local success).
+          sudo -u nobody php "$WP_CLI" --path="$WP_DIR" eval 'if (null !== TZSEM_Connected_Booking::mapping(1)) { exit(1); }'
+          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" NODE_PATH=/tmp/477-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers "$NODE" "$STAGE/diagnostic-477/installed-public-browser-ready.cjs"
           sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" "$NODE" "$STAGE/diagnostic-477/installed-booking-transport.mjs"
           TENANT_PG_DISPOSABLE=true TENANT_PG_INTEGRATION_URL=postgres://postgres:ci-only-throwaway-password@127.0.0.1:5432/postgres \
             "$NODE" --experimental-transform-types tests/postgres/diagnostic-477/installed-native-booking.mjs
-          sudo -u nobody env WP_CLI="$WP_CLI" WP_DIR="$WP_DIR" NODE_PATH=/tmp/477-playwright/node_modules PLAYWRIGHT_BROWSERS_PATH=/tmp/477-playwright-browsers "$NODE" "$STAGE/diagnostic-477/installed-public-browser-ready.cjs"
