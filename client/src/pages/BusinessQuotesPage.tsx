@@ -273,7 +273,7 @@ function Workspace({companyId,actorId}:Scope) {
           {rows.map(q=><button type="button" disabled={mutation.isPending} className="block w-full rounded border p-3 text-left hover:bg-muted" aria-pressed={selected===q.id} key={q.id} onClick={()=>setSelected(q.id)}><span className="block font-medium">{q.serviceName??(q.multilineSnapshot?"Multi-service quote":"Existing quote")} · {q.status}</span><span className="block text-sm">{quoteMoney(q.totalCents,q.currency)}</span><span className="block text-xs break-all text-muted-foreground">{q.id}</span></button>)}
           {list.isSuccess&&list.data.length===100&&<p className="text-xs text-muted-foreground">Showing the 100 most recently updated quotes.</p>}
         </Card>
-        <ErrorNotice error={detail.error}/>{detail.isFetching&&<p role="status">Checking quote…</p>}
+        <ErrorNotice error={detail.error}/>{selected&&detail.isError&&<Button variant="outline" disabled={busy||pending!==null||detail.isFetching} onClick={()=>void detail.refetch()}>Try again</Button>}{detail.isFetching&&<p role="status">Checking quote…</p>}
         {current&&<QuoteDetails key={current.id+":"+current.status} quote={current} actorId={actorId} busy={busy||pending!==null} perform={perform} select={setSelected}/>}
       </div>
     </div>

@@ -301,3 +301,25 @@ test("recorded-then-reversed terminal preserves saved retry if cleanup fails",as
  assert.equal(result.receiptId,null);assert.match(result.warning,/previously recorded receipt was reversed.*saved retry could not be cleared/i);
  assert.deepEqual(readPaymentJournal(invoice,actor,durable,legacy),p);
 });
+
+test('linked quote opens only a unique exact same-company invoice already on the verified page', async()=>{
+ const {linkedExistingInvoice}=await import('../../client/src/lib/business-invoice-form.ts');
+ const company='10000000-0000-4000-8000-000000000001',quote='10000000-0000-4000-8000-000000000002';
+ const id='10000000-0000-4000-8000-000000000003',other='10000000-0000-4000-8000-000000000004';
+ const row={id,quoteId:quote,companyId:company};
+ assert.equal(linkedExistingInvoice(quote,[row,{...row,id:other,quoteId:other}],company),row);
+ assert.equal(linkedExistingInvoice(quote,[],company),null);
+ assert.equal(linkedExistingInvoice(quote,[{...row,quoteId:other}],company),null);
+ assert.equal(linkedExistingInvoice(quote,[{...row,companyId:other}],company),null);
+ assert.equal(linkedExistingInvoice(quote,[row,{...row,id:other}],company),null);
+ assert.equal(linkedExistingInvoice(quote,[row,{...row,id:other,companyId:other}],company),null);
+ assert.equal(linkedExistingInvoice(quote,[{...row,id:'missing-reference'}],company),null);
+ assert.equal(linkedExistingInvoice('',[row],company),null);
+});
+
+test('linked existing invoice control selects its exact loaded reference without submitting',()=>{
+ const page=readFileSync(new URL('../../client/src/pages/BusinessInvoicesPage.tsx',import.meta.url),'utf8');
+ assert.match(page,/const linkedInvoice=invoices\.isSuccess&&invoices\.isFetchedAfterMount&&!invoices\.isFetching\s*\?linkedExistingInvoice\(quoteId,invoices\.data,companyId\):null/);
+ assert.match(page,/<Button type="button" variant="outline" disabled=\{busy\} onClick=\{\(\)=>\{if\(!busy\)setSelected\(linkedInvoice\.id\);\}\}>Open existing invoice<\/Button>/);
+ assert.match(page,/\}:ready&&!quotes\.isFetching&&!jobs\.isFetching&&!invoices\.isFetching&&quoteId|<\/div>:ready&&!quotes\.isFetching&&!jobs\.isFetching&&!invoices\.isFetching&&quoteId/);
+});
