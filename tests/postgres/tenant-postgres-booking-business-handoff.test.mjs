@@ -5,6 +5,11 @@ import {withTenant} from '../../server/infrastructure/database/tenant-context.ts
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './support/tenancy-migration-chain.mjs';
 import {bindBookingCustomer,createQuoteForBooking,createJobWithBookingVisit,lockQuoteForTransition,inspectBookingQuoteReissue,reissueBookingQuote} from '../../server/modules/business/booking-quote-store.mjs';
 import {createJobFromApprovedQuote} from '../../server/modules/business/quote-job-store.mjs';
+import {assignJobVisit,createJobVisit} from '../../server/modules/business/job-visit-store.mjs';
+import {drizzle} from 'drizzle-orm/node-postgres';
+import {sql} from 'drizzle-orm';
+import {createBookingService} from '../../server/modules/chatbot/bookings/booking-service.ts';
+import {createDrizzleBookingStorage} from '../../server/modules/chatbot/bookings/drizzle-booking-storage.ts';
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',U='33333333-3333-4333-8333-333333333333';
 test('canonical booking to quote to one scheduled job/visit, with tenant and rollback guards',{skip:enabled?false:'requires disposable PostgreSQL'},async()=>{
  const scratch=await createScratchDatabase();
@@ -28,10 +33,13 @@ test('canonical booking to quote to one scheduled job/visit, with tenant and rol
   await db.query(readMigration('0072_booking_quote_reissue'));
   await db.query(readMigration('0072_booking_quote_reissue','down'));
   await db.query(readMigration('0072_booking_quote_reissue'));
+  await db.query(readMigration('0102_booking_linked_visit_overlap'));
+  await db.query(readMigration('0102_booking_linked_visit_overlap','down'));
+  await db.query(readMigration('0102_booking_linked_visit_overlap'));
   const customer=(await db.query("INSERT INTO clients(company_id,name) VALUES($1,'Customer') RETURNING id",[A])).rows[0].id;
   const service=(await db.query("INSERT INTO business_services(company_id,name,pricing_mode,rate_cents,currency,duration_minutes) VALUES($1,'Cleaning','hourly',10000,'AUD',90) RETURNING id",[A])).rows[0].id;
   const calendar=(await db.query("INSERT INTO chatbot_booking_calendars(company_id,name,timezone) VALUES($1,'Main','Australia/Melbourne') RETURNING id",[A])).rows[0].id;
-  const createBooking=async(start,end,price=15000)=>(await db.query("INSERT INTO chatbot_appointments(company_id,calendar_id,customer_name,starts_at,ends_at,blocked_range,staff_user_id,price_cents,currency,service_id,service_version) VALUES($1,$2,'Customer',$3,$4,tstzrange($3,$4,'[)'),$5,$6,'AUD',$7,1) RETURNING id",[A,calendar,start,end,U,price,service])).rows[0].id;
+  const createBooking=async(start,end,price=15000,staff=U,calendarId=calendar)=>(await db.query("INSERT INTO chatbot_appointments(company_id,calendar_id,customer_name,starts_at,ends_at,blocked_range,staff_user_id,price_cents,currency,service_id,service_version) VALUES($1,$2,'Customer',$3,$4,tstzrange($3,$4,'[)'),$5,$6,'AUD',$7,1) RETURNING id",[A,calendarId,start,end,staff,price,service])).rows[0].id;
   const start=new Date('2027-01-02T00:00:00Z'),end=new Date('2027-01-02T01:30:00Z');
   const booking=await createBooking(start,end);
   const input={clientId:customer,serviceId:service,taxRateBps:1000};
@@ -155,6 +163,114 @@ test('canonical booking to quote to one scheduled job/visit, with tenant and rol
   await scope(A,c=>bindBookingCustomer(c,A,wrongPrice,match,U));
   await assert.rejects(scope(A,c=>createQuoteForBooking(c,A,wrongPrice,input)),/reconciliation/);
   assert.equal((await db.query('SELECT count(*)::int AS n FROM estimates WHERE company_id=$1',[A])).rows[0].n,4);
+  // New independent AFTER guard survives the earlier historical 0054/0072 replay.
+  // A legitimate connected-style booking has no assigned appointment staff;
+  // its linked visit can be assigned separately by a native operator.
+  const allHours=Object.fromEntries(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].map(day=>[day,{enabled:true,start:'00:00',end:'23:59'}]));
+  const secondCalendar=(await db.query("INSERT INTO chatbot_booking_calendars(company_id,name,timezone,availability) VALUES($1,'Other','UTC',$2) RETURNING id",[A,JSON.stringify(allHours)])).rows[0].id;
+  const uStart=new Date('2027-01-06T00:00:00Z'),uEnd=new Date('2027-01-06T01:30:00Z');
+  const unassigned=await createBooking(uStart,uEnd,15000,null,secondCalendar);
+  await scope(A,c=>bindBookingCustomer(c,A,unassigned,match,U));
+  const uQuote=await scope(A,c=>createQuoteForBooking(c,A,unassigned,input));
+  await db.query("UPDATE estimates SET status='sent' WHERE id=$1",[uQuote.quote.id]);
+  await db.query("UPDATE estimates SET status='approved' WHERE id=$1",[uQuote.quote.id]);
+  const uJob=await scope(A,c=>createJobWithBookingVisit(c,A,uQuote.quote.id,'Unassigned connected'));
+  const linked=async()=>(await db.query(`SELECT b.version,b.starts_at,b.ends_at,b.staff_user_id,v.assigned_user_id,v.scheduled_start,v.scheduled_end,q.booking_starts_at,q.booking_ends_at
+    FROM chatbot_appointments b JOIN estimates q ON q.company_id=b.company_id AND q.booking_id=b.id AND q.work_order_id IS NOT NULL
+    JOIN visits v ON v.company_id=q.company_id AND v.id=q.booking_visit_id WHERE b.id=$1`,[unassigned])).rows[0];
+  assert.deepEqual(await linked(),{version:1,starts_at:uStart,ends_at:uEnd,staff_user_id:null,assigned_user_id:null,scheduled_start:uStart,scheduled_end:uEnd,booking_starts_at:uStart,booking_ends_at:uEnd});
+  await scope(A,c=>assignJobVisit(c,A,uJob.id,uJob.visitId,U));
+  const beforeStaffedMove=await linked();
+  assert.equal(beforeStaffedMove.assigned_user_id,U);
+  // Existing successor's visit is assigned to U on another calendar, with sStart/sEnd.
+  const conflictMove=c=>c.query("UPDATE chatbot_appointments SET starts_at=$3,ends_at=$4,blocked_range=tstzrange($3,$4,'[)'),version=version+1 WHERE company_id=$1 AND id=$2 AND version=1",[A,unassigned,sStart,sEnd]);
+  await assert.rejects(scope(A,conflictMove),{code:'PZ001'});
+  assert.deepEqual(await linked(),beforeStaffedMove);
+  const repeatKey='fixture-move-same-key';
+  const canonicalMove=expectedVersion=>drizzle(pool).transaction(async tx=>{
+   await tx.execute(sql.raw('SET LOCAL ROLE desk_app'));
+   await tx.execute(sql`SELECT set_config('app.company_id',${A},true)`);
+   const clock=()=>new Date('2026-12-25T00:00:00Z');
+   const canonical=createBookingService({storage:createDrizzleBookingStorage({db:tx,now:clock}),enabled:true,now:clock,events:{emit:async()=>{}},bridgeEvent:()=>{}});
+   return canonical.reschedule(A,unassigned,{starts_at:sStart.toISOString(),ends_at:sEnd.toISOString()},{expectedVersion,idempotencyKey:repeatKey,actor:'user:'+U});
+  });
+  const receiptCount=async()=>(await db.query('SELECT count(*)::int AS n FROM chatbot_booking_requests WHERE company_id=$1 AND idempotency_key=$2',[A,repeatKey])).rows[0].n;
+  await assert.rejects(canonicalMove(1),error=>error?.status===409&&/Staff must review/.test(error.message));
+  assert.equal(await receiptCount(),0);
+  assert.deepEqual(await linked(),beforeStaffedMove);
+
+  // Contention on the exact canonical staff assignment advisory key is an immediate busy refusal.
+  const blocker=await pool.connect();
+  try{
+   await blocker.query('BEGIN');
+   await blocker.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[A+':visit-assignment:'+U]);
+   await assert.rejects(scope(A,conflictMove),{code:'PZ002'});
+   assert.deepEqual(await linked(),beforeStaffedMove);
+  }finally{await blocker.query('ROLLBACK');blocker.release();}
+  // A stale snapshot cannot prove absence even for an otherwise adjacent, free target.
+  const adjacentStart=sEnd,adjacentEnd=new Date(sEnd.getTime()+90*60000);
+  const adjacentMove=c=>c.query("UPDATE chatbot_appointments SET starts_at=$3,ends_at=$4,blocked_range=tstzrange($3,$4,'[)'),version=version+1 WHERE company_id=$1 AND id=$2 AND version=1",[A,unassigned,adjacentStart,adjacentEnd]);
+  const repeat=await pool.connect();
+  try{
+   await repeat.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
+   await repeat.query('SET LOCAL ROLE desk_app');
+   await repeat.query("SELECT set_config('app.company_id',$1,true)",[A]);
+   await assert.rejects(adjacentMove(repeat),{code:'PZ001'});
+  }finally{await repeat.query('ROLLBACK');repeat.release();}
+  assert.deepEqual(await linked(),beforeStaffedMove);
+  // The adjacent interval is legal in READ COMMITTED. Roll back the control so
+  // the original failed canonical request still has the identical expected version.
+  await assert.rejects(scope(A,async c=>{
+   assert.equal((await adjacentMove(c)).rowCount,1);
+   const times=(await c.query('SELECT scheduled_start,scheduled_end FROM visits WHERE company_id=$1 AND id=$2',[A,uJob.visitId])).rows[0];
+   assert.deepEqual(times,{scheduled_start:adjacentStart,scheduled_end:adjacentEnd});
+   throw Error('adjacent control rollback');
+  }),/adjacent control rollback/);
+  assert.deepEqual(await linked(),beforeStaffedMove);
+  // Cancel the competing booking through the existing sync path; both its booking and visit must cancel.
+  await scope(A,c=>c.query("UPDATE chatbot_appointments SET status='cancelled',cancelled_by='owner',cancelled_at=now(),version=version+1 WHERE company_id=$1 AND id=$2",[A,stale]));
+  assert.equal((await db.query('SELECT status FROM chatbot_appointments WHERE id=$1',[stale])).rows[0].status,'cancelled');
+  assert.equal((await db.query('SELECT status FROM visits WHERE id=$1',[successorJob.visitId])).rows[0].status,'cancelled');
+  const canonicalReceipt=await canonicalMove(1);
+  assert.equal(canonicalReceipt.id,unassigned);
+  assert.equal(canonicalReceipt.version,2);
+  assert.equal(await receiptCount(),1);
+  assert.deepEqual(await linked(),{...beforeStaffedMove,version:2,starts_at:sStart,ends_at:sEnd,scheduled_start:sStart,scheduled_end:sEnd});
+  // Reverse race: the moved appointment holds the real staff advisory lock first.
+  // A distinct job's assignment must wait, then see the committed move and reject.
+  const raceStart=new Date('2027-01-07T02:00:00Z'),raceEnd=new Date('2027-01-07T03:30:00Z');
+  const otherJob=(await db.query("INSERT INTO work_orders(company_id,client_id,title) VALUES($1,$2,'Overlap race fixture') RETURNING id",[A,customer])).rows[0].id;
+  const otherVisit=await scope(A,c=>createJobVisit(c,A,otherJob,raceStart,raceEnd));
+  const mover=await pool.connect();let committed=false;let assignment;
+  try{
+   await mover.query('BEGIN');await mover.query('SET LOCAL ROLE desk_app');
+   await mover.query("SELECT set_config('app.company_id',$1,true)",[A]);
+   const moverPid=(await mover.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+   assert.equal((await mover.query("UPDATE chatbot_appointments SET starts_at=$3,ends_at=$4,blocked_range=tstzrange($3,$4,'[)'),version=version+1 WHERE company_id=$1 AND id=$2 AND version=2",[A,unassigned,raceStart,raceEnd])).rowCount,1);
+   let resolvePid;const pidReady=new Promise(resolve=>{resolvePid=resolve;});
+   assignment=scope(A,async c=>{
+    resolvePid((await c.query('SELECT pg_backend_pid() AS pid')).rows[0].pid);
+    return assignJobVisit(c,A,otherJob,otherVisit.id,U);
+   }).then(value=>({value}),error=>({error}));
+   let pidTimer;
+   const assignmentPid=await Promise.race([pidReady,new Promise((_,reject)=>{pidTimer=setTimeout(()=>reject(Error('assignment connection did not start')),3000);})]).finally(()=>clearTimeout(pidTimer));
+   let blocked=false;
+   for(let i=0;i<100&&!blocked;i++){
+    blocked=(await db.query('SELECT $1::int = ANY(pg_blocking_pids($2::int)) AS blocked',[moverPid,assignmentPid])).rows[0].blocked;
+    if(!blocked)await new Promise(resolve=>setTimeout(resolve,25));
+   }
+   assert.equal(blocked,true,'actual assignment must wait for the move staff advisory lock');
+   await mover.query('COMMIT');committed=true;
+   const outcome=await assignment;
+   assert.match(outcome.error?.message??'',/Staff already assigned to overlapping visit/);
+   assert.equal((await db.query('SELECT assigned_user_id FROM visits WHERE id=$1',[otherVisit.id])).rows[0].assigned_user_id,null);
+   const raceMoved=await linked();assert.equal(raceMoved.version,3);assert.deepEqual([raceMoved.scheduled_start,raceMoved.scheduled_end],[raceStart,raceEnd]);
+  }finally{
+   if(!committed)await mover.query('ROLLBACK');
+   mover.release();if(assignment)await assignment;
+  }
+
+
   await assert.rejects(db.query(readMigration('0054_booking_quote_link','down')),/preserve business history/);
   await db.query('ROLLBACK'); // failed down migration opened its own transaction
   assert.equal((await db.query('SELECT booking_visit_id FROM estimates WHERE id=$1',[quote])).rows[0].booking_visit_id,job.visitId);

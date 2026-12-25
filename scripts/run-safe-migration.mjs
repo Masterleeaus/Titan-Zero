@@ -196,6 +196,7 @@ const MIGRATIONS = [
   { file: '0099_api_v1_customer_idempotency_receipts.sql', required: true },
   // Issue #1407/#1424: durable API visit creation replay receipts.
   { file: '0100_api_v1_visit_creation_receipts.sql', required: true },
+  { file: '0102_booking_linked_visit_overlap.sql', required: true },
 ];
 
 const migrationPath = (file) => resolve(rootDir, 'migrations', file);
