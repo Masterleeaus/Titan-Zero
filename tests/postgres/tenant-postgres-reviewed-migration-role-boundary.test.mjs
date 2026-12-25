@@ -7,9 +7,12 @@ import {createScratchDatabase,connectionUrl,enabled} from './support/tenancy-mig
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
 test('disposable actual role split protects private synthetic epoch table and trigger',{skip:!enabled},async()=>{
  // Role creation is cluster-wide: this extra guard requires the loopback disposable CI server.
- let target;
- try{target=new URL(connectionUrl());}catch{assert.fail('Invalid disposable PostgreSQL connection');}
- assert.ok(['localhost','127.0.0.1','[::1]'].includes(target.hostname)&&!target.search&&!target.hash,'Loopback disposable PostgreSQL test server required');
+ const uri=connectionUrl();
+ assert.ok(process.env.GITHUB_ACTIONS==='true'&&process.env.CI==='true'&&process.env.TENANT_PG_DISPOSABLE==='true'&&typeof process.env.TENANT_PG_INTEGRATION_URL==='string'&&uri===process.env.TENANT_PG_INTEGRATION_URL,'Explicit hosted disposable PostgreSQL CI fixture required');
+ assert.ok(!Object.keys(process.env).some(k=>/^PG[A-Z_]/i.test(k)),'PostgreSQL target/session overrides are not allowed for role fixture');
+ assert.ok(typeof uri==='string'&&/^postgres(?:ql)?:\/\/[^/?#\s\\]+\/postgres$/.test(uri)&&!/[\x00-\x1f\x7f]/.test(uri),'Unambiguous disposable PostgreSQL base URI required');
+ let target;try{target=new URL(uri);}catch{assert.fail('Invalid disposable PostgreSQL connection');}
+ assert.ok(['postgres:','postgresql:'].includes(target.protocol)&&['localhost','127.0.0.1','[::1]'].includes(target.hostname)&&target.pathname==='/postgres'&&(target.port===''||target.port==='5432')&&!target.search&&!target.hash,'Loopback disposable PostgreSQL CI server required');
  const id=randomBytes(8).toString('hex'),owner='epoch_o_'+id,runtime='epoch_r_'+id,desk='epoch_d_'+id,schema='epoch_s_'+id;
  const scratch=await createScratchDatabase(),c=new pg.Client({connectionString:scratch.url});const created=[];let connected=false;
  const source=schema+'.subscriptions',epoch=schema+'.epochs',bump=schema+'.bump',trunc=schema+'.deny_truncate';
