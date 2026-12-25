@@ -427,3 +427,30 @@ test('API v1 visit creation receipt migration is tenant-scoped, immutable to des
   assert.match(down,/ACCESS EXCLUSIVE MODE[\s\S]*down refused: creation receipts exist/);
   assert.match(read('docs/TENANCY-INVENTORY.md'),/API v1 visit creation receipts \(#1407\/#1424\)/);
 });
+
+test('native custody and fleet configuration register after 0100 with narrow grants and retained evidence', () => {
+  const sql=read('migrations/0101_asset_fleet_native_integration.sql');
+  const down=read('migrations/0101_asset_fleet_native_integration.down.sql');
+  assert.match(runner,/file: '0101_asset_fleet_native_integration\.sql', required: true/);
+  assert.match(read('migrations/meta/_journal.json'),/"idx":98[^\n]*"tag":"0101_asset_fleet_native_integration"/);
+  assert.match(sql,/rolname='desk_app' AND NOT rolsuper AND NOT rolbypassrls/);
+  assert.match(sql,/ALTER TABLE public\.business_asset_custody FORCE ROW LEVEL SECURITY/);
+  assert.match(sql,/FOREIGN KEY\(company_id,asset_id\) REFERENCES public\.business_assets\(company_id,id\)/);
+  assert.match(sql,/FOREIGN KEY\(company_id,work_order_id\) REFERENCES public\.work_orders\(company_id,id\)/);
+  assert.match(sql,/FOREIGN KEY\(company_id,visit_id\) REFERENCES public\.visits\(company_id,id\)/);
+  assert.match(sql,/GRANT INSERT\(company_id,id,asset_id,work_order_id,visit_id,issue_version\)/);
+  assert.match(sql,/GRANT UPDATE\(return_command_id,return_version,return_condition,returned_at\)/);
+  assert.match(sql,/Unexpected broad desk_app asset configuration privileges/);
+  assert.match(sql,/pg_catalog\.pg_attribute/);
+  for(const privilege of ['INSERT','UPDATE','REFERENCES','SELECT WITH GRANT OPTION','INSERT WITH GRANT OPTION','UPDATE WITH GRANT OPTION','REFERENCES WITH GRANT OPTION'])
+    assert.ok(sql.includes(`has_column_privilege('desk_app',qualified,col,'${privilege}')`),privilege);
+  assert.match(sql,/Unexpected desk_app asset configuration column privileges/);
+  assert.match(sql,/Existing equipment assignments require reconciliation/);
+  assert.match(down,/ACCESS EXCLUSIVE MODE[\s\S]*records or audit evidence exist/);
+  const actions=text=>Array.from(text.slice(text.indexOf('CREATE OR REPLACE FUNCTION public.business_append_audit')).matchAll(/WHEN '[^']+' THEN '[^']+'/g),m=>m[0]);
+  const prior=actions(read('migrations/0097_service_invoice_payment_reversals.sql'));
+  assert.deepEqual(actions(down),prior,'down restores the exact prior audit allowlist');
+  assert.equal(actions(sql).length,prior.length+4);
+  for(const action of prior)assert.ok(actions(sql).includes(action),action);
+  assert.match(read('docs/TENANCY-INVENTORY.md'),/Native equipment custody and maintenance configuration \(#1153\/#1154\)/);
+});

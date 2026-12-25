@@ -16,7 +16,8 @@ try {
     bundle: true,
     target: "chrome120",
     outfile: join(dir, "assets.js"),
-    define: { "process.env.NODE_ENV": '"development"', "import.meta.env.VITE_BUSINESS_FLEET_ENABLED": '"true"' },
+    // Match Vite's env object; absent optional feature flags must stay disabled.
+    define: { "process.env.NODE_ENV": '"development"', "import.meta.env": JSON.stringify({ VITE_BUSINESS_FLEET_ENABLED: "true" }) },
     logLevel: "error",
   });
   const page = join(dir, "index.html");
@@ -49,7 +50,7 @@ try {
     browser.kill();
     await closed.catch(() => {});
   }
-  console.log("Assets browser: mounted register, condition and fleet receipt reconciliation passed.");
+  console.log("Assets browser: mounted register, condition and fleet receipt reconciliation passed; custody and maintenance configuration remained off.");
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
