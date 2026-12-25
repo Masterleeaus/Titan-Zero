@@ -19,25 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, CheckCircle, XCircle, AlertTriangle, Rocket, Shield, Database, Server } from "lucide-react";
 
-interface SystemCheck {
-  name: string;
-  status: "success" | "warning" | "error";
-  message: string;
-}
-
-interface CheckResponse {
-  checks: SystemCheck[];
-  canInstall: boolean;
-}
-
-interface InstallResponse {
-  success: boolean;
-  message: string;
-  admin?: {
-    email: string;
-    id: string;
-  };
-}
+import { parseInstallerChecks, parseInstallerSuccess, type InstallerChecks } from "@/lib/installer-response";
 
 export default function InstallWizard() {
   const { t } = useTranslation();
@@ -52,7 +34,7 @@ export default function InstallWizard() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [adminEmail, setAdminEmail] = useState("");
 
-  const { data: checkData, isLoading: isChecking, error: checkError } = useQuery<CheckResponse>({
+  const { data: rawChecks, isLoading: isChecking, isFetching: checkingCurrent, error: requestError } = useQuery<InstallerChecks>({
     queryKey: ["/api/installer/check"],
     retry: false,
     queryFn: async () => {
@@ -60,15 +42,23 @@ export default function InstallWizard() {
         cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw new Error("System check failed");
-      return response.json();
+      const parsed = parseInstallerChecks(await response.json());
+      if (!parsed) throw new Error("System check failed");
+      return parsed;
     },
   });
 
+  const checkData = requestError ? null : parseInstallerChecks(rawChecks);
+  const checkError = requestError ?? (rawChecks !== undefined && !checkData ? new Error("System check failed") : null);
   useEffect(() => {
-    if (checkData?.canInstall && !isChecking && step === "checking") {
+    if (checkData?.canInstall && !isChecking && !checkingCurrent && !checkError && step === "checking") {
       setStep("form");
+    } else if (step === "form" && !checkingCurrent && (checkError || !checkData?.canInstall)) {
+      setSetupToken("");
+      setFormData(previous => ({ ...previous, adminPassword: "", confirmPassword: "" }));
+      setStep("checking");
     }
-  }, [checkData, isChecking, step]);
+  }, [checkData, checkError, isChecking, checkingCurrent, step]);
 
   const installMutation = useMutation({
     mutationFn: async () => {
@@ -93,13 +83,16 @@ export default function InstallWizard() {
         if (response.status === 409) throw new Error("Installation is already in progress. Check installation status before retrying.");
         throw new Error("Installation failed. Check server configuration and installation status before retrying.");
       }
-      const data = await response.json() as InstallResponse;
-      if (!data.success || !data.admin) throw new Error("Installation response was incomplete. Check status before retrying.");
+      let reply: unknown;
+      try { reply = await response.json(); }
+      catch { throw new Error("Installation response was incomplete. Check status before retrying."); }
+      const data = parseInstallerSuccess(reply);
+      if (!data) throw new Error("Installation response was incomplete. Check status before retrying.");
       return data;
     },
     retry: false,
     onSuccess: (data) => {
-      setAdminEmail(data.admin?.email ?? "");
+      setAdminEmail(data.admin.email);
       setFormData({ adminEmail: "", adminPassword: "", confirmPassword: "", companyName: "" });
       setStep("success");
       // Don't immediately invalidate here: the outer router would unmount
@@ -151,7 +144,7 @@ export default function InstallWizard() {
   };
 
   const handleInstall = () => {
-    if (!installMutation.isPending && validateForm()) {
+    if (checkData?.canInstall && !checkError && !checkingCurrent && !installMutation.isPending && validateForm()) {
       setStep("installing");
       installMutation.mutate();
     }
@@ -353,7 +346,7 @@ export default function InstallWizard() {
                 onClick={handleInstall}
                 className="w-full"
                 size="lg"
-                disabled={installMutation.isPending}
+                disabled={installMutation.isPending || checkingCurrent || !!checkError}
                 data-testid="button-install"
               >
                 {installMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

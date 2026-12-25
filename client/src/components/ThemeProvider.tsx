@@ -30,14 +30,25 @@ export function ThemeProvider({
   defaultTheme = "light",
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem("theme") as Theme) || defaultTheme
+    () => {
+      try {
+        const saved = localStorage.getItem("theme");
+        return saved === "light" || saved === "dark" ? saved : defaultTheme;
+      } catch {
+        return defaultTheme;
+      }
+    }
   );
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(theme);
-    localStorage.setItem("theme", theme);
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // Keep the theme active for the current session when storage is unavailable.
+    }
   }, [theme]);
 
   return (

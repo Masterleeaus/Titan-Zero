@@ -9,6 +9,8 @@ test('Academy query keys contain the current company and actor and remount on a 
   assert.match(page, /const prefix = \["academy", scope\.companyId, scope\.actorId\]/);
   assert.equal((page.match(/queryKey: \[\.\.\.prefix,/g) || []).length, 4);
   assert.match(page, /queryKey: \[\.\.\.prefix, "courses", courseId, "prerequisites", publication\]/);
+  assert.match(page, /queryKey: \[\.\.\.prefix, "courses", courseId, "lessons", publication\]/);
+  assert.match(page, /queryKey: \[\.\.\.prefix, "courses", courseId, "lessons", lessonId, publication\]/);
   assert.match(page, /<ScopedAcademy key=\{scope\.companyId \+ ":" \+ scope\.actorId\}/);
 });
 test('Academy request checks exact bearer scope before and after the network read', () => {
@@ -20,7 +22,8 @@ test('Academy request checks exact bearer scope before and after the network rea
   assert.ok(read.indexOf('checkedWorkspaceAuthorization') > read.indexOf('await response.json()'));
 });
 test('Academy does not render cached lesson content during revalidation or after denial', () => {
-  assert.match(page, /const body = stillScoped && course && !lessons\.isError && detail\.isSuccess && !detail\.isFetching/);
+  assert.match(page, /const freshLessons=.*lessons\.isSuccess&&lessons\.isFetchedAfterMount&&!lessons\.isFetching&&!lessons\.isError.*lessons\.data\.data\.publication===publication/);
+  assert.match(page, /const body = stillScoped && course && publication && lessonId && lessonIds\?\.includes\(lessonId\) && detail\.isSuccess && detail\.isFetchedAfterMount && !detail\.isFetching && !detail\.isError && detail\.data\.data\.courseId===course\.courseId && detail\.data\.data\.lessonId===lessonId && detail\.data\.data\.publication===publication/);
   assert.match(page, /staleTime: 0, gcTime: 0/);
   assert.match(page, /refetchOnWindowFocus: "always"/);
   assert.match(page, /refetchInterval: 30000/);

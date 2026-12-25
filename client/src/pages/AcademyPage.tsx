@@ -6,16 +6,17 @@ import { withAuthDeadline } from "@/lib/auth-transport";
 import { checkedWorkspaceAuthorization, workspaceIdentity } from "@/lib/workspace-company-request";
 import { type LearnerScope, verifiedAcademyScope } from "@/lib/academy-scope";
 import { academyEnrollmentGuard } from "@/lib/academy-enrolment";
+import { filterAcademyLessonTitles } from "@/lib/academy-lesson-filter";
 import AcademyEnrolmentPanel from "@/components/academy/AcademyEnrolmentPanel";
 import { verifiedPrerequisiteStatus, firstPrerequisiteLesson, prerequisiteLessonLabel, type PrerequisiteStatus } from "@/lib/academy-prerequisites";
 import { AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap, Loader2 } from "lucide-react";
 
 type Course = { courseId: string; title: string; sourceGroup: string; lessonCount: number; verticalIds: string[] };
-type LessonSummary = { id: string; title: string; moduleTitle: string | null; estimatedMinutes: number | null; prerequisites: string[]; learningOutcomes: string[] };
+type LessonSummary = { id: string; title: string; moduleTitle: string | null; estimatedMinutes: number | null; prerequisites: string[]; learningOutcomes: string[]; sourceReviewRequired?: true };
 type CourseResponse = { data: { courses: Course[]; publication:string } };
-type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string } };
+type LessonListResponse = { data: { lessons: LessonSummary[]; courseId:string; publication:string } };
 type LessonRecord = Record<string, unknown>;
-type LessonResponse = { data: { lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[] } };
+type LessonResponse = { data: { courseId:string; lessonId:string; publication:string; lesson: LessonRecord; revisionId: string; contentHash: string; companyRecordReferenceKeys?: string[]; sourceReviewRequired?: true } };
 
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 const objects = (value: unknown): Record<string, unknown>[] => Array.isArray(value)
@@ -57,27 +58,50 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const enrollmentPhase = useSyncExternalStore(academyEnrollmentGuard.subscribe,()=>academyEnrollmentGuard.status(scope));
   const [courseId, setCourseId] = useState<string | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
+  const [lessonFilter, setLessonFilter] = useState<{courseId:string;publication:string;query:string}|null>(null);
   const prefix = ["academy", scope.companyId, scope.actorId];
   const readOptions = { staleTime: 0, gcTime: 0, refetchOnMount: "always" as const, refetchOnWindowFocus: "always" as const, refetchOnReconnect: "always" as const, retry: false };
   const courses = useQuery<CourseResponse>({
     ...readOptions, queryKey: [...prefix, "courses"],
-    queryFn: () => scopedRead<CourseResponse>("/api/academy/courses", scope),
+    queryFn: async () => {
+      const result = await scopedRead<CourseResponse>("/api/academy/courses", scope);
+      if (!result?.data || typeof result.data.publication !== "string" || !/^[a-f0-9]{64}$/.test(result.data.publication) ||
+          !Array.isArray(result.data.courses) || result.data.courses.some(item => !item || typeof item.courseId !== "string" ||
+            !/^[a-z][a-z0-9_-]{0,63}$/.test(item.courseId) || typeof item.title !== "string" || typeof item.sourceGroup !== "string" ||
+            !Number.isSafeInteger(item.lessonCount) || item.lessonCount < 1 || !Array.isArray(item.verticalIds) || item.verticalIds.some(id => typeof id !== "string")) ||
+          new Set(result.data.courses.map(item => item.courseId)).size !== result.data.courses.length) throw Error("Current Academy catalogue unavailable");
+      return result;
+    },
   });
   const course = !courses.isError ? courses.data?.data.courses.find(item => item.courseId === courseId) ?? null : null;
+  const publication=courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError&&/^[a-f0-9]{64}$/.test(courses.data.data.publication)?courses.data.data.publication:null;
   const lessons = useQuery<LessonListResponse>({
-    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons"],
-    queryFn: () => scopedRead<LessonListResponse>(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons`, scope),
-    enabled: !!course,
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", publication],
+    queryFn: async () => {
+      if(!course||!publication)throw Error("Current lesson list unavailable");
+      const result=await scopedRead<LessonListResponse>(`/api/academy/courses/${encodeURIComponent(course.courseId)}/lessons`, scope);
+      if(!result?.data||result.data.courseId!==course.courseId||result.data.publication!==publication||!Array.isArray(result.data.lessons)||result.data.lessons.length!==course.lessonCount||result.data.lessons.some(item=>!item||typeof item.id!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(item.id)||typeof item.title!=="string"||(item.moduleTitle!==null&&typeof item.moduleTitle!=="string"))||new Set(result.data.lessons.map(item=>item.id)).size!==result.data.lessons.length)throw Error("Current lesson list unavailable");
+      return result;
+    },
+    enabled: !!course&&!!publication,
   });
+  const freshLessons=!!course&&!!publication&&lessons.isSuccess&&lessons.isFetchedAfterMount&&!lessons.isFetching&&!lessons.isError&&lessons.data.data.courseId===course.courseId&&lessons.data.data.publication===publication&&lessons.data.data.lessons.length===course.lessonCount?lessons.data.data.lessons:null;
+  const lessonIds=freshLessons?.map(item=>item.id)??null;
   const detail = useQuery<LessonResponse>({
-    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", lessonId],
-    queryFn: () => scopedRead<LessonResponse>(`/api/academy/courses/${encodeURIComponent(courseId!)}/lessons/${encodeURIComponent(lessonId!)}`, scope),
-    enabled: !!course && !lessons.isError && !!lessonId,
+    ...readOptions, queryKey: [...prefix, "courses", courseId, "lessons", lessonId, publication],
+    queryFn: async () => {
+      if(!course||!publication||!lessonId||!lessonIds?.includes(lessonId))throw Error("Current lesson access unavailable");
+      const result=await scopedRead<LessonResponse>(`/api/academy/courses/${encodeURIComponent(course.courseId)}/lessons/${encodeURIComponent(lessonId)}`, scope);
+      const data=result?.data;
+      if(!data||data.courseId!==course.courseId||data.lessonId!==lessonId||data.publication!==publication||typeof data.revisionId!=="string"||!data.revisionId.trim()||typeof data.contentHash!=="string"||!/^[a-f0-9]{64}$/.test(data.contentHash)||!data.lesson||typeof data.lesson!=="object"||Array.isArray(data.lesson))throw Error("Current lesson access unavailable");
+      return result;
+    },
+    enabled: !!course&&!!publication&&!!lessonId&&!!lessonIds?.includes(lessonId),
     refetchInterval: 30000,
   });
-  const publication=courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError&&/^[a-f0-9]{64}$/.test(courses.data.data.publication)?courses.data.data.publication:null;
-  const freshLessons=!!course&&lessons.isSuccess&&lessons.isFetchedAfterMount&&!lessons.isFetching&&!lessons.isError&&lessons.data.data.courseId===course.courseId&&lessons.data.data.lessons.length===course.lessonCount?lessons.data.data.lessons:null;
-  const lessonIds=freshLessons?.map(item=>item.id)??null;
+  const canFilter=!!(course&&publication&&freshLessons&&currentHeader());
+  const lessonQuery=canFilter&&course&&publication&&lessonFilter?.courseId===course.courseId&&lessonFilter.publication===publication?lessonFilter.query:"";
+  const visibleLessons=canFilter&&freshLessons?filterAcademyLessonTitles(freshLessons,lessonQuery):[];
   const prerequisiteProof=useRef<{header:string;courseId:string;publication:string}|null>(null);
   const prerequisites=useQuery<PrerequisiteStatus>({
     ...readOptions, queryKey: [...prefix, "courses", courseId, "prerequisites", publication], enabled:!!course&&!!publication&&!!lessonIds,
@@ -102,15 +126,24 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
   const prerequisiteStatus=course&&publication&&lessonIds&&currentHeader()&&prerequisiteCurrent?.header===currentHeader()&&prerequisiteCurrent.courseId===course.courseId&&prerequisiteCurrent.publication===publication&&prerequisites.isSuccess&&prerequisites.isFetchedAfterMount&&!prerequisites.isFetching&&!prerequisites.isError
     ?verifiedPrerequisiteStatus({data:prerequisites.data},course.courseId,publication,lessonIds):null;
   useEffect(() => {
-    if (!courseId && !courses.isError && courses.data?.data.courses.length) setCourseId(courses.data.data.courses[0].courseId);
-  }, [courseId, courses.data, courses.isError]);
+    if (!publication || !courses.data) return;
+    const currentCourses = courses.data.data.courses;
+    if (!currentCourses.some(item => item.courseId === courseId)) {
+      const next = currentCourses[0]?.courseId ?? null;
+      if (next !== courseId) {
+        setCourseId(next);
+        setLessonId(null);
+        setLessonFilter(null);
+      }
+    }
+  }, [courseId, courses.data, publication]);
   useEffect(() => {
     // Do not choose from stale or unverified prerequisite data, and never override an explicit selection.
-    if (!lessonId && prerequisiteStatus && lessonIds && prerequisiteProof.current === prerequisiteCurrent && prerequisiteCurrent?.header === currentHeader()) {
+    if (!lessonId && !lessonQuery.trim() && prerequisiteStatus && lessonIds && prerequisiteProof.current === prerequisiteCurrent && prerequisiteCurrent?.header === currentHeader()) {
       const next = firstPrerequisiteLesson(prerequisiteStatus, lessonIds);
       if (next) setLessonId(selected => selected ?? next);
     }
-  }, [lessonId, prerequisiteStatus, lessonIds, prerequisiteCurrent, currentHeader]);
+  }, [lessonId, lessonQuery, prerequisiteStatus, lessonIds, prerequisiteCurrent, currentHeader]);
 
   // React Query can retain the last successful data after a 403 or while
   // revalidating. Never render that stale body as current authorised content.
@@ -118,9 +151,12 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
     try { checkedWorkspaceAuthorization(AuthStorage.getAuthHeader(), scope.companyId, scope.actorId); return true; }
     catch { return false; }
   })();
-  const body = stillScoped && course && !lessons.isError && detail.isSuccess && !detail.isFetching
+  const body = stillScoped && course && publication && lessonId && lessonIds?.includes(lessonId) && detail.isSuccess && detail.isFetchedAfterMount && !detail.isFetching && !detail.isError && detail.data.data.courseId===course.courseId && detail.data.data.lessonId===lessonId && detail.data.data.publication===publication
     ? detail.data.data.lesson : undefined;
-  const companyReferences = body ? companyRecordReferenceLabels(detail.data?.data.companyRecordReferenceKeys) : [];
+  const sourceReviewRequired = !!body && (detail.data?.data.sourceReviewRequired === true ||
+    (typeof body.publicationHold === "object" && body.publicationHold !== null && !Array.isArray(body.publicationHold) &&
+      (body.publicationHold as { held?: unknown }).held === true));
+  const companyReferences = body && !sourceReviewRequired ? companyRecordReferenceLabels(detail.data?.data.companyRecordReferenceKeys) : [];
   const instructions = objects(body?.instruction);
   const examples = objects(body?.workedExamples);
   const safety = objects(body?.safetyAndRegulatory);
@@ -135,16 +171,16 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
       </header>
 
       {courses.isLoading ? <div className="flex items-center gap-2 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Loading published courses…</div> : null}
-      {courses.isError ? <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><AlertTriangle className="mr-2 inline h-4 w-4" />Academy content is not available right now. Try again shortly.</div> : null}
+      {courses.isError ? <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100"><AlertTriangle className="mr-2 inline h-4 w-4" />Academy content is not available right now. <button type="button" className="underline" onClick={()=>void courses.refetch()}>Check again</button></div> : null}
       {!courses.isLoading && courses.data?.data.courses.length === 0 ? <p className="rounded-lg border border-white/10 p-5 text-slate-300">No published courses are mounted yet.</p> : null}
 
-      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId){void detail.refetch();if(course&&publication&&lessonIds)void prerequisites.refetch();}}}/>
+      <AcademyEnrolmentPanel scope={scope} course={courses.isSuccess&&courses.isFetchedAfterMount&&!courses.isFetching&&!courses.isError?course:null} currentHeader={currentHeader} onEnrolled={learnerId=>{if(learnerId===scope.actorId){if(lessonId&&lessonIds?.includes(lessonId))void detail.refetch();if(course&&publication&&lessonIds)void prerequisites.refetch();}}}/>
       {course && (
         <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
           <aside className="space-y-2 rounded-xl border border-white/10 bg-slate-950/50 p-3">
             <h2 className="px-2 pb-2 text-sm font-semibold text-slate-300">Courses</h2>
             {courses.data?.data.courses.map((item) => (
-              <button key={item.courseId} disabled={enrollmentPhase==="pending"} onClick={() => { setCourseId(item.courseId); setLessonId(null); }}
+              <button key={item.courseId} disabled={enrollmentPhase==="pending"} onClick={() => { setCourseId(item.courseId); setLessonId(null); setLessonFilter(null); }}
                 className={`w-full rounded-lg px-3 py-3 text-left text-sm ${courseId === item.courseId ? "bg-slate-800 text-white" : "text-slate-300 hover:bg-slate-900"}`}
                 aria-current={courseId === item.courseId ? "page" : undefined}>
                 <span className="block font-medium">{item.title}</span>
@@ -160,18 +196,28 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
               {prerequisiteStatus?<div className="mt-2 text-sm text-slate-300"><p role="status">Active enrolment · {prerequisiteStatus.prerequisiteUnlockedLessonIds.length} of {prerequisiteStatus.lessonCount} lesson prerequisites unlocked.</p><p className="text-xs text-slate-400">Prerequisite progression only; actual access is checked separately. This does not mark lessons complete or verify practical competence.</p></div>:prerequisites.isFetching?<p role="status" className="mt-2 text-sm">Checking prerequisite status…</p>:prerequisites.isError?<p role="status" className="mt-2 text-sm">Current prerequisite status unavailable. Ask your manager about access. <button type="button" className="underline" onClick={()=>void prerequisites.refetch()}>Check again</button></p>:null}
             </div>
             <div className="grid gap-5 md:grid-cols-[250px_minmax(0,1fr)]">
+              <div className="space-y-2">
+              <label className="grid gap-1 text-sm text-slate-300">
+                Filter lesson titles or modules
+                <input type="search" aria-label="Filter lesson titles or modules" maxLength={120} value={lessonQuery} disabled={!canFilter} onChange={e=>{if(course&&publication&&canFilter)setLessonFilter({courseId:course.courseId,publication,query:e.target.value.slice(0,120)});}} className="w-full rounded border border-white/10 bg-slate-900 p-2" />
+              </label>
+              {canFilter&&freshLessons&&<div role="status" className="text-xs text-slate-400">Showing {visibleLessons.length} of {freshLessons.length} lessons.{lessonQuery&&<button type="button" className="ml-2 underline" onClick={()=>setLessonFilter(null)}>Clear filter</button>}</div>}
+              {canFilter&&lessonId&&!visibleLessons.some(item=>item.id===lessonId)&&<p className="text-xs text-slate-400">Selected lesson is outside current results.</p>}
+              {!canFilter&&(lessons.isFetching||courses.isFetching)?<span role="status" className="text-sm text-slate-500">Checking current lessons…</span>:!canFilter?<p role="status" className="text-sm text-slate-400">Current lesson list unavailable. <button type="button" className="underline" onClick={()=>{void courses.refetch();void lessons.refetch();}}>Check again</button></p>:null}
               <nav aria-label="Course lessons" className="space-y-1 md:max-h-[70vh] md:overflow-y-auto">
-                {lessons.isLoading && <span className="text-sm text-slate-500">Loading lessons…</span>}
-                {!lessons.isError && lessons.data?.data.lessons.map((item) => {
+                {canFilter&&visibleLessons.length===0&&<p className="text-sm text-slate-400">No lessons match the filter.</p>}
+                {visibleLessons.map((item) => {
                   const label = prerequisiteLessonLabel(prerequisiteStatus, item.id, lessonIds ?? []);
                   return <button key={item.id} onClick={() => setLessonId(item.id)} aria-pressed={lessonId === item.id}
                     className={`w-full rounded-lg px-3 py-2 text-left text-sm ${lessonId === item.id ? "bg-sky-500/15 text-sky-100 ring-1 ring-sky-400/30" : "text-slate-300 hover:bg-slate-900"}`}>
                     <span className="block leading-5">{item.title}</span>
                     <span className="mt-1 flex items-center gap-1 text-xs text-slate-500"><BookOpen className="h-3 w-3" />{item.moduleTitle || item.id}</span>
+                    {item.sourceReviewRequired === true && <span className="mt-1 block text-xs text-amber-200">Source review required</span>}
                     {label && <span className="mt-1 block text-xs text-slate-400">{label}</span>}
                   </button>;
                 })}
               </nav>
+              </div>
 
               <article className="min-w-0 space-y-5">
                 {!lessonId && <p role="status" className="text-sm text-slate-400">Choose a lesson to check its access.</p>}
@@ -182,10 +228,11 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                 </div>}
                 {body && <>
                   <div>
-                    <div className="mb-2 flex items-center gap-2 text-xs text-slate-500"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Published lesson</div>
+                    <div className="mb-2 flex items-center gap-2 text-xs text-slate-500">{sourceReviewRequired ? <AlertTriangle className="h-4 w-4 text-amber-400" /> : <CheckCircle2 className="h-4 w-4 text-emerald-400" />}{sourceReviewRequired ? "Published awareness record" : "Published lesson"}</div>
                     <h3 className="text-xl font-semibold">{String(body.title || lessonId)}</h3>
                     {typeof body.estimatedMinutes === "number" && <p className="mt-2 flex items-center gap-1 text-sm text-slate-400"><Clock3 className="h-4 w-4" />About {body.estimatedMinutes} minutes</p>}
                   </div>
+                  {sourceReviewRequired ? <p role="status" className="rounded border border-amber-500/30 p-3 text-sm text-amber-100">Source review is unresolved for this lesson. Operational instructions are withheld pending exact review. This is not evidence of practical competence.</p> : <>
                   <Section title="Learning outcomes"><BulletList value={body.learningOutcomes} /></Section>
                   {companyReferences.length > 0 && <Section title="Company-specific records referenced"><p className="text-sm text-slate-400">Reference names only. Company-specific values are not provided or resolved here.</p><BulletList value={companyReferences}/></Section>}
                   {instructions.length > 0 && <Section title="Lesson"><div className="space-y-4">{instructions.map((item, index) => <div key={index}><h4 className="font-medium text-slate-100">{String(item.heading || `Section ${index + 1}`)}</h4><p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-300">{String(item.body || "")}</p></div>)}</div></Section>}
@@ -200,6 +247,7 @@ function ScopedAcademy({ scope, currentHeader }: { scope: LearnerScope; currentH
                   {Array.isArray(body.prerequisites) && <Section title="Prerequisites"><BulletList value={body.prerequisites} /></Section>}
                   {objects(body.officialReferences).length > 0 && <Section title="Official references"><div className="space-y-3">{objects(body.officialReferences).map((reference, index) => <div key={index} className="text-sm leading-6"><p className="font-medium">{String(reference.title || "Reference")}</p>{typeof reference.url === "string" && /^https?:\/\//i.test(reference.url) && <a href={reference.url} target="_blank" rel="noopener noreferrer" className="break-all text-sky-300 underline">{reference.url}</a>}{typeof reference.covers === "string" && <p className="text-slate-400">{reference.covers}</p>}{typeof reference.checked === "string" && <p className="text-xs text-slate-500">Source checked: {reference.checked}</p>}</div>)}</div></Section>}
                   <p className="border-t border-white/10 pt-4 text-xs text-slate-500">Training content does not certify practical competence or grant a licence. Verify site requirements and current rules before acting.</p>
+                  </>}
                 </>}
               </article>
             </div>

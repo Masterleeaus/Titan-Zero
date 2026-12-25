@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { compareSchema, declaredTables, liveSchema } from './check-schema-drift.mjs';
 import { runSignInSmoke } from './smoke-sign-in.mjs';
+import { summarizeMigrationResults } from './migration-result-summary.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE_SCHEMA = resolve(root, 'migrations/0000_damp_spectrum.sql');
@@ -78,12 +79,15 @@ async function applyBaseSchema(client) {
 
 async function applyManifest(url) {
   const result = await run(process.execPath, [resolve(root, 'scripts/run-safe-migration.mjs')], { DATABASE_URL: url }, 'migrations');
-  const applied = result.out.split('\n').filter((l) => l.includes('Applying:')).length;
+  if (result.code !== 0) console.error(result.out.split('\n').slice(-30).join('\n'));
+  let summary;
+  try { summary = summarizeMigrationResults(result.out); }
+  catch { fail('Manifest migration result evidence is invalid; committed file count unknown'); }
   if (result.code !== 0) {
-    console.error(result.out.split('\n').slice(-30).join('\n'));
-    fail(`manifest migrations exited ${result.code}; ${applied} file(s) reported as applied before the failure`);
+    fail(`manifest migrations exited ${result.code}; ${summary.applied} file(s) confirmed applied by result markers before the failure`);
   }
-  console.log(`OK   manifest migrations applied in order: ${applied} file(s)`);
+  if (summary.failed || !summary.applied || summary.applied !== summary.attempted) fail('Manifest reported success without valid applied migration results');
+  console.log(`OK   manifest migrations applied in order: ${summary.applied} file(s)`);
 }
 
 async function checkDrift(url) {
