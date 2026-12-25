@@ -59,7 +59,7 @@ jobs:
           printf 'WP_CLI=%s\nWP_DIR=%s\nPILOT_ZIP=%s\n' "$WP_CLI" "$WP_DIR" "$PILOT_ZIP" >> "$GITHUB_ENV"
           test "$(git -C pinned-scheduling rev-parse HEAD)" = 70665767b191aad345b7f74ca83246004a8f1766
           bash pinned-scheduling/tools/release/build-zip.sh pinned-scheduling/titan-zero-scheduling-enquiries-manager "$PILOT_ZIP"
-          NATIVE_PRODUCTION_BASE=20fd4f3361ab76576ff2bf2220db4be1959e8aff
+          NATIVE_PRODUCTION_BASE=ceab6a01fb3b048db7617741fa038d3181ce660a
           git merge-base --is-ancestor "$NATIVE_PRODUCTION_BASE" HEAD
           # The diagnostic may change exactly these four test/workflow files, never native production source.
           diff -u <(printf '%s\n' \

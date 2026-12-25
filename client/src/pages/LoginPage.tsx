@@ -5,7 +5,7 @@
  * ============================================================
  */
 import { PLATFORM_UI_NAME } from "@shared/brand";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, Link } from "wouter";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
@@ -24,7 +24,6 @@ import { AuthUnavailableError, withAuthDeadline } from "@/lib/auth-transport";
 import { AuthStorage } from "@/lib/auth-storage";
 import { frontDeskIntentDestination } from "@/lib/plugin-billing-intent";
 import { closedAdminMessage, isTwoStepChallenge, safeAuthErrorCode, startTwoStep } from "@/lib/two-step";
-import { AILoadingAnimation } from "@/components/landing/AILoadingAnimation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   ArrowLeft, Eye, EyeOff, Check,
@@ -47,15 +46,15 @@ type ViewType = "login" | "register" | "register-otp" | "forgot-password" | "res
 export default function LoginPage() {
   const { t } = useTranslation();
   const { isDemoMode } = useDemoMode();
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const initialTab = location === "/register" ? "register" : "login";
   const [activeView, setActiveView] = useState<ViewType>(initialTab);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [showLoadingAnimation, setShowLoadingAnimation] = useState(false);
-  const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
-  const [userName, setUserName] = useState<string>("");
+  const signupInFlight = useRef(false);
+  const signupLifecycle = useRef<AbortController | null>(null);
+  useEffect(() => () => signupLifecycle.current?.abort(), []);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState<string>("");
   const [otpTimer, setOtpTimer] = useState(0);
   const [registerOtpCode, setRegisterOtpCode] = useState<string>("");
@@ -157,14 +156,6 @@ export default function LoginPage() {
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { otp: "", newPassword: "", confirmPassword: "" },
   });
-
-  const handleLoadingComplete = () => {
-    // Navigate using SPA routing - don't hide the loader first
-    // The component will unmount naturally when navigation completes
-    if (pendingRedirect) {
-      setLocation(pendingRedirect);
-    }
-  };
 
   const handleLogin = async (data: LoginFormData) => {
     if (isLoading) return;
@@ -310,73 +301,106 @@ export default function LoginPage() {
   // Step 2: Verify OTP and complete registration
   const handleVerifyAndRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (registerOtpCode.length !== 6) {
+    if (signupInFlight.current || isLoading) return;
+    if (!/^[0-9]{6}$/.test(registerOtpCode)) {
       toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.otpLength"), variant: "destructive" });
       return;
     }
-
+    const registerData = { ...registerForm.getValues() };
+    const otpCode = registerOtpCode;
+    const originalNativeToken = AuthStorage.getToken();
+    const originalTeamToken = AuthStorage.getTeamToken();
+    if (originalNativeToken || originalTeamToken) {
+      toast({ title: t("loginPage.errors.genericError"), description: t("loginPage.errors.signupExistingSession", { defaultValue: "Sign out of the existing session before creating another account." }), variant: "destructive" });
+      return;
+    }
+    const sameSession = () => AuthStorage.getToken() === originalNativeToken && AuthStorage.getTeamToken() === originalTeamToken;
+    signupInFlight.current = true;
+    const lifecycle = new AbortController();
+    signupLifecycle.current = lifecycle;
     setIsLoading(true);
+    let registrationSent = false;
+    let accountConfirmed = false;
+    const clearConsumedCode = () => {
+      setRegisterOtpCode("");
+      setOtpTimer(0);
+      setCanResendOtp(true);
+    };
+    const recoverSignIn = (confirmed: boolean) => {
+      clearConsumedCode();
+      setActiveView("login");
+      loginForm.setValue("email", registerData.email);
+      toast({ title: t("loginPage.errors.genericError"), description: confirmed
+        ? t("loginPage.errors.signupSessionNotSaved", { defaultValue: "Your account was created, but your sign-in could not be saved. Please sign in again." })
+        : t("loginPage.errors.signupResultUnconfirmed", { defaultValue: "We could not confirm whether your account was created. Try signing in first; if no account exists, request a new verification code." }), variant: "destructive" });
+    };
+    const requestFreshCode = () => {
+      clearConsumedCode();
+      toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.requestFreshResetCode", { defaultValue: "Please request a new verification code and try again." }), variant: "destructive" });
+    };
     try {
-      // First verify the OTP
-      const verifyResponse = await fetch("/api/auth/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: registerForm.getValues().email,
-          otpCode: registerOtpCode,
-        }),
-      });
-
-      const verifyResult = await verifyResponse.json();
-
-      if (!verifyResponse.ok) {
-        throw new Error(verifyResult.error || t("loginPage.errors.invalidCode"));
+      const verified = await withAuthDeadline(async signal => {
+        const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", signal, body: JSON.stringify({ email: registerData.email, otpCode }) });
+        return { response, body: response.ok ? await response.json() : null };
+      }, undefined, lifecycle.signal);
+      if (lifecycle.signal.aborted) return;
+      if (!verified.response.ok) {
+        if (verified.response.status >= 500 || verified.response.status === 404) requestFreshCode();
+        else toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.checkCode"), variant: "destructive" });
+        return;
       }
-
-      if (typeof verifyResult.signupProof !== "string" || !/^[0-9a-f]{64}$/.test(verifyResult.signupProof)) {
-        throw new Error(t("loginPage.errors.invalidCode"));
+      const signupProof = verified.body?.signupProof;
+      if (verified.body?.success !== true || typeof signupProof !== "string" || !/^[0-9a-f]{64}$/.test(signupProof) || !sameSession()) {
+        requestFreshCode();
+        return;
       }
-      // OTP verified successfully, now complete registration
-      const registerData = registerForm.getValues();
-      const registerResponse = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: registerData.email,
-          password: registerData.password,
-          name: registerData.name,
-          signupProof: verifyResult.signupProof,
-          ...(registerData.companyName.trim() ? { companyName: registerData.companyName.trim() } : {}),
-        }),
-      });
-
-      const result = await registerResponse.json();
-
-      if (!registerResponse.ok) {
-        throw new Error(result.error || t("loginPage.errors.genericError"));
+      registrationSent = true;
+      const registered = await withAuthDeadline(async signal => {
+        const response = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", signal, body: JSON.stringify({ email: registerData.email, password: registerData.password, name: registerData.name, signupProof, ...(registerData.companyName.trim() ? { companyName: registerData.companyName.trim() } : {}) }) });
+        return { response, body: response.ok ? await response.json() : null };
+      }, undefined, lifecycle.signal);
+      if (lifecycle.signal.aborted) return;
+      const result = registered.body;
+      if (!registered.response.ok || !result || result.success === false || result.twoStepRequired === true || typeof result.token !== "string" || !result.token || typeof result.user?.id !== "string" || !result.user.id || typeof result.user.name !== "string" || typeof result.user.email !== "string" || result.user.email.trim().toLowerCase() !== registerData.email.trim().toLowerCase() || result.user.role !== "user" || typeof result.expiresIn !== "number" || !Number.isFinite(result.expiresIn) || result.expiresIn <= 0) {
+        recoverSignIn(false);
+        return;
       }
-
-      AuthStorage.setAuthData(result.token, result.user, result.refreshToken, result.expiresIn);
-      setUserName(result.user.name || result.user.email.split('@')[0]);
-
-      toast({
-        title: t("loginPage.toasts.registrationSuccess"),
-        description: t("loginPage.toasts.welcomeUser", { name: result.user.name }),
-      });
-
-      // Show loading animation then redirect based on user role
-      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? (result.user.role === 'admin' ? "/admin" : "/app");
+      accountConfirmed = true;
+      if (!sameSession()) {
+        recoverSignIn(true);
+        return;
+      }
+      let saved = false;
+      try { saved = AuthStorage.setAuthData(result.token, result.user, result.refreshToken, result.expiresIn); }
+      catch { /* Recover from a partially persisted session below. */ }
+      if (!saved || AuthStorage.getToken() !== result.token || AuthStorage.getTeamToken() !== originalTeamToken) {
+        // Do not leave a candidate native token from a partial save, including
+        // when a concurrent team session takes priority over the bearer header.
+        if (AuthStorage.getToken() === result.token && originalNativeToken !== result.token) {
+          if (AuthStorage.getTeamToken()) {
+            AuthStorage.removeToken();
+            AuthStorage.removeUser();
+          } else {
+            AuthStorage.clearAuth();
+          }
+        }
+        recoverSignIn(true);
+        return;
+      }
+      clearConsumedCode();
+      queryClient.clear();
+      toast({ title: t("loginPage.toasts.registrationSuccess"), description: t("loginPage.toasts.welcomeUser", { name: result.user.name }) });
+      const roleRedirect = frontDeskIntentDestination(window.location.search) ?? "/app";
       const redirectPath = pendingInviteRedirect() ?? roleRedirect;
-      setPendingRedirect(redirectPath);
-      setShowLoadingAnimation(true);
-    } catch (error: unknown) {
-      toast({
-        title: t("loginPage.errors.genericError"),
-        description: (error as Error).message,
-        variant: "destructive",
-      });
+      window.location.assign(redirectPath);
+    } catch {
+      if (lifecycle.signal.aborted) return;
+      if (registrationSent) recoverSignIn(accountConfirmed);
+      else requestFreshCode();
     } finally {
-      setIsLoading(false);
+      signupInFlight.current = false;
+      if (signupLifecycle.current === lifecycle) signupLifecycle.current = null;
+      if (!lifecycle.signal.aborted) setIsLoading(false);
     }
   };
 
@@ -440,42 +464,65 @@ export default function LoginPage() {
 
   const handleResetPassword = async (data: ResetPasswordFormData) => {
     setIsLoading(true);
+    const requestFreshCode = () => {
+      setOtpTimer(0);
+      setCanResendOtp(true);
+      resetPasswordForm.resetField("otp");
+      toast({
+        title: t("loginPage.errors.resetPasswordFailed"),
+        description: t("loginPage.errors.requestFreshResetCode", { defaultValue: "Please request a new verification code and try again." }),
+        variant: "destructive",
+      });
+    };
     try {
-      // First verify OTP
       const verifyResponse = await fetch("/api/auth/forgot-password/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: forgotPasswordEmail, otpCode: data.otp }),
       });
-      const verifyResult = await verifyResponse.json();
-
       if (!verifyResponse.ok) {
-        toast({ title: t("loginPage.errors.invalidCode"), description: verifyResult.error || t("loginPage.errors.checkCode"), variant: "destructive" });
-        setIsLoading(false);
+        if (verifyResponse.status >= 500) {
+          requestFreshCode();
+          return;
+        }
+        toast({ title: t("loginPage.errors.invalidCode"), description: t("loginPage.errors.checkCode"), variant: "destructive" });
         return;
       }
 
-      // Then reset password
+      const verifyResult = await verifyResponse.json();
+      const resetToken = verifyResult?.resetToken;
+      if (verifyResult?.success !== true || typeof resetToken !== "string" || !/^[0-9a-f]{64}$/.test(resetToken)) {
+        requestFreshCode();
+        return;
+      }
+
+      // The one-time proof stays local to this attempt; never persist or log it.
       const resetResponse = await fetch("/api/auth/forgot-password/reset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: forgotPasswordEmail,
-          newPassword: data.newPassword
+          newPassword: data.newPassword,
+          resetToken,
         }),
       });
-      const resetResult = await resetResponse.json();
 
-      if (resetResponse.ok) {
+      if (!resetResponse.ok) {
+        requestFreshCode();
+        return;
+      }
+      const resetResult = await resetResponse.json();
+      if (resetResult?.success === true) {
         toast({ title: t("loginPage.toasts.passwordReset"), description: t("loginPage.toasts.loginWithNew") });
         resetPasswordForm.reset();
         forgotPasswordForm.reset();
         setActiveView("login");
       } else {
-        toast({ title: t("loginPage.errors.resetPasswordFailed"), description: resetResult.error || t("loginPage.errors.genericError"), variant: "destructive" });
+        requestFreshCode();
       }
-    } catch (error: unknown) {
-      toast({ title: t("loginPage.errors.resetPasswordFailed"), description: (error as Error).message || t("loginPage.errors.genericError"), variant: "destructive" });
+    } catch {
+      // Verification or reset may have consumed the code before its reply arrived.
+      requestFreshCode();
     } finally {
       setIsLoading(false);
     }
@@ -503,12 +550,6 @@ export default function LoginPage() {
 
   return (
     <>
-      <AILoadingAnimation
-        isVisible={showLoadingAnimation}
-        onComplete={handleLoadingComplete}
-        userName={userName}
-      />
-
       <div className="min-h-screen flex" data-testid="login-page">
         {/* Left side - Informative Panel */}
         <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#050B1A] via-[#0a1628] to-[#050B1A] relative overflow-hidden">
