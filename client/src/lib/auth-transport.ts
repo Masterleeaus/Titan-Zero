@@ -2,6 +2,8 @@
  * returns a response (or response body). Keep auth failures distinct from outages.
  * No tokens or response bodies are logged by this module.
  */
+import { nativeSessionIdentity, sameNativeRefreshScope, sameNativeRequestScope } from "./workspace-company-request.ts";
+
 export const AUTH_REQUEST_TIMEOUT_MS = 15_000;
 
 export class AuthUnavailableError extends Error {
@@ -66,6 +68,7 @@ export function isAuthSessionEnded(error: unknown): boolean {
 
 interface RefreshStorage {
   getToken(): string | null;
+  getTeamToken(): string | null;
   isTokenExpired(): boolean;
   setToken(token: string): boolean;
   setTokenExpiry(seconds: number): boolean;
@@ -84,6 +87,7 @@ export function createRefreshController(
   timeoutMs = AUTH_REQUEST_TIMEOUT_MS,
 ) {
   let flight: Promise<boolean> | null = null;
+  let flightToken: string | null = null;
   let failedToken: string | null = null;
   let failedUntil = 0;
   let lastFailure: AuthUnavailableError | null = null;
@@ -95,9 +99,15 @@ export function createRefreshController(
   }
 
   function refresh(): Promise<boolean> {
-    if (flight) return flight;
     const originalToken = storage.getToken();
+    if (flight) {
+      if (!storage.getTeamToken() && originalToken === flightToken) return flight;
+      return Promise.reject(new AuthUnavailableError("Your session changed. Sign in again before continuing."));
+    }
     if (!originalToken) return Promise.resolve(false);
+    const originalHeader = "Bearer " + originalToken;
+    const scopeChanged = () => new AuthUnavailableError("Your session changed. Sign in again before continuing.");
+    if (storage.getTeamToken() || !nativeSessionIdentity(originalHeader)) return Promise.reject(scopeChanged());
     if (lastFailure && failedToken === originalToken && Date.now() < failedUntil) {
       return Promise.reject(lastFailure);
     }
@@ -123,11 +133,13 @@ export function createRefreshController(
           }
           return { response, data };
         }, timeoutMs);
-        if (storage.getToken() !== originalToken) {
+        if (storage.getTeamToken()) throw scopeChanged();
+        const current = storage.getToken();
+        if (current !== originalToken) {
           // Another login/logout/company selection won the race. Do not mutate it.
-          if (storage.getToken() && !storage.isTokenExpired()) return true;
-          if (!storage.getToken()) return false;
-          throw new AuthUnavailableError("Your session changed. Please try again.");
+          if (!current) return false;
+          if (!storage.isTokenExpired() && sameNativeRequestScope(originalHeader, "Bearer " + current)) return true;
+          throw scopeChanged();
         }
         if (!response.ok) {
           if (response.status === 401 ||
@@ -143,6 +155,7 @@ export function createRefreshController(
             typeof data.expiresIn !== "number" || !Number.isFinite(data.expiresIn) || data.expiresIn <= 0) {
           throw new AuthUnavailableError("The sign-in response could not be verified. Please try again.");
         }
+        if (!sameNativeRefreshScope(originalHeader, "Bearer " + data.token)) throw scopeChanged();
         if (!storage.setToken(data.token) || !storage.setTokenExpiry(data.expiresIn)) {
           throw new AuthUnavailableError("Your browser could not save the session. Please try again.");
         }
@@ -160,7 +173,8 @@ export function createRefreshController(
         throw failure;
       }
     };
-    flight = work().finally(() => { flight = null; });
+    flightToken = originalToken;
+    flight = work().finally(() => { flight = null; flightToken = null; });
     return flight;
   }
   return { refresh, resetFailure };
