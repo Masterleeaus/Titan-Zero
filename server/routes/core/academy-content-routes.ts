@@ -49,7 +49,7 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
       };
     });
     res.setHeader("Cache-Control", "private, no-store");
-    return res.json({ data: { courseId, lessons } });
+    return res.json({ data: { courseId, publication: academy.manifestSha256, lessons } });
   });
 
   // An authenticated owner/admin may assign an active company member.
@@ -110,10 +110,10 @@ export function registerAcademyContentRoutes(app: Express, deps: { authenticate:
     } catch { return safeError(res); }
     res.setHeader("Cache-Control", "private, no-store");
     if (hasExplicitSourceReviewHold(revision.body)) {
-      return res.json({ data: { courseId, revisionId: revision.id, contentHash: revision.contentHash,
+      return res.json({ data: { courseId, lessonId, publication: academy.manifestSha256, revisionId: revision.id, contentHash: revision.contentHash,
         lesson: heldLessonAwareness(revision.body, revision.lessonId), companyRecordReferenceKeys: [], sourceReviewRequired: true } });
     }
     const lesson = stripAssessmentData(revision.body);
-    return res.json({ data: { courseId, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys(lesson) } });
+    return res.json({ data: { courseId, lessonId, publication: academy.manifestSha256, revisionId: revision.id, contentHash: revision.contentHash, lesson, companyRecordReferenceKeys: companyRecordReferenceKeys(lesson) } });
   });
 }
