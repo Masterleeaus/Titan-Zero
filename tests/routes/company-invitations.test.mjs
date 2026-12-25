@@ -111,6 +111,8 @@ test('routes: every invitation route needs a signed-in user, and there is no pub
   for (const r of routes) assert.equal(r.first, 'authenticateToken', `${r.method} ${r.path}`);
   assert.match(src, /token_hash = \$\{hashInvitationToken\(token\)\}/);
   assert.ok(!/token_hash\s*=\s*\$\{token\}/.test(src), 'raw token must never be stored or queried');
+  assert.match(src, /user\.isActive !== true \|\| user\.isDeleted !== false/);
+  assert.match(src, /outcome\.status === "actor_unavailable"/);
   assert.match(src, /acceptInvitationAtomically\(client, \{ invitationId: invitation\.id, userId: user\.id, email: user\.email \}\)/);
   assert.ok(!/UPDATE company_invitations/.test(src), 'invitation writes live in the company-scoped store, not the route');
   assert.ok(!/INSERT INTO company_invitations/.test(src), 'invitation writes live in the company-scoped store, not the route');

@@ -18,7 +18,7 @@ try{
  await db.query(`CREATE TABLE users(id varchar PRIMARY KEY,name text NOT NULL DEFAULT '',is_active boolean NOT NULL DEFAULT true,is_deleted boolean NOT NULL DEFAULT false);
  CREATE TABLE audit_logs(id varchar PRIMARY KEY DEFAULT gen_random_uuid()::text,user_id varchar REFERENCES users(id),company_id uuid,
  action text NOT NULL,resource_type text,resource_id varchar,metadata jsonb,severity text NOT NULL DEFAULT 'info',created_at timestamp NOT NULL DEFAULT now());`);
- for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0030_tzfd_site_connections','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0097_service_invoice_payment_reversals','0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0073_tzfd_paid_site_grants','0086_booking_calendar_settings','0088_booking_series','0089_tzfd_booking_site_grants'])await db.query(readMigration(m));
+ for(const m of ['0010c_chatbot','0014_workforce_tool_tables','0017_user_company_memberships','0030_tzfd_site_connections','0041_company_invitations','0044_clients_properties','0046_business_services','0047_quote_job_foundation','0048_service_invoices','0079_service_invoice_payment_evidence','0097_service_invoice_payment_reversals','0049_job_visits','0050_business_api_authority','0077_company_ai_monthly_budget','0051_quote_price_snapshots','0052_chatbot_booking_tables','0053_chatbot_booking_service_link','0054_booking_quote_link','0056_chatbot_booking_staff_hours','0063_staff_hours_generation','0073_tzfd_paid_site_grants','0086_booking_calendar_settings','0088_booking_series','0089_tzfd_booking_site_grants','0100_api_v1_visit_creation_receipts'])await db.query(readMigration(m));
  await db.query("INSERT INTO companies(id,name) VALUES($1,'Alpha'),($2,'Beta')",[A,B]);
  await db.query("INSERT INTO users(id) VALUES('a-owner'),('b-owner'),('a-member'),('suspended'),('revoked'),($1),($2)",[U,X]);
  await db.query("UPDATE users SET is_active=false WHERE id='suspended'");
@@ -92,8 +92,8 @@ try{
  const prefix='http://127.0.0.1:'+server.address().port+'/api/desk/business';
  const token=(user,company)=>generateShortAccessToken(user,'admin',company);
  const owner=token('a-owner',A),other=token('b-owner',B),member=token('a-member',A),revoked=token('revoked',A);
- async function call(method,path,auth,body,expected=200){
-  const response=await fetch(prefix+path,{method,headers:{...(auth?{authorization:'Bearer '+auth}:{}),...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ async function call(method,path,auth,body,expected=200,extraHeaders={}){
+  const response=await fetch(prefix+path,{method,headers:{...(auth?{authorization:'Bearer '+auth}:{}),...(body===undefined?{}:{'content-type':'application/json'}),...extraHeaders},...(body===undefined?{}:{body:JSON.stringify(body)})});
   const result=await response.json();
   assert.equal(response.status,expected,method+' '+path+' '+JSON.stringify(result));
   return expected===200?result.data:result;
@@ -209,10 +209,24 @@ try{
  await call('POST',qp+'/invoice',owner,{},409);
  await call('PATCH',j+'/status',owner,{status:'scheduled'},409);
  const start='2027-01-05T00:00:00Z',end='2027-01-05T01:30:00Z';
- const v=await call('POST',j+'/visits',owner,{start,end}),vp=j+'/visits/'+v.id;
+ // Exercise the current keyed native route through the real tenant transaction.
+ const visitKey=randomUUID(),headers={'Idempotency-Key':visitKey};
+ const beforeVisitAudit=(await db.query("SELECT count(*)::int n FROM audit_logs WHERE company_id=$1 AND action='business.visit.create'",[A])).rows[0].n;
+ const [v,replayedVisit]=await Promise.all([call('POST',j+'/visits',owner,{start,end},200,headers),call('POST',j+'/visits',owner,{start,end},200,headers)]);
+ const vp=j+'/visits/'+v.id;
+ assert.equal(v.id,replayedVisit.id);
+ assert.equal((await db.query('SELECT count(*)::int n FROM visits WHERE company_id=$1 AND work_order_id=$2',[A,j1.id])).rows[0].n,1);
+ assert.equal((await db.query("SELECT count(*)::int n FROM audit_logs WHERE company_id=$1 AND action='business.visit.create'",[A])).rows[0].n,beforeVisitAudit+1);
+ await call('POST',j+'/visits',owner,{start,end},400,{'Idempotency-Key':'malformed'});
+ await call('POST',j+'/visits',member,{start,end},403,headers);
+ await call('POST',j+'/visits',revoked,{start,end},403,headers);
+ await call('POST',j+'/visits',other,{start,end},404,headers);
+ assert.equal((await call('POST',j+'/visits',owner,{start,end:'2027-01-05T02:00:00Z'},409,headers)).code,'IDEMPOTENCY_KEY_REUSED');
  await call('PATCH',vp+'/assignment',owner,{userId:X},409);
  await call('PATCH',vp+'/assignment',other,{userId:X},404);
  await call('PATCH',vp+'/assignment',owner,{userId:U});
+ assert.equal((await call('POST',j+'/visits',owner,{start,end},409,headers)).code,'IDEMPOTENCY_KEY_REUSED');
+ assert.equal((await db.query('SELECT count(*)::int n FROM visits WHERE company_id=$1 AND work_order_id=$2',[A,j1.id])).rows[0].n,1);
  await call('PATCH',vp+'/assignment',owner,{userId:U}); // exact replay must not append a receipt
  assert.equal((await call('PATCH',vp+'/status',owner,{status:'arrived'},409)).code,'JOB_NOT_SCHEDULED');
  assert.equal((await call('GET',j+'/visits',owner))[0].status,'scheduled');

@@ -346,12 +346,7 @@ function getPermissionsForLevel(level: string): { canCreate: boolean; canRead: b
 async function seedPluginTables() {
   logger.info("\n🔌 Seeding Plugin Tables...");
 
-  // Ensure calls table has REST API columns (added post-launch, may be missing on older databases)
-  try {
-    await db.execute(sql`ALTER TABLE calls ADD COLUMN IF NOT EXISTS agent_id VARCHAR`);
-    await db.execute(sql`ALTER TABLE calls ADD COLUMN IF NOT EXISTS engine_type TEXT`);
-    await db.execute(sql`ALTER TABLE calls ADD COLUMN IF NOT EXISTS credits_used INTEGER DEFAULT 0`);
-  } catch (e: any) { /* Columns may already exist */ }
+  // The three legacy calls columns are owned by required migrations 0001 and 0005; startup seeds do not repair schema.
 
   try {
     // REST API Plugin tables

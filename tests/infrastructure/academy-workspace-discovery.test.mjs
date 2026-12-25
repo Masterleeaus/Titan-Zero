@@ -10,7 +10,7 @@ const jwt=(c=company,a=actor,signature='synthetic')=>'Bearer eyJhbGciOiJIUzI1NiJ
 const token=jwt();
 const body=role=>({activeCompanyId:company,companies:[{id:company,name:'Fixture',role}]});
 test('confirmed native owner/admin/member own active workspace is recognized',()=>{
-  for(const role of ['owner','admin','member']) assert.deepEqual(verifiedAcademyScope(body(role),token,token),{companyId:company,actorId:actor});
+  for(const role of ['owner','admin','member']) assert.deepEqual(verifiedAcademyScope(body(role),token,token),{companyId:company,actorId:actor,role});
 });
 test('missing, stale, foreign, malformed, or duplicate membership cannot authorize a scope',()=>{
   for(const response of [null,[],{}, {activeCompanyId:other,companies:body('owner').companies},{activeCompanyId:company,companies:[]},{activeCompanyId:company,companies:[{id:other,role:'owner'}]},{activeCompanyId:company,companies:[...body('owner').companies,...body('member').companies]},body(null),body('unknown'),body('manager')]) assert.equal(verifiedAcademyScope(response,token,token),null);
@@ -26,7 +26,7 @@ test('mounted discovery uses verified membership response and captured exact aut
   assert.match(route,/activeCompanyId: normaliseCompanyId\(req\.user\?\.companyId\)/);
   assert.match(route,/role: roles\.get\(id\) \?\? null/);
   assert.doesNotMatch(page,/queryKey: \["\/api\/auth\/me"\]/);
-  assert.match(page,/queryKey: \["\/api\/auth\/companies", "academy-scope", epoch\]/);
+  assert.match(page,/queryKey: \["\/api\/auth\/companies", "academy-scope", identity\?\.companyId\?\?null, identity\?\.actorId\?\?null, epoch\]/);
   assert.match(page,/headers: \{ Authorization: captured \}, credentials: "omit", cache: "no-store", signal: requestSignal/);
   assert.match(page,/verifiedAcademyScope\(body, captured, currentNativeHeader\(\)\)/);
   assert.match(page,/AuthStorage\.isTeamMember\(\) \|\| AuthStorage\.isSessionTimedOut\(\)/);

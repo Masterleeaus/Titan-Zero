@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {range,utcDay,availabilityPath,listPath,checkedAvailability,calendarRows,bookingRows,createOperation,moveOperation,cancelOperation,bookingPath,canDiscardBookingRetry,verifyBookingReceipt} from '../../client/src/lib/business-booking-form.ts';
+import {range,utcDay,availabilityPath,listPath,checkedAvailability,calendarRows,bookingRows,createOperation,moveOperation,cancelOperation,bookingPath,canDiscardBookingRetry,verifyBookingReceipt,reviewedSelectionMatches} from '../../client/src/lib/business-booking-form.ts';
 const service='11111111-1111-4111-8111-111111111111', staff='22222222-2222-4222-8222-222222222222';
 const zone='Australia/Melbourne';
 const s={calendarId:7,serviceId:service,staffUserId:staff,...range('2027-01-10','2027-01-11'),durationMinutes:60};
@@ -69,4 +69,21 @@ test('move and cancel receipts bind target and exact next version; later ledger 
  }
  assert.throws(()=>verifyBookingReceipt({...b,version:3,endsAt:'2027-01-10T02:00:00Z'},move,7));
  assert.throws(()=>verifyBookingReceipt({...b,version:3},cancel,7));
+});
+
+test('new and held availability require the reviewed same-ID service version and duration; moves preserve original length',()=>{
+ const old={id:service,version:2,durationMinutes:60,active:true};const next={...old,version:3,durationMinutes:90};const reviewed={...s,serviceVersion:2};
+ assert.equal(reviewedSelectionMatches(reviewed,old,null),true);
+ assert.equal(reviewedSelectionMatches(reviewed,next,null),false);
+ assert.equal(reviewedSelectionMatches(reviewed,{...old,version:3},null),false);
+ assert.equal(reviewedSelectionMatches(reviewed,{...old,durationMinutes:90},null),false);
+ assert.equal(reviewedSelectionMatches(reviewed,{...old,active:false},null),false);
+ assert.equal(reviewedSelectionMatches(reviewed,undefined,null),false);
+ assert.equal(reviewedSelectionMatches({...reviewed,serviceVersion:null},old,null),false);
+ assert.equal(reviewedSelectionMatches({...reviewed,serviceVersion:3,durationMinutes:90},next,null),true);
+ assert.equal(reviewedSelectionMatches({...reviewed,serviceVersion:null},next,b),true);
+ assert.equal(reviewedSelectionMatches({...reviewed,serviceVersion:null,durationMinutes:90},next,b),false);
+ assert.equal(reviewedSelectionMatches(reviewed,next,b),false);
+ assert.equal(new URL(availabilityPath(reviewed),'https://example.test').searchParams.has('serviceVersion'),false);
+ assert.equal(createOperation(a,reviewed,zone,start,{name:'Synthetic',email:'s@example.test',phone:''},'review-1').body.serviceVersion,undefined);
 });

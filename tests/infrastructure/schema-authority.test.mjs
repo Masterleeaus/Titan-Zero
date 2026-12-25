@@ -1,7 +1,7 @@
 // Issue #253: the Supercharged migration chain is the only authority for shared schema.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,6 +130,17 @@ test('zero DDL in a still-present baseline file fails until its entry is removed
   }
 });
 
+test('historical routine and trigger DDL is counted by the same ratchet', () => {
+  const dir = fixture({ ...base(), [DDL_FILE]: 'CREATE OR REPLACE FUNCTION fixture() RETURNS void AS $ SELECT 1 $ LANGUAGE sql;\nDROP TRIGGER fixture ON test;\nCREATE TRIGGER fixture BEFORE INSERT ON test EXECUTE FUNCTION fixture();\nALTER PROCEDURE fixture() OWNER TO fixture;\n' });
+  try {
+    assert.deepEqual(checkAppLocalDdl(dir, { [DDL_FILE]: 4 }), []);
+    assert.ok(checkAppLocalDdl(dir, { [DDL_FILE]: 3 }).some(message=>message.includes('grew from 3 to 4')));
+    assert.ok(checkAppLocalDdl(dir, { [DDL_FILE]: 5 }).some(message=>message.includes('lower APP_LOCAL_DDL_BASELINE to 4')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('DDL in comments, tests and migrations is not counted', () => {
   const dir = fixture({
     ...base(),
@@ -199,4 +210,18 @@ test('workflow comments and ordered migration commands remain allowed', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+
+test('legacy calls columns remain migration-owned, not startup seed DDL', () => {
+  const runner = readFileSync(join(repo, 'scripts/run-safe-migration.mjs'), 'utf8');
+  for (const name of ['0001_add_missing_columns.sql', '0005_add_missing_agent_messaging_columns.sql']) {
+    assert.ok(runner.includes(`{ file: '${name}', required: true }`), name);
+    const sql = readFileSync(join(repo, 'migrations', name), 'utf8');
+    for (const definition of ['"agent_id" varchar', '"engine_type" text', '"credits_used" integer DEFAULT 0']) {
+      assert.ok(sql.includes(`ALTER TABLE "calls" ADD COLUMN IF NOT EXISTS ${definition};`), `${name}: ${definition}`);
+    }
+  }
+  const seed = readFileSync(join(repo, 'server/seed-all.ts'), 'utf8');
+  assert.doesNotMatch(seed, /ALTER\s+TABLE\s+(?:public\.)?"?calls"?\s+ADD\s+COLUMN/i);
 });
