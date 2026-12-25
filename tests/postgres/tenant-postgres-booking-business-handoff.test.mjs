@@ -5,7 +5,7 @@ import {withTenant} from '../../server/infrastructure/database/tenant-context.ts
 import {createScratchDatabase,enabled,ensureRestrictedRole,readMigration} from './support/tenancy-migration-chain.mjs';
 import {bindBookingCustomer,createQuoteForBooking,createJobWithBookingVisit,lockQuoteForTransition,inspectBookingQuoteReissue,reissueBookingQuote} from '../../server/modules/business/booking-quote-store.mjs';
 import {createJobFromApprovedQuote} from '../../server/modules/business/quote-job-store.mjs';
-import {assignJobVisit} from '../../server/modules/business/job-visit-store.mjs';
+import {assignJobVisit,createJobVisit} from '../../server/modules/business/job-visit-store.mjs';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import {sql} from 'drizzle-orm';
 import {createBookingService} from '../../server/modules/chatbot/bookings/booking-service.ts';
@@ -236,6 +236,40 @@ test('canonical booking to quote to one scheduled job/visit, with tenant and rol
   assert.equal(canonicalReceipt.version,2);
   assert.equal(await receiptCount(),1);
   assert.deepEqual(await linked(),{...beforeStaffedMove,version:2,starts_at:sStart,ends_at:sEnd,scheduled_start:sStart,scheduled_end:sEnd});
+  // Reverse race: the moved appointment holds the real staff advisory lock first.
+  // A distinct job's assignment must wait, then see the committed move and reject.
+  const raceStart=new Date('2027-01-07T02:00:00Z'),raceEnd=new Date('2027-01-07T03:30:00Z');
+  const otherJob=(await db.query("INSERT INTO work_orders(company_id,client_id,title) VALUES($1,$2,'Overlap race fixture') RETURNING id",[A,customer])).rows[0].id;
+  const otherVisit=await scope(A,c=>createJobVisit(c,A,otherJob,raceStart,raceEnd));
+  const mover=await pool.connect();let committed=false;let assignment;
+  try{
+   await mover.query('BEGIN');await mover.query('SET LOCAL ROLE desk_app');
+   await mover.query("SELECT set_config('app.company_id',$1,true)",[A]);
+   const moverPid=(await mover.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+   assert.equal((await mover.query("UPDATE chatbot_appointments SET starts_at=$3,ends_at=$4,blocked_range=tstzrange($3,$4,'[)'),version=version+1 WHERE company_id=$1 AND id=$2 AND version=2",[A,unassigned,raceStart,raceEnd])).rowCount,1);
+   let resolvePid;const pidReady=new Promise(resolve=>{resolvePid=resolve;});
+   assignment=scope(A,async c=>{
+    resolvePid((await c.query('SELECT pg_backend_pid() AS pid')).rows[0].pid);
+    return assignJobVisit(c,A,otherJob,otherVisit.id,U);
+   }).then(value=>({value}),error=>({error}));
+   let pidTimer;
+   const assignmentPid=await Promise.race([pidReady,new Promise((_,reject)=>{pidTimer=setTimeout(()=>reject(Error('assignment connection did not start')),3000);})]).finally(()=>clearTimeout(pidTimer));
+   let blocked=false;
+   for(let i=0;i<100&&!blocked;i++){
+    blocked=(await db.query('SELECT $1::int = ANY(pg_blocking_pids($2::int)) AS blocked',[moverPid,assignmentPid])).rows[0].blocked;
+    if(!blocked)await new Promise(resolve=>setTimeout(resolve,25));
+   }
+   assert.equal(blocked,true,'actual assignment must wait for the move staff advisory lock');
+   await mover.query('COMMIT');committed=true;
+   const outcome=await assignment;
+   assert.match(outcome.error?.message??'',/Staff already assigned to overlapping visit/);
+   assert.equal((await db.query('SELECT assigned_user_id FROM visits WHERE id=$1',[otherVisit.id])).rows[0].assigned_user_id,null);
+   const raceMoved=await linked();assert.equal(raceMoved.version,3);assert.deepEqual([raceMoved.scheduled_start,raceMoved.scheduled_end],[raceStart,raceEnd]);
+  }finally{
+   if(!committed)await mover.query('ROLLBACK');
+   mover.release();if(assignment)await assignment;
+  }
+
 
   await assert.rejects(db.query(readMigration('0054_booking_quote_link','down')),/preserve business history/);
   await db.query('ROLLBACK'); // failed down migration opened its own transaction
